@@ -89,8 +89,8 @@
     "narrow": 1940
   },
   "properties/all": {
-    "wide": 4346,
-    "narrow": 6531
+    "wide": 4740,
+    "narrow": 6620
   },
   "properties/boolean": {
     "wide": 876,
@@ -119,6 +119,10 @@
   "properties/datetime": {
     "wide": 896,
     "narrow": 1176
+  },
+  "properties/email": {
+    "wide": 868,
+    "narrow": 1120
   },
   "properties/file": {
     "wide": 1088,
