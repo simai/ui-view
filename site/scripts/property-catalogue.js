@@ -155,7 +155,7 @@ const CATALOGUE = {
       ['Из правки', 'адрес как в поле, без пробелов по краям; адрес без «@» или без домена с точкой не сохраняется'], ['Из фильтра', '`{operator: "contains", value: "example"}`']],
     settings: [['`placeholder`', 'нет', 'Правка', 'подсказка в пустом поле'],
       ['`autocomplete`', '`email`', 'Правка', 'подсказка браузера: `email` — адреса из адресной книги, `username` — поле входа, `off` — без подсказок'], REQUIRED, READONLY],
-    storage: ['своего типа нет: приложение хранит адрес строкой', 'свойство «Строка» (`string`)']},
+    storage: ['`email@1`', 'свойство «Строка» (`string`)']},
   link: {family: 'text',
     field: {key: 'docs', label: 'Документация', propertyType: 'link', filter: {operators: ['contains'], defaultOperator: 'contains'}},
     samples: [['Обычное', {href: 'https://simai.io/docs', text: 'Документация SIMAI'}], ['Без текста', {href: '/ru/guide/'}], ['Пусто', null]],
