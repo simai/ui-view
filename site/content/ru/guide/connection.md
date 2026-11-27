@@ -26,14 +26,14 @@ Loader сам находит набор, загружает его правил�
 jsDelivr.
 
 <!-- release:compat -->
-Версия 1.19.1 (выпуск `view-4bbad6d3dc5a`) собрана над выпуском SIMAI Framework `ui-73df5d1b4d4c` (npm `@simai-studio/ui@5.20261125.1855`) и работает с `core.runtime` 1.69.0 или новее.
+Версия 1.20.0 (выпуск `view-7ea7e90364f7`) собрана над выпуском SIMAI Framework `ui-73df5d1b4d4c` (npm `@simai-studio/ui@5.20261125.1855`) и работает с `core.runtime` 1.69.0 или новее.
 <!-- /release:compat -->
 
 Ссылка на выпуск закрепляет Core и набор вместе:
 
 <!-- release:cdn-pinned -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261125.1855/distr/core/js/core.min.js" data-sf-sets="view@1.19.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261125.1855/distr/core/js/core.min.js" data-sf-sets="view@1.20.0"></script>
 ```
 <!-- /release:cdn-pinned -->
 
@@ -47,7 +47,7 @@ jsDelivr.
 <script>
   window.SF_BOOT_CONFIG = {
     packages: {
-      view: {base: '/assets/ui-view/smart', version: '1.19.1'}
+      view: {base: '/assets/ui-view/smart', version: '1.20.0'}
     }
   };
 </script>
@@ -77,7 +77,7 @@ jsDelivr.
 
 <!-- release:npm -->
 ```bash
-npm install @simai-studio/view@1.19.1 @simai-studio/ui@5.20261125.1855
+npm install @simai-studio/view@1.20.0 @simai-studio/ui@5.20261125.1855
 ```
 <!-- /release:npm -->
 
@@ -95,6 +95,7 @@ npm install @simai-studio/view@1.19.1 @simai-studio/ui@5.20261125.1855
 <!-- release:versions -->
 | Набор | Выпуск | Собран над SIMAI Framework | Нужен Core |
 |:---|:---|:---|:---|
+| 1.20.0 | `view-7ea7e90364f7` | `ui-73df5d1b4d4c` | `core.runtime` 1.69.0 или новее |
 | 1.19.1 | `view-4bbad6d3dc5a` | `ui-73df5d1b4d4c` | `core.runtime` 1.69.0 или новее |
 | 1.19.0 | `view-f5d10cd517d2` | `ui-3963bfe39302` | `core.runtime` 1.68.0 или новее |
 | 1.18.0 | `view-390e92b1d643` | `ui-b4f79e1c58b7` | `core.runtime` 1.67.0 или новее |
