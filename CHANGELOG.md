@@ -16,13 +16,18 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 22
+## 1.20.2 — 2026-11-29
 
-View round 22 (round/view-r22, from main 3b4423f = view 1.20.1): two fixes.
-Over the SIMAI Framework pair `ui-4f5678e8c0ed` (ui-source `1b1b9ea75`, npm
-`@simai-studio/ui@5.20261127.1637`, core.runtime 1.70.0); the set still
-needs core.runtime 1.69.0 or newer. Not released; package 1.20.2 is a
-candidate.
+View round 22 (round/view-r22 eb55f29, from main 3b4423f = view 1.20.1;
+ui-control `control/evidence/2026-11-28-view-r22`, accepted by DEV;
+release evidence `control/evidence/2026-11-29-view-1.20.2-release`): two
+fixes, register VL-37 (the first press on the next page after marking
+rows) and the record page 4 px wider than the screen at phone widths.
+Over the SIMAI Framework pair `ui-da57c86bfa12` (group build 21; ui-source
+`a3c7589a8`, npm `@simai-studio/ui@5.20261128.1600`, core.runtime 1.71.0;
+round 22 was built over `ui-4f5678e8c0ed`, the release is pinned on the
+newer pair); the set still needs core.runtime 1.69.0 or newer. Fixes
+only, hence a patch version.
 
 - `sf-view-table` 1.40.2: the table keeps its height while it measures its
   columns. It was shorter for that moment, so a face that came late (the
