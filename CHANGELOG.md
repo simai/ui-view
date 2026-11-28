@@ -29,6 +29,11 @@ round 22 was built over `ui-4f5678e8c0ed`, the release is pinned on the
 newer pair); the set still needs core.runtime 1.69.0 or newer. Fixes
 only, hence a patch version.
 
+- Pinned on the pair ui-da57c86bfa12: the SIMAI Framework parts in the
+  set's package core (view-common) follow it; the only change there is the
+  preferences module's two new exports (`PREPAINT_READER`,
+  `STORAGE_PREFIX`, group build 21, decision C438). Nothing to change for
+  a host.
 - `sf-view-table` 1.40.2: the table keeps its height while it measures its
   columns. It was shorter for that moment, so a face that came late (the
   icon subset, a webfont) threw a page scrolled down to the pager back to
