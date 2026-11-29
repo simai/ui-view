@@ -124,7 +124,7 @@ Other ways, versions and the licence — in [Connection](/ru/guide/connection/).
 ::::grid {columns=3 gap=4}
 :::card {variant=plain}
 ### Версия
-SIMAI View 1.9.0, кандидат выпуска; последняя выпущенная — 1.8.1 от 15 ноября 2026 года. [История изменений](/ru/guide/changes/)
+SIMAI View 1.9.0, кандидат выпуска; последняя выпущенная — 1.8.1 от 15 ноября 2026 года. [Обновление версий](/ru/guide/upgrading/)
 :::
 :::card {variant=plain}
 ### Совместимость

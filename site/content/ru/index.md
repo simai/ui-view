@@ -123,7 +123,7 @@ profile: landing
 ::::grid {columns=3 gap=4}
 :::card {variant=plain}
 ### Версия
-SIMAI View 1.20.2 от 29 ноября 2026 года. [История изменений](/ru/guide/changes/)
+SIMAI View 1.20.2 от 29 ноября 2026 года. [Обновление версий](/ru/guide/upgrading/)
 :::
 :::card {variant=plain}
 ### Совместимость

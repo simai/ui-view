@@ -14,7 +14,10 @@ scheme the owner agreed on 2026-11-05 (ui-control
 - **Руководство** (`/ru/guide/`): introduction, quick start, connection, core
   concepts (each with a picture), server connection (REST, Laravel/Larena,
   Bitrix), appearance, keyboard and accessibility, large data, upgrading,
-  change history, FAQ.
+  FAQ. The change history page is withdrawn until the first stable release
+  (owner decision 2026-11-29; `/changes` and `/ru/guide/changes` redirect to
+  upgrading). It returns as «Что нового и как перейти», generated from the
+  CHANGELOG entries marked user-facing, not written by hand.
 - **Компоненты** (`/ru/components/`): the reference, by family. Each page's
   top (title in words, badges, introduction) is written by
   `scripts/build-pages.mjs` from `config/components.json`; the part between

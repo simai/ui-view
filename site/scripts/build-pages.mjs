@@ -218,8 +218,8 @@ const BLOCKS = {
     ':::card {variant=plain}',
     '### Версия',
     release
-      ? `SIMAI View ${version} от ${spoken(dateOf(release.source.revision))}. [История изменений](/ru/guide/changes/)`
-      : `SIMAI View ${version}, кандидат выпуска; последняя выпущенная — ${releases[0].version} от ${spoken(dateOf(releases[0].source.revision))}. [История изменений](/ru/guide/changes/)`,
+      ? `SIMAI View ${version} от ${spoken(dateOf(release.source.revision))}. [Обновление версий](/ru/guide/upgrading/)`
+      : `SIMAI View ${version}, кандидат выпуска; последняя выпущенная — ${releases[0].version} от ${spoken(dateOf(releases[0].source.revision))}. [Обновление версий](/ru/guide/upgrading/)`,
     ':::',
     ':::card {variant=plain}',
     '### Совместимость',
