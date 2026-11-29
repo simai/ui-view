@@ -13,7 +13,7 @@ Loader сам находит набор, загружает его правил�
 
 <!-- release:cdn -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261125.1855/distr/core/js/core.min.js" data-sf-sets="view"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261128.1600/distr/core/js/core.min.js" data-sf-sets="view"></script>
 ```
 <!-- /release:cdn -->
 
@@ -26,14 +26,14 @@ Loader сам находит набор, загружает его правил�
 jsDelivr.
 
 <!-- release:compat -->
-Версия 1.20.0 (выпуск `view-7ea7e90364f7`) собрана над выпуском SIMAI Framework `ui-73df5d1b4d4c` (npm `@simai-studio/ui@5.20261125.1855`) и работает с `core.runtime` 1.69.0 или новее.
+Версия 1.20.2 (выпуск `view-a33b643d6497`) собрана над выпуском SIMAI Framework `ui-da57c86bfa12` (npm `@simai-studio/ui@5.20261128.1600`) и работает с `core.runtime` 1.69.0 или новее.
 <!-- /release:compat -->
 
 Ссылка на выпуск закрепляет Core и набор вместе:
 
 <!-- release:cdn-pinned -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261125.1855/distr/core/js/core.min.js" data-sf-sets="view@1.20.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261128.1600/distr/core/js/core.min.js" data-sf-sets="view@1.20.2"></script>
 ```
 <!-- /release:cdn-pinned -->
 
@@ -47,7 +47,7 @@ jsDelivr.
 <script>
   window.SF_BOOT_CONFIG = {
     packages: {
-      view: {base: '/assets/ui-view/smart', version: '1.20.0'}
+      view: {base: '/assets/ui-view/smart', version: '1.20.2'}
     }
   };
 </script>
@@ -77,7 +77,7 @@ jsDelivr.
 
 <!-- release:npm -->
 ```bash
-npm install @simai-studio/view@1.20.0 @simai-studio/ui@5.20261125.1855
+npm install @simai-studio/view@1.20.2 @simai-studio/ui@5.20261128.1600
 ```
 <!-- /release:npm -->
 
@@ -95,6 +95,8 @@ npm install @simai-studio/view@1.20.0 @simai-studio/ui@5.20261125.1855
 <!-- release:versions -->
 | Набор | Выпуск | Собран над SIMAI Framework | Нужен Core |
 |:---|:---|:---|:---|
+| 1.20.2 | `view-a33b643d6497` | `ui-da57c86bfa12` | `core.runtime` 1.69.0 или новее |
+| 1.20.1 | `view-576ff3348e33` | `ui-4f5678e8c0ed` | `core.runtime` 1.69.0 или новее |
 | 1.20.0 | `view-7ea7e90364f7` | `ui-73df5d1b4d4c` | `core.runtime` 1.69.0 или новее |
 | 1.19.1 | `view-4bbad6d3dc5a` | `ui-73df5d1b4d4c` | `core.runtime` 1.69.0 или новее |
 | 1.19.0 | `view-f5d10cd517d2` | `ui-3963bfe39302` | `core.runtime` 1.68.0 или новее |

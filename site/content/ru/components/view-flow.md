@@ -5,7 +5,7 @@ profile: reference
 
 # Блок в потоке
 
-:badge[sf-view-flow]{variant=main scheme=on-surface size=1} :badge[Версия 1.3.1]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
+:badge[sf-view-flow]{variant=main scheme=on-surface size=1} :badge[Версия 1.3.2]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
 
 Блок в потоке — несколько свойств записи **внутри потока**: сообщения чата, ленты, комментариев — везде, где содержимое идёт одно за другим. Блок делает одно из двух:
 
@@ -64,13 +64,13 @@ block.addEventListener('sf-view-flow-answer', async (event) => {
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-7ea7e90364f7` (версия 1.20.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-a33b643d6497` (версия 1.20.2) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-flow>` |
 | Назначение | Несколько свойств блоком в потоке (сообщение чата, лента, любой поток): показывает поля записи или просит заполнить несколько и отправить их, а затем хранит ответ только для чтения. Поля — описания в форме `sf-view-properties`, рисуют их отрисовщики полей SIMAI Framework; нажатие — событие, хост отвечает через `settle`. |
-| Контракт | `smart.view-flow`, версия `1.3.1` |
+| Контракт | `smart.view-flow`, версия `1.3.2` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 
 ### Атрибуты
@@ -132,7 +132,7 @@ block.addEventListener('sf-view-flow-answer', async (event) => {
 
 ## Источник
 
-- `simai/ui-view@7ea7e90364f7:package/src/smart/view-flow`
+- `simai/ui-view@a33b643d6497:package/src/smart/view-flow`
 
 ## См. также
 
