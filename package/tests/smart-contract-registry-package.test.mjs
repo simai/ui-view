@@ -86,7 +86,7 @@ test("table preferences remain operable through the canonical source", () => {
   assert.doesNotMatch(toolbar, /SF\.litHtml/);
   // The gear's columns are sf-settings' fields list (C106): shown, ordered
   // and pinned, applied as the person changes them.
-  assert.match(table, /\{id: "columns", type: "fields", text: this\.text\("settingsFieldsTab"\), sortable: true, pinnable: true, options\}/u);
+  assert.match(table, /\{id: "columns", type: "fields", text: this\.text\("settingsFieldsTab"\), sortable: true, pinnable: true, phoneSwitch: phone\.length > 0, options\}/u);
   assert.match(table, /if \(id === "columns"\) this\.applyColumnsSetting\(value\);/u);
   // The table had its own copy; the base owns it now, and it keeps the element
   // a position in the template already has instead of making a new one.

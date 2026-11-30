@@ -3142,15 +3142,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "87a0cdb8819ea98e9a038b2feabfa8414ad3e9416e6b60fa4cc76228b6a3ddeb"
+        "sha256": "6b200712e4736fe3a37bf23f8ab1429838839d8e104d0398d7157f14232a0f28"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "eaa7a446f805a606b18852f7e6e0623234d1d11c874a9d166232f627c0cea1b7"
+        "sha256": "09cf99cf64d31e7c6b371d8195f80299fd55ae2b448a6bb1e544cabad2f0ea18"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "bfab7ea7ea7f3a6e65c27b9ce18d389fba0a90987c92bee0da3a1aad9f96f334"
+        "sha256": "b15791c53792b61717464fd6498996764bee464f1536c5456f9861dc47fe8961"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
