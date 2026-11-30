@@ -568,7 +568,7 @@
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",
-        "sha256": "ca931081dc1a5a95cfb16e6b2877147fbd3c6ffb10519c29bb2635a42c636e73"
+        "sha256": "0a11fa299973351099519dd65f381dfd76a5ef7fc7f66877451e74b9063ab6b3"
       },
       {
         "path": "src/smart/field-renderers/index.js",
