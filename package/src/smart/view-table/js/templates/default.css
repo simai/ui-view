@@ -273,10 +273,15 @@
   }
   /* R46 side find: a head cell has its transparent side borders (LV4-22),
      a body cell none, so the head's box and gear stood 1 px past the rows'
-     (26 / 75 against 25 / 74). The head's chrome cells give that pixel back
-     in their start padding. */
+     (26 / 75 against 25 / 74). The head's chrome cells give that pixel back:
+     the box column in its start padding, the gear by its own start margin
+     (its 40 button is wider than the cell's 38 between the borders, so it
+     starts at the content's start, as the label does in LV4-22). */
   :is(sf-view-table, sf-table) > * .table > thead > tr > th[data-key="select"]:first-child {
     padding-inline-start: calc((var(--sf-b6) + var(--sf-px) * 2) / 2 - var(--sf-px));
+  }
+  :is(sf-view-table, sf-table) > * .table > thead > tr > th[data-key="settings"] button {
+    margin-inline-start: calc(-1 * var(--sf-px));
   }
 
   :is(sf-view-table, sf-table) > .sf-table thead th[data-key="settings"] {
@@ -1805,6 +1810,16 @@
     );
   }
 
+  /* V-R54-3 (owner R54): the empty or error state's row is not a record, so
+     it takes no hover fill under the pointer -- neither the row's nor the
+     cell's (the Framework's table-hover tints the cells). */
+  :is(sf-view-table, sf-table) tbody tr:has(> td > .sf-table-state):hover {
+    background-image: none;
+  }
+  :is(sf-view-table, sf-table) tbody tr:has(> td > .sf-table-state):hover > td {
+    --sf-table-accent-bg: var(--sf-transparent);
+  }
+
   :is(sf-view-table, sf-table) tbody tr[data-selected] {
     --sf-surface-underlay: var(--sf-table-row--background-color, var(--sf-surface-page));
     --sf-surface-place-fill: var(--sf-primary-container);
@@ -2067,10 +2082,6 @@
   :is(sf-view-table, sf-table) .sf-table-state:has(> sf-empty-state) {
     --sf-empty-state-padding-block: var(--sf-space-2);
     padding-block-end: 0;
-  }
-  /* The state's row is not a record: no hover fill under the pointer. */
-  :is(sf-view-table, sf-table) tbody tr:has(> td > .sf-table-state):hover {
-    background-image: none;
   }
 
   /* The totals at the foot (C296, q-totals B): the numbers the host gives,

@@ -3150,7 +3150,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "95884ca800ca53021f815381693db5eacaa67eeaf756c13694b6bf00c8d8ec3c"
+        "sha256": "22e1e69917f2a8bca5a286520aa753b3cf3deaac535b593e2276f915030dff1f"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
