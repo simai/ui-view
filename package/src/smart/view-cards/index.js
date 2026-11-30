@@ -23,7 +23,7 @@ import SfBaseElement from "../../core/js/smart-base";
 import {applied, elementFromManifest, refused} from "../../core/js/element-manifest";
 import {renderCellField} from "../view-common/field-renderers.js";
 import {renderViewCardsTemplate} from "./js/templates/default.js";
-import {RATIOS, cardsOptions, coverOf, fieldAlign, format, gridStep, phoneColumns, titleOf} from "./js/cards.js";
+import {RATIOS, cardsOptions, coverOf, fieldAlign, format, gridStep, phoneColumns, picturesOf, titleOf} from "./js/cards.js";
 import manifest from "./component.json";
 import en from "./lang/en.json";
 import ru from "./lang/ru.json";
@@ -46,6 +46,87 @@ const escape = (value) => (globalThis.CSS?.escape ? globalThis.CSS.escape(String
 function bulkActionsAvailable() {
     return Boolean(globalThis.customElements?.get?.("sf-bulk-actions") || globalThis.SF?.RuleLoader?.["cl-bulk-actions"]);
 }
+
+// C443 (R15, VL-114): one pointer listener for every browsing cover on the
+// page, whichever bundle drew it (a mark on globalThis, not module state). A
+// mouse picks the picture by where it is over the cover, one segment a
+// picture, and the first comes back when it leaves; a touch swipes one
+// picture a move while the page still scrolls up and down (touch-action:
+// pan-y on the cover), and the press a swipe ends in does not open the
+// record. A press without a swipe opens it, as on any card.
+const BROWSE_MARK = Symbol.for("sf-view-cards.browse");
+const BROWSING = ".sf-view-cards__cover[data-browse]";
+
+function coverPictures(cover) {
+    try {
+        const list = JSON.parse(cover.getAttribute("data-pictures") || "[]");
+        return Array.isArray(list) ? list : [];
+    } catch {
+        return [];
+    }
+}
+
+function showPicture(cover, index) {
+    const list = coverPictures(cover);
+    if (!list.length) return;
+    const at = Math.min(list.length - 1, Math.max(0, index));
+    if (cover.getAttribute("data-index") === String(at)) return;
+    cover.setAttribute("data-index", String(at));
+    const image = cover.querySelector(".sf-view-cards__image");
+    if (image) image.src = list[at];
+    cover.querySelectorAll(".sf-view-cards__bar").forEach((bar, n) => bar.toggleAttribute("data-on", n === at));
+    const extra = cover.querySelector(".sf-view-cards__extra");
+    if (extra) extra.hidden = !(at === list.length - 1 && Number(cover.getAttribute("data-extra") || 0) > 0);
+}
+
+function browseCovers() {
+    const doc = globalThis.document;
+    if (!doc || doc[BROWSE_MARK]) return;
+    doc[BROWSE_MARK] = true;
+    const backwards = (node) => globalThis.getComputedStyle?.(node).direction === "rtl";
+    let hovered = null;
+    let swipe = null;
+    doc.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") {
+            if (!swipe || swipe.done) return;
+            const dx = event.clientX - swipe.x;
+            if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(event.clientY - swipe.y)) return;
+            showPicture(swipe.cover, swipe.index + ((dx < 0) !== backwards(swipe.cover) ? 1 : -1));
+            swipe.done = true;
+            return;
+        }
+        const cover = event.target?.closest?.(BROWSING) ?? null;
+        if (hovered && hovered !== cover) showPicture(hovered, 0);
+        hovered = cover;
+        if (!cover) return;
+        const box = cover.getBoundingClientRect();
+        if (!box.width) return;
+        const share = (event.clientX - box.left) / box.width;
+        showPicture(cover, Math.floor((backwards(cover) ? 1 - share : share) * coverPictures(cover).length));
+    }, {passive: true});
+    doc.addEventListener("pointerout", (event) => {
+        if (event.pointerType === "touch" || !hovered) return;
+        if (event.relatedTarget && hovered.contains(event.relatedTarget)) return;
+        showPicture(hovered, 0);
+        hovered = null;
+    }, {passive: true});
+    // A new press starts afresh, so a swipe that brought no click does not
+    // swallow the next press.
+    doc.addEventListener("pointerdown", (event) => {
+        const cover = event.pointerType === "touch" ? event.target?.closest?.(BROWSING) ?? null : null;
+        swipe = cover ? {cover, x: event.clientX, y: event.clientY, index: Number(cover.getAttribute("data-index") || 0), done: false} : null;
+    }, {passive: true});
+    doc.addEventListener("click", (event) => {
+        if (!swipe?.done) return;
+        swipe = null;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
+}
+
+// How far a finger moves sideways before it is a swipe (the platform's
+// touch slop is 8-16; a third of a 72 px thumb).
+const SWIPE_MIN = 24;
 
 class SfViewCards extends CardsElement {
     static get props() {
@@ -195,6 +276,11 @@ class SfViewCards extends CardsElement {
         return key ? coverOf(record?.[key]) : null;
     }
 
+    /** The pictures a card browses (C443): [] unless the view turns browsing on. */
+    picturesOf(record) {
+        return picturesOf(record, this.cardsOptions);
+    }
+
     fieldAlign(field, index = 1) {
         return fieldAlign(field, index);
     }
@@ -247,6 +333,7 @@ class SfViewCards extends CardsElement {
             cardSize: options.size,
             fit: options.cover.fit,
             ratio: RATIOS[options.cover.ratio],
+            maxPictures: options.maxPictures,
             density: options.density,
             cover: Boolean(options.coverField),
             labels: options.cardLabels,
@@ -309,6 +396,7 @@ class SfViewCards extends CardsElement {
         this.addEventListener("sf-bulk-actions-clear", () => this.clearSelection(), {signal});
         this.addEventListener("sf-bulk-actions-select-all", () => this._selectAll(true), {signal});
         this.addEventListener("sf-bulk-actions-select-page", () => this._selectAll(false), {signal});
+        browseCovers();
         const tags = ["sf-checkbox", "sf-button", "sf-button-icon", "sf-icon", "sf-pagination", "sf-empty-state", "sf-skeleton", "sf-menu-context"];
         if (bulkActionsAvailable()) tags.push("sf-bulk-actions");
         globalThis.SF?.Loader?.ensure?.(tags);

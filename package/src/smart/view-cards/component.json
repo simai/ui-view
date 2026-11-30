@@ -2,8 +2,15 @@
   "$comment": "sf-view-cards, standard simai.smart-component 1.4 (vocabulary 1.1.5): the cards layout of the view set (a gallery of record cards; owner decisions C297, C306). Study: ui-control control/research/2026-11-18-cards-view. The card is .sf-card, the cover the layout's own frame, the card fields the Framework field renderers' cell output, «Показать ещё» sf-pagination in its more look, empty states sf-empty-state, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-cards",
   "tag": "sf-view-cards",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "x-history": [
+    {
+      "version": "1.6.0",
+      "kind": "minor",
+      "recorded_on": "2026-11-30",
+      "consumer": "Nothing to change for a host that does not ask for it. On a phone (390) every size draws one card a row; S still draws two where two of its least width fit (owner R12, VL-111; C306 drew two). A card can browse its record's pictures (C443, R15): layouts.cards cover {gallery_field, max (5), browse: \"scrub\"} or the person's «Листать фото при наведении» (cover_browse) turns it on, off by default; the cover field's and the gallery field's pictures, at most five with «Ещё N фото» over the last, picked by the mouse's place over the cover and by a sideways swipe on touch; a press opens the record.",
+      "evidence": "control/evidence/2026-11-30-view-r23-v7/README.md"
+    },
     {
       "version": "1.5.4",
       "kind": "patch",
@@ -188,7 +195,7 @@
     "options": {
       "type": "object",
       "default": {},
-      "summary": "layouts.cards of simai.view-config/1: cover_field (a file field or null; default the first image field), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9}, title_field, card_fields (up to four), card_labels, size s|m|l, density default|compact, more (button), per_page (24). No grouping (C297)."
+      "summary": "layouts.cards of simai.view-config/1: cover_field (a file field or null; default the first image field), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9, gallery_field (a second file field of pictures), max (1-10, 5), browse: scrub|none (none by default, C443)}, cover_browse (the person's «Листать фото при наведении»), title_field, card_fields (up to four), card_labels, size s|m|l, density default|compact, more (button), per_page (24). No grouping (C297)."
     },
     "actions": {
       "type": "list",
@@ -492,7 +499,7 @@
     "reuse: .sf-card, sf-checkbox, sf-button(-icon), sf-icon, sf-pagination (more), sf-empty-state, sf-skeleton, SF.menu.open, the Framework field renderers' renderCellField; sf-bulk-actions where the pair has it. Nothing is copied.",
     "cover: drawn by the layout in a frame of one ratio (cover crops by default, contain whole on a tint, C306 q-cover); the field template keeps its four places (C302); lazy pictures with width and height, alt empty (the title says it).",
     "window: {page, per_page: 24} answered {records, total, has_next}; «Показать ещё» asks the next page and appends it (C306 q-window); no grouping (C297).",
-    "columns: auto-fill by the least card width of the size S, M, L (--sf-measure-28, -36, -44 = 224, 288, 352 px at a desktop, C396; C306 q-size); on a phone (the grid below 600 px) S two columns with the fields one under the other, M and L one (C306 q-phone); no card field is cut: it wraps at its spaces (R8-1)."
+    "columns: auto-fill by the least card width of the size S, M, L (--sf-measure-28, -36, -44 = 224, 288, 352 px at a desktop, C396; C306 q-size); on a phone (the grid below 600 px) M and L one column, S two only where two of its least width fit, so one at 390 (owner R12, VL-111, over C306 q-phone); no card field is cut: it wraps at its spaces (R8-1)."
   ],
   "x-rule": {
     "$comment": [
@@ -716,6 +723,13 @@
           "to": "1.5.4",
           "changes": [
             "view round 21: over the SIMAI Framework pair ui-4f5678e8c0ed (ui-source 1b1b9ea75, core.runtime 1.70.0); provenance of src/smart/field-renderers/index.js."
+          ]
+        },
+        {
+          "from": "1.5.4",
+          "to": "1.6.0",
+          "changes": [
+            "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); cardsOptions reads cover.gallery_field, cover.max (1-10, 5) and cover.browse / cover_browse into galleryField, maxPictures, browse; picturesOf(record, options); renderCover draws data-browse, data-pictures, data-extra, the bars and .sf-view-cards__extra («more-photos-text»); one document pointer listener (Symbol.for(\"sf-view-cards.browse\")), the cover touch-action: pan-y; the phone grid of S is auto-fill by --sf-view-cards-min; phoneColumns() is 1."
           ]
         }
       ]

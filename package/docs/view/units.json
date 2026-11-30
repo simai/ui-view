@@ -8,8 +8,8 @@
       "version": "1.42.0",
       "recorded_on": "2026-11-30",
       "change": "minor",
-      "consumer": "Nothing to change for a host. The head's «Вид» has the third rows choice, «Широкие». The first paint stands where the list will (C454): every placeholder takes its part's size and place -- the box and the «≡» glyph 24 (20 at size 1/2), the cells with the table cell's side padding -- the box column is held when the page gives bulk actions before the first answer, and the skeleton fits a 390 screen (it was 664 wide). A filter field chosen with no condition is its chip at once and the rows are not dimmed while the host answers; an answer with the rows and the columns the table already holds is not given to the table again (V-R53).",
-      "summary": "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the first-paint row names its chrome cells (data-chrome select / menu), the skeleton marks data-select and _syncSelects draws it again when that changes; first-paint.css: grid minmax(0, 1fr), --sf-data-view-skeleton--cell-x, pieces at --sf-text-height-1, width rules only on text cells; head.css: the head skeleton's blocks shrink; changeQuery asks a filters_chosen-only change quietly; _renderProjection compares the rows and columns given (canonical) and skips setColumns/setRows, the same sort and saved views; the head draws after _query.",
+      "consumer": "Nothing to change for a host. The head's «Вид» has the third rows choice, «Широкие». The first paint stands where the list will (C454): every placeholder takes its part's size and place -- the box and the «≡» glyph 24 (20 at size 1/2), the cells with the table cell's side padding -- the box column is held when the page gives bulk actions before the first answer, and the skeleton fits a 390 screen (it was 664 wide). A filter field chosen with no condition is its chip at once and the rows are not dimmed while the host answers; an answer with the rows and the columns the table already holds is not given to the table again (V-R53). The cards' «Вид» has «Листать фото при наведении» where the cards have a cover (C443), off unless the view turns browsing on.",
+      "summary": "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the first-paint row names its chrome cells (data-chrome select / menu), the skeleton marks data-select and _syncSelects draws it again when that changes; first-paint.css: grid minmax(0, 1fr), --sf-data-view-skeleton--cell-x, pieces at --sf-text-height-1, width rules only on text cells; head.css: the head skeleton's blocks shrink; changeQuery asks a filters_chosen-only change quietly; _renderProjection compares the rows and columns given (canonical) and skips setColumns/setRows, the same sort and saved views; the head draws after _query.; V7: the cards' «Вид» row cover_browse (head-cover-browse), its value the cards' browse.",
       "evidence": "control/evidence/2026-11-30-view-r23a/README.md"
     },
     {
@@ -1139,6 +1139,15 @@
     },
     {
       "unit": "smart.view-board",
+      "version": "1.5.3",
+      "recorded_on": "2026-11-30",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. The card «⋯» is a plain icon button: no plate at rest, under the pointer or with its menu open (owner R39, VL-121).",
+      "summary": "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the card menu sf-button-icon appearance ghost -> plain.",
+      "evidence": "control/evidence/2026-11-30-view-r23-v7/README.md"
+    },
+    {
+      "unit": "smart.view-board",
       "version": "1.5.2",
       "recorded_on": "2026-11-27",
       "change": "patch",
@@ -1271,6 +1280,15 @@
       "consumer": "New: sf-view layout=\"board\" (or Larena's kanban) draws it; a host answers the lane window (lanes, per_lane) and settles moves.",
       "summary": "New: the board layout (owner decisions C298, C304): lanes by one field from the host's lane window, cards with up to four fields in the «Кратко» place, moves as a change of the lane field the host settles (settleMove), «Показать ещё» per lane (appendLane), soft limits, folded and hidden lanes, one lane per screen on a phone, one Tab stop with the arrows inside.",
       "evidence": "control/evidence/2026-11-18-view-r2-board"
+    },
+    {
+      "unit": "smart.view-cards",
+      "version": "1.6.0",
+      "recorded_on": "2026-11-30",
+      "change": "minor",
+      "consumer": "Nothing to change for a host that does not ask for it. On a phone (390) every size draws one card a row; S still draws two where two of its least width fit (owner R12, VL-111; C306 drew two). A card can browse its record's pictures (C443, R15): layouts.cards cover {gallery_field, max (5), browse: \"scrub\"} or the person's «Листать фото при наведении» (cover_browse) turns it on, off by default; the cover field's and the gallery field's pictures, at most five with «Ещё N фото» over the last, picked by the mouse's place over the cover and by a sideways swipe on touch; a press opens the record.",
+      "summary": "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); cardsOptions reads cover.gallery_field, cover.max (1-10, 5) and cover.browse / cover_browse into galleryField, maxPictures, browse; picturesOf(record, options); renderCover draws data-browse, data-pictures, data-extra, the bars and .sf-view-cards__extra («more-photos-text»); one document pointer listener (Symbol.for(\"sf-view-cards.browse\")), the cover touch-action: pan-y; the phone grid of S is auto-fill by --sf-view-cards-min; phoneColumns() is 1.",
+      "evidence": "control/evidence/2026-11-30-view-r23-v7/README.md"
     },
     {
       "unit": "smart.view-cards",

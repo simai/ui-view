@@ -9,6 +9,9 @@
 
 export const PER_PAGE = 24;
 export const CARD_FIELDS_MAX = 4;
+// A card browses at most five pictures, «Ещё N фото» over the last (C443).
+export const MAX_PICTURES = 5;
+const MAX_PICTURES_LIMIT = 10;
 export const SIZES = Object.freeze(["s", "m", "l"]);
 export const RATIOS = Object.freeze({"1:1": "1 / 1", "4:3": "4 / 3", "3:4": "3 / 4", "16:9": "16 / 9"});
 export const FITS = Object.freeze(["cover", "contain"]);
@@ -56,9 +59,20 @@ export function cardsOptions(options = {}, fields = []) {
         .filter((key) => key !== titleField && key !== coverField && (!known.size || known.has(key)))
         .slice(0, CARD_FIELDS_MAX);
     const perPage = Number.isSafeInteger(given.per_page) && given.per_page > 0 ? given.per_page : PER_PAGE;
+    // C443 (R15, VL-114): the record's pictures are the cover field's and the
+    // gallery field's (cover.gallery_field); a card shows at most cover.max
+    // (5) of them and browses them only where the view turns it on
+    // (cover.browse "scrub", or the person's «Листать фото при наведении»,
+    // cover_browse); off by default.
+    const galleryField = coverField !== null && typeof cover.gallery_field === "string" && cover.gallery_field ? cover.gallery_field : null;
+    const browse = coverField !== null && (given.cover_browse === true || given.cover_browse !== false && cover.browse === "scrub") ? "scrub" : "none";
+    const maxPictures = Number.isSafeInteger(cover.max) && cover.max >= 1 && cover.max <= MAX_PICTURES_LIMIT ? cover.max : MAX_PICTURES;
     return {
         coverField,
         cover: {fit, ratio},
+        galleryField,
+        browse,
+        maxPictures,
         titleField,
         cardFields,
         // Labels over their values unless the view turns them off (D3).
@@ -72,9 +86,13 @@ export function cardsOptions(options = {}, fields = []) {
     };
 }
 
-/** How many columns a phone draws (C306, q-phone В): S two, M and L one. */
-export function phoneColumns(size) {
-    return size === "s" ? 2 : 1;
+/**
+ * How many columns a phone of 390 draws: one for every size (owner R12,
+ * VL-111; S drew two by C306 q-phone В). S still draws two where the grid
+ * is wide enough for two of its least width.
+ */
+export function phoneColumns() {
+    return 1;
 }
 
 /**
@@ -170,6 +188,28 @@ export function gridStep(key, index, {count, columns, ctrl = false, rtl = false,
     }
     if (to < 0 || to >= count) return index;
     return to;
+}
+
+/**
+ * The pictures a card browses (C443): the cover field's, then the gallery
+ * field's, each once, in their order; [] where browsing is off. Files that
+ * are not pictures are left out.
+ */
+export function picturesOf(record, options) {
+    if (!options || options.browse !== "scrub") return [];
+    const seen = new Set();
+    const out = [];
+    for (const key of [options.coverField, options.galleryField]) {
+        if (!key) continue;
+        for (const one of [record?.[key]].flat()) {
+            const picture = coverOf(one);
+            if (picture?.src && !seen.has(picture.src)) {
+                seen.add(picture.src);
+                out.push(picture);
+            }
+        }
+    }
+    return out;
 }
 
 /** A word with {name} placeholders filled in. */

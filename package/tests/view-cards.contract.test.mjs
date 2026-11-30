@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {CARD_FIELDS_MAX, PER_PAGE, cardsOptions, coverOf, fieldAlign, fileIcon, gridStep, isImageField, phoneColumns, titleOf} from '../src/smart/view-cards/js/cards.js';
+import {CARD_FIELDS_MAX, MAX_PICTURES, PER_PAGE, cardsOptions, coverOf, fieldAlign, fileIcon, gridStep, isImageField, phoneColumns, picturesOf, titleOf} from '../src/smart/view-cards/js/cards.js';
 
 // sf-view-cards (owner decisions C297, C306; CD-1..CD-8 of the view-cards
 // order): the options, the cover, the keys and the sf-view wiring.
@@ -55,11 +55,16 @@ test('CD-3: the cover of a record', () => {
   assert.equal(fileIcon('', 'table.xlsx'), 'table_chart');
 });
 
-test('CD-5: a phone draws S in two columns, M and L in one', () => {
-  assert.equal(phoneColumns('s'), 2);
+test('CD-5, R12 (VL-111): a phone of 390 draws one card a row for every size; S two only where two fit', () => {
+  assert.equal(phoneColumns('s'), 1);
   assert.equal(phoneColumns('m'), 1);
   assert.equal(phoneColumns('l'), 1);
   const css = read('src/smart/view-cards/js/templates/default.css');
+  const phone = css.slice(css.indexOf('@container (max-width: 599.98px)'));
+  assert.doesNotMatch(phone, /repeat\(2, minmax/u, 'no fixed two columns on a phone');
+  assert.match(phone, /\[data-card-size="s"\] \.sf-view-cards__grid \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, var\(--sf-view-cards-min\)\), 1fr\)\); \}/u);
+  const skeleton = read('src/smart/view/js/first-paint.css');
+  assert.doesNotMatch(skeleton.slice(skeleton.indexOf('The cards\' first paint')), /repeat\(2, minmax\(0, 1fr\)\)/u, 'the first paint draws the cards as they come');
   assert.match(css, /--sf-view-cards-min: var\(--sf-measure-36, var\(--sf-f8\)\)/u);
   assert.match(css, /\[data-card-size="s"\] \{ --sf-view-cards-min: var\(--sf-measure-28, var\(--sf-f4\)\); \}/u);
   assert.match(css, /\[data-card-size="l"\] \{ --sf-view-cards-min: var\(--sf-measure-44, var\(--sf-g1\)\); \}/u);
@@ -119,4 +124,36 @@ test('the set lists sf-view-cards as a preview component', () => {
   const manifest = JSON.parse(read('src/smart/view-cards/component.json'));
   assert.equal(manifest.tag, 'sf-view-cards');
   for (const name of ['open', 'select', 'more', 'apply']) assert.ok(manifest.events[name], name);
+});
+
+test('C443 (R15, VL-114): a card browses its pictures only where the view turns it on', () => {
+  const gallery = [...fields, {key: 'gallery', label: 'Фото', propertyType: 'file', variant: 'image_list'}];
+  const off = cardsOptions({cover: {gallery_field: 'gallery'}}, gallery);
+  assert.equal(off.browse, 'none', 'off by default');
+  assert.equal(off.galleryField, 'gallery');
+  assert.equal(off.maxPictures, MAX_PICTURES);
+  assert.equal(MAX_PICTURES, 5);
+  const on = cardsOptions({cover: {gallery_field: 'gallery', browse: 'scrub', max: 3}}, gallery);
+  assert.equal(on.browse, 'scrub');
+  assert.equal(on.maxPictures, 3);
+  assert.equal(cardsOptions({cover: {browse: 'scrub'}, cover_browse: false}, gallery).browse, 'none', 'the person turns it off');
+  assert.equal(cardsOptions({cover_browse: true}, gallery).browse, 'scrub', 'the person turns it on');
+  assert.equal(cardsOptions({cover_field: null, cover_browse: true}, gallery).browse, 'none', 'no cover, nothing to browse');
+  assert.equal(cardsOptions({cover: {max: 99}}, gallery).maxPictures, 5);
+  const record = {photo: {href: '/a.jpg'}, gallery: [{href: '/a.jpg'}, {href: '/b.png'}, {label: 'doc.pdf', mime: 'application/pdf', href: '/d.pdf'}, {href: '/c.webp'}]};
+  assert.deepEqual(picturesOf(record, on).map((one) => one.src), ['/a.jpg', '/b.png', '/c.webp'], 'cover first, each once, pictures only');
+  assert.deepEqual(picturesOf(record, off), []);
+  const template = read('src/smart/view-cards/js/templates/default.js');
+  assert.match(template, /data-extra=\$\{String\(extra\)\}/u, '«Ещё N фото» is data-extra (data-more is «Показать ещё»)');
+  assert.match(template, /more-photos-text/u);
+  const css = read('src/smart/view-cards/js/templates/default.css');
+  assert.match(css, /\.sf-view-cards__cover\[data-browse\] \{ touch-action: pan-y; \}/u);
+  const index = read('src/smart/view-cards/index.js');
+  assert.match(index, /Symbol\.for\("sf-view-cards\.browse"\)/u, 'one listener for the page, whichever bundle');
+  for (const lang of ['ru', 'en']) assert.ok(JSON.parse(read(`src/smart/view-cards/lang/${lang}.json`)).runtime['more-photos-text'].includes('{count}'));
+});
+
+test('R39 (VL-121): the board card «⋯» is plain', () => {
+  const board = read('src/smart/view-board/js/templates/default.js');
+  assert.match(board, /class="sf-view-board__menu" size=\$\{context\.size\} appearance="plain"/u);
 });

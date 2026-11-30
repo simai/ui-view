@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -146,7 +146,7 @@
       "options": {
         "type": "object",
         "default": {},
-        "description": "layouts.cards of simai.view-config/1: cover_field (a file field or null; default the first image field), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9}, title_field, card_fields (up to four), card_labels, size s|m|l, density default|compact, more (button), per_page (24). No grouping (C297)."
+        "description": "layouts.cards of simai.view-config/1: cover_field (a file field or null; default the first image field), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9, gallery_field (a second file field of pictures), max (1-10, 5), browse: scrub|none (none by default, C443)}, cover_browse (the person's «Листать фото при наведении»), title_field, card_fields (up to four), card_labels, size s|m|l, density default|compact, more (button), per_page (24). No grouping (C297)."
       },
       "actions": {
         "type": "array",
@@ -540,6 +540,13 @@
         "changes": [
           "view round 21: over the SIMAI Framework pair ui-4f5678e8c0ed (ui-source 1b1b9ea75, core.runtime 1.70.0); provenance of src/smart/field-renderers/index.js."
         ]
+      },
+      {
+        "from": "1.5.4",
+        "to": "1.6.0",
+        "changes": [
+          "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); cardsOptions reads cover.gallery_field, cover.max (1-10, 5) and cover.browse / cover_browse into galleryField, maxPictures, browse; picturesOf(record, options); renderCover draws data-browse, data-pictures, data-extra, the bars and .sf-view-cards__extra («more-photos-text»); one document pointer listener (Symbol.for(\"sf-view-cards.browse\")), the cover touch-action: pan-y; the phone grid of S is auto-fill by --sf-view-cards-min; phoneColumns() is 1."
+        ]
       }
     ]
   },
@@ -549,19 +556,19 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "2a2a1c717c68bf864c13837e5f3ca1005eb88216c66ab65d1a1a2d95c9a6e5bc"
+        "sha256": "33e5ffc65fb41a979e78901b78ef9dbd1d586b0e7af0e629c54305157290ba7d"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",
-        "sha256": "d7b6706bf9e0986105b63913bc275fab38a2e7e006be9b7676b32f43c34b5e2c"
+        "sha256": "fd1d14ce8bd7444c3fc6ccf304af0083b398a701235ac73420bf14da93782562"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.js",
-        "sha256": "afc2f3c53b91c203c908c4af0693ee5df0b6ef505110edecc55ae191e68517ca"
+        "sha256": "496faae0b25511eab61d4ec6de6240cb1a2476f588f5413e8d9292e50fa445a7"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",
-        "sha256": "40b4b940fe34c2e007ea8efc9c5d5698850284af497ce3c2589644c7a6402975"
+        "sha256": "ca931081dc1a5a95cfb16e6b2877147fbd3c6ffb10519c29bb2635a42c636e73"
       },
       {
         "path": "src/smart/field-renderers/index.js",
@@ -573,7 +580,7 @@
       },
       {
         "path": "src/smart/view-cards/docs.md",
-        "sha256": "553ca9cbaa931a87e2100c70ea5031911586e5f55bfa00c9d88047ac3d69a39e"
+        "sha256": "d6876ce29e847b04b8d827a55eebb210290a4a862b926efe6d69669f2dacb544"
       }
     ],
     "generated_runtime": []
