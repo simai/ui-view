@@ -2307,7 +2307,11 @@ class SfDataView extends DataViewElement {
         // C454 (R46): the box's and the «≡»'s cells are named, so the sheet
         // gives each piece its part's size and place (the 24 box, the 24
         // glyph, centred in a cell as wide as the table's).
-        const row = () => `<div>${select ? `<span data-chrome="select">${bar}</span>` : ""}${settingsColumn ? `<span data-chrome="menu">${control()}</span>` : ""}${`<span>${bar}</span>`.repeat(columns)}</div>`;
+        // The box and the glyph are the skeleton's icon piece (sf-skeleton-icon:
+        // a square of the icon's size), not a text bar, whose height is the
+        // capitals' of its text (C136 (1)).
+        const piece = '<i class="sf-skeleton-text sf-skeleton-icon"></i>';
+        const row = () => `<div>${select ? `<span data-chrome="select">${piece}</span>` : ""}${settingsColumn ? `<span data-chrome="menu">${piece}</span>` : ""}${`<span>${bar}</span>`.repeat(columns)}</div>`;
         // A part of more than one line is its lines with no gap between them,
         // as a wrapped value is (list-shape).
         const shape = this.listShape;
