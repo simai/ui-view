@@ -46,6 +46,11 @@ const modules = [
 //   choices «Обычная» and «Компактная» in that order, no «Просторно»; the
 //   list (its sf-view) carries the density, so its head and page row follow;
 //   a stored «Просторно» reads as «Обычная».
+// - C446 (owner 2026-11-29, view round 23) supersedes D4's words and its list
+//   density: «Строки» offers «Компактные», «Обычные», «Широкие» in that order
+//   (compact, normal, wide: the rung below, the rung, the rung above); only
+//   the rows' height changes, and the list's own density (the system's, set
+//   from outside) does not follow the choice.
 // - VR11A-1 (round 11 acceptance, view round 12 VHF-8): the same with row
 //   actions and personal column settings, so every row has the row menu «≡»
 //   (it held a compact row at the normal height), the gear opened by a real
@@ -105,7 +110,7 @@ try {
       else if (stored.shown !== 'normal' || stored.attr || stored.list) note({case: one.name, theme, got: stored, expected: 'a stored spacious shows and draws as normal'});
     }
     const heights = {};
-    for (const density of ['normal', 'compact']) {
+    for (const density of ['normal', 'compact', 'wide']) {
       const open = await page.evaluate((panel) => Boolean(document.querySelector(`${panel}:not([hidden])`)), PANEL);
       if (!open && one.menu) {
         // A person's way in: the settings column's head, clicked.
@@ -125,13 +130,13 @@ try {
       }
       const offered = await page.evaluate((panel) => [...document.querySelectorAll(`${panel} .sf-settings-row-main[data-sf-setting="density"]`)]
         .map((node) => node.getAttribute('data-sf-option')), PANEL);
-      if (offered.join() !== 'normal,compact') note({case: one.name, theme, got: `«Вид» offers ${offered.join()}`, expected: 'normal,compact (D4)'});
+      if (offered.join() !== 'compact,normal,wide') note({case: one.name, theme, got: `«Вид» offers ${offered.join()}`, expected: 'compact,normal,wide (C446)'});
       const row = page.locator(`${PANEL} .sf-settings-row-main[data-sf-setting="density"][data-sf-option="${density}"]`).first();
       if (!(await row.count())) { note({case: one.name, theme, density, got: 'no density row in «Вид»'}); continue; }
       // The word on the row pressed is the density it gives (DEV msg-3d7eee66:
       // the owner read «Компактно» as the normal look and «Обычно» as compact).
       const word = (await row.innerText()).replace(/\s+/gu, ' ').trim();
-      const WORDS = {compact: 'Компактная', normal: 'Обычная'};
+      const WORDS = {compact: 'Компактные', normal: 'Обычные', wide: 'Широкие'};
       if (!word.includes(WORDS[density])) note({case: one.name, theme, density, got: `the row pressed says «${word}»`});
       await row.click();
       await page.waitForTimeout(300);
@@ -150,11 +155,15 @@ try {
           rungs: rungs ? rungs.map((name) => Math.round(px(name))) : null};
       }, one.rungs);
     }
-    const {normal, compact} = heights;
+    const {normal, compact, wide} = heights;
     if (one.menu && normal && normal.menu === null) note({case: one.name, theme, got: 'no row menu «≡» in the rows'});
     if (normal && compact) {
+      // On a compact page the rows are the page's compact rung already
+      // (VL-118, C446: the system's density is set from outside):
+      // «Компактные» keeps them; elsewhere it is the rung below.
       for (const part of ['body', 'head']) {
-        if (!(compact[part] < normal[part])) note({case: one.name, theme, part, got: {compact: compact[part], normal: normal[part]}});
+        const ok = one.page === 'compact' ? compact[part] === normal[part] : compact[part] < normal[part];
+        if (!ok) note({case: one.name, theme, part, got: {compact: compact[part], normal: normal[part]}});
       }
       if (normal.rungs) {
         const [down, here] = normal.rungs;
@@ -162,11 +171,17 @@ try {
       }
       // The row menu follows the list's density with the row (VHF-8, D4).
       if (one.menu && compact.menu !== null && compact.menu > compact.body) note({case: one.name, theme, got: {menu: compact.menu, row: compact.body}, expected: 'the row menu within the compact row'});
-      // The density is the whole list's: its sf-view carries it (D4).
-      const listWord = one.page === 'compact' ? {compact: null, normal: 'normal'} : {compact: 'compact', normal: null};
-      for (const [density, expected] of Object.entries(listWord)) {
-        const got = heights[density].list;
-        if ((got ?? null) !== expected) note({case: one.name, theme, density, got: `the list says data-sf-density=${got}`, expected});
+      // C446: the rows' height is not the list's density -- the list's own
+      // data-sf-density stays what it was for every choice.
+      for (const density of ['compact', 'wide']) {
+        const got = heights[density]?.list ?? null;
+        if (got !== (normal.list ?? null)) note({case: one.name, theme, density, got: `the list says data-sf-density=${got}`, expected: normal.list ?? null});
+      }
+    }
+    // «Широкие» (C446): the rows stand one rung above «Обычные».
+    if (normal && wide) {
+      for (const part of ['body', 'head']) {
+        if (!(wide[part] > normal[part])) note({case: one.name, theme, part, got: {wide: wide[part], normal: normal[part]}, expected: 'wide rows taller'});
       }
     }
     if (errors.length) note({case: one.name, theme, errors});

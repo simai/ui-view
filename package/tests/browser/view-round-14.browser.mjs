@@ -13,7 +13,7 @@
 //   presentation strip framed with «Колонки» and «Вид» at its end; the footer
 //   the table's last band: the range at the start, the pages centred, «По 10»
 //   at the end. C407 / LV3-9: «⋯» is more_horiz, outline by default.
-// - C405: «Вид» is the drill menu; «Плотность» → «Компактная» by real clicks
+// - C405: «Вид» is the drill menu; «Строки» → «Компактные» by real clicks (C446 words)
 //   makes the rows shorter at once. C408: a second list of the same person
 //   (another preferences key) opens compact with nothing chosen.
 // - C406 / LV3-20 / LV3-21: the gear above «≡» is drawn under the list head
@@ -348,8 +348,10 @@ try {
           const byColumns = await settingsPanel(page);
           if (!byColumns?.fields || byColumns.phone !== byGear?.phone) failures.push({...label, item: 'LV3-21', got: {byGear, byColumns}, want: 'the same window from «Колонки»'});
           results.push({...label, item: 'C406', byGear, byColumns});
-          // LV3-11: «Менеджер» switched on for the phone row by a real click.
-          const row = page.locator('sf-settings[data-table-settings] [role="switch"]').filter({hasText: 'Менеджер'}).last();
+          // LV3-11: «Менеджер» switched on for the phone row by a real click
+          // (VL-82, view round 23: the field's own «На телефоне» switch in the
+          // one column list, named for its field).
+          const row = page.locator('sf-settings[data-table-settings] [role="switch"][aria-label*="Менеджер"]').last();
           await row.click({timeout: 5000}).catch((error) => errors.push(`phone field: ${error.message.slice(0, 120)}`));
           await page.waitForTimeout(400);
           await closeAll(page);
@@ -407,11 +409,11 @@ try {
       // S-A 1 (View round 19): a phone's «Вид» leaves out the table-only rows
       // («Текст в одну строку», «Линии между столбцами»), not disabled but absent.
       const tableOnly = ['Текст в одну строку', 'Линии между столбцами'];
-      if (!['Плотность', 'Подгрузка', ...(phone ? [] : tableOnly)].every((row) => tableRows.includes(row))
+      if (!['Строки', 'Подгрузка', ...(phone ? [] : tableOnly)].every((row) => tableRows.includes(row))
         || (phone && tableOnly.some((row) => tableRows.includes(row)))) failures.push({...label, got: tableRows, want: phone ? 'the table\'s rows without the table-only ones' : 'the table\'s rows'});
       if (run === 1) await shot(page, `look-${width}-${theme}`);
       await closeAll(page);
-      await look(page, 'Плотность', 'Компактная').catch((error) => errors.push(`compact: ${error.message.slice(0, 120)}`));
+      await look(page, 'Строки', 'Компактные').catch((error) => errors.push(`compact: ${error.message.slice(0, 120)}`));
       await page.waitForTimeout(500);
       const after = phone ? null : await rowHeight(page);
       const density = await page.evaluate(() => document.querySelector('#v sf-view-table')?.getAttribute('density') ?? document.querySelector('#v')?.getAttribute('data-sf-density') ?? null);
@@ -428,7 +430,7 @@ try {
       await page.waitForTimeout(500);
       await look(page).catch((error) => errors.push(`cards «Вид»: ${error.message.slice(0, 120)}`));
       const cardRows = await lookRows(page);
-      if (!['Подгрузка', 'Подписи полей'].every((row) => cardRows.includes(row)) || cardRows.includes('Плотность')) failures.push({...label, item: 'C405', got: cardRows, want: 'the cards\' own rows'});
+      if (!['Подгрузка', 'Подписи полей'].every((row) => cardRows.includes(row)) || cardRows.includes('Строки')) failures.push({...label, item: 'C405', got: cardRows, want: 'the cards\' own rows'});
       await closeAll(page);
       const moreBefore = await page.evaluate(() => { const holder = document.querySelector('#v > [slot="more"]'); return Boolean(holder && !holder.hidden && holder.querySelector('button')?.getClientRects().length); });
       await look(page, 'Подгрузка', 'Страницами').catch((error) => errors.push(`cards paging: ${error.message.slice(0, 120)}`));

@@ -146,7 +146,8 @@ const parts = (page) => page.evaluate(() => {
 
 // «Вид» by real clicks (C405, view round 14: «Настроить вид» became the
 // sf-settings drill menu), the rows it shows, as their words.
-const LOOK_WORDS = {'Плотность': 'density', 'Подгрузка': 'paging'};
+// C446 (view round 23): the density row is «Строки».
+const LOOK_WORDS = {'Строки': 'density', 'Подгрузка': 'paging'};
 const lookRows = async (page) => {
   const zone = await page.evaluate(() => {
     const node = document.querySelector('#v .sf-view-head-zone');

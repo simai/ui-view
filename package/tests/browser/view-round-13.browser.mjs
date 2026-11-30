@@ -174,8 +174,9 @@ const openCustomize = async (page) => {
   await page.waitForSelector('sf-settings[data-look-menu] [role="menu"]', {state: 'visible', timeout: 5000});
 };
 // The words of «Вид»'s rows and of their choices.
-const WORDS = {density: 'Плотность', single_line: 'Текст в одну строку', paging: 'Подгрузка', size: 'Размер карточек', card_fields: 'Поля на карточке',
-  compact: 'Компактная', normal: 'Обычная', pages: 'Страницами', more: '«Показать ещё»', endless: 'Бесконечно', both: 'Вместе', s: 'Малые', m: 'Средние', l: 'Крупные', amount: 'Сумма'};
+// C446 (view round 23): «Строки» -- «Компактные», «Обычные», «Широкие».
+const WORDS = {density: 'Строки', single_line: 'Текст в одну строку', paging: 'Подгрузка', size: 'Размер карточек', card_fields: 'Поля на карточке',
+  compact: 'Компактные', normal: 'Обычные', wide: 'Широкие', pages: 'Страницами', more: '«Показать ещё»', endless: 'Бесконечно', both: 'Вместе', s: 'Малые', m: 'Средние', l: 'Крупные', amount: 'Сумма'};
 const menuOpen = (page) => page.evaluate(() => [...document.querySelectorAll('sf-settings[data-look-menu] [role="menu"]')].some((node) => node.getClientRects().length));
 // A path of «Вид»'s rows by real clicks, the menu opened when it is closed.
 const choose = async (page, ...path) => {
@@ -362,7 +363,9 @@ try {
       const look = () => page.evaluate(() => {
         const view = document.getElementById('v');
         const row = view.querySelector('sf-view-table :is(tbody tr, li)[data-row-id]');
-        return {density: view.getAttribute('data-sf-density') ?? '', row: Math.round(row?.getBoundingClientRect().height ?? 0),
+        // C446 (view round 23): the rows' choice is the table's own
+        // (data-sf-view-density), not the list's system density.
+        return {density: view.querySelector('sf-view-table')?.getAttribute('data-sf-view-density') ?? '', row: Math.round(row?.getBoundingClientRect().height ?? 0),
           singleLine: view.querySelector('sf-view-table')?.hasAttribute('data-sf-view-single-line') ?? false,
           gear: Boolean([...view.querySelectorAll('sf-view-table thead [data-key="settings"] button, sf-view-table .sf-table-settings-button')].find((node) => node.getClientRects().length))};
       });
@@ -370,9 +373,9 @@ try {
       await openCustomize(page).catch((error) => errors.push(`«Настроить вид» did not open: ${error.message.slice(0, 80)}`));
       const top = await menuWords(page);
       await choose(page, 'density').catch(() => {});
-      const offered = {density: (await menuWords(page)).filter((word) => ['Обычная', 'Компактная'].includes(word)),
+      const offered = {density: (await menuWords(page)).filter((word) => ['Компактные', 'Обычные', 'Широкие'].includes(word)),
         singleLine: top.filter((word) => word === 'Текст в одну строку')};
-      await choose(page, 'compact').catch((error) => errors.push(`«Компактная» could not be picked: ${error.message.slice(0, 80)}`));
+      await choose(page, 'compact').catch((error) => errors.push(`«Компактные» could not be picked: ${error.message.slice(0, 80)}`));
       await page.waitForTimeout(300);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(200);
@@ -384,7 +387,7 @@ try {
       await page.waitForTimeout(500);
       const after = await look();
       const saves = await page.evaluate(() => window.__saves.map((save) => Object.keys(save.patch ?? {}).join('+')).filter(Boolean));
-      if (offered.density.join('|') !== 'Обычная|Компактная' || offered.singleLine.join('|') !== (width >= 768 ? 'Текст в одну строку' : '')) failures.push({...label, got: offered});
+      if (offered.density.join('|') !== 'Компактные|Обычные|Широкие' || offered.singleLine.join('|') !== (width >= 768 ? 'Текст в одну строку' : '')) failures.push({...label, got: offered});
       // On a phone the rows are list rows of the phone ladder (the phone layout
       // stays as it is this round): the choice is taken, the rows keep their height.
       if (after.density !== 'compact' || (width >= 768 && !after.singleLine) || (width >= 768 && !(after.row < before.row))) failures.push({...label, got: {before, after}, want: 'compact rows on one line'});
