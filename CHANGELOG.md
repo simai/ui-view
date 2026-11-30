@@ -16,12 +16,18 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 23 (phase A)
+## 1.21.0 — 2026-11-30
 
-View round 23 phase A (round/view-r23, from main 44dcb08 = view 1.20.2): the
-areas round/view-r23-v1, -v8 and -v10, one after the other, merged. Over the
-SIMAI Framework pair `ui-23a7f858ed53` (ui-source `397ac67a7`, core.runtime
-1.72.0); no Framework change. Not released; package 1.21.0 is a candidate.
+View round 23 phase A (round/view-r23 08bb5cd, from main 44dcb08 = view
+1.20.2; ui-control `control/evidence/2026-11-30-view-r23a`, accepted by DEV
+in `control/evidence/2026-11-30-view-r23a-accept`; release evidence
+`control/evidence/2026-11-30-view-1.21.0-release`): the areas
+round/view-r23-v1, -v8 and -v10, one after the other, merged. Over the
+SIMAI Framework pair `ui-23a7f858ed53` (group build 22; ui-source
+`397ac67a7`, core.runtime 1.72.0); no Framework change; the set still needs
+core.runtime 1.69.0 or newer. New behaviour
+(«Строки» with three steps, the «На телефоне» switch), hence a minor
+version.
 
 - `sf-view-table` 1.41.0: rows «Компактные» 32, «Обычные» 40, «Широкие» 48
   without a density island (C446; the phone's list keeps 52, C457); one
