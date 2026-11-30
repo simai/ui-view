@@ -5,11 +5,20 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.43.0",
+      "recorded_on": "2026-11-30",
+      "change": "minor",
+      "consumer": "Nothing to change for a host. The cards' «Вид» has «Листать фото при наведении» (cover_browse) where the cards have a cover (C443, R15): off unless the view turns browsing on; a press turns the cards' browsing on or off for the list. The cards' first paint draws size S one card a row on a phone of 390 (R12, VL-111).",
+      "summary": "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); head.js: the cards' «Вид» row cover_browse (head-cover-browse, view/lang ru/en), its default the cards' browse; first-paint.css: the S grid on a phone is auto-fill by --sf-data-view-skeleton--card-min.",
+      "evidence": "control/evidence/2026-11-30-view-r23-v7/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.42.0",
       "recorded_on": "2026-11-30",
       "change": "minor",
-      "consumer": "Nothing to change for a host. The head's «Вид» has the third rows choice, «Широкие». The first paint stands where the list will (C454): every placeholder takes its part's size and place -- the box and the «≡» glyph 24 (20 at size 1/2), the cells with the table cell's side padding -- the box column is held when the page gives bulk actions before the first answer, and the skeleton fits a 390 screen (it was 664 wide). A filter field chosen with no condition is its chip at once and the rows are not dimmed while the host answers; an answer with the rows and the columns the table already holds is not given to the table again (V-R53). The cards' «Вид» has «Листать фото при наведении» where the cards have a cover (C443), off unless the view turns browsing on.",
-      "summary": "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the first-paint row names its chrome cells (data-chrome select / menu), the skeleton marks data-select and _syncSelects draws it again when that changes; first-paint.css: grid minmax(0, 1fr), --sf-data-view-skeleton--cell-x, pieces at --sf-text-height-1, width rules only on text cells; head.css: the head skeleton's blocks shrink; changeQuery asks a filters_chosen-only change quietly; _renderProjection compares the rows and columns given (canonical) and skips setColumns/setRows, the same sort and saved views; the head draws after _query.; V7: the cards' «Вид» row cover_browse (head-cover-browse), its value the cards' browse.",
+      "consumer": "Nothing to change for a host. The head's «Вид» has the third rows choice, «Широкие». The first paint stands where the list will (C454): every placeholder takes its part's size and place -- the box and the «≡» glyph 24 (20 at size 1/2), the cells with the table cell's side padding -- the box column is held when the page gives bulk actions before the first answer, and the skeleton fits a 390 screen (it was 664 wide). A filter field chosen with no condition is its chip at once and the rows are not dimmed while the host answers; an answer with the rows and the columns the table already holds is not given to the table again (V-R53).",
+      "summary": "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the first-paint row names its chrome cells (data-chrome select / menu), the skeleton marks data-select and _syncSelects draws it again when that changes; first-paint.css: grid minmax(0, 1fr), --sf-data-view-skeleton--cell-x, pieces at --sf-text-height-1, width rules only on text cells; head.css: the head skeleton's blocks shrink; changeQuery asks a filters_chosen-only change quietly; _renderProjection compares the rows and columns given (canonical) and skips setColumns/setRows, the same sort and saved views; the head draws after _query.",
       "evidence": "control/evidence/2026-11-30-view-r23a/README.md"
     },
     {
