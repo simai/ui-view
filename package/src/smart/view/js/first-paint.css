@@ -33,6 +33,9 @@
        the rung above, with a padding from the two-line rung (C31). */
     --sf-data-view-skeleton--row-pad: 0px;
     --sf-data-view-skeleton--row: var(--sf-ui-1--control-height);
+    /* C454: the table cell's side padding (the Framework table's, half its
+       step's space: 8 at 1440, 6 at 768). */
+    --sf-data-view-skeleton--cell-x: calc(var(--sf-space-1) / 2);
     display: grid;
     /* C454: never wider than its place (at 390 the head's two 20rem blocks
        made an auto track 652 wide in 366). */
@@ -48,6 +51,7 @@
     --sf-data-view-skeleton--label-x: var(--sf-ui-1\/2--text-space-x);
     --sf-data-view-skeleton--icon: var(--sf-text-height-1\/2);
     --sf-data-view-skeleton--label-size: var(--sf-text-size-1\/2);
+    --sf-data-view-skeleton--cell-x: calc(var(--sf-space-1\/2) / 2);
     --sf-data-view-skeleton--row-pad: 0px;
     --sf-data-view-skeleton--row: var(--sf-ui-1\/2--control-height);
   }
@@ -236,7 +240,7 @@
     flex: 1 1 0;
     box-sizing: border-box;
     min-inline-size: 0;
-    padding-inline: var(--sf-a8);
+    padding-inline: var(--sf-data-view-skeleton--cell-x);
   }
 
   /* C454 (owner R46, 2026-11-29): a piece takes the size and the place of
@@ -256,9 +260,14 @@
   .sf-data-view-skeleton-table > div > span[data-chrome="select"] {
     inline-size: calc(var(--sf-data-view-skeleton--piece) + var(--sf-b6) + var(--sf-px) * 2);
   }
-  /* The «≡» column: its button and the cell's padding on each side. */
+  /* The «≡» column: as wide as sf-view-table's (its button and 8 on each
+     side: 56 at 1440, 52 at 768), the glyph where the row's button puts it
+     -- after the cell's padding and the button's own -- not centred: the
+     button starts the cell. */
   .sf-data-view-skeleton-table > div > span[data-chrome="menu"] {
     inline-size: calc(var(--sf-data-view-skeleton--control) + var(--sf-a8) * 2);
+    justify-content: flex-start;
+    padding-inline-start: calc(var(--sf-data-view-skeleton--cell-x) + (var(--sf-data-view-skeleton--control) - var(--sf-data-view-skeleton--piece)) / 2);
   }
   .sf-data-view-skeleton-table > div > span[data-chrome] > .sf-skeleton-text {
     --sf-skeleton-text--height: var(--sf-data-view-skeleton--piece);
