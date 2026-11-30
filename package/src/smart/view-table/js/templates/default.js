@@ -976,8 +976,9 @@ export function renderTableTemplate(context) {
         if (!component.listRowActions(row).rest.length && !component.listRowActions(row).quick.length) return nothing;
         const size = context.size === '1/2' ? '1/2' : '1';
         const name = component.getRowNameText(row);
+        // R39 (VL-121): the list row's «≡» (below 60rem) is the same plain handle.
         return html`<span class="sf-table-list-menu"><button type="button"
-                class=${`sf-icon-button sf-icon-button--size-${size} sf-icon-button--icon sf-icon-button--ghost sf-icon-button--on-surface flex items-cross-center`}
+                class=${`sf-icon-button sf-icon-button--size-${size} sf-icon-button--icon sf-icon-button--plain sf-icon-button--on-surface flex items-cross-center`}
                 aria-label=${name ? `${component.text('contextRowActionsLabel')}: ${name}` : component.text('contextRowActionsLabel')}
                 aria-haspopup="menu" data-sf-row-menu
                 @click=${(event) => {
@@ -1279,7 +1280,8 @@ export function renderTableTemplate(context) {
                     values.push(`sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
                 } else if (mark?.kind === 'menu') {
                     kinds.push('menu');
-                    values.push(`sf-icon-button sf-icon-button--size-${mark.size} sf-icon-button--icon sf-icon-button--ghost flex items-cross-center sf-icon-button--on-surface`, mark.label, mark.click);
+                    // R39 (VL-121): the fast row's «≡» in the plain look, as the component cell.
+                    values.push(`sf-icon-button sf-icon-button--size-${mark.size} sf-icon-button--icon sf-icon-button--plain flex items-cross-center sf-icon-button--on-surface`, mark.label, mark.click);
                 } else if (mark?.kind === 'text') {
                     kinds.push('text');
                     values.push(mark.className, mark.title ?? nothing, mark.text);
@@ -1444,7 +1446,8 @@ export function renderTableTemplate(context) {
                     type: "button-icon",
                     props: {
                         size: "1",
-                        appearance: "ghost",
+                        // R39 (VL-121): the empty row menu cell draws the same plain handle.
+                        appearance: "plain",
                         scheme: "on-surface",
                         icon: "menu",
                         ariaLabel: context.component.text('menuLabel'),

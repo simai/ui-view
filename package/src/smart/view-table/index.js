@@ -581,7 +581,9 @@ class SfTable extends TableElement {
                 type: "button-icon",
                 props: {
                     size: "1",
-                    appearance: "ghost",
+                    // C445 (R21, VL-117): no plate in any state (sf-button-icon
+                    // appearance="plain", C201); only the glyph's ink moves.
+                    appearance: "plain",
                     scheme: "on-surface",
                     icon: "settings",
                     ariaLabel: this.text("settingsColumnLabel"),
@@ -5691,7 +5693,11 @@ class SfTable extends TableElement {
     // names by id (sf-settings for=): a control without one is given one.
     settingsTriggerId(anchor) {
         const trigger = anchor instanceof Element ? anchor : this;
-        if (!trigger.id) trigger.id = `${this.getInstanceId()}--settings-trigger`;
+        // R4 (VL-103): every control that opens the window gets an id of its
+        // own. One id for the gear and «Колонки» put two elements under it once
+        // both had opened the window, and the panel opened at the first in the
+        // page (the head's button) whichever was pressed.
+        if (!trigger.id) trigger.id = `${this.getInstanceId()}--settings-trigger-${this._settingsTriggers = (this._settingsTriggers ?? 0) + 1}`;
         return trigger.id;
     }
 
@@ -5706,21 +5712,27 @@ class SfTable extends TableElement {
             // The box and the row menu are always pinned (offered nothing).
             pinned: Boolean(column.system) || this.isColumnPinned(column),
         }));
-        // One density for the whole list (owner decision D4, 2026-11-21):
-        // «Обычная» and «Компактная», no «Просторно»; the rows' own height
-        // setting is gone, and every part of the list follows the one choice.
-        const density = {normal: "viewDensityNormal", compact: "viewDensityCompact"};
+        // «Строки» (C446, owner R5 / R22, 2026-11-29): the rows' height only --
+        // «Компактные» / «Обычные» / «Широкие», one rung of the size ladder
+        // each way (32 / 40 / 48 at 1440). It is not the page's density, which
+        // is set outside the list (supersedes D4).
+        const density = {compact: "viewDensityCompact", normal: "viewDensityNormal", wide: "viewDensityWide"};
         const toggle = (id, word) => ({id, type: "switch", text: this.text(word), value: view[id] === true});
-        // «На телефоне» (LV3-11): which fields a record shows as a phone row,
-        // flat rows after the fields (a second group would be a tab).
+        // «На телефоне» (R3, VL-102, VL-82): one list for the computer and the
+        // phone -- the box is the column on a computer, the Framework's switch
+        // (sf-settings phoneSwitch) the field in the phone row. A column the
+        // phone row cannot take (the title, a system column) has none. The
+        // second list «в строке записи» is gone.
         const phone = this.phoneColumns();
+        const phoneKeys = new Set(phone.map((column) => String(column.key)));
         const shown = new Set(this.phoneShownKeys());
-        const phoneRows = phone.length ? [{type: "separator"}, {type: "heading", text: this.text("settingsPhoneHeading")},
-            ...phone.map((column) => ({id: `phone:${column.key}`, type: "switch", text: column.label || String(column.key), value: shown.has(String(column.key))}))] : [];
+        for (const option of options) {
+            if (phoneKeys.has(option.id)) option.phone = shown.has(option.id);
+            else option.phoneSwitch = false;
+        }
         const items = [
             {type: "group", text: this.text("settingsFieldsTab"), items: [
-                {id: "columns", type: "fields", text: this.text("settingsFieldsTab"), sortable: true, pinnable: true, options},
-                ...phoneRows,
+                {id: "columns", type: "fields", text: this.text("settingsFieldsTab"), sortable: true, pinnable: true, phoneSwitch: phone.length > 0, options},
             ]},
             {type: "group", text: this.text("settingsViewTab"), items: [
                 {id: "density", type: "choice", text: this.text("viewDensity"), value: this.shownViewDensity,
@@ -5748,7 +5760,7 @@ class SfTable extends TableElement {
     tableSettingsColumns() {
         const items = this.tableSettingsItems();
         const columns = (items.find((item) => item.id === "columns") ?? items[0].items[0]).options;
-        return columns.map(({id, checked, pinned}) => ({id, checked, pinned}));
+        return columns.map(({id, checked, pinned, phone}) => ({id, checked, pinned, ...(typeof phone === "boolean" ? {phone} : {})}));
     }
 
     // A setting a person changed in the panel, applied as the window's own
@@ -5760,6 +5772,7 @@ class SfTable extends TableElement {
         event.stopPropagation();
         const settings = event.currentTarget;
         const {id, value} = event.detail ?? {};
+        if (id === "columns" && this.applyPhoneSetting(value)) return this.settleColumnsSetting(settings);
         if (id === "columns") this.applyColumnsSetting(value);
         else if (String(id ?? "").startsWith("phone:")) {
             const key = String(id).slice(6);
@@ -5772,9 +5785,29 @@ class SfTable extends TableElement {
         }
         // A change the table did not take (a system column's pin or place)
         // goes back in the panel; one it took is already the same.
+        if (id === "columns") this.settleColumnsSetting(settings);
+    }
+
+    settleColumnsSetting(settings) {
         requestAnimationFrame(() => {
-            if (id === "columns" && settings?.isConnected) settings.setValue?.("columns", this.tableSettingsColumns());
+            if (settings?.isConnected) settings.setValue?.("columns", this.tableSettingsColumns());
         });
+    }
+
+    // R3 (VL-102): a «На телефоне» switch of the one list -- the phone row's
+    // fields, kept for this table as the former second list kept them. True
+    // when the change was a switch.
+    applyPhoneSetting(value = []) {
+        const candidates = this.phoneColumns().map((column) => String(column.key));
+        const asked = (Array.isArray(value) ? value : []).filter((one) => typeof one?.phone === "boolean" && candidates.includes(String(one.id)));
+        if (!asked.length) return false;
+        const now = new Set(this.phoneShownKeys());
+        const on = new Set(asked.filter((one) => one.phone).map((one) => String(one.id)));
+        if (asked.every((one) => now.has(String(one.id)) === on.has(String(one.id)))) return false;
+        const keys = new Set(now);
+        for (const one of asked) if (on.has(String(one.id))) keys.add(String(one.id)); else keys.delete(String(one.id));
+        this.setTableView({phoneFields: candidates.filter((key) => keys.has(key))}, {everywhere: false});
+        return true;
     }
 
     applyColumnsSetting(value = []) {
@@ -5840,37 +5873,14 @@ class SfTable extends TableElement {
         this.settingsBesideGear(settings);
     }
 
-    // VL-81 with VL-16 (View round 19): the gear's window opens at the gear,
-    // and the rows' «≡» stand in the gear's column under it. sf-settings
-    // places its panel under its trigger, start-aligned (no side of its own),
-    // so the panel is moved along the row past the gear's column: it still
-    // starts at the gear's row and covers no row handle. It stays put when
-    // that would take it off screen, and a phone sheet is not moved.
+    // C445 (R20, VL-116; supersedes VL-16): the gear's window stands where
+    // sf-settings puts a window at its trigger -- under the gear, by its
+    // start, flipped or shifted at the screen's edge (as a context menu).
+    // View round 19 moved it past the gear's column (a translate) so that it
+    // covered no row «≡»; that move is gone. A translate an older drawing
+    // left is taken off.
     settingsBesideGear(settings) {
-        const cell = this.state.contextMenu?.anchor?.closest?.('th[data-key="settings"]');
-        const panel = settings.querySelector?.('[role="dialog"], .sf-settings-panel');
-        if (!panel) return;
-        panel.style.removeProperty("translate");
-        if (!cell) return;
-        let last = null;
-        let frames = 0;
-        const step = () => {
-            if (!panel.isConnected || panel.hasAttribute("data-sf-sheet") || !panel.matches?.(":popover-open")) return;
-            const box = panel.getBoundingClientRect();
-            const at = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)}`;
-            if ((box.width === 0 || at !== last) && frames < 20) {
-                last = at;
-                frames += 1;
-                requestAnimationFrame(step);
-                return;
-            }
-            const column = cell.getBoundingClientRect();
-            const rtl = getComputedStyle(cell).direction === "rtl";
-            const by = rtl ? Math.min(0, column.left - box.right) : Math.max(0, column.right - box.left);
-            if (!by || (rtl ? box.left + by < 0 : box.right + by > globalThis.innerWidth)) return;
-            panel.style.translate = `${Math.round(by)}px 0`;
-        };
-        requestAnimationFrame(step);
+        settings.querySelector?.('[role="dialog"], .sf-settings-panel')?.style.removeProperty("translate");
     }
 
     renderMainContextMenu(data) {
@@ -6351,9 +6361,10 @@ class SfTable extends TableElement {
         const general = preferences()?.read(GENERAL_TABLE_PREFERENCE)?.view ?? {};
         const own = key ? preferences()?.read(key)?.view ?? {} : this._sessionView ?? {};
         const density = own.density ?? general.density;
-        // A stored «Просторно» (before D4) reads as the nearest, «Обычная».
+        // A stored «Просторно» (before D4) reads as the nearest, «Обычные».
         if (density === "spacious") return "normal";
-        return ["compact", "normal"].includes(density) ? density : null;
+        // «Широкие» is the third step (C446).
+        return ["compact", "normal", "wide"].includes(density) ? density : null;
     }
 
     // The density of the area the table stands in (C22): the nearest
@@ -6370,11 +6381,11 @@ class SfTable extends TableElement {
         return "normal";
     }
 
-    // The density «Вид» shows: the person's choice, else the one in effect
-    // (view round 5, LV-8, C22). A table on a compact page draws compact rows
-    // and said «Обычно».
+    // The rows «Строки» shows (C446): the person's choice, else «Обычные».
+    // The page's density is set outside the list and is not this choice
+    // (R5, VL-104), so a compact page no longer reads «Компактные» here.
     get shownViewDensity() {
-        return this.storedViewDensity ?? this.areaDensity;
+        return this.storedViewDensity ?? "normal";
     }
 
     applyTableView() {
@@ -6394,19 +6405,21 @@ class SfTable extends TableElement {
         // island stands on the sf-view the table is in -- its head, rows, cards
         // and page row -- and on the table, or on the table alone outside a
         // view. A host's own data-sf-density on either is left alone.
+        // C446 (R22, VL-118, owner 2026-11-29): «Строки» moves the rows'
+        // height only -- one rung of the ladder down or up
+        // (data-sf-view-density rules in the table's sheet); the text, the
+        // cell sides and the controls keep their step. So no density island
+        // any more (VHF-8 and D4 put the Framework's compact density on the
+        // table and its sf-view, which stepped the font and every control
+        // down). An island an older drawing left is taken off; a host's own
+        // data-sf-density is left alone.
         const density = this.shownViewDensity;
         const compactArea = this.areaDensity === "compact";
-        const island = compactArea ? (density !== "compact" ? "normal" : null) : (density === "compact" ? "compact" : null);
         const list = this.closest?.("sf-view") ?? null;
         for (const holder of list ? [list, this] : [this]) {
-            const ownIsland = holder.hasAttribute("data-sf-view-density-island");
-            if (island && (ownIsland || !holder.hasAttribute("data-sf-density"))) {
-                if (holder.getAttribute("data-sf-density") !== island) holder.setAttribute("data-sf-density", island);
-                holder.setAttribute("data-sf-view-density-island", "");
-            } else if (!island && ownIsland) {
-                holder.removeAttribute("data-sf-density");
-                holder.removeAttribute("data-sf-view-density-island");
-            }
+            if (!holder.hasAttribute("data-sf-view-density-island")) continue;
+            holder.removeAttribute("data-sf-density");
+            holder.removeAttribute("data-sf-view-density-island");
         }
         // A compact island still says compact rows: the Framework's density is
         // a desktop one (60rem), and below it the rows' own rung steps down.
@@ -8261,7 +8274,9 @@ class SfTable extends TableElement {
                 type: "button-icon",
                 props: {
                     size: "1",
-                    appearance: "ghost",
+                    // R39 (VL-121): the row's «≡» has no plate at rest and its
+                    // hover fill would touch the row's edges: plain (C201).
+                    appearance: "plain",
                     scheme: "on-surface",
                     icon: "menu",
                     ariaLabel: this.getRowMenuLabel(row),

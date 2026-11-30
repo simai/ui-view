@@ -1428,7 +1428,8 @@ export class ListHead {
             // gear holds the columns only (C406), so the density, the lines
             // and «Текст в одну строку» are set here.
             if (this.view.table) {
-                add("density", choice("density", "headDensity", [["normal", this.text("headDensityNormal")], ["compact", this.text("headDensityCompact")]], settings.density));
+                // «Строки» (C446): Компактные / Обычные / Широкие, in that order.
+                add("density", choice("density", "headDensity", [["compact", this.text("headDensityCompact")], ["normal", this.text("headDensityNormal")], ["wide", this.text("headDensityWide")]], settings.density));
                 // S-A 1 (VL-84, view part): a phone draws the table as a list,
                 // where one line and the lines between columns do nothing:
                 // hidden there, not disabled (a layout scope; the Framework's
@@ -1560,7 +1561,7 @@ export class ListHead {
             // choice the person once made here, which the table applied.
             const table = this.view.table;
             if (table?.tableView) {
-                merged.density = table.shownViewDensity === "compact" ? "compact" : "normal";
+                merged.density = ["compact", "wide"].includes(table.shownViewDensity) ? table.shownViewDensity : "normal";
                 merged.single_line = table.tableView.singleLine === true;
                 merged.lines = table.tableView.lines === true;
             } else {
