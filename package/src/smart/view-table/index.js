@@ -6562,6 +6562,13 @@ class SfTable extends TableElement {
                 if (!this.clipsSideways || rail.hidden) return;
                 const cell = event.target?.closest?.("td, th");
                 if (!cell || cell.hasAttribute("data-sf-pinned")) return;
+                // V-R54-1 (owner R54): the state's one cell spans every
+                // column (7858 px at 1440 with 47 columns), and its content
+                // stands sticky in the part a person sees. Bringing the
+                // cell's end into view threw the rail to the last column
+                // and the next state off the screen: such a cell moves
+                // nothing.
+                if (cell.colSpan > 1 || cell.querySelector?.(":scope > .sf-table-state")) return;
                 const area = scroll.getBoundingClientRect();
                 const box = cell.getBoundingClientRect();
                 const pinned = [...(cell.parentElement?.children ?? [])].filter((one) => one.hasAttribute("data-sf-pinned"))

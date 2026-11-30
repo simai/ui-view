@@ -785,6 +785,13 @@ class SfDataView extends DataViewElement {
         }
         if (this.layoutKind === "board") this._syncBoard?.();
         if (this.layoutKind === "cards") syncCards(this);
+        // C454 (R46): bulk actions the page gives before the host's first
+        // answer declare the boxes, so the first paint holds their column; it
+        // was drawn without it, and the data moved every cell 50 px along.
+        const skeleton = this.getAttribute("data-sf-awaiting") !== null
+            ? this.querySelector?.(':scope > .sf-data-view-skeleton[slot="first-paint"]') : null;
+        const held = selects && !(table && hostWroteOff(table, "selectable"));
+        if (skeleton && skeleton.hasAttribute("data-select") !== held) skeleton.innerHTML = this._firstPaintMarkup(skeleton);
     }
 
     _applyBulkActions() {
@@ -2276,6 +2283,10 @@ class SfDataView extends DataViewElement {
             + "</div>";
         if (layoutSwitch) skeleton.setAttribute("data-layout-switch", "");
         else skeleton.removeAttribute?.("data-layout-switch");
+        // Whether the box column is held (C454): _syncSelects draws the
+        // skeleton again when the page declares selection before the answer.
+        if (select) skeleton.setAttribute("data-select", "");
+        else skeleton.removeAttribute?.("data-select");
         skeleton.setAttribute("data-layout", ["auto", "table", "list", "board", "cards", "calendar"].includes(layout) ? layout : "table");
         // The cards' shape (CD-2): a grid of cards, no table and no page row.
         if (layout === "cards") return cardsSkeleton(this, bar);
@@ -2293,7 +2304,10 @@ class SfDataView extends DataViewElement {
         const listFields = Number.parseInt(table?.getAttribute("list-fields") ?? "", 10);
         const fields = Math.min(columns - 1, Number.isFinite(listFields) && listFields >= 0 ? listFields : FIRST_PAINT_LIST_FIELDS);
         // The head is a row like the others (sf-view-table 1.17.1).
-        const row = () => `<div>${select ? `<span data-chrome>${bar}</span>` : ""}${settingsColumn ? `<span data-chrome>${control()}</span>` : ""}${`<span>${bar}</span>`.repeat(columns)}</div>`;
+        // C454 (R46): the box's and the «≡»'s cells are named, so the sheet
+        // gives each piece its part's size and place (the 24 box, the 24
+        // glyph, centred in a cell as wide as the table's).
+        const row = () => `<div>${select ? `<span data-chrome="select">${bar}</span>` : ""}${settingsColumn ? `<span data-chrome="menu">${control()}</span>` : ""}${`<span>${bar}</span>`.repeat(columns)}</div>`;
         // A part of more than one line is its lines with no gap between them,
         // as a wrapped value is (list-shape).
         const shape = this.listShape;
