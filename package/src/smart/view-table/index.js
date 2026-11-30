@@ -8611,6 +8611,10 @@ class SfTable extends TableElement {
             ? named
             : 'auto';
 
+        // V-R53 (2): rows that stay populated are not drawn again for the
+        // state alone -- writing the same value still ran the attribute
+        // callback, and the whole table rendered and measured once more.
+        if (normalized === 'populated' && this.getAttribute('data-state') === 'populated') return this;
         if (normalized === 'auto') {
             this.removeAttribute('data-state');
         } else {

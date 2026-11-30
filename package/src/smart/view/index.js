@@ -3209,12 +3209,14 @@ class SfDataView extends DataViewElement {
         const revalidating = this._revalidate === true && ["connected", "host-connected"].includes(reason);
         this._revalidate = false;
         this._revalidating = revalidating;
+        const quiet = this._quietQuery === true && this._dataState === "populated";
+        this._quietQuery = false;
         // Continuing the list is answered inside the button that asked for it.
         // The table is not loading — the rows on screen stay exactly as they
         // are — so it neither dims them nor replaces them with a loader.
         if (this.continuing) {
             this.pagination?.setState?.({showMoreBusy: true});
-        } else if (!revalidating) {
+        } else if (!revalidating && !quiet) {
             this._setState("loading", pageText(DATA_VIEW_TEXT, "stateLoading", this));
         }
         return this._raise("query.change", {sequence, query: this._layoutQuery(), reason}, {query: true});
@@ -3230,6 +3232,14 @@ class SfDataView extends DataViewElement {
 
     changeQuery(patch, reason = "query-change") {
         if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new TypeError("Query patch must be an object");
+        // V-R53 (2) (owner R53): a change of the chosen filter fields alone
+        // -- a field added or taken away with no condition -- asks for the
+        // rows already on screen. It is asked in the background: the rows
+        // are not dimmed under a loader while it goes (that state, and its
+        // end, each drew the whole table again).
+        const before = this.query;
+        this._quietQuery = Object.hasOwn(patch, "filters_chosen") && (Number(before.page) || 1) === 1
+            && Object.keys(patch).every((key) => key === "filters_chosen" || canonical(patch[key]) === canonical(before[key]));
         this.query = {...this.query, ...copy(patch)};
         this._anchorFirst = null;
         if (!["page-change", "page-size-change", "show-more"].includes(reason)) this.query.page = 1;
