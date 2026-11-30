@@ -264,6 +264,13 @@
     --sf-table--select-column-width: var(--sf-text-height-1);
     width: var(--sf-table--select-column-width);
   }
+  /* R2 (VL-101): the box column is sized box + b6 + 2px, but its cells took
+     the list edge at the start and the cells' side at the end, so the 24 box
+     stood against the column's end. The column's spare width is split
+     evenly: the head's box and every row's box stand in its middle. */
+  :is(sf-view-table, sf-table) > * .table > :not(caption) > * > :is(th, td)[data-key="select"]:first-child {
+    padding-inline: calc((var(--sf-b6) + var(--sf-px) * 2) / 2);
+  }
 
   :is(sf-view-table, sf-table) > .sf-table thead th[data-key="settings"] {
     --sf-table--settigs-column-width: calc(var(--sf-text-height-1) + var(--sf-ui-1--space-y-tightness-default));
@@ -1713,42 +1720,45 @@
   :is(sf-view-table, sf-table)[size="1/2"][data-sf-view-density="compact"]:not([data-sf-view-density-island], [data-sf-view-density-area]) > * .table > :is(thead, tbody) > tr:not(:has(.sf-table-link-cell-subtext, .sf-table-tree-path)) {
     block-size: var(--sf-ui-1\/3--control-height);
   }
-  /* «Компактно» in a normal area is the Framework's compact density on the
-     table (VHF-8): the row and every control in it are one step down, so the
-     row is the compact rung of its step. Below 60rem the Framework has no
-     density, and the row's own rung steps down as before. */
+  /* «Строки» (C446, owner R22, 2026-11-29): the rows' height only. The
+     compact rung above keeps the row's text, cell sides and controls; an
+     icon button in a row (the row's «≡», the head's gear) gives up block
+     padding so it fits the lower row: (32 - 24) / 2 at size 1. */
+  :is(sf-view-table, sf-table)[data-sf-view-density="compact"]:not([data-sf-view-density-area]) > * .table > :is(thead, tbody) > tr > * {
+    --sf-icon-button-padding-block: calc((var(--sf-ui-1\/2--control-height) - var(--sf-text-height-1)) / 2);
+  }
+  :is(sf-view-table, sf-table)[size="1/2"][data-sf-view-density="compact"]:not([data-sf-view-density-area]) > * .table > :is(thead, tbody) > tr > * {
+    --sf-icon-button-padding-block: calc((var(--sf-ui-1\/3--control-height) - var(--sf-text-height-1\/2)) / 2);
+  }
+  /* «Широкие» (C446, VL-120): one rung up -- 48 for 40 at 1440, 44 for 36 at
+     768 -- and nothing else moves; a two-line row keeps its two-line rung. */
+  :is(sf-view-table, sf-table)[data-sf-view-density="wide"] > * .table > :is(thead, tbody) > tr:not(:has(.sf-table-link-cell-subtext, .sf-table-tree-path)) {
+    block-size: var(--sf-ui-2--control-height);
+  }
+  :is(sf-view-table, sf-table)[size="1/2"][data-sf-view-density="wide"] > * .table > :is(thead, tbody) > tr:not(:has(.sf-table-link-cell-subtext, .sf-table-tree-path)) {
+    block-size: var(--sf-ui-1--control-height);
+  }
+  /* The list of records below 60rem (VL-96): with «Компактные» its row and
+     its buttons step one rung down -- 44 for the phone's 52. «Широкие» keeps
+     the list row at 52 (C457): the phone's row is the ladder's top rung
+     (ui-3) and there is none above it. */
   @media (width < 60rem) {
-    :is(sf-view-table, sf-table)[data-sf-view-density="compact"][data-sf-view-density-island] > * .table > :is(thead, tbody) > tr:not(:has(.sf-table-link-cell-subtext, .sf-table-tree-path)) {
-      block-size: var(--sf-ui-1\/2--control-height);
-    }
-    :is(sf-view-table, sf-table)[size="1/2"][data-sf-view-density="compact"][data-sf-view-density-island] > * .table > :is(thead, tbody) > tr:not(:has(.sf-table-link-cell-subtext, .sf-table-tree-path)) {
-      block-size: var(--sf-ui-1\/3--control-height);
-    }
-
-    /* The list of records (VL-96, view round 20): its row and its buttons
-       one rung down -- 44 for the phone's 52 -- in a compact island or a
-       compact area, where the Framework has no density. A table's rows in a
-       compact area keep the normal ladder here (C146 (1), the head ladder
-       probe): only an island steps them. */
-    :is(sf-view-table, sf-table)[data-sf-view-density="compact"]:is([data-sf-view-density-island], [data-sf-view-density-area]) .sf-table-list--resource {
+    :is(sf-view-table, sf-table)[data-sf-view-density="compact"] .sf-table-list--resource {
       --sf-table-resource--row: var(--sf-ui-2--control-height);
       --sf-table-resource--button: var(--sf-ui-1\/2--control-height);
     }
-    :is(sf-view-table, sf-table)[size="1/2"][data-sf-view-density="compact"]:is([data-sf-view-density-island], [data-sf-view-density-area]) .sf-table-list--resource {
+    :is(sf-view-table, sf-table)[size="1/2"][data-sf-view-density="compact"] .sf-table-list--resource {
       --sf-table-resource--row: var(--sf-ui-1--control-height);
       --sf-table-resource--button: var(--sf-ui-1\/3--control-height);
     }
   }
-
   /* A phone: the mobile row of either size (52) to 44. */
   @media (max-width: 31.98rem) {
-    :is(sf-view-table, sf-table):is([size="1/2"], :not([size="1/2"]))[data-sf-view-density="compact"]:is([data-sf-view-density-island], [data-sf-view-density-area]) .sf-table-list--resource {
+    :is(sf-view-table, sf-table):is([size="1/2"], :not([size="1/2"]))[data-sf-view-density="compact"] .sf-table-list--resource {
       --sf-table-resource--row: var(--sf-ui-2--control-height);
       --sf-table-resource--button: var(--sf-ui-1\/2--control-height);
     }
   }
-  /* No «Просторно» since owner decision D4 (2026-11-21): one density for the
-     whole list, «Обычная» or «Компактная»; a stored spacious reads as normal. */
 
   /* Alternate rows on the container surface, under the hover and selection
      layers, which are images over it. Opaque: the container surface is an
