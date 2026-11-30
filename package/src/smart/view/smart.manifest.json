@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.41.1",
+  "version": "1.42.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2071,6 +2071,13 @@
         "to": "1.41.1",
         "changes": [
           "view round 21: over the SIMAI Framework pair ui-4f5678e8c0ed (ui-source 1b1b9ea75, core.runtime 1.70.0); the Framework parts in the set's package core (view-common) follow the pair (field renderers 1.30.3, group build 20 menus)."
+        ]
+      },
+      {
+        "from": "1.41.1",
+        "to": "1.42.0",
+        "changes": [
+          "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the first-paint row names its chrome cells (data-chrome select / menu), the skeleton marks data-select and _syncSelects draws it again when that changes; first-paint.css: grid minmax(0, 1fr), --sf-data-view-skeleton--cell-x, pieces at --sf-text-height-1, width rules only on text cells; head.css: the head skeleton's blocks shrink; changeQuery asks a filters_chosen-only change quietly; _renderProjection compares the rows and columns given (canonical) and skips setColumns/setRows, the same sort and saved views; the head draws after _query."
         ]
       }
     ]

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.40.2",
+  "version": "1.41.0",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3132,6 +3132,13 @@
         "to": "1.40.2",
         "changes": [
           "view round 22: over the SIMAI Framework pair ui-4f5678e8c0ed (ui-source 1b1b9ea75, core.runtime 1.70.0); holdBlockSize(table) sets the table's min-block-size to its height for the measuring moment in measureContentWidths, leastContentWidths and fitColumnToContent, and gives it back after."
+        ]
+      },
+      {
+        "from": "1.40.2",
+        "to": "1.41.0",
+        "changes": [
+          "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); tableSettingsItems: density compact/normal/wide, phoneSwitch on the fields item, applyPhoneSetting/settleColumnsSetting; storedViewDensity reads wide; applyTableView without the island; settingsBesideGear only clears the translate; select cells padding (b6 + 2px) / 2, the head's box and gear give back their border pixel; syncRail skips a cell across columns or holding the state; .sf-table-state with sf-empty-state sets --sf-empty-state-padding-block; the state row has no hover; setActionsRow returns unless drawsRowActionButtons(); setDataState keeps a populated state without writing it again."
         ]
       }
     ]

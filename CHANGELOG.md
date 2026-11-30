@@ -16,6 +16,27 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — view round 23 (phase A)
+
+View round 23 phase A (round/view-r23, from main 44dcb08 = view 1.20.2): the
+areas round/view-r23-v1, -v8 and -v10, one after the other, merged. Over the
+SIMAI Framework pair `ui-23a7f858ed53` (ui-source `397ac67a7`, core.runtime
+1.72.0); no Framework change. Not released; package 1.21.0 is a candidate.
+
+- `sf-view-table` 1.41.0: rows «Компактные» 32, «Обычные» 40, «Широкие» 48
+  without a density island (C446; the phone's list keeps 52, C457); one
+  column list with a «На телефоне» switch (VL-82); the box column centred,
+  the gear and every «≡» plain, the gear's window under the gear (C445), a
+  trigger id per control; a focus in the empty state no longer throws the
+  side rail to its far end (V-R54-1); the empty brick's room above and below
+  and no hover on its row (V-R54-3); the head's box and gear on the rows' x;
+  no whole-table render on row hover where no row buttons are drawn.
+- `sf-view` 1.42.0: «Широкие» in the head's «Вид»; the first paint holds
+  every part's size and place, the box column when bulk actions are given,
+  and fits 390 (C454); a filter field chosen with no condition is its chip
+  at once, asked in the background, and an answer with the same rows and
+  columns does not draw the table again (V-R53).
+
 ## 1.20.2 — 2026-11-29
 
 View round 22 (round/view-r22 eb55f29, from main 3b4423f = view 1.20.1;
