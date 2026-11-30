@@ -2081,7 +2081,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "0855ee1b5cd83c9ab99c6f321d7de823c343c755a649e15677f5772b5e8a0a6a"
+        "sha256": "c76a4635ffb4b1bcfe6e3ba4455fe5ac6eda667bc96b84abe5199476f4ccbbb1"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2101,7 +2101,7 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "4bd38fd67485f34d54db45a18d5fa6faafd898096e8fde5ae513907e14d9d87c"
+        "sha256": "4869fcf66646b2ac0e823774546d809bc48ff27f3a3fa39fe7899e8b00573b40"
       },
       {
         "path": "src/smart/view/js/cards.js",

@@ -271,6 +271,13 @@
   :is(sf-view-table, sf-table) > * .table > :not(caption) > * > :is(th, td)[data-key="select"]:first-child {
     padding-inline: calc((var(--sf-b6) + var(--sf-px) * 2) / 2);
   }
+  /* R46 side find: a head cell has its transparent side borders (LV4-22),
+     a body cell none, so the head's box and gear stood 1 px past the rows'
+     (26 / 75 against 25 / 74). The head's chrome cells give that pixel back
+     in their start padding. */
+  :is(sf-view-table, sf-table) > * .table > thead > tr > th[data-key="select"]:first-child {
+    padding-inline-start: calc((var(--sf-b6) + var(--sf-px) * 2) / 2 - var(--sf-px));
+  }
 
   :is(sf-view-table, sf-table) > .sf-table thead th[data-key="settings"] {
     --sf-table--settigs-column-width: calc(var(--sf-text-height-1) + var(--sf-ui-1--space-y-tightness-default));
@@ -2053,6 +2060,17 @@
      sit on the table's closing line (C105, C120; VT-11). */
   :is(sf-view-table, sf-table) .sf-table-state {
     padding-block-end: var(--sf-space-1);
+  }
+  /* V-R54-3 (owner R54): the brick's own room, the same above and below
+     (--sf-space-2: 20 / 16 / 16 at 1440 / 768 / 390); its icon touched the
+     head's line. The room is the brick's, so the state adds none under it. */
+  :is(sf-view-table, sf-table) .sf-table-state:has(> sf-empty-state) {
+    --sf-empty-state-padding-block: var(--sf-space-2);
+    padding-block-end: 0;
+  }
+  /* The state's row is not a record: no hover fill under the pointer. */
+  :is(sf-view-table, sf-table) tbody tr:has(> td > .sf-table-state):hover {
+    background-image: none;
   }
 
   /* The totals at the foot (C296, q-totals B): the numbers the host gives,

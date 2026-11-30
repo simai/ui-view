@@ -3142,7 +3142,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "6b200712e4736fe3a37bf23f8ab1429838839d8e104d0398d7157f14232a0f28"
+        "sha256": "64918521c76ea2412d05162d9c464c86d6f3c356f200d924ab2b49a640c2023b"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
@@ -3150,7 +3150,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "b15791c53792b61717464fd6498996764bee464f1536c5456f9861dc47fe8961"
+        "sha256": "95884ca800ca53021f815381693db5eacaa67eeaf756c13694b6bf00c8d8ec3c"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
