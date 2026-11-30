@@ -1454,6 +1454,10 @@ export class ListHead {
         } else if (kind === "cards") {
             add("size", choice("size", "headCardSize", [["s", this.text("headSizeS")], ["m", this.text("headSizeM")], ["l", this.text("headSizeL")]], settings.size));
             add("card_labels", toggle("card_labels", "headCardLabels", settings.card_labels));
+            // C443 (R15, VL-114): browsing the pictures is the view's setting,
+            // off unless the view or the person turns it on; offered where
+            // the cards have a cover.
+            if (this.view.cards?.cardsOptions?.coverField) add("cover_browse", toggle("cover_browse", "headCoverBrowse", settings.cover_browse));
             if (this.view.pagingOffered) add("paging", choice("paging", "headPaging", paging, settings.paging));
             add("card_fields", switches("card_fields", "headCardFields", all, settings.card_fields));
         } else if (kind === "calendar") {
@@ -1581,6 +1585,8 @@ export class ListHead {
             merged.card_fields ??= Array.isArray(drawn) ? [...drawn] : [];
             // Labels over the values by default (D3); the cards' own paging (view round 14).
             merged.card_labels ??= this.view.cards?.cardsOptions?.cardLabels !== false;
+            // Browsing the pictures as the cards do it now (C443): off by default.
+            merged.cover_browse ??= this.view.cards?.cardsOptions?.browse === "scrub";
             merged.paging ??= this.view.pagingOf?.("cards") ?? "both";
         }
         for (const key of ["columns", "row_actions", "card_fields"]) if (Array.isArray(merged[key])) merged[key] = merged[key].map(String);

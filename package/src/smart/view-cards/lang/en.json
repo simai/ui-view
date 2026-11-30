@@ -12,6 +12,7 @@
     "deselect-text": "Deselect",
     "more-text": "Show {count} more",
     "more-plain-text": "Show more",
+    "more-photos-text": "{count} more photos",
     "no-cover-text": "No photo",
     "open-text": "Open",
     "position-text": "{title}, {index} of {count}",

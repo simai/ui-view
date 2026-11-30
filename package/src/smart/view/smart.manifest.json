@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.42.0",
+  "version": "1.43.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2079,6 +2079,13 @@
         "changes": [
           "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the first-paint row names its chrome cells (data-chrome select / menu), the skeleton marks data-select and _syncSelects draws it again when that changes; first-paint.css: grid minmax(0, 1fr), --sf-data-view-skeleton--cell-x, pieces at --sf-text-height-1, width rules only on text cells; head.css: the head skeleton's blocks shrink; changeQuery asks a filters_chosen-only change quietly; _renderProjection compares the rows and columns given (canonical) and skips setColumns/setRows, the same sort and saved views; the head draws after _query."
         ]
+      },
+      {
+        "from": "1.42.0",
+        "to": "1.43.0",
+        "changes": [
+          "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); head.js: the cards' «Вид» row cover_browse (head-cover-browse, view/lang ru/en), its default the cards' browse; first-paint.css: the S grid on a phone is auto-fill by --sf-data-view-skeleton--card-min."
+        ]
       }
     ]
   },
@@ -2108,7 +2115,7 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "54c0fab7de09f230f904f69e73fc35921b50a4f50d0c23aac20f87a8a9c7329f"
+        "sha256": "d9314bebd3bfe302fb05becaa8038f8f6cb3f85c709ba48fd9e19680bffdbf72"
       },
       {
         "path": "src/smart/view/js/cards.js",

@@ -44,6 +44,16 @@ action, «Создать» and «Сбросить фильтр» are events.
 - `cover.fit`: `cover` crops the picture to the frame (default); `contain`
   shows it whole on a tint, for goods on white and logos. `cover.ratio`:
   `1:1`, `4:3` (default), `3:4`, `16:9`.
+- `cover.gallery_field`, `cover.max`, `cover.browse` (since 1.6.0, owner
+  decision C443): a card can browse its record's pictures -- the cover
+  field's, then the gallery field's, each once, at most `max` (5; 1-10),
+  with «Ещё N фото» over the last one shown. `browse: "scrub"` turns it on;
+  it is off by default, and the person's «Листать фото при наведении» in the
+  view's «Вид» (`cover_browse`) turns it on or off for the list. A mouse
+  picks the picture by where it is over the cover (one segment a picture,
+  one bar a picture at the foot) and the first comes back when it leaves; a
+  finger swipes sideways one picture a move while the page still scrolls up
+  and down. A press opens the record; the press a swipe ends in does not.
 - `title_field`: the record's title, two lines then «…».
 - `card_fields`: up to four fields under the title, each drawn by the
   Framework field renderers in the «Кратко» place (C300 (2)): text at the
@@ -53,8 +63,9 @@ action, «Создать» and «Сбросить фильтр» are events.
   reader still reads them and a tooltip shows them).
 - `size`: `s`, `m`, `l` = least card width 224, 288, 352 px at a desktop
   (the width ladder steps `--sf-measure-28`, `-36`, `-44`, C396); the columns
-  follow the width. On a phone (the grid below 600 px) S draws two columns,
-  M and L one (C306). No field is cut: a
+  follow the width. On a phone (the grid below 600 px) M and L draw one
+  column, and S two only where two of its least width fit, so one at 390
+  (owner R12, VL-111; C306 drew two). No field is cut: a
   value wraps at its spaces.
 - `density`: `compact` takes the card's padding a step down.
 - `more`: `button` («Показать ещё»); `per_page` 24 divides into 2, 3, 4 and 6
