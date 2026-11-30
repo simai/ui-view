@@ -94,7 +94,7 @@
      the shown one in full white; «Ещё N фото» over the last one on the
      scrim; a touch swipes sideways while the page still scrolls up and down.
      The pictures are any colour, so the marks are white over a black edge
-     (the alpha ladder: ink 64, fill 12, scrim 48). */
+     (the alpha ladder: ink 64, fill 16, scrim 48; black 12 is a kept alias). */
   .sf-view-cards__cover[data-browse] { touch-action: pan-y; }
 
   .sf-view-cards__bars {
@@ -111,7 +111,7 @@
     block-size: var(--sf-a2);
     border-radius: var(--sf-a2);
     background: var(--sf-white--alfa-64);
-    box-shadow: 0 0 0 var(--sf-px) var(--sf-black--alfa-12);
+    box-shadow: 0 0 0 var(--sf-px) var(--sf-black--alfa-16);
   }
 
   .sf-view-cards__bar[data-on] { background: var(--sf-white); }
