@@ -3142,7 +3142,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "64918521c76ea2412d05162d9c464c86d6f3c356f200d924ab2b49a640c2023b"
+        "sha256": "c25b58de700dc44602f8ebccc82c63d0ea06c8876fd3835427e24c7158537296"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

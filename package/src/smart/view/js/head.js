@@ -2170,5 +2170,10 @@ export class ListHead {
 
     _query(patch) {
         this.view.changeQuery(patch, "head");
+        // V-R53 (1) (owner R53): the head draws what was chosen at once -- a
+        // field added with no condition is its chip now; it waited for the
+        // host's echo (0.9-1.0 s from the press on the stand). The echo draws
+        // the head again with the host's word.
+        this.render();
     }
 }

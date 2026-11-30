@@ -4216,8 +4216,24 @@ class SfDataView extends DataViewElement {
             // no host to ask. Only the formatting is read from it -- the table
             // raises its intents as it always has and the view re-raises them.
             table.cellHost = this.hostPort ?? null;
-            table.setColumns?.(this._listColumns(this.columns));
-            if (Array.isArray(this.appended)) {
+            // V-R53 (2) (owner R53): an answer that brings the rows (by id and
+            // content) and the columns the table already holds -- a filter
+            // field added with no condition, a settings write -- is not given
+            // to the table again. It drew the whole table and measured every
+            // width once more (fitCellValues, longTextFloor: 300-360 ms of
+            // forced layout on the stand) for the same picture.
+            const listColumns = this._listColumns(this.columns);
+            const given = Array.isArray(this.appended) ? null : canonical({columns: listColumns, rows: this.cappedRecords});
+            // Only while the table still holds those rows: a table emptied or
+            // given other rows since (a part switched) takes them again.
+            const held = table.getTableData?.()?.rows ?? [];
+            const unchanged = given !== null && table._sfViewGiven === given && held.length === this.cappedRecords.length
+                && held.every((row, index) => String(row?.id) === String(this.cappedRecords[index]?.id));
+            table._sfViewGiven = given;
+            if (!unchanged) table.setColumns?.(listColumns);
+            if (unchanged) {
+                this._newResult = false;
+            } else if (Array.isArray(this.appended)) {
                 // Appending leaves the rows already on screen untouched, so a
                 // row that was checked stays checked: the checkbox state lives
                 // on the row itself.
@@ -4264,8 +4280,17 @@ class SfDataView extends DataViewElement {
                 }
             }
             const first = this.query.sort[0];
-            table.setSort?.(first?.key ?? null, first?.direction ?? null);
-            table.setTemplates?.(Object.fromEntries(this.savedViews.map((view) => [view.key, view])));
+            // The same sort and the same saved views are not set again (each
+            // set drew the table).
+            const sort = table.state?.sort ?? {};
+            if ((sort.key ?? null) !== (first?.key ?? null) || (sort.direction ?? null) !== (first?.direction ?? null)) {
+                table.setSort?.(first?.key ?? null, first?.direction ?? null);
+            }
+            const templates = canonical(this.savedViews);
+            if (table._sfViewTemplates !== templates) {
+                table._sfViewTemplates = templates;
+                table.setTemplates?.(Object.fromEntries(this.savedViews.map((view) => [view.key, view])));
+            }
         }
         const pagination = this.pagination;
         // Before the first answer there is no count to write. Writing one anyway

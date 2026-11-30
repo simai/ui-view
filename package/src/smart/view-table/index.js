@@ -1446,9 +1446,22 @@ class SfTable extends TableElement {
         const next = key ? String(key) : null;
         if (this[field] === next) return;
         this[field] = next;
+        // V-R53 (4), perf study item 6 (DEV msg-b241f096): only the actions
+        // column draws a row's buttons (actionsShownFor). Without it -- every
+        // action in the «≡» menu, or the buttons shown in every row -- the
+        // row under the pointer changes nothing on screen, and the whole
+        // table was drawn again for each row the pointer crossed (~50 ms).
+        if (!this.drawsRowActionButtons()) return;
         // The buttons of one row, not the table's layout: no measuring after it.
         this._layoutUnchanged = true;
         this.requestComponentUpdate("row-actions");
+    }
+
+    // Whether a row's buttons depend on the row a person is on: the actions
+    // column is drawn, and its buttons are not shown in every row.
+    drawsRowActionButtons() {
+        if (this.getAttribute("row-actions-visible") === "always") return false;
+        return Boolean(this.refs.table?.value?.querySelector?.(':scope > :is(thead, tbody) > tr > [data-key="actions"]'));
     }
 
     bindRowActionsEvents(table) {
