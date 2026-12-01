@@ -241,10 +241,11 @@ try {
         const scroller = document.getElementById('box');
         const top = () => (scroller ? scroller.getBoundingClientRect().top + scroller.clientTop : 0);
         window.__frames = [];
-        // R13: the stuck row's top inset is the head's row gap, read at rest
-        // between the search row and the next row the head shows.
-        const next = [...head.children].slice([...head.children].indexOf(row) + 1).find((node) => node.getClientRects().length && node.getBoundingClientRect().height > 0);
-        window.__inset = next ? Math.round(next.getBoundingClientRect().top - row.getBoundingClientRect().bottom) : null;
+        // R13: the stuck row's top inset is the head's own row gap (the gap
+        // between its rows at rest; this page's head may have no row under
+        // the search row, so the gap is read from the head).
+        const gap = parseFloat(getComputedStyle(head).rowGap);
+        window.__inset = Number.isFinite(gap) ? Math.round(gap) : null;
         const read = () => {
           window.__frames.push({row: Math.round(row.getBoundingClientRect().top - top()), title: Math.round(title.getBoundingClientRect().bottom - top()),
             gap: thead ? Math.round(thead.getBoundingClientRect().top - head.getBoundingClientRect().bottom) : 0, scrolled: Math.round(scroller ? scroller.scrollTop : scrollY)});
@@ -264,7 +265,7 @@ try {
       const rowTops = new Set(moving.map((frame) => frame.row));
       const gaps = new Set(moving.map((frame) => frame.gap));
       if (!moving.length) failures.push({...label, got: 'the wheel did not scroll the list', frames: frames.slice(-3)});
-      if (inset === null || inset <= 0) failures.push({...label, got: `no row gap under the search row at rest: ${inset}`});
+      if (inset === null || inset <= 0) failures.push({...label, got: `no row gap in the list head: ${inset}`});
       if (rowTops.size !== 1 || [...rowTops][0] !== inset) failures.push({...label, got: `the head row top over the frames: ${[...rowTops].join(', ')}, want ${inset} (R13)`});
       if (gaps.size !== 1 || [...gaps][0] !== 0) failures.push({...label, got: `the table head off the list head over the frames: ${[...gaps].join(', ')}`});
       if (moving.some((frame) => frame.title > 0)) failures.push({...label, got: 'the title stayed'});
