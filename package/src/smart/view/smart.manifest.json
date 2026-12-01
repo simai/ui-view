@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2086,6 +2086,13 @@
         "changes": [
           "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); head.js: the cards' «Вид» row cover_browse (head-cover-browse, view/lang ru/en), its default the cards' browse; first-paint.css: the S grid on a phone is auto-fill by --sf-data-view-skeleton--card-min."
         ]
+      },
+      {
+        "from": "1.43.0",
+        "to": "1.44.0",
+        "changes": [
+          "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); _renderBulkBar places the bar by _placeBulkBar (place row in the head root, else the dock slot) and _syncBulkRow (host data-sf-view-bulk-row, the head's end margin); _bulkResult keeps the marks but for a destructive action and passes the action id; _bulkBarActions takes doneText and icons; head.js toggleAppearance outline, _layStick without the gap, _fitLists (R41), the filter tabs in .sf-bar[data-tabs-bar], _offered (filterWindow.offered); the data-clear path and the table's empty filter change write saved_filter null; first paint: keptShape per size and width bucket in preferences.firstPaint (_keepShape, _scheduleShape), the head skeleton and the phone list take it."
+        ]
       }
     ]
   },
@@ -2095,7 +2102,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "3aa2f70cae720443af9ecaa0ea3e161bfc09c139bf860f418bff10ac78175864"
+        "sha256": "f8e684892ba4f15dd5203e281661c4e71d01524d45da8ca1c0535e7358d263f1"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

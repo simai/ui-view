@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.44.0",
+      "recorded_on": "2026-12-01",
+      "change": "minor",
+      "consumer": "Nothing to change for a host. Group actions are a row of their own in the head, under the views row, as tall as it, and stay under the stuck head while the list scrolls; the table's head sticks under them (C441, C453). An action keeps the marks and the row says what was done with the count (a host's bulk action may give doneText, «Отмечено оплаченными»; without it «Готово: N»); a delete clears them. The head's toggles are outline in both states, the pressed one with the primary plate (C439); the stuck head keeps its top inset (R13); the filter window's «Сохранённые / Поля» are its header bar (R40, C447) and its lists scroll to the window's edge (R41); the field list leaves out what the filter standard does not offer (a password without filter.presence, a compound; VL-146, C444 (3)). Clearing the conditions, in the head or by the table's «Сбросить фильтры», leaves the saved filter too (V-R54-2). A list opened again on the same width draws its first frame in the shape it had (the head's rows, the phone list's lines), so the first rows do not jump when the answer comes.",
+      "summary": "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); _renderBulkBar places the bar by _placeBulkBar (place row in the head root, else the dock slot) and _syncBulkRow (host data-sf-view-bulk-row, the head's end margin); _bulkResult keeps the marks but for a destructive action and passes the action id; _bulkBarActions takes doneText and icons; head.js toggleAppearance outline, _layStick without the gap, _fitLists (R41), the filter tabs in .sf-bar[data-tabs-bar], _offered (filterWindow.offered); the data-clear path and the table's empty filter change write saved_filter null; first paint: keptShape per size and width bucket in preferences.firstPaint (_keepShape, _scheduleShape), the head skeleton and the phone list take it.",
+      "evidence": "control/evidence/2026-12-01-view-r23b/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.43.0",
       "recorded_on": "2026-11-30",
       "change": "minor",
@@ -731,6 +740,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.34.0",
+      "recorded_on": "2026-12-01",
+      "change": "minor",
+      "consumer": "Nothing to change for a host. The record's panel head is head D (C451): 12 above, the title row a 1/2 control with ☆ ⋯ × one group 8 apart on its centre, 4, the stage badge on the 24 rung, 12 below, the rule; beside a rail of sections the title starts on the rail's first box; the same in reading and editing. A phone's section tabs are the head's bar on its divider (R48, C447). Field rows are 8 apart in reading and arranging as in editing (C442). A field of type complex is drawn (the registry's name; compound is read until 2027-01-01, FK-2); a percent with the scale or meter template is drawn by the Framework (FK-3); money honours the field's currencyDisplay (FK-4); the rows' buttons are 8 apart (FK-9); a text value read beside its label starts on the label's line, and under it on a phone every value keeps the gap (FK-7). One scrollbar edge at phone width; the fields' screen-reader spans stay inside the panel.",
+      "summary": "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); default.js HEAD_D_STYLE / HEAD_RAILED_STYLE / TITLE_ROW_D_STYLE, the star after the host's actions, renderHeadLine badge size option (1/3 in the panel head), renderSectionTabs wraps the phone tabs in .sf-bar.sf-property-view-tabs-bar (not sticky itself); default.css data-head-d rules, the tabs bar (sticky, bleed, the head's line off), the row-gap defaults --sf-space-1/3, the value cell's line inset (FK-7) with the framed-value exception beside the label, .sf-property-view-scroll position relative and one gutter edge below 48rem; set-fields.js SET_FIELD_TYPES and SET_CONTROLS complex, percentTemplate, currencyDisplayOf, gap-1/3 row actions; money.js currencyOf(code, locale, display), formatMoney(..., display).",
+      "evidence": "control/evidence/2026-12-01-view-r23b/README.md"
     },
     {
       "unit": "smart.view-properties",

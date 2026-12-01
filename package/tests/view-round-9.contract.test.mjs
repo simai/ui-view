@@ -17,7 +17,14 @@ test('L-2: where the pair carries the bar, the marked rows\' band is sf-bulk-act
     'the bar first; the band of before only over a pair without it');
   const bar = body('_renderBulkBar');
   assert.match(bar, /document\.createElement\("sf-bulk-actions"\)/u);
-  for (const [name, value] of [['slot', 'bulk'], ['place', 'dock']]) assert.match(bar, new RegExp(`setAttribute\\("${name}", "${value}"\\)`, 'u'));
+  // View round 23 (V3, C441 + C453): the bar is placed by _placeBulkBar -- a
+  // row in the head under the views row where the head is drawn, the dock in
+  // the bulk slot otherwise.
+  assert.match(bar, /this\._placeBulkBar\(bar\)/u);
+  const place = body('_placeBulkBar');
+  assert.match(place, /const place = head \? "row" : "dock";/u);
+  assert.match(place, /setAttribute\("place", place\)/u);
+  assert.match(place, /setAttribute\("slot", "bulk"\)/u);
   for (const name of ['size', 'label', 'count-text', 'page-count', 'total', 'all-selected', 'count']) assert.match(bar, new RegExp(`chosen\\("${name}", `, 'u'), name);
   assert.match(bar, /bar\.actions = list;/u);
   // The band of before goes when the bar comes, and the bar goes with the actions.
@@ -33,7 +40,7 @@ test('L-2: the bar\'s events go the band\'s ways', () => {
   const action = body('async _onBulkBarAction');
   assert.match(action, /this\.applyUnderFilter\(String\(id\), this\.total\)/u, 'all under the filter: bulk.apply_under_filter over the confirmed total');
   assert.match(action, /this\._action\(\{action_id: String\(id\), record_ids: ids\}, \{selectedBulk: true\}\)/u, 'the marked rows: bulk.apply_selected');
-  assert.match(action, /this\._bulkResult\(answer, \{ids, scope\}\)/u);
+  assert.match(action, /this\._bulkResult\(answer, \{ids, scope, id: String\(id\)\}\)/u);
   assert.match(body('_setBulkForAll'), /this\.pagination\?\.setActionForAll\?\.\(on\)/u, 'the page row keeps the for-all state');
 });
 
@@ -41,7 +48,9 @@ test('L-2: the host\'s answer is the bar\'s result line', () => {
   const result = body('_bulkResult');
   // View round 10 (V10-1): the marks are cleared before the result is said,
   // so «Готово N из N» is the bar's last word, not «Выбор снят».
-  assert.match(result, /const ok = scope === "all" \? this\.total : ids\.length;\s*this\.clearSelection\(\);\s*bar\.result\(\{ok, failed: \[\]\}\)/u, 'applied: done, the bar goes back');
+  // View round 23 (V3, C441): an applied delete clears the marks before the
+  // result is said; any other action on the row keeps them.
+  assert.match(result, /const ok = scope === "all" \? this\.total : ids\.length;[\s\S]*isDestructiveAction\(action \?\? \{id\}\)\) this\.clearSelection\(\);\s*bar\.result\(\{id, ok, failed: \[\]\}\)/u, 'applied: done, the marks kept but for a delete');
   assert.match(result, /\["refused", "conflict", "unavailable"\]/u);
   assert.match(result, /\["not-confirmed", "total-counted"\]\.includes\(answer\.reason\)/u, 'a question not confirmed or an estimate counted first says nothing');
   assert.match(result, /stale\.has\(String\(key\)\) \? staleText : reason/u, 'the rows a conflict names say they changed');
@@ -54,7 +63,8 @@ test('L-2: the bar\'s actions keep the band\'s rules and take the view\'s icons'
   const actions = body('_bulkBarActions');
   assert.match(actions, /pagination\.bulkActions/u, 'the page row\'s actions in the bar\'s shape (confirm false, danger by the one rule)');
   assert.match(actions, /status: isDestructiveAction\(item\) \? "danger" : "", confirm: false/u);
-  assert.match(actions, /icon: own\.get\(String\(item\.id\)\)\.icon/u);
+  assert.match(actions, /given\?\.icon \? \{icon: given\.icon\}/u);
+  assert.match(actions, /doneText/u, 'the host\'s words for what was done (C441)');
 });
 
 test('the set\'s layouts that draw the bar fetch it, lazily', () => {
