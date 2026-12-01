@@ -1858,6 +1858,15 @@
       .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row > .sf-list-description-label {
         padding-block: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
       }
+
+      /* FK-7 beside the label: the room above is for text. A value in a
+         frame of its own (a file, the rows, a code block, a colour control)
+         keeps the middle of the row, as before: its first line is inside
+         its frame, at the frame's own inset. */
+      .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row:not(.sf-property-view-row--edit, [data-current="true"]) > .sf-list-description-value:not(:has(> .sf-list-description-line > .sf-property-view-field-value > .sf-field-view:first-child:not(:has(:not(br))))) {
+        justify-content: center;
+        padding-block-start: 0;
+      }
     }
   }
 
