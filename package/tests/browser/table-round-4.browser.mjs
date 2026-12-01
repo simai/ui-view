@@ -181,7 +181,9 @@ try {
       return {
         rows: rows.map((row) => ({
           key: row.querySelector('[data-sf-option]').dataset.sfOption, pinned: row.hasAttribute('data-pinned') ? '1' : '0',
-          pressed: row.hasAttribute('data-pinned') && row.querySelector('.sf-settings-row-pin')?.getAttribute('scheme') === 'primary' ? 'true' : 'false',
+          // Since sf-settings 1.13.3 (R39, C457) the pin is plain and a pinned row's pin takes
+          // --sf-primary from the sheet on data-pinned; it has no scheme attribute any more.
+          pressed: row.hasAttribute('data-pinned') && ((row) => { const button = row.querySelector('.sf-settings-row-pin .sf-icon-button, .sf-settings-row-pin button'); if (!button) return false; const want = document.createElement('span'); want.style.color = 'var(--sf-primary)'; const ink = document.createElement('span'); ink.style.color = 'var(--sf-icon--color, var(--sf-icon-button-color))'; row.append(want); button.append(ink); const same = getComputedStyle(ink).color === getComputedStyle(want).color; want.remove(); ink.remove(); return same; })(row) ? 'true' : 'false',
           handle: Boolean(row.querySelector('.sf-settings-row-handle')),
         })),
         // The one-tab title went (2026-10-05); the two tabs «Поля» and «Вид»

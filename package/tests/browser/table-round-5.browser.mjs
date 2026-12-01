@@ -182,7 +182,9 @@ try {
       const button = node?.querySelector('.sf-settings-row-pin');
       return {
         pinned: node?.hasAttribute('data-pinned') ?? null,
-        scheme: button?.getAttribute('scheme') ?? null,
+        // Since sf-settings 1.13.3 (R39, C457) the pin is plain; a pinned row's pin
+        // takes --sf-primary from the sheet on data-pinned (no scheme attribute).
+        scheme: node && ((row) => { const button = row.querySelector('.sf-settings-row-pin .sf-icon-button, .sf-settings-row-pin button'); if (!button) return false; const want = document.createElement('span'); want.style.color = 'var(--sf-primary)'; const ink = document.createElement('span'); ink.style.color = 'var(--sf-icon--color, var(--sf-icon-button-color))'; row.append(want); button.append(ink); const same = getComputedStyle(ink).color === getComputedStyle(want).color; want.remove(); ink.remove(); return same; })(node) ? 'primary' : (button?.getAttribute('scheme') ?? null),
         name: button?.getAttribute('aria-label') ?? null,
       };
     };

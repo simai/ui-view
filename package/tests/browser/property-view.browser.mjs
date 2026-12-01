@@ -716,10 +716,12 @@ try {
     await new Promise((done) => setTimeout(done, 600));
     uploadView.editGroup('only', 'files');
     await new Promise((done) => setTimeout(done, 400));
-    const zone = uploadView.querySelector('[data-field="document"] sf-file-upload');
+    // Since the field renderers 1.32.0 (group build 23, F2) a file field edits as the file
+    // list: the stored files, then the adding row, with its own file input.
+    const zone = uploadView.querySelector('[data-field="document"] .sf-file-preview-list');
     const beforeUpload = uploadAsks.length;
     if (zone) {
-      const input = zone.querySelector('input[type="file"]');
+      const input = zone.querySelector('input[type="file"].sf-file-preview-list-input');
       const transfer = new DataTransfer();
       transfer.items.add(new File(['x'], 'new.pdf', {type: 'application/pdf'}));
       transfer.items.add(new File(['y'], 'too-big.bin', {type: 'application/octet-stream'}));
@@ -735,7 +737,7 @@ try {
       // The stored file is a change waiting for the button, and nothing was saved.
       changed: JSON.stringify(uploadView.changed.get('document') ?? null),
       savedYet: uploadAsks.some((entry) => entry.save),
-      errorShown: (uploadView.querySelector('[data-field="document"] .sf-property-view-field-error')
+      errorShown: (uploadView.querySelector('[data-field="document"] .sf-property-view-field-error, [data-field="document"] .sf-file-preview-list-message')
         ?.textContent ?? '').trim(),
       errorsHeld: Object.fromEntries([...uploadView.errors.entries()]),
       stillEditing: Boolean(uploadView.editing),
@@ -1872,7 +1874,7 @@ try {
     const files = measured.upload ?? {};
     if (!files.zone) {
       note({case: 'a file field has an upload zone when the host can take files',
-        got: files, expected: 'sf-file-upload rendered'});
+        got: files, expected: 'the file list with its adding row rendered'});
     }
     if (files.asked?.length !== 2 || !files.asked.every((ask) => ask.isFile)) {
       note({case: 'each chosen file is handed to the host as a File',
