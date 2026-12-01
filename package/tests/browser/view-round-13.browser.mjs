@@ -26,8 +26,10 @@
 //   once; on the cards a size chosen there draws at once.
 // - VHF-14 / VHF-15: a long list scrolled by real wheel steps, read on every
 //   frame: the list head (search, filter fields) holds the top with its title
-//   gone, the table head sits right under it (0 px apart on every frame), in
-//   the page and inside a scrolling box.
+//   gone, the search row the head's own row gap under the top (R13: the
+//   stuck head keeps its top inset, the gap from the search row to the next
+//   row at rest), the table head right under it (0 px apart on every frame),
+//   in the page and inside a scrolling box.
 // - VHF-16: 18 columns that do not fit keep their natural widths (no cell
 //   cut: the name and the INN whole), the table goes sideways under the rail
 //   by a real sideways wheel, the box, the row menu and the name stay put.
@@ -239,6 +241,10 @@ try {
         const scroller = document.getElementById('box');
         const top = () => (scroller ? scroller.getBoundingClientRect().top + scroller.clientTop : 0);
         window.__frames = [];
+        // R13: the stuck row's top inset is the head's row gap, read at rest
+        // between the search row and the next row the head shows.
+        const next = [...head.children].slice([...head.children].indexOf(row) + 1).find((node) => node.getClientRects().length && node.getBoundingClientRect().height > 0);
+        window.__inset = next ? Math.round(next.getBoundingClientRect().top - row.getBoundingClientRect().bottom) : null;
         const read = () => {
           window.__frames.push({row: Math.round(row.getBoundingClientRect().top - top()), title: Math.round(title.getBoundingClientRect().bottom - top()),
             gap: thead ? Math.round(thead.getBoundingClientRect().top - head.getBoundingClientRect().bottom) : 0, scrolled: Math.round(scroller ? scroller.scrollTop : scrollY)});
@@ -252,16 +258,18 @@ try {
       for (let step = 0; step < 14; step += 1) { await page.mouse.wheel(0, 120); await page.waitForTimeout(40); }
       await page.waitForTimeout(300);
       const frames = await page.evaluate(() => window.__frames);
+      const inset = await page.evaluate(() => window.__inset);
       if (run === 1) await shot(page, `sticky-${box ? 'box' : 'page'}-${width}-${theme}`);
       const moving = frames.filter((frame) => frame.scrolled > 200);
       const rowTops = new Set(moving.map((frame) => frame.row));
       const gaps = new Set(moving.map((frame) => frame.gap));
       if (!moving.length) failures.push({...label, got: 'the wheel did not scroll the list', frames: frames.slice(-3)});
-      if (rowTops.size !== 1 || [...rowTops][0] !== 0) failures.push({...label, got: `the head row top over the frames: ${[...rowTops].join(', ')}`});
+      if (inset === null || inset <= 0) failures.push({...label, got: `no row gap under the search row at rest: ${inset}`});
+      if (rowTops.size !== 1 || [...rowTops][0] !== inset) failures.push({...label, got: `the head row top over the frames: ${[...rowTops].join(', ')}, want ${inset} (R13)`});
       if (gaps.size !== 1 || [...gaps][0] !== 0) failures.push({...label, got: `the table head off the list head over the frames: ${[...gaps].join(', ')}`});
       if (moving.some((frame) => frame.title > 0)) failures.push({...label, got: 'the title stayed'});
       if (errors.length) failures.push({...label, errors});
-      if (run === 1) results.push({theme, item: 'VHF-14/15', width, box, frames: frames.length, moving: moving.length, rowTops: [...rowTops], gaps: [...gaps]});
+      if (run === 1) results.push({theme, item: 'VHF-14/15', width, box, frames: frames.length, moving: moving.length, inset, rowTops: [...rowTops], gaps: [...gaps]});
       await context.close();
     }
     // VHF-16: 18 columns that do not fit.

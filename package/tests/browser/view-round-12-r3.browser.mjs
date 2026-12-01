@@ -35,8 +35,10 @@
 //   drew it so; fitted, it went to two lines after it, typed-cells 196 -> 204).
 // - VFC-1: in a panel a click on a short field's value opens its quick edit
 //   window (it read data-open, which sf-popover 1.8.0 writes no more).
-// - C393 star: the favourite star stays right after the one-line title; a
-//   click flips its pressed state; no console word about it.
+// - C393 star, in its C451 place: the title one line; the star joins the
+//   «⋯» and the close at the row's end (☆ < ⋯ < ×, each 8 apart, centres on
+//   the title row's centre); a click flips its pressed state; no console word
+//   about it.
 // Console clean (errors and warnings) in every load.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -409,20 +411,33 @@ try {
         await page.keyboard.press('Escape');
         await page.waitForTimeout(300);
       }
-      // The star: right after the one-line title; a click flips it.
+      // The star (C451): the one-line title, then ☆ ⋯ × at the row's end, 8
+      // apart, on the title row's centre; a click flips it.
       const star = await page.evaluate(() => {
         const native = [...document.querySelectorAll('button[data-action="favourite"], [data-action="favourite"] button')].find((node) => node.getClientRects().length);
         const button = native?.closest('sf-button-icon');
-        const title = button?.parentElement?.querySelector('.sf-property-view-title');
+        const row = button?.closest('.sf-property-view-title-row');
+        const title = row?.querySelector('.sf-property-view-title');
         if (!native || !title) return null;
+        const control = (action) => [...row.querySelectorAll(`button[data-action="${action}"], [data-action="${action}"] button`)].find((node) => node.getClientRects().length);
+        const menu = control('menu');
+        const close = control('close');
         const t = title.getBoundingClientRect();
         const s = native.getBoundingClientRect();
-        return {gap: Math.round(s.left - t.right), lines: Math.round(t.height / parseFloat(getComputedStyle(title).lineHeight)),
+        const r = row.getBoundingClientRect();
+        const m = menu?.getBoundingClientRect();
+        const c = close?.getBoundingClientRect();
+        const mid = (box) => box.top + box.height / 2;
+        return {lines: Math.round(t.height / parseFloat(getComputedStyle(title).lineHeight)),
+          afterTitle: Math.round(s.left - t.right),
+          toMenu: m ? Math.round(m.left - s.right) : null, menuToClose: m && c ? Math.round(c.left - m.right) : null,
+          centres: [s, m, c].filter(Boolean).map((box) => Math.round(mid(box) - mid(r))),
           pressed: native.getAttribute('aria-pressed') ?? button.getAttribute('aria-pressed'), appearance: button.getAttribute('appearance')};
       });
       if (!star) failures.push({...label, item: 'star', got: 'no star'});
       else {
-        if (star.lines !== 1 || star.gap < 0 || star.gap > 16) failures.push({...label, item: 'star', got: star});
+        if (star.lines !== 1 || star.afterTitle < 0 || star.toMenu !== 8 || star.menuToClose !== 8
+          || star.centres.some((off) => Math.abs(off) > 1)) failures.push({...label, item: 'star', got: star});
         await page.locator('button[data-action="favourite"], [data-action="favourite"] button').first().click({timeout: 5000}).catch(() => failures.push({...label, item: 'star', got: 'the star could not be clicked'}));
         await page.waitForTimeout(300);
         const after = await page.evaluate(() => {
