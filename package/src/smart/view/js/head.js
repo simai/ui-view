@@ -499,8 +499,23 @@ export class ListHead {
     get fields() {
         const described = Array.isArray(this.description?.fields) ? this.description.fields : null;
         const list = described ?? (this.table?.filterFields ?? []);
-        return list.filter((field) => field && field.key && field.filter !== false && field.filter?.enabled !== false)
+        return list.filter((field) => field && field.key && field.filter !== false && field.filter?.enabled !== false && this._offered(field))
             .map((field) => ({...field, label: field.label ?? field.name ?? field.key}));
+    }
+
+    // VL-146 (C444 (3), view-filtering §4.7): a list offers only the fields
+    // the filter standard searches -- a password only when the host turns
+    // presence on (filter.presence), a compound never. The Framework's
+    // filterWindow.offered says it (group build 23); a pair without it offers
+    // every field, as before.
+    _offered(field) {
+        const offered = globalThis.SF?.fieldRenderers?.filterWindow?.offered;
+        if (typeof offered !== "function") return true;
+        try {
+            return offered(field) !== false;
+        } catch {
+            return true;
+        }
     }
 
     field(key) { return this.fields.find((field) => field.key === key) ?? null; }
