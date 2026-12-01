@@ -296,8 +296,13 @@ sf-popover:not([open]) > .sf-view-head-panel[slot="content"] { display: none; }
 /* C454: a block gives way at 390 (two 20rem blocks widened the skeleton to 652 in 366). */
 .sf-view-head-skeleton > div > i[data-control] { inline-size: 20rem; min-inline-size: 0; flex: 0 1 20rem; block-size: var(--sf-view-head--control-height); }
 /* A row as tall as this list's was when last drawn (sf-view keptShape): the
-   chips' lines and the search on a line of its own; the blocks at its top. */
+   chips' lines and the search on a line of its own; the blocks at its top.
+   Without a kept shape the margin above stays as a reserve of one gap under
+   the head (the skeleton's own grid gap is the other): the line a head most
+   often gains when its chips come. With the shape kept the head is as tall as
+   the data's, and the grid's gap alone stands under it, as the layout's does. */
 .sf-view-head-skeleton > div[data-kept] { align-items: flex-start; }
+.sf-view-head-skeleton[data-kept] { margin-block-end: 0; }
 /* The view zone left open (VZ-1): its frame and one control row inside. */
 .sf-view-head-skeleton > div[data-zone] {
   justify-content: flex-start;

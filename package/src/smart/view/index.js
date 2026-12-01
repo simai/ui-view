@@ -2356,7 +2356,7 @@ class SfDataView extends DataViewElement {
             ownToolbar ? '<div class="sf-data-view-skeleton-own-toolbar"></div>' : "",
             // The list head's two rows hold their height from the first paint.
             // A view zone the person left open (VZ-1) holds its framed row too.
-            headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"><div>${bar}</div>${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "",
+            headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"${kept?.row > 0 || kept?.fields > 0 ? " data-kept" : ""}><div>${bar}</div>${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "",
             '<div class="sf-data-view-skeleton-records">',
             toolbar ? toolbarMarkup : "",
             `<div class="sf-data-view-skeleton-table">${row()}${Array.from({length: rows}, () => row()).join("")}</div>`,
