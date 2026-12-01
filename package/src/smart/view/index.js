@@ -3599,7 +3599,10 @@ class SfDataView extends DataViewElement {
         // nothing and says nothing.
         if (!list.length) {
             bar?.remove();
+            this._bulkRowObserver?.disconnect();
+            this._bulkRowObserver = null;
             this._bulkBar = null;
+            this._syncBulkRow(null);
             return this;
         }
         const chosen = (name, value) => {
@@ -3613,6 +3616,12 @@ class SfDataView extends DataViewElement {
             bar.addEventListener("sf-bulk-actions-select-all", () => this._setBulkForAll(true));
             bar.addEventListener("sf-bulk-actions-select-page", () => this._setBulkForAll(false));
             bar.addEventListener("sf-bulk-actions-clear", () => this.clearSelection());
+            // The bar says what it shows in its host state data-state after
+            // its own drawing, a turn after count changes (× sets count 0 here
+            // while the bar still reads "shown"): the head's row follows it.
+            this._bulkRowObserver?.disconnect();
+            this._bulkRowObserver = new MutationObserver(() => this._syncBulkRow());
+            this._bulkRowObserver.observe(bar, {attributes: true, attributeFilter: ["data-state", "count", "place"]});
             if (!globalThis.customElements?.get?.("sf-bulk-actions")) this._ensureElements(["sf-bulk-actions"]);
         }
         this._placeBulkBar(bar);
@@ -3662,9 +3671,13 @@ class SfDataView extends DataViewElement {
 
     // Whether the head's bar row shows (marked rows, a run or a result): the
     // view's gap under the head follows it (the shadow sheet).
+    // It shows while rows are marked, or while the bar runs or says a result
+    // or a done line (its host state); "shown" with no marks is the state of
+    // before the bar's next drawing, which the observer catches.
     _syncBulkRow(bar = this._bulkBar) {
+        const state = bar?.getAttribute("data-state");
         const shows = Boolean(bar?.isConnected && bar.getAttribute("place") === "row"
-            && (Number(bar.getAttribute("count")) > 0 || bar.querySelector?.(":scope > .sf-bulk-actions:not([hidden])")));
+            && (Number(bar.getAttribute("count")) > 0 || state === "running" || state === "result" || state === "done"));
         if (shows !== this.hasAttribute("data-sf-view-bulk-row")) this.toggleAttribute("data-sf-view-bulk-row", shows);
     }
 
