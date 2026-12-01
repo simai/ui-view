@@ -18,10 +18,10 @@ const tableCss = read('src/smart/view-table/js/templates/default.css');
 // The passport and the lock sit beside the overlay (SET_ROOT, as the passport tests read them).
 const setRoot = process.env.SET_ROOT;
 
-test('the set is pinned on the pair ui-23a7f858ed53 and needs its runtime', {skip: !setRoot && 'SET_ROOT is not given'}, () => {
+test('the set is pinned on the GB23 candidate source (integration/gb23 93b77f94a; the train repins to the cut pair) and needs its runtime', {skip: !setRoot && 'SET_ROOT is not given'}, () => {
   const lock = JSON.parse(readFileSync(resolve(setRoot, 'framework.lock.json'), 'utf8'));
   const set = JSON.parse(readFileSync(resolve(setRoot, 'set.json'), 'utf8'));
-  assert.equal(lock.source.revision, '397ac67a77a76cb9da97fbc444803bfc740e0599');
+  assert.equal(lock.source.revision, '93b77f94ad38601c39f2dfe54154f72b495639cd');
   assert.equal(set.framework.source_revision, lock.source.revision);
   assert.equal(set.framework.core_runtime, '>=1.69.0');
 });
