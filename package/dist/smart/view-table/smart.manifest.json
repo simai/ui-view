@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.40.2",
+  "version": "1.41.0",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3133,6 +3133,13 @@
         "changes": [
           "view round 22: over the SIMAI Framework pair ui-4f5678e8c0ed (ui-source 1b1b9ea75, core.runtime 1.70.0); holdBlockSize(table) sets the table's min-block-size to its height for the measuring moment in measureContentWidths, leastContentWidths and fitColumnToContent, and gives it back after."
         ]
+      },
+      {
+        "from": "1.40.2",
+        "to": "1.41.0",
+        "changes": [
+          "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); tableSettingsItems: density compact/normal/wide, phoneSwitch on the fields item, applyPhoneSetting/settleColumnsSetting; storedViewDensity reads wide; applyTableView without the island; settingsBesideGear only clears the translate; select cells padding (b6 + 2px) / 2, the head's box and gear give back their border pixel; syncRail skips a cell across columns or holding the state; .sf-table-state with sf-empty-state sets --sf-empty-state-padding-block; the state row has no hover; setActionsRow returns unless drawsRowActionButtons(); setDataState keeps a populated state without writing it again."
+        ]
       }
     ]
   },
@@ -3142,15 +3149,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "87a0cdb8819ea98e9a038b2feabfa8414ad3e9416e6b60fa4cc76228b6a3ddeb"
+        "sha256": "d350985e511ee1a1eee21a85abd018ec55f0380782612fb751f7aebd181178b2"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "eaa7a446f805a606b18852f7e6e0623234d1d11c874a9d166232f627c0cea1b7"
+        "sha256": "09cf99cf64d31e7c6b371d8195f80299fd55ae2b448a6bb1e544cabad2f0ea18"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "bfab7ea7ea7f3a6e65c27b9ce18d389fba0a90987c92bee0da3a1aad9f96f334"
+        "sha256": "22e1e69917f2a8bca5a286520aa753b3cf3deaac535b593e2276f915030dff1f"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

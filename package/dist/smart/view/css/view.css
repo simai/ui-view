@@ -34,7 +34,13 @@
        the rung above, with a padding from the two-line rung (C31). */
     --sf-data-view-skeleton--row-pad: 0px;
     --sf-data-view-skeleton--row: var(--sf-ui-1--control-height);
+    /* C454: the table cell's side padding (the Framework table's, half its
+       step's space: 8 at 1440, 6 at 768). */
+    --sf-data-view-skeleton--cell-x: calc(var(--sf-space-1) / 2);
     display: grid;
+    /* C454: never wider than its place (at 390 the head's two 20rem blocks
+       made an auto track 652 wide in 366). */
+    grid-template-columns: minmax(0, 1fr);
     grid-gap: var(--sf-data-view-gap, var(--sf-space-3));
     gap: var(--sf-data-view-gap, var(--sf-space-3));
     container-type: inline-size;
@@ -46,6 +52,7 @@
     --sf-data-view-skeleton--label-x: var(--sf-ui-1\/2--text-space-x);
     --sf-data-view-skeleton--icon: var(--sf-text-height-1\/2);
     --sf-data-view-skeleton--label-size: var(--sf-text-size-1\/2);
+    --sf-data-view-skeleton--cell-x: calc(var(--sf-space-1\/2) / 2);
     --sf-data-view-skeleton--row-pad: 0px;
     --sf-data-view-skeleton--row: var(--sf-ui-1\/2--control-height);
   }
@@ -239,7 +246,9 @@
   .sf-data-view-skeleton-table > div {
     display: flex;
     align-items: center;
-    gap: var(--sf-space-1);
+    /* C454: no gap; each cell has the table cell's side padding, so a piece
+       starts where its content will. */
+    gap: 0;
     box-sizing: border-box;
     min-height: var(--sf-data-view-skeleton--row);
     min-block-size: var(--sf-data-view-skeleton--row);
@@ -250,32 +259,78 @@
   }
   .sf-data-view-skeleton-table > div > span {
     display: flex;
+    align-items: center;
     flex: 1 1 0;
+    box-sizing: border-box;
     min-width: 0;
     min-inline-size: 0;
+    padding-left: var(--sf-data-view-skeleton--cell-x);
+    padding-right: var(--sf-data-view-skeleton--cell-x);
+    padding-inline: var(--sf-data-view-skeleton--cell-x);
   }
+  /* C454 (owner R46, 2026-11-29): a piece takes the size and the place of
+     the part it stands for, centred in its cell, never the row's height --
+     the box and the «≡» glyph 24 (20 at 1/2), in cells as wide as the
+     table's. A 40 control block in a 40 row made the «≡» column one bar. */
   .sf-data-view-skeleton-table > div > span[data-chrome] {
+    --sf-data-view-skeleton--piece: var(--sf-text-height-1);
     flex: none;
-    width: var(--sf-data-view-skeleton--control);
-    inline-size: var(--sf-data-view-skeleton--control);
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    padding-inline: 0;
   }
-  .sf-data-view-skeleton-table > div > span[data-chrome] > .sf-skeleton-text:not([data-control]) {
-    width: 1lh;
-    inline-size: 1lh;
+  .sf-data-view-skeleton[data-size="1/2"] .sf-data-view-skeleton-table > div > span[data-chrome] {
+    --sf-data-view-skeleton--piece: var(--sf-text-height-1\/2);
   }
-  .sf-data-view-skeleton-table > div > span:nth-child(3n+1) > .sf-skeleton-text {
+  /* The box column: the box and 9 on each side (sf-view-table's select column). */
+  .sf-data-view-skeleton-table > div > span[data-chrome=select] {
+    width: calc(var(--sf-data-view-skeleton--piece) + var(--sf-b6) + var(--sf-px) * 2);
+    inline-size: calc(var(--sf-data-view-skeleton--piece) + var(--sf-b6) + var(--sf-px) * 2);
+  }
+  /* The «≡» column: as wide as sf-view-table's (its button and 8 on each
+     side: 56 at 1440, 52 at 768), the glyph where the row's button puts it
+     -- after the cell's padding and the button's own -- not centred: the
+     button starts the cell. */
+  .sf-data-view-skeleton-table > div > span[data-chrome=menu]:where(:dir(ltr)){
+    padding-left: calc(var(--sf-data-view-skeleton--cell-x) + (var(--sf-data-view-skeleton--control) - var(--sf-data-view-skeleton--piece)) / 2);
+  }
+  .sf-data-view-skeleton-table > div > span[data-chrome=menu]:where(:dir(rtl)){
+    padding-right: calc(var(--sf-data-view-skeleton--cell-x) + (var(--sf-data-view-skeleton--control) - var(--sf-data-view-skeleton--piece)) / 2);
+  }
+  .sf-data-view-skeleton-table > div > span[data-chrome=menu] {
+    width: calc(var(--sf-data-view-skeleton--control) + var(--sf-a8) * 2);
+    inline-size: calc(var(--sf-data-view-skeleton--control) + var(--sf-a8) * 2);
+    justify-content: flex-start;
+    -webkit-padding-start: calc(var(--sf-data-view-skeleton--cell-x) + (var(--sf-data-view-skeleton--control) - var(--sf-data-view-skeleton--piece)) / 2);
+            padding-inline-start: calc(var(--sf-data-view-skeleton--cell-x) + (var(--sf-data-view-skeleton--control) - var(--sf-data-view-skeleton--piece)) / 2);
+  }
+  .sf-data-view-skeleton-table > div > span[data-chrome] > .sf-skeleton-text {
+    --sf-skeleton-text--height: var(--sf-data-view-skeleton--piece);
+    --sf-skeleton-text--line: var(--sf-data-view-skeleton--piece);
+    --sf-skeleton-text--bar: var(--sf-data-view-skeleton--piece);
+    flex: none;
+    width: var(--sf-data-view-skeleton--piece);
+    inline-size: var(--sf-data-view-skeleton--piece);
+    height: var(--sf-data-view-skeleton--piece);
+    block-size: var(--sf-data-view-skeleton--piece);
+    margin: 0;
+  }
+  /* The text bars' widths, on text cells only (C454: they beat the control
+     block and made the «≡» pieces 30 / 26.4 / 16 wide). */
+  .sf-data-view-skeleton-table > div > span:not([data-chrome]):nth-child(3n+1) > .sf-skeleton-text {
     width: 75%;
     inline-size: 75%;
   }
-  .sf-data-view-skeleton-table > div > span:nth-child(3n+2) > .sf-skeleton-text {
+  .sf-data-view-skeleton-table > div > span:not([data-chrome]):nth-child(3n+2) > .sf-skeleton-text {
     width: 60%;
     inline-size: 60%;
   }
-  .sf-data-view-skeleton-table > div:nth-child(even) > span > .sf-skeleton-text {
+  .sf-data-view-skeleton-table > div:nth-child(even) > span:not([data-chrome]) > .sf-skeleton-text {
     width: 66%;
     inline-size: 66%;
   }
-  .sf-data-view-skeleton-table > div:first-child > span > .sf-skeleton-text {
+  .sf-data-view-skeleton-table > div:first-child > span:not([data-chrome]) > .sf-skeleton-text {
     width: 40%;
     inline-size: 40%;
   }
@@ -1486,9 +1541,13 @@ _:-ms-input-placeholder, [dir="rtl"] .sf-view-head-saved-end{
   inline-size: 12rem;
 }
 
+/* C454: a block gives way at 390 (two 20rem blocks widened the skeleton to 652 in 366). */
 .sf-view-head-skeleton > div > i[data-control] {
   width: 20rem;
   inline-size: 20rem;
+  min-width: 0;
+  min-inline-size: 0;
+  flex: 0 1 20rem;
   height: var(--sf-view-head--control-height);
   block-size: var(--sf-view-head--control-height);
 }
