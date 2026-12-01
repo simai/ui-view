@@ -505,12 +505,15 @@
   .sf-property-view-tabs-bar {
     --sf-bar-inset: var(--sf-property-view--panel-axis, var(--sf-space-1));
     margin-block-start: calc(-1 * var(--sf-space-1));
+    margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
     background-color: var(--sf-surface-area);
   }
 
+  /* Stuck at the scroller's top edge: a sticky box keeps off the scroller's
+     padding, so the bar goes back up by the scroller's step. */
   .sf-property-view-panel .sf-property-view-tabs-bar {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: calc(-1 * var(--sf-space-1));
     z-index: var(--sf-layer--sticky);
   }
 

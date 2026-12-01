@@ -1595,7 +1595,7 @@ function renderPanelHead(context) {
                         @click=${() => context.component.closePanel('close')}
                 ></sf-button-close>
             </div>
-            ${history || level ? nothing : renderHeadLine(context)}
+            ${history || level ? nothing : renderHeadLine(context, nothing, {badge: '1/3'})}
         </header>
     `;
 }
@@ -1606,12 +1606,14 @@ function renderPanelHead(context) {
 // A card in place (no panel) has no title row of its own -- the page owns the
 // title -- so its actions («⋯», the host's) end this line rather than stand
 // alone on an empty row above it (view round 12, VHF-6).
-function renderHeadLine(context, end = nothing) {
+// The panel's head draws the stage on the 24 rung (C451, badge 1/3); a card
+// in place keeps its 1/2.
+function renderHeadLine(context, end = nothing, {badge = '1/2'} = {}) {
     const line = context.headLine;
     if (!headLineDrawn(context)) return nothing;
     return html`
         <div class="sf-property-view-head-line flex items-cross-center gap-1/3 min-w-0" data-head-line>
-            ${line.status ? html`<sf-badge size="1/2" appearance="tonal" scheme=${line.status.scheme}
+            ${line.status ? html`<sf-badge size=${badge} appearance="tonal" scheme=${line.status.scheme}
                     text=${line.status.text} data-head-status=${line.status.key}></sf-badge>` : nothing}
             ${line.subtitle.length ? html`<span class="sf-property-view-head-subtitle color-on-surface-variant min-w-0 overflow-hidden"
                     data-head-subtitle>${line.subtitle.map((item) => item.text).join(' · ')}</span>` : nothing}
