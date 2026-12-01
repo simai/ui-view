@@ -48,8 +48,11 @@ test('the profile in the picker only (RC-6); one way to hide (RC-7); no template
 });
 
 test('the head line: the stage badge and up to two fields (RC-8)', () => {
-  assert.match(template, /function renderHeadLine\(context, end = nothing\) \{/u);
-  assert.match(template, /<sf-badge size="1\/2" appearance="tonal" scheme=\$\{line\.status\.scheme\}/u);
+  // View round 23 phase B (C451): the badge's size is the caller's -- 1/2 in a
+  // card in place, the 24 rung (1/3) in the panel's head D.
+  assert.match(template, /function renderHeadLine\(context, end = nothing, \{badge = '1\/2'\} = \{\}\) \{/u);
+  assert.match(template, /<sf-badge size=\$\{badge\} appearance="tonal" scheme=\$\{line\.status\.scheme\}/u);
+  assert.match(template, /renderHeadLine\(context, nothing, \{badge: '1\/3'\}\)/u);
   assert.match(card, /toggleHeadSubtitle\(fieldKey\) \{/u);
   assert.match(card, /\.slice\(-2\);/u);
 });
