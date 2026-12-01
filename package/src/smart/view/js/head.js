@@ -380,6 +380,7 @@ export class ListHead {
         const stacked = need > room + 0.5;
         if (stacked !== root.hasAttribute("data-stacked")) root.toggleAttribute("data-stacked", stacked);
         this._layZone();
+        this.view?._scheduleShape?.();
     }
 
     // The view strip is one line (VM-1, view round 15): a record docked

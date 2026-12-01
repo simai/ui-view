@@ -2225,6 +2225,8 @@ class SfDataView extends DataViewElement {
         // asks), the chrome columns, and a table or the compact list.
         const toolbar = !this.listHead && (table ? table.getAttribute("toolbar") !== "false" : this.renders("toolbar"));
         const headRows = this.listHead && this.renders("toolbar");
+        const kept = this.keptShape;
+        const tall = (value) => (Number.isFinite(value) && value > 0 && value < 2000 ? ` data-kept style="block-size: ${Math.round(value)}px"` : "");
         // The head row holds «Фильтр» and the search; a part the page
         // switched off by its chrome (VR5) holds no place (head.chrome of
         // the view document comes with the answer).
@@ -2302,7 +2304,11 @@ class SfDataView extends DataViewElement {
         const columns = this.expectedColumns;
         const rows = this.firstPaintRows;
         const listFields = Number.parseInt(table?.getAttribute("list-fields") ?? "", 10);
-        const fields = Math.min(columns - 1, Number.isFinite(listFields) && listFields >= 0 ? listFields : FIRST_PAINT_LIST_FIELDS);
+        // The phone row's shape the list was last drawn in (keptShape), where
+        // the page wrote neither list-shape nor list-fields.
+        const keptList = kept?.list;
+        const fields = Math.min(columns - 1, Number.isFinite(listFields) && listFields >= 0 ? listFields
+            : Number.isInteger(keptList) && keptList >= 0 ? keptList : FIRST_PAINT_LIST_FIELDS);
         // The head is a row like the others (sf-view-table 1.17.1).
         // C454 (R46): the box's and the «≡»'s cells are named, so the sheet
         // gives each piece its part's size and place (the 24 box, the 24
@@ -2314,7 +2320,7 @@ class SfDataView extends DataViewElement {
         const row = () => `<div>${select ? `<span data-chrome="select">${piece}</span>` : ""}${settingsColumn ? `<span data-chrome="menu">${piece}</span>` : ""}${`<span>${bar}</span>`.repeat(columns)}</div>`;
         // A part of more than one line is its lines with no gap between them,
         // as a wrapped value is (list-shape).
-        const shape = this.listShape;
+        const shape = this.listShape ?? (keptList === "resource" ? "resource" : null);
         const parts = shape === "resource"
             ? `${bar}<i class="sf-skeleton-text" data-supporting></i>`
             : shape
@@ -2350,7 +2356,7 @@ class SfDataView extends DataViewElement {
             ownToolbar ? '<div class="sf-data-view-skeleton-own-toolbar"></div>' : "",
             // The list head's two rows hold their height from the first paint.
             // A view zone the person left open (VZ-1) holds its framed row too.
-            headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"><div>${bar}</div>${headRow ? `<div>${headRow}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "",
+            headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"><div>${bar}</div>${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "",
             '<div class="sf-data-view-skeleton-records">',
             toolbar ? toolbarMarkup : "",
             `<div class="sf-data-view-skeleton-table">${row()}${Array.from({length: rows}, () => row()).join("")}</div>`,
@@ -2361,11 +2367,70 @@ class SfDataView extends DataViewElement {
         ].join("");
     }
 
+    // The first paint's memory (view round 23 phase B, R46 rest; DEV: the
+    // first row moved down 80 px at 1440 and 72 at 768 when the data came,
+    // and the phone record skeleton was 109 tall over 52 rows). What the
+    // head and the phone list look like is the host's answer -- the chips
+    // the list keeps, whether the search took its own line, whether a phone
+    // row is a title over one supporting line or a field list -- so the
+    // skeleton cannot know it before that answer, and a reserve guessed for
+    // every list would be wrong for most. The view keeps, in this browser
+    // under preferences-key, the shape this list was last drawn in at this
+    // width and size: the head row's and the phone fields line's height and
+    // the phone row's shape. The next first paint draws that shape, so the
+    // rows stand where the data will draw them. Nothing is kept without a
+    // preferences-key; a page that knows the shape still says it
+    // (list-shape), and that wins.
+    _shapeBucket() {
+        return `${this.size || "1/2"}@${Math.round((globalThis.innerWidth || 0) / 32) * 32}`;
+    }
+
+    get keptShape() {
+        const all = this.preferencesKey ? this.keptPreferences?.firstPaint : null;
+        const shape = all && typeof all === "object" ? all[this._shapeBucket()] : null;
+        return shape && typeof shape === "object" ? shape : null;
+    }
+
+    _scheduleShape() {
+        if (!this.preferencesKey || typeof globalThis.setTimeout !== "function") return;
+        globalThis.clearTimeout?.(this._shapeTimer);
+        this._shapeTimer = globalThis.setTimeout(() => this._keepShape(), 600);
+    }
+
+    _keepShape() {
+        const key = this.preferencesKey;
+        if (!key || !this.isConnected || this.getAttribute("data-sf-awaiting") !== null) return;
+        const shown = (node) => Boolean(node?.getClientRects?.().length);
+        const height = (node) => Math.round(node.getBoundingClientRect().height);
+        const shape = {};
+        const head = this.querySelector?.(":scope > .sf-view-head");
+        if (shown(head)) {
+            const row = head.querySelector(":scope > .sf-view-head-row");
+            const fields = head.querySelector(":scope > .sf-view-head-fields");
+            if (shown(row)) shape.row = height(row);
+            if (shown(fields)) shape.fields = height(fields);
+        }
+        const list = this.table?.querySelector?.(":scope .sf-table-list");
+        if (shown(list)) {
+            const items = [...list.querySelectorAll(":scope > li.sf-table-list-item")].slice(0, 5);
+            if (items.some((item) => item.classList.contains("sf-table-resource"))) shape.list = "resource";
+            else if (items.length) shape.list = Math.max(...items.map((item) => item.querySelectorAll(".sf-table-list-field").length));
+        }
+        const stored = preferences()?.read(key) ?? {};
+        const all = stored.firstPaint && typeof stored.firstPaint === "object" ? stored.firstPaint : {};
+        const bucket = this._shapeBucket();
+        if (JSON.stringify(all[bucket] ?? null) === JSON.stringify(shape)) return;
+        // A few widths at most: the newest six.
+        const kept = Object.fromEntries([...Object.entries(all).filter(([name]) => name !== bucket), [bucket, shape]].slice(-6));
+        preferences()?.write(key, {...stored, v: 1, firstPaint: kept});
+    }
+
     // The host answered (a list, an empty one, a refusal or a failure): the
     // skeleton goes and the layout comes, in one frame.
     _endFirstPaint() {
         if (this.getAttribute("data-sf-awaiting") === null) return;
         this._dropFirstPaint();
+        this._scheduleShape();
         // The bar for marked rows is made with the list (V10-1, _renderBulkBar).
         if (!this._bulkBar && bulkBarAvailable()) this._renderBulkBand();
     }
@@ -4030,6 +4095,7 @@ class SfDataView extends DataViewElement {
     _renderProjection() {
         this._capabilitiesKey = capabilitiesKey(this.knownPort);
         this._syncHead();
+        this._scheduleShape();
         this._readPrintedPageSize();
         this._applyForAll();
         if (this._current !== undefined && this.table && this.table.current !== this._current) this.table.current = this._current;

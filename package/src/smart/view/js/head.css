@@ -295,6 +295,9 @@ sf-popover:not([open]) > .sf-view-head-panel[slot="content"] { display: none; }
 .sf-view-head-skeleton > div > i { inline-size: 12rem; }
 /* C454: a block gives way at 390 (two 20rem blocks widened the skeleton to 652 in 366). */
 .sf-view-head-skeleton > div > i[data-control] { inline-size: 20rem; min-inline-size: 0; flex: 0 1 20rem; block-size: var(--sf-view-head--control-height); }
+/* A row as tall as this list's was when last drawn (sf-view keptShape): the
+   chips' lines and the search on a line of its own; the blocks at its top. */
+.sf-view-head-skeleton > div[data-kept] { align-items: flex-start; }
 /* The view zone left open (VZ-1): its frame and one control row inside. */
 .sf-view-head-skeleton > div[data-zone] {
   justify-content: flex-start;
