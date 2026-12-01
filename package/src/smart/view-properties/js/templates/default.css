@@ -1874,26 +1874,26 @@
     padding-block-start: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
   }
 
-  /* FK-7 (C153), a value in a frame of its own (files, a code block, a
-     colour control): the frame stands at the row's top, where it
-     stood before the room above, so the first line inside it -- at the
-     frame's own inset -- is the label's line (as at a control's height).
-     The room above is for text; above a frame it put the frame's line
-     7 px (files) and 8 to 20 px (a code block) under the label's.
-     The rows (sf-view-items) open with their head line and keep the room.
-     One :has() with plain paths: a :has() nested in another is invalid and
-     drops the whole rule. */
-  .sf-property-view-list .sf-property-view-row:not(.sf-property-view-row--edit, [data-current="true"]) > .sf-list-description-value:has(> .sf-list-description-line > .sf-property-view-field-value > :is(.sf-file-preview-list, .sf-field-include-box, sf-input-color)) {
-    justify-content: center;
-    padding-block-start: 0;
-  }
-
   @media (min-width: 44rem) {
     @container not (max-width: 20rem) {
       .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row > .sf-list-description-label {
         padding-block: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
       }
 
+      /* FK-7 (C153) beside the label, a value in a frame of its own (files,
+         a code block, a colour control): the frame stands at the row's top,
+         where it stood before the room above, so the first line inside it
+         -- at the frame's own inset -- is the label's line. The room above is
+         for text; above a frame it put the frame's line 7 px (files) and 8 to
+         20 px (a code block) under the label's. Stacked under the label (a
+         phone) the frame keeps the room: it is the gap under the label there.
+         The rows (sf-view-items) open with their head line and keep it too.
+         One :has() with plain paths: a :has() nested in another is invalid
+         and drops the whole rule (as it did in 444a355). */
+      .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row:not(.sf-property-view-row--edit, [data-current="true"]) > .sf-list-description-value:has(> .sf-list-description-line > .sf-property-view-field-value > :is(.sf-file-preview-list, .sf-field-include-box, sf-input-color)) {
+        justify-content: center;
+        padding-block-start: 0;
+      }
     }
   }
 
