@@ -445,6 +445,12 @@ class SfDataView extends DataViewElement {
                  answering a menu choice opened under the menu that asked. */
               z-index: calc(var(--sf-z-index-9, 90) + 1);
             }
+            /* The head's bar row (C453, R55): while it shows, the gap under
+               the head is the head's row gap, so the views row, the bar and
+               the table head stand --sf-space-1/2 apart. */
+            :host([data-sf-view-bulk-row]) [part="head"] {
+              margin-block-end: calc(var(--sf-space-1\\/2) - var(--sf-data-view-gap, var(--sf-space-3)));
+            }
             /* The band of bulk controls is the last strip of the card and holds
                the bottom of the window while the card runs past it. It is
                slotted rather than built in here: the Framework's own styles do
@@ -3569,8 +3575,14 @@ class SfDataView extends DataViewElement {
                 id: String(item.id ?? item.value), text: String(item.label ?? item.text ?? item.id ?? item.value),
                 status: isDestructiveAction(item) ? "danger" : "", confirm: false,
             }));
-        // The page row's markup has no icons: a host's bulkActions may.
-        return list.map((item) => (own.get(String(item.id))?.icon ? {...item, icon: own.get(String(item.id)).icon} : item));
+        // The page row's markup has no icons: a host's bulkActions may, and
+        // its words for what was done («Отмечено оплаченными», C441: the
+        // row's notice says them with the count; without them «Готово: N»).
+        return list.map((item) => {
+            const given = own.get(String(item.id));
+            const done = given?.doneText ?? given?.done_text;
+            return {...item, ...(given?.icon ? {icon: given.icon} : {}), ...(typeof done === "string" && done ? {doneText: done} : {})};
+        });
     }
 
     _renderBulkBar({pagination, selected, actions}) {
@@ -3596,16 +3608,14 @@ class SfDataView extends DataViewElement {
         };
         if (!bar) {
             bar = document.createElement("sf-bulk-actions");
-            bar.setAttribute("slot", "bulk");
-            bar.setAttribute("place", "dock");
             bar.dataset.sfBulk = "bar";
             bar.addEventListener("sf-bulk-actions-action", (event) => this._onBulkBarAction(event));
             bar.addEventListener("sf-bulk-actions-select-all", () => this._setBulkForAll(true));
             bar.addEventListener("sf-bulk-actions-select-page", () => this._setBulkForAll(false));
             bar.addEventListener("sf-bulk-actions-clear", () => this.clearSelection());
-            this.append(bar);
             if (!globalThis.customElements?.get?.("sf-bulk-actions")) this._ensureElements(["sf-bulk-actions"]);
         }
+        this._placeBulkBar(bar);
         this._bulkBar = bar;
         const forAll = Boolean(pagination?.showActionForAll) && pagination?.countKnown !== false && Number(pagination?.total) > 0;
         // The bar at the list head controls' size (view round 15, DEV): the
@@ -3622,7 +3632,40 @@ class SfDataView extends DataViewElement {
         chosen("all-selected", forAll && Boolean(pagination?.actionForAll));
         chosen("count", String(selected.length));
         bar.actions = list;
+        this._syncBulkRow(bar);
         return this;
+    }
+
+    // Where the list's bar stands (C441, C453; view round 23 V3, VL-110,
+    // VL-126, R55): with the list head (head="list") it is the head's own row
+    // under the views row, sf-bulk-actions place="row" -- the last row of the
+    // head, so it takes the head's row gap above it, holds the top with the
+    // head while the page scrolls, and the table's head sticks under it (the
+    // head's height is what --sf-view--stuck-head measures). The view's own
+    // gap under the head becomes the head's row gap while the row shows (the
+    // views row, the bar and the table head each --sf-space-1/2 apart,
+    // data-sf-view-bulk-row). Without the list head the bar keeps the dock at
+    // the card's bottom edge, as before.
+    _placeBulkBar(bar) {
+        const head = this.listHead && this._head?.root?.isConnected ? this._head.root : null;
+        const place = head ? "row" : "dock";
+        if (bar.getAttribute("place") !== place) bar.setAttribute("place", place);
+        if (head) {
+            if (bar.hasAttribute("slot")) bar.removeAttribute("slot");
+            if (bar.parentElement !== head || bar.nextElementSibling) head.append(bar);
+        } else {
+            if (bar.getAttribute("slot") !== "bulk") bar.setAttribute("slot", "bulk");
+            if (bar.parentElement !== this) this.append(bar);
+        }
+        this._syncBulkRow(bar);
+    }
+
+    // Whether the head's bar row shows (marked rows, a run or a result): the
+    // view's gap under the head follows it (the shadow sheet).
+    _syncBulkRow(bar = this._bulkBar) {
+        const shows = Boolean(bar?.isConnected && bar.getAttribute("place") === "row"
+            && (Number(bar.getAttribute("count")) > 0 || bar.querySelector?.(":scope > .sf-bulk-actions:not([hidden])")));
+        if (shows !== this.hasAttribute("data-sf-view-bulk-row")) this.toggleAttribute("data-sf-view-bulk-row", shows);
     }
 
     _setBulkForAll(on) {
@@ -3647,7 +3690,7 @@ class SfDataView extends DataViewElement {
                 this._bulkBarRaising = false;
             }
         }
-        this._bulkResult(answer, {ids, scope});
+        this._bulkResult(answer, {ids, scope, id: String(id)});
         return answer;
     }
 
@@ -3658,18 +3701,22 @@ class SfDataView extends DataViewElement {
     // them marked and offers to try again. A question not confirmed, an
     // estimate counted first or an action under the filter the host refused
     // says nothing here: the notice of the view says it.
-    _bulkResult(answer, {ids, scope}) {
+    _bulkResult(answer, {ids, scope, id}) {
         const bar = this._bulkBar;
         if (!answer || !bar?.isConnected || typeof bar.result !== "function") return;
         if (answer.answer === "applied") {
-            // The marks go with the applied batch, before the result is said
+            // The marks go with an applied delete, before the result is said
             // (view round 10, V10-1): they went with the list the host sent
             // after it, and the bar's «Выбор снят» for that came after «Готово
             // 2 из 2» and replaced it in the live region. Cleared first, the
-            // result is the bar's last word.
+            // result is the bar's last word. Any other action keeps them
+            // (C441, view round 23 V3): the person may act on the same rows
+            // again; the row says what was done in a notice and the count
+            // stays (sf-bulk-actions place="row").
             const ok = scope === "all" ? this.total : ids.length;
-            this.clearSelection();
-            bar.result({ok, failed: []});
+            const action = (bar.actions ?? []).find((item) => String(item?.id) === String(id));
+            if (!bar.getAttribute?.("place") || bar.getAttribute("place") !== "row" || isDestructiveAction(action ?? {id})) this.clearSelection();
+            bar.result({id, ok, failed: []});
             return;
         }
         if (scope === "all" || !ids.length || ["not-confirmed", "total-counted"].includes(answer.reason)) return;

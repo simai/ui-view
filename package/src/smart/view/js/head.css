@@ -276,6 +276,12 @@ sf-popover:not([open]) > .sf-view-head-panel[slot="content"] { display: none; }
 :is(sf-view, sf-data-view)[data-display]:not([data-display="table"]):not([data-display="cards"]):not([data-sf-view-footer-count]) > [slot="footer"][data-sf-view-made],
 :is(sf-view, sf-data-view)[data-display]:not([data-display="table"]):not([data-display="cards"]):not([data-sf-view-footer-count]) > [slot="footer"][data-sf-view-made] > * { display: none; }
 
+/* The list's bar row (C441, C453; sf-view _placeBulkBar): the head's last
+   row, under the views row, the head's row gap above it. While nothing is
+   marked its inner row is hidden and the host takes no line (no gap). */
+:is(sf-view, sf-data-view) > .sf-view-head > sf-bulk-actions { display: block; min-inline-size: 0; }
+:is(sf-view, sf-data-view) > .sf-view-head > sf-bulk-actions:not(:has(> .sf-bulk-actions:not([hidden]))) { display: none; }
+
 /* The head's place in the first paint: its two rows, the control height each. */
 .sf-view-head-skeleton {
   --sf-view-head--control-height: var(--sf-ui-1\/2--control-height);

@@ -753,6 +753,9 @@ export class ListHead {
         // sf-drawer renders its content into a portal: keep the bodies now.
         this._sheetBody = this.root.querySelector("sf-drawer[data-sheet] [data-body]");
         this._fieldsKey = null;
+        // The list's bar row is the head's last row (C453): a rebuilt head
+        // takes it back.
+        if (this.view._bulkBar) this.view._placeBulkBar?.(this.view._bulkBar);
         this.render();
     }
 
