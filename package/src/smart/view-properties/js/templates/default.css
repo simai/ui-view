@@ -1836,6 +1836,20 @@
     justify-content: center;
   }
 
+  /* FK-7 (C153): a value read in a row starts its first line where a one-line
+     value's line stands -- the room above it is the control's less the line,
+     halved, the label's own (beside it) or the gap under the label (on a
+     phone). A block value (a paragraph, the requisites, files, the rows, a
+     code frame) was taller than the room and started at the row's top: 8 px
+     over its label at 1440, 1 px under it at 390. A one-line value stands
+     where it stood. A value turned into its control in place (quick edit,
+     a group edited) keeps the control's room as before. */
+  .sf-property-view-list .sf-property-view-row:not(.sf-property-view-row--edit, [data-current="true"]) > .sf-list-description-value {
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding-block-start: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
+  }
+
   @media (min-width: 44rem) {
     @container not (max-width: 20rem) {
       .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row > .sf-list-description-label {
