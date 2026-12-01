@@ -4982,7 +4982,14 @@ class SfDataView extends DataViewElement {
             const search = typeof event.detail === "object" && event.detail !== null ? event.detail.search : event.detail;
             return this.changeQuery({search: String(search ?? "")}, "search");
         }
-        if (event.type === "sf-view-table-filter-change") return this.changeQuery({filters: copy(event.detail?.filters ?? event.detail?.values ?? event.detail ?? {})}, "filter");
+        if (event.type === "sf-view-table-filter-change") {
+            const filters = copy(event.detail?.filters ?? event.detail?.values ?? event.detail ?? {});
+            // V-R54-2: one reset path. A table left with no condition (its
+            // «Сбросить фильтры», its last tag taken off) leaves the saved
+            // filter as the head's «Очистить» does; it stayed chosen.
+            const none = !filters || typeof filters !== "object" || Object.keys(filters).length === 0;
+            return this.changeQuery(none && this.query.saved_filter != null ? {filters, saved_filter: null} : {filters}, "filter");
+        }
         if (event.type === "sf-view-table-sort-change") {
             const sort = event.detail?.direction ? [copy(event.detail)] : [];
             this._keepPreference({sort});

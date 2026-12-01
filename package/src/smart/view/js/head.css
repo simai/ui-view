@@ -229,6 +229,24 @@ sf-popover:not([open]) > .sf-view-head-panel[slot="content"] { display: none; }
   overflow: auto;
   min-inline-size: 0;
 }
+/* R41 (VL-124): the list runs to the window's inner edge, so its scroll bar
+   stands there; its end padding gives the inset back (js/head.js _fitLists
+   takes the bar's gutter off it). */
+.sf-view-head-panel[data-kind] .sf-view-head-list {
+  margin-inline-end: calc(-1 * var(--sf-space-1\/2));
+  padding-inline-end: var(--sf-space-1\/2);
+  scrollbar-gutter: stable;
+}
+/* R40 (VL-123, C447): the filter window's tabs bar reaches the window's
+   edges over the panel's inset (and the sheet's, on a phone); its text
+   inset is the panel's own. */
+.sf-view-head-panel[data-kind="filter"] > .sf-bar[data-tabs-bar] {
+  --sf-bar-inset: var(--sf-space-1\/2);
+  margin: calc(-1 * var(--sf-space-1\/2)) calc(-1 * var(--sf-space-1\/2)) 0;
+}
+sf-drawer .sf-view-head-panel[data-kind="filter"] > .sf-bar[data-tabs-bar] {
+  margin-inline: calc(-1 * var(--sf-space-1\/2) - var(--sf-drawer--inset-start, 0px)) calc(-1 * var(--sf-space-1\/2) - var(--sf-drawer--inset-end, 0px));
+}
 .sf-view-head-saved { display: flex; align-items: center; gap: var(--sf-space-1\/3); min-inline-size: 0; }
 .sf-view-head-saved > sf-radio { flex: 1 1 auto; min-inline-size: 0; }
 .sf-view-head-saved > sf-icon { color: var(--sf-on-surface-variant); }

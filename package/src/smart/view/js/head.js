@@ -265,8 +265,11 @@ export class ListHead {
         if (!root || !layout) return;
         const title = root.querySelector(":scope > .sf-view-head-title");
         const titleHeight = title ? title.getBoundingClientRect().height : 0;
-        const gap = Number.parseFloat(getComputedStyle(root).rowGap) || 0;
-        const away = titleHeight > 0 ? Math.round(titleHeight + gap) : 0;
+        // R13 (VL-112, view round 23 V2): the stuck head keeps an inset above
+        // the search, the head's own row gap (the room between the search
+        // and the chips): only the title row leaves, the gap under it stays,
+        // painted by the head's own surface.
+        const away = titleHeight > 0 ? Math.round(titleHeight) : 0;
         const stays = Math.max(0, Math.round(root.getBoundingClientRect().height) - away);
         const set = (name, value) => {
             if (layout.style.getPropertyValue(name) !== value) layout.style.setProperty(name, value);
@@ -289,6 +292,8 @@ export class ListHead {
         this._partsSeen = null;
         this._stick?.disconnect();
         this._stick = null;
+        this._listsWatch?.disconnect();
+        this._listsWatch = null;
         const layout = this.view.shadowRoot?.querySelector?.('[part="layout"]');
         layout?.style.removeProperty("--sf-view--head-offset");
         layout?.style.removeProperty("--sf-view--stuck-head");
@@ -954,8 +959,13 @@ export class ListHead {
     // draws the same look with the same tokens itself (head.css,
     // .sf-view-head-zone-toggle--own, to be removed once every supported pair
     // carries the toggle look).
+    // R1 / C439 (VL-100, view round 23 V2): the toggle is outline in both
+    // states, framed like the head's other buttons when off; on, the pair's
+    // pressed outline look (sf-button-icon 1.14.3, icon-buttons 1.22.0: the
+    // --sf-primary-container plate, the --sf-primary frame, the glyph
+    // outlined). The pair's toggle rules are what is looked for, as before.
     get toggleAppearance() {
-        return frameworkToggle() ? "toggle" : null;
+        return frameworkToggle() ? "outline" : null;
     }
 
     _renderZone(one, set) {
@@ -1292,10 +1302,33 @@ export class ListHead {
         open.body.className = "sf-view-head-panel";
         open.body.setAttribute("data-kind", kind);
         open.body.innerHTML = this._panel(kind);
+        this._fitLists(open.body);
         // A window that asks for a name takes the typing at once (VL-48:
         // «Сохранить представление» drew its name field without the focus,
         // so the name typed went nowhere).
         if (open.body.querySelector("[data-name]")) this._focusName(open.body);
+    }
+
+    // R41 (VL-124, view round 23 V2): a window's list scrolls up to the
+    // window's inner edge, its scroll bar there as in every Framework popup
+    // (sf-input-choice, sf-dropdown, sf-settings): the list takes the
+    // window's end inset into itself (head.css: a negative end margin), and
+    // its end padding is that inset less the scroll bar's gutter, so the rows
+    // end where the footer's buttons end with a bar and without one (0 for an
+    // overlay bar). The gutter is read after layout (a ResizeObserver), only
+    // for the lists the open window holds.
+    _fitLists(body) {
+        if (typeof ResizeObserver !== "function") return;
+        const fit = (list) => {
+            if (!list.isConnected) return;
+            const panel = list.closest(".sf-view-head-panel[data-kind]") ?? list.parentElement;
+            const inset = Number.parseFloat(globalThis.getComputedStyle?.(panel)?.paddingInlineEnd) || 0;
+            const gutter = list.offsetWidth - list.clientWidth;
+            const want = `${Math.max(0, inset - gutter)}px`;
+            if (list.style.paddingInlineEnd !== want) list.style.paddingInlineEnd = want;
+        };
+        this._listsWatch ??= new ResizeObserver((entries) => { for (const entry of entries) fit(entry.target); });
+        for (const list of body.querySelectorAll(".sf-view-head-list")) this._listsWatch.observe(list);
     }
 
     // The name field of a window gets the focus once the window and the field
@@ -1325,7 +1358,10 @@ export class ListHead {
         const size = esc(this.size);
         if (kind === "filter") {
             const items = [{id: "saved", label: this.text("headSavedTab")}, {id: "fields", label: this.text("headFieldsTab")}];
-            return `<sf-tabs data-tabs="filter" type="underline" size="${size}" fit="always" active-index="${this.tab.filter === "fields" ? 1 : 0}" items="${esc(JSON.stringify(items))}"></sf-tabs>`
+            // R40 (VL-123, owner decision C447): «Сохранённые / Поля» are the
+            // window's header bar (core .sf-bar): one line across the window,
+            // the tabs fill the bar and lay their selected line on it.
+            return `<div class="sf-bar" data-tabs-bar><sf-tabs data-tabs="filter" type="underline" size="${size}" fit="always" active-index="${this.tab.filter === "fields" ? 1 : 0}" items="${esc(JSON.stringify(items))}"></sf-tabs></div>`
                 + `<div class="sf-view-head-panel" data-tab-body>${this._panel(this.tab.filter === "fields" ? "filter:fields" : "filter:saved")}</div>`;
         }
         if (kind === "filter:saved") {
@@ -1720,7 +1756,9 @@ export class ListHead {
         if (target.closest("[data-clear]")) {
             const filters = {...this.filters};
             for (const key of this.chosen) delete filters[key];
-            this._query({filters});
+            // V-R54-2: one reset path -- clearing the conditions leaves the
+            // saved filter too (the table's «Сбросить фильтры» does the same).
+            this._query({filters, saved_filter: null});
             return;
         }
         const field = target.closest("[data-field]");
@@ -1944,6 +1982,7 @@ export class ListHead {
             this.tab.filter = id;
             const target = body.querySelector("[data-tab-body]");
             if (target) target.innerHTML = this._panel(`filter:${id}`);
+            if (target) this._fitLists(target);
         }
     }
 
