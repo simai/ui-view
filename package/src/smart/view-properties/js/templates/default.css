@@ -503,10 +503,19 @@
      and inset, and starts at the scroller's top over its step; in a panel it
      stays in sight while the record scrolls. */
   .sf-property-view-tabs-bar {
-    --sf-bar-inset: var(--sf-property-view--panel-axis, var(--sf-space-1));
+    --sf-bar-inset: var(--sf-0);
     margin-block-start: calc(-1 * var(--sf-space-1));
     margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+    padding-inline-end: var(--sf-0);
     background-color: var(--sf-surface-area);
+  }
+
+  /* The strip scrolls from edge to edge of the bar; the head's inset and the
+     bar's end gap are the strip's own padding, so a tab scrolled past the
+     inset stays in reach at the screen's edge instead of under a bare gap
+     (VL-98: after the last tab, the first one kept no visible part). */
+  .sf-property-view-tabs-bar .sf-tabs-top {
+    padding-inline: var(--sf-property-view--panel-axis, var(--sf-space-1)) var(--sf-bar-gap, var(--sf-space-1\/3));
   }
 
   /* Stuck at the scroller's top edge: a sticky box keeps off the scroller's
@@ -1868,6 +1877,16 @@
         padding-block-start: 0;
       }
     }
+  }
+
+  /* FK-3 with VL-90: the Framework's inline meter (a percent's meter
+     template) sets its number on its own size's text step, 14 / 20 at size 1;
+     read in a record row it is the row's value, so its number takes the
+     value's text -- the label's size, on the label's line (it stood 2 px off
+     the label's line at 1440). The track keeps its 4 and its 64. */
+  .sf-property-view-field-value .sf-progress-bar.sf-progress-bar--inline {
+    font-size: inherit;
+    line-height: inherit;
   }
 
   /* A group edited in place (the card's own form, a group sf-form does not

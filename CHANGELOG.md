@@ -31,8 +31,8 @@ Framework group build 23 candidate (ui-source integration/gb23
   standard offers (VL-146); one reset path clears the saved filter
   (V-R54-2); the first frame keeps the list's last shape on the same width.
 - `sf-view-properties` 1.34.0: panel head D (C451); the phone's section tabs
-  as the head's bar (R48); field rows 8 apart in reading (C442); `complex`
-  drawn (FK-2), percent scale and meter (FK-3), money `currencyDisplay`
+  as the head's bar, the strip scrolling edge to edge (R48, VL-98); field rows 8 apart in reading (C442); `complex`
+  drawn (FK-2), percent scale and meter, the meter's number in the row's text (FK-3, VL-90), money `currencyDisplay`
   (FK-4), rows' buttons 8 apart (FK-9), text values on the label's line
   (FK-7); one scrollbar edge at phone width.
 
