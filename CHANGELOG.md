@@ -16,13 +16,34 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 23 (phase B)
+## 1.22.0 — 2026-12-02
 
-View round 23 phase B (round/view-r23b, from round/view-r23 4712de5 = the V7
-candidate 1.21.1): items V2-V6 of the r22 batch plan. Over the SIMAI
-Framework group build 23 candidate (ui-source integration/gb23
-`93b77f94ad38`); not released; package 1.22.0 is a candidate.
+View round 23 V7 (round/view-r23 4712de5; ui-control
+`control/evidence/2026-11-30-view-r23-v7`, accepted by DEV in
+`control/evidence/2026-11-30-view-r23-v7-accept`) and phase B, items V2-V6
+of the r22 batch plan (round/view-r23b c2536f6, from 4712de5; ui-control
+`control/evidence/2026-12-01-view-r23b` and `-r1`, accepted by DEV in
+`control/evidence/2026-12-01-view-r23b-accept`; release evidence
+`control/evidence/2026-12-02-view-release`), merged with main (1.21.0).
+Built over the group build 23 candidate (ui-source integration/gb23
+`93b77f94ad38`) and pinned on the SIMAI Framework pair `ui-a2bff293ba2a`
+cut from it (group build 23; ui-source `bb3b4cd81`, npm
+`@simai-studio/ui@5.20261201.1039`, core.runtime 1.74.0); the set still
+declares core.runtime 1.69.0 or newer. New behaviour (the group actions'
+row, the record's head D, the cards' picture browsing) and minor
+component versions, hence a minor version (V7 was a 1.21.1 candidate, not
+released).
 
+- Pinned on the pair ui-a2bff293ba2a: the SIMAI Framework parts in the
+  set's package core (view-common) follow it. Nothing to change for a host.
+- `sf-view` 1.43.0 (V7): the cards' «Вид» has «Листать фото при
+  наведении» where the cards have a cover (C443, R15); the cards' first
+  paint draws size S one card a row on a phone (R12, VL-111).
+- `sf-view-cards` 1.6.0 (V7): one card a row on a phone (R12, VL-111); a
+  card browses its record's pictures, at most five, by the pointer's place
+  and a sideways swipe, off by default (C443, R15, VL-114).
+- `sf-view-board` 1.5.3 (V7): the card «⋯» is a plain icon button (R39,
+  VL-121).
 - `sf-view` 1.44.0: group actions as a row of their own under the views row,
   sticky under the head, marks kept after an action with the row's notice
   (C441, C453, V-R55-1); outline toggles (C439); the stuck head's top inset
