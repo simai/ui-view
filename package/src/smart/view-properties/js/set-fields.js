@@ -3,7 +3,7 @@ import "./set-fields.css";
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
 import {pageLocale, pageText} from '../../../core/js/page-language';
 import {compare, decimalString, editableDecimal, formatDecimal, fractionDigits, readDecimal, toDecimal} from './decimal.js';
-import {currencyOf, formatMoney, moneyParts, percentText} from './money.js';
+import {currencyDisplayOf, currencyOf, formatMoney, moneyParts, percentText} from './money.js';
 import {NUMERIC, columnCurrency, columnsOf, computeRow, rowTotals, rowsOf} from './rows.js';
 import {REQUISITE_PARTS, requisiteErrors} from './requisites.js';
 
@@ -128,7 +128,9 @@ function rowsWord(node, count) {
     return word(node, 'rows', {n: count});
 }
 
-export const SET_FIELD_TYPES = Object.freeze(['money', 'percent', 'items', 'compound', 'ru.requisites']);
+// FK-2: the registry names the type `complex`; `compound`, its former name,
+// is read until 2027-01-01.
+export const SET_FIELD_TYPES = Object.freeze(['money', 'percent', 'items', 'complex', 'compound', 'ru.requisites']);
 
 // --- Currencies -------------------------------------------------------------
 
@@ -250,7 +252,18 @@ function renderPercentEdit(field, value, host, ctx) {
     });
 }
 
+// FK-3: a percent read with its scale or meter template is the Framework
+// renderer's drawing, as a number's is; the plain template stays the set's text.
+function percentTemplate(field) {
+    const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.(field)?.template;
+    return String(resolved ?? field?.template ?? '');
+}
+
 function renderPercentView(field, value, ctx) {
+    if (['scale', 'meter'].includes(percentTemplate(field)) && value !== null && value !== undefined && value !== '') {
+        const drawn = renderViewField({...field, value}, value, ctx.viewHost, {size: ctx.size});
+        if (drawn !== null && drawn !== undefined && drawn !== nothing) return drawn;
+    }
     const text = percentText(value, pageLocale(ctx.node));
     return text ? html`<span class="sf-field-view">${text}</span>` : nothing;
 }
@@ -323,7 +336,7 @@ function renderMoneyEdit(field, value, host, ctx) {
 function moneyText(field, value, locale) {
     const fixed = typeof field.currency === 'string' && field.currency ? field.currency : null;
     const {amount, currency} = moneyParts(value, fixed);
-    return amount === null ? '' : formatMoney(amount, currency, locale);
+    return amount === null ? '' : formatMoney(amount, currency, locale, currencyDisplayOf(field));
 }
 
 function renderMoneyView(field, value, ctx) {
@@ -361,7 +374,7 @@ function cellText(column, cell, columns, locale, viewHost) {
     switch (column.propertyType) {
         case 'money': {
             const {amount, currency} = moneyParts(cell, columnCurrency(column, columns));
-            return amount === null ? null : formatMoney(amount, currency, locale);
+            return amount === null ? null : formatMoney(amount, currency, locale, currencyDisplayOf(column));
         }
         case 'percent': return percentText(cell, locale);
         case 'number': return decimalText(column, cell, locale);
@@ -375,7 +388,7 @@ function cellText(column, cell, columns, locale, viewHost) {
 function totalText(column, total, columns, locale) {
     if (column.propertyType === 'money') {
         const currency = columnCurrency(column, columns);
-        return formatMoney(decimalString(total), currency, locale);
+        return formatMoney(decimalString(total), currency, locale, currencyDisplayOf(column));
     }
     if (column.propertyType === 'percent') return percentText(decimalString(total), locale);
     return decimalText(column, decimalString(total), locale);
@@ -475,7 +488,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
     };
 
     const rowActions = (index) => html`
-        <span class="sf-view-items-actions flex items-cross-center gap-1/4" role="cell">
+        <span class="sf-view-items-actions flex items-cross-center gap-1/3" role="cell">
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_up"
                     data-action="row-up" ?disabled=${index === 0 || index >= rows.length}
                     title=${word(node, 'rowUp')} aria-label=${word(node, 'rowUp')}
@@ -698,6 +711,7 @@ const SET_CONTROLS = {
     money: {edit: renderMoneyEdit, view: renderMoneyView},
     percent: {edit: renderPercentEdit, view: renderPercentView},
     items: {edit: renderItemsEdit, view: renderItemsView},
+    complex: {edit: renderCompoundEdit, view: renderCompoundView},
     compound: {edit: renderCompoundEdit, view: renderCompoundView},
     'ru.requisites': {edit: renderRequisitesEdit, view: renderRequisitesView},
 };

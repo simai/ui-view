@@ -1838,7 +1838,8 @@
 
   .sf-property-view-list .sf-property-view-group.sf-property-view-group--list > .sf-property-view-group-fields {
     grid-column: 1 / -1;
-    row-gap: var(--sf-view-properties-row-gap, 0px);
+    /* C442 (R9, VL-108): rows of fields 8 apart in reading and arranging, as in editing. */
+    row-gap: var(--sf-view-properties-row-gap, var(--sf-space-1\/3));
   }
 
   /* A group of related records is a group like the others (white on the
@@ -1957,7 +1958,8 @@
 
   .sf-property-view-body[data-arranging] .sf-property-view-group[data-sf-sortable-item] > .sf-property-view-group-fields {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--sf-view-properties-row-gap, 0px);
+    /* C442 (R9, VL-108): rows of fields 8 apart in reading and arranging, as in editing. */
+    row-gap: var(--sf-view-properties-row-gap, var(--sf-space-1\/3));
   }
 
   .sf-property-view-body[data-arranging] .sf-property-view-field[data-arranging="true"]:not(.sf-property-view-field--unplaced) {

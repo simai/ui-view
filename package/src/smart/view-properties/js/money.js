@@ -6,15 +6,23 @@ import {formatPercent} from '../../view-common/field-decimal.js';
 // ./decimal.js. Pure, so the unit suite reads it without a browser.
 
 const CURRENCY = new Map();
+// FK-4: a field's currencyDisplay (the Framework's symbol / code / name) is
+// how its currency is written; a field that names none keeps the narrow sign.
+const CURRENCY_DISPLAYS = ['symbol', 'code', 'name'];
+/** How a money field writes its currency: its own currencyDisplay, else the narrow sign. */
+export function currencyDisplayOf(field) {
+    return CURRENCY_DISPLAYS.includes(field?.currencyDisplay) ? field.currencyDisplay : 'narrowSymbol';
+}
+
 /** {sign, before, minor}: the sign a locale writes, whether before the amount, and the ISO 4217 minor units. */
-export function currencyOf(code, locale) {
-    const id = `${code}|${locale}`;
+export function currencyOf(code, locale, display = 'narrowSymbol') {
+    const id = `${code}|${locale}|${display}`;
     if (!CURRENCY.has(id)) {
         let sign = code;
         let before = false;
         let minor = 2;
         try {
-            const format = new Intl.NumberFormat(locale, {style: 'currency', currency: code, currencyDisplay: 'narrowSymbol'});
+            const format = new Intl.NumberFormat(locale, {style: 'currency', currency: code, currencyDisplay: display});
             const parts = format.formatToParts(1);
             const at = parts.findIndex((part) => part.type === 'currency');
             sign = parts[at]?.value ?? code;
@@ -29,9 +37,9 @@ export function currencyOf(code, locale) {
 }
 
 /** An amount with its currency, as a person reads it: «1 500,50 ₽», «$1,500.50». */
-export function formatMoney(amount, code, locale) {
+export function formatMoney(amount, code, locale, display = 'narrowSymbol') {
     if (!code) return formatDecimal(amount, locale);
-    const {sign, before, minor} = currencyOf(code, locale);
+    const {sign, before, minor} = currencyOf(code, locale, display);
     const number = formatDecimal(amount, locale, {minFraction: minor});
     if (!number) return '';
     return before ? `${sign}${number}` : `${number} ${sign}`;
