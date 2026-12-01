@@ -103,6 +103,18 @@
        starts a step down, travels under the head from there, and the step is
        gone the moment it does (owner, 2026-10-08). */
     padding-block: var(--sf-space-1);
+    /* The screen reader's spans of the fields (a count, a file, caps lock)
+       hang absolutely: here, not below the panel, which then scrolled
+       itself in editing (record sections study 2026-11-29). */
+    position: relative;
+  }
+
+  /* A phone's width keeps one edge for the bar, the end one: both edges drew
+     the thumb in a start gutter of its own on a desktop browser at 390. */
+  @media not all and (min-width: 48rem) {
+    .sf-property-view-scroll {
+      scrollbar-gutter: stable;
+    }
   }
 
   /* With a rail of tabs what is between the bands is two columns, each with its
@@ -484,6 +496,26 @@
      goes once every supported pair carries it. */
   .sf-property-view-panel--own-strip .sf-tabs.sf-tabs--sticky > .sf-tabs-top-container {
     background-color: light-dark(var(--sf-surface-page), var(--sf-surface-area));
+  }
+
+  /* R48 (C447): a phone's section tabs are the head's bar. The bar owns the
+     head's divider (the head draws none over it), takes the head's ground
+     and inset, and starts at the scroller's top over its step; in a panel it
+     stays in sight while the record scrolls. */
+  .sf-property-view-tabs-bar {
+    --sf-bar-inset: var(--sf-property-view--panel-axis, var(--sf-space-1));
+    margin-block-start: calc(-1 * var(--sf-space-1));
+    background-color: var(--sf-surface-area);
+  }
+
+  .sf-property-view-panel .sf-property-view-tabs-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--sf-layer--sticky);
+  }
+
+  .sf-property-view-panel:has(.sf-property-view-tabs-bar) .sf-property-view-head {
+    border-block-end-width: 0;
   }
 
   /* The head carries the group's name and the way into editing it, with a line
@@ -1169,6 +1201,18 @@
 
   .sf-property-view-head > .sf-property-view-title-row {
     min-block-size: calc(var(--sf-ui-2--control-height) - var(--sf-px));
+  }
+
+  /* C451 (R37, head D): a head with its line stands on the grid -- 12 above
+     (inline in the template), the title row a 1/2 control with ☆ ⋯ × on its
+     centre, 4, the line (the 24 badge), 12 below, the rule. */
+  .sf-property-view-head[data-head-d] > .sf-property-view-title-row {
+    min-block-size: var(--sf-ui-1\/2--control-height);
+  }
+
+  .sf-property-view-head[data-head-d] > .sf-property-view-head-line {
+    padding-block: var(--sf-space-1\/4) var(--sf-space-1\/2);
+    min-block-size: calc(var(--sf-space-1\/4) + var(--sf-text-height-1) + var(--sf-space-1\/2));
   }
 
   /* «← <Запись>» over the title of a related record opened inside the panel
