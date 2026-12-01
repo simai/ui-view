@@ -504,22 +504,34 @@
      stays in sight while the record scrolls. */
   .sf-property-view-tabs-bar {
     --sf-bar-inset: var(--sf-0);
-    margin-block-start: calc(-1 * var(--sf-space-1));
-    margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
     padding-inline-end: var(--sf-0);
     background-color: var(--sf-surface-area);
   }
 
-  /* The strip scrolls from edge to edge of the bar; the head's inset and the
-     bar's end gap are the strip's own padding, so a tab scrolled past the
-     inset stays in reach at the screen's edge instead of under a bare gap
-     (VL-98: after the last tab, the first one kept no visible part). */
+  /* The strip scrolls from edge to edge of the bar. In a panel the head's
+     inset and the bar's end gap are the strip's own padding, so a tab
+     scrolled past the inset stays in reach at the screen's edge instead of
+     under a bare gap (VL-98: after the last tab, the first one kept no
+     visible part); on a record page the strip keeps the column's edges. */
   .sf-property-view-tabs-bar .sf-tabs-top {
+    padding-inline: var(--sf-0);
+  }
+
+  /* In a panel the bar runs to the panel's edges and stands at the
+     scroller's top over its step, stuck there: a sticky box keeps off the
+     scroller's padding, so the bar goes back up by the scroller's step. On a
+     record page (no panel head) it stays in the page's column under the
+     page's head, as the strip did (VL-98: the step pulled it 4 px under the
+     page head's «⋯»). */
+  .sf-property-view-panel .sf-property-view-tabs-bar {
+    margin-block-start: calc(-1 * var(--sf-space-1));
+    margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+  }
+
+  .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top {
     padding-inline: var(--sf-property-view--panel-axis, var(--sf-space-1)) var(--sf-bar-gap, var(--sf-space-1\/3));
   }
 
-  /* Stuck at the scroller's top edge: a sticky box keeps off the scroller's
-     padding, so the bar goes back up by the scroller's step. */
   .sf-property-view-panel .sf-property-view-tabs-bar {
     position: sticky;
     inset-block-start: calc(-1 * var(--sf-space-1));
