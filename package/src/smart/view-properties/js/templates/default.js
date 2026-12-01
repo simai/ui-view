@@ -1512,7 +1512,14 @@ function renderPanelHead(context) {
     // the back line to the record over its title.
     const history = context.historyOpen;
     const headD = !history && !level && headLineDrawn(context);
-    const railed = !history && sidebarDrawn(context);
+    // The record on its way is drawn as one with sections, as its skeleton
+    // draws their tabs (renderLoading): where they stand as a rail (a column
+    // layout) the title is on the rail's first box from the first frame, so
+    // the record's sections arriving with the data do not move the title row
+    // (C451 beside a rail; the first-paint gate, 24: a 10 px shift at 1280
+    // and 1440 when the rail came with the data).
+    const railed = !history && (sidebarDrawn(context)
+        || Boolean(context.loading && (context.sectionsLayout === 'column' || context.sectionsLayout === 'rail')));
     // One row of the ladder's step 2 (48 at a desktop; C289 (6), R254), its
     // buttons the head's 1/3 as sf-drawer draws its own (C180 (2)). A related
     // record opened from this one is drawn inside the same panel (sf-drawer
