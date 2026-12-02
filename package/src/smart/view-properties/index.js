@@ -1121,7 +1121,7 @@ class SfPropertyView extends PropertyViewElement {
         const first = heading === this._feedHeadings()[0];
         const top = first ? 0 : Math.max(0, (page ? globalThis.scrollY : scroller.scrollTop) + delta);
         const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-        const behavior = smooth && !reduce ? "smooth" : "auto";
+        const behavior = smooth && !reduce ? "smooth" : "instant";
         this._feedJumping = true;
         clearTimeout(this._feedJumpTimer);
         // The pinned line sticks only once the record moves under it, so the
@@ -1133,7 +1133,9 @@ class SfPropertyView extends PropertyViewElement {
             settled = true;
             clearTimeout(this._feedJumpTimer);
             const rest = first ? 0 : heading.getBoundingClientRect().top - this._feedLine(scroller);
-            if (Math.abs(rest) > 1) (page ? globalThis : scroller).scrollBy?.({top: rest, behavior: "auto"});
+            // "instant": a page whose CSS scrolls smoothly would animate "auto"
+            // and the spy would read the frames in between.
+            if (Math.abs(rest) > 1) (page ? globalThis : scroller).scrollBy?.({top: rest, behavior: "instant"});
             this._feedHeld = {key: String(key), at: page ? globalThis.scrollY : scroller.scrollTop};
             requestAnimationFrame(() => {
                 this._feedJumping = false;
