@@ -97,24 +97,55 @@
      (the alpha ladder: ink 64, fill 16, scrim 48; black 12 is a kept alias). */
   .sf-view-cards__cover[data-browse] { touch-action: pan-y; }
 
+  /* The picture marks, owner's choice E (control/evidence/2026-12-01-study-view-card-dots):
+     thin segments just above the photo's bottom edge over a soft shade only beneath them, no
+     pill, no outline. Hidden at rest; shown while a mouse is over the card (it scrubs), on
+     keyboard focus, and on a touch while a finger browses, a short time after a swipe and as
+     a short hint when the card first comes on screen (data-live, set by the cards). */
+  .sf-view-cards__marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--sf-duration-normal) linear;
+  }
+
+  @media (hover: hover) {
+    .sf-view-cards__card:hover .sf-view-cards__marks { opacity: 1; }
+  }
+
+  .sf-view-cards__card:focus-visible .sf-view-cards__marks,
+  .sf-view-cards__cover[data-live] .sf-view-cards__marks { opacity: 1; }
+
+  .sf-view-cards__shade {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--sf-space-2);
+    background: linear-gradient(to top, var(--sf-black--alfa-28), transparent);
+  }
+
   .sf-view-cards__bars {
     position: absolute;
     inset-inline: var(--sf-space-1\/3);
     inset-block-end: var(--sf-space-1\/4);
     display: flex;
     gap: var(--sf-space-1\/4);
-    pointer-events: none;
   }
 
   .sf-view-cards__bar {
     flex: 1 1 0;
     block-size: var(--sf-a2);
     border-radius: var(--sf-a2);
-    background: var(--sf-white--alfa-64);
-    box-shadow: 0 0 0 var(--sf-px) var(--sf-black--alfa-16);
+    background: var(--sf-white--alfa-80);
+    transition: background-color var(--sf-duration-fast) linear;
   }
 
   .sf-view-cards__bar[data-on] { background: var(--sf-white); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-view-cards__marks, .sf-view-cards__bar { transition: none; }
+  }
 
   .sf-view-cards__extra {
     position: absolute;

@@ -107,7 +107,8 @@ export function onCardsEvent(view, event) {
     const detail = event.detail ?? {};
     switch (event.type) {
     case "sf-view-cards-open":
-        return view._openRecord(String(detail.id), {action_id: "view", record_ids: [String(detail.id)], record_id: String(detail.id)});
+        return view._openRecord(String(detail.id), {action_id: "view", record_ids: [String(detail.id)], record_id: String(detail.id)},
+            Number.isInteger(detail.picture) ? {picture: detail.picture, picture_src: String(detail.picture_src ?? "")} : {});
     case "sf-view-cards-more":
         return view.changeQuery({page: (Number(view.query.page) || 1) + 1}, "show-more");
     case "sf-view-cards-select": {

@@ -775,6 +775,35 @@ export class ListHead {
         this.root.append(lookMenu);
         this._lookMenu = lookMenu;
         this._lookKey = null;
+        // «Поля» of a board, the cards and the calendar (owner R10, VL-109):
+        // the record fields the kind draws, in the Framework's panel with its
+        // search -- the panel the table's column window is -- bound to the
+        // same head button the table's «Колонки» is. The table keeps its own
+        // column window. Without a kind to serve it is bound to no button (an
+        // sf-settings without a trigger would stand inline).
+        const columnsTrigger = this.root.querySelector(".sf-view-head-columns");
+        if (columnsTrigger) columnsTrigger.id = `sf-view-head-columns-${ZONE_IDS}`;
+        const fieldsMenu = document.createElement("sf-settings");
+        fieldsMenu.setAttribute("look", "panel");
+        fieldsMenu.setAttribute("search", "");
+        fieldsMenu.setAttribute("data-fields-menu", "");
+        fieldsMenu.setAttribute("size", this.size);
+        fieldsMenu.setAttribute("for", `sf-view-head-columns-${ZONE_IDS}-off`);
+        fieldsMenu.addEventListener("sf-settings-changed", (event) => this._onRecordFieldsChanged(event));
+        // «Сбросить» brings back the fields as they were when the panel opened,
+        // as the table's column window does (restoreColumnSettingsOnOpen).
+        fieldsMenu.addEventListener("sf-settings-opened", () => { this._recordFieldsAtOpen = this._recordFieldsNow(); });
+        fieldsMenu.addEventListener("sf-settings-reset", (event) => {
+            event.preventDefault();
+            const was = this._recordFieldsAtOpen;
+            if (was && was.kind === this.kind) this._applySetting(was.kind, was.key, was.value);
+        });
+        for (const name of ["sf-settings-change", "sf-settings-open", "sf-settings-opened", "sf-settings-close", "sf-settings-closed", "sf-settings-reset"]) {
+            fieldsMenu.addEventListener(name, (event) => event.stopPropagation());
+        }
+        this.root.append(fieldsMenu);
+        this._recordFieldsMenu = fieldsMenu;
+        this._recordFieldsKey = null;
         this.root.querySelector("sf-button-icon.sf-view-head-zone-toggle")?.setAttribute("aria-controls", zone.id);
         // The windows' drawers carry a role (data-sf-role): their path ids are
         // then sf-view's own (…/head-sheet). Counted among the
@@ -1523,7 +1552,6 @@ export class ListHead {
             const known = new Set(own.map((field) => String(field.key)));
             return pairs([...own, ...described.filter((field) => !known.has(String(field.key)) && test(fieldType(field)))]);
         };
-        const all = pairs(record.filter((field) => field.role !== "title" && field.title !== true));
         // How the list goes on past its first page (owner decision D1), the
         // table's and the cards' (view round 14): «Вместе» by default.
         const paging = [["pages", "headPagingPages"], ["more", "headPagingMore"], ["both", "headPagingBoth"], ["endless", "headPagingEndless"]]
@@ -1558,7 +1586,7 @@ export class ListHead {
             const lanes = this.view.board?.laneChoices ?? [];
             if (lanes.length) add("lanes", {type: "group", text: this.text("headLanes"), items: lanes.map((lane) => ({
                 id: `lane:${lane.value}`, type: "switch", text: String(lane.label), value: lane.shown === true}))});
-            add("card_fields", switches("card_fields", "headCardFields", all, settings.card_fields));
+            // The card fields are «Поля» (R10, VL-109), not rows of «Вид».
         } else if (kind === "cards") {
             add("size", choice("size", "headCardSize", [["s", this.text("headSizeS")], ["m", this.text("headSizeM")], ["l", this.text("headSizeL")]], settings.size));
             add("card_labels", toggle("card_labels", "headCardLabels", settings.card_labels));
@@ -1567,13 +1595,51 @@ export class ListHead {
             // the cards have a cover.
             if (this.view.cards?.cardsOptions?.coverField) add("cover_browse", toggle("cover_browse", "headCoverBrowse", settings.cover_browse));
             if (this.view.pagingOffered) add("paging", choice("paging", "headPaging", paging, settings.paging));
-            add("card_fields", switches("card_fields", "headCardFields", all, settings.card_fields));
         } else if (kind === "calendar") {
             // The week start and the time zone are the request's (C293), never the view's.
             add("date_field", choice("date_field", "headDateField", fieldsOf((type) => DATE_TYPES.has(type)), settings.date_field));
             add("color_field", choice("color_field", "headColourField", [...fieldsOf((type) => LIST_TYPES.has(type)), ["", this.text("headColourNone")]], settings.color_field ?? ""));
         }
         return items;
+    }
+
+    // «Поля» of a board, the cards and the calendar (owner R10, VL-109): the
+    // one list of the record's fields the kind draws -- the card's fields, the
+    // calendar entry's -- as a fields list of the Framework's panel, ticked as
+    // the kind draws them now. The title is the card's own line, never a field.
+    _recordFieldsItems() {
+        const kind = this.kind;
+        if (!["board", "cards", "calendar"].includes(kind)) return [];
+        const described = Array.isArray(this.description?.fields) ? this.description.fields : this.fields;
+        const columns = (this.view.columns ?? []).filter((column) => column?.key !== undefined && column?.key !== null && !column.system
+            && !["select", "settings"].includes(String(column.key)));
+        const record = (columns.length ? columns : described)
+            .filter((field) => field.role !== "title" && field.title !== true && String(field.key) !== "title");
+        if (!record.length) return [];
+        const key = kind === "calendar" ? "event_fields" : "card_fields";
+        const settings = this._kindSettings(kind);
+        const current = (Array.isArray(settings[key]) ? settings[key] : []).map(String);
+        const locked = new Set(this._locked());
+        const off = locked.has(key) || locked.has(`layouts.${kind}.${key}`);
+        return [{id: key, type: "fields", text: this.text("headFieldsTab"), ...(off ? {disabled: true} : {}),
+            options: record.map((field) => ({id: String(field.key), text: String(field.label ?? field.key), checked: current.includes(String(field.key))}))}];
+    }
+
+    // The kind's record fields now: {kind, key, value}.
+    _recordFieldsNow() {
+        const kind = this.kind;
+        const key = kind === "calendar" ? "event_fields" : "card_fields";
+        const value = this._kindSettings(kind)[key];
+        return {kind, key, value: Array.isArray(value) ? value.map(String) : []};
+    }
+
+    // A field ticked or unticked in «Поля»: the kind's setting, applied at
+    // once and kept for the person as «Вид»'s rows are (C298, C408).
+    _onRecordFieldsChanged(event) {
+        event.stopPropagation();
+        const {id, value} = event.detail ?? {};
+        if (!["card_fields", "event_fields"].includes(id) || !Array.isArray(value)) return;
+        this._applySetting(this.kind, id, value.filter((one) => one?.checked).map((one) => String(one.id)));
     }
 
     // «Вид» and «Колонки» as the shown kind has them: «Колонки» for a table
@@ -1583,13 +1649,29 @@ export class ListHead {
         const columns = one(".sf-view-head-columns");
         const table = this.view.table;
         const look = this.view.look;
-        const columnsShown = lookShown && (!look || look.includes("columns")) && this.kind === "table" && typeof table?.openColumnSettings === "function" && this.view.renders("settings");
+        // R10 (VL-109): a board, the cards and the calendar have «Поля» at the
+        // same place, opening their record fields (_recordFieldsItems).
+        const tableColumns = this.kind === "table" && typeof table?.openColumnSettings === "function" && this.view.renders("settings");
+        const fieldsItems = lookShown && this.kind !== "table" ? this._recordFieldsItems() : [];
+        const columnsShown = lookShown && (!look || look.includes("columns")) && (tableColumns || fieldsItems.length > 0);
         set(columns, "hidden", columnsShown ? null : "");
         // VL-83: the phone's zone has «Колонки» too (an icon beside «Вид»):
         // the column window was out of reach at 390.
-        if (columns?.localName === "sf-button-icon") set(columns, "aria-label", this.text("headColumns"));
-        else set(columns, "text", this.text("headColumns"));
-        set(columns, "title", this.text("headColumns"));
+        const columnsWord = this.text(this.kind === "table" ? "headColumns" : "headFieldsTab");
+        if (columns?.localName === "sf-button-icon") set(columns, "aria-label", columnsWord);
+        else set(columns, "text", columnsWord);
+        set(columns, "title", columnsWord);
+        const fieldsMenu = this._recordFieldsMenu;
+        if (fieldsMenu && columns) {
+            set(fieldsMenu, "for", this.kind !== "table" && columnsShown ? columns.id : `${columns.id}-off`);
+            set(fieldsMenu, "size", this.size);
+            set(fieldsMenu, "label", columnsWord);
+            const fieldsKey = JSON.stringify([this.kind, fieldsItems]);
+            if (this._recordFieldsKey !== fieldsKey) {
+                this._recordFieldsKey = fieldsKey;
+                fieldsMenu.items = fieldsItems;
+            }
+        }
         for (const node of this.root.querySelectorAll(".sf-view-head-look")) {
             if (node.localName === "sf-button") { set(node, "text", this.text("headLook")); set(node, "title", this.text("headLook")); }
             else set(node, "aria-label", this.text("headLook"));
@@ -1688,6 +1770,12 @@ export class ListHead {
         if (kind === "board") { merged.card_fields ??= Array.isArray(drawn) ? [...drawn] : []; merged.empty_lanes ??= true; }
         // Cards S, M, L; M by default (C306). The calendar's week start comes
         // from the request context, never from a stored view (CA-2).
+        // The fields a calendar entry shows now, so «Поля» ticks them (R10).
+        if (kind === "calendar") {
+            const calendar = this.view.querySelector?.("sf-view-calendar") ?? this.view.shadowRoot?.querySelector?.("sf-view-calendar");
+            const shown = calendar?.calendarOptions?.eventFields;
+            merged.event_fields ??= Array.isArray(shown) ? [...shown] : [];
+        }
         if (kind === "cards") {
             merged.size ??= "m";
             merged.card_fields ??= Array.isArray(drawn) ? [...drawn] : [];
@@ -1697,7 +1785,7 @@ export class ListHead {
             merged.cover_browse ??= this.view.cards?.cardsOptions?.browse === "scrub";
             merged.paging ??= this.view.pagingOf?.("cards") ?? "both";
         }
-        for (const key of ["columns", "row_actions", "card_fields"]) if (Array.isArray(merged[key])) merged[key] = merged[key].map(String);
+        for (const key of ["columns", "row_actions", "card_fields", "event_fields"]) if (Array.isArray(merged[key])) merged[key] = merged[key].map(String);
         return merged;
     }
 
@@ -1869,6 +1957,8 @@ export class ListHead {
         }
         // «Колонки» (C404, C406): the table's own column window, against it.
         const columns = target.closest(".sf-view-head-columns, [data-columns]");
+        // «Поля» of a board, the cards, the calendar: sf-settings' own trigger (for=).
+        if (columns && this.kind !== "table") return;
         if (columns) {
             // After this click has gone by: the window opened during it took
             // the same click for one outside it and closed at once.

@@ -98,6 +98,12 @@ list from 64rem, and the grid, whose columns follow its own width, narrows.
 The open record's card is marked; when the record card closes, focus comes
 back to it.
 
+A card that browses its pictures (C443) adds the picture it shows to the
+event: `picture`, its place among the record's pictures (0 the first), and
+`picture_src`. `sf-view` passes both on `sf-view-open {id, picture,
+picture_src}`, so a page that opens the record itself opens it at that
+picture. The record card beside the list draws no pictures of its own yet.
+
 ## Selection
 
 A card without a cover centres its box and «⋯» on the title's first line
@@ -125,7 +131,7 @@ two (owner, 2026-11-22). Alone on a page the cards keep their bar.
 
 | Event | Detail | When |
 |---|---|---|
-| `sf-view-cards-open` | `{id, trigger}` | a press, Enter, «Открыть» |
+| `sf-view-cards-open` | `{id, trigger, picture?, picture_src?}` | a press, Enter, «Открыть» |
 | `sf-view-cards-select` | `{ids}` | the selection changed |
 | `sf-view-cards-more` | `{page, offset, per_page}` | «Показать ещё» |
 | `sf-view-cards-menu` | `{id}` (cancelable) | a card menu is about to open |

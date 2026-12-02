@@ -631,13 +631,15 @@ class SfDataView extends DataViewElement {
     }
 
     // One way a record of the list opens (vocabulary §5 open {id}).
-    _openRecord(id, detail) {
+    // A card that browses its pictures says the one shown (C443): the page
+    // that opens the record hears it on sf-view-open {id, picture, picture_src}.
+    _openRecord(id, detail, shown = {}) {
         const card = this.recordCard;
         // Without a card beside the list the page opens the record itself --
         // on sf-view-open (refusing it) or on record.open -- in a panel of its
         // own, whose close is watched for the focus.
         if (!card) this._watchHostRecordClose(String(id));
-        const allowed = this.sfEmit("open", {id}, {cancelable: true});
+        const allowed = this.sfEmit("open", {id, ...shown}, {cancelable: true});
         if (!allowed) return null;
         if (!card) return this._raise("record.open", detail);
         return this._openBeside(card, String(id));
