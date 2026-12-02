@@ -3147,7 +3147,8 @@
         "changes": [
           "view round 24 (a): over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableView and storedViewDensity read _pendingView over the kept look; setTableView(patch, {keep: false}) keeps it in _pendingView and emits view-change with everywhere false; commitPendingView, clearPendingView; resetTableView clears it.",
           "view round 24 b: over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableSettingsItems: groups «Компьютер» (fields 'columns') and «Телефон» (heading + fields 'phone-columns', title/state disabled), no phoneSwitch; _settingsGroups maps the header tab index to columns/phone/view (settingsTabOf, showSettingsPanel); applyPhoneSetting reads checked of 'phone-columns'; settleColumnsSetting(settings, id); reset on «Телефон» restores _phoneFieldsOnOpen; lang settings-desktop-tab, settings-phone-tab, settings-phone-heading.",
-          "round 24 integration: actionsCell takes a drawing (a function) and keeps it on the cell (_sfActionsDraw); setActionsRow calls redrawRowActions([before, next]) and falls back to requestComponentUpdate('row-actions') only when a cell on screen has no drawing."
+          "round 24 integration: actionsCell takes a drawing (a function) and keeps it on the cell (_sfActionsDraw); setActionsRow calls redrawRowActions([before, next]) and falls back to requestComponentUpdate('row-actions') only when a cell on screen has no drawing.",
+          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
         ]
       }
     ]
@@ -3166,7 +3167,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "22e1e69917f2a8bca5a286520aa753b3cf3deaac535b593e2276f915030dff1f"
+        "sha256": "1962f8f66c717d4603949bda12e31db98ffca197afeb3b54972bf2a3dec7239d"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

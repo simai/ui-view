@@ -41,6 +41,11 @@ them. Evidence: ui-control
   editor and wraps only where it does not fit, also below 24rem (VL-64
   with FK-11, option (a), agreed by DEV); rows under a group edited in
   place no longer move.
+- `sf-view-board` 1.5.4, `sf-view-calendar` 1.3.4 and the round's numbers of
+  `sf-view`, `sf-view-table`, `sf-view-properties`, `sf-view-cards`: the
+  stylesheet comments are in English; they quoted the Russian UI words and
+  were read in the shadow root on English pages (P2 of the English
+  re-acceptance). No rule changed.
 
 ### Part a
 

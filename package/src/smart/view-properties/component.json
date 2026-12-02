@@ -2689,7 +2689,8 @@
           "to": "1.35.0",
           "changes": [
             "view round 24 d over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81): C456 sectionsFeed / sectionsViewChoice / setSectionsView (SF.Preferences sf-view-properties/<collection> {v, sections: {wide, phone}}), the ⋯ entry sections-view with its submenu, scroll-spy on the feed's scroller, _scrollToSection, the address #section on a record page, openSectionJump; a record page read as the feed keeps the column; a host that writes sections-as keeps its layout and its head (no «Разделы» in ⋯ there); default.js renderFeed, renderFeedBar (.sf-bar.sf-property-view-tabs-bar.sf-property-view-feed-bar), feedBarDrawn, lineTabs / phone list / level off in the feed; default.css feed, heading and pinned line; FK-11 js/choice-row.js (isRowChoice, formListsOtherwise, renderChoiceRow: sf-input-choice appearance list), field-value.js draws it in every editor, formDraws leaves a group with any choice sf-form would draw as its own group of radios or checks to the card's own form (the same look at every width); relation cl-input-choice (lazy).",
-            "round 24 integration: default.css .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options { flex-direction: row } in every editor (VL-64 vs FK-11 option (a), DEV msg-b62663d4)."
+            "round 24 integration: default.css .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options { flex-direction: row } in every editor (VL-64 vs FK-11 option (a), DEV msg-b62663d4).",
+            "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
           ]
         }
       ]

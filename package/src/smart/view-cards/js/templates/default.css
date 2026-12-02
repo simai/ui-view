@@ -91,7 +91,7 @@
   .sf-view-cards[data-fit="contain"] .sf-view-cards__image { object-fit: contain; }
 
   /* C443 (R15, VL-114): a browsing cover -- one bar a picture at its foot,
-     the shown one in full white; «Ещё N фото» over the last one on the
+     the shown one in full white; "N more photos" over the last one on the
      scrim; a touch swipes sideways while the page still scrolls up and down.
      The pictures are any colour, so the marks are white over a black edge
      (the alpha ladder: ink 64, fill 16, scrim 48; black 12 is a kept alias). */
@@ -253,7 +253,7 @@
     line-height: var(--sf-text-height-1);
   }
 
-  /* Up to four «Кратко» fields, one under the other, each its label over
+  /* Up to four "Summary" fields, one under the other, each its label over
      its value (owner decision D3, 2026-11-21; it was two columns of values
      pushed to the card's foot, VC-1 / R8-1, where a long client fell into a
      narrow second column and a value beside its label broke into syllables).
@@ -337,7 +337,7 @@
     color: var(--sf-on-surface);
   }
 
-  /* Phone (C306, q-phone В): by the grid's own width, so a printed grid and
+  /* Phone (C306, q-phone variant B): by the grid's own width, so a printed grid and
      the drawn one lay out the same. */
   @container (max-width: 599.98px) {
     .sf-view-cards__grid { grid-template-columns: minmax(0, 1fr); }

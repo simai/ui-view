@@ -415,14 +415,14 @@
     padding-block: var(--sf-space-1\/2);
   }
 
-  /* The page numbers go where the list goes on by «Показать ещё» alone or
+  /* The page numbers go where the list goes on by "Show more" alone or
      by itself (D1): the view marks its page row. Important: a part host
      carries display: contents inline. */
   :is(sf-view, sf-data-view) > sf-pagination[data-sf-view-paging-off] {
     display: none !important;
   }
 
-  /* «Показать ещё» across the list under its last row (D1), as the live
+  /* "Show more" across the list under its last row (D1), as the live
      view draws it: 12 under the rows (half a space step with a floor of 12,
      view round 17), not the layout's gap. */
   .sf-data-view-skeleton-more {
@@ -430,7 +430,7 @@
     padding-block: max(var(--sf-space-1\/2), var(--sf-b2));
   }
 
-  /* The live «Показать ещё» stands over the table's sideways rail, which
+  /* The live "Show more" stands over the table's sideways rail, which
      takes no room after the rows (view round 17, VN-3; sf-view-table's sheet
      lays the rail over the gap, sticky at z-index 5): the holder is raised
      above it, so a press on the button's top edge is the button's. The
@@ -453,7 +453,7 @@
     inline-size: 100%;
   }
 
-  /* As the live footer (C404): the range in the first column, «По 20» in
+  /* As the live footer (C404): the range in the first column, "20 per page" in
      the last, the page numbers in the centre. */
   .sf-data-view-skeleton-footer-start {
     display: contents;
@@ -476,7 +476,7 @@
     inline-size: 6em;
   }
 
-  /* The page row: first, previous, the field of one digit with «из N» (2.5
+  /* The page row: first, previous, the field of one digit with "of N" (2.5
      controls), next, last, with the pagination's gap between them. */
   .sf-data-view-skeleton-footer-pages {
     display: flex;
@@ -498,14 +498,14 @@
     inline-size: calc(var(--sf-data-view-skeleton--control) * 2.5);
   }
 
-  /* The page-size button «По 20 ▾» (2.75 controls). */
+  /* The page-size button "20 per page ▾" (2.75 controls). */
   .sf-data-view-skeleton-footer .sf-skeleton-text[data-control="size"] {
     inline-size: calc(var(--sf-data-view-skeleton--control) * 2.75);
   }
 
   /* The live footer (slot footer of the view, C404): its start holds the
      range and the offer to count (the first column of the view's footer
-     grid) and «По 20 ▾», which stands in the last column, at the end; the
+     grid) and "20 per page ▾", which stands in the last column, at the end; the
      page numbers are in the centre. The start and the button's host are
      display: contents, so their parts are the grid's items. */
   :is(sf-view, sf-data-view) > .sf-view-footer-start {

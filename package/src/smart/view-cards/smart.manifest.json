@@ -558,7 +558,8 @@
         "from": "1.6.0",
         "to": "1.7.0",
         "changes": [
-          "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; shownPicture(id) reads the browsing cover's data-index and data-pictures; openRecord adds picture and picture_src to the open event; the options description states browsing and grouping without rule ids. Marks (choice E, study 2026-12-01-study-view-card-dots): .sf-view-cards__marks over the cover holds .sf-view-cards__shade (linear-gradient to top, --sf-black--alfa-28 to transparent, --sf-space-2 high) and the bars (--sf-white--alfa-80, shown --sf-white, no box-shadow); opacity 0 at rest, 1 on :hover under (hover: hover), :focus-visible and the cover's data-live; liveMarks (LIVE_MS 1500) on touch pointerdown/up, hintCovers (IntersectionObserver 0.6, once per cover) under (hover: none) from afterRender."
+          "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; shownPicture(id) reads the browsing cover's data-index and data-pictures; openRecord adds picture and picture_src to the open event; the options description states browsing and grouping without rule ids. Marks (choice E, study 2026-12-01-study-view-card-dots): .sf-view-cards__marks over the cover holds .sf-view-cards__shade (linear-gradient to top, --sf-black--alfa-28 to transparent, --sf-space-2 high) and the bars (--sf-white--alfa-80, shown --sf-white, no box-shadow); opacity 0 at rest, 1 on :hover under (hover: hover), :focus-visible and the cover's data-live; liveMarks (LIVE_MS 1500) on touch pointerdown/up, hintCovers (IntersectionObserver 0.6, once per cover) under (hover: none) from afterRender.",
+          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
         ]
       }
     ]
@@ -581,7 +582,7 @@
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",
-        "sha256": "c6f46647c6896f144b0a4a06dd2c4d10feee672a4545353ecac5992786336c43"
+        "sha256": "116316c9964f5f75921cd67cfcbebcb9e4eb147b726609cde9565ecfbfa2bd79"
       },
       {
         "path": "src/smart/field-renderers/index.js",

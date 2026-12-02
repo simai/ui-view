@@ -69,19 +69,19 @@
   flex: 1 1 auto;
 }
 .sf-view-head-join { display: inline-flex; align-items: center; gap: 0; flex: none; }
-/* One gap by role (C105 H5, LV4-14): «Фильтр», the chips and «Очистить» are
+/* One gap by role (C105 H5, LV4-14): "Filter", the chips and "Clear" are
    buttons of one group, 8 apart (4 compact), as the row's own gap; the chips
-   stood 4 apart with «Фильтр» 8 from the first. */
+   stood 4 apart with "Filter" 8 from the first. */
 /* The chips are items of the start's own line (VL-07, C404): right after
-   «Фильтр» and its bookmark, the chip gap apart, wrapping after them; as a
-   box of their own they wrapped whole onto a line under «Фильтр». */
+   "Filter" and its bookmark, the chip gap apart, wrapping after them; as a
+   box of their own they wrapped whole onto a line under "Filter". */
 .sf-view-head-fields { display: contents; }
 /* R17 / C440 (VL-119): the filter's saves are items of the start's line too,
-   after the chips and «Очистить» -- «Сохранить» + «Сбросить изменения» of a
-   changed set, or «Сохранить фильтр» with no set. */
+   after the chips and "Clear" -- "Save" + "Reset changes" of a
+   changed set, or "Save filter" with no set. */
 .sf-view-head-filter-save { display: contents; }
 .sf-view-head-filter-save > * { flex: none; }
-/* «Несохранённые условия убраны · Вернуть» under the head row. */
+/* "Unsaved conditions removed · Bring back" under the head row. */
 .sf-view-head-filter-undo {
   display: flex;
   flex-wrap: wrap;
@@ -92,7 +92,7 @@
   color: var(--sf-on-surface-variant);
 }
 .sf-view-head-filter-undo[hidden] { display: none; }
-/* «+ Сохранить текущий как новый» under the saved sets, its hint under it. */
+/* "+ Save current as new" under the saved sets, its hint under it. */
 .sf-view-head-saved-new {
   display: flex;
   flex-direction: column;
@@ -121,7 +121,7 @@
 
 /* The view zone (VZ-1, option D; owner C393, C394): below the head row, its
    own frame (--sf-outline-variant 1 px, --sf-radius--surface) across the
-   list's whole width (C404), «Колонки» and «Вид» at its end; opened and
+   list's whole width (C404), "Columns" and "View" at its end; opened and
    closed by the view toggle first in the head row. */
 .sf-view-head-zone {
   display: flex;
@@ -174,7 +174,7 @@
   min-inline-size: 0;
 }
 .sf-view-head-zone-end > [hidden] { display: none; }
-/* The drill menu of «Вид» draws nothing in the head's flow. */
+/* The drill menu of "View" draws nothing in the head's flow. */
 .sf-view-head > sf-settings[data-look-menu] { display: contents; }
 
 /* The view toggle's look until the pair's sf-button-icon carries the toggle
@@ -311,7 +311,7 @@ sf-drawer .sf-view-head-panel[data-kind="filter"] > .sf-bar[data-tabs-bar] {
    host's own content. */
 /* Both hosts may be display: contents, so their content stands aside too.
    The footer start stays where the view says the count of a board or cards
-   (data-sf-view-footer-count, view round 8 R67-1): «1–16 из 60». The cards
+   (data-sf-view-footer-count, view round 8 R67-1): "1–16 of 60". The cards
    keep the list's page row (LV2-6): switched to by a click they lost it
    (VR13-1), as this rule took the row of every kind but the table. */
 :is(sf-view, sf-data-view)[data-display]:not([data-display="table"]) > :is(sf-view-table, sf-table)[slot="content"],

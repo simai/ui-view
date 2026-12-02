@@ -2,8 +2,15 @@
   "$comment": "sf-view-board, standard simai.smart-component 1.4 (vocabulary 1.1.5): the board layout of the view set (kanban; owner decisions C298, C304). Study: ui-control control/research/2026-11-17-board-view. Drag and keys are sf-sortable's, the card is .sf-card, the card fields the Framework field renderers' cell output, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-board",
   "tag": "sf-view-board",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "x-history": [
+    {
+      "version": "1.5.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-02",
+      "consumer": "Nothing to change for a host. The stylesheet comments are in English (they quoted the Russian UI words; read in the shadow root on English pages).",
+      "evidence": "control/evidence/2026-12-02-view-r24-integration/README.md"
+    },
     {
       "version": "1.5.3",
       "kind": "patch",
@@ -792,6 +799,13 @@
           "to": "1.5.3",
           "changes": [
             "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); the card menu sf-button-icon appearance ghost -> plain."
+          ]
+        },
+        {
+          "from": "1.5.3",
+          "to": "1.5.4",
+          "changes": [
+            "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
           ]
         }
       ]
