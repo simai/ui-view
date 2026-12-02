@@ -222,8 +222,8 @@ try {
     if (!settings.before?.rows?.every((row) => row.handle)) {
       note({case: 'pins', got: settings.before, expected: 'a handle on every row'});
     }
-    if (settings.before?.tabs !== 2 || settings.before?.search !== true) {
-      note({case: 'pins', got: settings.before, expected: 'the two tabs «Поля» and «Вид», and a search field'});
+    if (settings.before?.tabs !== 3 || settings.before?.search !== true) {
+      note({case: 'pins', got: settings.before, expected: 'the three tabs «Компьютер», «Телефон» and «Вид» (R18, C457), and a search field'});
     }
     if (!settings.filtered || settings.filtered.join() !== 'section') {
       note({case: 'column search', got: settings.filtered, expected: 'the list filtered to the field searched for'});

@@ -39,6 +39,16 @@ released; package 1.23.0 is a candidate. Evidence: ui-control
 - `sf-view-table` 1.42.0: `setTableView(patch, {keep: false})` shows a look
   without writing it; `commitPendingView()` and `clearPendingView()`.
 
+## Unreleased — view round 24 (b)
+
+View round 24 b (round/view-r24-b, from main 33384b2 = view 1.22.0), over the
+SIMAI Framework pair `ui-a2bff293ba2a`; no Framework change. Not released.
+
+- `sf-view-table` 1.42.0: the column window has the tabs «Компьютер» and
+  «Телефон» in its header in place of the per-row «На телефоне» switch (R18,
+  owner decision C457, variant B); «Телефон» is one column of boxes for the
+  phone row's fields, the title and the state ticked and unavailable.
+
 ## 1.22.0 — 2026-12-02
 
 View round 23 V7 (round/view-r23 4712de5; ui-control

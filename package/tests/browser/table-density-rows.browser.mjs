@@ -116,7 +116,7 @@ try {
         // A person's way in: the settings column's head, clicked.
         await page.locator('#t thead th[data-key="settings"] button, #t thead th[data-key="settings"]').first().click();
         await page.waitForTimeout(500);
-        await page.locator(`${PANEL} .sf-settings-panel-tabs [role="tab"]`).nth(1).click();
+        await page.locator(`${PANEL} .sf-settings-panel-tabs [role="tab"]`, {hasText: 'Вид'}).first().click();
         await page.waitForTimeout(300);
       } else if (!open) {
         await page.evaluate(() => {
@@ -125,7 +125,7 @@ try {
           table.openContextMenu({currentTarget: anchor, target: anchor, preventDefault() {}, stopPropagation() {}}, {menu: 'table-settings'});
         });
         await page.waitForTimeout(500);
-        await page.locator(`${PANEL} .sf-settings-panel-tabs [role="tab"]`).nth(1).click();
+        await page.locator(`${PANEL} .sf-settings-panel-tabs [role="tab"]`, {hasText: 'Вид'}).first().click();
         await page.waitForTimeout(300);
       }
       const offered = await page.evaluate((panel) => [...document.querySelectorAll(`${panel} .sf-settings-row-main[data-sf-setting="density"]`)]

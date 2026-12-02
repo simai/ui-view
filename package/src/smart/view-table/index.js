@@ -5731,22 +5731,31 @@ class SfTable extends TableElement {
         // is set outside the list (supersedes D4).
         const density = {compact: "viewDensityCompact", normal: "viewDensityNormal", wide: "viewDensityWide"};
         const toggle = (id, word) => ({id, type: "switch", text: this.text(word), value: view[id] === true});
-        // «На телефоне» (R3, VL-102, VL-82): one list for the computer and the
-        // phone -- the box is the column on a computer, the Framework's switch
-        // (sf-settings phoneSwitch) the field in the phone row. A column the
-        // phone row cannot take (the title, a system column) has none. The
-        // second list «в строке записи» is gone.
+        // R18 (owner decision C457, variant B of the r22 choices study): the
+        // computer and the phone are tabs «Компьютер» / «Телефон» in the
+        // window's header -- sf-settings draws its groups as sf-tabs in the
+        // header, in place of the title -- each with one column of boxes.
+        // «Компьютер»: the columns, shown or not, ordered and pinned.
+        // «Телефон»: the fields of the phone row; the title and the state are
+        // always there (ticked, unavailable), no pin and no order (the row's
+        // own). It replaces the per-row «На телефоне» switch (R3, VL-82),
+        // which the owner read as tied to the box beside it. A table whose
+        // phone row can take no field keeps one list «Поля».
         const phone = this.phoneColumns();
         const phoneKeys = new Set(phone.map((column) => String(column.key)));
         const shown = new Set(this.phoneShownKeys());
-        for (const option of options) {
-            if (phoneKeys.has(option.id)) option.phone = shown.has(option.id);
-            else option.phoneSwitch = false;
-        }
+        const system = new Set(this.getColumnItems().filter((column) => column?.key && (column.system || SYSTEM_COLUMN_KEYS.has(column.key))).map((column) => String(column.key)));
+        const phoneOptions = options.filter((option) => !system.has(option.id)).map(({id, text}) => (phoneKeys.has(id)
+            ? {id, text, checked: shown.has(id)}
+            : {id, text, checked: true, disabled: true}));
+        const devices = phone.length > 0;
+        const fields = {id: "columns", type: "fields", text: this.text("settingsFieldsTab"), sortable: true, pinnable: true, options};
         const items = [
-            {type: "group", text: this.text("settingsFieldsTab"), items: [
-                {id: "columns", type: "fields", text: this.text("settingsFieldsTab"), sortable: true, pinnable: true, phoneSwitch: phone.length > 0, options},
-            ]},
+            {type: "group", text: this.text(devices ? "settingsDesktopTab" : "settingsFieldsTab"), items: [fields]},
+            ...(devices ? [{type: "group", text: this.text("settingsPhoneTab"), items: [
+                {type: "heading", text: this.text("settingsPhoneHeading")},
+                {id: "phone-columns", type: "fields", text: this.text("settingsPhoneTab"), options: phoneOptions},
+            ]}] : []),
             {type: "group", text: this.text("settingsViewTab"), items: [
                 {id: "density", type: "choice", text: this.text("viewDensity"), value: this.shownViewDensity,
                     options: Object.entries(density).map(([id, word]) => ({id, text: this.text(word)}))},
@@ -5762,7 +5771,12 @@ class SfTable extends TableElement {
         // gear duplicates «Колонки» there.
         // VR14-5: its one group's rows stand alone, so «Поля» is not said
         // twice (the group's heading over the fields list's own).
-        if (this.hasAttribute("data-sf-columns-only")) items.splice(0, items.length, ...items[0].items);
+        // With the device tabs the two lists stay groups: they are the tabs.
+        if (this.hasAttribute("data-sf-columns-only")) items.splice(0, items.length, ...(devices ? items.slice(0, 2) : items[0].items));
+        // The tab each group is, in order, for the tab the window stands on.
+        this._settingsGroups = items.every((item) => item.type === "group")
+            ? items.map((item) => item.items.some((one) => one.id === "phone-columns") ? "phone" : item.items.some((one) => one.id === "columns") ? "columns" : "view")
+            : ["columns"];
         const key = JSON.stringify(items);
         if (this._settingsItems?.key !== key) this._settingsItems = {key, items};
         return this._settingsItems.items;
@@ -5770,10 +5784,10 @@ class SfTable extends TableElement {
 
     // The fields list's value as the table holds it: what the panel shows
     // after a change the table took otherwise or not at all.
-    tableSettingsColumns() {
-        const items = this.tableSettingsItems();
-        const columns = (items.find((item) => item.id === "columns") ?? items[0].items[0]).options;
-        return columns.map(({id, checked, pinned, phone}) => ({id, checked, pinned, ...(typeof phone === "boolean" ? {phone} : {})}));
+    tableSettingsColumns(id = "columns") {
+        const list = (items) => items.flatMap((item) => item.type === "group" ? list(item.items) : [item]);
+        const columns = list(this.tableSettingsItems()).find((item) => item.id === id)?.options ?? [];
+        return columns.map(({id: key, checked, pinned}) => ({id: key, checked, ...(typeof pinned === "boolean" ? {pinned} : {})}));
     }
 
     // A setting a person changed in the panel, applied as the window's own
@@ -5785,7 +5799,10 @@ class SfTable extends TableElement {
         event.stopPropagation();
         const settings = event.currentTarget;
         const {id, value} = event.detail ?? {};
-        if (id === "columns" && this.applyPhoneSetting(value)) return this.settleColumnsSetting(settings);
+        if (id === "phone-columns") {
+            this.applyPhoneSetting(value);
+            return this.settleColumnsSetting(settings, "phone-columns");
+        }
         if (id === "columns") this.applyColumnsSetting(value);
         else if (String(id ?? "").startsWith("phone:")) {
             const key = String(id).slice(6);
@@ -5801,21 +5818,21 @@ class SfTable extends TableElement {
         if (id === "columns") this.settleColumnsSetting(settings);
     }
 
-    settleColumnsSetting(settings) {
+    settleColumnsSetting(settings, id = "columns") {
         requestAnimationFrame(() => {
-            if (settings?.isConnected) settings.setValue?.("columns", this.tableSettingsColumns());
+            if (settings?.isConnected) settings.setValue?.(id, this.tableSettingsColumns(id));
         });
     }
 
-    // R3 (VL-102): a «На телефоне» switch of the one list -- the phone row's
-    // fields, kept for this table as the former second list kept them. True
-    // when the change was a switch.
+    // R18 (C457): the «Телефон» tab's boxes -- the phone row's fields, kept
+    // for this table. The title and the state are not the person's to take
+    // off. True when the phone row changed.
     applyPhoneSetting(value = []) {
         const candidates = this.phoneColumns().map((column) => String(column.key));
-        const asked = (Array.isArray(value) ? value : []).filter((one) => typeof one?.phone === "boolean" && candidates.includes(String(one.id)));
+        const asked = (Array.isArray(value) ? value : []).filter((one) => candidates.includes(String(one?.id)));
         if (!asked.length) return false;
         const now = new Set(this.phoneShownKeys());
-        const on = new Set(asked.filter((one) => one.phone).map((one) => String(one.id)));
+        const on = new Set(asked.filter((one) => one.checked).map((one) => String(one.id)));
         if (asked.every((one) => now.has(String(one.id)) === on.has(String(one.id)))) return false;
         const keys = new Set(now);
         for (const one of asked) if (on.has(String(one.id))) keys.add(String(one.id)); else keys.delete(String(one.id));
@@ -5845,16 +5862,22 @@ class SfTable extends TableElement {
 
     // The tab the panel stands on: its groups are tabs (a search and a fields
     // list), «Поля» first.
+    // With the device tabs (C457) «Компьютер», «Телефон», then «Вид».
     settingsTabOf(settings) {
         const tabs = settings?.querySelector?.(".sf-settings-panel-tabs");
-        return Number(tabs?.getAttribute("active-index") ?? 0) === 1 ? "view" : "fields";
+        return (this._settingsGroups ?? ["columns"])[Number(tabs?.getAttribute("active-index") ?? 0)] ?? "columns";
     }
 
+    // «Сбросить» on «Телефон» puts back the phone row the window opened with.
     onTableSettingsReset(event) {
         event.stopPropagation();
         event.preventDefault();
-        if (this.settingsTabOf(event.currentTarget) === "view") this.resetTableView();
-        else this.restoreColumnSettingsOnOpen();
+        const tab = this.settingsTabOf(event.currentTarget);
+        if (tab === "view") this.resetTableView();
+        else if (tab === "phone") {
+            this.setTableView({phoneFields: this._phoneFieldsOnOpen ?? null}, {everywhere: false});
+            this.settleColumnsSetting(event.currentTarget, "phone-columns");
+        } else this.restoreColumnSettingsOnOpen();
     }
 
     // The window opens again on the tab it was closed on.
@@ -5877,11 +5900,12 @@ class SfTable extends TableElement {
         await customElements.whenDefined("sf-settings");
         await settings.whenRendered?.();
         if (!settings.isConnected) return;
-        const view = this._settingsTab === "view";
-        const answer = await settings.show?.(view ? "density" : "columns");
+        const tab = (this._settingsGroups ?? []).includes(this._settingsTab) ? this._settingsTab : "columns";
+        const answer = await settings.show?.({view: "density", phone: "phone-columns"}[tab] ?? "columns");
         if (answer?.outcome === "unavailable" && answer.reason === "no-trigger" && settings.isConnected) {
             settings.toggle?.(this.state.contextMenu?.anchor ?? this);
-            if (view) settings.chooseGroup?.(1);
+            const at = (this._settingsGroups ?? []).indexOf(tab);
+            if (at > 0) settings.chooseGroup?.(at);
         }
         this.settingsBesideGear(settings);
     }
@@ -7559,6 +7583,7 @@ class SfTable extends TableElement {
         // the spot now, so without this there is nothing to go back to.
         if (data.menu === 'table-settings') {
             this._columnSettingsOnOpen = JSON.parse(JSON.stringify(this.getColumnSettings() || {}));
+            this._phoneFieldsOnOpen = this.phoneFields;
         }
         this.set({
             contextMenu: {...data}
