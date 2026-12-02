@@ -2134,7 +2134,8 @@
         "changes": [
           "view round 24 d over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81): C456 sectionsFeed / sectionsViewChoice / setSectionsView (SF.Preferences sf-view-properties/<collection> {v, sections: {wide, phone}}), the ⋯ entry sections-view with its submenu, scroll-spy on the feed's scroller, _scrollToSection, the address #section on a record page, openSectionJump; a record page read as the feed keeps the column; a host that writes sections-as keeps its layout and its head (no «Разделы» in ⋯ there); default.js renderFeed, renderFeedBar (.sf-bar.sf-property-view-tabs-bar.sf-property-view-feed-bar), feedBarDrawn, lineTabs / phone list / level off in the feed; default.css feed, heading and pinned line; FK-11 js/choice-row.js (isRowChoice, formListsOtherwise, renderChoiceRow: sf-input-choice appearance list), field-value.js draws it in every editor, formDraws leaves a group with any choice sf-form would draw as its own group of radios or checks to the card's own form (the same look at every width); relation cl-input-choice (lazy).",
           "round 24 integration: default.css .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options { flex-direction: row } in every editor (VL-64 vs FK-11 option (a), DEV msg-b62663d4).",
-          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
+          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
+          "round 24 integration (first paint): default.js renderMenuControl draws «⋯» while the record loads (context.menuOnTheWay: data-state loading, no record, not arranging, not the history, no host sections-as) since a record of more than one section has «Разделы» (C456); the star moved 32 px left when the sections came (first-paint gate, panel and panel-closed at 390)."
         ]
       }
     ]
@@ -2145,11 +2146,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "6f6634e46c89bf3f650954bef29c7549af44d77b7402910f4cf0490dbb802b85"
+        "sha256": "40c77ca420bc0b8787a6e288aa0b422bcd09f14467b59c412d0ae13fcbf10921"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "6db4dc4fd38201a091e88ca9c644645af1053cfb38832deab57a0c6eb551cf56"
+        "sha256": "4ad246b6a7740bfdc00504df79e68b7f939f612dbb552952aa7b573f631e5e4b"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",

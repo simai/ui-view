@@ -63,3 +63,18 @@ test('P2: the View stylesheets carry no Russian words in their comments', () => 
   assert.ok(sheet.length > 1000);
   assert.doesNotMatch(sheet, /\p{Script=Cyrillic}/u, 'sf-view shadow-root sheet');
 });
+
+test('first paint: the head windows draw no box before sf-settings is defined', () => {
+  // The undefined «Поля» window was an empty flex item of the head: one more
+  // row gap until the Framework's code came (slow line, the table moved up).
+  const css = read('src/smart/view/js/head.css');
+  assert.match(css, /\.sf-view-head > sf-settings\[data-look-menu\],\n\.sf-view-head > sf-settings\[data-fields-menu\] \{ display: contents; \}/u);
+  assert.match(read('src/smart/view/js/head.js'), /fieldsMenu\.setAttribute\("data-fields-menu", ""\);/u);
+});
+
+test('first paint: the panel «⋯» stands while the record loads (C456 «Разделы»)', () => {
+  const view = read('src/smart/view-properties/index.js');
+  assert.match(view, /menuOnTheWay: this\.getAttribute\("data-state"\) === "loading" && !this\.record && !this\.configuring && !this\.historyOpen\n\s+&& !\(this\.hasAttribute\("sections-as"\) && this\.sectionsViewChoice === "auto"\),/u);
+  const template = read('src/smart/view-properties/js/templates/default.js');
+  assert.match(template, /if \(!items\.length && !host && !views && !record && !context\.menuOnTheWay\) return nothing;/u);
+});

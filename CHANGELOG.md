@@ -36,7 +36,10 @@ them. Evidence: ui-control
   the word every other kind has (it was «Колонки»). A host that hands no
   saved view has no «Сохранить» to wait for: a setting changed in «Вид» or
   «Поля» is the person's at once there, as before R19 (it was lost on the
-  next load).
+  next load). The list head no longer gets 12 px (8 on a phone)
+  shorter when the Framework's code comes late on a slow line: the «Поля»
+  window waiting for its code took one more gap of the head until then, and
+  the table moved up when it came (first paint on a slow line).
 - `sf-view-table` 1.42.0: the row under the pointer draws its own actions
   cell (and the one it left) and nothing else; the whole table was drawn
   again for each row the pointer crossed (~50 ms a row). It no longer
@@ -47,7 +50,10 @@ them. Evidence: ui-control
 - `sf-view-properties` 1.35.0: a short choice keeps its row in every
   editor and wraps only where it does not fit, also below 24rem (VL-64
   with FK-11, option (a), agreed by DEV); rows under a group edited in
-  place no longer move.
+  place no longer move. The panel's «⋯» stands while the record loads
+  (a record of more than one section has «Разделы» in it, C456), so the star
+  and the host's actions no longer move 32 px when the sections come
+  (first-paint gate, the panel at 390).
 - `sf-view-board` 1.5.4, `sf-view-calendar` 1.3.4 and the round's numbers of
   `sf-view`, `sf-view-table`, `sf-view-properties`, `sf-view-cards`: the
   stylesheet comments (the .css files and sf-view's own shadow-root sheet

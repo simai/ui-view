@@ -174,8 +174,14 @@
   min-inline-size: 0;
 }
 .sf-view-head-zone-end > [hidden] { display: none; }
-/* The drill menu of "View" draws nothing in the head's flow. */
-.sf-view-head > sf-settings[data-look-menu] { display: contents; }
+/* The windows of "View" (the drill menu) and "Fields" (the record fields'
+   panel, R10) draw nothing in the head's flow. Before sf-settings is defined
+   the host is a box of its own, an empty flex item that took one more gap of
+   the head (12 at a desktop, 8 on a phone) until the Framework's code came:
+   on a slow line the list moved up by it at ~22 s (view round 24). Every
+   Smart host is display: contents once defined, so this is its final box. */
+.sf-view-head > sf-settings[data-look-menu],
+.sf-view-head > sf-settings[data-fields-menu] { display: contents; }
 
 /* The view toggle's look until the pair's sf-button-icon carries the toggle
    look of C393 (TG-1): the icon stays outline in both states; on is the soft

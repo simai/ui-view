@@ -2789,6 +2789,15 @@ class SfPropertyView extends PropertyViewElement {
             // The first load draws the fields it waits for; a failed one says
             // why in sf-empty-state.
             loading: this.getAttribute("data-state") === "loading" && !this.record,
+            // The record on its way is drawn as one with sections (the
+            // skeleton's), and a record of more than one section has «⋯» for
+            // «Разделы» (C456): the «⋯» stands from the first frame, so the
+            // star and the host's actions do not move 32 px when the sections
+            // come (first-paint gate 24, panel at 390, view round 24). Not
+            // where «Разделы» is not offered (arranging, the history, a host
+            // that writes sections-as).
+            menuOnTheWay: this.getAttribute("data-state") === "loading" && !this.record && !this.configuring && !this.historyOpen
+                && !(this.hasAttribute("sections-as") && this.sectionsViewChoice === "auto"),
             panel: this.panel,
             onPage: this.standsOnPage,
             panelOpen: this.panelOpen,

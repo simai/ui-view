@@ -1432,7 +1432,7 @@ function renderMenuControl(context) {
     // reason for it to stand even with nothing else in it.
     const views = !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
     const record = (context.recordMenuItems?.length ?? 0) > 0 || context.canDeleteRecord;
-    if (!items.length && !host && !views && !record) return nothing;
+    if (!items.length && !host && !views && !record && !context.menuOnTheWay) return nothing;
 
     // Always the menu, never the one item drawn in its place. The place is the
     // panel's own: what belongs in it depends on the task, and a consumer that
