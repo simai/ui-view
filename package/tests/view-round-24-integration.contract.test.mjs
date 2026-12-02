@@ -57,4 +57,9 @@ test('P2: the View stylesheets carry no Russian words in their comments', () => 
       assert.doesNotMatch(css, /\p{Script=Cyrillic}/u, path);
     }
   }
+  // sf-view's own shadow-root sheet, written in index.js.
+  const view = read('src/smart/view/index.js');
+  const sheet = view.slice(view.indexOf('          <style>\n            :host { display: block; }'), view.indexOf('          </style>'));
+  assert.ok(sheet.length > 1000);
+  assert.doesNotMatch(sheet, /\p{Script=Cyrillic}/u, 'sf-view shadow-root sheet');
 });

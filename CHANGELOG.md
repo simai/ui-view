@@ -46,8 +46,9 @@ them. Evidence: ui-control
   place no longer move.
 - `sf-view-board` 1.5.4, `sf-view-calendar` 1.3.4 and the round's numbers of
   `sf-view`, `sf-view-table`, `sf-view-properties`, `sf-view-cards`: the
-  stylesheet comments are in English; they quoted the Russian UI words and
-  were read in the shadow root on English pages (P2 of the English
+  stylesheet comments (the .css files and sf-view's own shadow-root sheet
+  in index.js) are in English; they quoted the Russian UI words and were
+  read in the shadow root on English pages (P2 of the English
   re-acceptance). No rule changed.
 
 ### Part a

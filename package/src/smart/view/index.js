@@ -414,7 +414,7 @@ class SfDataView extends DataViewElement {
               pointer-events: none;
             }
             /* What the view is doing is announced, not laid out. It used to be
-               a line above the table, which said "Нет данных" over a table
+               a line above the table, which said "No data" over a table
                whose own body says the same, and pushed everything down by its
                height every time a search found nothing. */
             [part="status"] {
@@ -467,7 +467,7 @@ class SfDataView extends DataViewElement {
                or where the view drew it, and the layout stands back. */
             :host([data-sf-awaiting]) [part="layout"] { display: none; }
             :host(:not([data-sf-awaiting])) slot[name="first-paint"] { display: none; }
-            /* The list's footer (C97 (5)): «41–60 из 240 · По 20 ▾ · ‹ [3] из 12 ›»
+            /* The list's footer (C97 (5)): "41–60 of 240 · 20 per page ▾ · ‹ [3] of 12 ›"
                in one row, as tall as the size ladder says -- the control height
                of the step, the row's padding above and below it and the line
                under it, the same sum sf-pagination publishes as
@@ -477,7 +477,7 @@ class SfDataView extends DataViewElement {
                of its own and still ends there. */
             /* C404 (the list's look, owner 2026-11-21): the footer is the
                list's last band -- no gap above it and no line of its own --
-               the range at the start, the page numbers in the centre, «По 20»
+               the range at the start, the page numbers in the centre, "20 per page"
                at the end (three columns, the outer two as wide as each
                other); under 37.5rem of the list two columns, the page numbers
                on a line of their own in the centre
@@ -501,13 +501,13 @@ class SfDataView extends DataViewElement {
                (data-sf-view-footer-count, view round 7). */
             :host(:not([data-sf-view-footer-count])) [part="footer"]:has(> slot[name="pagination"][hidden]) { display: none; }
             slot[name="footer"]::slotted(*) { min-inline-size: 0; }
-            /* «Показать ещё» right under the last row, across the list (D1):
+            /* "Show more" right under the last row, across the list (D1):
                12 under the rows, not the layout's gap -- half a space step
                with a floor of 12 (--sf-b2), as the fields' value inset (C77):
                the half step is 8 below 60rem, and the register's VL-12 asks
                12 at 768 too (view round 17, VN-3). The page numbers stay in
-               the footer below it («Вместе»), or go («Показать ещё»,
-               «Бесконечно»). */
+               the footer below it ("Together"), or go ("Show more",
+               "Endless"). */
             slot[name="more"]::slotted(*) {
               margin-block-start: calc(-1 * var(--sf-data-view-gap, var(--sf-space-3)));
               padding-block: max(var(--sf-space-1\\/2), var(--sf-b2));
