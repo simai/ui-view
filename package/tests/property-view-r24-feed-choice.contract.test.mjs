@@ -40,7 +40,7 @@ test('C456: the three ways of reading the sections, auto the feed up to eight se
     assert.match(index, /const SECTIONS_VIEWS = \["auto", "feed", "single"\];/u);
     assert.match(index, /const FEED_MOST = 8;/u);
     assert.match(index, /return !this\.wide \|\| count <= FEED_MOST;/u);
-    // A host that writes sections-as keeps it until the person chooses the feed.
+    // A host that writes sections-as keeps its layout and gets no «Разделы» entry.
     assert.match(index, /if \(this\.hasAttribute\?\.\("sections-as"\)\) return false;\n        return !this\.wide/u);
     // The choice is the Framework's preferences store, never the page's storage.
     assert.match(index, /preferences\(\)\?\.write\?\.\(key, \{\.\.\.stored, v: 1, sections\}\)/u);
@@ -52,6 +52,7 @@ test('C456: ⋯ → «Разделы» offers auto, the feed and one section at 
         assert.ok(index.includes(`"${id}"`), id);
     }
     assert.match(index, /value\.startsWith\("sections-view:"\)\) return this\.setSectionsView/u);
+    assert.match(index, /&& !\(this\.hasAttribute\?\.\("sections-as"\) && this\.sectionsViewChoice === "auto"\)\) \{/u);
     assert.equal(ru['sections-view-text'], 'Разделы');
     assert.equal(ru['sections-feed-text'], 'Лента');
     assert.equal(ru['sections-feed-wide-text'], 'Оглавление слева');

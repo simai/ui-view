@@ -34,6 +34,8 @@ const styles = [
   'component/component/icon-buttons/css/icon-buttons.css',
   'smart/smart/button-copy/css/button-copy.css',
   'smart/smart/input-lookup/css/input-lookup.css',
+  // Three short options are a row of radios or checks since FK-11 (view round 24 d).
+  'smart/smart/input-choice/css/input-choice.css',
   'smart/smart/view-properties/css/view-properties.css',
   'smart/smart/sortable/css/sortable.css',
   'smart/smart/view-table/css/view-table.css', 'smart/smart/resizer/css/resizer.css',
@@ -57,6 +59,7 @@ const modules = [
   // A record, a relation and a user are edited in sf-input-lookup since
   // field-renderers 1.9.0 (C139 (1)).
   'smart/smart/input-lookup/js/input-lookup.js',
+  'smart/smart/input-choice/js/input-choice.js',
   'smart/smart/field-renderers/js/field-renderers.js',
   'smart/smart/sortable/js/sortable.js',
   // A related group composes a data view, which brings a table and a page row.

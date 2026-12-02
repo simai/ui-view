@@ -1022,9 +1022,9 @@ class SfPropertyView extends PropertyViewElement {
         const choice = this.sectionsViewChoice;
         if (choice === "feed") return true;
         if (choice === "single") return false;
-        // A host that writes sections-as keeps the way it asked for until the
-        // person chooses the feed in ⋯ → «Разделы» (no host changes its look
-        // by an update: tabs, the column, the rail stay what it wrote).
+        // A host that writes sections-as keeps the way it asked for (no host
+        // changes its look by an update: tabs, the column, the rail stay what
+        // it wrote; ⋯ offers «Разделы» on the records left to auto).
         if (this.hasAttribute?.("sections-as")) return false;
         return !this.wide || count <= FEED_MOST;
     }
@@ -1069,12 +1069,18 @@ class SfPropertyView extends PropertyViewElement {
         const scroller = this._feedScroller();
         const headings = this._feedHeadings();
         if (!scroller || !headings.length) return;
+        const page = scroller === globalThis.document?.scrollingElement;
+        const at = page ? globalThis.scrollY : scroller.scrollTop;
+        // A section chosen in the column or the jump list stays chosen while
+        // the feed rests where the jump left it -- a short record cannot bring
+        // a late heading to the line -- and the spy takes over once it moves.
+        if (this._feedHeld && Math.abs(at - this._feedHeld.at) <= 2) return;
+        this._feedHeld = null;
         const line = this._feedLine(scroller) + 2;
         let current = headings[0];
         for (const heading of headings) {
             if (heading.getBoundingClientRect().top <= line) current = heading;
         }
-        const page = scroller === globalThis.document?.scrollingElement;
         const end = page
             ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2
             : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
@@ -1128,13 +1134,37 @@ class SfPropertyView extends PropertyViewElement {
             clearTimeout(this._feedJumpTimer);
             const rest = first ? 0 : heading.getBoundingClientRect().top - this._feedLine(scroller);
             if (Math.abs(rest) > 1) (page ? globalThis : scroller).scrollBy?.({top: rest, behavior: "auto"});
+            this._feedHeld = {key: String(key), at: page ? globalThis.scrollY : scroller.scrollTop};
             requestAnimationFrame(() => {
                 this._feedJumping = false;
             });
         };
         (page ? globalThis : scroller).addEventListener?.("scrollend", done, {once: true});
-        // A scroll that does not move (already there) sends no scrollend.
-        this._feedJumpTimer = setTimeout(done, behavior === "smooth" ? 900 : 60);
+        // A scroll that does not move (already there) sends no scrollend; on a
+        // busy machine a smooth one outlasts any fixed wait, so the fallback
+        // settles only once the position stops changing (at most 3 s).
+        const position = () => (page ? globalThis.scrollY : scroller.scrollTop);
+        let last = position();
+        let waited = 0;
+        let moved = false;
+        const step = behavior === "smooth" ? 150 : 60;
+        const tick = () => {
+            if (settled) return;
+            const now = position();
+            waited += step;
+            // Still moving, or not started yet towards a place it can reach.
+            const reachable = Math.abs(now - top) > 2 && (page
+                ? globalThis.document.documentElement.scrollHeight - globalThis.innerHeight
+                : scroller.scrollHeight - scroller.clientHeight) > now + 2;
+            if (waited < 3000 && (now !== last || (!moved && reachable))) {
+                if (now !== last) moved = true;
+                last = now;
+                this._feedJumpTimer = setTimeout(tick, step);
+                return;
+            }
+            done();
+        };
+        this._feedJumpTimer = setTimeout(tick, behavior === "smooth" ? 300 : step);
         (page ? globalThis : scroller).scrollTo?.({top, behavior});
         return true;
     }
@@ -1771,8 +1801,11 @@ class SfPropertyView extends PropertyViewElement {
         }
         // ⋯ → «Разделы» (C456): how the sections are read, a choice kept
         // per width class. Not while the view is arranged (the sections are
-        // its rows then) or for a record of one section.
-        if (!this.configuring && !this.historyOpen && this.visible(this.sections ?? []).length > 1) {
+        // its rows then), for a record of one section, or where the host
+        // writes sections-as: that record keeps the look it asked for, its
+        // head included (no ⋯ it did not have).
+        if (!this.configuring && !this.historyOpen && this.visible(this.sections ?? []).length > 1
+            && !(this.hasAttribute?.("sections-as") && this.sectionsViewChoice === "auto")) {
             const choice = this.sectionsViewChoice;
             const word = (key) => pageText(PROPERTY_VIEW_TEXT, key, this);
             items.push({

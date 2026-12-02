@@ -30,8 +30,8 @@ View round 24 d (round/view-r24-d; ui-control
   for a wide record of more than eight sections and as the person's choice
   in ⋯ → «Разделы» (Авто, Лента or Оглавление слева, Один раздел на
   экране), kept per width class in SF.Preferences; switching keeps what was
-  typed. A host that writes `sections-as` keeps the way it wrote until the
-  person chooses the feed. On the record page the section is written in the address
+  typed. A host that writes `sections-as` keeps the way it wrote, and its
+  head: ⋯ offers «Разделы» on records left to auto. On the record page the section is written in the address
   (`#section`).
 - `sf-view-properties` 1.35.0 (C165, FK-11): a choice or choices field of
   up to three short options (each up to 20 characters, no hint) is a row of
