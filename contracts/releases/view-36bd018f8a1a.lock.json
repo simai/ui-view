@@ -1,0 +1,42 @@
+{
+  "schema": "simai.framework.package-release-lock",
+  "schema_version": 1,
+  "id": "view-36bd018f8a1a",
+  "package": "view",
+  "version": "1.22.0",
+  "source": {
+    "repository": "simai/ui-view",
+    "path": "package",
+    "revision": "36bd018f8a1add0642e72d00d642f8b223480294",
+    "tree": "418e24da8048b3992265dcbd15e077647a3b7f5f"
+  },
+  "build": {
+    "revision": "4aebdd98a71d46b5a93255c501305e070a853470",
+    "path": "package/dist",
+    "tree": "8d5419a1acaca5bb18aaa5b691c54532c4ecc3f0",
+    "archive_sha256": "b172f221968a77c845733742bd230f161e3356a9a01d26a58072d9fa18d99eac"
+  },
+  "receipt": {
+    "path": "package/dist/package-receipt.json",
+    "sha256": "8a83a8bf597c17617704e2c33cf1e18a61e76c7f4128065f8c3afe7b61e5c9b8"
+  },
+  "output": {
+    "manifest_sha256": "f2ee8c368f08f84f7138ee08ec61d96b84d84c1696ca57819c0e812766812e5e",
+    "archive_sha256": "532409c35130c9b23dc77c583321c782ba6351aef4a45542802cdc95faeedea3",
+    "files_count": 262
+  },
+  "requires": {
+    "framework": "ui-a2bff293ba2a",
+    "source": "bb3b4cd81809b87fde666a580b11fd37dfdabed9",
+    "core_runtime": ">=1.69.0"
+  },
+  "requires_sets": [],
+  "builder": {
+    "repository": "simai/ui-builder",
+    "revision": "58fc73027f3b40a9f6fcc82f67e89542e4f1fb05",
+    "clean": true
+  },
+  "claims": {
+    "production_ready": false
+  }
+}
