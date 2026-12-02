@@ -8,7 +8,7 @@
       "version": "1.45.0",
       "kind": "minor",
       "recorded_on": "2026-12-02",
-      "consumer": "Nothing to change for a host. A board, the cards and the calendar have «Поля» in the views row where the table has «Колонки» (owner R10, VL-109): the Framework's fields panel with its search ticks the fields the kind draws (card_fields; the calendar's event_fields), applied at once and kept for the person; their «Вид» keeps the kind's own settings and no longer lists the card fields. A record opened from a card that browses its pictures says the picture shown on sf-view-open {id, picture, picture_src} (C443).",
+      "consumer": "Nothing to change for a host. A board, the cards and the calendar have «Поля» in the views row where the table has «Колонки» (owner R10, VL-109): the Framework's fields panel with its search ticks the fields the kind draws (card_fields; the calendar's event_fields), applied at once and kept for the person, «Сбросить» bringing back the fields as they were when the panel opened (as the table's column window); their «Вид» keeps the kind's own settings and no longer lists the card fields. A record opened from a card that browses its pictures says the picture shown on sf-view-open {id, picture, picture_src} (C443).",
       "evidence": "control/evidence/2026-12-02-view-r24-c/README.md"
     },
     {
@@ -2354,7 +2354,7 @@
           "from": "1.44.0",
           "to": "1.45.0",
           "changes": [
-            "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; head.js: an sf-settings[data-fields-menu] (look panel, search) bound by for= to .sf-view-head-columns for the board, the cards and the calendar (_recordFieldsItems, _onRecordFieldsChanged through _applySetting), the button's word head-fields-tab off the table; _lookItems drops card_fields; _kindSettings gives the calendar event_fields from calendarOptions.eventFields; _openRecord(id, detail, shown) passes picture and picture_src to sf-view-open; js/cards.js forwards them from sf-view-cards-open."
+            "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; head.js: an sf-settings[data-fields-menu] (look panel, search) bound by for= to .sf-view-head-columns for the board, the cards and the calendar (_recordFieldsItems, _onRecordFieldsChanged through _applySetting; sf-settings-reset applies _recordFieldsNow() kept at sf-settings-opened), the button's word head-fields-tab off the table; _lookItems drops card_fields; _kindSettings gives the calendar event_fields from calendarOptions.eventFields; _openRecord(id, detail, shown) passes picture and picture_src to sf-view-open; js/cards.js forwards them from sf-view-cards-open."
           ]
         }
       ]

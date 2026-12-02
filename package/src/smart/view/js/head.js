@@ -775,6 +775,14 @@ export class ListHead {
         fieldsMenu.setAttribute("size", this.size);
         fieldsMenu.setAttribute("for", `sf-view-head-columns-${ZONE_IDS}-off`);
         fieldsMenu.addEventListener("sf-settings-changed", (event) => this._onRecordFieldsChanged(event));
+        // «Сбросить» brings back the fields as they were when the panel opened,
+        // as the table's column window does (restoreColumnSettingsOnOpen).
+        fieldsMenu.addEventListener("sf-settings-opened", () => { this._recordFieldsAtOpen = this._recordFieldsNow(); });
+        fieldsMenu.addEventListener("sf-settings-reset", (event) => {
+            event.preventDefault();
+            const was = this._recordFieldsAtOpen;
+            if (was && was.kind === this.kind) this._applySetting(was.kind, was.key, was.value);
+        });
         for (const name of ["sf-settings-change", "sf-settings-open", "sf-settings-opened", "sf-settings-close", "sf-settings-closed", "sf-settings-reset"]) {
             fieldsMenu.addEventListener(name, (event) => event.stopPropagation());
         }
@@ -1562,6 +1570,14 @@ export class ListHead {
         const off = locked.has(key) || locked.has(`layouts.${kind}.${key}`);
         return [{id: key, type: "fields", text: this.text("headFieldsTab"), ...(off ? {disabled: true} : {}),
             options: record.map((field) => ({id: String(field.key), text: String(field.label ?? field.key), checked: current.includes(String(field.key))}))}];
+    }
+
+    // The kind's record fields now: {kind, key, value}.
+    _recordFieldsNow() {
+        const kind = this.kind;
+        const key = kind === "calendar" ? "event_fields" : "card_fields";
+        const value = this._kindSettings(kind)[key];
+        return {kind, key, value: Array.isArray(value) ? value.map(String) : []};
     }
 
     // A field ticked or unticked in «Поля»: the kind's setting, applied at

@@ -2106,7 +2106,7 @@
         "from": "1.44.0",
         "to": "1.45.0",
         "changes": [
-          "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; head.js: an sf-settings[data-fields-menu] (look panel, search) bound by for= to .sf-view-head-columns for the board, the cards and the calendar (_recordFieldsItems, _onRecordFieldsChanged through _applySetting), the button's word head-fields-tab off the table; _lookItems drops card_fields; _kindSettings gives the calendar event_fields from calendarOptions.eventFields; _openRecord(id, detail, shown) passes picture and picture_src to sf-view-open; js/cards.js forwards them from sf-view-cards-open."
+          "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; head.js: an sf-settings[data-fields-menu] (look panel, search) bound by for= to .sf-view-head-columns for the board, the cards and the calendar (_recordFieldsItems, _onRecordFieldsChanged through _applySetting; sf-settings-reset applies _recordFieldsNow() kept at sf-settings-opened), the button's word head-fields-tab off the table; _lookItems drops card_fields; _kindSettings gives the calendar event_fields from calendarOptions.eventFields; _openRecord(id, detail, shown) passes picture and picture_src to sf-view-open; js/cards.js forwards them from sf-view-cards-open."
         ]
       }
     ]

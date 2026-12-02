@@ -175,4 +175,6 @@ test('R10 (VL-109): a board, the cards and the calendar have «Поля»; «В�
   assert.match(head, /const key = kind === "calendar" \? "event_fields" : "card_fields";/u);
   assert.match(head, /if \(columns && this\.kind !== "table"\) return;/u, 'the table keeps its own column window');
   assert.doesNotMatch(head, /add\("card_fields", /u);
+  // «Сбросить» brings back the fields of the panel's opening, as the table's column window.
+  assert.match(head, /addEventListener\("sf-settings-opened", \(\) => \{ this\._recordFieldsAtOpen = this\._recordFieldsNow\(\); \}\)/u);
 });

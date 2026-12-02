@@ -25,7 +25,9 @@ r22 batch items R10 and the rest of C443. Over the SIMAI Framework pair
 - `sf-view` 1.45.0: a board, the cards and the calendar have «Поля» where
   the table has «Колонки» -- the Framework's fields panel with its search,
   ticking the fields the kind draws; their «Вид» keeps the kind's own
-  settings and no longer lists the card fields (R10, VL-109). sf-view-open
+  settings and no longer lists the card fields (R10, VL-109); «Сбросить»
+  in the panel brings back the fields of its opening, as the table's
+  column window does. sf-view-open
   carries the picture a card showed (C443).
 - `sf-view-cards` 1.7.0: a press on a card that browses its pictures opens
   the record at the picture shown: sf-view-cards-open carries `picture` and
