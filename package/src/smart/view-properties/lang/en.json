@@ -144,6 +144,13 @@
     "view-refused-lock-invalid-text": "This setting cannot be locked",
     "view-refused-head-invalid-text": "The head takes up to two fields, and the status is a field with a list of values",
     "view-refused-icon-invalid-text": "This tab icon is unknown",
-    "own-view-text": "My view"
+    "own-view-text": "My view",
+    "sections-view-text": "Sections",
+    "sections-auto-text": "Auto",
+    "sections-feed-text": "Feed",
+    "sections-feed-wide-text": "Contents on the left",
+    "sections-single-text": "One section at a time",
+    "section-count-text": "{n} of {count}",
+    "section-jump-text": "Record sections: {name}, {n} of {count}"
   }
 }

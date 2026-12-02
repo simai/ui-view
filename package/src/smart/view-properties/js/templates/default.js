@@ -1650,7 +1650,7 @@ function sectionLevels(context) {
 
 // A section opened on a phone, inside a panel: a level of the panel (C157 (6)).
 function phoneLevel(context) {
-    return Boolean(context.panel && sectionLevels(context) && (context.sections?.length ?? 0) > 1 && context.phoneSection !== null);
+    return Boolean(context.panel && sectionLevels(context) && !context.sectionsFeed && (context.sections?.length ?? 0) > 1 && context.phoneSection !== null);
 }
 
 // The phone's list screen: below the breakpoint, with more than one section and
@@ -1661,7 +1661,7 @@ function phoneLevel(context) {
 function onPhoneSectionList(context, sections) {
     // Arranging draws «Вкладки» over the fields at every width (C311 (4)): the
     // phone's list screen is a way to read, not to arrange.
-    return !context.configuring && sectionLevels(context) && sections.length > 1 && context.phoneSection === null;
+    return !context.configuring && sectionLevels(context) && !context.sectionsFeed && sections.length > 1 && context.phoneSection === null;
 }
 
 // The section being arranged, named where its areas are. The section list is
@@ -1815,7 +1815,64 @@ function sidebarDrawn(context) {
 // view is arranged the sections are rows that take a drop, drawn over the
 // groups instead (sectionsStacked).
 function lineTabsDrawn(context, sections) {
-    return (context.sectionsLayout === 'tabs' || context.sectionsLayout === 'phone') && sections.length > 1 && !context.configuring;
+    return (context.sectionsLayout === 'tabs' || context.sectionsLayout === 'phone') && sections.length > 1 && !context.configuring
+        && !context.sectionsFeed;
+}
+
+// The pinned section line (C456): read as the feed where no column stands
+// beside it -- a phone, tabs on top, a panel too narrow for a rail.
+function feedBarDrawn(context, sections) {
+    return Boolean(context.sectionsFeed && sections.length > 1 && !context.configuring
+        && ['tabs', 'phone', 'level'].includes(context.sectionsLayout));
+}
+
+// Under the head, the current section's name and «n из N» (C456, R47): the
+// name opens the jump list; the line keeps the place of the tabs it stands
+// for (the head's bar, C447), stuck under the head while the record scrolls.
+function renderFeedBar(context, sections) {
+    const at = Math.max(0, sections.findIndex((section) => String(section.key) === context.selectedSection));
+    const current = sections[at];
+    const name = current ? sectionName(context, current) : '';
+    const count = context.word('sectionCountText').replace('{n}', String(at + 1)).replace('{count}', String(sections.length));
+    const label = context.word('sectionJumpText').replace('{name}', name).replace('{n}', String(at + 1)).replace('{count}', String(sections.length));
+    return html`
+        <div class="sf-bar sf-property-view-tabs-bar sf-property-view-feed-bar" data-feed-bar>
+            <sf-button
+                    class="sf-property-view-feed-name"
+                    appearance="ghost"
+                    scheme="on-surface"
+                    size=${context.controlSize ?? nothing}
+                    icon-end="expand_more"
+                    text=${name}
+                    data-action="section-jump"
+                    aria-haspopup="menu"
+                    aria-label=${label}
+                    @click=${(event) => context.component.openSectionJump(event.currentTarget.querySelector('button') ?? event.currentTarget)}
+            ></sf-button>
+            <span class="sf-property-view-feed-count" aria-hidden="true">${count}</span>
+        </div>
+    `;
+}
+
+// Every section one after another (C456): its heading, then its groups. The
+// heading is where a press in the column or the jump list brings the
+// section, and what the scroll-spy reads.
+function renderFeed(context, sections) {
+    return html`
+        <div class="sf-property-view-feed">
+            ${sections.map((section) => {
+                const key = String(section.key ?? '');
+                const id = `sf-property-view-section-${context.recordId || 'record'}-${key}`;
+                return html`
+                    <section class="sf-property-view-feed-section" data-section=${key} aria-labelledby=${id}>
+                        <h2 class="sf-property-view-feed-heading" id=${id} data-feed-section=${key}>${sectionName(context, section)}</h2>
+                        <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
+                            <div class="sf-list-description-list">${context.visible(section.groups).map((group) => renderGroup(context, section, group))}</div>
+                        </div>
+                    </section>`;
+            })}
+        </div>
+    `;
 }
 
 // While arranging, «Вкладки» stand over the fields wherever the sections are
@@ -1959,13 +2016,15 @@ function renderBody(context, railOutside = false, withActions = true) {
                 ${renderMenuControl(context)}` : nothing)}
         ${onPhoneSectionList(context, sections) ? renderPhoneSectionList(context, sections) : nothing}
         ${lineTabsDrawn(context, sections) ? renderSectionTabs(context, sections) : nothing}
+        ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
              @pointerdown=${(event) => context.component.sectionSwipeStart(event)}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}
              data-sections=${String(sections.length)}
              data-screen=${onPhoneSectionList(context, sections) ? 'sections' : 'groups'}
+             data-feed=${context.sectionsFeed ? 'true' : nothing}
              data-stacked=${sectionsStacked(context) ? 'true' : nothing}>
-            ${!context.panel && !context.wide && !context.configuring && sections.length > 1 && context.phoneSection !== null
+            ${!context.panel && !context.wide && !context.configuring && !context.sectionsFeed && sections.length > 1 && context.phoneSection !== null
                     ? renderPhoneSectionHead(context)
                     : nothing}
             ${onPhoneSectionList(context, sections) ? renderViewChooser(context) : nothing}
@@ -1995,9 +2054,10 @@ function renderBody(context, railOutside = false, withActions = true) {
                         <div class="sf-property-view-body flex-auto min-w-0 flex flex-col gap-4">
                             ${renderViewChooser(context)}
                             ${renderErrorSummary(context)}
+                            ${context.sectionsFeed ? renderFeed(context, sections) : html`
                             <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
                                 <div class="sf-list-description-list">${context.visible(current?.groups).map((group) => renderGroup(context, current, group))}</div>
-                            </div>
+                            </div>`}
                         </div>`}
             ${!context.panel && context.historySide ? renderHistorySide(context) : nothing}
         </div>
