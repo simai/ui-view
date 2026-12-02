@@ -112,6 +112,17 @@
     padding-top: var(--sf-space-1);
     padding-bottom: var(--sf-space-1);
     padding-block: var(--sf-space-1);
+    /* The screen reader's spans of the fields (a count, a file, caps lock)
+       hang absolutely: here, not below the panel, which then scrolled
+       itself in editing (record sections study 2026-11-29). */
+    position: relative;
+  }
+  /* A phone's width keeps one edge for the bar, the end one: both edges drew
+     the thumb in a start gutter of its own on a desktop browser at 390. */
+  @media not all and (min-width: 48rem) {
+    .sf-property-view-scroll {
+      scrollbar-gutter: stable;
+    }
   }
   /* With a rail of tabs what is between the bands is two columns, each with its
      own scrollbar: a long list of sections scrolls without moving the record,
@@ -533,6 +544,75 @@
      goes once every supported pair carries it. */
   .sf-property-view-panel--own-strip .sf-tabs.sf-tabs--sticky > .sf-tabs-top-container {
     background-color: light-dark(var(--sf-surface-page), var(--sf-surface-area));
+  }
+  /* R48 (C447): a phone's section tabs are the head's bar. The bar owns the
+     head's divider (the head draws none over it), takes the head's ground
+     and inset, and starts at the scroller's top over its step; in a panel it
+     stays in sight while the record scrolls. */
+  .sf-property-view-tabs-bar:where(:dir(ltr)){
+    padding-right: var(--sf-0);
+  }
+  .sf-property-view-tabs-bar:where(:dir(rtl)){
+    padding-left: var(--sf-0);
+  }
+  .sf-property-view-tabs-bar {
+    --sf-bar-inset: var(--sf-0);
+    -webkit-padding-end: var(--sf-0);
+            padding-inline-end: var(--sf-0);
+    background-color: var(--sf-surface-area);
+  }
+  /* The strip scrolls from edge to edge of the bar. In a panel the head's
+     inset and the bar's end gap are the strip's own padding, so a tab
+     scrolled past the inset stays in reach at the screen's edge instead of
+     under a bare gap (VL-98: after the last tab, the first one kept no
+     visible part); on a record page the strip keeps the column's edges. */
+  .sf-property-view-tabs-bar .sf-tabs-top {
+    padding-left: var(--sf-0);
+    padding-right: var(--sf-0);
+    padding-inline: var(--sf-0);
+  }
+  /* In a panel the bar runs to the panel's edges and stands at the
+     scroller's top over its step, stuck there: a sticky box keeps off the
+     scroller's padding, so the bar goes back up by the scroller's step. On a
+     record page (no panel head) it stays in the page's column under the
+     page's head, as the strip did (VL-98: the step pulled it 4 px under the
+     page head's «⋯»). */
+  .sf-property-view-panel .sf-property-view-tabs-bar {
+    margin-top: calc(-1 * var(--sf-space-1));
+    -webkit-margin-before: calc(-1 * var(--sf-space-1));
+            margin-block-start: calc(-1 * var(--sf-space-1));
+    margin-left: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+    margin-right: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+    margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+  }
+  .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(ltr)){
+    padding-left: var(--sf-property-view--panel-axis, var(--sf-space-1));
+    padding-right: var(--sf-bar-gap, var(--sf-space-1\/3));
+  }
+  .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(rtl)){
+    padding-right: var(--sf-property-view--panel-axis, var(--sf-space-1));
+    padding-left: var(--sf-bar-gap, var(--sf-space-1\/3));
+  }
+  .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(ltr)){
+    padding-left: var(--sf-space-1);
+    padding-right: var(--sf-space-1\/3);
+  }
+  .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(rtl)){
+    padding-right: var(--sf-space-1);
+    padding-left: var(--sf-space-1\/3);
+  }
+  .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top {
+    padding-inline: var(--sf-property-view--panel-axis, var(--sf-space-1)) var(--sf-bar-gap, var(--sf-space-1\/3));
+  }
+  .sf-property-view-panel .sf-property-view-tabs-bar {
+    position: sticky;
+    top: calc(-1 * var(--sf-space-1));
+    inset-block-start: calc(-1 * var(--sf-space-1));
+    z-index: var(--sf-layer--sticky);
+  }
+  .sf-property-view-panel:has(.sf-property-view-tabs-bar) .sf-property-view-head {
+    border-bottom-width: 0;
+    border-block-end-width: 0;
   }
   /* The head carries the group's name and the way into editing it, with a line
      under it: the mockup draws one, and without it the title floated among the
@@ -1229,6 +1309,20 @@
     min-height: calc(var(--sf-ui-2--control-height) - var(--sf-px));
     min-block-size: calc(var(--sf-ui-2--control-height) - var(--sf-px));
   }
+  /* C451 (R37, head D): a head with its line stands on the grid -- 12 above
+     (inline in the template), the title row a 1/2 control with ☆ ⋯ × on its
+     centre, 4, the line (the 24 badge), 12 below, the rule. */
+  .sf-property-view-head[data-head-d] > .sf-property-view-title-row {
+    min-height: var(--sf-ui-1\/2--control-height);
+    min-block-size: var(--sf-ui-1\/2--control-height);
+  }
+  .sf-property-view-head[data-head-d] > .sf-property-view-head-line {
+    padding-top: var(--sf-space-1\/4);
+    padding-bottom: var(--sf-space-1\/2);
+    padding-block: var(--sf-space-1\/4) var(--sf-space-1\/2);
+    min-height: calc(var(--sf-space-1\/4) + var(--sf-text-height-1) + var(--sf-space-1\/2));
+    min-block-size: calc(var(--sf-space-1\/4) + var(--sf-text-height-1) + var(--sf-space-1\/2));
+  }
   /* «← <Запись>» over the title of a related record opened inside the panel
      (C289 (6)): a line of its own, the title stays where it was. */
   .sf-property-view-back {
@@ -1899,6 +1993,21 @@
     min-block-size: var(--sf-list-description--control);
     justify-content: center;
   }
+  /* FK-7 (C153): a value read in a row starts its first line where a one-line
+     value's line stands -- the room above it is the control's less the line,
+     halved, the label's own (beside it) or the gap under the label (on a
+     phone). A block value (a paragraph, the requisites, files, the rows, a
+     code frame) was taller than the room and started at the row's top: 8 px
+     over its label at 1440, 1 px under it at 390. A one-line value stands
+     where it stood. A value turned into its control in place (quick edit,
+     a group edited) keeps the control's room as before. */
+  .sf-property-view-list .sf-property-view-row:not(.sf-property-view-row--edit):not([data-current=true]) > .sf-list-description-value {
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding-top: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
+    -webkit-padding-before: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
+            padding-block-start: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
+  }
   @media (min-width: 44rem) {
     @container not (max-width: 20rem) {
       .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row > .sf-list-description-label {
@@ -1906,7 +2015,32 @@
         padding-bottom: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
         padding-block: calc((var(--sf-list-description--control) - var(--sf-list-description--line)) / 2);
       }
+      /* FK-7 (C153) beside the label, a value in a frame of its own (files,
+         a code block, a colour control): the frame stands at the row's top,
+         where it stood before the room above, so the first line inside it
+         -- at the frame's own inset -- is the label's line. The room above is
+         for text; above a frame it put the frame's line 7 px (files) and 8 to
+         20 px (a code block) under the label's. Stacked under the label (a
+         phone) the frame keeps the room: it is the gap under the label there.
+         The rows (sf-view-items) open with their head line and keep it too.
+         One :has() with plain paths: a :has() nested in another is invalid
+         and drops the whole rule (as it did in 444a355). */
+      .sf-property-view-list.sf-list-description--layout-auto .sf-property-view-row:not(.sf-property-view-row--edit):not([data-current=true]) > .sf-list-description-value:has(> .sf-list-description-line > .sf-property-view-field-value > :is(.sf-file-preview-list, .sf-field-include-box, sf-input-color)) {
+        justify-content: center;
+        padding-top: 0;
+        -webkit-padding-before: 0;
+                padding-block-start: 0;
+      }
     }
+  }
+  /* FK-3 with VL-90: the Framework's inline meter (a percent's meter
+     template) sets its number on its own size's text step, 14 / 20 at size 1;
+     read in a record row it is the row's value, so its number takes the
+     value's text -- the label's size, on the label's line (it stood 2 px off
+     the label's line at 1440). The track keeps its 4 and its 64. */
+  .sf-property-view-field-value .sf-progress-bar.sf-progress-bar--inline {
+    font-size: inherit;
+    line-height: inherit;
   }
   /* A group edited in place (the card's own form, a group sf-form does not
      draw) is the read group's list: its rows are the read rows (the same
@@ -1949,7 +2083,8 @@
   }
   .sf-property-view-list .sf-property-view-group.sf-property-view-group--list > .sf-property-view-group-fields {
     grid-column: 1/-1;
-    row-gap: var(--sf-view-properties-row-gap, 0px);
+    /* C442 (R9, VL-108): rows of fields 8 apart in reading and arranging, as in editing. */
+    row-gap: var(--sf-view-properties-row-gap, var(--sf-space-1\/3));
   }
   /* A group of related records is a group like the others (white on the
      panel's grey, VL-85): its embedded list starts on the labels' axis, as
@@ -2071,7 +2206,8 @@
   }
   .sf-property-view-body[data-arranging] .sf-property-view-group[data-sf-sortable-item] > .sf-property-view-group-fields {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--sf-view-properties-row-gap, 0px);
+    /* C442 (R9, VL-108): rows of fields 8 apart in reading and arranging, as in editing. */
+    row-gap: var(--sf-view-properties-row-gap, var(--sf-space-1\/3));
   }
   .sf-property-view-body[data-arranging] .sf-property-view-field[data-arranging=true]:not(.sf-property-view-field--unplaced) {
     grid-template-columns: minmax(0, 1fr) auto;

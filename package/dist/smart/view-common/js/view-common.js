@@ -389,6 +389,421 @@ function sizeStep(size) {
 
 /***/ },
 
+/***/ "3180ca98c567"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FILES_OVER_ATTRIBUTE: () => (/* binding */ FILES_OVER_ATTRIBUTE),
+/* harmony export */   NO_DRAG_QUERY: () => (/* binding */ NO_DRAG_QUERY),
+/* harmony export */   carriesFiles: () => (/* binding */ carriesFiles),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   filesDragWords: () => (/* binding */ filesDragWords),
+/* harmony export */   filesDrop: () => (/* binding */ filesDrop)
+/* harmony export */ });
+// Files from the computer dropped on an element (Framework order FO-1 of the
+// view set study, ui-control control/research/2026-11-17-view-round-1/
+// framework-orders.md; returns FO1-1..FO1-6 of the component study,
+// control/research/2026-11-18-framework-parts-fo). sf-file-upload,
+// sf-input-image, sf-tree, sf-input-rich and the set's sf-view each read
+// dataTransfer on their own: which drag carries files, the copy cursor, the
+// state while a file is held over the element, the files of a drop. This is
+// that reading, once:
+//
+//   const drop = filesDrop(element, {
+//     onFiles: (files, {event, target, skipped}) => {},
+//                                      once per drop that carries files
+//     onOver: (over, target) => {},    a file is held over the element (over
+//                                      the target), or no longer
+//     disabled: () => false,           the element takes nothing now: the cursor
+//                                      says no and no files are given
+//     target: (event) => node | null,  what under the pointer takes the files
+//                                      (a folder row of a tree); null takes
+//                                      nothing there. Given back with the files.
+//     folders: 'open' | 'skip',        a dropped folder: its files, read
+//                                      through the entries (open, the default),
+//                                      or left out and named in skipped
+//     mark: true,                      data-sf-files-over on the element
+//     overlay: () => text | null,      the one drop overlay of the page over the
+//                                      element while files are held over it,
+//                                      saying the text (C308 FO-1: «Отпустите,
+//                                      чтобы загрузить в «…»» from the
+//                                      component's language pack)
+//     follow: false,                   a host around its own zone (sf-file-upload
+//                                      and its area): it only follows the drag
+//                                      -- the over state while files are held
+//                                      over it, wherever inside they are taken
+//                                      -- and takes no files
+//   });
+//   drop.stop();
+//
+// While files are held over it the element carries data-sf-files-over (a
+// host state its sheet draws the drop zone by). Only a drag that carries
+// files is taken, so text or a row dragged across the element passes on to
+// whoever takes it. A drop that carries files is the element's even while it
+// is disabled (the browser would otherwise open the file in place of the
+// page), and gives nothing.
+//
+// Zones inside zones (FO1-1): the innermost zone under the pointer takes the
+// drop; an outer one sees it taken by a zone (a mark on the event, shared by
+// every bundle's copy) and gives nothing. A handler that only cancels the
+// event (a component's own area inside the zone) takes nothing from it. A
+// file dropped beside every zone (FO1-2) does not open in the tab while a zone
+// is on the page: the document cancels a drop of files nobody took. The over
+// state counts the enters and leaves of the element (FO1-6): a leave for a
+// child is matched by the child's enter, which Safari's leave without a
+// relatedTarget cannot say. A dropped folder (FO1-5) arrives as an empty File
+// in dataTransfer.files; its entries are read instead.
+//
+// What the zone says (owner decision C223): a screen that cannot drag -- a
+// touch screen with no fine pointer at all -- is not asked to; filesDragWords()
+// answers whether the words about dragging belong on this screen, the same
+// media query the file field's sheet hides them by.
+//
+// Where files may be dropped and what the page shows (owner decision C308
+// FO-1): a whole list (a folder, a chat, attachments) takes them when its
+// owner turns it on; one drop overlay for the page stands on top of the zone
+// the files are held over, with the words of the zone's component; zones
+// inside zones, the innermost wins. A component that draws its own zone (the
+// file field's area) keeps drawing it by the over state.
+//
+// Every bundle carries its own copy of this module: the zones on a page are
+// counted on one shared global, so the document guard is one for them all.
+const FILES_OVER_ATTRIBUTE = 'data-sf-files-over';
+const NO_DRAG_QUERY = '(pointer: coarse) and (not (any-pointer: fine))';
+const ZONES = '__sfFilesDropZones'; // The zone that took a drag event, on the event (FO1-1).
+
+const TAKEN = Symbol.for('sf.filesDrop.taken');
+
+const takenByOther = (event, element) => Boolean(event[TAKEN]) && event[TAKEN] !== element;
+
+const take = (event, element) => {
+  try {
+    if (!event[TAKEN]) Object.defineProperty(event, TAKEN, {
+      value: element,
+      configurable: true
+    });
+  } catch {
+    /* a frozen event is read as not taken */
+  }
+};
+/** Whether a drag event carries files from the computer. */
+
+
+function carriesFiles(event) {
+  return [...(event?.dataTransfer?.types ?? [])].includes('Files');
+}
+/** Whether the words about dragging belong on this screen (C223): false on a touch screen with no fine pointer. */
+
+function filesDragWords(view = globalThis) {
+  try {
+    return !view?.matchMedia?.(NO_DRAG_QUERY)?.matches;
+  } catch {
+    return true;
+  }
+} // The one drop overlay of a page (C308 FO-1): an element on the body, over
+// the zone the files are held over (the part of it on screen), the words in
+// a label in its middle; it takes no pointer, so the drop reaches the zone
+// under it. Found by its attribute, so every bundle's copy draws the same one.
+
+const OVERLAY_ATTRIBUTE = 'data-sf-files-overlay';
+let overlayOwner = null;
+
+function showOverlay(element, text) {
+  const doc = element.ownerDocument;
+  const view = doc?.defaultView;
+  if (!doc?.body || !view) return;
+  let layer = doc.body.querySelector(`:scope > [${OVERLAY_ATTRIBUTE}]`);
+
+  if (!layer) {
+    layer = doc.createElement('div');
+    layer.setAttribute(OVERLAY_ATTRIBUTE, '');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.style.cssText = ['position: fixed', 'z-index: 2147483000', 'pointer-events: none', 'box-sizing: border-box', 'display: flex', 'align-items: center', 'justify-content: center', 'border: var(--sf-px) dashed var(--sf-primary-outline)', 'border-radius: var(--sf-radius--surface)', 'background: var(--sf-primary-state-select)', 'padding: var(--sf-space-1)'].join(';');
+    const words = doc.createElement('span');
+    words.style.cssText = ['background: var(--sf-surface)', 'color: var(--sf-primary)', 'border-radius: var(--sf-radius--surface)', 'padding: var(--sf-space-1\\/2) var(--sf-space-1)', 'font: inherit', 'max-inline-size: 100%', 'text-align: center'].join(';');
+    layer.append(words);
+    doc.body.append(layer);
+  }
+
+  const box = element.getBoundingClientRect();
+  const top = Math.max(0, box.top);
+  const left = Math.max(0, box.left);
+  const bottom = Math.min(view.innerHeight, box.bottom);
+  const right = Math.min(view.innerWidth, box.right);
+  Object.assign(layer.style, {
+    top: `${top}px`,
+    left: `${left}px`,
+    width: `${Math.max(0, right - left)}px`,
+    height: `${Math.max(0, bottom - top)}px`
+  });
+  layer.firstElementChild.textContent = text;
+  layer.hidden = false;
+  overlayOwner = element;
+}
+
+function hideOverlay(element) {
+  const doc = element.ownerDocument;
+  if (overlayOwner !== element && overlayOwner !== null) return;
+  overlayOwner = null;
+  const layer = doc?.body?.querySelector(`:scope > [${OVERLAY_ATTRIBUTE}]`);
+  if (layer) layer.hidden = true;
+} // The document guard (FO1-2): one per document, on while a zone is on it.
+
+
+function guard(doc, change) {
+  if (!doc?.addEventListener) return;
+  const zones = globalThis[ZONES] ??= new WeakMap();
+  const held = zones.get(doc) ?? {
+    count: 0,
+    stop: null
+  };
+  held.count = Math.max(0, held.count + change);
+
+  if (held.count && !held.stop) {
+    const refuse = event => {
+      if (event.defaultPrevented || !carriesFiles(event)) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'none';
+    };
+
+    doc.addEventListener('dragover', refuse);
+    doc.addEventListener('drop', refuse);
+
+    held.stop = () => {
+      doc.removeEventListener('dragover', refuse);
+      doc.removeEventListener('drop', refuse);
+    };
+  } else if (!held.count && held.stop) {
+    held.stop();
+    held.stop = null;
+  }
+
+  zones.set(doc, held);
+} // A folder's files, read through its entries (FO1-5), each with its path.
+
+
+function readEntry(entry, path = '') {
+  if (!entry) return Promise.resolve([]);
+
+  if (entry.isFile) {
+    return new Promise(settle => entry.file(file => {
+      try {
+        if (path && !file.webkitRelativePath) Object.defineProperty(file, 'sfPath', {
+          value: `${path}${file.name}`
+        });
+      } catch {
+        /* a read-only File keeps its name */
+      }
+
+      settle([file]);
+    }, () => settle([])));
+  }
+
+  if (!entry.isDirectory) return Promise.resolve([]);
+  const reader = entry.createReader();
+  const all = [];
+  return new Promise(settle => {
+    // readEntries answers a batch at a time until it answers none.
+    const next = () => reader.readEntries(batch => {
+      if (!batch.length) {
+        Promise.all(all.map(one => readEntry(one, `${path}${entry.name}/`))).then(lists => settle(lists.flat()));
+        return;
+      }
+
+      all.push(...batch);
+      next();
+    }, () => settle([]));
+
+    next();
+  });
+} // What a drop gives: the files, and the folders read or skipped. The items
+// are read in the drop's own turn (they are empty after it).
+
+
+function droppedOf(event, folders) {
+  const items = [...(event.dataTransfer?.items ?? [])].filter(item => item.kind === 'file');
+  const entries = items.map(item => typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null);
+
+  if (!entries.some(entry => entry?.isDirectory)) {
+    return {
+      files: Promise.resolve([...(event.dataTransfer?.files ?? [])]),
+      skipped: []
+    };
+  }
+
+  const plain = [...(event.dataTransfer?.files ?? [])];
+  const skipped = [];
+  const reads = entries.map((entry, index) => {
+    if (!entry?.isDirectory) return Promise.resolve(plain[index] ? [plain[index]] : items[index]?.getAsFile() ? [items[index].getAsFile()] : []);
+
+    if (folders === 'skip') {
+      skipped.push(entry.name);
+      return Promise.resolve([]);
+    }
+
+    return readEntry(entry);
+  });
+  return {
+    files: Promise.all(reads).then(lists => lists.flat()),
+    skipped
+  };
+}
+
+function filesDrop(element, {
+  onFiles = null,
+  onOver = null,
+  disabled = null,
+  target = null,
+  folders = 'open',
+  mark = true,
+  follow = false,
+  overlay = null
+} = {}) {
+  if (!element?.addEventListener) return {
+    stop() {},
+
+    get over() {
+      return false;
+    }
+
+  };
+  let over = false;
+  let depth = 0;
+  let place = null;
+  const doc = element.ownerDocument;
+
+  const isDisabled = () => typeof disabled === 'function' ? Boolean(disabled()) : Boolean(disabled);
+
+  const targetOf = event => typeof target === 'function' ? target(event) ?? null : element;
+
+  const setOver = (next, node = null) => {
+    if (next === over && node === place) return;
+    over = next;
+    place = next ? node : null;
+    if (mark) element.toggleAttribute(FILES_OVER_ATTRIBUTE, over);
+
+    if (typeof overlay === 'function') {
+      const text = over ? overlay(place) : null;
+      if (text) showOverlay(element, String(text));else hideOverlay(element);
+    }
+
+    if (typeof onOver === 'function') onOver(over, place);
+  };
+
+  const onDragEnter = event => {
+    if (!carriesFiles(event)) return;
+    depth += 1;
+  };
+
+  const onDragOver = event => {
+    if (!carriesFiles(event)) return;
+
+    if (follow) {
+      setOver(!isDisabled(), element);
+      return;
+    } // An inner zone took it (FO1-1): it is that zone's.
+
+
+    if (takenByOther(event, element)) {
+      setOver(false);
+      return;
+    }
+
+    const node = targetOf(event);
+
+    if (!node) {
+      setOver(false);
+      return;
+    }
+
+    take(event, element);
+    event.preventDefault();
+
+    if (isDisabled()) {
+      event.dataTransfer.dropEffect = 'none';
+      setOver(false);
+      return;
+    }
+
+    event.dataTransfer.dropEffect = 'copy';
+    setOver(true, node);
+  };
+
+  const onDragLeave = event => {
+    if (!carriesFiles(event)) return;
+    depth = Math.max(0, depth - 1);
+    if (!depth) setOver(false);
+  };
+
+  const onDrop = event => {
+    depth = 0;
+    if (!carriesFiles(event) && !event.dataTransfer?.files?.length) return;
+
+    if (follow) {
+      setOver(false);
+      return;
+    }
+
+    if (takenByOther(event, element)) {
+      setOver(false);
+      return;
+    }
+
+    const node = targetOf(event);
+    setOver(false);
+    if (!node) return;
+    take(event, element);
+    event.preventDefault();
+    if (isDisabled()) return;
+    const dropped = droppedOf(event, folders);
+    dropped.files.then(files => {
+      if ((files.length || dropped.skipped.length) && typeof onFiles === 'function') onFiles(files, {
+        event,
+        target: node,
+        skipped: dropped.skipped
+      });
+    });
+  }; // The drag ended somewhere else (Escape, a drop outside): nothing is held.
+
+
+  const onDragEnd = () => {
+    depth = 0;
+    setOver(false);
+  };
+
+  element.addEventListener('dragenter', onDragEnter);
+  element.addEventListener('dragover', onDragOver);
+  element.addEventListener('dragleave', onDragLeave);
+  element.addEventListener('drop', onDrop);
+  doc?.addEventListener?.('dragend', onDragEnd, true);
+  doc?.addEventListener?.('drop', onDragEnd, true);
+  guard(doc, 1);
+  let stopped = false;
+  return {
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      element.removeEventListener('dragenter', onDragEnter);
+      element.removeEventListener('dragover', onDragOver);
+      element.removeEventListener('dragleave', onDragLeave);
+      element.removeEventListener('drop', onDrop);
+      doc?.removeEventListener?.('dragend', onDragEnd, true);
+      doc?.removeEventListener?.('drop', onDragEnd, true);
+      guard(doc, -1);
+      setOver(false);
+    },
+
+    get over() {
+      return over;
+    }
+
+  };
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (filesDrop);
+
+/***/ },
+
 /***/ "e577837dd70a"
 (module, __webpack_exports__, __webpack_require__) {
 
@@ -587,6 +1002,118 @@ function msUntilNextDay(now = new Date(), {
     timeZone
   });
   return Math.max(1, left + shift * 60000);
+}
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
+/***/ "c016c43b1452"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FILE_SIZE_UNITS: () => (/* binding */ FILE_SIZE_UNITS),
+/* harmony export */   fileSizeUnits: () => (/* binding */ fileSizeUnits),
+/* harmony export */   formatFileSize: () => (/* binding */ formatFileSize)
+/* harmony export */ });
+/* harmony import */ var _format_intl_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("15b4e93ff6ed");
+/* harmony import */ var _lang_file_size_index_mjs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("4294700087dc");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_format_intl_js__WEBPACK_IMPORTED_MODULE_0__]);
+var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+_format_intl_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+// File sizes in the page's language («1,4 МБ»), with no top-level side
+// effects (format-intl.js). The same functions as core/js/format.js,
+// composition/file-size.mjs and SF.format.fileSize.
+ // The four words of a size live in core's language files
+// (core/js/lang/file-size, localization study LC-3): English ships in the
+// bundle; Russian and any other language take the words their language file
+// or a product registers for `sf-file-size` (owner decision C282;
+// SF.language.register('sf-file-size', 'de', {b, kb, mb, gb})), else the
+// English words with its own digits. A component with words of its own passes
+// them as `units`. The registry is read from the shared global the page
+// language keeps (core/js/page-language.js), so this module still runs
+// nothing on load.
+
+
+const UNIT_KEYS = /* @__PURE__ */Object.freeze(['b', 'kb', 'mb', 'gb']);
+
+function unitsOf(words) {
+  return Object.freeze(UNIT_KEYS.map(key => words[key]));
+}
+
+function registeredUnits(code) {
+  const words = globalThis.__sfPageLanguage?.registered?.get?.('sf-file-size')?.get?.(code);
+  return words && UNIT_KEYS.every(key => typeof words[key] === 'string') ? unitsOf(words) : null;
+} // The built-in languages' units (English; owner decision C282), and `ru` as
+// before for a reader of SF.format.FILE_SIZE_UNITS.ru: the units the ru
+// language file registered, null until it is on the page.
+
+
+function unitTable(words) {
+  const table = {};
+
+  for (const [code, own] of Object.entries(words)) table[code] = unitsOf(own);
+
+  if (!table.ru) Object.defineProperty(table, 'ru', {
+    enumerable: true,
+    get: () => registeredUnits('ru')
+  });
+  return Object.freeze(table);
+}
+
+const FILE_SIZE_UNITS = /* @__PURE__ */unitTable(_lang_file_size_index_mjs__WEBPACK_IMPORTED_MODULE_1__["default"]);
+/** The unit words for a locale: registered for it, its own, its language's, else English. */
+
+function fileSizeUnits(locale = 'en') {
+  const wanted = String(locale || 'en').trim().toLowerCase().replace('_', '-'); // A registry alias takes its pack's words (zh-cn: zh-hans, pt: pt-br;
+  // core/lang/index.json aliases, kept on the shared store by core).
+
+  const pack = code => globalThis.__sfPageLanguage?.packs?.aliases?.[code] ?? code;
+
+  const base = wanted.split('-')[0];
+
+  for (const code of [...new Set([wanted, pack(wanted), base, pack(base)])]) {
+    const units = registeredUnits(code) ?? (Object.hasOwn(FILE_SIZE_UNITS, code) ? FILE_SIZE_UNITS[code] : null);
+    if (units) return units;
+  }
+
+  return registeredUnits('en') ?? FILE_SIZE_UNITS.en;
+}
+/**
+ * A size as people read it: «512 Б», «2 КБ», «1,4 МБ», «12 GB». Binary steps
+ * of 1024; one digit after the point under ten of a unit, none above it or in
+ * bytes. Text a host already formatted is returned as it came; anything that
+ * is not a size is ''.
+ *
+ *   formatFileSize(size, {node, units?, locale?})
+ *   formatFileSize(size, units, locale)   -- the form composition/file-size.mjs
+ *                                            and sf-image-field 1.x published
+ */
+
+function formatFileSize(size, options = {}, legacyLocale) {
+  const where = Array.isArray(options) ? {
+    units: options,
+    locale: legacyLocale ?? 'en'
+  } : options ?? {};
+  if (typeof size === 'string') return size;
+  const bytes = Number(size);
+  if (size === null || size === undefined || !Number.isFinite(bytes) || bytes < 0) return '';
+  const locale = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.formatLocale)(where);
+  const units = where.units?.length ? where.units : fileSizeUnits(locale);
+  let amount = bytes;
+  let index = 0;
+
+  while (amount >= 1024 && index < units.length - 1) {
+    amount /= 1024;
+    index += 1;
+  }
+
+  const digits = index === 0 || amount >= 10 ? 0 : 1;
+  return `${(0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('NumberFormat', locale, {
+    maximumFractionDigits: digits
+  }).format(amount)} ${units[index]}`;
 }
 __webpack_async_result__();
 } catch(e) { __webpack_async_result__(e); } });
@@ -850,6 +1377,269 @@ __webpack_async_result__();
 
 /***/ },
 
+/***/ "ee5c3aad2640"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   formatRelativeDay: () => (/* binding */ formatRelativeDay),
+/* harmony export */   formatRelativeTime: () => (/* binding */ formatRelativeTime),
+/* harmony export */   intlSpeaks: () => (/* binding */ intlSpeaks)
+/* harmony export */ });
+/* harmony import */ var _format_intl_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("15b4e93ff6ed");
+/* harmony import */ var _format_date_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("e577837dd70a");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_format_intl_js__WEBPACK_IMPORTED_MODULE_0__, _format_date_js__WEBPACK_IMPORTED_MODULE_1__]);
+([_format_intl_js__WEBPACK_IMPORTED_MODULE_0__, _format_date_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+// Relative days and times in the page's language («вчера», «5 минут назад»),
+// with no top-level side effects (format-intl.js). The same functions as
+// core/js/format.js and SF.format.relativeDay / relativeTime.
+
+ // The first letter in capitals, by the locale's rule («вчера» → «Вчера»).
+
+function capitalise(text, locale) {
+  const first = Array.from(text)[0] ?? '';
+  return first ? first.toLocaleUpperCase(locale || undefined) + text.slice(first.length) : text;
+} // «сегодня», «вчера», «завтра» are the platform's words, except where the
+// platform has no words of the language: a browser without a language's
+// relative-time data says «yesterday» on a page in it. Then the words come
+// from core's language files (core/js/lang/relative-day, registered as
+// `sf-relative-day`), which a language pack or a product brings
+// (SF.language.register('sf-relative-day', 'de', {today, yesterday,
+// tomorrow})). ru and en are never looked up: every platform speaks them.
+
+
+const DAY_KEYS = /* @__PURE__ */Object.freeze({
+  0: 'today',
+  [-1]: 'yesterday',
+  1: 'tomorrow'
+});
+/** Whether Intl's relative-time words are those of the locale's language, not a fallback's. */
+
+function intlSpeaks(locale) {
+  const wanted = String(locale || '').trim().toLowerCase().replace('_', '-').split('-')[0];
+  if (!wanted) return true;
+  if (wanted === 'en') return true;
+
+  try {
+    const own = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('RelativeTimeFormat', locale, {
+      numeric: 'auto'
+    });
+    if (String(own.resolvedOptions().locale).toLowerCase().split('-')[0] !== wanted) return false; // A platform may answer the locale's name over English data (a trimmed
+    // ICU): its «yesterday» is then English's.
+
+    return own.format(-1, 'day') !== (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('RelativeTimeFormat', 'en', {
+      numeric: 'auto'
+    }).format(-1, 'day');
+  } catch {
+    return false;
+  }
+}
+
+function packDayWord(offset, locale) {
+  if (intlSpeaks(locale)) return null;
+  const words = globalThis.__sfPageLanguage?.registered?.get?.('sf-relative-day');
+  const wanted = String(locale || '').trim().toLowerCase().replace('_', '-'); // A registry alias takes its pack's words (zh-cn: zh-hans, pt: pt-br).
+
+  const pack = code => globalThis.__sfPageLanguage?.packs?.aliases?.[code] ?? code;
+
+  const base = wanted.split('-')[0];
+
+  for (const code of [...new Set([wanted, pack(wanted), base, pack(base)])]) {
+    const word = words?.get?.(code)?.[DAY_KEYS[offset]];
+    if (typeof word === 'string' && word.trim()) return word;
+  }
+
+  return null;
+}
+/**
+ * The day a moment fell on, as a list says it: «сегодня», «вчера», «завтра»,
+ * the weekday within the last week («понедельник»), else the date («3 ноября»,
+ * with the year when it is not this one). The words are the platform's for
+ * the locale (Intl.RelativeTimeFormat, numeric auto); a component that ships
+ * its own passes them (`today`, `yesterday`, `tomorrow`) and they win.
+ * `weekday: false` goes from yesterday straight to the date; `capital: true`
+ * starts the word with a capital, as a heading or a divider does.
+ *
+ * `timeZone` counts the days and writes them on that zone's clock.
+ *
+ * The answer changes at the reader's midnight: msUntilNextDay (format-date.js)
+ * says when.
+ */
+
+
+function formatRelativeDay(value, {
+  now = new Date(),
+  today,
+  yesterday,
+  tomorrow,
+  weekday = true,
+  capital = false,
+  timeZone = '',
+  gap = '',
+  ...where
+} = {}) {
+  const moment = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.toDate)(value);
+  if (!moment) return gap;
+  const locale = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.formatLocale)(where);
+  const offset = (0,_format_date_js__WEBPACK_IMPORTED_MODULE_1__.calendarDayOffset)(moment, {
+    now,
+    timeZone
+  });
+  const zone = (0,_format_date_js__WEBPACK_IMPORTED_MODULE_1__.knownTimeZone)(timeZone) ? {
+    timeZone
+  } : {};
+  const own = {
+    0: today,
+    [-1]: yesterday,
+    1: tomorrow
+  }[offset];
+  let text;
+
+  if (own) {
+    text = String(own);
+  } else if (offset >= -1 && offset <= 1) {
+    text = packDayWord(offset, locale) ?? (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('RelativeTimeFormat', locale, {
+      numeric: 'auto'
+    }).format(offset, 'day');
+  } else if (weekday && offset < -1 && offset > -7) {
+    text = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('DateTimeFormat', locale, {
+      weekday: 'long',
+      ...zone
+    }).format(moment);
+  } else {
+    const year = moment.getFullYear() === (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.toDate)(now).getFullYear() ? {} : {
+      year: 'numeric'
+    };
+    text = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.formatDateText)((0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('DateTimeFormat', locale, {
+      day: 'numeric',
+      month: 'long',
+      ...year,
+      ...zone
+    }), moment);
+  }
+
+  return capital ? capitalise(text, locale) : text;
+} // The largest unit a span reaches is the one it is said in (mail-letters'
+// steps, 2026-10): 90 seconds is «2 минуты назад», 40 days «в прошлом месяце».
+
+const RELATIVE_STEPS = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+/** «5 минут назад», «через 2 часа»: a moment from `now`, in the locale. */
+
+function formatRelativeTime(value, {
+  now = new Date(),
+  gap = '',
+  ...where
+} = {}) {
+  const moment = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.toDate)(value);
+  const base = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.toDate)(now);
+  if (!moment || !base) return gap;
+  const seconds = Math.round((moment.getTime() - base.getTime()) / 1000);
+  const format = (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.intlFormatter)('RelativeTimeFormat', (0,_format_intl_js__WEBPACK_IMPORTED_MODULE_0__.formatLocale)(where), {
+    numeric: 'auto'
+  });
+
+  for (const [unit, size] of RELATIVE_STEPS) {
+    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  }
+
+  return format.format(seconds, 'second');
+}
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
+/***/ "5b8371b87515"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FILE_SIZE_UNITS: () => (/* reexport safe */ _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__.FILE_SIZE_UNITS),
+/* harmony export */   calendarDayOffset: () => (/* reexport safe */ _format_date_js__WEBPACK_IMPORTED_MODULE_1__.calendarDayOffset),
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   fileSizeUnits: () => (/* reexport safe */ _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__.fileSizeUnits),
+/* harmony export */   formatDate: () => (/* reexport safe */ _format_date_js__WEBPACK_IMPORTED_MODULE_1__.formatDate),
+/* harmony export */   formatFileSize: () => (/* reexport safe */ _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__.formatFileSize),
+/* harmony export */   formatLocale: () => (/* reexport safe */ _format_intl_js__WEBPACK_IMPORTED_MODULE_0__.formatLocale),
+/* harmony export */   formatNumber: () => (/* reexport safe */ _format_number_js__WEBPACK_IMPORTED_MODULE_3__.formatNumber),
+/* harmony export */   formatRelativeDay: () => (/* reexport safe */ _format_relative_js__WEBPACK_IMPORTED_MODULE_2__.formatRelativeDay),
+/* harmony export */   formatRelativeTime: () => (/* reexport safe */ _format_relative_js__WEBPACK_IMPORTED_MODULE_2__.formatRelativeTime),
+/* harmony export */   msUntilNextDay: () => (/* reexport safe */ _format_date_js__WEBPACK_IMPORTED_MODULE_1__.msUntilNextDay),
+/* harmony export */   numberOptions: () => (/* reexport safe */ _format_number_js__WEBPACK_IMPORTED_MODULE_3__.numberOptions),
+/* harmony export */   publishFormat: () => (/* binding */ publishFormat),
+/* harmony export */   toDate: () => (/* reexport safe */ _format_intl_js__WEBPACK_IMPORTED_MODULE_0__.toDate)
+/* harmony export */ });
+/* harmony import */ var _format_intl_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("15b4e93ff6ed");
+/* harmony import */ var _format_date_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("e577837dd70a");
+/* harmony import */ var _format_relative_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("ee5c3aad2640");
+/* harmony import */ var _format_number_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("c9ce0852ac73");
+/* harmony import */ var _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("c016c43b1452");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_format_intl_js__WEBPACK_IMPORTED_MODULE_0__, _format_date_js__WEBPACK_IMPORTED_MODULE_1__, _format_relative_js__WEBPACK_IMPORTED_MODULE_2__, _format_number_js__WEBPACK_IMPORTED_MODULE_3__, _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__]);
+([_format_intl_js__WEBPACK_IMPORTED_MODULE_0__, _format_date_js__WEBPACK_IMPORTED_MODULE_1__, _format_relative_js__WEBPACK_IMPORTED_MODULE_2__, _format_number_js__WEBPACK_IMPORTED_MODULE_3__, _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+// Dates, days, numbers and file sizes as people read them, in the page's
+// language (reuse audit 2026-11-02, finding 7). About fourteen components
+// wrote these themselves -- three relative-day rules (thread-list, chat-window
+// with its own midnight refresh, mail-letters), file sizes in four places,
+// numbers in the chart and the quantity -- and they disagreed: «Вчера» in one
+// list, «вчера» in the next, «1.4MB» beside «1,4 МБ». One rule now, through
+// Intl only; the most complete copy was ui-chart's chart-core/format.js, whose
+// number words are kept as they were.
+//
+// The locale is the page's (page-language.js pageLocale): an explicit
+// `locale`, else the language of `node` -- the nearest [lang] above it, the
+// page's choice, <html lang>, English. Never a fixed ru-RU.
+//
+// This module gathers the helpers and the SF.format object; the helpers live
+// in modules of their own with no top-level side effects (core.runtime 1.28.0;
+// ui-chart, 2026-11-05), and a bundle imports what it calls from those:
+//
+//   format-number.js     formatNumber, numberOptions
+//   format-date.js       formatDate, calendarDayOffset, msUntilNextDay, toDate
+//   format-relative.js   formatRelativeDay, formatRelativeTime
+//   format-file-size.js  formatFileSize, fileSizeUnits, FILE_SIZE_UNITS
+//   format-intl.js       formatLocale, toDate (and the shared Intl formatters)
+//
+// Until 1.28.0 this module published SF.format on load, from whichever bundle
+// ran it first; that kept every helper in every bundle that imported one (each
+// chart bundle grew by 1.3-1.4 KB gzip). Core's entry publishes it now
+// (index.js calls publishFormat), and importing this module changes nothing on
+// the page. Its exports are as they were.
+
+
+
+
+
+
+const Format = /* @__PURE__ */Object.freeze({
+  locale: _format_intl_js__WEBPACK_IMPORTED_MODULE_0__.formatLocale,
+  date: _format_date_js__WEBPACK_IMPORTED_MODULE_1__.formatDate,
+  relativeDay: _format_relative_js__WEBPACK_IMPORTED_MODULE_2__.formatRelativeDay,
+  relativeTime: _format_relative_js__WEBPACK_IMPORTED_MODULE_2__.formatRelativeTime,
+  dayOffset: _format_date_js__WEBPACK_IMPORTED_MODULE_1__.calendarDayOffset,
+  msUntilNextDay: _format_date_js__WEBPACK_IMPORTED_MODULE_1__.msUntilNextDay,
+  number: _format_number_js__WEBPACK_IMPORTED_MODULE_3__.formatNumber,
+  numberOptions: _format_number_js__WEBPACK_IMPORTED_MODULE_3__.numberOptions,
+  fileSize: _format_file_size_js__WEBPACK_IMPORTED_MODULE_4__.formatFileSize
+});
+/**
+ * Publishes SF.format on `root` (the page's global), unless something is there
+ * already: core's entry calls it once; a component bundle never does.
+ */
+
+function publishFormat(root = typeof globalThis !== 'undefined' ? globalThis : undefined) {
+  if (!root) return undefined;
+  root.SF = root.SF || {};
+  if (!root.SF.format) root.SF.format = Format;
+  return root.SF.format;
+}
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (Format);
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
 /***/ "8d229b7c92e9"
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
@@ -892,6 +1682,12 @@ __webpack_require__.r(__webpack_exports__);
 //   right-to-left page 'end' is the left edge), and a menu that does not fit
 //   still flips to the other side and is shifted inside the window. At a
 //   point, 'end' puts the menu's end corner at the point.
+// - search: a search field over the rows (core.runtime 1.74.0; record
+//   sections «Найти поле», owner decision C456): true, or sf-menu-context's
+//   search object ({placeholder, empty, remote}); the menu narrows the rows
+//   itself, or tells the page the query (remote). Set before the menu opens,
+//   so the field is there on the first frame -- a page no longer waits for
+//   the menu and then sets .search on it. Left out, no field.
 //
 // The menu is fetched by the Loader the first time (SF.Loader.ensure), one on
 // the page -- on the body, or in the open modal dialog the anchor is in, since
@@ -991,7 +1787,8 @@ function installMenuOpen() {
       label = '',
       size = '',
       returnTo = null
-    } = options || {}; // Logical, so a right-to-left page mirrors it; anything else is start.
+    } = options || {};
+    const search = options?.search === true ? {} : options?.search && typeof options.search === 'object' ? options.search : null; // Logical, so a right-to-left page mirrors it; anything else is start.
 
     const align = ALIGNS.has(options?.align) ? options.align : 'start';
     const atPoint = !(anchor instanceof Element);
@@ -1031,7 +1828,7 @@ function installMenuOpen() {
     // of the body it stands on.
 
     (0,_density_js__WEBPACK_IMPORTED_MODULE_0__.followDensity)(menu, atPoint ? returnTo : anchor);
-    menu.search = null;
+    menu.search = search;
     menu.entries = Array.isArray(entries) ? entries : [];
     return new Promise(resolve => {
       pending = {
@@ -1599,8 +2396,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _input_date_js_locale_calendar_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("c4779e51fee1");
 /* harmony import */ var _lang_index_mjs__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("354525e80715");
 /* harmony import */ var _registry_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("fc654eb7fab0");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1__]);
-([_core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _search_types_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("a82eea294248");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1__, _search_types_js__WEBPACK_IMPORTED_MODULE_5__]);
+([_core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1__, _search_types_js__WEBPACK_IMPORTED_MODULE_5__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1__);
 // The date filter's conditions, its server contract and its words (owner
@@ -1617,13 +2415,17 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 //   one date    eq, lt, gt, gte, lte          value: "yyyy-mm-dd"
 //               between                       value: ["yyyy-mm-dd", "yyyy-mm-dd"], both days in
 //               period                        value: a period's name (DATE_PERIODS)
-//               last-days, next-days          value: a whole number of days, today counted
+//               last_days, next_days          value: a whole number of days, today counted
 //   a period    overlaps, within, starts, ends   value: a period's name or two days
 //               contains                      value: "yyyy-mm-dd"
-//   both        empty, not-empty              value: true
+//   both        empty, not_empty              value: true
 //   a time      eq, lt, gt                    value: "hh:mm" (catalogue step 4)
 //               between                       value: ["hh:mm", "hh:mm"], both ends in
-//               empty, not-empty              value: true
+//               empty, not_empty              value: true
+//
+// The operators are spelled in snake_case (search-types.js, FB-F5, group
+// build 23); last-days, next-days and not-empty are read as aliases until
+// 2027-01-01 and never written.
 //
 // The request carries the context the server resolves the periods in,
 // {timeZone, weekStart} (weekStart 0 Sunday .. 6 Saturday, as Date#getDay
@@ -1637,6 +2439,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 //
 // No DOM here and no Lit: the table, a record view and a server-side test read
 // the same rules.
+
 
 
 
@@ -1675,11 +2478,11 @@ function condition(operator, need, group, period = '', extra = {}) {
 }
 
 function singleConditions(future) {
-  return [condition('eq', 'day', 'date'), condition('between', 'days', 'date'), condition('lt', 'day', 'date'), condition('gt', 'day', 'date'), condition('gte', 'day', 'date'), condition('lte', 'day', 'date'), ...DATE_PERIODS.map(name => condition('period', 'none', 'period', name)), condition('last-days', 'count', 'period'), ...(future ? [condition('period', 'none', 'period', 'tomorrow'), condition('period', 'none', 'period', 'next-week'), condition('next-days', 'count', 'period'), condition('period', 'none', 'period', 'next-month')] : []), condition('empty', 'none', 'filled'), condition('not-empty', 'none', 'filled')];
+  return [condition('eq', 'day', 'date'), condition('between', 'days', 'date'), condition('lt', 'day', 'date'), condition('gt', 'day', 'date'), condition('gte', 'day', 'date'), condition('lte', 'day', 'date'), ...DATE_PERIODS.map(name => condition('period', 'none', 'period', name)), condition('last_days', 'count', 'period'), ...(future ? [condition('period', 'none', 'period', 'tomorrow'), condition('period', 'none', 'period', 'next-week'), condition('next_days', 'count', 'period'), condition('period', 'none', 'period', 'next-month')] : []), condition('empty', 'none', 'filled'), condition('not_empty', 'none', 'filled')];
 }
 
 function periodFieldConditions() {
-  return [...PERIOD_FIELD_OPERATORS.map(operator => condition(operator, 'when', 'range')), condition('contains', 'day', 'range'), condition('empty', 'none', 'filled'), condition('not-empty', 'none', 'filled')];
+  return [...PERIOD_FIELD_OPERATORS.map(operator => condition(operator, 'when', 'range')), condition('contains', 'day', 'range'), condition('empty', 'none', 'filled'), condition('not_empty', 'none', 'filled')];
 } // A time of day (catalogue step 4; it was searched as text): one time, two
 // (both ends in), earlier, later, empty, not empty. A time has no zone and no
 // week: the request's context does not change it.
@@ -1691,7 +2494,7 @@ const TIME_NEEDS = {
   lt: 'time',
   gt: 'time',
   empty: 'none',
-  'not-empty': 'none'
+  not_empty: 'none'
 };
 
 function timeConditions() {
@@ -1725,12 +2528,12 @@ function dateFilterConditions(field = {}) {
   const names = new Set();
 
   for (const operator of asked) {
-    const name = String(operator);
+    const name = LEGACY_DATE_OPERATORS[String(operator)] ? String(operator) : (0,_search_types_js__WEBPACK_IMPORTED_MODULE_5__.filterOperatorOf)(operator);
 
     if (LEGACY_DATE_OPERATORS[name]) {
       names.add('period');
-      names.add('last-days');
-      names.add('next-days');
+      names.add('last_days');
+      names.add('next_days');
     } else names.add(name);
   }
 
@@ -1773,12 +2576,21 @@ function isCount(value) {
   return value !== '' && value !== null && value !== true && Number.isInteger(number) && number > 0;
 } // The old operators as the new periods, noted once per page in
 // SF.deprecations until LEGACY_DATE_OPERATORS_UNTIL.
+// A former operator spelling (not-empty, last-days) is read in the
+// vocabulary's (FB-F5).
 
 
 function normalizeFilterEntry(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return entry;
   const period = LEGACY_DATE_OPERATORS[entry.operator];
-  if (!period) return entry;
+
+  if (!period) {
+    const operator = entry.operator === undefined ? undefined : (0,_search_types_js__WEBPACK_IMPORTED_MODULE_5__.filterOperatorOf)(entry.operator);
+    return operator === entry.operator ? entry : { ...entry,
+      operator
+    };
+  }
+
   (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_1__.noteDeprecated)({
     component: SET_NAME,
     kind: 'value',
@@ -1809,7 +2621,7 @@ function isBlank(value) {
 
 function isEmptyFilterEntry(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return isBlank(entry);
-  const one = LEGACY_DATE_OPERATORS[entry.operator] ? normalizeFilterEntry(entry) : entry;
+  const one = normalizeFilterEntry(entry);
   const {
     operator,
     value
@@ -1817,14 +2629,14 @@ function isEmptyFilterEntry(entry) {
 
   switch (operator) {
     case 'empty':
-    case 'not-empty':
+    case 'not_empty':
       return false;
 
     case 'period':
       return !isPeriodName(value);
 
-    case 'last-days':
-    case 'next-days':
+    case 'last_days':
+    case 'next_days':
       return !isCount(value);
 
     case 'overlaps':
@@ -1981,7 +2793,7 @@ function resolveDatePeriod(name, {
   }
 } // ---- Words ----
 
-const camel = text => String(text).replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase());
+const camel = text => String(text).replace(/[-_]([a-z0-9])/gu, (_, letter) => letter.toUpperCase());
 
 function word(node, key, vars, count) {
   return (0,_core_js_page_language_js__WEBPACK_IMPORTED_MODULE_0__.pageWord)(_lang_index_mjs__WEBPACK_IMPORTED_MODULE_3__["default"], key, node, {
@@ -2101,7 +2913,7 @@ function timePhrase(node, {
       });
 
     case 'empty':
-    case 'not-empty':
+    case 'not_empty':
       return word(node, `dateChip_${camel(operator)}`);
 
     default:
@@ -2115,7 +2927,7 @@ function timePhrase(node, {
 function dateConditionPhrase(field, entry, node = null, {
   timeZone
 } = {}) {
-  if (dateFilterKind(field) === 'time') return timePhrase(node, entry || {});
+  if (dateFilterKind(field) === 'time') return timePhrase(node, normalizeFilterEntry(entry || {}) || {});
   const one = normalizeFilterEntry(entry || {});
   const zone = timeZone || filterRequestContext(node).timeZone;
   const {
@@ -2143,12 +2955,12 @@ function dateConditionPhrase(field, entry, node = null, {
     case 'period':
       return isPeriodName(value) ? periodPhrase(node, value) : '…';
 
-    case 'last-days':
-    case 'next-days':
+    case 'last_days':
+    case 'next_days':
       return word(node, `dateChip_${camel(operator)}`, undefined, isCount(value) ? Number(value) : 0);
 
     case 'empty':
-    case 'not-empty':
+    case 'not_empty':
       return word(node, `dateChip_${camel(operator)}`);
 
     case 'overlaps':
@@ -2897,98 +3709,115 @@ __webpack_async_result__();
 /***/ },
 
 /***/ "16fc79105455"
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+(module, __webpack_exports__, __webpack_require__) {
 
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FILE_KINDS: () => (/* reexport safe */ _search_types_js__WEBPACK_IMPORTED_MODULE_0__.FILE_KINDS),
 /* harmony export */   LIST_CONDITIONS: () => (/* binding */ LIST_CONDITIONS),
 /* harmony export */   MULTI_CONDITIONS: () => (/* binding */ MULTI_CONDITIONS),
 /* harmony export */   NUMBER_CONDITIONS: () => (/* binding */ NUMBER_CONDITIONS),
 /* harmony export */   STRING_CONDITIONS: () => (/* binding */ STRING_CONDITIONS),
 /* harmony export */   VALUELESS_CONDITIONS: () => (/* binding */ VALUELESS_CONDITIONS),
 /* harmony export */   filterActive: () => (/* binding */ filterActive),
+/* harmony export */   filterBooleanValues: () => (/* binding */ filterBooleanValues),
 /* harmony export */   filterCondition: () => (/* binding */ filterCondition),
 /* harmony export */   filterConditionTone: () => (/* binding */ filterConditionTone),
 /* harmony export */   filterConditions: () => (/* binding */ filterConditions),
 /* harmony export */   filterCount: () => (/* binding */ filterCount),
+/* harmony export */   filterEntryOf: () => (/* binding */ filterEntryOf),
 /* harmony export */   filterKindOf: () => (/* binding */ filterKindOf),
+/* harmony export */   filterOffered: () => (/* reexport safe */ _search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOffered),
+/* harmony export */   filterOperatorOf: () => (/* reexport safe */ _search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOperatorOf),
+/* harmony export */   filterSearchTypeOf: () => (/* reexport safe */ _search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf),
 /* harmony export */   filterSummary: () => (/* binding */ filterSummary),
-/* harmony export */   filterTypeOf: () => (/* binding */ filterTypeOf),
+/* harmony export */   filterTypeOf: () => (/* reexport safe */ _search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterTypeOf),
 /* harmony export */   filterValueless: () => (/* binding */ filterValueless),
-/* harmony export */   filterWidth: () => (/* binding */ filterWidth)
+/* harmony export */   filterWidth: () => (/* binding */ filterWidth),
+/* harmony export */   normalizeFilterOperator: () => (/* reexport safe */ _search_types_js__WEBPACK_IMPORTED_MODULE_0__.normalizeFilterOperator)
 /* harmony export */ });
-// The conditions of a filter field's window, per property type (owner
-// decision C310, 2026-11-18; study ui-control control/research/2026-11-18-
-// filter-field-choice, the per-property table): which conditions a type has,
-// which of them need a value, what the field button shows after applying,
-// and how wide the window is. The window's composition (where the condition
-// stands, the footer of a single choice) is the shell's and waits for the
-// owner's answer on the window without repeats; these are its data.
+/* harmony import */ var _search_types_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("a82eea294248");
+/* harmony import */ var _date_filter_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("c11c730f061a");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_search_types_js__WEBPACK_IMPORTED_MODULE_0__, _date_filter_js__WEBPACK_IMPORTED_MODULE_1__]);
+([_search_types_js__WEBPACK_IMPORTED_MODULE_0__, _date_filter_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+// The conditions of a filter field's window, per search type (owner decisions
+// C310, 2026-11-18, and C444, 2026-11-29; draft standard ui-control
+// control/standards/view-filtering-1.0-draft.md §2–§4; group build 23 F1):
+// which conditions a field has, which of them need a value, what the field
+// button shows after applying, and how wide the window is. The search types
+// are search-types.js; every property type names one, so no field reaches
+// a per-type control of its own («own») any more (FB-F1).
 //
-//   choice, user, lookup, record   любой из · ни один из · не задано · задано
-//   choices                        любой из · все из · ни один из · не задано · задано
-//   boolean                        Да / Нет / Не задано, one choice, no condition line
-//   string, text                   содержит · начинается с · не задано · задано
-//   number, integer, money         от – до · равно · больше · меньше (money in its currency, C294)
-//   date, datetime                 the type's own control (C293's list is the date template's)
+//   option, reference, colour      любой из · ни один из · не задано · задано
+//   options                        любой из · все из · ни один из · не задано · задано
+//   file                           вид файла · есть файл · нет файла
+//   boolean                        Да / Нет / Не задано as checks, several, «Применить» (C444 (2))
+//   text, code, identifier, phone, email, url   their lists (search-types.js)
+//   number, money, rows            от – до · равно · не равно · больше · не меньше · меньше · не больше · не задано · задано
+//   date, datetime, time           C293's list (date-filter.js)
+//   secret                         задан / не задан, only when the host turns presence on (C444 (3))
 //
 // A field's filter.conditions, when given, is the list the window offers.
-// The stored value stays {operator, value?, values?}: in, all, not_in carry
-// values; empty and not_empty carry none.
-const LIST_CONDITIONS = Object.freeze(['in', 'not_in', 'empty', 'not_empty']);
-const MULTI_CONDITIONS = Object.freeze(['in', 'all', 'not_in', 'empty', 'not_empty']);
-const STRING_CONDITIONS = Object.freeze(['contains', 'startsWith', 'empty', 'not_empty']);
-const NUMBER_CONDITIONS = Object.freeze(['between', 'eq', 'gt', 'lt']);
-const VALUELESS_CONDITIONS = Object.freeze(['empty', 'not_empty']);
-const LIST_OPERATORS = new Set(['in', 'all', 'not_in']);
-const LIST_TYPES = new Set(['choice', 'user', 'lookup', 'record', 'relation', 'single-select', 'multi-select', 'entity-multi-select', 'entity-single-select', 'file', 'color']);
-const WIDE_TYPES = new Set(['user', 'lookup', 'record', 'relation', 'entity-multi-select', 'entity-single-select']);
-const STRING_TYPES = new Set(['string', 'text', 'html']);
-const NUMBER_TYPES = new Set(['number', 'integer', 'money', 'percent']);
-/** The property type a filter is drawn for. */
+// The stored value is {operator, value?, values?, currency?} (§3): in, all,
+// not_in, kind_in carry values; empty and not_empty carry none; a boolean is
+// {operator: 'in', values: (true | false | null)[]}, null for «не задано».
 
-function filterTypeOf(field = {}) {
-  return String(field.filter?.control || field.propertyType || field.type || field.dataType || 'text');
-}
-/** What kind of window a type has: list, multi (choices), boolean, string, number or own. */
+
+
+const LIST_CONDITIONS = _search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES.option.conditions;
+const MULTI_CONDITIONS = _search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES.options.conditions;
+const STRING_CONDITIONS = _search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES.text.conditions;
+const NUMBER_CONDITIONS = _search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES.number.conditions;
+const VALUELESS_CONDITIONS = _search_types_js__WEBPACK_IMPORTED_MODULE_0__.VALUELESS_OPERATORS;
+const LIST_OPERATORS = new Set(_search_types_js__WEBPACK_IMPORTED_MODULE_0__.LIST_OPERATORS); // The window kind of each search type, for a host that still reads it: list,
+// multi (choices), boolean, string (the text family), number (number, money,
+// rows), date (date, datetime, time), secret, none.
+
+const KINDS = Object.freeze({
+  text: 'string',
+  code: 'string',
+  identifier: 'string',
+  phone: 'string',
+  email: 'string',
+  url: 'string',
+  number: 'number',
+  money: 'number',
+  rows: 'number',
+  date: 'date',
+  datetime: 'date',
+  time: 'date',
+  boolean: 'boolean',
+  option: 'list',
+  options: 'multi',
+  reference: 'list',
+  file: 'list',
+  colour: 'list',
+  secret: 'secret',
+  none: 'none'
+});
+/** What kind of window a field has: list, multi, boolean, string, number, date, secret or none (never own). */
 
 function filterKindOf(field = {}) {
-  const type = filterTypeOf(field);
-  if (type === 'choices') return 'multi';
-  if (type === 'boolean') return 'boolean';
-  if (LIST_TYPES.has(type)) return 'list';
-  if (STRING_TYPES.has(type)) return 'string';
-  if (NUMBER_TYPES.has(type)) return 'number';
-  return 'own';
+  return KINDS[(0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field)];
 }
-/** The conditions the window offers for a field, the field's own list first. */
+/** The conditions the window offers for a field, the field's own list first; a date's are its condition keys (C293). */
 
 function filterConditions(field = {}) {
   const own = field.filter?.conditions;
-  if (Array.isArray(own) && own.length) return own.map(String);
-
-  switch (filterKindOf(field)) {
-    case 'multi':
-      return [...MULTI_CONDITIONS];
-
-    case 'list':
-      return [...LIST_CONDITIONS];
-
-    case 'string':
-      return [...STRING_CONDITIONS];
-
-    case 'number':
-      return [...NUMBER_CONDITIONS];
-
-    default:
-      return [];
-  }
+  if (Array.isArray(own) && own.length) return own.map(_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOperatorOf);
+  const search = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field);
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[search].control === 'date') return (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_1__.dateFilterConditions)(field).map(one => one.key);
+  return [..._search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[search].conditions];
 }
-/** The condition a value holds, or the field's first. */
+/** The condition a value holds, or the field's first (a date: its condition key). */
 
 function filterCondition(field = {}, value = {}) {
+  const search = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field);
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[search].control === 'date') return value?.operator ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_1__.dateConditionOf)(field, value)?.key ?? '' : '';
   const conditions = filterConditions(field);
-  const asked = value?.operator || field.filter?.defaultCondition || field.filter?.defaultOperator;
+  const given = value?.operator || field.filter?.defaultCondition || field.filter?.defaultOperator;
+  const asked = given ? (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOperatorOf)(given) : '';
   if (asked && (!conditions.length || conditions.includes(asked))) return asked;
   return conditions[0] || asked || '';
 } // The colour of a condition (owner decision C314): only an unusual condition
@@ -2996,28 +3825,57 @@ function filterCondition(field = {}, value = {}) {
 // presence (не задано, задано) tertiary purple; every other condition is
 // the grey of the band (C313) and a grey dot in its menu.
 
-const EXCLUDING_CONDITIONS = new Set(['not_in', 'ne', 'neq', 'not_eq', 'not_contains', 'notContains']);
+const EXCLUDING_CONDITIONS = new Set(['not_in', 'neq', 'not_contains']);
 /** A condition's colour (C314): 'error' for an excluding one, 'tertiary' for presence, '' for the rest (grey). */
 
 function filterConditionTone(operator) {
-  if (EXCLUDING_CONDITIONS.has(operator)) return 'error';
-  if (VALUELESS_CONDITIONS.includes(operator)) return 'tertiary';
+  const name = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOperatorOf)(operator);
+  if (EXCLUDING_CONDITIONS.has(name)) return 'error';
+  if (VALUELESS_CONDITIONS.includes(name)) return 'tertiary';
   return '';
 }
 /** Whether a condition is answered without a value (не задано / задано). */
 
 function filterValueless(operator) {
-  return VALUELESS_CONDITIONS.includes(operator);
+  return VALUELESS_CONDITIONS.includes((0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOperatorOf)(operator));
 }
 
 const filled = one => one !== undefined && one !== null && String(one).trim() !== '';
-/** Whether the value sets a condition at all (the field button takes its colour). */
+/**
+ * The values a boolean filter holds (C444 (2)): true, false and null (не
+ * задано), several at once. The former single choice is read too:
+ * {operator: 'eq', value}, {operator: 'empty'}, {operator: 'not_empty'}.
+ */
 
+
+function filterBooleanValues(value = {}) {
+  if (!value || typeof value !== 'object') return [];
+  const operator = value.operator ? (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterOperatorOf)(value.operator) : '';
+
+  const read = one => one === null || one === 'null' ? null : one === true || String(one) === 'true' ? true : one === false || String(one) === 'false' ? false : undefined;
+
+  if (operator === 'empty') return [null];
+  if (operator === 'not_empty') return [true, false];
+  if (Array.isArray(value.values)) return [...new Set(value.values.map(read).filter(one => one !== undefined))];
+
+  if (value.value !== undefined && value.value !== '') {
+    const one = read(Array.isArray(value.value) ? value.value[0] : value.value);
+    return one === undefined ? [] : [one];
+  }
+
+  return [];
+}
+/** Whether the value sets a condition at all (the field button takes its colour). */
 
 function filterActive(field = {}, value = {}) {
   if (!value || typeof value !== 'object') return false;
+  const search = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field);
+  if (search === 'boolean') return filterBooleanValues(value).length > 0;
+  if (search === 'none') return false;
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[search].control === 'date') return Boolean(value.operator) && !(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_1__.isEmptyFilterEntry)(value);
   const operator = filterCondition(field, value);
-  if (filterValueless(operator)) return true;
+  if (search === 'secret') return filterValueless(operator) && Boolean(value.operator);
+  if (filterValueless(operator)) return Boolean(value.operator);
   if (Array.isArray(value.values)) return value.values.length > 0;
   if (Array.isArray(value.value)) return value.value.some(filled);
   return filled(value.value);
@@ -3025,33 +3883,84 @@ function filterActive(field = {}, value = {}) {
 /** The number on the field button and in «Применить (N)»: chosen values of a list condition only (C310). */
 
 function filterCount(field = {}, value = {}) {
-  const kind = filterKindOf(field);
-  if (kind !== 'list' && kind !== 'multi') return 0;
+  const search = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field);
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[search].control !== 'list') return 0;
   const operator = filterCondition(field, value);
   if (!LIST_OPERATORS.has(operator)) return 0;
   return Array.isArray(value?.values) ? value.values.length : 0;
 }
-/** How wide the window is: panel (20rem) or wide (24rem, people and records with a caption). */
+/** How wide the window is: panel (20rem) or wide (24rem, people and records, or options with a caption). */
 
 function filterWidth(field = {}) {
   const own = field.filter?.width;
   if (own === 'panel' || own === 'wide') return own;
-  if (WIDE_TYPES.has(filterTypeOf(field))) return 'wide';
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[(0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field)].wide) return 'wide';
   const options = Array.isArray(field.filter?.options) ? field.filter.options : [];
   return options.some(option => option && option.caption) ? 'wide' : 'panel';
 }
 /**
- * What the field button says after applying (C300, C310): {active, count,
- * words}. count is shown only for list conditions; any other active
- * condition is the colour alone, its words in the tooltip.
- * label(operator) gives a condition's words; name(value) an option's name.
+ * The value the window answers with, in the shape of its operator (§3): the
+ * operator in the vocabulary's spelling, values for a list, value for a
+ * value condition (with the currency of a money field of several), nothing
+ * for не задано / задано; a boolean {operator: 'in', values}. A date keeps
+ * the date filter's own shape (C293). What a former condition left in the
+ * draft does not travel.
+ */
+
+function filterEntryOf(field = {}, entry = {}) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return entry;
+  const search = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field);
+  const one = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.normalizeFilterOperator)(entry);
+  const own = Object.fromEntries(Object.entries(one).filter(([, item]) => item !== undefined));
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_0__.SEARCH_TYPES[search].control === 'date') return own;
+
+  if (search === 'boolean') {
+    const values = filterBooleanValues(one);
+    return values.length ? {
+      operator: 'in',
+      values
+    } : {};
+  }
+
+  if (!one.operator && !Array.isArray(one.values) && !filled(one.value) && !(Array.isArray(one.value) && one.value.some(filled))) return {};
+  const operator = filterCondition(field, one);
+  if (filterValueless(operator)) return {
+    operator
+  };
+  if (LIST_OPERATORS.has(operator)) return {
+    operator,
+    values: Array.isArray(one.values) ? [...one.values] : []
+  };
+  return {
+    operator,
+    value: one.value,
+    ...(one.currency ? {
+      currency: one.currency
+    } : {})
+  };
+}
+/**
+ * What the field button says after applying (C300, C310; the words of draft
+ * §4.9): {active, count, words}. count is shown only for list conditions;
+ * any other active condition is the colour alone, its words in the tooltip:
+ * «любой из Новый, Ждёт оплаты» (no colon), «нет или не задано», «от 10 000
+ * до 50 000 ₽», «содержит двор», «не задано».
+ * label(operator) gives a condition's words; name(value) an option's name;
+ * format(value) a number as the page writes it. The other words default to
+ * English, so a caller that passes none never shows another language.
  */
 
 function filterSummary(field = {}, value = {}, {
   label = one => one,
   name = one => one,
-  yes = 'Да',
-  no = 'Нет'
+  format = one => one,
+  yes = 'Yes',
+  no = 'No',
+  notSet = 'not set',
+  or = 'or',
+  from = 'from',
+  to = 'to',
+  unit = ''
 } = {}) {
   const active = filterActive(field, value);
   if (!active) return {
@@ -3059,6 +3968,17 @@ function filterSummary(field = {}, value = {}, {
     count: 0,
     words: ''
   };
+  const search = (0,_search_types_js__WEBPACK_IMPORTED_MODULE_0__.filterSearchTypeOf)(field);
+
+  if (search === 'boolean') {
+    const names = filterBooleanValues(value).map(one => String(one === true ? yes : one === false ? no : notSet).toLocaleLowerCase());
+    return {
+      active,
+      count: 0,
+      words: names.join(` ${or} `)
+    };
+  }
+
   const operator = filterCondition(field, value);
   const count = filterCount(field, value);
   if (filterValueless(operator)) return {
@@ -3066,33 +3986,36 @@ function filterSummary(field = {}, value = {}, {
     count: 0,
     words: label(operator)
   };
-  const kind = filterKindOf(field);
 
-  if (kind === 'boolean') {
-    const one = Array.isArray(value.values) ? value.values[0] : value.value;
-    return {
-      active,
-      count: 0,
-      words: String(one) === 'true' || one === true ? yes : no
-    };
-  }
-
-  if (kind === 'list' || kind === 'multi') {
-    const names = (value.values || []).map(one => name(String(one))).join(', ');
+  if (Array.isArray(value.values)) {
+    const names = value.values.map(one => name(String(one))).join(', ');
     return {
       active,
       count,
-      words: `${label(operator)}: ${names}`
+      words: `${label(operator)} ${names}`.trim()
     };
   }
 
-  const shown = Array.isArray(value.value) ? value.value.filter(filled).join(' – ') : String(value.value);
+  const tail = unit ? ` ${unit}` : '';
+
+  if (Array.isArray(value.value)) {
+    const [a, b] = value.value.map(one => filled(one) ? format(String(one)) : '');
+    const span = a && b ? `${from} ${a} ${to} ${b}` : a ? `${from} ${a}` : `${to} ${b}`;
+    return {
+      active,
+      count: 0,
+      words: `${span}${tail}`
+    };
+  }
+
   return {
     active,
     count: 0,
-    words: `${label(operator)} ${shown}`.trim()
+    words: `${label(operator)} ${format(String(value.value))}${tail}`.trim()
   };
 }
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -3178,29 +4101,72 @@ const OPERATOR_WORDS = {
   all: 'operatorAllOf',
   not_in: 'operatorNoneOf',
   empty: 'operatorEmpty',
-  not_empty: 'operatorFilled'
-}; // The window's condition words of a string and a number (C310): содержит,
-// начинается с; от – до, равно, больше, меньше -- one lower-case line with
-// любой из and не задано. The former capitalised words stay for a table's
-// operator field (OPERATOR_WORDS).
+  not_empty: 'operatorFilled',
+  // The vocabulary's other words (FB-F5): one spelling, snake_case.
+  neq: 'operatorNotEqualWord',
+  not_contains: 'operatorNotContainsWord',
+  starts_with: 'operatorStartsWith',
+  domain: 'operatorDomainWord',
+  kind_in: 'operatorKindIn'
+}; // The window's condition words per search type (C310; C444, draft
+// view-filtering §2): содержит, не содержит, равно, начинается с, домен;
+// от – до, равно, не равно, больше, не меньше, меньше, не больше; a phone's
+// «содержит цифры»; a file's «вид файла», «есть файл», «нет файла»; rows'
+// «строк от – до», «строк ровно», «есть строки», «нет строк» -- one
+// lower-case line with любой из and не задано. The former capitalised words
+// stay for a table's operator field (OPERATOR_WORDS). string and number are
+// the former kind names, read as text and number.
 
+const TEXT_WORDS = {
+  contains: 'operatorContainsWord',
+  not_contains: 'operatorNotContainsWord',
+  eq: 'operatorEqualWord',
+  starts_with: 'operatorStartsWithWord',
+  startsWith: 'operatorStartsWithWord',
+  domain: 'operatorDomainWord'
+};
+const NUMBER_WORDS = {
+  between: 'operatorFromTo',
+  eq: 'operatorEqualWord',
+  neq: 'operatorNotEqualWord',
+  gt: 'operatorMoreWord',
+  gte: 'operatorNotLessWord',
+  lt: 'operatorLessWord',
+  lte: 'operatorNotMoreWord'
+};
 const CONDITION_WORDS = {
-  string: {
-    contains: 'operatorContainsWord',
-    startsWith: 'operatorStartsWithWord'
+  string: TEXT_WORDS,
+  text: TEXT_WORDS,
+  code: TEXT_WORDS,
+  email: TEXT_WORDS,
+  url: TEXT_WORDS,
+  identifier: { ...TEXT_WORDS,
+    in: 'operatorAnyOf'
   },
-  number: {
-    between: 'operatorFromTo',
-    eq: 'operatorEqualWord',
-    gt: 'operatorMoreWord',
-    gte: 'operatorMoreOrEqualWord',
-    lt: 'operatorLessWord',
-    lte: 'operatorLessOrEqualWord'
+  phone: { ...TEXT_WORDS,
+    contains: 'operatorContainsDigitsWord'
+  },
+  number: NUMBER_WORDS,
+  money: NUMBER_WORDS,
+  rows: {
+    between: 'operatorRowsFromTo',
+    eq: 'operatorRowsEqual',
+    not_empty: 'operatorHasRows',
+    empty: 'operatorNoRows'
+  },
+  file: {
+    kind_in: 'operatorKindIn',
+    not_empty: 'operatorHasFile',
+    empty: 'operatorNoFile'
+  },
+  secret: {
+    not_empty: 'passwordSet',
+    empty: 'passwordUnset'
   }
 };
 
 const word = (key, node) => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_1__.pageText)(SET_TEXT, key, node ?? null, SET_NAME);
-/** The words of an operator in the page's language; kind (string, number) picks the window's condition words. An operator nobody has a word for is shown as it is stored. */
+/** The words of an operator in the page's language; kind (a search type, or the former string, number) picks the window's condition words. An operator nobody has a word for is shown as it is stored. */
 
 
 function filterOperatorLabel(operator, node = null, kind = '') {
@@ -3371,6 +4337,9 @@ function filterWindowOpen({
 
     const host = {
       size: FILTER_WINDOW_STEP,
+      // The node the window's words and number formats are read from (its
+      // language): the anchor (L10N-F2).
+      node: anchor,
       // The single-field window (C308 FO-5): the rows' checks stand at the end.
       filterWindow: true,
       // In a phone's sheet the band reaches the sheet's edges (C313 (1)).
@@ -3386,7 +4355,8 @@ function filterWindowOpen({
       getFilterOperatorLabel: operator => filterOperatorLabel(operator, anchor, kind),
       getVisibleFilterOptions: one => Array.isArray(one?.filter?.options) ? one.filter.options : [],
       getFilterOptionsProvider: one => one?.filter?.provider ?? null,
-      // A single choice applies on a press, as a menu item (C312 (2)).
+      // A single choice of a host's own control applies on a press, as a menu
+      // item (C312 (2)); the boolean has checks and «Применить» (C444 (2)).
       applyTempFilterValue: (key, patch) => {
         temp = { ...temp,
           ...patch
@@ -3542,34 +4512,34 @@ function htmlText(value) {
 __webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   CONDITION_OPS: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_16__.CONDITION_OPS),
-/* harmony export */   DATE_FUTURE_PERIODS: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_FUTURE_PERIODS),
-/* harmony export */   DATE_PERIODS: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_PERIODS),
+/* harmony export */   CONDITION_OPS: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_20__.CONDITION_OPS),
+/* harmony export */   DATE_FUTURE_PERIODS: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_FUTURE_PERIODS),
+/* harmony export */   DATE_PERIODS: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_PERIODS),
 /* harmony export */   FILTER_RENDERERS: () => (/* binding */ FILTER_RENDERERS),
-/* harmony export */   NUMBER_FILTER_OPERATORS: () => (/* reexport safe */ _registry_js__WEBPACK_IMPORTED_MODULE_6__.NUMBER_FILTER_OPERATORS),
+/* harmony export */   NUMBER_FILTER_OPERATORS: () => (/* reexport safe */ _registry_js__WEBPACK_IMPORTED_MODULE_7__.NUMBER_FILTER_OPERATORS),
 /* harmony export */   OWN_ERROR_CONTROLS: () => (/* binding */ OWN_ERROR_CONTROLS),
-/* harmony export */   PROPERTY_TYPES: () => (/* reexport safe */ _registry_js__WEBPACK_IMPORTED_MODULE_6__.PROPERTY_TYPES),
-/* harmony export */   buildFilterRequest: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.buildFilterRequest),
-/* harmony export */   conditionFields: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_16__.conditionFields),
-/* harmony export */   dateFilterChipText: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateFilterChipText),
-/* harmony export */   dateFilterConditions: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateFilterConditions),
+/* harmony export */   PROPERTY_TYPES: () => (/* reexport safe */ _registry_js__WEBPACK_IMPORTED_MODULE_7__.PROPERTY_TYPES),
+/* harmony export */   buildFilterRequest: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.buildFilterRequest),
+/* harmony export */   conditionFields: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_20__.conditionFields),
+/* harmony export */   dateFilterChipText: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterChipText),
+/* harmony export */   dateFilterConditions: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterConditions),
 /* harmony export */   dateTimeAttribute: () => (/* binding */ dateTimeAttribute),
-/* harmony export */   evaluateCondition: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_16__.evaluateCondition),
-/* harmony export */   fieldConditions: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_16__.fieldConditions),
-/* harmony export */   fieldEditable: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_16__.fieldEditable),
+/* harmony export */   evaluateCondition: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_20__.evaluateCondition),
+/* harmony export */   fieldConditions: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_20__.fieldConditions),
+/* harmony export */   fieldEditable: () => (/* reexport safe */ _conditions_js__WEBPACK_IMPORTED_MODULE_20__.fieldEditable),
 /* harmony export */   fieldTemplate: () => (/* binding */ fieldTemplate),
-/* harmony export */   filterActive: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterActive),
-/* harmony export */   filterConditionTone: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterConditionTone),
-/* harmony export */   filterConditions: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterConditions),
-/* harmony export */   filterCount: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterCount),
+/* harmony export */   filterActive: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterActive),
+/* harmony export */   filterConditionTone: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterConditionTone),
+/* harmony export */   filterConditions: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterConditions),
+/* harmony export */   filterCount: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterCount),
 /* harmony export */   filterFieldSummary: () => (/* binding */ filterFieldSummary),
-/* harmony export */   filterOperatorLabel: () => (/* reexport safe */ _filter_window_js__WEBPACK_IMPORTED_MODULE_17__.filterOperatorLabel),
-/* harmony export */   filterRequestContext: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.filterRequestContext),
-/* harmony export */   filterWidth: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterWidth),
-/* harmony export */   isEmptyFilterEntry: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.isEmptyFilterEntry),
+/* harmony export */   filterOperatorLabel: () => (/* reexport safe */ _filter_window_js__WEBPACK_IMPORTED_MODULE_21__.filterOperatorLabel),
+/* harmony export */   filterRequestContext: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.filterRequestContext),
+/* harmony export */   filterWidth: () => (/* reexport safe */ _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterWidth),
+/* harmony export */   isEmptyFilterEntry: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.isEmptyFilterEntry),
 /* harmony export */   isNumericType: () => (/* binding */ isNumericType),
 /* harmony export */   meterStatus: () => (/* binding */ meterStatus),
-/* harmony export */   normalizeFilterEntry: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.normalizeFilterEntry),
+/* harmony export */   normalizeFilterEntry: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.normalizeFilterEntry),
 /* harmony export */   numberValue: () => (/* binding */ numberValue),
 /* harmony export */   openFilterWindow: () => (/* binding */ openFilterWindow),
 /* harmony export */   propertyModes: () => (/* binding */ propertyModes),
@@ -3579,36 +4549,46 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   renderFilterWindowField: () => (/* binding */ renderFilterWindowField),
 /* harmony export */   renderTotalField: () => (/* binding */ renderTotalField),
 /* harmony export */   renderViewField: () => (/* binding */ renderViewField),
-/* harmony export */   resolveDatePeriod: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.resolveDatePeriod)
+/* harmony export */   resolveDatePeriod: () => (/* reexport safe */ _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.resolveDatePeriod)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("0816a19adc72");
-/* harmony import */ var lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("073f05ff1a81");
-/* harmony import */ var _helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("b30ec5bc0edb");
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _core_js_format_date_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("e577837dd70a");
-/* harmony import */ var _registry_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("fc654eb7fab0");
-/* harmony import */ var _text_types_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("f8901823ea4f");
-/* harmony import */ var _templates_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("22825a8607d0");
-/* harmony import */ var _component_field_size__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("e6d86f2cd058");
-/* harmony import */ var _datetime_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("9ce1a42b2a85");
-/* harmony import */ var _mask_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("dd6973f77245");
-/* harmony import */ var _html_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("01ae054f01b4");
-/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("d3818183b14c");
-/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("ab3947ea3647");
-/* harmony import */ var _phone_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("25be1c2df717");
-/* harmony import */ var _conditions_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("db080b4bfc2b");
-/* harmony import */ var _filter_window_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("5e0f4b4ddd3f");
-/* harmony import */ var _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("16fc79105455");
-/* harmony import */ var _lang_index_mjs__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("354525e80715");
-/* harmony import */ var _date_filter_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("c11c730f061a");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_4__, _core_js_format_date_js__WEBPACK_IMPORTED_MODULE_5__, _templates_js__WEBPACK_IMPORTED_MODULE_8__, _component_field_size__WEBPACK_IMPORTED_MODULE_9__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__, _decimal_js__WEBPACK_IMPORTED_MODULE_14__, _filter_window_js__WEBPACK_IMPORTED_MODULE_17__, _date_filter_js__WEBPACK_IMPORTED_MODULE_20__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_4__, _core_js_format_date_js__WEBPACK_IMPORTED_MODULE_5__, _templates_js__WEBPACK_IMPORTED_MODULE_8__, _component_field_size__WEBPACK_IMPORTED_MODULE_9__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__, _decimal_js__WEBPACK_IMPORTED_MODULE_14__, _filter_window_js__WEBPACK_IMPORTED_MODULE_17__, _date_filter_js__WEBPACK_IMPORTED_MODULE_20__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var lit_async_directive_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("228e1034fd0a");
+/* harmony import */ var lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("073f05ff1a81");
+/* harmony import */ var _helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("b30ec5bc0edb");
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("43090d1c8307");
+/* harmony import */ var _core_js_format_date_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("e577837dd70a");
+/* harmony import */ var _registry_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("fc654eb7fab0");
+/* harmony import */ var _text_types_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("f8901823ea4f");
+/* harmony import */ var _templates_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("22825a8607d0");
+/* harmony import */ var _component_field_size__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("e6d86f2cd058");
+/* harmony import */ var _datetime_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("9ce1a42b2a85");
+/* harmony import */ var _mask_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("dd6973f77245");
+/* harmony import */ var _html_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("01ae054f01b4");
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("d3818183b14c");
+/* harmony import */ var _core_js_files_drop_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("3180ca98c567");
+/* harmony import */ var _component_file_upload_js_intake_mjs__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("ab7ec7cd175d");
+/* harmony import */ var _core_js_composition_file_size_mjs__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("fb0bdf7719f0");
+/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("ab3947ea3647");
+/* harmony import */ var _phone_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("25be1c2df717");
+/* harmony import */ var _conditions_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("db080b4bfc2b");
+/* harmony import */ var _filter_window_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("5e0f4b4ddd3f");
+/* harmony import */ var _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__("16fc79105455");
+/* harmony import */ var _search_types_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__("a82eea294248");
+/* harmony import */ var _lang_index_mjs__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__("354525e80715");
+/* harmony import */ var _date_filter_js__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__("c11c730f061a");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _core_js_format_date_js__WEBPACK_IMPORTED_MODULE_6__, _templates_js__WEBPACK_IMPORTED_MODULE_9__, _component_field_size__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_14__, _core_js_composition_file_size_mjs__WEBPACK_IMPORTED_MODULE_17__, _decimal_js__WEBPACK_IMPORTED_MODULE_18__, _filter_window_js__WEBPACK_IMPORTED_MODULE_21__, _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__, _search_types_js__WEBPACK_IMPORTED_MODULE_23__, _date_filter_js__WEBPACK_IMPORTED_MODULE_25__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _core_js_format_date_js__WEBPACK_IMPORTED_MODULE_6__, _templates_js__WEBPACK_IMPORTED_MODULE_9__, _component_field_size__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_14__, _core_js_composition_file_size_mjs__WEBPACK_IMPORTED_MODULE_17__, _decimal_js__WEBPACK_IMPORTED_MODULE_18__, _filter_window_js__WEBPACK_IMPORTED_MODULE_21__, _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__, _search_types_js__WEBPACK_IMPORTED_MODULE_23__, _date_filter_js__WEBPACK_IMPORTED_MODULE_25__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directive_js__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__);
-/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__);
+/* harmony import */ var lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_14___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_14__);
+
+
+
+
+
 
 
 
@@ -3696,7 +4676,7 @@ function renderTextFilterControl(field, host) {
 
 
 function phoneFilterShown(sent) {
-  return String(sent || '').startsWith('+') ? (0,_phone_js__WEBPACK_IMPORTED_MODULE_15__.formatPhone)(sent) : String(sent || '');
+  return String(sent || '').startsWith('+') ? (0,_phone_js__WEBPACK_IMPORTED_MODULE_19__.formatPhone)(sent) : String(sent || '');
 }
 
 function renderPhoneFilterControl(field, host) {
@@ -3711,7 +4691,7 @@ function renderPhoneFilterControl(field, host) {
                 inputmode="tel"
                 @change=${event => {
     const input = event.currentTarget ?? event.target;
-    const sent = (0,_phone_js__WEBPACK_IMPORTED_MODULE_15__.phoneSearchText)(input?.value ?? '');
+    const sent = (0,_phone_js__WEBPACK_IMPORTED_MODULE_19__.phoneSearchText)(input?.value ?? '');
     const shown = phoneFilterShown(sent);
     if (input && input.value !== shown) input.value = shown;
     host.patchTempFilterValue(field.key, {
@@ -3790,30 +4770,31 @@ function renderRangeFilterControl(field, host) {
 
 
 
-const NUMBER_NO_VALUE_OPERATORS = new Set(['empty', 'not-empty']);
+const NUMBER_NO_VALUE_OPERATORS = new Set(['empty', 'not_empty', 'not-empty']);
 
 const operatorShape = operator => NUMBER_NO_VALUE_OPERATORS.has(operator) ? 'none' : operator === 'between' ? 'two' : 'one';
 
 function numberOperatorLabel(host, operator) {
-  return _registry_js__WEBPACK_IMPORTED_MODULE_6__.NUMBER_FILTER_OPERATORS.includes(operator) ? setText(host, `numberOperator_${operator}`) : host.getFilterOperatorLabel(operator);
+  // The word keys keep the former spelling (numberOperator_not-empty).
+  return _registry_js__WEBPACK_IMPORTED_MODULE_7__.NUMBER_FILTER_OPERATORS.includes(operator) ? setText(host, `numberOperator_${operator === 'not_empty' ? 'not-empty' : operator}`) : host.getFilterOperatorLabel(operator);
 }
 
 function renderNumberFilterControl(field, host, look = {}) {
   const control = host.getFilterControlValue(field.key) || {};
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
-  const operators = field.filter?.operators || _registry_js__WEBPACK_IMPORTED_MODULE_6__.NUMBER_FILTER_OPERATORS;
-  const selectedOperator = control.operator || field.filter?.defaultOperator || operators[0];
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
+  const operators = field.filter?.operators || _registry_js__WEBPACK_IMPORTED_MODULE_7__.NUMBER_FILTER_OPERATORS;
+  const selectedOperator = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterOperatorOf)(control.operator || field.filter?.defaultOperator || operators[0]);
   const shape = operatorShape(selectedOperator);
   const rawValue = control.value;
   const rangeValue = Array.isArray(rawValue) ? rawValue : [rawValue ?? '', ''];
   const currencies = look.currencies || null;
   const currency = currencies ? currencies.includes(control.currency) ? control.currency : currencies[0] : look.currency || null;
-  const sign = look.money && currency ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(currency, locale, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyDisplayOf)(field)) : null;
+  const sign = look.money && currency ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(currency, locale, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyDisplayOf)(field)) : null;
   const textStart = isolatedSign(sign?.before ? sign.sign : '', locale);
   const textEnd = look.percent ? '%' : isolatedSign(sign && !sign.before ? sign.sign : '', locale) || (look.money ? '' : fieldUnit(field));
-  const minDigits = look.money && currency ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(currency, locale).minor : 0;
+  const minDigits = look.money && currency ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(currency, locale).minor : 0;
 
-  const shown = value => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.restingDecimal)(value, locale, value === '' || value === null || value === undefined ? 0 : minDigits);
+  const shown = value => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.restingDecimal)(value, locale, value === '' || value === null || value === undefined ? 0 : minDigits);
 
   const withCurrency = patch => currencies ? { ...patch,
     currency
@@ -3827,7 +4808,7 @@ function renderNumberFilterControl(field, host, look = {}) {
   const typed = (index, event) => {
     const input = event.currentTarget ?? event.target;
     const text = String(input?.value ?? '');
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(text, {
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(text, {
       locale,
       currency
     });
@@ -3861,7 +4842,7 @@ function renderNumberFilterControl(field, host, look = {}) {
                 root-class="flex-1 min-w-0"
                 label=${label}
                 value=${shown(value)}
-                inputmode=${look.integer || (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).decimals === 0 ? 'numeric' : 'decimal'}
+                inputmode=${look.integer || (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).decimals === 0 ? 'numeric' : 'decimal'}
                 text-start=${textStart || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 text-end=${textEnd || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 name="sf_filter_${field.key || 'number'}${index ? '_second' : ''}"
@@ -3984,7 +4965,7 @@ function dateFilterPresets(field) {
   const presets = field.filter?.presets;
 
   if (presets === undefined || presets === null) {
-    return [..._date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_PERIODS, ...(field.filter?.future === true ? _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_FUTURE_PERIODS : [])].join(',');
+    return [..._date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_PERIODS, ...(field.filter?.future === true ? _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_FUTURE_PERIODS : [])].join(',');
   }
 
   return Array.isArray(presets) ? presets : String(presets);
@@ -3994,9 +4975,9 @@ function defaultDateCondition(field, list) {
   const asked = field.filter?.defaultOperator;
 
   if (asked) {
-    const one = (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateConditionOf)(field, {
+    const one = (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionOf)(field, {
       operator: asked,
-      value: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.LEGACY_DATE_OPERATORS[asked] || asked
+      value: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.LEGACY_DATE_OPERATORS[asked] || asked
     });
     const named = list.find(item => item.key === asked);
     if (named || one) return named || one;
@@ -4004,19 +4985,19 @@ function defaultDateCondition(field, list) {
   // field: «Идёт в».
 
 
-  return list.find(item => item.operator === ((0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateFilterKind)(field) === 'period' ? 'overlaps' : 'between')) ?? list[0];
+  return list.find(item => item.operator === ((0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterKind)(field) === 'period' ? 'overlaps' : 'between')) ?? list[0];
 }
 
 function dateFilterContext(host) {
-  return (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.filterRequestContext)(host ?? null, host?.getFilterContext?.() || {});
+  return (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.filterRequestContext)(host ?? null, host?.getFilterContext?.() || {});
 }
 
 function renderDateFilterControl(field, host) {
   const control = host.getFilterControlValue(field.key) || {};
-  const list = (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateFilterConditions)(field);
-  const asked = control.operator ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateConditionOf)(field, control) : null;
+  const list = (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterConditions)(field);
+  const asked = control.operator ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionOf)(field, control) : null;
   const current = asked ?? defaultDateCondition(field, list);
-  const value = asked ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.normalizeFilterEntry)(control).value : control.value;
+  const value = asked ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.normalizeFilterEntry)(control).value : control.value;
   const size = filterSize(host);
 
   const patch = next => host.patchTempFilterValue(field.key, next);
@@ -4043,7 +5024,7 @@ function renderDateFilterControl(field, host) {
     if (!next || asked && next.key === current.key) return;
     patch({
       operator: next.operator,
-      value: (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateConditionValue)(next, {
+      value: (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionValue)(next, {
         value
       })
     });
@@ -4053,8 +5034,8 @@ function renderDateFilterControl(field, host) {
                     <sf-list-item
                             kind="text"
                             size=${size}
-                            group=${(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateGroupLabel)(host, item.group)}
-                            text="${(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateConditionLabel)(host, item)}"
+                            group=${(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateGroupLabel)(host, item.group)}
+                            text="${(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionLabel)(host, item)}"
                             value="${item.key}"
                             ?selected=${item.key === current.key}
                     ></sf-list-item>
@@ -4112,7 +5093,7 @@ function renderDateConditionValue(field, host, current, value, patch) {
   if (current.need === 'time' || current.need === 'times') return renderTimeConditionValue(field, host, current, value, patch); // «when» (a period field): a period by name, or two days of one's own.
 
   const own = Array.isArray(value);
-  const periods = [..._date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_PERIODS, ...(field.filter?.future === true ? _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_FUTURE_PERIODS : [])];
+  const periods = [..._date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_PERIODS, ...(field.filter?.future === true ? _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_FUTURE_PERIODS : [])];
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <sf-dropdown
                 size=${size}
@@ -4141,7 +5122,7 @@ function renderDateConditionValue(field, host, current, value, patch) {
   }}
         >
             ${periods.map(period => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                <sf-list-item kind="text" size=${size} text="${(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateConditionLabel)(host, {
+                <sf-list-item kind="text" size=${size} text="${(0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionLabel)(host, {
     period
   })}" value="${period}"
                         ?selected=${!own && value === period}></sf-list-item>
@@ -4166,12 +5147,12 @@ function renderTimeConditionValue(field, host, current, value, patch) {
                 size=${size}
                 root-class=${two ? 'flex-1 min-w-0' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 label="${label}"
-                .value=${(0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitTime)(times[index]).time}
+                .value=${(0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitTime)(times[index]).time}
                 minute-step=${minuteStepOf(field) || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 name="${name}${index ? '_second' : ''}"
                 @change=${event => {
     if (event.target !== event.currentTarget) return;
-    const time = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.normalizeTime)(String(event.detail?.value ?? ''));
+    const time = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.normalizeTime)(String(event.detail?.value ?? ''));
     if (time === null) return;
 
     if (!two) {
@@ -4191,9 +5172,12 @@ function renderTimeConditionValue(field, host, current, value, patch) {
   }}
         ></sf-input-date>`;
 
-  if (!two) return control(0, setText(host, 'timeValue'));
+  if (!two) return control(0, setText(host, 'timeValue')); // In the filter window the pair is the value area's row (view-filtering
+  // §4.2, C444): the fields stand at the area's gap, as «От» «До» of a number.
+
+  const row = host.filterWindow === true ? 'sf-filter-window-pair flex gap-1/2 items-cross-start' : 'sf-filter-operator-inputs flex gap-1/3 items-cross-start';
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-        <div class="sf-filter-operator-inputs flex gap-1/3 items-cross-start">
+        <div class=${row}>
             ${control(0, setText(host, 'rangeFrom'))}
             ${control(1, setText(host, 'rangeTo'))}
         </div>`;
@@ -4216,7 +5200,7 @@ function renderDateRangeValue(field, host, current, value, patch) {
     if (event.target !== event.currentTarget) return;
     const preset = event.detail?.preset?.id;
 
-    if (preset && (_date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_PERIODS.includes(preset) || _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_FUTURE_PERIODS.includes(preset))) {
+    if (preset && (_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_PERIODS.includes(preset) || _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_FUTURE_PERIODS.includes(preset))) {
       patch(current.operator === 'between' ? {
         operator: 'period',
         value: preset
@@ -4257,8 +5241,11 @@ function choiceOption(field, option = {}) {
     image: option.avatar
   } : option.avatar;
   const image = avatar?.image || avatar?.src || option.imageUrl || '';
-  const initials = avatar?.text || option.avatarText || '';
-  if (image || initials || look === 'avatar-checkbox') item.avatar = {
+  const initials = avatar?.text || option.avatarText || ''; // A person's row has a picture by default (R51): the initials' circle
+  // when the host gives no picture, as the table cell draws it.
+
+  const person = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterTypeOf)(field) === 'user' && look !== 'none';
+  if (image || initials || look === 'avatar-checkbox' || person) item.avatar = {
     image,
     text: initials || label
   };
@@ -4497,7 +5484,7 @@ const FILTER_RENDERERS = {
 
 
 function renderFilterField(field = {}, host) {
-  const asked = field.filter?.control || (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).type || 'text';
+  const asked = field.filter?.control || (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).type || 'text';
   const renderer = FILTER_RENDERERS[asked] || FILTER_RENDERERS.text;
   return renderer(field, host);
 } // The cell template. A cell is text unless the Framework has a component that
@@ -4556,7 +5543,7 @@ const CELL_BADGE_APPEARANCE = 'tonal'; // The template parameter badge (C302; ba
 const VALUE_BADGE_APPEARANCES = new Set(['tonal', 'outline']);
 
 function badgeAppearanceOf(field) {
-  const asked = String((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'badge') ?? '');
+  const asked = String((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'badge') ?? '');
   return VALUE_BADGE_APPEARANCES.has(asked) ? asked : CELL_BADGE_APPEARANCE;
 } // A file cell is a reference link with an icon chosen from the mime type: the
 // consumer asked for an icon and the label and nothing else -- no size as text
@@ -4599,18 +5586,24 @@ function renderColorCell(field, value) {
 // only the first follows the theme when the theme moves. The view and the cell
 // draw the field read-only (sf-input-color 1.17.0): the value in the text's ink;
 // disabled drew it in the disabled ink, as a field nobody may use.
+// A colour read (owner decision C450): the swatch and the colour's name when
+// it is one of the set's palette -- a palette word, or a swatch the field
+// names (`#1565c0|Фирменный синий`, its code in the tooltip) -- else the
+// swatch and the code. Never a bare code: the swatch is always drawn.
 
 
 function renderColorView(field, value) {
   const hex = scalarValue(value);
   const inherited = field.inheritedValue ?? '';
   if (!hex && !inherited) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  const swatches = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'swatches');
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <sf-input-color
                 size="1"
                 appearance="plain"
                 value=${hex ? String(hex) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 inherited-value=${inherited ? String(inherited) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                swatches=${swatches ? String(swatches) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 aria-label=${field.label || field.key || ''}
                 readonly
         ></sf-input-color>
@@ -4627,7 +5620,7 @@ function renderColorEdit(field, value, host) {
                 name=${fieldName(field)}
                 value=${hex ? String(hex) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 inherited-value=${inherited ? String(inherited) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                swatches=${(0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'swatches') ? String((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'swatches')) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                swatches=${(0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'swatches') ? String((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'swatches')) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 ?clearable=${Boolean(inherited) || field.required !== true}
                 ?readonly=${field.readonly === true}
                 aria-label=${field.label || field.key || ''}
@@ -4724,7 +5717,7 @@ function renderChoicesBadgesCell(field, value) {
   return value.map(item => {
     const key = item && typeof item === 'object' ? item.value : item;
     const option = Array.isArray(options) ? options.find(candidate => String(candidate?.value) === String(key)) : null;
-    const badge = option ? (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_3__.optionBadgeLook)(option) : null;
+    const badge = option ? (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_4__.optionBadgeLook)(option) : null;
     const text = item && typeof item === 'object' && item.text !== undefined ? String(item.text) : String(option?.label ?? option?.text ?? key);
     return {
       component: {
@@ -4790,8 +5783,8 @@ const CELL_RENDERERS = {
 
 function booleanWords(field, host) {
   return {
-    yes: (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'trueText') ?? field.labels?.true ?? setText(host, 'yes'),
-    no: (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'falseText') ?? field.labels?.false ?? setText(host, 'no')
+    yes: (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'trueText') ?? field.labels?.true ?? setText(host, 'yes'),
+    no: (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'falseText') ?? field.labels?.false ?? setText(host, 'no')
   };
 }
 
@@ -4806,7 +5799,7 @@ function renderChoiceCell(field, value) {
   if (!Array.isArray(options)) return null;
   const option = options.find(item => String(item?.value) === String(value));
   if (!option) return null;
-  const badge = (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_3__.optionBadgeLook)(option);
+  const badge = (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_4__.optionBadgeLook)(option);
   return {
     component: {
       type: 'badge',
@@ -4855,7 +5848,7 @@ function renderHostFormattedCell(field, value, host) {
 function renderMoneyCell(field, value, host) {
   const formatted = renderHostFormattedCell(field, value, host);
   if (formatted !== null) return formatted;
-  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatMoney)(scalarValue(value), field, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null));
+  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatMoney)(scalarValue(value), field, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null));
   return text || null;
 }
 
@@ -4864,7 +5857,7 @@ function renderPercentCell(field, value, host) {
   if (level) return level;
   const formatted = renderHostFormattedCell(field, value, host);
   if (formatted !== null) return formatted;
-  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatPercent)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null));
+  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatPercent)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null));
   return text || null;
 }
 
@@ -4872,7 +5865,7 @@ function renderItemsCell(field, value, host) {
   const formatted = renderHostFormattedCell(field, value, host);
   if (formatted !== null) return formatted;
   if (!Array.isArray(value)) return null;
-  return value.length ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageWord)(SET_TEXT, 'rowCount', host ?? null, {
+  return value.length ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageWord)(SET_TEXT, 'rowCount', host ?? null, {
     component: SET_NAME,
     count: value.length
   }) : '';
@@ -4977,7 +5970,7 @@ function renderNumericCell(field, value, host) {
     // field's unit follows it as it does in the view (cards study CV-7:
     // a card's stock read a bare «13» where the record said «13 шт»).
     const formatted = renderHostFormattedCell(field, value, host);
-    const text = formatted !== null ? formatted : carriesText(value) ? value.text || null : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatDecimal)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null)) || null;
+    const text = formatted !== null ? formatted : carriesText(value) ? value.text || null : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null)) || null;
     return text && field.unit ? `${text} ${field.unit}` : text;
   }
 
@@ -5054,7 +6047,7 @@ function renderLookupCell(field, value) {
 
 
 function renderHtmlCell(field, value) {
-  return (0,_html_js__WEBPACK_IMPORTED_MODULE_12__.htmlText)(value) || null;
+  return (0,_html_js__WEBPACK_IMPORTED_MODULE_13__.htmlText)(value) || null;
 } // What a cell should hold for a field, in the same shape a host would pass: a
 // string, an object with a component, or a list of those. Null means the value
 // is better off as itself. Returning the host's own shape is deliberate -- the
@@ -5063,7 +6056,7 @@ function renderHtmlCell(field, value) {
 
 
 function renderCellField(field = {}, value, host) {
-  const asked = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).type;
+  const asked = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).type;
   const renderer = CELL_RENDERERS[asked];
   if (!renderer) return null; // `host` is for one thing, as in the view: formatFieldValue, where a
   // consumer's own formatting of a number or a date belongs. A cell had no way
@@ -5158,7 +6151,7 @@ function renderPhoneEdit(field, value, host) {
   const {
     number: stored,
     extension
-  } = (0,_phone_js__WEBPACK_IMPORTED_MODULE_15__.splitPhone)(scalarValue(value) ?? '');
+  } = (0,_phone_js__WEBPACK_IMPORTED_MODULE_19__.splitPhone)(scalarValue(value) ?? '');
   const preferred = String(field.defaultCountry ?? '').trim().toUpperCase();
   const iso2 = /^[A-Z]{2}$/u.test(preferred) && !String(stored).trim() ? preferred : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -5182,7 +6175,7 @@ function renderPhoneEdit(field, value, host) {
 
 function phoneWritten(event, extension = '') {
   const control = event.currentTarget;
-  const number = typeof control?.sfFormValue === 'function' ? control.sfFormValue() ?? '' : (0,_phone_js__WEBPACK_IMPORTED_MODULE_15__.phoneE164)(event.detail?.value ?? event.target?.value ?? '');
+  const number = typeof control?.sfFormValue === 'function' ? control.sfFormValue() ?? '' : (0,_phone_js__WEBPACK_IMPORTED_MODULE_19__.phoneE164)(event.detail?.value ?? event.target?.value ?? '');
   return number && extension ? `${number};ext=${extension}` : number;
 } // A phone shown: the host's text first (formatFieldValue, or {value, text}),
 // as for any string; else the number
@@ -5194,7 +6187,7 @@ function phoneText(field, value, host) {
   const formatted = host?.formatFieldValue?.(field, value);
   if (typeof formatted === 'string') return formatted;
   if (carriesText(value)) return value.text;
-  return (0,_phone_js__WEBPACK_IMPORTED_MODULE_15__.formatPhone)(scalarValue(value), setText(host, 'phoneExtension'));
+  return (0,_phone_js__WEBPACK_IMPORTED_MODULE_19__.formatPhone)(scalarValue(value), setText(host, 'phoneExtension'));
 } // A password is a type the set never shows (owner, 2026-10-19; a type of its
 // own since C302 (1), a string with variant `password` before, read as it
 // until 2027-01-01). The host never sends one: the value of a `password`
@@ -5334,10 +6327,10 @@ function checkedTextEdit(field, value, host, {
 
 function renderUrlEdit(field, value, host) {
   return checkedTextEdit(field, value, host, {
-    check: text => (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isWebAddress)(text) ? null : 'urlInvalid',
+    check: text => (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isWebAddress)(text) ? null : 'urlInvalid',
     // «simai.io» is https://simai.io (dispatcher decision FO-5); a text
     // with a scheme of its own keeps it and is refused unless http(s).
-    complete: _text_types_js__WEBPACK_IMPORTED_MODULE_7__.completeWebAddress,
+    complete: _text_types_js__WEBPACK_IMPORTED_MODULE_8__.completeWebAddress,
     inputType: 'url',
     inputmode: 'url',
     autocomplete: 'url'
@@ -5352,14 +6345,14 @@ function renderUrlView(field, value, host) {
   const text = viewText(field, value, host);
   if (!text) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   const href = scalarValue(value);
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${(0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isWebAddress)(href) ? addressLink(href, text) : text}</span>`;
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${(0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isWebAddress)(href) ? addressLink(href, text) : text}</span>`;
 }
 
 function renderUrlCell(field, value, host) {
   const formatted = host?.formatFieldValue?.(field, value);
   const href = scalarValue(value);
-  if (!(0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isWebAddress)(href)) return typeof formatted === 'string' ? formatted : null;
-  return addressLink(href, typeof formatted === 'string' ? formatted : (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.shortAddress)(href));
+  if (!(0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isWebAddress)(href)) return typeof formatted === 'string' ? formatted : null;
+  return addressLink(href, typeof formatted === 'string' ? formatted : (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.shortAddress)(href));
 } // An email address (FS-7, C422): the edit is sf-input of type email with the
 // email keyboard and the browser's address book (autocomplete email, or the
 // field's own autocomplete: «username» for a sign-in, «off»), checked as one
@@ -5369,7 +6362,7 @@ function renderUrlCell(field, value, host) {
 
 function renderEmailEdit(field, value, host) {
   return checkedTextEdit(field, value, host, {
-    check: text => (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isEmailAddress)(text) ? null : 'emailInvalid',
+    check: text => (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isEmailAddress)(text) ? null : 'emailInvalid',
     inputType: 'email',
     inputmode: 'email',
     autocomplete: typeof field.autocomplete === 'string' && field.autocomplete.trim() ? field.autocomplete.trim() : 'email'
@@ -5384,13 +6377,13 @@ function renderEmailView(field, value, host) {
   const text = viewText(field, value, host);
   if (!text) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   const address = scalarValue(value);
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${(0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isEmailAddress)(address) ? emailLink(address, text) : text}</span>`;
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${(0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isEmailAddress)(address) ? emailLink(address, text) : text}</span>`;
 }
 
 function renderEmailCell(field, value, host) {
   const formatted = host?.formatFieldValue?.(field, value);
   const address = scalarValue(value);
-  if (!(0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isEmailAddress)(address)) return typeof formatted === 'string' ? formatted : typeof address === 'string' && address ? address : null;
+  if (!(0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isEmailAddress)(address)) return typeof formatted === 'string' ? formatted : typeof address === 'string' && address ? address : null;
   return emailLink(address, typeof formatted === 'string' ? formatted : address);
 } // A link with its text (link@1): {href, text?}. The view and the row are the
 // text as a link (the address where there is no text); a site path or an
@@ -5405,18 +6398,18 @@ function linkValue(value) {
 }
 
 function linkParts(value) {
-  const link = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.readLink)(linkValue(value));
+  const link = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.readLink)(linkValue(value));
   if (!link) return null;
   const words = link.text || link.href;
   return { ...link,
     words,
-    safe: (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isLinkAddress)(link.href)
+    safe: (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isLinkAddress)(link.href)
   };
 }
 
 function linkAnchor(link) {
   if (!link.safe) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${link.words}`;
-  const away = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.isWebAddress)(link.href);
+  const away = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.isWebAddress)(link.href);
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<a class="sf-link" href=${link.href} target=${away ? '_blank' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing} rel=${away ? 'noopener noreferrer' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${link.text ? link.text : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<bdi dir="ltr">${link.href}</bdi>`}</a>`;
 }
 
@@ -5442,7 +6435,7 @@ function renderLinkCell(field, value, host) {
 
 
 function renderLinkEdit(field, value, host) {
-  const stored = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.readLink)(linkValue(value)) ?? {
+  const stored = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.readLink)(linkValue(value)) ?? {
     href: '',
     text: ''
   };
@@ -5459,7 +6452,7 @@ function renderLinkEdit(field, value, host) {
       href: read(hrefInput, stored.href),
       text: read(textInput, stored.text)
     };
-    const result = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.composeLink)(next.href, next.text);
+    const result = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.composeLink)(next.href, next.text);
 
     if (result.error) {
       const message = setText(host, result.error);
@@ -5535,9 +6528,9 @@ function renderLinkEdit(field, value, host) {
 
 
 function renderInnEdit(field, value, host) {
-  const holder = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.innHolder)(field);
+  const holder = (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.innHolder)(field);
   return checkedTextEdit(field, value, host, {
-    check: text => (0,_text_types_js__WEBPACK_IMPORTED_MODULE_7__.innError)(text, holder),
+    check: text => (0,_text_types_js__WEBPACK_IMPORTED_MODULE_8__.innError)(text, holder),
     inputmode: 'numeric',
     autocomplete: 'off'
   });
@@ -5584,13 +6577,14 @@ function renderPasswordCell(field, value, host) {
 function renderPasswordView(field, value, host) {
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${passwordState(host, value)}</span>`;
 } // A password is filtered by whether it is set: «Задан» is the condition
-// not-empty, «Не задан» empty, each with the value true, as the number
+// not_empty, «Не задан» empty, each with the value true, as the number
 // filter writes the two (C294).
 
 
 function renderPasswordFilterControl(field, host) {
   const control = host.getFilterControlValue(field.key) || {};
-  const chosen = control.operator === 'empty' ? 'unset' : control.operator === 'not-empty' ? 'set' : '';
+  const operator = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterOperatorOf)(control.operator);
+  const chosen = operator === 'empty' ? 'unset' : operator === 'not_empty' ? 'set' : '';
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <sf-dropdown
                 size=${filterSize(host)}
@@ -5612,7 +6606,7 @@ function renderPasswordFilterControl(field, host) {
     const next = event.detail?.values?.[0] || event.detail?.value;
     if (!next) return;
     host.patchTempFilterValue(field.key, {
-      operator: next === 'set' ? 'not-empty' : 'empty',
+      operator: next === 'set' ? 'not_empty' : 'empty',
       value: true
     });
   }}
@@ -5628,7 +6622,7 @@ const IMAGE_TEMPLATES = new Set(['image', 'image_card', 'image_list']); // The t
 // reads the former variant and says a fallback once.
 
 function templateOf(field) {
-  return (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).template;
+  return (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).template;
 }
 
 function isImageField(field) {
@@ -5674,7 +6668,12 @@ class IncludeBlock extends lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.Directi
     const pre = box.ownerDocument.createElement('pre');
     pre.className = 'sf-field-include';
     if (language) pre.dataset.language = language;
-    const code = box.ownerDocument.createElement('code');
+    const code = box.ownerDocument.createElement('code'); // The language is said where sf-highlight reads it, the code's
+    // language-<id> class (FK-6, View round 22): on the pre alone it read
+    // nothing and named the block «plaintext». Plain text names none, and
+    // the highlighter says «Текст» for it.
+
+    if (language) code.className = `language-${language.toLowerCase().replace(/[^a-z0-9+#_-]/gu, '')}`;
     code.textContent = text;
     pre.append(code);
     box.replaceChildren(pre);
@@ -5688,7 +6687,7 @@ const includeBlock = (0,lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.directive)
 function renderIncludeView(field, value) {
   const text = scalarValue(value);
   if (!text) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  const language = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'language') ? String((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'language')) : ''; // display: contents -- the box is for ownership only; the block (or the
+  const language = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'language') ? String((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'language')) : ''; // display: contents -- the box is for ownership only; the block (or the
   // frame a highlighter puts round it) lays out as the value's own child.
 
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-field-include-box" style="display: contents" ${includeBlock(String(text), language)}></div>`;
@@ -5717,7 +6716,7 @@ function renderIncludeEdit(field, value, host) {
 
 
 function rowsOf(field, fallback) {
-  const asked = Number((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'rows'));
+  const asked = Number((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'rows'));
   return Number.isInteger(asked) && asked >= 1 && asked <= 50 ? String(asked) : fallback ? String(fallback) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 }
 
@@ -5731,7 +6730,7 @@ function renderIncludeCell(field, value) {
 }
 
 function renderTextEdit(field, value, host) {
-  const mask = (0,_mask_js__WEBPACK_IMPORTED_MODULE_11__.maskPattern)(field);
+  const mask = (0,_mask_js__WEBPACK_IMPORTED_MODULE_12__.maskPattern)(field);
   if (mask) return renderMaskedEdit(field, value, host, mask);
   value = scalarValue(value);
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -5784,7 +6783,7 @@ function renderMaskedEdit(field, value, host, mask) {
   const write = (event, left) => {
     const input = event.currentTarget;
     const text = String(input?.value ?? '');
-    const state = (0,_mask_js__WEBPACK_IMPORTED_MODULE_11__.maskState)(text, mask);
+    const state = (0,_mask_js__WEBPACK_IMPORTED_MODULE_12__.maskState)(text, mask);
 
     if (state === 'incomplete') {
       const message = setText(host, 'maskIncomplete');
@@ -5907,13 +6906,13 @@ function renderStepperEdit(field, value, host, {
 } = {}) {
   const {
     decimals
-  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field);
+  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field);
   const step = stepperNumber(field.step);
   const precision = decimals !== null ? String(decimals) : step ? '' : '2';
 
   const written = raw => {
     if (!percent || raw === null || raw === undefined || raw === '') return raw ?? null;
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readDecimal)(String(raw));
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(String(raw));
     return read.ok ? read.value : null;
   };
 
@@ -5957,7 +6956,7 @@ function declaresDecimals(field) {
 }
 
 function isDecimalStringField(field, value) {
-  if ((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field, {
+  if ((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field, {
     quiet: true
   }).decimals === 0) return false;
   return typeof value === 'string' || declaresDecimals(field);
@@ -5972,15 +6971,15 @@ function isDecimalStringField(field, value) {
 
 
 function numberValue(field, value) {
-  const resolved = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field, {
+  const resolved = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field, {
     quiet: true
   });
   if (resolved.type !== 'number' || resolved.decimals !== 0 || typeof value !== 'string') return value;
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readDecimal)(value); // Text that is not a whole number is the field's error, kept as typed.
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(value); // Text that is not a whole number is the field's error, kept as typed.
 
   if (!read.ok) return value;
   if (read.value === null) return null;
-  if ((0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.fractionDigits)(read.value) > 0) return value;
+  if ((0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.fractionDigits)(read.value) > 0) return value;
   const number = Number(read.value);
   return Number.isSafeInteger(number) ? number : read.value;
 } // A number's unit (`unit`, «шт», «кг») in every place the field is drawn
@@ -5992,23 +6991,44 @@ function numberValue(field, value) {
 
 function fieldUnit(field) {
   return typeof field?.unit === 'string' ? field.unit.trim() : '';
+} // A number is edited in the page's language (FK-8, View round 22): «2,5» on a
+// Russian page, as a percent and money are edited; it read «2.5». At rest the
+// value is the canonical decimal with the locale's point and no groups (a
+// number may be a year or a code); while it is typed, as typed.
+
+
+function numberShown(host, key, value) {
+  if (value === null || value === undefined || value === '') return '';
+  const canonical = typeof value === 'number' ? Number.isFinite(value) ? String(value) : '' : String(value);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(canonical);
+  if (!read.ok || read.value === null) return canonical;
+  const draft = draftOf(host, key);
+
+  if (typeof draft === 'string') {
+    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(draft);
+    if (typed.ok && typed.value === read.value) return draft;
+  }
+
+  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.editableDecimal)(read.value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null));
 }
 
 function renderNumberEdit(field, value, host) {
   if (isStepperField(field)) return renderStepperEdit(field, value, host);
   const {
     decimals
-  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field);
+  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field);
   value = scalarValue(value);
   const asString = isDecimalStringField(field, value);
+  const key = `${String(field.key ?? '')}#number`;
 
   const write = (event, left) => {
     const input = event.currentTarget ?? event.target;
     const text = String(input?.value ?? '');
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readDecimal)(text);
+    keepDraft(host, key, left ? undefined : text);
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(text);
     let message = null;
-    if (!read.ok) message = setText(host, 'notNumber');else if (read.value !== null && decimals !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.fractionDigits)(read.value) > decimals) {
-      message = decimals === 0 ? setText(host, 'wholeNumber') : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageWord)(SET_TEXT, 'precisionMax', host ?? null, {
+    if (!read.ok) message = setText(host, 'notNumber');else if (read.value !== null && decimals !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.fractionDigits)(read.value) > decimals) {
+      message = decimals === 0 ? setText(host, 'wholeNumber') : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageWord)(SET_TEXT, 'precisionMax', host ?? null, {
         component: SET_NAME,
         count: decimals
       });
@@ -6045,7 +7065,7 @@ function renderNumberEdit(field, value, host) {
                 width=${EDIT_WIDTH || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 appearance="bordered"
                 name=${fieldName(field)}
-                value=${value ?? ''}
+                value=${numberShown(host, key, value)}
                 inputmode=${decimals === 0 ? 'numeric' : 'decimal'}
                 root-class=${EDIT_ALIGN_END ? 'text-end num-tabular' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 text-end=${fieldUnit(field) || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -6088,7 +7108,7 @@ const OFFERED_CURRENCIES = ['RUB', 'USD', 'EUR', 'CNY', 'KZT', 'BYN', 'AED', 'TR
 function fieldCurrencies(field) {
   const asked = Array.isArray(field?.currencies) ? field.currencies : typeof field?.currencies === 'string' ? field.currencies.split(',') : [];
   const codes = asked.map(code => String(code).trim().toUpperCase()).filter(code => /^[A-Z]{3}$/u.test(code));
-  return codes.length ? [...new Set(codes)] : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyCodes)(OFFERED_CURRENCIES);
+  return codes.length ? [...new Set(codes)] : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyCodes)(OFFERED_CURRENCIES);
 } // What a person is typing, per host and field: the value written is
 // canonical («12.5»), and drawn back as such it would move the caret under
 // «12,50» or swallow the comma of «12,». The typed text is shown while it
@@ -6120,8 +7140,8 @@ function decimalShown(host, key, value, {
   minDigits = 0
 } = {}) {
   if (value === null || value === undefined || value === '') return '';
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(value, {
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(value, {
     locale: 'en',
     currency
   });
@@ -6129,17 +7149,17 @@ function decimalShown(host, key, value, {
   const draft = draftOf(host, key);
 
   if (typeof draft === 'string') {
-    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(draft, {
+    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(draft, {
       locale,
       currency
     });
     if (typed.ok && typed.value === read.value) return draft;
   }
 
-  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.restingDecimal)(read.value, locale, minDigits);
+  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.restingDecimal)(read.value, locale, minDigits);
 }
 
-const hasBound = bound => bound !== null && bound !== undefined && bound !== '' && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readDecimal)(bound).ok; // What is wrong with a typed decimal, or '': not a number, more digits after
+const hasBound = bound => bound !== null && bound !== undefined && bound !== '' && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(bound).ok; // What is wrong with a typed decimal, or '': not a number, more digits after
 // the point than `digits` (never rounded away: «1500,555» is an error, while
 // «1500,500» is 1500.5), outside min..max.
 
@@ -6150,27 +7170,27 @@ function decimalError(host, text, {
   max = null,
   currency = null
 } = {}) {
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(text, {
-    locale: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null),
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(text, {
+    locale: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null),
     currency
   });
   if (!read.ok) return setText(host, 'notNumber');
   if (read.value === null) return '';
 
-  if (Number.isInteger(digits) && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.fractionDigits)(read.value) > digits) {
-    return digits === 0 ? setText(host, 'fractionNone') : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageWord)(SET_TEXT, 'precisionMax', host ?? null, {
+  if (Number.isInteger(digits) && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.fractionDigits)(read.value) > digits) {
+    return digits === 0 ? setText(host, 'fractionNone') : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageWord)(SET_TEXT, 'precisionMax', host ?? null, {
       component: SET_NAME,
       count: digits
     });
   }
 
-  const low = hasBound(min) && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.compareDecimal)(read.value, min) === -1;
-  const high = hasBound(max) && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.compareDecimal)(read.value, max) === 1;
+  const low = hasBound(min) && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.compareDecimal)(read.value, min) === -1;
+  const high = hasBound(max) && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.compareDecimal)(read.value, max) === 1;
   if (!low && !high) return '';
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
   const vars = {
-    min: hasBound(min) ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatDecimal)(min, locale) : '',
-    max: hasBound(max) ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatDecimal)(max, locale) : ''
+    min: hasBound(min) ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(min, locale) : '',
+    max: hasBound(max) ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(max, locale) : ''
   };
   if (hasBound(min) && hasBound(max)) return setWord(host, 'boundBetween', vars);
   return low ? setWord(host, 'boundAtLeast', vars) : setWord(host, 'boundAtMost', vars);
@@ -6205,7 +7225,7 @@ function decimalInput(field, value, host, {
   rootClass = ''
 }) {
   const own = EDIT_ERROR;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
 
   const typed = (event, left) => {
     const input = event.currentTarget ?? event.target;
@@ -6223,7 +7243,7 @@ function decimalInput(field, value, host, {
       }
     }
 
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(text, {
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(text, {
       locale,
       currency
     });
@@ -6261,7 +7281,7 @@ function decimalInput(field, value, host, {
 
 
 function isolatedSign(sign, locale) {
-  if (!sign || !(0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.isRtlLocale)(locale) || !/[A-Za-z]/u.test(sign)) return sign;
+  if (!sign || !(0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.isRtlLocale)(locale) || !/[A-Za-z]/u.test(sign)) return sign;
   return `\u2066${sign}\u2069`;
 }
 
@@ -6274,10 +7294,10 @@ function fixedCurrency(field) {
 function percentDigits(field) {
   const {
     decimals
-  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field);
+  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field);
   if (decimals !== null) return decimals;
-  const step = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readDecimal)(field.step);
-  return step.ok && step.value !== null && Number(step.value) > 0 ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.fractionDigits)(step.value) : null;
+  const step = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readDecimal)(field.step);
+  return step.ok && step.value !== null && Number(step.value) > 0 ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.fractionDigits)(step.value) : null;
 } // A percent is the percent itself, «12.5» is 12,5 % (C294); it is bounded
 // only by the field's min and max -- a growth of 150 % or a change of −5 % is
 // a percent too (MP-11: the View set bounded it 0..100 without saying why).
@@ -6304,11 +7324,11 @@ function renderPercentEdit(field, value, host) {
 }
 
 function renderMoneyEdit(field, value, host) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
   const key = String(field.key ?? '');
   const fixed = fixedCurrency(field);
-  const display = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyDisplayOf)(field);
-  const parts = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.moneyParts)(scalarValue(value), fixed); // A currency chosen before an amount is typed waits here: a value is an
+  const display = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyDisplayOf)(field);
+  const parts = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.moneyParts)(scalarValue(value), fixed); // A currency chosen before an amount is typed waits here: a value is an
   // amount and its currency, never a currency alone.
 
   const currencyKey = `${key}#currency`;
@@ -6318,13 +7338,13 @@ function renderMoneyEdit(field, value, host) {
 
   const check = (text, code) => {
     const message = decimalError(host, text, {
-      digits: code ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(code, locale).minor : null,
+      digits: code ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(code, locale).minor : null,
       min,
       max,
       currency: code
     });
     if (message) return message;
-    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(text, {
+    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(text, {
       locale,
       currency: code
     }).value !== null && !code ? setText(host, 'chooseCurrency') : '';
@@ -6335,17 +7355,17 @@ function renderMoneyEdit(field, value, host) {
     currency: code ?? null
   }, message);
 
-  const sign = fixed ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(fixed, locale, display) : null; // The width (C396, WM-4): a fixed currency's amount is the field and takes
+  const sign = fixed ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(fixed, locale, display) : null; // The width (C396, WM-4): a fixed currency's amount is the field and takes
   // it; with a currency to choose, the row of the two does, and the amount
   // fills the row as before.
 
-  const rowWidth = fixed ? '' : (0,_component_field_size__WEBPACK_IMPORTED_MODULE_9__.fieldWidthClass)(EDIT_WIDTH);
+  const rowWidth = fixed ? '' : (0,_component_field_size__WEBPACK_IMPORTED_MODULE_10__.fieldWidthClass)(EDIT_WIDTH);
   const fieldWidthOuter = EDIT_WIDTH;
   if (!fixed) EDIT_WIDTH = '';
   const amount = decimalInput(field, parts.amount, host, {
     key,
     currency,
-    minDigits: currency ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(currency, locale).minor : 0,
+    minDigits: currency ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(currency, locale).minor : 0,
     textStart: sign?.before ? sign.sign : '',
     textEnd: sign && !sign.before ? sign.sign : '',
     rootClass: fixed ? '' : 'flex-1 min-w-0',
@@ -6363,7 +7383,7 @@ function renderMoneyEdit(field, value, host) {
   const optionText = code => {
     const {
       sign: mark
-    } = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(code, locale, display);
+    } = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(code, locale, display);
     return mark === code ? code : `${code} ${mark}`;
   }; // C294 (b): the choice is a third of the row but never narrower than its
   // longest option and the field's own chrome -- the chevron's square (the
@@ -6402,7 +7422,7 @@ function renderMoneyEdit(field, value, host) {
     // only with an amount.
     // The stored amount is checked as the page would show it.
 
-    if (typed !== null && typed !== undefined && typed !== '') write(typed, check((0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.restingDecimal)(typed, locale), code), code);
+    if (typed !== null && typed !== undefined && typed !== '') write(typed, check((0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.restingDecimal)(typed, locale), code), code);
   }}
             ></sf-dropdown>
         </div>
@@ -6413,13 +7433,13 @@ function renderPercentView(field, value, host) {
   const level = levelView(field, value);
   if (level) return level;
   const formatted = host?.formatFieldValue?.(field, value);
-  const text = typeof formatted === 'string' ? formatted : carriesText(value) ? value.text : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatPercent)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null)) || viewText(field, value, null);
+  const text = typeof formatted === 'string' ? formatted : carriesText(value) ? value.text : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatPercent)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null)) || viewText(field, value, null);
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 }
 
 function renderMoneyView(field, value, host) {
   const formatted = host?.formatFieldValue?.(field, value);
-  const text = typeof formatted === 'string' ? formatted : carriesText(value) ? value.text : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatMoney)(scalarValue(value), field, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null));
+  const text = typeof formatted === 'string' ? formatted : carriesText(value) ? value.text : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatMoney)(scalarValue(value), field, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // A date control has no clock. `sf-input-date` declares a format and a date,
 // and its parser is anchored (`^\d{4}-\d{2}-\d{2}$`), so a datetime value
@@ -6515,7 +7535,7 @@ function minuteStepOf(field) {
 }
 
 function renderDateTimeEdit(field, value, host) {
-  const stored = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitDateTime)(value);
+  const stored = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitDateTime)(value);
   const shown = stored.date ? `${stored.date}${stored.time ? `T${stored.time}` : ''}` : '';
   const min = typeof field.min === 'string' ? field.min : '';
   const max = typeof field.max === 'string' ? field.max : '';
@@ -6539,7 +7559,7 @@ function renderDateTimeEdit(field, value, host) {
     // The picker's own change, not a native one from its field.
     if (event.target !== event.currentTarget) return;
     const [date = '', time = ''] = String(event.detail?.value ?? '').split('T');
-    const result = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.composeDateTime)(stored, {
+    const result = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.composeDateTime)(stored, {
       date,
       time
     });
@@ -6556,7 +7576,7 @@ function renderDateTimeEdit(field, value, host) {
 
 
 function renderTimeEdit(field, value, host) {
-  const stored = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitTime)(value);
+  const stored = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitTime)(value);
   const min = typeof field.min === 'string' ? field.min : '';
   const max = typeof field.max === 'string' ? field.max : '';
   const step = minuteStepOf(field);
@@ -6577,7 +7597,7 @@ function renderTimeEdit(field, value, host) {
                 error-message=${EDIT_ERROR || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 @change=${event => {
     if (event.target !== event.currentTarget) return;
-    const result = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.composeTime)(stored, String(event.detail?.value ?? ''));
+    const result = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.composeTime)(stored, String(event.detail?.value ?? ''));
     if (result.error) return;
     const same = result.value === null ? stored.known && !stored.time : result.value === stored.raw;
     host.setFieldValue(field, same ? undefined : result.value);
@@ -6784,7 +7804,7 @@ function renderChoiceButtons(field, value, host) {
       disabled: true
     } : {})
   }));
-  const asked = String((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'size') ?? '');
+  const asked = String((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'size') ?? '');
   const size = CHOICE_BUTTON_SIZES.has(asked) ? asked : EDIT_SIZE;
   const disabled = EDIT_DISABLED;
   const locked = !disabled && field.readonly === true;
@@ -6887,7 +7907,7 @@ function renderChoicesEdit(field, value, host) {
   const {
     template,
     former
-  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field);
+  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field);
 
   if (template === 'checklist' || former !== 'select' && options.length >= CHECKLIST_FROM) {
     return renderChoicesChecklist(field, value, host);
@@ -6941,7 +7961,7 @@ function renderChoicesEdit(field, value, host) {
 // keeps exactly what was published.
 
 
-const SET_TEXT = _lang_index_mjs__WEBPACK_IMPORTED_MODULE_19__["default"]; // The host's word wins, as it always did; the set's own fallback now follows
+const SET_TEXT = _lang_index_mjs__WEBPACK_IMPORTED_MODULE_24__["default"]; // The host's word wins, as it always did; the set's own fallback now follows
 // the page's language instead of being Russian whatever the page is. `host` is
 // the component that called the set, which is the node the rule reads from.
 // The set is not an element, so it is named here rather than taken from the
@@ -6951,7 +7971,7 @@ const SET_TEXT = _lang_index_mjs__WEBPACK_IMPORTED_MODULE_19__["default"]; // Th
 const SET_NAME = 'sf-field-renderers';
 
 function setText(host, key) {
-  return host?.getFieldText?.(key) ?? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageText)(SET_TEXT, key, host ?? null, SET_NAME);
+  return host?.getFieldText?.(key) ?? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageText)(SET_TEXT, key, host ?? null, SET_NAME);
 } // A word with places in it ({zone}, {n}): the host's word wins, as setText's.
 
 
@@ -6962,7 +7982,7 @@ function setWord(host, key, vars) {
     return String(own).replace(/\{([a-z][\w-]*)\}/giu, (whole, name) => vars && name in vars ? String(vars[name]) : whole);
   }
 
-  return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageWord)(SET_TEXT, key, host ?? null, {
+  return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageWord)(SET_TEXT, key, host ?? null, {
     component: SET_NAME,
     vars
   });
@@ -6980,7 +8000,7 @@ let EDIT_PICKER = '';
 
 function dropdownPicker() {
   if (EDIT_PICKER !== 'dropdown') return false;
-  (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__.noteDeprecated)({
+  (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_14__.noteDeprecated)({
     component: 'sf-field-renderers',
     kind: 'value',
     attribute: 'picker',
@@ -7468,7 +8488,76 @@ function renderImageEdit(field, value, host) {
   }}
         ></sf-input-image>
     `;
+} // The list takes files dropped on it (core files-drop): a file held over the
+// list lights its frame (data-sf-files-over), a drop hands the files to the
+// field's own intake. The handler is the latest render's, so a drop reads the
+// field as it is now; the drop is stopped when the list leaves the page.
+
+
+class FilesDropDirective extends lit_async_directive_js__WEBPACK_IMPORTED_MODULE_2__.AsyncDirective {
+  constructor(partInfo) {
+    super(partInfo);
+    if (partInfo.type !== lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.PartType.ELEMENT) throw new Error('filesDropZone belongs on an element');
+  }
+
+  render() {
+    return lit__WEBPACK_IMPORTED_MODULE_0__.noChange;
+  }
+
+  update(part, [onFiles, disabled]) {
+    this.onFiles = onFiles;
+    this.disabled = disabled;
+
+    if (this.element !== part.element) {
+      this.drop?.stop();
+      this.element = part.element;
+      this.drop = (0,_core_js_files_drop_js__WEBPACK_IMPORTED_MODULE_15__.filesDrop)(part.element, {
+        mark: true,
+        disabled: () => Boolean(this.disabled),
+        onFiles: files => this.onFiles?.(files)
+      });
+    }
+
+    return lit__WEBPACK_IMPORTED_MODULE_0__.noChange;
+  }
+
+  disconnected() {
+    this.drop?.stop();
+    this.drop = null;
+    this.element = null;
+  }
+
+  reconnected() {}
+
 }
+
+const filesDropZone = (0,lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.directive)(FilesDropDirective); // The upload's states in the host's items (sf-file-upload's item shape,
+// which the hosts already keep): 'process' while it goes, 'error' after a
+// failure; anything else is a file on its way to being stored.
+
+function uploadState(item) {
+  const state = String(item?.state ?? '').toLowerCase();
+  if (state === 'error') return 'error';
+  return 'uploading';
+} // A file field edited (owner choice A round 2, 2026-11-29; FF-1..FF-4, FK-10,
+// C455). One framed list holds everything the field has:
+//   - the stored files, one row each, «Скачать» and «×» in one column;
+//   - the files on their way (the host's uploads) and the failed ones with
+//     «Повторить», in the same list (FF-4: they were a second list inside
+//     sf-file-upload under its zone);
+//   - the last row adds: «Добавить файл» for a field of several files,
+//     «Выбрать файл» while a single one is empty, «Заменить…» once it holds
+//     its file (FF-3, C81: the zone under a single file that has one is gone),
+//     and the drag words beside it where a file can be dragged.
+// A file dropped anywhere on the list is taken (the frame lights while it is
+// held over it). Rows are on the size 3 rung with dividers, so files stand
+// 0 apart and never touch (FF-1: they were 0 apart with no divider).
+//
+// A file the field does not take (accept, an empty file, max-size) is not
+// handed to the host: the notice says why. A host without startFieldUpload
+// and getFieldUploads cannot transfer: the field shows what it holds and
+// takes files out, and has no adding row.
+
 
 function renderFileEdit(field, value, host) {
   if (isSingleImageField(field, value)) return renderImageEdit(field, value, host);
@@ -7476,7 +8565,9 @@ function renderFileEdit(field, value, host) {
   const multiple = field.multiple === true || Array.isArray(value);
   const canUpload = Boolean(host.startFieldUpload && host.getFieldUploads);
   const uploads = canUpload ? host.getFieldUploads(field) : null;
-  const items = Array.isArray(uploads) ? uploads : []; // «×» takes a file out of the field at once, and the notice gives it back
+  const items = Array.isArray(uploads) ? uploads : [];
+  const readonly = field.readonly === true;
+  const adding = canUpload && !readonly; // «×» takes a file out of the field at once, and the notice gives it back
   // with «Вернуть» (decisions C25, C149 (8)): the field's value before the
   // removal is set again.
 
@@ -7495,14 +8586,77 @@ function renderFileEdit(field, value, host) {
         onSelect: () => host.setFieldValue(field, before)
       }
     });
+  }; // The field's intake: what the person chose or dropped. A single field
+  // takes one file and replaces what it held -- nothing is stored until the
+  // record is saved, so the old file is only out of the value being edited.
+
+
+  const take = list => {
+    const chosen = Array.from(list ?? []).filter(file => file && typeof file === 'object');
+    if (!chosen.length || !adding) return;
+    const accept = String(field.accept ?? '');
+    const maxSize = (0,_component_file_upload_js_intake_mjs__WEBPACK_IMPORTED_MODULE_16__.positiveLimit)(field.maxSize);
+    const taken = [];
+
+    for (const file of chosen) {
+      const reason = (0,_component_file_upload_js_intake_mjs__WEBPACK_IMPORTED_MODULE_16__.fileRejection)(file, {
+        accept,
+        maxSize
+      });
+
+      if (!reason) {
+        taken.push(file);
+        continue;
+      }
+
+      const name = String(file.name ?? '');
+      const words = reason === 'type' ? setWord(host, 'fileRefusedType', {
+        name
+      }) : reason === 'size' ? setWord(host, 'fileRefusedSize', {
+        name,
+        max: (0,_core_js_composition_file_size_mjs__WEBPACK_IMPORTED_MODULE_17__.formatFileSize)(maxSize)
+      }) : setWord(host, 'fileRefusedEmpty', {
+        name
+      });
+      globalThis.SF?.notify?.({
+        status: 'error',
+        title: setText(host, 'fileRefused'),
+        text: words,
+        source: 'sf-file-preview'
+      });
+    }
+
+    const picked = multiple ? taken : taken.slice(0, 1);
+    if (!picked.length) return;
+    if (!multiple && files.length) host.setFieldValue(field, null);
+    host.startFieldUpload(field, picked.map(file => ({
+      name: String(file.name ?? ''),
+      fileSize: Number(file.size ?? 0) || 0,
+      size: Number(file.size ?? 0) || 0,
+      mime: String(file.type ?? ''),
+      state: 'process',
+      progress: 0,
+      file
+    })));
   };
 
-  const readonly = field.readonly === true; // download-action and remove-action both read true when the attribute is
+  const pick = event => {
+    const input = event.currentTarget?.closest?.('.sf-file-preview-list')?.querySelector?.('.sf-file-preview-list-input');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  };
+
+  const label = field.label || field.key || '';
+  const addWords = field.uploadText || setText(host, multiple ? files.length || items.length ? 'fileAdd' : 'filesChoose' : files.length ? 'fileReplace' : 'fileChoose');
+  const dragWords = field.uploadHint || setText(host, multiple ? 'fileDragMany' : 'fileDragOne'); // The drag words go where a pointer can drag; the supporting line (or the
+  // formats line, as sf-file-upload fell back to it) stays on a touch screen.
+
+  const supporting = String(field.uploadSupportingText || field.formats || '').trim();
+  const replacing = !multiple && files.length > 0; // download-action and remove-action both read true when the attribute is
   // absent, so a file with no href has to say false rather than drop it.
 
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-        <div class="sf-field-file flex flex-col">
-            ${files.map((file, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+  const stored = files.map((file, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                 <sf-file-preview
                         file-name=${String(file.label ?? file.name ?? 'File')}
                         file-size=${String(file.size ?? '')}
@@ -7514,33 +8668,49 @@ function renderFileEdit(field, value, host) {
                         remove-label=${`${setText(host, 'removeFile')} ${file.label ?? file.name ?? ''}`.trim()}
                         @sf-file-preview-detach=${() => drop(index)}
                 ></sf-file-preview>
-            `)}
-
-            ${canUpload ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                        <sf-file-upload
-                                size=${EDIT_SIZE}
-                                name=${fieldName(field)}
-                                accept=${String(field.accept ?? '')}
-                                formats=${String(field.formats ?? '')}
-                                link-text=${field.uploadText || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                                text=${field.uploadHint || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                                supporting-text=${field.uploadSupportingText || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                                ?multiple=${multiple}
-                                ?disabled=${field.readonly === true}
-                                aria-label=${field.label || field.key || ''}
-                                ?invalid=${Boolean(EDIT_ERROR)}
-                                error-message=${EDIT_ERROR || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                                .items=${items}
-                                @sf-file-upload:select=${event => {
-    const picked = event.detail?.files;
-    const list = Array.isArray(picked) ? picked : [];
-    if (list.length) host.startFieldUpload(field, list);
-  }}
-                                @sf-file-upload:retry=${event => {
-    host.retryFieldUpload?.(field, Number(event.detail?.index ?? -1));
-  }}
-                        ></sf-file-upload>
-                    ` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            `);
+  const going = items.map((item, index) => {
+    const state = uploadState(item);
+    const name = String(item?.name ?? item?.file?.name ?? 'File');
+    const progress = Number(item?.progress);
+    return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+                <sf-file-preview
+                        file-name=${name}
+                        file-size=${String(item?.fileSize ?? item?.size ?? item?.file?.size ?? '')}
+                        mime-type=${String(item?.mime ?? item?.file?.type ?? '')}
+                        state=${state}
+                        value=${state === 'uploading' && Number.isFinite(progress) ? String(Math.round(progress)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        error-text=${state === 'error' ? String(item?.errorMessage ?? '') || lit__WEBPACK_IMPORTED_MODULE_0__.nothing : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        download-action="false"
+                        remove-action="false"
+                        @sf-file-preview-retry=${() => host.retryFieldUpload?.(field, index)}
+                ></sf-file-preview>
+            `;
+  });
+  if (!stored.length && !going.length && !adding) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+        <div class="sf-field-file sf-file-preview-list"
+             role="group"
+             aria-label=${label || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+             ?data-invalid=${Boolean(EDIT_ERROR)}
+             ${adding ? filesDropZone(take, readonly) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>
+            ${stored}
+            ${going}
+            ${adding ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+                        <div class="sf-file-preview-list-add">
+                            <sf-button size="1" appearance="ghost" scheme="primary"
+                                       icon-start=${replacing ? 'upload' : 'add'}
+                                       text=${addWords}
+                                       aria-label=${label ? `${addWords} ${label}`.trim() : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                                       @click=${pick}></sf-button>
+                            ${dragWords ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-file-preview-list-hint" data-drag title=${dragWords}>${dragWords}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                            ${supporting ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-file-preview-list-hint" title=${supporting}>${supporting}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        </div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${EDIT_ERROR ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-file-preview-list-message" role="alert">${EDIT_ERROR}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${adding ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<input type="file" class="sf-file-preview-list-input" tabindex="-1" aria-hidden="true"
+                                  accept=${field.accept ? String(field.accept) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                                  ?multiple=${multiple}
+                                  @change=${event => take(event.currentTarget?.files)}>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>
     `;
 } // The control a field is edited with, or null when the set has none for that
@@ -7599,7 +8769,7 @@ function renderEditField(field = {}, value, host, options = {}) {
   // there as in a form (FO3-4) -- hidden, nothing is drawn; not enabled,
   // its value as text; required as they say.
   if (field?.when && options?.values && typeof options.values === "object") {
-    const decided = (0,_conditions_js__WEBPACK_IMPORTED_MODULE_16__.fieldConditions)(field, options.values);
+    const decided = (0,_conditions_js__WEBPACK_IMPORTED_MODULE_20__.fieldConditions)(field, options.values);
     if (!decided.visible) return null;
     field = { ...field,
       required: decided.required,
@@ -7607,7 +8777,7 @@ function renderEditField(field = {}, value, host, options = {}) {
     };
   }
 
-  const asked = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).type;
+  const asked = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).type;
   const disabled = options?.disabled === true; // A field the person may not change is shown, not offered as a control that
   // refuses: the same rule for every type, so `readonly` means one thing
   // wherever the registry lists it.
@@ -7625,7 +8795,7 @@ function renderEditField(field = {}, value, host, options = {}) {
   const outerError = EDIT_ERROR;
   const outerWidth = EDIT_WIDTH;
   EDIT_SIZE = sizeOption(options);
-  EDIT_WIDTH = (0,_component_field_size__WEBPACK_IMPORTED_MODULE_9__.fieldWidth)((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.templateParam)(field, 'width'));
+  EDIT_WIDTH = (0,_component_field_size__WEBPACK_IMPORTED_MODULE_10__.fieldWidth)((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.templateParam)(field, 'width'));
   EDIT_ERROR = typeof options?.error === 'string' ? options.error.trim() : '';
   EDIT_DISABLED = disabled; // `options.picker: 'dropdown'`: the record, relation, user and paged lookup
   // fields drawn as before C139, a searchable sf-dropdown (until 2027-01-01).
@@ -7723,8 +8893,8 @@ function renderTextView(field, value, host) {
 
 
 function renderHtmlView(field, value) {
-  const clean = (0,_html_js__WEBPACK_IMPORTED_MODULE_12__.cleanHtml)(value);
-  return clean ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-field-view sf-field-html">${(0,lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_2__.unsafeHTML)(clean)}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  const clean = (0,_html_js__WEBPACK_IMPORTED_MODULE_13__.cleanHtml)(value);
+  return clean ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-field-view sf-field-html">${(0,lit_directives_unsafe_html_js__WEBPACK_IMPORTED_MODULE_3__.unsafeHTML)(clean)}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // A number in the page's language (set boundary study, 2026-11-17): «12,5 кг»
 // on a Russian page, «12.5 kg» on an English one, through Intl with every
 // digit the value has (decimal.js formatDecimal, never through a float on the
@@ -7736,7 +8906,7 @@ function numberText(field, value, host) {
   const formatted = host?.formatFieldValue?.(field, value);
   if (typeof formatted === 'string') return formatted;
   if (carriesText(value)) return value.text;
-  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatDecimal)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null)) || viewText(field, value, null);
+  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(scalarValue(value), (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null)) || viewText(field, value, null);
 } // A percent as the number's scale or meter (step 5), 0..100; else null.
 
 
@@ -7806,17 +8976,17 @@ function dateFormatOf(field) {
 
 function defaultDateText(field, value, host) {
   if (carriesText(value)) return null;
-  const parts = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitDateTime)(value);
+  const parts = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitDateTime)(value);
   if (!parts.known || !parts.date) return null;
   const [year, month, day] = parts.date.split('-').map(Number);
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
 
   try {
     const date = new Date(0);
     date.setUTCFullYear(year, month - 1, day);
     const type = field?.propertyType || field?.type || field?.dataType;
     const dateStyle = dateFormatOf(field);
-    if (type !== 'datetime' || !parts.time) return (0,_core_js_format_date_js__WEBPACK_IMPORTED_MODULE_5__.formatDate)(date, {
+    if (type !== 'datetime' || !parts.time) return (0,_core_js_format_date_js__WEBPACK_IMPORTED_MODULE_6__.formatDate)(date, {
       intl: {
         dateStyle,
         timeZone: 'UTC'
@@ -7825,7 +8995,7 @@ function defaultDateText(field, value, host) {
     }) || null;
     const [hours, minutes] = parts.time.split(':').map(Number);
     date.setUTCHours(hours, minutes, 0, 0);
-    return (0,_core_js_format_date_js__WEBPACK_IMPORTED_MODULE_5__.formatDate)(date, {
+    return (0,_core_js_format_date_js__WEBPACK_IMPORTED_MODULE_6__.formatDate)(date, {
       intl: {
         dateStyle,
         timeStyle: 'short',
@@ -7851,7 +9021,7 @@ function dateText(field, value, host) {
 
 
 function dateTimeAttribute(field, value) {
-  const parts = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitDateTime)(value);
+  const parts = (0,_datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitDateTime)(value);
   if (!parts.known || !parts.date) return '';
   const type = field?.propertyType || field?.type || field?.dataType;
   return type === 'datetime' && parts.time ? `${parts.date}T${parts.time}` : parts.date;
@@ -7874,7 +9044,7 @@ function renderChoiceView(field, value) {
   const options = field.options || field.filter?.options || field.constraints?.options;
   const option = Array.isArray(options) ? options.find(item => String(item?.value) === String(value)) : null;
   if (!option) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  const badge = (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_3__.optionBadgeLook)(option); // On the value's own text (owner remark 13, View list register VL-73): the
+  const badge = (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_4__.optionBadgeLook)(option); // On the value's own text (owner remark 13, View list register VL-73): the
   // badge takes the text it stands beside, its size and line (line="text"),
   // as the table's cell does since VL-54; it was a size down (14 beside a
   // value of 16). Secondary by its ink only. A word keeps the cell's room.
@@ -7919,7 +9089,7 @@ function renderChoicesView(field, value) {
             ${value.map(item => {
     if (!badges) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-tag root-class="flex-none" inline size=${VIEW_LINE} kind="default" text=${label(item)}></sf-tag>`;
     const option = optionOf(item);
-    const badge = option ? (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_3__.optionBadgeLook)(option) : null;
+    const badge = option ? (0,_helpers_option_badge_js__WEBPACK_IMPORTED_MODULE_4__.optionBadgeLook)(option) : null;
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-badge line=${VALUE_BADGE_LINE} root-style=${CELL_BADGE_ROOM} appearance=${badgeAppearanceOf(field)}
                         scheme=${badge?.scheme || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} hue=${badge?.hue || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} text=${label(item)}></sf-badge>`;
   })}
@@ -7973,6 +9143,12 @@ function renderLookupView(field, value) {
 } // The one place the view template is not a smaller edit control: a stored file
 // is shown with its own preview, which carries the download the view wants and
 // not the remove an edit does.
+// A file field read (owner choice A round 2, 2026-11-29): the field's files in
+// one framed list, a row each on the size 3 rung, the actions of every row in
+// one column (FK-10, FF-2: the list is the field's width, it was its content's
+// inside the value cell's flex row), the name on one line cut in the middle
+// (C455). The list look is sf-file-preview's (.sf-file-preview-list); the
+// card template keeps its pictures side by side.
 
 
 function renderFileView(field, value) {
@@ -7985,9 +9161,7 @@ function renderFileView(field, value) {
 
   const asImage = isImageField(field);
   const card = templateOf(field) === 'image_card';
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-        <span class="sf-field-view flex ${card ? 'flex-row' : 'flex-col'} gap-1/3">
-            ${files.map(file => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+  const rows = files.map(file => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                 <sf-file-preview
                         file-name=${String(file.label ?? file.name ?? 'File')}
                         file-size=${String(file.size ?? '')}
@@ -7999,9 +9173,9 @@ function renderFileView(field, value) {
                         download-action=${file.href ? 'true' : 'false'}
                         remove-action="false"
                 ></sf-file-preview>
-            `)}
-        </span>
-    `;
+            `);
+  if (card) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view flex flex-row gap-1/3">${rows}</span>`;
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-field-view sf-file-preview-list">${rows}</div>`;
 }
 
 const VIEW_RENDERERS = {
@@ -8041,36 +9215,36 @@ const VIEW_RENDERERS = {
 // not a number is left out.
 
 function renderTotalField(field = {}, values = [], host) {
-  const type = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).type;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null);
+  const type = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).type;
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host ?? null);
   const list = (Array.isArray(values) ? values : []).map(value => scalarValue(value));
 
   if (type === 'money') {
-    const totals = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.moneyTotals)(list, field, locale);
+    const totals = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.moneyTotals)(list, field, locale);
     return totals.length ? totals.map(total => total.text) : null;
   }
 
   if (type !== 'number') return null;
-  const numbers = list.filter(value => value !== null && value !== undefined && value !== '' && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(value).ok);
+  const numbers = list.filter(value => value !== null && value !== undefined && value !== '' && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(value).ok);
   if (!numbers.length) return null;
-  const sum = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.addDecimal)(numbers);
+  const sum = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.addDecimal)(numbers);
   if (sum === null) return null; // The total keeps the field's unit as the cells print it («13 шт»): a
   // number keeps its unit in every place (cards study CV-7; DEV, group build
   // 12 acceptance: the table footer printed a bare «26»).
 
-  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatDecimal)(sum, locale);
+  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(sum, locale);
   const unit = fieldUnit(field);
   return [unit ? `${text} ${unit}` : text];
 } // Whether a type is a number a table aligns to the end of the line with
 // figures of one width (the registry's `numeric`, C294 MP-12).
 
 function isNumericType(type) {
-  return Boolean((0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.typeEntry)(type)?.numeric);
+  return Boolean((0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.typeEntry)(type)?.numeric);
 } // A former type name (integer, compound) has the modes of the type it reads as.
 
 function propertyModes(type) {
-  const own = _registry_js__WEBPACK_IMPORTED_MODULE_6__.TYPE_ALIASES[type]?.type ?? type;
-  return (0,_registry_js__WEBPACK_IMPORTED_MODULE_6__.modesOf)(own, {
+  const own = _registry_js__WEBPACK_IMPORTED_MODULE_7__.TYPE_ALIASES[type]?.type ?? type;
+  return (0,_registry_js__WEBPACK_IMPORTED_MODULE_7__.modesOf)(own, {
     view: VIEW_RENDERERS,
     edit: EDIT_RENDERERS,
     cell: CELL_RENDERERS,
@@ -8086,7 +9260,7 @@ function fieldTemplate(field = {}) {
     type,
     template,
     params
-  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field);
+  } = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field);
   return {
     type,
     template,
@@ -8123,7 +9297,7 @@ function fieldTemplate(field = {}) {
 // One step, set once on the window (PH-7): FILTER_WINDOW_STEP.
 
 function windowStep() {
-  return _filter_window_js__WEBPACK_IMPORTED_MODULE_17__.FILTER_WINDOW_STEP;
+  return _filter_window_js__WEBPACK_IMPORTED_MODULE_21__.FILTER_WINDOW_STEP;
 }
 
 function renderConditionControl(field, host, conditions, selected) {
@@ -8132,7 +9306,7 @@ function renderConditionControl(field, host, conditions, selected) {
   // condition's words in the error ink; «задано» / «не задано» without a
   // colour; the menu without dots, the excluding rows in the same ink.
 
-  const excluding = operator => (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterConditionTone)(operator) === 'error';
+  const excluding = operator => (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterConditionTone)(operator) === 'error';
 
   const caption = JSON.stringify(`${setText(host, 'filterCondition')}: `);
   const style = `--sf-dropdown-band-caption: ${caption}${excluding(selected) ? '; --sf-dropdown-band-color: var(--sf-error); --sf-dropdown-band-hover-color: var(--sf-error-hover)' : ''}`;
@@ -8154,60 +9328,208 @@ function renderConditionControl(field, host, conditions, selected) {
       operator
     });
   }}></sf-dropdown>`;
-}
+} // The currency sign as the page writes it (C294), in the page's language,
+// English last (L10N-F2; localization standard §8): the window's node.
 
-function currencySign(field, host) {
-  const code = typeof field.currency === 'string' ? field.currency : field.currency?.code;
+
+function currencySign(code, host) {
   if (!code) return '';
 
   try {
-    return new Intl.NumberFormat((0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(host ?? null) || 'ru-RU', {
+    return new Intl.NumberFormat((0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host?.node ?? null) || 'en', {
       style: 'currency',
       currency: code
     }).formatToParts(0).find(part => part.type === 'currency')?.value || code;
   } catch {
     return code;
   }
-} // The value row (C313 (4)): where the search would stand, at its height, on
-// the window background with no frame -- one field, or two read as words,
-// «от … до …». The row's line turns primary while a field in it has the focus,
-// as the search's does.
+} // The value area (owner decision C444 (1), amending C313 (4); draft
+// view-filtering §4.1, §4.2): under the band, at the window's inset (16,
+// 12 compact, as the footer and the rows' text, C397), only what the
+// condition needs -- one bordered field, two side by side «От» «До», a day,
+// a range, a number of days -- with the system's gap between the fields.
+// Every value field is a bordered control of the size ladder (40, 32
+// compact, 36 on a phone); none is plain or filled.
 
 
-const VALUE_ROW_STYLE = 'min-block-size: calc(var(--sf-ui-1--control-height) + 2 * var(--sf-space-1\\/4)); padding: var(--sf-space-1\\/4) calc(var(--sf-space-1\\/4) + var(--sf-space-1\\/2)); box-sizing: border-box; color: var(--sf-on-surface-variant)';
+const WINDOW_INSET = 'calc(var(--sf-space-1\\/4) + var(--sf-space-1\\/2))';
 
-function valueRow(content) {
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-filter-window-value flex items-cross-center gap-1/3" style=${VALUE_ROW_STYLE}>${content}</div>`;
-}
-
-function renderStringWindow(field, host, value, operator) {
-  return valueRow((0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input size=${windowStep()} appearance="plain" root-class="flex-1 min-w-0" aria-label=${`${field.label || field.key}: ${host.getFilterOperatorLabel(operator)}`}
-            placeholder=${setText(host, 'filterTextPlaceholder')}
-            value=${typeof value.value === 'string' ? value.value : ''} name="sf_filter_${field.key || 'text'}"
-            @change=${event => host.patchTempFilterValue(field.key, {
-    operator,
-    value: event.target?.value || ''
-  })}></sf-input>`);
-} // A number or an amount (C294: an amount is compared inside its currency,
-// whose sign the fields carry): «от … до …», or one field.
+function valueArea(content) {
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-filter-window-value flex flex-col gap-1/2 min-w-0" style=${`padding: ${WINDOW_INSET}`}>${content}</div>`;
+} // A line of words in the window (a secret not searched by its value, a
+// compound searched by its parts, the time zone of a date and time): at the
+// value area's inset, in the quiet ink.
 
 
-function renderNumberWindow(field, host, value, operator) {
-  const sign = currencySign(field, host);
+function windowNote(text) {
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<p class="sf-filter-window-note sf-text-1 text-on-surface-variant m-0" style=${`padding: ${WINDOW_INSET}`}>${text}</p>`;
+} // One bordered field of the window. A field under the band has no label
+// (the band names it, §4.2) unless it carries a unit (§4.3, «Значение, %»);
+// its placeholder says what to type, never a unit.
 
-  const named = text => sign ? `${text}, ${sign}` : text;
+
+function windowInput(field, {
+  label = '',
+  aria = '',
+  placeholder = '',
+  value = '',
+  inputmode = '',
+  name = '',
+  invalid = false,
+  change
+}) {
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input size=${windowStep()} appearance="bordered" root-class="flex-1 min-w-0"
+            label=${label || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} aria-label=${label ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : aria || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} placeholder=${placeholder || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            inputmode=${inputmode || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} value=${value ?? ''} ?invalid=${invalid}
+            name=${`sf_filter_${field.key || 'value'}${name}`} @change=${change}></sf-input>`;
+} // What to type in a text-family field (§2): a word, a part of a code, a
+// number, the digits of a phone, an address, a domain.
+
+
+const TEXT_PLACEHOLDERS = Object.freeze({
+  text: 'filterTextPlaceholder',
+  code: 'filterCodePlaceholder',
+  identifier: 'filterIdentifierPlaceholder',
+  phone: 'filterPhonePlaceholder',
+  email: 'filterEmailPlaceholder',
+  url: 'filterUrlPlaceholder'
+}); // The text family (§2): text, code, identifier, phone, email, url. One
+// bordered field with the type's keyboard; a phone is sent as E.164 or its
+// digits (FO-3); an identifier's «любой из» takes a pasted list, split at
+// spaces, commas, semicolons and line ends.
+
+function renderTextWindow(field, host, value, operator, search) {
+  const label = field.label || field.key;
+  const type = _search_types_js__WEBPACK_IMPORTED_MODULE_23__.SEARCH_TYPES[search];
+  const aria = `${label}: ${host.getFilterOperatorLabel(operator)}`;
+
+  if (operator === 'in') {
+    const values = Array.isArray(value.values) ? value.values : [];
+    return valueArea((0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${windowInput(field, {
+      aria,
+      placeholder: setText(host, 'filterManyPlaceholder'),
+      inputmode: type.inputmode,
+      value: values.join(', '),
+      change: event => {
+        const text = String((event.currentTarget ?? event.target)?.value ?? '');
+        host.patchTempFilterValue(field.key, {
+          operator,
+          value: undefined,
+          values: text.split(/[\s,;]+/u).filter(Boolean)
+        });
+      }
+    })}
+            <span class="sf-filter-window-hint sf-text-1/2 text-on-surface-variant">${setText(host, 'filterManyHint')}</span>`);
+  }
+
+  const shown = search === 'phone' ? phoneFilterShown(value.value) : typeof value.value === 'string' ? value.value : '';
+  return valueArea(windowInput(field, {
+    aria,
+    inputmode: type.inputmode,
+    value: shown,
+    placeholder: setText(host, operator === 'domain' ? 'filterDomainPlaceholder' : TEXT_PLACEHOLDERS[search]),
+    change: event => {
+      const input = event.currentTarget ?? event.target;
+      let text = String(input?.value ?? '');
+
+      if (search === 'phone') {
+        text = (0,_phone_js__WEBPACK_IMPORTED_MODULE_19__.phoneSearchText)(text);
+        const again = phoneFilterShown(text);
+        if (input && input.value !== again) input.value = again;
+      }
+
+      host.patchTempFilterValue(field.key, {
+        operator,
+        value: text.trim(),
+        values: undefined
+      });
+    }
+  }));
+} // The unit a number's labels carry (§4.3): a money field its currency's sign,
+// a number its `unit`, a percent «%»; rows none (they are counted).
+
+
+function searchUnit(field, host, search, currency) {
+  if (search === 'money') return currencySign(currency, host);
+  if (search === 'rows') return '';
+  const unit = fieldUnit(field);
+  if (unit) return unit;
+  return (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterTypeOf)(field) === 'percent' ? '%' : '';
+} // A number, an amount, a count of rows (§2 number, money, rows; C294): «от
+// … до …» as two bordered fields «От, ₽» «До, ₽» side by side, or one; the
+// unit in the labels, never in a placeholder or inside the field (C444 (1)).
+// A money field with several currencies asks «Валюта» first and compares
+// inside it (C294); a fixed currency is the field's. What is typed is read
+// as a person means it («1 234,50», «1,234.50») and sent as a decimal string.
+
+
+function renderNumberWindow(field, host, value, operator, search) {
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host?.node ?? null);
+  const fixed = search === 'money' ? fixedCurrency(field) : null;
+  const currencies = search === 'money' && !fixed ? fieldCurrencies(field) : null;
+  const listed = Array.isArray(field.currencies) || typeof field.currencies === 'string';
+  const currency = fixed || (currencies && currencies.includes(value.currency) ? value.currency : currencies && currencies.includes(field.defaultCurrency) ? field.defaultCurrency : currencies && listed ? currencies[0] : '');
+  const unit = searchUnit(field, host, search, currency);
+
+  const named = text => unit ? `${text}, ${unit}` : text;
 
   const label = field.label || field.key;
+  const inputmode = _search_types_js__WEBPACK_IMPORTED_MODULE_23__.SEARCH_TYPES[search].inputmode;
+
+  const withCurrency = patch => currencies ? { ...patch,
+    currency: currency || undefined
+  } : patch;
+
+  const read = event => {
+    const input = event.currentTarget ?? event.target;
+    const answer = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(String(input?.value ?? ''), {
+      locale,
+      currency: currency || null
+    });
+
+    if (input) {
+      input.toggleAttribute('invalid', !answer.ok);
+      if (answer.ok) input.removeAttribute('error-message');else input.setAttribute('error-message', setText(host, 'notNumber'));
+    }
+
+    return answer.ok ? answer.value ?? '' : null;
+  };
+
+  const shown = one => one === '' || one === null || one === undefined ? '' : (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.restingDecimal)(one, locale, 0) || String(one);
+
+  const choice = currencies ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-dropdown class="sf-filter-window-currency" size=${windowStep()} appearance="bordered" mode="select"
+            label=${setText(host, 'currency')} placeholder=${setText(host, 'currency')} search=${currencies.length > 12 ? 'true' : 'false'}
+            .options=${currencies.map(code => ({
+    type: 'text',
+    value: code,
+    text: `${code} ${currencySign(code, host)}`.trim(),
+    selected: code === currency
+  }))}
+            @change=${event => {
+    if (event.target !== event.currentTarget) return;
+    const code = event.detail?.values?.[0] || event.detail?.value;
+    if (code && code !== currency) host.patchTempFilterValue(field.key, {
+      operator,
+      currency: code
+    });
+  }}></sf-dropdown>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 
   if (operator !== 'between') {
     const one = Array.isArray(value.value) ? value.value[0] : value.value;
-    return valueRow((0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input size=${windowStep()} appearance="plain" root-class="flex-1 min-w-0" inputmode="decimal"
-                aria-label=${named(`${label}: ${host.getFilterOperatorLabel(operator)}`)} placeholder=${sign || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                value=${one ?? ''} name="sf_filter_${field.key || 'number'}"
-                @change=${event => host.patchTempFilterValue(field.key, {
-      operator,
-      value: event.target?.value || ''
-    })}></sf-input>`);
+    return valueArea((0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${choice}${windowInput(field, {
+      label: unit ? named(setText(host, 'filterValue')) : '',
+      aria: `${label}: ${host.getFilterOperatorLabel(operator)}`,
+      inputmode,
+      value: shown(one),
+      change: event => {
+        const next = read(event);
+        if (next !== null) host.patchTempFilterValue(field.key, withCurrency({
+          operator,
+          value: next,
+          values: undefined
+        }));
+      }
+    })}`);
   }
 
   const range = Array.isArray(value.value) ? value.value : [value.value ?? '', ''];
@@ -8215,33 +9537,120 @@ function renderNumberWindow(field, host, value, operator) {
   const patch = (index, next) => {
     const both = [range[0] ?? '', range[1] ?? ''];
     both[index] = next || '';
-    host.patchTempFilterValue(field.key, {
+    host.patchTempFilterValue(field.key, withCurrency({
       operator,
-      value: both
-    });
+      value: both,
+      values: undefined
+    }));
   };
 
-  const from = setText(host, 'rangeFromWord');
-  const to = setText(host, 'rangeToWord');
-  return valueRow((0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-filter-window-word" aria-hidden="true">${from}</span>
-        <sf-input size=${windowStep()} appearance="plain" root-class="flex-1 min-w-0" inputmode="decimal" placeholder=${sign || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                  aria-label=${named(`${label}: ${from}`)} value=${range[0] ?? ''} name="sf_filter_${field.key || 'number'}" @change=${event => patch(0, event.target?.value)}></sf-input>
-        <span class="sf-filter-window-word" aria-hidden="true">${to}</span>
-        <sf-input size=${windowStep()} appearance="plain" root-class="flex-1 min-w-0" inputmode="decimal" placeholder=${sign || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                  aria-label=${named(`${label}: ${to}`)} value=${range[1] ?? ''} name="sf_filter_${field.key || 'number'}_second" @change=${event => patch(1, event.target?.value)}></sf-input>`);
-} // A boolean (C310, C312 (2), C313 (5)): Да / Нет / Не задано, one choice, no
-// condition band and no search; a press applies, as a menu item does, with
-// no footer. While a condition is set, «Снять условие» is the last row.
+  const from = setText(host, 'rangeFrom');
+  const to = setText(host, 'rangeTo');
+  return valueArea((0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${choice}<div class="sf-filter-window-pair flex gap-1/2 items-cross-start min-w-0">
+            ${windowInput(field, {
+    label: named(from),
+    inputmode,
+    value: shown(range[0]),
+    change: event => {
+      const next = read(event);
+      if (next !== null) patch(0, next);
+    }
+  })}
+            ${windowInput(field, {
+    label: named(to),
+    inputmode,
+    value: shown(range[1]),
+    name: '_second',
+    change: event => {
+      const next = read(event);
+      if (next !== null) patch(1, next);
+    }
+  })}
+        </div>`);
+} // The time zone a date and time is compared in (§4.5, VL-135): no zone id in
+// the window; when the request's zone is not the person's own, it is said
+// once in words, in the page's language («по времени: Турция»).
+
+
+function zoneWords(host) {
+  const asked = dateFilterContext(host).timeZone;
+  let own = '';
+
+  try {
+    own = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    own = '';
+  }
+
+  if (!asked || asked === own) return '';
+  let zone = '';
+
+  try {
+    zone = new Intl.DateTimeFormat((0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(host?.node ?? null), {
+      timeZone: asked,
+      timeZoneName: 'longGeneric'
+    }).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value || '';
+  } catch {
+    zone = '';
+  }
+
+  return zone ? setWord(host, 'dateByDayZone', {
+    zone
+  }) : '';
+} // A date, a date and time, a time (§2; C293 kept): the conditions of the
+// date filter in the band -- the window's common top (VL-134, VL-136), not
+// the former «Условие» dropdown with its label at the window's edge -- and
+// under it only what the condition needs, in bordered fields at the value
+// area's inset. Choosing a condition writes its own starting value (DF-2).
+
+
+function renderDateWindow(field, host, value, search) {
+  const node = host?.node ?? host;
+  const list = (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterConditions)(field);
+  const asked = value.operator ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionOf)(field, value) : null;
+  const current = asked ?? defaultDateCondition(field, list);
+  const held = asked ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.normalizeFilterEntry)(value).value : value.value;
+
+  const patch = next => host.patchTempFilterValue(field.key, next);
+
+  const caption = JSON.stringify(`${setText(host, 'filterCondition')}: `);
+  const band = (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-dropdown class="sf-filter-window-condition" size=${windowStep()} appearance="band" mode="select"
+            search=${list.length >= 10 ? 'true' : 'false'} list-width="trigger" aria-label=${setText(host, 'filterCondition')}
+            data-tone="neutral" style=${`--sf-dropdown-band-caption: ${caption}`}
+            .options=${list.map(item => ({
+    value: item.key,
+    text: (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionLabel)(node, item),
+    label: (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionLabel)(node, item)
+  }))}
+            value=${current.key}
+            @change=${event => {
+    if (event.target !== event.currentTarget) return;
+    const key = event.detail?.values?.[0] || event.detail?.value || current.key;
+    const next = list.find(item => item.key === key);
+    if (!next || asked && next.key === current.key) return;
+    patch({
+      operator: next.operator,
+      value: (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionValue)(next, {
+        value: held
+      })
+    });
+  }}></sf-dropdown>`;
+  const zone = search === 'datetime' ? zoneWords(host) : '';
+  const area = current.need === 'none' ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : valueArea(renderDateConditionValue(field, host, current, held, patch));
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${band}${area}${zone ? windowNote(zone) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}`;
+} // A boolean (owner decision C444 (2), amending C312 (2); draft §4.6, VL-137):
+// rows «Да», «Нет», «Не задано» (or the field's own words) with checks at the
+// end, several at once («нет или не задано»), and the footer's «Применить»;
+// no band and no search. The value is {operator: 'in', values: [true, false,
+// null]}.
 
 
 function renderBooleanWindow(field, host, value) {
   const words = {
-    yes: field.trueText ?? field.labels?.true ?? setText(host, 'yes'),
-    no: field.falseText ?? field.labels?.false ?? setText(host, 'no')
+    yes: field.trueText ?? field.labels?.true ?? field.templateParams?.trueText ?? setText(host, 'yes'),
+    no: field.falseText ?? field.labels?.false ?? field.templateParams?.falseText ?? setText(host, 'no')
   };
-  const operator = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterCondition)(field, value);
-  const one = Array.isArray(value.values) ? value.values[0] : value.value;
-  const chosen = operator === 'empty' ? 'empty' : one === true || String(one) === 'true' ? 'true' : one === false || String(one) === 'false' ? 'false' : '';
+  const held = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterBooleanValues)(value).map(one => one === null ? 'null' : String(one));
   const items = [{
     value: 'true',
     label: words.yes
@@ -8249,43 +9658,167 @@ function renderBooleanWindow(field, host, value) {
     value: 'false',
     label: words.no
   }, {
-    value: 'empty',
+    value: 'null',
     label: setText(host, 'filterNotSet')
   }];
-  if (chosen) items.push({
-    value: 'reset',
-    label: setText(host, 'filterRemoveCondition')
-  });
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input-choice appearance="list" flow="column" panel aria-label=${field.label || field.key || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            control-position="end"
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input-choice class="sf-filter-window-checks" appearance="list" flow="column" multiple panel
+            aria-label=${field.label || field.key || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} control-position="end"
             .items=${items}
-            .value=${chosen}
+            .value=${held}
             @change=${event => {
-    const next = event.detail?.value ?? event.detail?.values?.[0] ?? '';
-    const patch = next === 'empty' ? {
-      operator: 'empty',
+    const next = Array.isArray(event.detail?.values) ? event.detail.values : [];
+    const values = next.map(one => one === 'null' ? null : one === 'true');
+    host.patchTempFilterValue(field.key, values.length ? {
+      operator: 'in',
+      values,
+      value: undefined
+    } : {
+      operator: undefined,
+      values: undefined,
+      value: undefined
+    });
+  }}></sf-input-choice>`;
+} // A secret (owner decision C444 (3); draft §4.7, VL-146): never searched by
+// its value. Offered only when the host turns presence on (filter.presence:
+// true): then two rows «Задан», «Не задан» with checks; without it the
+// window says that it is not searched (a host should not offer the field,
+// filterOffered).
+
+
+function renderSecretWindow(field, host, value) {
+  const note = windowNote(setText(host, 'filterSecretNote'));
+  if (field.filter?.presence !== true) return note;
+  const operator = value.operator ? (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterOperatorOf)(value.operator) : '';
+  const held = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterValueless)(operator) ? [operator] : [];
+  const items = [{
+    value: 'not_empty',
+    label: setText(host, 'passwordSet')
+  }, {
+    value: 'empty',
+    label: setText(host, 'passwordUnset')
+  }];
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${note}<sf-input-choice class="sf-filter-window-checks" appearance="list" flow="column" multiple panel
+            aria-label=${field.label || field.key || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} control-position="end"
+            .items=${items}
+            .value=${held}
+            @change=${event => {
+    const next = Array.isArray(event.detail?.values) ? event.detail.values : [];
+    host.patchTempFilterValue(field.key, {
+      operator: next.length === 1 ? next[0] : undefined,
       value: undefined,
       values: undefined
-    } : {
-      operator: 'eq',
-      value: next === 'true',
-      values: undefined
-    };
-    if (next === 'reset') host.resetFilter?.();else if (typeof host.applyTempFilterValue === 'function') host.applyTempFilterValue(field.key, patch);else host.patchTempFilterValue(field.key, patch);
+    });
   }}></sf-input-choice>`;
+} // A colour palette's names (C450, draft §4.4, VL-138): a row shows the
+// swatch and the colour's name, never its code. A palette without names is
+// the host's error, said once on the console; its rows then read «Цвет 1…N».
+
+
+const UNNAMED_PALETTES = new WeakSet();
+
+function colourOptions(field, host) {
+  const given = Array.isArray(field.filter?.options) ? field.filter.options : Array.isArray(field.swatches) ? field.swatches : Array.isArray(field.templateParams?.swatches) ? field.templateParams.swatches : [];
+
+  const code = text => /^#?[0-9a-f]{3,8}$/iu.test(String(text ?? '').trim());
+
+  let unnamed = false;
+  const options = given.map(one => typeof one === 'string' ? {
+    value: one
+  } : one).filter(one => one && (one.value ?? one.color)).map((one, at) => {
+    const value = String(one.value ?? one.color);
+    const name = one.label ?? one.title ?? one.name;
+    const named = name && !code(name) && name !== value;
+    if (!named) unnamed = true;
+    return { ...one,
+      value,
+      label: named ? String(name) : setWord(host, 'colourUnnamed', {
+        n: at + 1
+      }),
+      color: one.color ?? value
+    };
+  });
+
+  if (unnamed && given.length && !UNNAMED_PALETTES.has(given)) {
+    UNNAMED_PALETTES.add(given);
+    console.error(`sf-field-renderers: the palette of «${field.key ?? field.label ?? ''}» has colours without names; a filter row shows a colour's name, not its code (view-filtering §4.4, C450).`);
+  }
+
+  return options;
+} // A file is searched by its kind (§2 file, VL-139): image, document, table,
+// archive, other, or the host's own kinds (filter.kinds); never by its
+// name, so a host's options of file names are not drawn.
+
+
+function fileKindOptions(field, host) {
+  const kinds = Array.isArray(field.filter?.kinds) && field.filter.kinds.length ? field.filter.kinds : _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.FILE_KINDS;
+  return kinds.map(one => typeof one === 'string' ? {
+    value: one,
+    label: setText(host, `fileKind_${one}`)
+  } : one);
+} // The person's own row (§2 reference, R43): a user field's list puts «Я»
+// first (@me; the host resolves it) unless filter.me is false or the host
+// already gives it.
+
+
+const ME = '@me';
+
+function referenceOptions(field, host) {
+  const options = Array.isArray(field.filter?.options) ? field.filter.options : [];
+  if ((0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterTypeOf)(field) !== 'user' || field.filter?.me === false || options.some(one => String(one?.value ?? one?.id) === ME)) return null;
+  const own = typeof field.filter?.me === 'object' && field.filter.me ? field.filter.me : {};
+  return [{
+    value: ME,
+    label: own.label ?? setText(host, 'filterMe'),
+    ...(own.avatar ? {
+      avatar: own.avatar
+    } : {})
+  }, ...options];
+} // The list a list search type draws (§2): the kinds of a file, the named
+// swatches of a colour, «Я» first for a person.
+
+
+function listField(field, host, search) {
+  const filter = field.filter || {};
+  if (search === 'file') return { ...field,
+    filter: { ...filter,
+      options: fileKindOptions(field, host),
+      provider: null,
+      defaultOperator: 'kind_in'
+    }
+  };
+  if (search === 'colour') return { ...field,
+    filter: { ...filter,
+      options: colourOptions(field, host),
+      optionRenderer: filter.optionRenderer ?? 'swatch'
+    }
+  };
+
+  if (search === 'reference') {
+    const options = referenceOptions(field, host);
+    if (options) return { ...field,
+      filter: { ...filter,
+        options
+      }
+    };
+  }
+
+  return field;
 }
-/** A filter field's window content (C310, C313): the condition band, then what it needs. */
+/** A filter field's window content (C310, C313, C444): the condition band, then only what the condition needs, per search type. */
 
 
 function renderFilterWindowField(field = {}, host) {
-  const kind = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterKindOf)(field);
-  if (kind === 'own') return renderFilterField(field, host);
-  const value = host.getFilterControlValue(field.key) || {};
-  if (kind === 'boolean') return windowFields(host, renderBooleanWindow(field, host, value));
-  const conditions = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterConditions)(field);
-  const operator = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterCondition)(field, value);
-  const control = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterValueless)(operator) ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : kind === 'string' ? renderStringWindow(field, host, value, operator) : kind === 'number' ? renderNumberWindow(field, host, value, operator) : renderChoiceFilterControl(field, host);
-  return windowFields(host, (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${renderConditionControl(field, host, conditions, operator)}${control}`);
+  const search = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterSearchTypeOf)(field);
+  const control = _search_types_js__WEBPACK_IMPORTED_MODULE_23__.SEARCH_TYPES[search].control;
+  const value = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.normalizeFilterOperator)(host.getFilterControlValue(field.key) || {}) || {};
+  if (search === 'none') return windowFields(host, windowNote(setText(host, 'filterNotSearchable')));
+  if (search === 'secret') return windowFields(host, renderSecretWindow(field, host, value));
+  if (search === 'boolean') return windowFields(host, renderBooleanWindow(field, host, value));
+  if (control === 'date') return windowFields(host, renderDateWindow(field, host, value, search));
+  const conditions = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterConditions)(field);
+  const operator = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterCondition)(field, value);
+  const content = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterValueless)(operator) ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : control === 'input' ? renderTextWindow(field, host, value, operator, search) : control === 'number' ? renderNumberWindow(field, host, value, operator, search) : renderChoiceFilterControl(listField(field, host, search), host);
+  return windowFields(host, (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${renderConditionControl(field, host, conditions, operator)}${content}`);
 } // The window's parts reach its edges (C313): the band, the search's and the
 // list's hairlines. A phone's sheet pads its body; there they reach past that
 // inset to the sheet's edges, as the popover's do to its own, and the rows
@@ -8296,41 +9829,82 @@ function windowFields(host, content) {
   const style = host.sheet ? 'min-block-size: 0; margin-inline: calc(-1 * var(--sf-drawer--inset-start)) calc(-1 * var(--sf-drawer--inset-end))' : 'min-block-size: 0';
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-filter-window-fields flex flex-col" style=${style}>${content}</div>`;
 }
-/** A filter field's window opened from any control (FO-5, filter-window.js): settles {action: 'apply' | 'reset', value} or null. */
+/** A filter field's window opened from any control (FO-5, filter-window.js): settles {action: 'apply' | 'reset', value} or null; the value in the shape of its operator (§3). */
 
 
 function openFilterWindow(options = {}) {
   const field = options.field || {};
-  return (0,_filter_window_js__WEBPACK_IMPORTED_MODULE_17__.filterWindowOpen)({
-    width: (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterWidth)(field),
-    kind: (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterKindOf)(field),
+  const search = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterSearchTypeOf)(field);
+  return (0,_filter_window_js__WEBPACK_IMPORTED_MODULE_21__.filterWindowOpen)({
+    width: (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterWidth)(field),
     ...options,
+    value: (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.normalizeFilterOperator)(options.value || {}) || {},
+    // The words of the conditions are the search type's (filter-window.js).
+    kind: search,
     renderControl: renderFilterWindowField,
-    // A boolean applies on a press and has no footer (C312 (2)).
-    footer: (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterKindOf)(field) !== 'boolean',
+    // Every window has «Применить» and «Сбросить» (C444 (2): the boolean
+    // too), except one that searches nothing.
+    footer: !(search === 'none' || search === 'secret' && field.filter?.presence !== true),
     // «Применить (N)»: the chosen values of a list condition only (C310).
-    count: value => (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterKindOf)(field) === 'own' ? Array.isArray(value?.values) ? value.values.length : 0 : (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterCount)(field, value)
-  });
+    count: value => (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterCount)(field, value)
+  }).then(answer => answer?.action === 'apply' ? { ...answer,
+    value: (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterEntryOf)(field, answer.value)
+  } : answer);
 }
 /**
  * What a filter field button shows after applying (C300, C310), for the
  * list head that draws it: {active, count, words} -- the colour while
- * active, the number only for a list condition, the words for its tooltip.
+ * active, the number only for a list condition, the words for its tooltip
+ * (draft §4.9): «любой из Новый, Ждёт оплаты», «нет или не задано», «от
+ * 10 000 до 50 000 ₽», «на этой неделе».
  */
 
 function filterFieldSummary(field = {}, value = {}, node = null) {
-  const options = Array.isArray(field.filter?.options) ? field.filter.options : [];
-  const names = new Map(options.map(option => [String(option.value ?? option.id ?? option.key ?? option.label), option.label || option.title || String(option.value ?? '')]));
-  return (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterSummary)(field, value, {
-    label: operator => (0,_filter_window_js__WEBPACK_IMPORTED_MODULE_17__.filterOperatorLabel)(operator, node, (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterKindOf)(field)),
+  const search = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterSearchTypeOf)(field);
+
+  const words = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageText)(SET_TEXT, key, node, SET_NAME);
+
+  if (_search_types_js__WEBPACK_IMPORTED_MODULE_23__.SEARCH_TYPES[search].control === 'date') {
+    const active = (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterActive)(field, value);
+    return {
+      active,
+      count: 0,
+      words: active ? (0,_date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateConditionPhrase)(field, value, node) : ''
+    };
+  }
+
+  const listed = search === 'file' ? fileKindOptions(field, {
+    node,
+    getFieldText: words
+  }) : search === 'colour' ? colourOptions(field, {
+    node,
+    getFieldText: words
+  }) : [...(referenceOptions(field, {
+    node,
+    getFieldText: words
+  }) ?? (Array.isArray(field.filter?.options) ? field.filter.options : []))];
+  const names = new Map(listed.map(option => [String(option.value ?? option.id ?? option.key ?? option.label), option.label || option.title || String(option.value ?? '')]));
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const numeric = _search_types_js__WEBPACK_IMPORTED_MODULE_23__.SEARCH_TYPES[search].control === 'number';
+  const currency = search === 'money' ? value?.currency || fixedCurrency(field) : '';
+  return (0,_filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterSummary)(field, value, {
+    label: operator => (0,_filter_window_js__WEBPACK_IMPORTED_MODULE_21__.filterOperatorLabel)(operator, node, search),
     name: one => names.get(one) ?? one,
-    yes: field.trueText ?? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageText)(SET_TEXT, 'yes', node, SET_NAME),
-    no: field.falseText ?? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageText)(SET_TEXT, 'no', node, SET_NAME)
+    format: one => numeric ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(one, locale) || one : one,
+    yes: field.trueText ?? words('yes'),
+    no: field.falseText ?? words('no'),
+    notSet: words('filterNotSet'),
+    or: words('filterOr'),
+    from: words('rangeFromWord'),
+    to: words('rangeToWord'),
+    unit: numeric ? searchUnit(field, {
+      node
+    }, search, currency) : ''
   });
 }
 
 function renderViewField(field = {}, value, host, options = {}) {
-  const asked = (0,_templates_js__WEBPACK_IMPORTED_MODULE_8__.resolveField)(field).type;
+  const asked = (0,_templates_js__WEBPACK_IMPORTED_MODULE_9__.resolveField)(field).type;
   const renderer = VIEW_RENDERERS[asked];
   if (!renderer) return null;
   const outer = VIEW_LINE;
@@ -8362,7 +9936,7 @@ if (typeof window !== 'undefined') {
     renderTotalField,
     FILTER_RENDERERS,
     // The nine number conditions in the filter's order (C294).
-    NUMBER_FILTER_OPERATORS: _registry_js__WEBPACK_IMPORTED_MODULE_6__.NUMBER_FILTER_OPERATORS,
+    NUMBER_FILTER_OPERATORS: _registry_js__WEBPACK_IMPORTED_MODULE_7__.NUMBER_FILTER_OPERATORS,
     isNumericType,
     // Decimal strings as the set reads and shows them (C294): the View
     // set's items, compound and ru.requisites call these instead of
@@ -8372,75 +9946,86 @@ if (typeof window !== 'undefined') {
     // compare(a, b) work by the digits; totals(values, field) sums money
     // per currency; currency(code, locale, display) is {sign, before, minor}.
     decimal: {
-      format: (value, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatDecimal)(value, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(null)),
-      money: (value, field = {}, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatMoney)(value, field, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(null)),
-      percent: (value, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.formatPercent)(value, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(null)),
-      read: (text, options = {}) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.readTypedDecimal)(text, {
-        locale: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(null),
+      format: (value, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatDecimal)(value, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(null)),
+      money: (value, field = {}, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatMoney)(value, field, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(null)),
+      percent: (value, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.formatPercent)(value, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(null)),
+      read: (text, options = {}) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.readTypedDecimal)(text, {
+        locale: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(null),
         ...options
       }),
-      add: _decimal_js__WEBPACK_IMPORTED_MODULE_14__.addDecimal,
-      compare: _decimal_js__WEBPACK_IMPORTED_MODULE_14__.compareDecimal,
-      totals: (values, field = {}, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.moneyTotals)(values, field, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(null)),
-      currency: (code, locale, display) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_14__.currencyOf)(code, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageLocale)(null), display)
+      add: _decimal_js__WEBPACK_IMPORTED_MODULE_18__.addDecimal,
+      compare: _decimal_js__WEBPACK_IMPORTED_MODULE_18__.compareDecimal,
+      totals: (values, field = {}, locale) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.moneyTotals)(values, field, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(null)),
+      currency: (code, locale, display) => (0,_decimal_js__WEBPACK_IMPORTED_MODULE_18__.currencyOf)(code, locale || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(null), display)
     },
     // The date filter's rules (C293): the chip's words, when an entry is
     // empty, the request with its context, a period's days.
     dateFilter: {
-      conditions: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateFilterConditions,
-      chipText: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.dateFilterChipText,
-      isEmptyEntry: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.isEmptyFilterEntry,
-      normalizeEntry: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.normalizeFilterEntry,
-      requestContext: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.filterRequestContext,
-      buildRequest: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.buildFilterRequest,
-      resolvePeriod: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.resolveDatePeriod,
-      periods: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_PERIODS,
-      futurePeriods: _date_filter_js__WEBPACK_IMPORTED_MODULE_20__.DATE_FUTURE_PERIODS
+      conditions: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterConditions,
+      chipText: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.dateFilterChipText,
+      isEmptyEntry: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.isEmptyFilterEntry,
+      normalizeEntry: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.normalizeFilterEntry,
+      requestContext: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.filterRequestContext,
+      buildRequest: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.buildFilterRequest,
+      resolvePeriod: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.resolveDatePeriod,
+      periods: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_PERIODS,
+      futurePeriods: _date_filter_js__WEBPACK_IMPORTED_MODULE_25__.DATE_FUTURE_PERIODS
     },
     // A datetime's value read and written back, for a host that draws its
     // own control: split(value), compose(stored, {date, time}),
     // normalizeTime(text); and a time of day's: splitTime(value),
     // composeTime(stored, text).
     dateTime: {
-      split: _datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitDateTime,
-      compose: _datetime_js__WEBPACK_IMPORTED_MODULE_10__.composeDateTime,
-      normalizeTime: _datetime_js__WEBPACK_IMPORTED_MODULE_10__.normalizeTime,
-      splitTime: _datetime_js__WEBPACK_IMPORTED_MODULE_10__.splitTime,
-      composeTime: _datetime_js__WEBPACK_IMPORTED_MODULE_10__.composeTime
+      split: _datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitDateTime,
+      compose: _datetime_js__WEBPACK_IMPORTED_MODULE_11__.composeDateTime,
+      normalizeTime: _datetime_js__WEBPACK_IMPORTED_MODULE_11__.normalizeTime,
+      splitTime: _datetime_js__WEBPACK_IMPORTED_MODULE_11__.splitTime,
+      composeTime: _datetime_js__WEBPACK_IMPORTED_MODULE_11__.composeTime
     },
     // A field's when (FO-3): fieldConditions(field, values) answers
     // {visible, required, enabled} over the values on screen;
     // editable(field, values) whether a single-field edit opens (FO3-4).
     conditions: {
-      evaluate: _conditions_js__WEBPACK_IMPORTED_MODULE_16__.evaluateCondition,
-      field: _conditions_js__WEBPACK_IMPORTED_MODULE_16__.fieldConditions,
-      fields: _conditions_js__WEBPACK_IMPORTED_MODULE_16__.conditionFields,
-      ops: _conditions_js__WEBPACK_IMPORTED_MODULE_16__.CONDITION_OPS,
-      editable: _conditions_js__WEBPACK_IMPORTED_MODULE_16__.fieldEditable
+      evaluate: _conditions_js__WEBPACK_IMPORTED_MODULE_20__.evaluateCondition,
+      field: _conditions_js__WEBPACK_IMPORTED_MODULE_20__.fieldConditions,
+      fields: _conditions_js__WEBPACK_IMPORTED_MODULE_20__.conditionFields,
+      ops: _conditions_js__WEBPACK_IMPORTED_MODULE_20__.CONDITION_OPS,
+      editable: _conditions_js__WEBPACK_IMPORTED_MODULE_20__.fieldEditable
     },
     // A filter field's window from any control (FO-5): open({anchor,
     // field, value, size, placement}) settles {action, value} or null.
     // summary(field, value) {active, count, words} is what the filter
     // field button shows (C300, C310); conditions(field) what a window offers.
+    // Group build 23 (C444, draft view-filtering §2, §3): searchType(field)
+    // the field's search type, searchTypes the registry of them,
+    // offered(field) whether a list offers the field at all (a secret
+    // only with filter.presence, a compound never), entry(field, value)
+    // a value in its operator's shape, operator(name) a former spelling
+    // in the vocabulary's.
     filterWindow: {
       open: openFilterWindow,
-      operatorLabel: _filter_window_js__WEBPACK_IMPORTED_MODULE_17__.filterOperatorLabel,
+      operatorLabel: _filter_window_js__WEBPACK_IMPORTED_MODULE_21__.filterOperatorLabel,
       summary: filterFieldSummary,
-      conditions: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterConditions,
-      count: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterCount,
-      tone: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_18__.filterConditionTone
+      conditions: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterConditions,
+      count: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterCount,
+      tone: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterConditionTone,
+      searchType: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterSearchTypeOf,
+      searchTypes: _search_types_js__WEBPACK_IMPORTED_MODULE_23__.SEARCH_TYPES,
+      offered: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterOffered,
+      entry: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterEntryOf,
+      operator: _filter_conditions_js__WEBPACK_IMPORTED_MODULE_22__.filterOperatorOf
     },
     // The universal properties, each with the modes the set draws for it
     // and its templates, the default first (C302).
-    registry: _registry_js__WEBPACK_IMPORTED_MODULE_6__.PROPERTY_TYPES.map(entry => ({ ...entry,
+    registry: _registry_js__WEBPACK_IMPORTED_MODULE_7__.PROPERTY_TYPES.map(entry => ({ ...entry,
       modes: propertyModes(entry.type)
     })),
     // C302, C303: the four places a template draws in; the former type and
     // template names read until 2027-01-01; what a field is drawn with.
-    places: _registry_js__WEBPACK_IMPORTED_MODULE_6__.PLACES,
+    places: _registry_js__WEBPACK_IMPORTED_MODULE_7__.PLACES,
     aliases: {
-      types: _registry_js__WEBPACK_IMPORTED_MODULE_6__.TYPE_ALIASES,
-      templates: _registry_js__WEBPACK_IMPORTED_MODULE_6__.TEMPLATE_ALIASES
+      types: _registry_js__WEBPACK_IMPORTED_MODULE_7__.TYPE_ALIASES,
+      templates: _registry_js__WEBPACK_IMPORTED_MODULE_7__.TEMPLATE_ALIASES
     },
     fieldTemplate
   }; // The set's words in the page's language are asked for now, not at the
@@ -8451,7 +10036,7 @@ if (typeof window !== 'undefined') {
   // SF.whenFieldRenderers() waits for them (core.runtime, at most
   // SF_BOOT_CONFIG.languageWait ms).
 
-  (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_4__.pageText)(SET_TEXT, 'containsText', null, SET_NAME); // SF.whenFieldRenderers() settles on this, whichever bundle published the set.
+  (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageText)(SET_TEXT, 'containsText', null, SET_NAME); // SF.whenFieldRenderers() settles on this, whichever bundle published the set.
 
   globalThis.document?.dispatchEvent?.(new CustomEvent('sf-field-renderers-ready'));
 }
@@ -8812,12 +10397,21 @@ const ALL_PLACES = PLACES; // The filter place's conditions (step 4 of the catal
 //   time             a time of day «hh:mm», two of them (both ends in),
 //                    earlier, later, empty / not empty
 //   number, money, percent   owner decision C294: the nine number conditions
-//   password         set (not-empty) or not set (empty), value true
+//   password         set (not_empty) or not set (empty), value true
+//
+// The operators are one vocabulary in snake_case (search-types.js, FB-F5,
+// group build 23); the former not-empty, last-days and next-days are read as
+// aliases until 2027-01-01 and never written.
+//
+// searchType (owner decision C444, draft view-filtering §2): how the type's
+// value is searched -- its conditions and its value control, one of
+// search-types.js SEARCH_TYPES. Every type names one; none for a type whose
+// parts are searched as fields of their own.
 
-const DATE_FILTER_OPERATORS = Object.freeze(['eq', 'between', 'lt', 'gt', 'gte', 'lte', 'period', 'last-days', 'empty', 'not-empty']);
-const DATE_FUTURE_OPERATORS = Object.freeze(['next-days']);
-const TIME_FILTER_OPERATORS = Object.freeze(['eq', 'between', 'lt', 'gt', 'empty', 'not-empty']);
-const NUMBER_FILTER_OPERATORS = Object.freeze(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'empty', 'not-empty']);
+const DATE_FILTER_OPERATORS = Object.freeze(['eq', 'between', 'lt', 'gt', 'gte', 'lte', 'period', 'last_days', 'empty', 'not_empty']);
+const DATE_FUTURE_OPERATORS = Object.freeze(['next_days']);
+const TIME_FILTER_OPERATORS = Object.freeze(['eq', 'between', 'lt', 'gt', 'empty', 'not_empty']);
+const NUMBER_FILTER_OPERATORS = Object.freeze(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'empty', 'not_empty']);
 
 const conditions = (operators, byDefault, extra = {}) => Object.freeze({
   operators,
@@ -8876,6 +10470,7 @@ const PROPERTY_TYPES = Object.freeze([// mask (property-view port 1.16.0): the F
 entry({
   type: 'string',
   label: typeLabel('type-string'),
+  searchType: 'text',
   templates: [byDefault('string', 'input', {
     params: ['width']
   })],
@@ -8886,6 +10481,7 @@ entry({
 entry({
   type: 'phone',
   label: typeLabel('type-phone'),
+  searchType: 'phone',
   templates: [byDefault('phone', 'phone_input', {
     params: ['width']
   })],
@@ -8897,11 +10493,12 @@ entry({
 entry({
   type: 'password',
   label: typeLabel('type-password'),
+  searchType: 'secret',
   writeOnly: true,
   templates: [byDefault('password', 'input', {
     params: ['width']
   })],
-  conditions: conditions(Object.freeze(['not-empty', 'empty']), 'not-empty'),
+  conditions: conditions(Object.freeze(['not_empty', 'empty']), 'not_empty'),
   params: ['placeholder', 'required', 'readonly']
 }), // url, link and ru.inn (catalogue step 3): types Larena stores and checks
 // (url@1, link@1, ru.inn@1) that the Framework drew as strings. url is an
@@ -8914,6 +10511,7 @@ entry({
 entry({
   type: 'url',
   label: typeLabel('type-url'),
+  searchType: 'url',
   templates: [byDefault('url', 'input', {
     params: ['width']
   })],
@@ -8925,6 +10523,7 @@ entry({
 entry({
   type: 'email',
   label: typeLabel('type-email'),
+  searchType: 'email',
   templates: [byDefault('email', 'input', {
     params: ['width']
   })],
@@ -8932,6 +10531,7 @@ entry({
 }), entry({
   type: 'link',
   label: typeLabel('type-link'),
+  searchType: 'url',
   templates: [byDefault('link', 'link', {
     params: ['width']
   })],
@@ -8939,6 +10539,7 @@ entry({
 }), entry({
   type: 'ru.inn',
   label: typeLabel('type-ru.inn'),
+  searchType: 'identifier',
   templates: [byDefault('ru.inn', 'input', {
     params: ['width']
   })],
@@ -8946,6 +10547,7 @@ entry({
 }), entry({
   type: 'text',
   label: typeLabel('type-text'),
+  searchType: 'text',
   templates: [byDefault('text', 'textarea', {
     params: ['rows', 'width']
   })],
@@ -8956,6 +10558,7 @@ entry({
 entry({
   type: 'html',
   label: typeLabel('type-html'),
+  searchType: 'text',
   templates: [byDefault('html', 'editor')],
   params: ['placeholder', 'required', 'readonly']
 }), // number (C303 (2)): one type; `decimals` is fixed when the field is
@@ -8969,6 +10572,7 @@ entry({
 entry({
   type: 'number',
   label: typeLabel('type-number'),
+  searchType: 'number',
   numeric: true,
   templates: [byDefault('number', 'input', {
     params: ['width']
@@ -8992,6 +10596,7 @@ entry({
 entry({
   type: 'date',
   label: typeLabel('type-date'),
+  searchType: 'date',
   templates: [byDefault('date', 'datepicker', {
     params: ['width']
   })],
@@ -9004,6 +10609,7 @@ entry({
 entry({
   type: 'datetime',
   label: typeLabel('type-datetime'),
+  searchType: 'datetime',
   templates: [byDefault('datetime', 'datepicker', {
     params: ['width']
   })],
@@ -9014,6 +10620,7 @@ entry({
 entry({
   type: 'time',
   label: typeLabel('type-time'),
+  searchType: 'time',
   templates: [byDefault('time', 'timepicker', {
     params: ['width']
   })],
@@ -9026,6 +10633,7 @@ entry({
 entry({
   type: 'boolean',
   label: typeLabel('type-boolean'),
+  searchType: 'boolean',
   templates: [byDefault('boolean', 'switch', {
     params: ['trueText', 'falseText']
   }), template('boolean', 'checkbox', {
@@ -9043,6 +10651,7 @@ entry({
 entry({
   type: 'choice',
   label: typeLabel('type-choice'),
+  searchType: 'option',
   templates: [byDefault('choice', 'dropdown', {
     params: ['badge', 'width']
   }), template('choice', 'buttons', {
@@ -9056,6 +10665,7 @@ entry({
 entry({
   type: 'choices',
   label: typeLabel('type-choices'),
+  searchType: 'options',
   templates: [byDefault('choices', 'dropdown', {
     params: ['badge', 'width'],
     legacy: 'select'
@@ -9079,6 +10689,7 @@ entry({
 }), entry({
   type: 'user',
   label: typeLabel('type-user'),
+  searchType: 'reference',
   templates: [byDefault('user', 'reference_picker', {
     params: ['width']
   })],
@@ -9086,6 +10697,7 @@ entry({
 }), entry({
   type: 'record',
   label: typeLabel('type-record'),
+  searchType: 'reference',
   templates: [byDefault('record', 'reference_picker', {
     params: ['width']
   })],
@@ -9093,6 +10705,7 @@ entry({
 }), entry({
   type: 'relation',
   label: typeLabel('type-relation'),
+  searchType: 'reference',
   templates: [byDefault('relation', 'reference_picker', {
     params: ['width']
   })],
@@ -9106,6 +10719,7 @@ entry({
 entry({
   type: 'lookup',
   label: typeLabel('type-lookup'),
+  searchType: 'reference',
   templates: [byDefault('lookup', 'source_picker', {
     params: ['width']
   })],
@@ -9117,6 +10731,7 @@ entry({
 entry({
   type: 'file',
   label: typeLabel('type-file'),
+  searchType: 'file',
   templates: [byDefault('file', 'upload'), template('file', 'image', {
     places: ['view', 'compact', 'edit']
   }), template('file', 'image_card', {
@@ -9130,6 +10745,7 @@ entry({
 }), entry({
   type: 'color',
   label: typeLabel('type-color'),
+  searchType: 'colour',
   templates: [byDefault('color', 'color_picker', {
     params: ['swatches']
   })],
@@ -9139,6 +10755,7 @@ entry({
 entry({
   type: 'include',
   label: typeLabel('type-include'),
+  searchType: 'code',
   templates: [byDefault('include', 'script', {
     params: ['language', 'rows']
   })],
@@ -9158,6 +10775,7 @@ entry({
 entry({
   type: 'money',
   label: typeLabel('type-money'),
+  searchType: 'money',
   numeric: true,
   templates: [byDefault('money', 'money_input', {
     params: ['width']
@@ -9170,6 +10788,7 @@ entry({
 entry({
   type: 'percent',
   label: typeLabel('type-percent'),
+  searchType: 'number',
   numeric: true,
   templates: [byDefault('percent', 'input', {
     params: ['width']
@@ -9196,18 +10815,21 @@ entry({
 entry({
   type: 'items',
   label: typeLabel('type-items'),
+  searchType: 'rows',
   set: 'view',
   templates: [byDefault('items', 'rows')],
   params: ['columns', 'minRows', 'maxRows', 'required', 'readonly']
 }), entry({
   type: 'complex',
   label: typeLabel('type-complex'),
+  searchType: 'none',
   set: 'view',
   templates: [byDefault('complex', 'parts')],
   params: ['parts', 'required', 'readonly']
 }), entry({
   type: 'ru.requisites',
   label: typeLabel('type-ru.requisites'),
+  searchType: 'none',
   set: 'view',
   templates: [byDefault('ru.requisites', 'requisites')],
   params: ['parts', 'required', 'readonly']
@@ -9245,6 +10867,271 @@ function modesOf(type, maps) {
     filter: maps.filter?.[type] ? 'own' : 'text'
   };
 }
+
+/***/ },
+
+/***/ "a82eea294248"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FILE_KINDS: () => (/* binding */ FILE_KINDS),
+/* harmony export */   LIST_OPERATORS: () => (/* binding */ LIST_OPERATORS),
+/* harmony export */   OPERATOR_ALIASES: () => (/* binding */ OPERATOR_ALIASES),
+/* harmony export */   OPERATOR_ALIASES_UNTIL: () => (/* binding */ OPERATOR_ALIASES_UNTIL),
+/* harmony export */   SEARCH_TYPES: () => (/* binding */ SEARCH_TYPES),
+/* harmony export */   VALUELESS_OPERATORS: () => (/* binding */ VALUELESS_OPERATORS),
+/* harmony export */   filterOffered: () => (/* binding */ filterOffered),
+/* harmony export */   filterOperatorOf: () => (/* binding */ filterOperatorOf),
+/* harmony export */   filterSearchTypeOf: () => (/* binding */ filterSearchTypeOf),
+/* harmony export */   filterTypeOf: () => (/* binding */ filterTypeOf),
+/* harmony export */   normalizeFilterOperator: () => (/* binding */ normalizeFilterOperator)
+/* harmony export */ });
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("d3818183b14c");
+/* harmony import */ var _registry_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("fc654eb7fab0");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_0__]);
+var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_0__);
+// Search types (owner decision C444, remark R36; draft standard ui-control
+// control/standards/view-filtering-1.0-draft.md §2, §3; group build 23 F1,
+// FB-F1 and FB-F5). How a value is searched: its conditions, in their order,
+// and the control of its value. Every property type of the registry names its
+// search type (registry.js `searchType`); several types share one, a type has
+// exactly one. A field may narrow it with filter.searchType, only to a search
+// type of the same storage (a string used as a number code is an identifier).
+// No type falls to an «own» control or to a silent text search: a type the
+// registry does not know is searched as text with one console warning, and a
+// type of the registry without a search type fails a unit test.
+//
+//   text        string, text, html       contains, not_contains, eq, starts_with, empty, not_empty
+//   code        include                  contains, not_contains, empty, not_empty
+//   identifier  ru.inn                   eq, in (a pasted list), starts_with, empty, not_empty
+//   phone       phone                    contains (digits), eq, empty, not_empty
+//   email       email                    contains, eq, domain, empty, not_empty
+//   url         url, link                contains, domain, empty, not_empty
+//   number      number, integer, percent between, eq, neq, gt, gte, lt, lte, empty, not_empty
+//   money       money                    as number; a field of several currencies asks the currency first
+//   date        date                     C293's list (date-filter.js)
+//   datetime    datetime                 as date, compared by days in the request's time zone
+//   time        time                     C293's time list
+//   boolean     boolean                  no condition: rows Да / Нет / Не задано, several, a footer
+//   option      choice                   in, not_in, empty, not_empty
+//   options     choices                  in, all, not_in, empty, not_empty
+//   reference   user, record, relation, lookup   as option; a user field puts «Я» (@me) first
+//   file        file                     kind_in, not_empty («есть файл»), empty («нет файла»)
+//   colour      color                    as option, rows with a swatch and a name
+//   rows        items                    between, eq, not_empty, empty (counts the rows)
+//   secret      password                 not offered; a host may turn on presence only
+//   none        complex, ru.requisites   not offered as a whole; their parts are fields
+//
+// The operators (§3, FB-F5) are one vocabulary in snake_case, the same in the
+// window, the request and a saved filter. The former spellings are read as
+// aliases until OPERATOR_ALIASES_UNTIL and never written.
+//
+// No DOM here and no Lit: the window, a host's server and the tests read the
+// same rules.
+
+
+const SET_NAME = 'sf-field-renderers';
+const OPERATOR_ALIASES_UNTIL = '2027-01-01'; // The former spellings and the one each is read as.
+
+const OPERATOR_ALIASES = Object.freeze({
+  'not-empty': 'not_empty',
+  notEmpty: 'not_empty',
+  startsWith: 'starts_with',
+  'starts-with': 'starts_with',
+  'last-days': 'last_days',
+  'next-days': 'next_days',
+  notContains: 'not_contains',
+  'not-contains': 'not_contains',
+  'not-in': 'not_in',
+  ne: 'neq',
+  not_eq: 'neq',
+  'kind-in': 'kind_in'
+});
+/** An operator in the vocabulary's spelling (snake_case); a former spelling is noted once on the page. */
+
+function filterOperatorOf(operator) {
+  const name = operator === undefined || operator === null ? '' : String(operator);
+  const read = OPERATOR_ALIASES[name];
+  if (!read) return name;
+  (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_0__.noteDeprecated)({
+    component: SET_NAME,
+    kind: 'value',
+    attribute: 'filter operator',
+    from: name,
+    to: read,
+    since: '2026-11-30',
+    remove_after: OPERATOR_ALIASES_UNTIL
+  });
+  return read;
+}
+/** A filter entry with its operator in the vocabulary's spelling: {operator, value?, values?, currency?}. */
+
+function normalizeFilterOperator(entry) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry) || entry.operator === undefined) return entry;
+  const operator = filterOperatorOf(entry.operator);
+  return operator === entry.operator ? entry : { ...entry,
+    operator
+  };
+}
+
+const conditions = (...names) => Object.freeze(names);
+
+const NUMBER = conditions('between', 'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'empty', 'not_empty');
+const LIST = conditions('in', 'not_in', 'empty', 'not_empty'); // control: how the value is asked -- input (one bordered sf-input), number
+// (one or two, «От» «До»), date (date-filter.js), list (sf-input-choice),
+// checks (rows with checks, no band), none (not offered).
+// storage: what a field may narrow to (filter.searchType).
+
+const searchType = (control, list, extra = {}) => Object.freeze({
+  control,
+  conditions: list,
+  ...extra
+});
+
+const SEARCH_TYPES = Object.freeze({
+  text: searchType('input', conditions('contains', 'not_contains', 'eq', 'starts_with', 'empty', 'not_empty'), {
+    storage: 'string'
+  }),
+  code: searchType('input', conditions('contains', 'not_contains', 'empty', 'not_empty'), {
+    storage: 'string'
+  }),
+  identifier: searchType('input', conditions('eq', 'in', 'starts_with', 'empty', 'not_empty'), {
+    storage: 'string',
+    inputmode: 'numeric'
+  }),
+  phone: searchType('input', conditions('contains', 'eq', 'empty', 'not_empty'), {
+    storage: 'string',
+    inputmode: 'tel'
+  }),
+  email: searchType('input', conditions('contains', 'eq', 'domain', 'empty', 'not_empty'), {
+    storage: 'string',
+    inputmode: 'email'
+  }),
+  url: searchType('input', conditions('contains', 'domain', 'empty', 'not_empty'), {
+    storage: 'string',
+    inputmode: 'url'
+  }),
+  number: searchType('number', NUMBER, {
+    storage: 'decimal',
+    inputmode: 'decimal'
+  }),
+  money: searchType('number', NUMBER, {
+    storage: 'money',
+    inputmode: 'decimal'
+  }),
+  rows: searchType('number', conditions('between', 'eq', 'not_empty', 'empty'), {
+    storage: 'rows',
+    inputmode: 'numeric'
+  }),
+  date: searchType('date', null, {
+    storage: 'date'
+  }),
+  datetime: searchType('date', null, {
+    storage: 'datetime'
+  }),
+  time: searchType('date', null, {
+    storage: 'time'
+  }),
+  boolean: searchType('checks', conditions(), {
+    storage: 'boolean'
+  }),
+  option: searchType('list', LIST, {
+    storage: 'option'
+  }),
+  options: searchType('list', conditions('in', 'all', 'not_in', 'empty', 'not_empty'), {
+    storage: 'options',
+    multiple: true
+  }),
+  reference: searchType('list', LIST, {
+    storage: 'reference',
+    wide: true
+  }),
+  file: searchType('list', conditions('kind_in', 'not_empty', 'empty'), {
+    storage: 'file'
+  }),
+  colour: searchType('list', LIST, {
+    storage: 'colour'
+  }),
+  secret: searchType('checks', conditions('not_empty', 'empty'), {
+    storage: 'secret'
+  }),
+  none: searchType('none', conditions(), {
+    storage: 'none'
+  })
+}); // The operators that carry values[] (a list) and those that carry nothing.
+
+const LIST_OPERATORS = Object.freeze(['in', 'all', 'not_in', 'kind_in']);
+const VALUELESS_OPERATORS = Object.freeze(['empty', 'not_empty']); // The kinds a file is searched by (§2 file): never its name.
+
+const FILE_KINDS = Object.freeze(['image', 'document', 'table', 'archive', 'other']); // The former control names a host declared in filter.control, read as the
+// search type of the type they served.
+
+const CONTROL_SEARCH = Object.freeze({
+  'single-select': 'option',
+  'multi-select': 'options',
+  'entity-single-select': 'reference',
+  'entity-multi-select': 'reference',
+  range: 'number',
+  'date-range': 'date',
+  period: 'date'
+});
+const REGISTERED = new Map(_registry_js__WEBPACK_IMPORTED_MODULE_1__.PROPERTY_TYPES.map(one => [one.type, one.searchType]));
+const WARNED = new Set();
+/** The property type a filter is drawn for: the field's declared control, else its type. */
+
+function filterTypeOf(field = {}) {
+  return String(field.filter?.control || field.propertyType || field.type || field.dataType || 'text');
+}
+
+function registeredSearch(type, field) {
+  if (REGISTERED.has(type)) return REGISTERED.get(type);
+  if (CONTROL_SEARCH[type]) return CONTROL_SEARCH[type];
+  const alias = _registry_js__WEBPACK_IMPORTED_MODULE_1__.TYPE_ALIASES[type]?.type;
+  if (alias && REGISTERED.has(alias)) return REGISTERED.get(alias);
+  if (type === 'string' && _registry_js__WEBPACK_IMPORTED_MODULE_1__.STRING_VARIANT_TYPES[field.variant]) return REGISTERED.get(_registry_js__WEBPACK_IMPORTED_MODULE_1__.STRING_VARIANT_TYPES[field.variant]);
+  return '';
+}
+/** The search type of a field (§2): its own narrower filter.searchType of the same storage, else its type's. */
+
+
+function filterSearchTypeOf(field = {}) {
+  const type = filterTypeOf(field);
+  let found = registeredSearch(type, field);
+  if (type === 'string' && _registry_js__WEBPACK_IMPORTED_MODULE_1__.STRING_VARIANT_TYPES[field.variant]) found = registeredSearch(_registry_js__WEBPACK_IMPORTED_MODULE_1__.STRING_VARIANT_TYPES[field.variant], field);
+
+  if (!found) {
+    if (!WARNED.has(type) && typeof console !== 'undefined') {
+      WARNED.add(type);
+      console.warn(`${SET_NAME}: the property type «${type}» names no search type; it is searched as text (view-filtering §2).`);
+    }
+
+    found = 'text';
+  }
+
+  const asked = field.filter?.searchType;
+  if (asked && SEARCH_TYPES[asked] && asked !== found && narrows(found, asked)) return asked;
+  return found;
+} // A string's search narrows to another string search (an identifier, a code,
+// a phone, an e-mail address, an address); nothing else narrows.
+
+function narrows(from, to) {
+  return SEARCH_TYPES[from].storage === 'string' && SEARCH_TYPES[to].storage === 'string';
+}
+/** Whether a field is offered in a list's filter fields at all (§4.7): a secret only with filter.presence, a compound never. */
+
+
+function filterOffered(field = {}) {
+  const type = filterSearchTypeOf(field);
+  if (type === 'none') return false;
+  if (type === 'secret') return field.filter?.presence === true;
+  return true;
+}
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -10190,12 +12077,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _field_decimal_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("8c9da4143364");
 /* harmony import */ var _field_html_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("19b06d08b3b4");
 /* harmony import */ var _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("bb89c8c80ed7");
-/* harmony import */ var _manifest_actions_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("aa2b9d5e1b2d");
-/* harmony import */ var _markup_table_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("3e17b0209d62");
-/* harmony import */ var _menu_open_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("33fdf5974e1b");
-/* harmony import */ var _option_badge_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("65c64e2e5964");
-/* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("43d0a1c2a69a");
-/* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("9c730c77f65d");
+/* harmony import */ var _lit_directives_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("3a6f8a4d52c2");
+/* harmony import */ var _manifest_actions_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("aa2b9d5e1b2d");
+/* harmony import */ var _markup_table_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("3e17b0209d62");
+/* harmony import */ var _menu_open_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("33fdf5974e1b");
+/* harmony import */ var _option_badge_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("65c64e2e5964");
+/* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("43d0a1c2a69a");
+/* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("9c730c77f65d");
 var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__]);
 ([_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 // Package view: its shared core, smart/view-common, built once.
@@ -10212,17 +12100,19 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_fie
 
 
 
+
 const modules = {
   "density": _density_js__WEBPACK_IMPORTED_MODULE_0__,
   "field-decimal": _field_decimal_js__WEBPACK_IMPORTED_MODULE_1__,
   "field-html": _field_html_js__WEBPACK_IMPORTED_MODULE_2__,
   "field-renderers": _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__,
-  "manifest-actions": _manifest_actions_js__WEBPACK_IMPORTED_MODULE_4__,
-  "markup-table": _markup_table_js__WEBPACK_IMPORTED_MODULE_5__,
-  "menu-open": _menu_open_js__WEBPACK_IMPORTED_MODULE_6__,
-  "option-badge": _option_badge_js__WEBPACK_IMPORTED_MODULE_7__,
-  "preferences": _preferences_js__WEBPACK_IMPORTED_MODULE_8__,
-  "table-words": _table_words_js__WEBPACK_IMPORTED_MODULE_9__
+  "lit-directives": _lit_directives_js__WEBPACK_IMPORTED_MODULE_4__,
+  "manifest-actions": _manifest_actions_js__WEBPACK_IMPORTED_MODULE_5__,
+  "markup-table": _markup_table_js__WEBPACK_IMPORTED_MODULE_6__,
+  "menu-open": _menu_open_js__WEBPACK_IMPORTED_MODULE_7__,
+  "option-badge": _option_badge_js__WEBPACK_IMPORTED_MODULE_8__,
+  "preferences": _preferences_js__WEBPACK_IMPORTED_MODULE_9__,
+  "table-words": _table_words_js__WEBPACK_IMPORTED_MODULE_10__
 };
 
 function register() {
@@ -10241,6 +12131,24 @@ if (globalThis.SF && globalThis.SF.runtimeModule) register();else globalThis.add
 });
 __webpack_async_result__();
 } catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
+/***/ "3a6f8a4d52c2"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   guard: () => (/* reexport safe */ lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__.guard)
+/* harmony export */ });
+/* harmony import */ var lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("fc5ce1a4b1d8");
+// SIMAI View package core (package.json simai.core, ui-builder libs/packageCore.js):
+// built once as smart/view-common and taken by the other View bundles as
+// SF.runtimeModule("view/lit-directives", 1) instead of a copy in each bundle.
+// The lit directives a View bundle uses beside the Framework field renderers, which
+// carry lit's core in this bundle since the GB23 source (their async directives):
+// a bundle that imported a directive itself carried a second copy of that core.
+
 
 /***/ },
 
@@ -10556,6 +12464,316 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 (module) {
 
 module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("page-language", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("page-language", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
+/***/ "f6a1e423f201"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   AsyncDirective: () => (/* binding */ f),
+/* harmony export */   Directive: () => (/* reexport safe */ _directive_js__WEBPACK_IMPORTED_MODULE_1__.Directive),
+/* harmony export */   PartType: () => (/* reexport safe */ _directive_js__WEBPACK_IMPORTED_MODULE_1__.PartType),
+/* harmony export */   directive: () => (/* reexport safe */ _directive_js__WEBPACK_IMPORTED_MODULE_1__.directive)
+/* harmony export */ });
+/* harmony import */ var _directive_helpers_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("a5a956c9f619");
+/* harmony import */ var _directive_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("0e2a9b296d0b");
+
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const s=(i,t)=>{const e=i._$AN;if(void 0===e)return!1;for(const i of e)i._$AO?.(t,!1),s(i,t);return!0},o=i=>{let t,e;do{if(void 0===(t=i._$AM))break;e=t._$AN,e.delete(i),i=t}while(0===e?.size)},r=i=>{for(let t;t=i._$AM;i=t){let e=t._$AN;if(void 0===e)t._$AN=e=new Set;else if(e.has(i))break;e.add(i),c(t)}};function h(i){void 0!==this._$AN?(o(this),this._$AM=i,r(this)):this._$AM=i}function n(i,t=!1,e=0){const r=this._$AH,h=this._$AN;if(void 0!==h&&0!==h.size)if(t)if(Array.isArray(r))for(let i=e;i<r.length;i++)s(r[i],!1),o(r[i]);else null!=r&&(s(r,!1),o(r));else s(this,i)}const c=i=>{i.type==_directive_js__WEBPACK_IMPORTED_MODULE_1__.PartType.CHILD&&(i._$AP??=n,i._$AQ??=h)};class f extends _directive_js__WEBPACK_IMPORTED_MODULE_1__.Directive{constructor(){super(...arguments),this._$AN=void 0}_$AT(i,t,e){super._$AT(i,t,e),r(this),this.isConnected=i._$AU}_$AO(i,t=!0){i!==this.isConnected&&(this.isConnected=i,i?this.reconnected?.():this.disconnected?.()),t&&(s(this,i),o(this))}setValue(t){if((0,_directive_helpers_js__WEBPACK_IMPORTED_MODULE_0__.isSingleExpression)(this._$Ct))this._$Ct._$AI(t,this);else{const i=[...this._$Ct._$AH];i[this._$Ci]=t,this._$Ct._$AI(i,this,0)}}disconnected(){}reconnected(){}}
+//# sourceMappingURL=async-directive.js.map
+
+
+/***/ },
+
+/***/ "a5a956c9f619"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   TemplateResultType: () => (/* binding */ e),
+/* harmony export */   clearPart: () => (/* binding */ j),
+/* harmony export */   getCommittedValue: () => (/* binding */ M),
+/* harmony export */   getDirectiveClass: () => (/* binding */ f),
+/* harmony export */   insertPart: () => (/* binding */ v),
+/* harmony export */   isCompiledTemplateResult: () => (/* binding */ d),
+/* harmony export */   isDirectiveResult: () => (/* binding */ c),
+/* harmony export */   isPrimitive: () => (/* binding */ n),
+/* harmony export */   isSingleExpression: () => (/* binding */ r),
+/* harmony export */   isTemplateResult: () => (/* binding */ l),
+/* harmony export */   removePart: () => (/* binding */ h),
+/* harmony export */   setChildPartValue: () => (/* binding */ u),
+/* harmony export */   setCommittedValue: () => (/* binding */ p)
+/* harmony export */ });
+/* harmony import */ var _lit_html_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("f550d360fd36");
+
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */const{I:t}=_lit_html_js__WEBPACK_IMPORTED_MODULE_0__._$LH,i=o=>o,n=o=>null===o||"object"!=typeof o&&"function"!=typeof o,e={HTML:1,SVG:2,MATHML:3},l=(o,t)=>void 0===t?void 0!==o?._$litType$:o?._$litType$===t,d=o=>null!=o?._$litType$?.h,c=o=>void 0!==o?._$litDirective$,f=o=>o?._$litDirective$,r=o=>void 0===o.strings,s=()=>document.createComment(""),v=(o,n,e)=>{const l=o._$AA.parentNode,d=void 0===n?o._$AB:n._$AA;if(void 0===e){const i=l.insertBefore(s(),d),n=l.insertBefore(s(),d);e=new t(i,n,o,o.options)}else{const t=e._$AB.nextSibling,n=e._$AM,c=n!==o;if(c){let t;e._$AQ?.(o),e._$AM=o,void 0!==e._$AP&&(t=o._$AU)!==n._$AU&&e._$AP(t)}if(t!==d||c){let o=e._$AA;for(;o!==t;){const t=i(o).nextSibling;i(l).insertBefore(o,d),o=t}}}return e},u=(o,t,i=o)=>(o._$AI(t,i),o),m={},p=(o,t=m)=>o._$AH=t,M=o=>o._$AH,h=o=>{o._$AR(),o._$AA.remove()},j=o=>{o._$AR()};
+//# sourceMappingURL=directive-helpers.js.map
+
+
+/***/ },
+
+/***/ "0e2a9b296d0b"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Directive: () => (/* binding */ i),
+/* harmony export */   PartType: () => (/* binding */ t),
+/* harmony export */   directive: () => (/* binding */ e)
+/* harmony export */ });
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},e=t=>(...e)=>({_$litDirective$:t,values:e});class i{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}}
+//# sourceMappingURL=directive.js.map
+
+
+/***/ },
+
+/***/ "a3820f08234c"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   guard: () => (/* binding */ i)
+/* harmony export */ });
+/* harmony import */ var _lit_html_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("f550d360fd36");
+/* harmony import */ var _directive_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("0e2a9b296d0b");
+
+/**
+ * @license
+ * Copyright 2018 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const e={},i=(0,_directive_js__WEBPACK_IMPORTED_MODULE_1__.directive)(class extends _directive_js__WEBPACK_IMPORTED_MODULE_1__.Directive{constructor(){super(...arguments),this.ot=e}render(r,t){return t()}update(t,[s,e]){if(Array.isArray(s)){if(Array.isArray(this.ot)&&this.ot.length===s.length&&s.every((r,t)=>r===this.ot[t]))return _lit_html_js__WEBPACK_IMPORTED_MODULE_0__.noChange}else if(this.ot===s)return _lit_html_js__WEBPACK_IMPORTED_MODULE_0__.noChange;return this.ot=Array.isArray(s)?Array.from(s):s,this.render(s,e)}});
+//# sourceMappingURL=guard.js.map
+
+
+/***/ },
+
+/***/ "f550d360fd36"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   _$LH: () => (/* binding */ j),
+/* harmony export */   html: () => (/* binding */ b),
+/* harmony export */   mathml: () => (/* binding */ T),
+/* harmony export */   noChange: () => (/* binding */ E),
+/* harmony export */   nothing: () => (/* binding */ A),
+/* harmony export */   render: () => (/* binding */ D),
+/* harmony export */   svg: () => (/* binding */ w)
+/* harmony export */ });
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+const t=globalThis,i=t=>t,s=t.trustedTypes,e=s?s.createPolicy("lit-html",{createHTML:t=>t}):void 0,h="$lit$",o=`lit$${Math.random().toFixed(9).slice(2)}$`,n="?"+o,r=`<${n}>`,l=document,c=()=>l.createComment(""),a=t=>null===t||"object"!=typeof t&&"function"!=typeof t,u=Array.isArray,d=t=>u(t)||"function"==typeof t?.[Symbol.iterator],f="[ \t\n\f\r]",v=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_=/-->/g,m=/>/g,p=RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),g=/'/g,$=/"/g,y=/^(?:script|style|textarea|title)$/i,x=t=>(i,...s)=>({_$litType$:t,strings:i,values:s}),b=x(1),w=x(2),T=x(3),E=Symbol.for("lit-noChange"),A=Symbol.for("lit-nothing"),C=new WeakMap,P=l.createTreeWalker(l,129);function V(t,i){if(!u(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==e?e.createHTML(i):i}const N=(t,i)=>{const s=t.length-1,e=[];let n,l=2===i?"<svg>":3===i?"<math>":"",c=v;for(let i=0;i<s;i++){const s=t[i];let a,u,d=-1,f=0;for(;f<s.length&&(c.lastIndex=f,u=c.exec(s),null!==u);)f=c.lastIndex,c===v?"!--"===u[1]?c=_:void 0!==u[1]?c=m:void 0!==u[2]?(y.test(u[2])&&(n=RegExp("</"+u[2],"g")),c=p):void 0!==u[3]&&(c=p):c===p?">"===u[0]?(c=n??v,d=-1):void 0===u[1]?d=-2:(d=c.lastIndex-u[2].length,a=u[1],c=void 0===u[3]?p:'"'===u[3]?$:g):c===$||c===g?c=p:c===_||c===m?c=v:(c=p,n=void 0);const x=c===p&&t[i+1].startsWith("/>")?" ":"";l+=c===v?s+r:d>=0?(e.push(a),s.slice(0,d)+h+s.slice(d)+o+x):s+o+(-2===d?i:x)}return[V(t,l+(t[s]||"<?>")+(2===i?"</svg>":3===i?"</math>":"")),e]};class S{constructor({strings:t,_$litType$:i},e){let r;this.parts=[];let l=0,a=0;const u=t.length-1,d=this.parts,[f,v]=N(t,i);if(this.el=S.createElement(f,e),P.currentNode=this.el.content,2===i||3===i){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(r=P.nextNode())&&d.length<u;){if(1===r.nodeType){if(r.hasAttributes())for(const t of r.getAttributeNames())if(t.endsWith(h)){const i=v[a++],s=r.getAttribute(t).split(o),e=/([.?@])?(.*)/.exec(i);d.push({type:1,index:l,name:e[2],strings:s,ctor:"."===e[1]?I:"?"===e[1]?L:"@"===e[1]?z:H}),r.removeAttribute(t)}else t.startsWith(o)&&(d.push({type:6,index:l}),r.removeAttribute(t));if(y.test(r.tagName)){const t=r.textContent.split(o),i=t.length-1;if(i>0){r.textContent=s?s.emptyScript:"";for(let s=0;s<i;s++)r.append(t[s],c()),P.nextNode(),d.push({type:2,index:++l});r.append(t[i],c())}}}else if(8===r.nodeType)if(r.data===n)d.push({type:2,index:l});else{let t=-1;for(;-1!==(t=r.data.indexOf(o,t+1));)d.push({type:7,index:l}),t+=o.length-1}l++}}static createElement(t,i){const s=l.createElement("template");return s.innerHTML=t,s}}function M(t,i,s=t,e){if(i===E)return i;let h=void 0!==e?s._$Co?.[e]:s._$Cl;const o=a(i)?void 0:i._$litDirective$;return h?.constructor!==o&&(h?._$AO?.(!1),void 0===o?h=void 0:(h=new o(t),h._$AT(t,s,e)),void 0!==e?(s._$Co??=[])[e]=h:s._$Cl=h),void 0!==h&&(i=M(t,h._$AS(t,i.values),h,e)),i}class R{constructor(t,i){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=i}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:i},parts:s}=this._$AD,e=(t?.creationScope??l).importNode(i,!0);P.currentNode=e;let h=P.nextNode(),o=0,n=0,r=s[0];for(;void 0!==r;){if(o===r.index){let i;2===r.type?i=new k(h,h.nextSibling,this,t):1===r.type?i=new r.ctor(h,r.name,r.strings,this,t):6===r.type&&(i=new Z(h,this,t)),this._$AV.push(i),r=s[++n]}o!==r?.index&&(h=P.nextNode(),o++)}return P.currentNode=l,e}p(t){let i=0;for(const s of this._$AV)void 0!==s&&(void 0!==s.strings?(s._$AI(t,s,i),i+=s.strings.length-2):s._$AI(t[i])),i++}}class k{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,i,s,e){this.type=2,this._$AH=A,this._$AN=void 0,this._$AA=t,this._$AB=i,this._$AM=s,this.options=e,this._$Cv=e?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode;const i=this._$AM;return void 0!==i&&11===t?.nodeType&&(t=i.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,i=this){t=M(this,t,i),a(t)?t===A||null==t||""===t?(this._$AH!==A&&this._$AR(),this._$AH=A):t!==this._$AH&&t!==E&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):d(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==A&&a(this._$AH)?this._$AA.nextSibling.data=t:this.T(l.createTextNode(t)),this._$AH=t}$(t){const{values:i,_$litType$:s}=t,e="number"==typeof s?this._$AC(t):(void 0===s.el&&(s.el=S.createElement(V(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===e)this._$AH.p(i);else{const t=new R(e,this),s=t.u(this.options);t.p(i),this.T(s),this._$AH=t}}_$AC(t){let i=C.get(t.strings);return void 0===i&&C.set(t.strings,i=new S(t)),i}k(t){u(this._$AH)||(this._$AH=[],this._$AR());const i=this._$AH;let s,e=0;for(const h of t)e===i.length?i.push(s=new k(this.O(c()),this.O(c()),this,this.options)):s=i[e],s._$AI(h),e++;e<i.length&&(this._$AR(s&&s._$AB.nextSibling,e),i.length=e)}_$AR(t=this._$AA.nextSibling,s){for(this._$AP?.(!1,!0,s);t!==this._$AB;){const s=i(t).nextSibling;i(t).remove(),t=s}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class H{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,i,s,e,h){this.type=1,this._$AH=A,this._$AN=void 0,this.element=t,this.name=i,this._$AM=e,this.options=h,s.length>2||""!==s[0]||""!==s[1]?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=A}_$AI(t,i=this,s,e){const h=this.strings;let o=!1;if(void 0===h)t=M(this,t,i,0),o=!a(t)||t!==this._$AH&&t!==E,o&&(this._$AH=t);else{const e=t;let n,r;for(t=h[0],n=0;n<h.length-1;n++)r=M(this,e[s+n],i,n),r===E&&(r=this._$AH[n]),o||=!a(r)||r!==this._$AH[n],r===A?t=A:t!==A&&(t+=(r??"")+h[n+1]),this._$AH[n]=r}o&&!e&&this.j(t)}j(t){t===A?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class I extends H{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===A?void 0:t}}class L extends H{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==A)}}class z extends H{constructor(t,i,s,e,h){super(t,i,s,e,h),this.type=5}_$AI(t,i=this){if((t=M(this,t,i,0)??A)===E)return;const s=this._$AH,e=t===A&&s!==A||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,h=t!==A&&(s===A||e);e&&this.element.removeEventListener(this.name,this,s),h&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){M(this,t)}}const j={M:h,P:o,A:n,C:1,L:N,R,D:d,V:M,I:k,H,N:L,U:z,B:I,F:Z},B=t.litHtmlPolyfillSupport;B?.(S,k),(t.litHtmlVersions??=[]).push("3.3.3");const D=(t,i,s)=>{const e=s?.renderBefore??i;let h=e._$litPart$;if(void 0===h){const t=s?.renderBefore??null;e._$litPart$=h=new k(i.insertBefore(c(),t),t,void 0,s??{})}return h._$AI(t),h};
+//# sourceMappingURL=lit-html.js.map
+
+
+/***/ },
+
+/***/ "228e1034fd0a"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   AsyncDirective: () => (/* reexport safe */ lit_html_async_directive_js__WEBPACK_IMPORTED_MODULE_0__.AsyncDirective),
+/* harmony export */   Directive: () => (/* reexport safe */ lit_html_async_directive_js__WEBPACK_IMPORTED_MODULE_0__.Directive),
+/* harmony export */   PartType: () => (/* reexport safe */ lit_html_async_directive_js__WEBPACK_IMPORTED_MODULE_0__.PartType),
+/* harmony export */   directive: () => (/* reexport safe */ lit_html_async_directive_js__WEBPACK_IMPORTED_MODULE_0__.directive)
+/* harmony export */ });
+/* harmony import */ var lit_html_async_directive_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("f6a1e423f201");
+
+//# sourceMappingURL=async-directive.js.map
+
+
+/***/ },
+
+/***/ "fc5ce1a4b1d8"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   guard: () => (/* reexport safe */ lit_html_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__.guard)
+/* harmony export */ });
+/* harmony import */ var lit_html_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("a3820f08234c");
+
+//# sourceMappingURL=guard.js.map
+
+
+/***/ },
+
+/***/ "ab7ec7cd175d"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FORMAT_NAMES: () => (/* binding */ FORMAT_NAMES),
+/* harmony export */   acceptFormats: () => (/* binding */ acceptFormats),
+/* harmony export */   acceptsFile: () => (/* binding */ acceptsFile),
+/* harmony export */   fileRejection: () => (/* binding */ fileRejection),
+/* harmony export */   positiveLimit: () => (/* binding */ positiveLimit)
+/* harmony export */ });
+// The upload core's checks (C81: one core, five views), as pure functions:
+// which files an accept list names, why one file is refused before any count
+// is taken, and how the formats read in a message. sf-file-upload's intake
+// (_file_upload.js takeFiles) and sf-input-image (src/smart/input-image) both
+// read them from here, so a file is refused for the same reasons and in the
+// same words in a list and in an image field. This module binds nothing and
+// reads no page: _file_upload.js binds every .sf-file-upload as it loads,
+// which a page with only an image field has no use for, so the field imports
+// these and not that.
+
+// Whether a file is one the accept list names: `.ext`, `type/*` or `type/sub`,
+// as the platform dialog reads it. The dialog filters what a person may pick;
+// a drop (or a paste, or the dialog's «All files») goes past it.
+function acceptsFile(accept, file) {
+  const tokens = String(accept || '').split(',').map((token) => token.trim().toLowerCase()).filter(Boolean);
+  if (!tokens.length) return true;
+  const name = String(file?.name || '').toLowerCase();
+  const type = String(file?.type || '').toLowerCase();
+  return tokens.some((token) => {
+    if (token.startsWith('.')) return name.endsWith(token);
+    if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
+    return type === token;
+  });
+}
+
+// A limit in bytes, pixels or files: a positive number, else none (0).
+function positiveLimit(value) {
+  const number = Number(value ?? '');
+  return Number.isFinite(number) && number > 0 ? number : 0;
+}
+
+// Why one file is refused on its own, before the list's counts: '' when it
+// passes; else 'type' (accept does not name it), 'empty' (no bytes), 'size'
+// (past maxSize) or 'min-size' (under minSize). The order is the order a
+// person fixes them in: the kind of file first, then its size.
+function fileRejection(file, {accept = '', maxSize = 0, minSize = 0} = {}) {
+  if (!acceptsFile(accept, file)) return 'type';
+  const bytes = Number(file?.size) || 0;
+  if (bytes === 0) return 'empty';
+  if (maxSize && bytes > maxSize) return 'size';
+  if (minSize && bytes < minSize) return 'min-size';
+  return '';
+}
+
+// The names people know a format by, where its media subtype is not one:
+// image/jpeg is a JPG, image/svg+xml an SVG.
+const FORMAT_NAMES = Object.freeze({
+  jpeg: 'JPG',
+  pjpeg: 'JPG',
+  'svg+xml': 'SVG',
+  webp: 'WebP',
+  'x-icon': 'ICO',
+  'vnd.microsoft.icon': 'ICO',
+});
+
+// The formats an accept list names, as people read them: «PDF, DOCX»,
+// «JPG, PNG», «изображения». `kindWord(kind)` gives the word of a whole kind
+// (`image/*`, `video/*`, `audio/*`) in the page's language.
+function acceptFormats(accept, kindWord = (kind) => kind) {
+  const parts = String(accept || '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const wild = /^(image|video|audio)\/\*$/iu.exec(part);
+      if (wild) return kindWord(wild[1].toLowerCase());
+      const bare = part.replace(/^\./u, '');
+      const sub = (bare.includes('/') ? bare.split('/').pop() || bare : bare).toLowerCase();
+      return FORMAT_NAMES[sub] ?? sub.toUpperCase();
+    });
+  return [...new Set(parts)].join(', ');
+}
+
+
+/***/ },
+
+/***/ "fb0bdf7719f0"
+(__webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(__webpack_module__, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FILE_ICONS: () => (/* binding */ FILE_ICONS),
+/* harmony export */   FILE_SIZE_UNITS: () => (/* reexport safe */ _format_js__WEBPACK_IMPORTED_MODULE_0__.FILE_SIZE_UNITS),
+/* harmony export */   fileIcon: () => (/* binding */ fileIcon),
+/* harmony export */   fileNameFromAddress: () => (/* binding */ fileNameFromAddress),
+/* harmony export */   fileSizeUnits: () => (/* reexport safe */ _format_js__WEBPACK_IMPORTED_MODULE_0__.fileSizeUnits),
+/* harmony export */   formatFileSize: () => (/* reexport safe */ _format_js__WEBPACK_IMPORTED_MODULE_0__.formatFileSize)
+/* harmony export */ });
+/* harmony import */ var _format_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("5b8371b87515");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_format_js__WEBPACK_IMPORTED_MODULE_0__]);
+var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+_format_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+// How a stored file reads to people: its size in the page's language and its
+// name when nobody gave it one. sf-image-field wrote these first (its
+// value.mjs re-exports them); the Composition renderer draws content.file with
+// the same rule, so a size reads the same in a field and on a page. No DOM.
+
+// The size rule is core's number format (core/js/format.js, reuse audit
+// 2026-11-02 finding 7), re-exported under the names this module published:
+// formatFileSize(size, units, locale) still reads as it did. Imported through
+// format.js on purpose: the builder ships a source module's relative imports
+// beside it, and this import is what lays core/js/format.js and its parts
+// (format-*.js) in the distribution for products that import them. None of
+// them has a top-level side effect, so a bundle keeps only what it calls.
+
+
+// The last part of an address, decoded, without its query and fragment: the
+// name a file is shown under when it has no label. A data: or blob: address
+// has no name in it -- the last «/» of `data:image/svg+xml,<svg …>` falls
+// inside the content, and the name read «>» (image field study IF-14) -- so it
+// gives none, and the caller says what the file is instead.
+function fileNameFromAddress(href) {
+  if (/^\s*(?:data|blob):/iu.test(String(href ?? ''))) return '';
+  const tail = String(href).split(/[?#]/u)[0].split('/').pop() || '';
+  try {
+    return decodeURIComponent(tail);
+  } catch {
+    return tail;
+  }
+}
+
+// The icon of a file's kind, by its media type: sf-download-file's own glyph
+// (download) when the type says nothing a reader would recognise. The
+// Composition renderer draws content.file with it; an editor that draws the
+// same row (sf-content-editor) imports it from here rather than keeping a copy.
+// Each entry is [pattern, icon]; the first pattern that matches wins.
+const FILE_ICONS = Object.freeze([
+  [/^application\/pdf$/u, 'picture_as_pdf'],
+  [/^image\//u, 'image'],
+  [/^video\//u, 'movie'],
+  [/^audio\//u, 'audio_file'],
+  [/^application\/(?:zip|x-zip-compressed|x-7z-compressed|x-rar-compressed|vnd\.rar|x-tar|gzip|x-gzip)$/u, 'folder_zip'],
+  [/^(?:text\/csv|application\/vnd\.ms-excel|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.[a-z.]+|application\/vnd\.oasis\.opendocument\.spreadsheet)$/u, 'table_chart'],
+  [/^(?:application\/vnd\.ms-powerpoint|application\/vnd\.openxmlformats-officedocument\.presentationml\.[a-z.]+|application\/vnd\.oasis\.opendocument\.presentation)$/u, 'slideshow'],
+  [/^(?:text\/|application\/msword$|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.[a-z.]+$|application\/vnd\.oasis\.opendocument\.text$|application\/rtf$)/u, 'description'],
+].map((entry) => Object.freeze(entry)));
+
+// The icon name for a media type; download when there is none or nothing matches.
+function fileIcon(mime) {
+  if (typeof mime !== 'string' || !mime) return 'download';
+  return FILE_ICONS.find(([pattern]) => pattern.test(mime))?.[1] ?? 'download';
+}
+
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -11471,6 +13689,28 @@ function richTextFromPlainText(text, {mode = 'value'} = {}) {
 
 /***/ },
 
+/***/ "4294700087dc"
+(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
+/* harmony export */   files: () => (/* binding */ files)
+/* harmony export */ });
+/* harmony import */ var _en_json__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("3694b5e2bf39");
+// Written by scripts/build-language-packs.mjs from src/core/lang/built-in.json
+// (owner decision C282); do not edit. The words this bundle carries: the
+// built-in languages' (en); every other language comes from
+// a language file (core/lang/<code>.js or its parts).
+
+
+const files = { en: { runtime: _en_json__WEBPACK_IMPORTED_MODULE_0__.runtime } };
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({ en: _en_json__WEBPACK_IMPORTED_MODULE_0__.runtime });
+
+
+/***/ },
+
 /***/ "354525e80715"
 (__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
@@ -11522,10 +13762,17 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
+/***/ "3694b5e2bf39"
+(module) {
+
+module.exports = /*#__PURE__*/JSON.parse('{"runtime":{"b":"B","kb":"KB","mb":"MB","gb":"GB"}}');
+
+/***/ },
+
 /***/ "f050502c25f8"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"runtime":{"yes":"Yes","no":"No","searchInList":"Find in the list","containsText":"Contains…","fileKind_image":"Images","fileKind_document":"Documents","fileKind_archive":"Archives","fileKind_other":"Other files","operator":"Operator","rangeFrom":"From","rangeTo":"To","condition":"Condition","numberOperator_eq":"Equals","numberOperator_neq":"Not equal","numberOperator_gt":"Greater than","numberOperator_gte":"At least","numberOperator_lt":"Less than","numberOperator_lte":"At most","numberOperator_between":"Between","numberOperator_empty":"Empty","numberOperator_not-empty":"Not empty","filterNumber":"Number","filterAmount":"Amount","filterPercent":"Percent","dateCondition":"Condition","dateByDayIn":"Compared by day, time zone {zone}","dateGroup_date":"Date","dateGroup_period":"Period","dateGroup_filled":"Filled","dateGroup_range":"The record\'s period","dateCondition_eq":"Exact date","dateCondition_between":"Between","dateCondition_lt":"Before","dateCondition_gt":"After","dateCondition_gte":"On or after","dateCondition_lte":"On or before","dateCondition_lastDays":"Last N days","dateCondition_nextDays":"Next N days","dateCondition_empty":"Empty","dateCondition_notEmpty":"Not empty","dateCondition_overlaps":"Runs in","dateCondition_within":"Entirely in","dateCondition_starts":"Starts in","dateCondition_ends":"Ends in","dateCondition_contains":"Runs on the day","datePeriod_today":"Today","datePeriod_yesterday":"Yesterday","datePeriod_thisWeek":"This week","datePeriod_lastWeek":"Last week","datePeriod_last7Days":"Last 7 days","datePeriod_thisMonth":"This month","datePeriod_lastMonth":"Last month","datePeriod_thisYear":"This year","datePeriod_tomorrow":"Tomorrow","datePeriod_nextWeek":"Next week","datePeriod_nextMonth":"Next month","datePeriodIn_today":"today","datePeriodIn_yesterday":"yesterday","datePeriodIn_thisWeek":"this week","datePeriodIn_lastWeek":"last week","datePeriodIn_last7Days":"in the last 7 days","datePeriodIn_thisMonth":"this month","datePeriodIn_lastMonth":"last month","datePeriodIn_thisYear":"this year","datePeriodIn_tomorrow":"tomorrow","datePeriodIn_nextWeek":"next week","datePeriodIn_nextMonth":"next month","dateChip":"{field}: {condition}","dateChip_lt":"before {date}","dateChip_gt":"after {date}","dateChip_gte":"on or after {date}","dateChip_lte":"on or before {date}","dateChip_lastDays":{"one":"in the last day","other":"in the last {n} days"},"dateChip_nextDays":{"one":"in the next day","other":"in the next {n} days"},"dateChip_empty":"empty","dateChip_notEmpty":"not empty","dateChip_overlaps":"runs {when}","dateChip_within":"entirely {when}","dateChip_withinDays":"entirely within {when}","dateChip_starts":"starts {when}","dateChip_ends":"ends {when}","dateChip_contains":"runs on {date}","dateCountLast":"Days, today included","dateCountNext":"Days ahead, today included","dateCountUnit":"days","dateValueDate":"Date","dateValueDay":"Day","dateValuePeriod":"Period","dateWhen":"When","dateOwnDays":"Own dates","loadingOptions":"Loading the options","optionsError":"The options could not be loaded","pickRecord":"Choose a record","pickFromList":"Choose from the list","searchRecords":"Find a record","loadingRecords":"Loading records","recordsError":"The records could not be loaded","retry":"Try again","loadMore":"Load more","removeFile":"Remove","fileRemoved":"File removed","undo":"Undo","passwordSet":"Set","passwordUnset":"Not set","phoneExtension":"ext.","passwordKeep":"Set; type a new one to replace it","maskIncomplete":"Complete the field","notNumber":"Enter a number","precisionMax":{"one":"At most {n} digit after the point","other":"At most {n} digits after the point"},"fractionNone":"A whole amount, no digits after the point","boundBetween":"From {min} to {max}","boundAtLeast":"At least {min}","boundAtMost":"At most {max}","currency":"Currency","chooseCurrency":"Choose a currency","rowCount":{"one":"{n} row","other":"{n} rows"},"filterApply":"Apply","filterReset":"Reset","operatorAny":"Any date","operatorBetween":"Range","operatorContains":"Contains","operatorEq":"Exactly","operatorGt":"Greater than","operatorGte":"Greater or equal","operatorIn":"In the list","operatorLt":"Less than","operatorLte":"Less or equal","operatorMonth":"This month","operatorStartsWith":"Starts with","operatorToday":"Today","operatorWeek":"This week","type-string":"String","variant-string-phone":"Phone","variant-string-password":"Password","type-text":"Text","type-html":"Formatted text","type-integer":"Integer","variant-integer-stepper":"With steppers","type-number":"Number","variant-number-scale":"Scale 0–100","variant-number-meter":"Share of a limit","variant-number-stepper":"With steppers","type-date":"Date","type-datetime":"Date and time","type-time":"Time","type-boolean":"Yes or no","type-choice":"One of a list","variant-choice-buttons":"As buttons","type-choices":"Several of a list","variant-choices-badges":"As badges","variant-choices-checklist":"As a checklist","variant-choices-select":"As a dropdown","type-user":"User","type-record":"Record","type-relation":"Relation","type-lookup":"From a reference list","type-file":"File","variant-file-image":"Image","variant-file-image-card":"Image card","variant-file-image-list":"Image list","type-color":"Colour","type-include":"Code","type-money":"Money","type-percent":"Percent","type-items":"Rows","type-compound":"Compound","type-ru.requisites":"Requisites (Russia)","type-phone":"Phone","type-password":"Password","type-complex":"Compound","wholeNumber":"A whole number, no digits after the point","template-string-input":"Input","template-phone-phone_input":"Phone with country code","template-password-input":"Hidden input","template-text-textarea":"Multiline input","template-html-editor":"Editor","template-number-input":"Number input","template-number-stepper":"«−» and «+» buttons","template-number-scale":"Level scale","template-number-meter":"Share of a limit","template-date-datepicker":"Date with a calendar","template-datetime-datepicker":"Date and time","template-time-timepicker":"Time","template-boolean-switch":"Switch","template-boolean-checkbox":"Checkbox","template-boolean-buttons":"«Yes / No» buttons","template-choice-dropdown":"Dropdown","template-choice-buttons":"Buttons","template-choices-dropdown":"Dropdown","template-choices-checklist":"Checklist","template-choices-badges":"Badges","template-user-reference_picker":"User picker","template-record-reference_picker":"Record picker","template-relation-reference_picker":"Record picker","template-lookup-source_picker":"Reference list picker","template-file-upload":"File upload","template-file-image":"Image","template-file-image_card":"Image card","template-file-image_list":"Image list","template-color-color_picker":"Colour picker","template-include-script":"Code","template-money-money_input":"Amount with currency","template-percent-input":"Number input","template-items-rows":"Rows table","template-complex-parts":"Parts","template-ru.requisites-requisites":"Requisites block","type-url":"Web address","type-email":"Email address","type-link":"Link with text","type-ru.inn":"INN (Russian taxpayer number)","template-url-input":"Address input","template-link-link":"Link","template-ru.inn-input":"Digits input","template-percent-stepper":"«−» and «+» buttons","template-percent-scale":"Level scale","template-percent-meter":"Share of a limit","urlInvalid":"Enter a full address: https://…","emailInvalid":"Enter an email address: name@example.com","linkAddress":"Address","linkText":"Link text","linkNeedsAddress":"Enter the address","linkInvalid":"An address is https://…, a site path /… or #anchor","linkTextLong":"No more than 255 characters","innDigits":"An INN is 10 digits (an organisation) or 12 (a person)","innOrganization":"An organisation’s INN is 10 digits","innPerson":"A person’s INN is 12 digits","innChecksum":"The INN check digit does not match","dateGroup_time":"Time","timeCondition_eq":"Equals","timeValue":"Time","operatorAnyOf":"any of","operatorAllOf":"all of","operatorNoneOf":"none of","operatorEmpty":"not set","operatorFilled":"set","filterNotSet":"Not set","filterCondition":"Condition","operatorContainsWord":"contains","operatorStartsWithWord":"starts with","operatorEqualWord":"equals","operatorMoreWord":"more than","operatorLessWord":"less than","operatorFromTo":"from – to","operatorMoreOrEqualWord":"at least","operatorLessOrEqualWord":"at most","rangeFromWord":"from","rangeToWord":"to","filterTextPlaceholder":"Text","filterRemoveCondition":"Remove condition","template-email-input":"Email field"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"runtime":{"yes":"Yes","no":"No","searchInList":"Find in the list","containsText":"Contains…","fileKind_image":"Images","fileKind_document":"Documents","fileKind_archive":"Archives","fileKind_other":"Other files","operator":"Operator","rangeFrom":"From","rangeTo":"To","condition":"Condition","numberOperator_eq":"Equals","numberOperator_neq":"Not equal","numberOperator_gt":"Greater than","numberOperator_gte":"At least","numberOperator_lt":"Less than","numberOperator_lte":"At most","numberOperator_between":"Between","numberOperator_empty":"Empty","numberOperator_not-empty":"Not empty","filterNumber":"Number","filterAmount":"Amount","filterPercent":"Percent","dateCondition":"Condition","dateByDayIn":"Compared by day, time zone {zone}","dateGroup_date":"Date","dateGroup_period":"Period","dateGroup_filled":"Filled","dateGroup_range":"The record\'s period","dateCondition_eq":"Exact date","dateCondition_between":"Between","dateCondition_lt":"Before","dateCondition_gt":"After","dateCondition_gte":"On or after","dateCondition_lte":"On or before","dateCondition_lastDays":"Last N days","dateCondition_nextDays":"Next N days","dateCondition_empty":"Empty","dateCondition_notEmpty":"Not empty","dateCondition_overlaps":"Runs in","dateCondition_within":"Entirely in","dateCondition_starts":"Starts in","dateCondition_ends":"Ends in","dateCondition_contains":"Runs on the day","datePeriod_today":"Today","datePeriod_yesterday":"Yesterday","datePeriod_thisWeek":"This week","datePeriod_lastWeek":"Last week","datePeriod_last7Days":"Last 7 days","datePeriod_thisMonth":"This month","datePeriod_lastMonth":"Last month","datePeriod_thisYear":"This year","datePeriod_tomorrow":"Tomorrow","datePeriod_nextWeek":"Next week","datePeriod_nextMonth":"Next month","datePeriodIn_today":"today","datePeriodIn_yesterday":"yesterday","datePeriodIn_thisWeek":"this week","datePeriodIn_lastWeek":"last week","datePeriodIn_last7Days":"in the last 7 days","datePeriodIn_thisMonth":"this month","datePeriodIn_lastMonth":"last month","datePeriodIn_thisYear":"this year","datePeriodIn_tomorrow":"tomorrow","datePeriodIn_nextWeek":"next week","datePeriodIn_nextMonth":"next month","dateChip":"{field}: {condition}","dateChip_lt":"before {date}","dateChip_gt":"after {date}","dateChip_gte":"on or after {date}","dateChip_lte":"on or before {date}","dateChip_lastDays":{"one":"in the last day","other":"in the last {n} days"},"dateChip_nextDays":{"one":"in the next day","other":"in the next {n} days"},"dateChip_empty":"empty","dateChip_notEmpty":"not empty","dateChip_overlaps":"runs {when}","dateChip_within":"entirely {when}","dateChip_withinDays":"entirely within {when}","dateChip_starts":"starts {when}","dateChip_ends":"ends {when}","dateChip_contains":"runs on {date}","dateCountLast":"Days, today included","dateCountNext":"Days ahead, today included","dateCountUnit":"days","dateValueDate":"Date","dateValueDay":"Day","dateValuePeriod":"Period","dateWhen":"When","dateOwnDays":"Own dates","loadingOptions":"Loading the options","optionsError":"The options could not be loaded","pickRecord":"Choose a record","pickFromList":"Choose from the list","searchRecords":"Find a record","loadingRecords":"Loading records","recordsError":"The records could not be loaded","retry":"Try again","loadMore":"Load more","removeFile":"Remove","fileRemoved":"File removed","undo":"Undo","passwordSet":"Set","passwordUnset":"Not set","phoneExtension":"ext.","passwordKeep":"Set; type a new one to replace it","maskIncomplete":"Complete the field","notNumber":"Enter a number","precisionMax":{"one":"At most {n} digit after the point","other":"At most {n} digits after the point"},"fractionNone":"A whole amount, no digits after the point","boundBetween":"From {min} to {max}","boundAtLeast":"At least {min}","boundAtMost":"At most {max}","currency":"Currency","chooseCurrency":"Choose a currency","rowCount":{"one":"{n} row","other":"{n} rows"},"filterApply":"Apply","filterReset":"Reset","operatorAny":"Any date","operatorBetween":"Range","operatorContains":"Contains","operatorEq":"Exactly","operatorGt":"Greater than","operatorGte":"Greater or equal","operatorIn":"In the list","operatorLt":"Less than","operatorLte":"Less or equal","operatorMonth":"This month","operatorStartsWith":"Starts with","operatorToday":"Today","operatorWeek":"This week","type-string":"String","variant-string-phone":"Phone","variant-string-password":"Password","type-text":"Text","type-html":"Formatted text","type-integer":"Integer","variant-integer-stepper":"With steppers","type-number":"Number","variant-number-scale":"Scale 0–100","variant-number-meter":"Share of a limit","variant-number-stepper":"With steppers","type-date":"Date","type-datetime":"Date and time","type-time":"Time","type-boolean":"Yes or no","type-choice":"One of a list","variant-choice-buttons":"As buttons","type-choices":"Several of a list","variant-choices-badges":"As badges","variant-choices-checklist":"As a checklist","variant-choices-select":"As a dropdown","type-user":"User","type-record":"Record","type-relation":"Relation","type-lookup":"From a reference list","type-file":"File","variant-file-image":"Image","variant-file-image-card":"Image card","variant-file-image-list":"Image list","type-color":"Colour","type-include":"Code","type-money":"Money","type-percent":"Percent","type-items":"Rows","type-compound":"Compound","type-ru.requisites":"Requisites (Russia)","type-phone":"Phone","type-password":"Password","type-complex":"Compound","wholeNumber":"A whole number, no digits after the point","template-string-input":"Input","template-phone-phone_input":"Phone with country code","template-password-input":"Hidden input","template-text-textarea":"Multiline input","template-html-editor":"Editor","template-number-input":"Number input","template-number-stepper":"«−» and «+» buttons","template-number-scale":"Level scale","template-number-meter":"Share of a limit","template-date-datepicker":"Date with a calendar","template-datetime-datepicker":"Date and time","template-time-timepicker":"Time","template-boolean-switch":"Switch","template-boolean-checkbox":"Checkbox","template-boolean-buttons":"«Yes / No» buttons","template-choice-dropdown":"Dropdown","template-choice-buttons":"Buttons","template-choices-dropdown":"Dropdown","template-choices-checklist":"Checklist","template-choices-badges":"Badges","template-user-reference_picker":"User picker","template-record-reference_picker":"Record picker","template-relation-reference_picker":"Record picker","template-lookup-source_picker":"Reference list picker","template-file-upload":"File upload","template-file-image":"Image","template-file-image_card":"Image card","template-file-image_list":"Image list","template-color-color_picker":"Colour picker","template-include-script":"Code","template-money-money_input":"Amount with currency","template-percent-input":"Number input","template-items-rows":"Rows table","template-complex-parts":"Parts","template-ru.requisites-requisites":"Requisites block","type-url":"Web address","type-email":"Email address","type-link":"Link with text","type-ru.inn":"INN (Russian taxpayer number)","template-url-input":"Address input","template-link-link":"Link","template-ru.inn-input":"Digits input","template-percent-stepper":"«−» and «+» buttons","template-percent-scale":"Level scale","template-percent-meter":"Share of a limit","urlInvalid":"Enter a full address: https://…","emailInvalid":"Enter an email address: name@example.com","linkAddress":"Address","linkText":"Link text","linkNeedsAddress":"Enter the address","linkInvalid":"An address is https://…, a site path /… or #anchor","linkTextLong":"No more than 255 characters","innDigits":"An INN is 10 digits (an organisation) or 12 (a person)","innOrganization":"An organisation’s INN is 10 digits","innPerson":"A person’s INN is 12 digits","innChecksum":"The INN check digit does not match","dateGroup_time":"Time","timeCondition_eq":"Equals","timeValue":"Time","operatorAnyOf":"any of","operatorAllOf":"all of","operatorNoneOf":"none of","operatorEmpty":"not set","operatorFilled":"set","filterNotSet":"Not set","filterCondition":"Condition","operatorContainsWord":"contains","operatorStartsWithWord":"starts with","operatorEqualWord":"equals","operatorMoreWord":"more than","operatorLessWord":"less than","operatorFromTo":"from – to","operatorMoreOrEqualWord":"at least","operatorLessOrEqualWord":"at most","rangeFromWord":"from","rangeToWord":"to","filterTextPlaceholder":"A word or its part","filterRemoveCondition":"Remove condition","template-email-input":"Email field","fileAdd":"Add a file","fileChoose":"Choose a file","filesChoose":"Choose files","fileReplace":"Replace…","fileDragOne":"or drag it here","fileDragMany":"or drag them here","fileRefused":"File not added","fileRefusedType":"“{name}”: this format is not accepted here","fileRefusedEmpty":"“{name}”: the file is empty","fileRefusedSize":"“{name}”: larger than {max}","operatorNotContainsWord":"does not contain","operatorNotEqualWord":"not equal to","operatorNotLessWord":"at least","operatorNotMoreWord":"at most","operatorDomainWord":"domain","operatorContainsDigitsWord":"contains the digits","operatorKindIn":"file kind","operatorHasFile":"has a file","operatorNoFile":"no file","operatorRowsFromTo":"rows from – to","operatorRowsEqual":"rows exactly","operatorHasRows":"has rows","operatorNoRows":"no rows","filterSecretNote":"Not searched by its value: only whether it is set.","filterNotSearchable":"Not searched as a whole: search by its parts.","filterValue":"Value","filterManyPlaceholder":"Separated by spaces or commas","filterManyHint":"You can paste a column from a spreadsheet.","filterCodePlaceholder":"Part of the code","filterIdentifierPlaceholder":"A number or its start","filterPhonePlaceholder":"A number or its digits","filterEmailPlaceholder":"An address or its part","filterUrlPlaceholder":"An address or its part","filterDomainPlaceholder":"example.com","filterMe":"Me","filterOr":"or","dateByDayZone":"Compared by day, in the time of {zone}","colourUnnamed":"Colour {n}","fileKind_table":"Spreadsheets"}}');
 
 /***/ },
 

@@ -1,5 +1,5 @@
 import {html, nothing} from 'lit';
-import {guard} from 'lit/directives/guard.js';
+import {guard} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
 import {renderFieldValue} from '../field-value.js';
@@ -1140,13 +1140,13 @@ function renderSectionTabs(context, sections) {
     // A phone's tabs scroll sideways (all names reachable, no «Ещё»), and a
     // swipe over the fields turns them (S-A 3): the press is the visible way.
     const phone = context.sectionsLayout === 'phone';
-    return html`
+    const tabs = html`
         <sf-tabs
                 class="sf-property-view-tabs"
                 type="underline"
                 overflow=${phone ? 'scroll' : 'more'}
                 ?data-phone-tabs=${phone}
-                ?sticky=${context.panel}
+                ?sticky=${context.panel && !phone}
                 size=${context.controlSize ?? nothing}
                 active-index=${String(at)}
                 aria-label=${context.sectionsLabel}
@@ -1157,6 +1157,11 @@ function renderSectionTabs(context, sections) {
                 }}
         ></sf-tabs>
     `;
+    // R48 (owner decision C447): a phone's section tabs are the head's bar
+    // (core .sf-bar): they stand on the head's divider, which is the bar's
+    // one line, and the selected tab's line lies on it. In a panel the bar
+    // stays in sight as the strip did.
+    return phone ? html`<div class="sf-bar sf-property-view-tabs-bar">${tabs}</div>` : tabs;
 }
 
 // The type of a view at 1/2: a step down from 1 in every role, so the record
@@ -1488,6 +1493,17 @@ const TITLE_STYLE = 'margin: 0; min-inline-size: 0; overflow: hidden; text-overf
 const HEAD_STYLE = 'box-sizing: border-box;'
     + ' margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, var(--sf-drawer-gutter, var(--sf-space-1))));'
     + ' padding-inline: var(--sf-property-view--panel-axis, calc(var(--sf-drawer-gutter, var(--sf-space-1)) + var(--sf-scroll-bg-width, 0px)))';
+// C451 (R37, head D of the record header study, round 2): a head with its
+// line under the title stands on the grid -- 12 above, the title row a 1/2
+// control (32) with ☆ ⋯ × centred on it, 4, the line 24 (the badge), 12
+// below, the rule; the same in reading and editing. Beside a rail of
+// sections the title starts on the rail's first box, and ☆ joins ⋯ and ×
+// (one group, 8 apart, after the host's actions). Inline, as the rest of
+// the head, so the first frame is the last.
+const HEAD_D_STYLE = ' padding-block-start: var(--sf-space-1\\/2)';
+const HEAD_RAILED_STYLE = ' padding-inline-start: calc(var(--sf-drawer-gutter, var(--sf-space-1)) + var(--sf-space-1\\/4))';
+const TITLE_ROW_D_STYLE = 'display: flex; align-items: center; gap: var(--sf-space-1\\/3); min-inline-size: 0;'
+    + ' min-block-size: var(--sf-ui-1\\/2--control-height)';
 
 function renderPanelHead(context) {
     const level = phoneLevel(context);
@@ -1495,6 +1511,15 @@ function renderPanelHead(context) {
     // The history is a level of the same panel (C305 (2)): the C289 head with
     // the back line to the record over its title.
     const history = context.historyOpen;
+    const headD = !history && !level && headLineDrawn(context);
+    // The record on its way is drawn as one with sections, as its skeleton
+    // draws their tabs (renderLoading): where they stand as a rail (a column
+    // layout) the title is on the rail's first box from the first frame, so
+    // the record's sections arriving with the data do not move the title row
+    // (C451 beside a rail; the first-paint gate, 24: a 10 px shift at 1280
+    // and 1440 when the rail came with the data).
+    const railed = !history && (sidebarDrawn(context)
+        || Boolean(context.loading && (context.sectionsLayout === 'column' || context.sectionsLayout === 'rail')));
     // One row of the ladder's step 2 (48 at a desktop; C289 (6), R254), its
     // buttons the head's 1/3 as sf-drawer draws its own (C180 (2)). A related
     // record opened from this one is drawn inside the same panel (sf-drawer
@@ -1502,7 +1527,8 @@ function renderPanelHead(context) {
     // drawer's own back part (data-sf-drawer-back), so the title does not move
     // and the close still closes the whole chain.
     return html`
-        <header class="sf-property-view-head flex flex-col" style=${HEAD_STYLE}>
+        <header class="sf-property-view-head flex flex-col" data-head-d=${headD ? 'true' : nothing}
+                style=${`${HEAD_STYLE};${headD ? HEAD_D_STYLE : ''}${railed ? `;${HEAD_RAILED_STYLE}` : ''}`}>
             ${history ? html`<div class="sf-property-view-back">
                 <sf-button
                         appearance="ghost"
@@ -1526,7 +1552,7 @@ function renderPanelHead(context) {
                         data-sf-drawer-back
                 ></sf-button>
             </div>` : nothing}
-            <div class="sf-property-view-title-row" style=${TITLE_ROW_STYLE}>
+            <div class="sf-property-view-title-row" style=${headD ? TITLE_ROW_D_STYLE : TITLE_ROW_STYLE}>
                 ${level ? html`<sf-button-icon
                         size="1/3"
                         appearance="ghost"
@@ -1538,6 +1564,10 @@ function renderPanelHead(context) {
                         @click=${() => context.component.closePhoneSection()}
                 ></sf-button-icon>` : nothing}
                 <h2 class="sf-property-view-title min-w-0 overflow-hidden" style=${TITLE_STYLE} tabindex="-1">${history ? context.word('historyText') : level ? context.phoneSectionLabel : record}</h2>
+                ${context.ownView ? html`<sf-badge class="sf-property-view-own-mark" size="1/2" appearance="tonal" scheme="primary"
+                        data-own-view text=${context.word('ownViewText')}></sf-badge>` : nothing}
+                <span class="sf-property-view-head-spacer" style="flex: 1 1 auto"></span>
+                ${context.hasHostSlot('actions') ? context.hostSlot('actions') : nothing}
                 ${context.recordId && context.mode !== 'create' && !history ? (context.starLook
                     // The toggle look (C393): off a quiet ghost, on the soft
                     // primary plate with a 1 px primary ring inside, the glyph
@@ -1564,10 +1594,6 @@ function renderPanelHead(context) {
                         aria-label=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
                 ></sf-button-icon>`) : nothing}
-                ${context.ownView ? html`<sf-badge class="sf-property-view-own-mark" size="1/2" appearance="tonal" scheme="primary"
-                        data-own-view text=${context.word('ownViewText')}></sf-badge>` : nothing}
-                <span class="sf-property-view-head-spacer" style="flex: 1 1 auto"></span>
-                ${context.hasHostSlot('actions') ? context.hostSlot('actions') : nothing}
                 ${renderMenuControl(context)}
                 <sf-button-close
                         size="1/3"
@@ -1576,7 +1602,7 @@ function renderPanelHead(context) {
                         @click=${() => context.component.closePanel('close')}
                 ></sf-button-close>
             </div>
-            ${history || level ? nothing : renderHeadLine(context)}
+            ${history || level ? nothing : renderHeadLine(context, nothing, {badge: '1/3'})}
         </header>
     `;
 }
@@ -1587,12 +1613,14 @@ function renderPanelHead(context) {
 // A card in place (no panel) has no title row of its own -- the page owns the
 // title -- so its actions («⋯», the host's) end this line rather than stand
 // alone on an empty row above it (view round 12, VHF-6).
-function renderHeadLine(context, end = nothing) {
+// The panel's head draws the stage on the 24 rung (C451, badge 1/3); a card
+// in place keeps its 1/2.
+function renderHeadLine(context, end = nothing, {badge = '1/2'} = {}) {
     const line = context.headLine;
     if (!headLineDrawn(context)) return nothing;
     return html`
         <div class="sf-property-view-head-line flex items-cross-center gap-1/3 min-w-0" data-head-line>
-            ${line.status ? html`<sf-badge size="1/2" appearance="tonal" scheme=${line.status.scheme}
+            ${line.status ? html`<sf-badge size=${badge} appearance="tonal" scheme=${line.status.scheme}
                     text=${line.status.text} data-head-status=${line.status.key}></sf-badge>` : nothing}
             ${line.subtitle.length ? html`<span class="sf-property-view-head-subtitle color-on-surface-variant min-w-0 overflow-hidden"
                     data-head-subtitle>${line.subtitle.map((item) => item.text).join(' · ')}</span>` : nothing}

@@ -70,7 +70,103 @@ const escape = value => globalThis.CSS?.escape ? globalThis.CSS.escape(String(va
 
 function bulkActionsAvailable() {
   return Boolean(globalThis.customElements?.get?.("sf-bulk-actions") || globalThis.SF?.RuleLoader?.["cl-bulk-actions"]);
+} // C443 (R15, VL-114): one pointer listener for every browsing cover on the
+// page, whichever bundle drew it (a mark on globalThis, not module state). A
+// mouse picks the picture by where it is over the cover, one segment a
+// picture, and the first comes back when it leaves; a touch swipes one
+// picture a move while the page still scrolls up and down (touch-action:
+// pan-y on the cover), and the press a swipe ends in does not open the
+// record. A press without a swipe opens it, as on any card.
+
+
+const BROWSE_MARK = Symbol.for("sf-view-cards.browse");
+const BROWSING = ".sf-view-cards__cover[data-browse]";
+
+function coverPictures(cover) {
+  try {
+    const list = JSON.parse(cover.getAttribute("data-pictures") || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
 }
+
+function showPicture(cover, index) {
+  const list = coverPictures(cover);
+  if (!list.length) return;
+  const at = Math.min(list.length - 1, Math.max(0, index));
+  if (cover.getAttribute("data-index") === String(at)) return;
+  cover.setAttribute("data-index", String(at));
+  const image = cover.querySelector(".sf-view-cards__image");
+  if (image) image.src = list[at];
+  cover.querySelectorAll(".sf-view-cards__bar").forEach((bar, n) => bar.toggleAttribute("data-on", n === at));
+  const extra = cover.querySelector(".sf-view-cards__extra");
+  if (extra) extra.hidden = !(at === list.length - 1 && Number(cover.getAttribute("data-extra") || 0) > 0);
+}
+
+function browseCovers() {
+  const doc = globalThis.document;
+  if (!doc || doc[BROWSE_MARK]) return;
+  doc[BROWSE_MARK] = true;
+
+  const backwards = node => globalThis.getComputedStyle?.(node).direction === "rtl";
+
+  let hovered = null;
+  let swipe = null;
+  doc.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch") {
+      if (!swipe || swipe.done) return;
+      const dx = event.clientX - swipe.x;
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(event.clientY - swipe.y)) return;
+      showPicture(swipe.cover, swipe.index + (dx < 0 !== backwards(swipe.cover) ? 1 : -1));
+      swipe.done = true;
+      return;
+    }
+
+    const cover = event.target?.closest?.(BROWSING) ?? null;
+    if (hovered && hovered !== cover) showPicture(hovered, 0);
+    hovered = cover;
+    if (!cover) return;
+    const box = cover.getBoundingClientRect();
+    if (!box.width) return;
+    const share = (event.clientX - box.left) / box.width;
+    showPicture(cover, Math.floor((backwards(cover) ? 1 - share : share) * coverPictures(cover).length));
+  }, {
+    passive: true
+  });
+  doc.addEventListener("pointerout", event => {
+    if (event.pointerType === "touch" || !hovered) return;
+    if (event.relatedTarget && hovered.contains(event.relatedTarget)) return;
+    showPicture(hovered, 0);
+    hovered = null;
+  }, {
+    passive: true
+  }); // A new press starts afresh, so a swipe that brought no click does not
+  // swallow the next press.
+
+  doc.addEventListener("pointerdown", event => {
+    const cover = event.pointerType === "touch" ? event.target?.closest?.(BROWSING) ?? null : null;
+    swipe = cover ? {
+      cover,
+      x: event.clientX,
+      y: event.clientY,
+      index: Number(cover.getAttribute("data-index") || 0),
+      done: false
+    } : null;
+  }, {
+    passive: true
+  });
+  doc.addEventListener("click", event => {
+    if (!swipe?.done) return;
+    swipe = null;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+} // How far a finger moves sideways before it is a swipe (the platform's
+// touch slop is 8-16; a third of a 72 px thumb).
+
+
+const SWIPE_MIN = 24;
 
 class SfViewCards extends CardsElement {
   static get props() {
@@ -243,6 +339,12 @@ class SfViewCards extends CardsElement {
     const key = this.cardsOptions.coverField;
     return key ? (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.coverOf)(record?.[key]) : null;
   }
+  /** The pictures a card browses (C443): [] unless the view turns browsing on. */
+
+
+  picturesOf(record) {
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.picturesOf)(record, this.cardsOptions);
+  }
 
   fieldAlign(field, index = 1) {
     return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.fieldAlign)(field, index);
@@ -302,6 +404,7 @@ class SfViewCards extends CardsElement {
       cardSize: options.size,
       fit: options.cover.fit,
       ratio: _js_cards_js__WEBPACK_IMPORTED_MODULE_4__.RATIOS[options.cover.ratio],
+      maxPictures: options.maxPictures,
       density: options.density,
       cover: Boolean(options.coverField),
       labels: options.cardLabels,
@@ -385,6 +488,7 @@ class SfViewCards extends CardsElement {
     this.addEventListener("sf-bulk-actions-select-page", () => this._selectAll(false), {
       signal
     });
+    browseCovers();
     const tags = ["sf-checkbox", "sf-button", "sf-button-icon", "sf-icon", "sf-pagination", "sf-empty-state", "sf-skeleton", "sf-menu-context"];
     if (bulkActionsAvailable()) tags.push("sf-bulk-actions");
     globalThis.SF?.Loader?.ensure?.(tags); // The inner controls of a card take no Tab stop of their own (CD-6):
@@ -904,6 +1008,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CARD_FIELDS_MAX: () => (/* binding */ CARD_FIELDS_MAX),
 /* harmony export */   FITS: () => (/* binding */ FITS),
+/* harmony export */   MAX_PICTURES: () => (/* binding */ MAX_PICTURES),
 /* harmony export */   PER_PAGE: () => (/* binding */ PER_PAGE),
 /* harmony export */   RATIOS: () => (/* binding */ RATIOS),
 /* harmony export */   SIZES: () => (/* binding */ SIZES),
@@ -915,6 +1020,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   gridStep: () => (/* binding */ gridStep),
 /* harmony export */   isImageField: () => (/* binding */ isImageField),
 /* harmony export */   phoneColumns: () => (/* binding */ phoneColumns),
+/* harmony export */   picturesOf: () => (/* binding */ picturesOf),
 /* harmony export */   titleOf: () => (/* binding */ titleOf),
 /* harmony export */   typeOf: () => (/* binding */ typeOf)
 /* harmony export */ });
@@ -927,7 +1033,10 @@ __webpack_require__.r(__webpack_exports__);
 // of a record, says how a field is aligned, which card is next to which, and
 // the words of an announcement.
 const PER_PAGE = 24;
-const CARD_FIELDS_MAX = 4;
+const CARD_FIELDS_MAX = 4; // A card browses at most five pictures, «Ещё N фото» over the last (C443).
+
+const MAX_PICTURES = 5;
+const MAX_PICTURES_LIMIT = 10;
 const SIZES = Object.freeze(["s", "m", "l"]);
 const RATIOS = Object.freeze({
   "1:1": "1 / 1",
@@ -977,13 +1086,24 @@ function cardsOptions(options = {}, fields = []) {
   const ratio = Object.hasOwn(RATIOS, cover.ratio) ? cover.ratio : "4:3";
   const shown = fields.filter(field => String(field.key) !== titleField && String(field.key) !== coverField && field.title !== true && field.visible !== false && field.hidden !== true);
   const cardFields = (Array.isArray(given.card_fields) ? list(given.card_fields) : shown.map(field => String(field.key))).filter(key => key !== titleField && key !== coverField && (!known.size || known.has(key))).slice(0, CARD_FIELDS_MAX);
-  const perPage = Number.isSafeInteger(given.per_page) && given.per_page > 0 ? given.per_page : PER_PAGE;
+  const perPage = Number.isSafeInteger(given.per_page) && given.per_page > 0 ? given.per_page : PER_PAGE; // C443 (R15, VL-114): the record's pictures are the cover field's and the
+  // gallery field's (cover.gallery_field); a card shows at most cover.max
+  // (5) of them and browses them only where the view turns it on
+  // (cover.browse "scrub", or the person's «Листать фото при наведении»,
+  // cover_browse); off by default.
+
+  const galleryField = coverField !== null && typeof cover.gallery_field === "string" && cover.gallery_field ? cover.gallery_field : null;
+  const browse = coverField !== null && (given.cover_browse === true || given.cover_browse !== false && cover.browse === "scrub") ? "scrub" : "none";
+  const maxPictures = Number.isSafeInteger(cover.max) && cover.max >= 1 && cover.max <= MAX_PICTURES_LIMIT ? cover.max : MAX_PICTURES;
   return {
     coverField,
     cover: {
       fit,
       ratio
     },
+    galleryField,
+    browse,
+    maxPictures,
     titleField,
     cardFields,
     // Labels over their values unless the view turns them off (D3).
@@ -996,10 +1116,14 @@ function cardsOptions(options = {}, fields = []) {
     perPage
   };
 }
-/** How many columns a phone draws (C306, q-phone В): S two, M and L one. */
+/**
+ * How many columns a phone of 390 draws: one for every size (owner R12,
+ * VL-111; S drew two by C306 q-phone В). S still draws two where the grid
+ * is wide enough for two of its least width.
+ */
 
-function phoneColumns(size) {
-  return size === "s" ? 2 : 1;
+function phoneColumns() {
+  return 1;
 }
 /**
  * A record's cover from its file value: {src, width, height} for a picture,
@@ -1146,6 +1270,32 @@ function gridStep(key, index, {
   if (to < 0 || to >= count) return index;
   return to;
 }
+/**
+ * The pictures a card browses (C443): the cover field's, then the gallery
+ * field's, each once, in their order; [] where browsing is off. Files that
+ * are not pictures are left out.
+ */
+
+function picturesOf(record, options) {
+  if (!options || options.browse !== "scrub") return [];
+  const seen = new Set();
+  const out = [];
+
+  for (const key of [options.coverField, options.galleryField]) {
+    if (!key) continue;
+
+    for (const one of [record?.[key]].flat()) {
+      const picture = coverOf(one);
+
+      if (picture?.src && !seen.has(picture.src)) {
+        seen.add(picture.src);
+        out.push(picture);
+      }
+    }
+  }
+
+  return out;
+}
 /** A word with {name} placeholders filled in. */
 
 function format(text, vars = {}) {
@@ -1209,9 +1359,27 @@ function renderShape(shape, owner) {
 }
 
 function renderCover(context, record) {
-  const component = context.component;
-  const cover = component.coverOf(record); // The frame keeps its ratio whether the picture has come or not (CD-3):
+  const component = context.component; // C443 (R15, VL-114): with browsing on and more than one picture, the
+  // first leads and the rest are browsed: one bar a picture at the foot,
+  // at most maxPictures, «Ещё N фото» over the last one shown.
+
+  const pictures = component.picturesOf?.(record) ?? [];
+  const cover = pictures[0] ?? component.coverOf(record); // The frame keeps its ratio whether the picture has come or not (CD-3):
   // nothing below it moves when it arrives.
+
+  if (pictures.length > 1) {
+    const shown = pictures.slice(0, context.maxPictures);
+    const extra = pictures.length - shown.length;
+    return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-cards__cover" aria-hidden="true" data-browse data-index="0"
+                         data-pictures=${JSON.stringify(shown.map(one => one.src))} data-extra=${String(extra)}>
+            <img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
+                 width=${cover.width ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing} height=${cover.height ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>
+            <span class="sf-view-cards__bars">${shown.map((one, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-cards__bar" ?data-on=${index === 0}></span>`)}</span>
+            ${extra > 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-cards__extra" hidden>${component.word("more-photos-text", {
+      count: extra
+    })}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+        </div>`;
+  }
 
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-cards__cover" aria-hidden="true">
         ${cover?.src ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
@@ -1422,21 +1590,21 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e1bd4ec6daa1"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.5.4","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.6.0","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
 
 /***/ },
 
 /***/ "8145de20b1c3"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Cards","runtime":{"actions-text":"Actions","bulk-label":"Actions on the selection","card-menu-text":"Actions: {title}","card-selected-label":"{title}, selected","cards-label":"Cards, {count}","clear-text":"Clear selection","cleared-text":"Selection cleared","create-text":"Create","deselect-text":"Deselect","more-text":"Show {count} more","more-plain-text":"Show more","no-cover-text":"No photo","open-text":"Open","position-text":"{title}, {index} of {count}","reset-text":"Reset filters","select-text":"Select {title}","select-short-text":"Select","selected-text":"{count} selected","selected-one-text":"Selected: {title}. {count} selected in all","shown-text":"Showing {shown} of {total}","unselected-one-text":"Deselected: {title}. {count} selected in all"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Cards","runtime":{"actions-text":"Actions","bulk-label":"Actions on the selection","card-menu-text":"Actions: {title}","card-selected-label":"{title}, selected","cards-label":"Cards, {count}","clear-text":"Clear selection","cleared-text":"Selection cleared","create-text":"Create","deselect-text":"Deselect","more-text":"Show {count} more","more-plain-text":"Show more","more-photos-text":"{count} more photos","no-cover-text":"No photo","open-text":"Open","position-text":"{title}, {index} of {count}","reset-text":"Reset filters","select-text":"Select {title}","select-short-text":"Select","selected-text":"{count} selected","selected-one-text":"Selected: {title}. {count} selected in all","shown-text":"Showing {shown} of {total}","unselected-one-text":"Deselected: {title}. {count} selected in all"}}');
 
 /***/ },
 
 /***/ "04b9406f6fec"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Карточки","runtime":{"actions-text":"Действия","bulk-label":"Действия с выбранными","card-menu-text":"Действия: {title}","card-selected-label":"{title}, выбрано","cards-label":"Карточки, {count}","clear-text":"Снять выбор","cleared-text":"Выбор снят","create-text":"Создать","deselect-text":"Снять выбор","more-text":"Показать ещё {count}","more-plain-text":"Показать ещё","no-cover-text":"Нет фото","open-text":"Открыть","position-text":"{title}, {index} из {count}","reset-text":"Сбросить фильтр","select-text":"Выбрать {title}","select-short-text":"Выбрать","selected-text":"Выбрано {count}","selected-one-text":"Выбрано: {title}. Всего выбрано {count}","shown-text":"Показано {shown} из {total}","unselected-one-text":"Снят выбор: {title}. Всего выбрано {count}"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Карточки","runtime":{"actions-text":"Действия","bulk-label":"Действия с выбранными","card-menu-text":"Действия: {title}","card-selected-label":"{title}, выбрано","cards-label":"Карточки, {count}","clear-text":"Снять выбор","cleared-text":"Выбор снят","create-text":"Создать","deselect-text":"Снять выбор","more-text":"Показать ещё {count}","more-plain-text":"Показать ещё","more-photos-text":"Ещё {count} фото","no-cover-text":"Нет фото","open-text":"Открыть","position-text":"{title}, {index} из {count}","reset-text":"Сбросить фильтр","select-text":"Выбрать {title}","select-short-text":"Выбрать","selected-text":"Выбрано {count}","selected-one-text":"Выбрано: {title}. Всего выбрано {count}","shown-text":"Показано {shown} из {total}","unselected-one-text":"Снят выбор: {title}. Всего выбрано {count}"}}');
 
 /***/ }
 

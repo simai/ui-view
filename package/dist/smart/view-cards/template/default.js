@@ -32,9 +32,24 @@ function renderShape(shape, owner) {
 
 function renderCover(context, record) {
     const component = context.component;
-    const cover = component.coverOf(record);
+    // C443 (R15, VL-114): with browsing on and more than one picture, the
+    // first leads and the rest are browsed: one bar a picture at the foot,
+    // at most maxPictures, «Ещё N фото» over the last one shown.
+    const pictures = component.picturesOf?.(record) ?? [];
+    const cover = pictures[0] ?? component.coverOf(record);
     // The frame keeps its ratio whether the picture has come or not (CD-3):
     // nothing below it moves when it arrives.
+    if (pictures.length > 1) {
+        const shown = pictures.slice(0, context.maxPictures);
+        const extra = pictures.length - shown.length;
+        return html`<div class="sf-view-cards__cover" aria-hidden="true" data-browse data-index="0"
+                         data-pictures=${JSON.stringify(shown.map((one) => one.src))} data-extra=${String(extra)}>
+            <img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
+                 width=${cover.width ?? nothing} height=${cover.height ?? nothing}>
+            <span class="sf-view-cards__bars">${shown.map((one, index) => html`<span class="sf-view-cards__bar" ?data-on=${index === 0}></span>`)}</span>
+            ${extra > 0 ? html`<span class="sf-view-cards__extra" hidden>${component.word("more-photos-text", {count: extra})}</span>` : nothing}
+        </div>`;
+    }
     return html`<div class="sf-view-cards__cover" aria-hidden="true">
         ${cover?.src ? html`<img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
                                 width=${cover.width ?? nothing} height=${cover.height ?? nothing}>`

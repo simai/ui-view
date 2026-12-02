@@ -12,6 +12,7 @@
     "deselect-text": "Снять выбор",
     "more-text": "Показать ещё {count}",
     "more-plain-text": "Показать ещё",
+    "more-photos-text": "Ещё {count} фото",
     "no-cover-text": "Нет фото",
     "open-text": "Открыть",
     "position-text": "{title}, {index} из {count}",

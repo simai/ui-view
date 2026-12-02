@@ -410,7 +410,7 @@
       "parent": "<div style=\"inline-size: 22rem; max-inline-size: 100%\"></div>",
       "first-paint": {
         "max-bytes": 24576,
-        "why": "A phone: size S in two columns, every card as on a wide screen. Nothing closed is printed."
+        "why": "A phone: size S one card a row (R12), every card as on a wide screen. Nothing closed is printed."
       }
     }
   ],

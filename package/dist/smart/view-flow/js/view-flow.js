@@ -2041,6 +2041,7 @@ __webpack_async_result__();
 __webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   currencyDisplayOf: () => (/* binding */ currencyDisplayOf),
 /* harmony export */   currencyOf: () => (/* binding */ currencyOf),
 /* harmony export */   formatMoney: () => (/* binding */ formatMoney),
 /* harmony export */   moneyParts: () => (/* binding */ moneyParts),
@@ -2057,11 +2058,19 @@ _view_common_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_async_dep
 // float: the currency's sign and minor units come from Intl, the digits from
 // ./decimal.js. Pure, so the unit suite reads it without a browser.
 
-const CURRENCY = new Map();
+const CURRENCY = new Map(); // FK-4: a field's currencyDisplay (the Framework's symbol / code / name) is
+// how its currency is written; a field that names none keeps the narrow sign.
+
+const CURRENCY_DISPLAYS = ['symbol', 'code', 'name'];
+/** How a money field writes its currency: its own currencyDisplay, else the narrow sign. */
+
+function currencyDisplayOf(field) {
+  return CURRENCY_DISPLAYS.includes(field?.currencyDisplay) ? field.currencyDisplay : 'narrowSymbol';
+}
 /** {sign, before, minor}: the sign a locale writes, whether before the amount, and the ISO 4217 minor units. */
 
-function currencyOf(code, locale) {
-  const id = `${code}|${locale}`;
+function currencyOf(code, locale, display = 'narrowSymbol') {
+  const id = `${code}|${locale}|${display}`;
 
   if (!CURRENCY.has(id)) {
     let sign = code;
@@ -2072,7 +2081,7 @@ function currencyOf(code, locale) {
       const format = new Intl.NumberFormat(locale, {
         style: 'currency',
         currency: code,
-        currencyDisplay: 'narrowSymbol'
+        currencyDisplay: display
       });
       const parts = format.formatToParts(1);
       const at = parts.findIndex(part => part.type === 'currency');
@@ -2093,13 +2102,13 @@ function currencyOf(code, locale) {
 }
 /** An amount with its currency, as a person reads it: «1 500,50 ₽», «$1,500.50». */
 
-function formatMoney(amount, code, locale) {
+function formatMoney(amount, code, locale, display = 'narrowSymbol') {
   if (!code) return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_0__.formatDecimal)(amount, locale);
   const {
     sign,
     before,
     minor
-  } = currencyOf(code, locale);
+  } = currencyOf(code, locale, display);
   const number = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_0__.formatDecimal)(amount, locale, {
     minFraction: minor
   });
@@ -2536,9 +2545,11 @@ function rowsWord(node, count) {
   return word(node, 'rows', {
     n: count
   });
-}
+} // FK-2: the registry names the type `complex`; `compound`, its former name,
+// is read until 2027-01-01.
 
-const SET_FIELD_TYPES = Object.freeze(['money', 'percent', 'items', 'compound', 'ru.requisites']); // --- Currencies -------------------------------------------------------------
+
+const SET_FIELD_TYPES = Object.freeze(['money', 'percent', 'items', 'complex', 'compound', 'ru.requisites']); // --- Currencies -------------------------------------------------------------
 // The currencies a money field offers when it does not fix one: the ones a
 // Russian-language business meets most, and the value's own currency first
 // when it is none of them. A field that fixes `currency` offers no choice.
@@ -2702,9 +2713,25 @@ function renderPercentEdit(field, value, host, ctx) {
       host.setFieldError?.(field, error);
     }
   });
+} // FK-3: a percent read with its scale or meter template is the Framework
+// renderer's drawing, as a number's is; the plain template stays the set's text.
+
+
+function percentTemplate(field) {
+  const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.(field)?.template;
+  return String(resolved ?? field?.template ?? '');
 }
 
 function renderPercentView(field, value, ctx) {
+  if (['scale', 'meter'].includes(percentTemplate(field)) && value !== null && value !== undefined && value !== '') {
+    const drawn = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderViewField)({ ...field,
+      value
+    }, value, ctx.viewHost, {
+      size: ctx.size
+    });
+    if (drawn !== null && drawn !== undefined && drawn !== lit__WEBPACK_IMPORTED_MODULE_0__.nothing) return drawn;
+  }
+
   const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- money ---------------------------------------------------------------------
@@ -2800,7 +2827,7 @@ function moneyText(field, value, locale) {
     amount,
     currency
   } = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.moneyParts)(value, fixed);
-  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)(amount, currency, locale);
+  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyDisplayOf)(field));
 }
 
 function renderMoneyView(field, value, ctx) {
@@ -2848,7 +2875,7 @@ function cellText(column, cell, columns, locale, viewHost) {
           amount,
           currency
         } = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnCurrency)(column, columns));
-        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)(amount, currency, locale);
+        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyDisplayOf)(column));
       }
 
     case 'percent':
@@ -2872,7 +2899,7 @@ function cellText(column, cell, columns, locale, viewHost) {
 function totalText(column, total, columns, locale) {
   if (column.propertyType === 'money') {
     const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnCurrency)(column, columns);
-    return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.decimalString)(total), currency, locale);
+    return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyDisplayOf)(column));
   }
 
   if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.decimalString)(total), locale);
@@ -3016,7 +3043,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   };
 
   const rowActions = index => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-        <span class="sf-view-items-actions flex items-cross-center gap-1/4" role="cell">
+        <span class="sf-view-items-actions flex items-cross-center gap-1/3" role="cell">
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_up"
                     data-action="row-up" ?disabled=${index === 0 || index >= rows.length}
                     title=${word(node, 'rowUp')} aria-label=${word(node, 'rowUp')}
@@ -3277,6 +3304,10 @@ const SET_CONTROLS = {
   items: {
     edit: renderItemsEdit,
     view: renderItemsView
+  },
+  complex: {
+    edit: renderCompoundEdit,
+    view: renderCompoundView
   },
   compound: {
     edit: renderCompoundEdit,

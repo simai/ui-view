@@ -654,7 +654,7 @@
       },
       {
         "path": "src/smart/field-renderers/index.js",
-        "sha256": "a61cb234d29b59d3f7061583c4c5829a25365f0b91acff6f52287b777a96a518"
+        "sha256": "49742968e662b1eaf6ff83aa0505db468535f523972ae0e05bff422fbb425c21"
       },
       {
         "path": "src/smart/view-calendar/rule.js",
