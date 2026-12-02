@@ -28,7 +28,8 @@ released; package 1.23.0 is a candidate. Evidence: ui-control
 - `sf-view` 1.45.0: «Сохранить» of a changed view saves it at once, no menu
   behind it; «Сбросить изменения» is its own button beside it (R6, C440). A
   setting changed in «Вид» shows at once and waits for «Сохранить»; the
-  reset draws the saved state again and writes nothing (R19). «Фильтр»
+  reset draws the saved state again and writes nothing; a view handed
+  with a stored layout opens in it (a saved «Канбан» after a reload) (R19). «Фильтр»
   stands alone: a chosen set that changed gets «Сохранить» (writes into
   it) and «Сбросить изменения»; with no set, «Сохранить фильтр» asks the
   name, suggested from the conditions; «Сохранённые» ends with «+ Сохранить
