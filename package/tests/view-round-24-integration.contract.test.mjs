@@ -41,3 +41,20 @@ test('the row under the pointer draws its own actions cell, not the table', () =
   assert.match(template, /actionsCell\(\(\) => fullCell\(row, column\), component\)/u);
   assert.match(template, /cell\._sfActionsDraw = \(\) => \{/u);
 });
+
+test('R19 on a host with no saved view: a setting is kept at once, there is no «Сохранить» to wait for', () => {
+  const head = read('src/smart/view/js/head.js');
+  const apply = head.slice(head.indexOf('    _applySetting(kind, key, value) {'), head.indexOf('    _showSetting(kind, key, value) {'));
+  assert.match(apply, /this\._showSetting\(kind, key, value\);\n[\s\S]*?if \(!this\.currentView\) \{ this\._commitSettings\(\); this\._settings = null; \}\n\s+this\.render\(\);/u);
+  assert.match(head, /get viewChanged\(\) \{\n\s+const view = this\.currentView;\n\s+if \(!view\) return false;/u);
+});
+
+test('P2: the View stylesheets carry no Russian words in their comments', () => {
+  for (const folder of ['view', 'view-table', 'view-properties', 'view-cards', 'view-board', 'view-calendar', 'view-flow']) {
+    for (const path of [`src/smart/${folder}/js/templates/default.css`, ...(folder === 'view' ? ['src/smart/view/js/head.css', 'src/smart/view/js/first-paint.css'] : [])]) {
+      let css;
+      try { css = read(path); } catch { continue; }
+      assert.doesNotMatch(css, /\p{Script=Cyrillic}/u, path);
+    }
+  }
+});

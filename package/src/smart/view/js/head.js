@@ -2203,6 +2203,10 @@ export class ListHead {
         this._settings ??= {};
         this._settings[kind] = {...(this._settings[kind] ?? {}), [key]: value};
         this._showSetting(kind, key, value);
+        // A host that hands no saved view has no «Сохранить» to wait for
+        // (viewChanged needs a view): the setting is the person's at once, as
+        // before R19 (C298, C408), or it would be lost on the next load.
+        if (!this.currentView) { this._commitSettings(); this._settings = null; }
         this.render();
     }
 

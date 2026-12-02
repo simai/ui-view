@@ -33,7 +33,10 @@ them. Evidence: ui-control
   reload even though the first draw named the drawn kind in the query; only
   a switch, a printed query or a query patch naming a kind counts as a
   choice (R19-save-kind). The table's button in the views row is «Поля»,
-  the word every other kind has (it was «Колонки»).
+  the word every other kind has (it was «Колонки»). A host that hands no
+  saved view has no «Сохранить» to wait for: a setting changed in «Вид» or
+  «Поля» is the person's at once there, as before R19 (it was lost on the
+  next load).
 - `sf-view-table` 1.42.0: the row under the pointer draws its own actions
   cell (and the one it left) and nothing else; the whole table was drawn
   again for each row the pointer crossed (~50 ms a row).
