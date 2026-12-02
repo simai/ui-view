@@ -1445,6 +1445,7 @@ class SfTable extends TableElement {
         const field = kind === "focus" ? "_focusRowKey" : "_pointerRowKey";
         const next = key ? String(key) : null;
         if (this[field] === next) return;
+        const before = this[field];
         this[field] = next;
         // V-R53 (4), perf study item 6 (DEV msg-b241f096): only the actions
         // column draws a row's buttons (actionsShownFor). Without it -- every
@@ -1452,9 +1453,34 @@ class SfTable extends TableElement {
         // row under the pointer changes nothing on screen, and the whole
         // table was drawn again for each row the pointer crossed (~50 ms).
         if (!this.drawsRowActionButtons()) return;
+        // Only the two rows' actions cells are drawn again: the row left and
+        // the row come to (round 24 integration; the whole table was drawn
+        // for each, ~50 ms a row, perf study 2026-11-29 section 1). A row
+        // whose cell is not on screen has nothing to draw; a cell drawn some
+        // other way falls back to the table's update.
+        if (this.redrawRowActions([before, next])) return;
         // The buttons of one row, not the table's layout: no measuring after it.
         this._layoutUnchanged = true;
         this.requestComponentUpdate("row-actions");
+    }
+
+    // Draws the actions cells of the rows with these keys again, each through
+    // its own drawing (the template's actionsCell). Answers false when a row
+    // on screen has an actions cell without one.
+    redrawRowActions(keys) {
+        const table = this.refs.table?.value;
+        if (!table) return false;
+        const cells = [];
+        for (const key of keys) {
+            if (key === null || key === undefined || key === "") continue;
+            const row = [...table.querySelectorAll(":scope > tbody > tr[data-row-id]")].find((one) => one.dataset.rowId === String(key));
+            const cell = row?.querySelector(':scope > td[data-key="actions"]');
+            if (!row || !cell) continue;
+            if (typeof cell._sfActionsDraw !== "function") return false;
+            cells.push(cell);
+        }
+        for (const cell of cells) cell._sfActionsDraw();
+        return true;
     }
 
     // Whether a row's buttons depend on the row a person is on: the actions

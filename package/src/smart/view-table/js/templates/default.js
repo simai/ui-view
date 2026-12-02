@@ -744,10 +744,18 @@ class ActionsCellDirective extends Directive {
         return nothing;
     }
 
-    update(part, [content, host]) {
+    update(part, [draw, host]) {
         // A cell never drawn into stays bare; once drawn, Lit's own part
-        // empties it.
-        if (content !== nothing || part.element.childNodes.length) render(content, part.element, {host});
+        // empties it. The cell keeps its own drawing (round 24 integration,
+        // perf study 2026-11-29 section 1): the row under the pointer draws
+        // its buttons through it alone (sf-view-table redrawRowActions), not
+        // the whole table (~50 ms for each row the pointer crossed).
+        const cell = part.element;
+        cell._sfActionsDraw = () => {
+            const content = typeof draw === "function" ? draw() : draw;
+            if (content !== nothing || cell.childNodes.length) render(content, cell, {host});
+        };
+        cell._sfActionsDraw();
         return nothing;
     }
 }
@@ -1292,7 +1300,7 @@ export function renderTableTemplate(context) {
                     kinds.push('empty');
                 } else if (column.key === 'actions') {
                     kinds.push('actions');
-                    values.push(actionsCell(fullCell(row, column), component));
+                    values.push(actionsCell(() => fullCell(row, column), component));
                 } else {
                     kinds.push('node');
                     values.push(fullCell(row, column, cellKinds[cellIndex]));
