@@ -929,6 +929,10 @@ class SfDataView extends DataViewElement {
     switchLayout(kind, {refresh = true} = {}) {
         const name = layoutName(kind);
         if (!LAYOUTS.has(name)) return {outcome: "refused", reason: "layout-unavailable"};
+        // A switch is a choice of the kind (the list head's switch, a saved
+        // view opened, the page's or the host's call): the open view's stored
+        // layout no longer opens over it (R19). Only that opening is not.
+        if (!this._storedSwitch) this._kindChosen = true;
         const fromTag = this._layoutTag();
         const toTag = LAYOUTS.get(name);
         // The table's own layout (auto, list or table) as the page wrote it
@@ -2141,6 +2145,8 @@ class SfDataView extends DataViewElement {
         // started with the printed query is then taken only when it matches
         // (the adapter compares), otherwise the view's own query is asked.
         this.query = {...this.query, ...copy(printed), ...copy(this._keptState ?? {})};
+        // A kind the page printed (its address) or the person kept is chosen.
+        if (this.query.view?.type) this._kindChosen = true;
         if (Number.isInteger(this.query.per_page) && this.query.per_page > 0) this._pageSizeDeclared = true;
         return true;
     }
@@ -3319,6 +3325,8 @@ class SfDataView extends DataViewElement {
             && Object.keys(patch).every((key) => key === "filters_chosen" || canonical(patch[key]) === canonical(before[key]));
         this.query = {...this.query, ...copy(patch)};
         this._anchorFirst = null;
+        // A kind the page or the host asks for is chosen (R19).
+        if (patch.view && typeof patch.view === "object" && patch.view.type) this._kindChosen = true;
         if (!["page-change", "page-size-change", "show-more"].includes(reason)) this.query.page = 1;
         if (reason === "page-size-change" && this.layoutKind === "cards" && Number.isSafeInteger(Number(patch.per_page))) this._cardsPageSize = Number(patch.per_page);
         return this.refresh(reason);
@@ -4569,12 +4577,16 @@ class SfDataView extends DataViewElement {
     // first time the saved views arrive -- the list opened as a table and
     // read the view as changed after a reload. Only where the page wrote no
     // layout of its own and nobody chose a kind yet; a later choice (the
-    // person's, a kept view, the page's switch) is never undone.
+    // person's, a kept view, the page's switch) is never undone. The kind
+    // the query names is not such a choice: the first draw writes the drawn
+    // kind into it (V5) and the host's echo repeats it, so a choice is the
+    // flag _kindChosen, set only by a switch, the page's printed query and
+    // a query patch naming a kind (round 24 integration, R19-save-kind).
     _openStoredLayout() {
         if (this._storedLayoutDone) return;
         this._storedLayoutDone = true;
         if (this._pageLayout != null && this._pageLayout !== "") return;
-        if (this.query.view?.type) return;
+        if (this._kindChosen) return;
         const views = Array.isArray(this.savedViews) ? this.savedViews : [];
         const id = this.query.view?.id;
         const view = (id != null && id !== "" ? views.find((one) => String(one?.key) === String(id)) : null)
@@ -4584,13 +4596,18 @@ class SfDataView extends DataViewElement {
         // After the rest of this answer is read and the host's description
         // (the layouts the view may open in) is in.
         Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
-            if (!this.isConnected || this.query.view?.type || layout === this.layoutKind) return;
+            if (!this.isConnected || this._kindChosen || layout === this.layoutKind) return;
             const kinds = this._head?.kinds;
             if (Array.isArray(kinds) && kinds.length && !kinds.includes(layout)) return;
             if (!this.canDrawLayout(layout)) return;
             this.setAttribute("data-display", layout);
             this.query = {...this.query, view: {id: view.key ?? null, type: layout}};
-            this.switchLayout(layout);
+            this._storedSwitch = true;
+            try {
+                this.switchLayout(layout);
+            } finally {
+                this._storedSwitch = false;
+            }
         });
     }
 
