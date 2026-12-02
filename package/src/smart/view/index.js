@@ -3413,7 +3413,10 @@ class SfDataView extends DataViewElement {
         acceptCards(this, data);
         acceptCalendar(this, data);
         this._answered = true;
-        if (Array.isArray(data.saved_views)) this.savedViews = copy(data.saved_views);
+        if (Array.isArray(data.saved_views)) {
+            this.savedViews = copy(data.saved_views);
+            this._openStoredLayout();
+        }
         if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
         if (Array.isArray(data.saved_filters)) this.savedFilters = copy(data.saved_filters);
         if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);
@@ -4557,6 +4560,36 @@ class SfDataView extends DataViewElement {
             this._savePersonal({view: String(key)});
         }
         return this._raise("view.open", {key});
+    }
+
+    // R19 (VL-115, view round 24): the open view's own display kind. A view
+    // the host hands with a stored layout («Канбан» saved) opens in it the
+    // first time the saved views arrive -- the list opened as a table and
+    // read the view as changed after a reload. Only where the page wrote no
+    // layout of its own and nobody chose a kind yet; a later choice (the
+    // person's, a kept view, the page's switch) is never undone.
+    _openStoredLayout() {
+        if (this._storedLayoutDone) return;
+        this._storedLayoutDone = true;
+        if (this._pageLayout != null && this._pageLayout !== "") return;
+        if (this.query.view?.type) return;
+        const views = Array.isArray(this.savedViews) ? this.savedViews : [];
+        const id = this.query.view?.id;
+        const view = (id != null && id !== "" ? views.find((one) => String(one?.key) === String(id)) : null)
+            ?? views.find((one) => one?.default === true || one?.is_default === true) ?? views[0];
+        const layout = view?.settings?.layout ?? view?.layout;
+        if (typeof layout !== "string" || !layout || layout === this.layoutKind) return;
+        // After the rest of this answer is read and the host's description
+        // (the layouts the view may open in) is in.
+        Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
+            if (!this.isConnected || this.query.view?.type || layout === this.layoutKind) return;
+            const kinds = this._head?.kinds;
+            if (Array.isArray(kinds) && kinds.length && !kinds.includes(layout)) return;
+            if (!this.canDrawLayout(layout)) return;
+            this.setAttribute("data-display", layout);
+            this.query = {...this.query, view: {id: view.key ?? null, type: layout}};
+            this.switchLayout(layout);
+        });
     }
 
     // The view the person opened last, from their layer (port 1.16.0
