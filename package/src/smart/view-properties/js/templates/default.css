@@ -586,6 +586,13 @@
     min-inline-size: 0;
   }
 
+  /* The column beside the feed is its table of contents (C456): held at
+     the top of the record while the feed scrolls under it, not stretched to
+     the feed's height (where a sticky box has no room to stay). */
+  .sf-property-view-layout[data-feed="true"] > .sf-property-view-sections {
+    align-self: flex-start;
+  }
+
   .sf-property-view-feed-heading {
     display: flex;
     align-items: center;

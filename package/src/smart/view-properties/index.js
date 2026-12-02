@@ -1114,9 +1114,19 @@ class SfPropertyView extends PropertyViewElement {
         const behavior = smooth && !reduce ? "smooth" : "auto";
         this._feedJumping = true;
         clearTimeout(this._feedJumpTimer);
+        // The pinned line sticks only once the record moves under it, so the
+        // line it draws at rest is lower than the one it holds: after the
+        // scroll the heading is measured again and set on the line exactly.
+        let settled = false;
         const done = () => {
-            this._feedJumping = false;
+            if (settled) return;
+            settled = true;
             clearTimeout(this._feedJumpTimer);
+            const rest = first ? 0 : heading.getBoundingClientRect().top - this._feedLine(scroller);
+            if (Math.abs(rest) > 1) (page ? globalThis : scroller).scrollBy?.({top: rest, behavior: "auto"});
+            requestAnimationFrame(() => {
+                this._feedJumping = false;
+            });
         };
         (page ? globalThis : scroller).addEventListener?.("scrollend", done, {once: true});
         // A scroll that does not move (already there) sends no scrollend.
