@@ -30,6 +30,8 @@ SF.RuleLoader['cl-view-flow'] = {
     { name: 'cl-file-preview' },
     { name: 'cl-input-color' },
     { name: 'cl-input-country' },
+    // A short choice edited is a row of radios or checks (C165, FK-11).
+    { name: 'cl-input-choice', lazy: true },
     // A field's hint beside its label.
     { name: 'cl-help-mark' },
     { name: 'cl-list-item' },

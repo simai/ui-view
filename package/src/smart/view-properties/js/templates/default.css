@@ -542,6 +542,68 @@
     border-block-end-width: 0;
   }
 
+  /* C456 (R47): the pinned section line of the feed -- the current
+     section's name (it opens the jump list) and «n из N» at the end. It is
+     the head's bar as the tabs were (C447), the same box, and on a record
+     page it is held under the page's head while the record scrolls (in a
+     panel the rule above holds it). */
+  .sf-property-view-feed-bar {
+    justify-content: space-between;
+  }
+
+  :is(sf-view-properties, sf-property-view) > .sf-property-view-feed-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--sf-layer--sticky);
+  }
+
+  .sf-property-view-feed-bar > .sf-property-view-feed-name {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  .sf-property-view-feed-count {
+    flex: none;
+    color: var(--sf-on-surface-variant);
+    font-size: var(--sf-text-size-1\/2);
+    line-height: var(--sf-text-height-1\/2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* The feed: the sections one after another, each its heading and its
+     groups; a section a step below the one before it. */
+  .sf-property-view-feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sf-space-2);
+  }
+
+  .sf-property-view-feed-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sf-space-1\/2);
+    min-inline-size: 0;
+  }
+
+  /* The column beside the feed is its table of contents (C456): held at
+     the top of the record while the feed scrolls under it, not stretched to
+     the feed's height (where a sticky box has no room to stay). */
+  .sf-property-view-layout[data-feed="true"] > .sf-property-view-sections {
+    align-self: flex-start;
+  }
+
+  .sf-property-view-feed-heading {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    min-block-size: var(--sf-ui-1\/2--control-height);
+    font-size: var(--sf-text-size-1);
+    line-height: var(--sf-text-height-1);
+    font-weight: var(--sf-weight--medium);
+    color: var(--sf-on-surface-variant);
+  }
+
   /* The head carries the group's name and the way into editing it, with a line
      under it: the mockup draws one, and without it the title floated among the
      fields at the same size as their labels. */

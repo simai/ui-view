@@ -47,6 +47,8 @@ SF.RuleLoader['cl-view-properties'] = {
     { name: 'cl-input', lazy: true },
     { name: 'cl-input-textarea', lazy: true },
     { name: 'cl-dropdown', lazy: true },
+    // A short choice is a row of radios or checks in every editor (C165, FK-11).
+    { name: 'cl-input-choice', lazy: true },
     // A record, a relation, a user and a paged lookup are edited in sf-input-lookup
     // (field-renderers 1.9.0, owner decision C139 (1)): a search over the host's
     // pages with a picture and a caption per row. Without the relation the field

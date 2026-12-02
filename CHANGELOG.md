@@ -69,6 +69,34 @@ r22 batch items R10 and the rest of C443. Over the SIMAI Framework pair
   photo's bottom edge over a soft shade only beneath them, hidden at rest,
   shown under the mouse, on a touch while browsing and as a short hint.
 
+## Unreleased — view round 24 d
+
+View round 24 d (round/view-r24-d; ui-control
+`control/evidence/2026-12-02-view-r24-d`), from 1.22.0 over the pair
+`ui-a2bff293ba2a`. Not released.
+
+- `sf-view-properties` 1.35.0 (C456, R47): a record's sections read as one
+  feed. On a phone the tab strip gives way to a line pinned under the head
+  with the current section's name and «n из N»; a press on it opens the
+  jump list. On a wide screen the column is the table of contents over the
+  feed, its selection following the scroll. One section at a time stays
+  for a wide record of more than eight sections and as the person's choice
+  in ⋯ → «Разделы» (Авто, Лента or Оглавление слева, Один раздел на
+  экране), kept per width class in SF.Preferences; switching keeps what was
+  typed. A host that writes `sections-as` keeps the way it wrote, and its
+  head: ⋯ offers «Разделы» on records left to auto. On the record page the section is written in the address
+  (`#section`).
+- `sf-view-properties` 1.35.0 (C165, FK-11): a choice or choices field of
+  up to three short options (each up to 20 characters, no hint) is a row of
+  radios or checks in the whole-record editor as in a group's editing; more
+  options keep the field's dropdown. A group holding a choice SIMAI
+  Framework sf-form would draw as its own group of radios (a column from
+  the fourth option; three beside its label, a column again at 768) is
+  edited in the card's own form, so the same field looks the same in every
+  editor and at every width, until sf-form follows the same rule.
+- `sf-view-flow` 1.4.0: shares the field renderer above (relation
+  cl-input-choice); no behaviour change of its own.
+
 ## 1.22.0 — 2026-12-02
 
 View round 23 V7 (round/view-r23 4712de5; ui-control

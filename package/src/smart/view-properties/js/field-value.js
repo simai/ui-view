@@ -1,6 +1,7 @@
 import {html, nothing} from 'lit';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
 import {renderSetField} from './set-fields.js';
+import {isRowChoice, renderChoiceRow} from './choice-row.js';
 
 // One field's value, shown or edited, drawn by the SIMAI Framework field
 // renderers. Moved out of the record component's template (sf-view-properties
@@ -64,6 +65,11 @@ export function renderFieldValue(context, field, editing, {disabled = false} = {
     // inline list, whose value is the same {value, label}. It fell back to
     // the read-only name, so «Изменить» on a group showed «Менеджер» as text
     // (VL-90 SB-C13, view round 20).
+    // A choice of up to three short options is a row of radios or checks in
+    // every editor (C165, FK-11): the group sf-form draws for it, here too.
+    if (editing && isRowChoice(field)) {
+        return renderChoiceRow(field, context.changed.has(key) ? context.changed.get(key) : field.value, editHost, {disabled});
+    }
     const listed = editing && (field.propertyType || field.type) === 'user' && !context.canPickRecords
         && Array.isArray(field.options) && field.options.length > 0;
     const content = editing

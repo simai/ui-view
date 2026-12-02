@@ -18,7 +18,8 @@
 // - read-only: a masked field is shown, not typed in; a choice shows the chosen
 //   button and none can be pressed. Disabled by a condition: the group is
 //   disabled;
-// - a plain string and a dropdown choice are what they were.
+// - a plain string and a dropdown choice are what they were (a choice of four
+//   options: up to three short ones are a row of radios since FK-11, view round 24 d).
 import {resolve, join} from 'node:path';
 import {existsSync, readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -95,7 +96,7 @@ try {
           {key: 'locked', label: 'Вид договора', propertyType: 'choice', variant: 'buttons', readonly: true, options, value: 'company'},
           {key: 'off', label: 'Вид оплаты', propertyType: 'choice', variant: 'buttons', options, value: 'person',
             when: {enabled: {field: 'title', op: 'eq', value: 'никогда'}}},
-          {key: 'status', label: 'Статус', propertyType: 'choice', options: [{value: 'a', label: 'Активен'}, {value: 'b', label: 'Закрыт'}], value: 'a'},
+          {key: 'status', label: 'Статус', propertyType: 'choice', options: [{value: 'a', label: 'Активен'}, {value: 'b', label: 'Закрыт'}, {value: 'c', label: 'Приостановлен'}, {value: 'd', label: 'В архиве'}], value: 'a'},
         ]},
       ]}],
     };
@@ -174,7 +175,7 @@ try {
       check(at('read-only shows the chosen button, none disabled'), JSON.stringify(first.locked.checked) === '["false","true"]'
         && first.locked.disabled.every((one) => one === false), first);
       check(at('disabled by a condition: the group is disabled'), first.off.length === 2 && first.off.every((one) => one === true), first);
-      check(at('a choice without the variant is the dropdown'), first.dropdown, first);
+      check(at('a choice of four options without the variant is the dropdown'), first.dropdown, first);
 
       // Typing an incomplete phone: Save enabled with the count; the message once left.
       await retype('phone', '912345');

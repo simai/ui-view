@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.34.0",
+  "version": "1.35.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -52,6 +52,7 @@
       "smart.help-mark",
       "smart.icon",
       "smart.input",
+      "smart.input-choice",
       "smart.input-color",
       "smart.input-country",
       "smart.input-date",
@@ -2126,6 +2127,13 @@
         "changes": [
           "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); default.js HEAD_D_STYLE / HEAD_RAILED_STYLE / TITLE_ROW_D_STYLE, the star after the host's actions, renderHeadLine badge size option (1/3 in the panel head), renderSectionTabs wraps the phone tabs in .sf-bar.sf-property-view-tabs-bar (not sticky itself); default.css data-head-d rules, the tabs bar (sticky, bleed, the head's line off), the row-gap defaults --sf-space-1/3, the value cell's line inset (FK-7) with the framed-value exception beside the label, .sf-property-view-scroll position relative and one gutter edge below 48rem; set-fields.js SET_FIELD_TYPES and SET_CONTROLS complex, percentTemplate, currencyDisplayOf, gap-1/3 row actions; money.js currencyOf(code, locale, display), formatMoney(..., display)."
         ]
+      },
+      {
+        "from": "1.34.0",
+        "to": "1.35.0",
+        "changes": [
+          "view round 24 d over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81): C456 sectionsFeed / sectionsViewChoice / setSectionsView (SF.Preferences sf-view-properties/<collection> {v, sections: {wide, phone}}), the ⋯ entry sections-view with its submenu, scroll-spy on the feed's scroller, _scrollToSection, the address #section on a record page, openSectionJump; a record page read as the feed keeps the column; a host that writes sections-as keeps its layout and its head (no «Разделы» in ⋯ there); default.js renderFeed, renderFeedBar (.sf-bar.sf-property-view-tabs-bar.sf-property-view-feed-bar), feedBarDrawn, lineTabs / phone list / level off in the feed; default.css feed, heading and pinned line; FK-11 js/choice-row.js (isRowChoice, formListsOtherwise, renderChoiceRow: sf-input-choice appearance list), field-value.js draws it in every editor, formDraws leaves a group with any choice sf-form would draw as its own group of radios or checks to the card's own form (the same look at every width); relation cl-input-choice (lazy)."
+        ]
       }
     ]
   },
@@ -2135,15 +2143,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "2cacf7b64c90e871831653bf3f9670571d9e9b14a061ecc9f748c4474e96569b"
+        "sha256": "6f6634e46c89bf3f650954bef29c7549af44d77b7402910f4cf0490dbb802b85"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "d7fc835adbdec52c58bd4fa265c4427ebe5228f0389bad9141081d6fb4c6a49c"
+        "sha256": "6db4dc4fd38201a091e88ca9c644645af1053cfb38832deab57a0c6eb551cf56"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "93669e5a65be1e2676383d1250302f80dd9fa5f541b382fe9960d37a3a8b63f2"
+        "sha256": "2fae865148d075da425f8a0f6e54a976381b7b566120c5f4b9900e148f9ef9e4"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
@@ -2151,7 +2159,11 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "239d3478d024a719be9911bc6769c1f83408ac13fe9828a63a4295fbdc49236c"
+        "sha256": "ce2fe34deddb8dcd2a0a770295ac6641acec633f373ed1e007d0e8c4b3cdbd3e"
+      },
+      {
+        "path": "src/smart/view-properties/js/choice-row.js",
+        "sha256": "36879cb79df6b380934cd5c3ca1d936efa13ce996d96e1de108a2d629077ca5e"
       },
       {
         "path": "src/smart/view-properties/js/history.js",
@@ -2187,7 +2199,7 @@
       },
       {
         "path": "src/smart/view-properties/rule.js",
-        "sha256": "7fab6edf91100e63b5ef6309c9623901d5dd178f36d9e58668342537e62049d1"
+        "sha256": "ef538301d79b018d447b6fd6393ef370498a36071500cd70f5469c20c0defe83"
       },
       {
         "path": "src/core/contracts/ports/simai.property-view-port/1.4.0/port.json",

@@ -34,6 +34,8 @@ import {renderPropertyViewTemplate} from "./js/templates/default";
 // copy from before it was lifted into the Framework.
 import {fieldConditions} from "./js/conditions.js";
 import {drawsSetField} from "./js/set-fields.js";
+import {formListsOtherwise} from "./js/choice-row.js";
+import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes} from "../view-common/field-renderers.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 
@@ -126,6 +128,22 @@ const versionAtLeast = (version, minimum) => {
 // visible in that gap. The split between the breakpoint array and the pixel values
 // components use is reported rather than settled here.
 const WIDE_MEDIA_QUERY = "(min-width: 48rem)";
+
+// How a record's sections are read (owner decision C456, R47; study
+// control/evidence/2026-11-29-study-view-record-sections, variant B «Лента
+// везде»): `feed` -- every section one after another, under the head the
+// current section's name with «n из N» and the jump list on a phone, the
+// column on the left as a table of contents on a wide screen (a press
+// scrolls, the selection follows the scroll); `single` -- one section on the
+// screen, as before (the column, the rail or the tabs); `auto` -- the feed,
+// except a wide record of more than FEED_MOST sections, read one at a time.
+// The person chooses in ⋯ → «Разделы»; the choice is kept per list and per
+// width class (wide, phone) in the browser.
+const SECTIONS_VIEWS = ["auto", "feed", "single"];
+const FEED_MOST = 8;
+// The Framework's preferences store (SF.Preferences, the bundled copy where a
+// page has none): one way to keep what a person chooses about a look.
+const preferences = () => globalThis.SF?.Preferences || BundledPreferences;
 
 // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
 // the drawer draws no close control of its own here, so its `close` is a script
@@ -944,8 +962,275 @@ class SfPropertyView extends PropertyViewElement {
             // tabs on top in a side panel any more (the interim of C399).
             return this._railShort() ? "level" : "rail";
         }
-        if (this.sectionsAs === "tabs" || !this.sectionColumnFits) return "tabs";
+        // C456: a record page read as the feed keeps its column on the left
+        // as the table of contents, unless the page wrote sections-as="tabs"
+        // (the pinned section line then stands under the head instead).
+        const tabs = this.sectionsAs === "tabs" && !(this.sectionsFeed && !this.hasAttribute("sections-as"));
+        if (tabs || !this.sectionColumnFits) return "tabs";
         return "column";
+    }
+
+    // ---------- the sections feed (C456) ----------
+
+    // The person's choice for this width class, or auto: SF.Preferences
+    // `sf-view-properties/<collection>` {v: 1, sections: {wide, phone}}. A
+    // store that throws keeps auto.
+    get sectionsViewChoice() {
+        let value = null;
+        try {
+            value = preferences()?.read?.(this._sectionsViewKey())?.sections?.[this.wide ? "wide" : "phone"] ?? null;
+        } catch {
+            value = null;
+        }
+        value ??= this._sectionsViewHeld?.[this.wide ? "wide" : "phone"] ?? null;
+        return SECTIONS_VIEWS.includes(value) ? value : "auto";
+    }
+
+    _sectionsViewKey() {
+        return `sf-view-properties/${this.collection || "record"}`;
+    }
+
+    // RC: ⋯ → «Разделы». The place stays: the section in view (or shown)
+    // is the one the other way of reading opens on, and nothing typed is
+    // lost -- the edits are the card's own (changed, formEdit), not the DOM's.
+    setSectionsView(value) {
+        const choice = SECTIONS_VIEWS.includes(value) ? value : "auto";
+        const key = this._sectionsViewKey();
+        // Held on the element too, for a store that refuses.
+        this._sectionsViewHeld = {...(this._sectionsViewHeld ?? {}), [this.wide ? "wide" : "phone"]: choice};
+        try {
+            const stored = preferences()?.read?.(key) ?? {};
+            const sections = {...(stored.sections ?? {}), [this.wide ? "wide" : "phone"]: choice};
+            preferences()?.write?.(key, {...stored, v: 1, sections});
+        } catch {
+            // A store that refuses: the choice lasts while the page does.
+        }
+        this._keepFormEntries();
+        const at = this.selectedSection;
+        this.phoneSection = null;
+        this.requestComponentUpdate("sections-view");
+        if (this.sectionsFeed && at) this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(at, {smooth: false})), {next: true});
+        this._readShownGroups("started");
+        return this;
+    }
+
+    // Whether the sections are read as one feed now.
+    get sectionsFeed() {
+        if (this.configuring || this.historyOpen) return false;
+        const count = this.visible(this.sections ?? []).length;
+        if (count < 2) return false;
+        const choice = this.sectionsViewChoice;
+        if (choice === "feed") return true;
+        if (choice === "single") return false;
+        // A host that writes sections-as keeps the way it asked for (no host
+        // changes its look by an update: tabs, the column, the rail stay what
+        // it wrote; ⋯ offers «Разделы» on the records left to auto).
+        if (this.hasAttribute?.("sections-as")) return false;
+        return !this.wide || count <= FEED_MOST;
+    }
+
+    // The scroller the feed moves in: the panel's frame beside a rail, the
+    // panel's scroll area, else the nearest box that scrolls (the record
+    // itself on a page that gives it a height, else the page).
+    _feedScroller() {
+        const root = this.panel ? this.panelContent?.() : this;
+        if (!root) return null;
+        if (this.panel) {
+            return root.querySelector?.(".sf-property-view-panel--railed .sf-property-view-frame")
+                ?? root.querySelector?.(".sf-property-view-scroll") ?? null;
+        }
+        for (let node = this; node && node.nodeType === 1; node = node.parentElement) {
+            const style = globalThis.getComputedStyle?.(node);
+            if (style && /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
+        }
+        return globalThis.document?.scrollingElement ?? null;
+    }
+
+    _feedHeadings() {
+        const root = this.panel ? this.panelContent?.() : this;
+        return [...(root?.querySelectorAll?.("[data-feed-section]") ?? [])];
+    }
+
+    // The line a section's heading reaches when it is the current one: the
+    // scroller's top, under the pinned section line where there is one.
+    _feedLine(scroller) {
+        const page = scroller === globalThis.document?.scrollingElement;
+        const top = page ? 0 : scroller.getBoundingClientRect().top;
+        const root = this.panel ? this.panelContent?.() : this;
+        const bar = root?.querySelector?.(".sf-property-view-feed-bar");
+        const under = bar ? Math.max(top, bar.getBoundingClientRect().bottom) : top;
+        return under;
+    }
+
+    // Scroll-spy: the current section is the last whose heading has reached
+    // the line; at the scroller's end, the last one.
+    _spyFeed() {
+        if (!this.sectionsFeed || this._feedJumping) return;
+        const scroller = this._feedScroller();
+        const headings = this._feedHeadings();
+        if (!scroller || !headings.length) return;
+        const page = scroller === globalThis.document?.scrollingElement;
+        const at = page ? globalThis.scrollY : scroller.scrollTop;
+        // A section chosen in the column or the jump list stays chosen while
+        // the feed rests where the jump left it -- a short record cannot bring
+        // a late heading to the line -- and the spy takes over once it moves.
+        if (this._feedHeld && Math.abs(at - this._feedHeld.at) <= 2) return;
+        this._feedHeld = null;
+        const line = this._feedLine(scroller) + 2;
+        let current = headings[0];
+        for (const heading of headings) {
+            if (heading.getBoundingClientRect().top <= line) current = heading;
+        }
+        const end = page
+            ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2
+            : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
+        const key = current?.getAttribute("data-feed-section");
+        if (!key || key === this.selectedSection) return;
+        this.selectedSection = key;
+        this._writeSectionAddress(key);
+        this.requestComponentUpdate("section-spy");
+    }
+
+    // The scroller is watched while the feed is drawn (after every render).
+    _watchFeed() {
+        const scroller = this.sectionsFeed ? this._feedScroller() : null;
+        const target = scroller === globalThis.document?.scrollingElement ? globalThis : scroller;
+        if (this._feedWatched === target) return;
+        this._feedWatched?.removeEventListener?.("scroll", this._onFeedScroll);
+        this._feedWatched = target ?? null;
+        if (!target) return;
+        this._onFeedScroll ??= () => {
+            if (this._feedFrame) return;
+            this._feedFrame = requestAnimationFrame(() => {
+                this._feedFrame = 0;
+                this._spyFeed();
+            });
+        };
+        target.addEventListener("scroll", this._onFeedScroll, {passive: true});
+    }
+
+    // A press in the column or the jump list: the section's heading comes to
+    // the line; the spy waits until the scroll ends.
+    _scrollToSection(key, {smooth = true} = {}) {
+        const scroller = this._feedScroller();
+        const heading = this._feedHeadings().find((node) => node.getAttribute("data-feed-section") === String(key));
+        if (!scroller || !heading) return false;
+        const page = scroller === globalThis.document?.scrollingElement;
+        const delta = heading.getBoundingClientRect().top - this._feedLine(scroller);
+        const first = heading === this._feedHeadings()[0];
+        const top = first ? 0 : Math.max(0, (page ? globalThis.scrollY : scroller.scrollTop) + delta);
+        const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        const behavior = smooth && !reduce ? "smooth" : "instant";
+        this._feedJumping = true;
+        clearTimeout(this._feedJumpTimer);
+        // The pinned line sticks only once the record moves under it, so the
+        // line it draws at rest is lower than the one it holds: after the
+        // scroll the heading is measured again and set on the line exactly.
+        let settled = false;
+        const done = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(this._feedJumpTimer);
+            const rest = first ? 0 : heading.getBoundingClientRect().top - this._feedLine(scroller);
+            // "instant": a page whose CSS scrolls smoothly would animate "auto"
+            // and the spy would read the frames in between.
+            if (Math.abs(rest) > 1) (page ? globalThis : scroller).scrollBy?.({top: rest, behavior: "instant"});
+            this._feedHeld = {key: String(key), at: page ? globalThis.scrollY : scroller.scrollTop};
+            requestAnimationFrame(() => {
+                this._feedJumping = false;
+            });
+        };
+        (page ? globalThis : scroller).addEventListener?.("scrollend", done, {once: true});
+        // A scroll that does not move (already there) sends no scrollend; on a
+        // busy machine a smooth one outlasts any fixed wait, so the fallback
+        // settles only once the position stops changing (at most 3 s).
+        const position = () => (page ? globalThis.scrollY : scroller.scrollTop);
+        let last = position();
+        let waited = 0;
+        let moved = false;
+        const step = behavior === "smooth" ? 150 : 60;
+        const tick = () => {
+            if (settled) return;
+            const now = position();
+            waited += step;
+            // Still moving, or not started yet towards a place it can reach.
+            const reachable = Math.abs(now - top) > 2 && (page
+                ? globalThis.document.documentElement.scrollHeight - globalThis.innerHeight
+                : scroller.scrollHeight - scroller.clientHeight) > now + 2;
+            if (waited < 3000 && (now !== last || (!moved && reachable))) {
+                if (now !== last) moved = true;
+                last = now;
+                this._feedJumpTimer = setTimeout(tick, step);
+                return;
+            }
+            done();
+        };
+        this._feedJumpTimer = setTimeout(tick, behavior === "smooth" ? 300 : step);
+        (page ? globalThis : scroller).scrollTo?.({top, behavior});
+        return true;
+    }
+
+    // The section in the address (#key) where the record is the page (C456);
+    // replaced, so going back leaves the record, not a section.
+    _writeSectionAddress(key) {
+        if (this.panel || !this.standsOnPage || !this.sectionsFeed) return;
+        const location = globalThis.location;
+        if (!location || location.hash === `#${key}`) return;
+        try {
+            globalThis.history?.replaceState?.(globalThis.history.state, "", `${location.pathname}${location.search}#${encodeURIComponent(key)}`);
+        } catch {
+            // An address the page may not write stays as it is.
+        }
+    }
+
+    // The section the address names, when the record is the page.
+    _sectionFromAddress() {
+        if (this.panel || !this.standsOnPage) return null;
+        const hash = globalThis.location?.hash ?? "";
+        if (hash.length < 2) return null;
+        let key = hash.slice(1);
+        try {
+            key = decodeURIComponent(key);
+        } catch {
+            return null;
+        }
+        return this.sections.some((section) => String(section.key) === key) ? key : null;
+    }
+
+    // The jump list under the pinned section name: the sections, the current
+    // one marked; a choice scrolls to it.
+    openSectionJump(anchor) {
+        const sections = this.visible(this.sections ?? []);
+        return this.openStandardMenu(anchor, {
+            label: this.sectionsLabel,
+            align: "start",
+            entries: sections.map((section) => ({
+                id: `jump:${String(section.key)}`,
+                text: String(section.label ?? section.key),
+                kind: "radio",
+                checked: String(section.key) === this.selectedSection,
+                ...(section.icon ? {icon: String(section.icon)} : {}),
+            })),
+            select: (id) => {
+                const value = String(id ?? "");
+                if (value.startsWith("jump:")) this.selectSection(value.slice("jump:".length));
+                return true;
+            },
+        });
+    }
+
+    // An edit of a group in sf-form keeps what was typed when the form is
+    // drawn again in another place: its value is the saved value with the
+    // card's changes over it.
+    _keepFormEntries() {
+        const form = this.formEdit;
+        if (!form) return;
+        const value = {...form.value};
+        for (const field of form.fields ?? []) {
+            if (this.changed.has(field.key)) value[field.key] = this.changed.get(field.key);
+        }
+        this.formEdit = {...form, value};
     }
 
     // Once per element: a former `panel-width` is said in the console with
@@ -1516,6 +1801,26 @@ class SfPropertyView extends PropertyViewElement {
                 icon: this.showRare ? "unfold_less" : "unfold_more",
             });
         }
+        // ⋯ → «Разделы» (C456): how the sections are read, a choice kept
+        // per width class. Not while the view is arranged (the sections are
+        // its rows then), for a record of one section, or where the host
+        // writes sections-as: that record keeps the look it asked for, its
+        // head included (no ⋯ it did not have).
+        if (!this.configuring && !this.historyOpen && this.visible(this.sections ?? []).length > 1
+            && !(this.hasAttribute?.("sections-as") && this.sectionsViewChoice === "auto")) {
+            const choice = this.sectionsViewChoice;
+            const word = (key) => pageText(PROPERTY_VIEW_TEXT, key, this);
+            items.push({
+                id: "sections-view",
+                name: word("sectionsViewText"),
+                icon: "view_agenda",
+                submenu: [
+                    {id: "sections-view:auto", text: word("sectionsAutoText"), kind: "radio", checked: choice === "auto"},
+                    {id: "sections-view:feed", text: word(this.wide ? "sectionsFeedWideText" : "sectionsFeedText"), kind: "radio", checked: choice === "feed"},
+                    {id: "sections-view:single", text: word("sectionsSingleText"), kind: "radio", checked: choice === "single"},
+                ],
+            });
+        }
         return items;
     }
 
@@ -1613,7 +1918,7 @@ class SfPropertyView extends PropertyViewElement {
         entries.push(...record.map((item) => ({id: item.id, text: item.name, icon: item.icon})));
         const items = this.panelMenuItems;
         if (entries.length && items.length) entries.push({type: "separator"});
-        entries.push(...items.map((item) => ({id: item.id, text: item.name, icon: item.icon})));
+        entries.push(...items.map((item) => ({id: item.id, text: item.name, icon: item.icon, ...(item.submenu ? {submenu: item.submenu} : {})})));
         const hosted = this.hostMenuEntries();
         if (entries.length && hosted.length) entries.push({type: "separator"});
         entries.push(...hosted);
@@ -1660,6 +1965,7 @@ class SfPropertyView extends PropertyViewElement {
             if (!control?.matches?.("a[href]")) control?.click?.();
             return true;
         }
+        if (value.startsWith("sections-view:")) return this.setSectionsView(value.slice("sections-view:".length));
         if (value.startsWith("history-kinds:")) {
             const kinds = value.slice("history-kinds:".length);
             return this.setHistoryKinds(kinds === "all" ? null : [kinds]);
@@ -1874,6 +2180,8 @@ class SfPropertyView extends PropertyViewElement {
                     root?.querySelector?.(".sf-property-view-title")?.focus?.({preventScroll: true});
                 });
             }
+            // The feed's scroller is watched while the feed is drawn (C456).
+            this._watchFeed();
             // The full screen's history column reads its first page itself.
             if (this.historySide && (!this.historyFeed || this.historyFeed.record !== this.recordId) && this.record && !this._sideAsked) {
                 this._sideAsked = true;
@@ -2029,6 +2337,9 @@ class SfPropertyView extends PropertyViewElement {
         this._offAfterRender?.();
         this._offAfterRender = null;
         this._offEveryRender?.();
+        this._feedWatched?.removeEventListener?.("scroll", this._onFeedScroll);
+        this._feedWatched = null;
+        clearTimeout(this._feedJumpTimer);
         this._offEveryRender = null;
         this._panelWasOpen = false;
         // The settings surface listens on the document, so a panel that goes away
@@ -2267,6 +2578,11 @@ class SfPropertyView extends PropertyViewElement {
         return fields.every((field) => {
             const type = String(field.propertyType || field.type || "");
             if (field.when || drawsSetField(field) || FORMLESS_TYPES.has(type)) return false;
+            // A choice sf-form would draw as its own group of radios or
+            // checks is edited in the card's own form, which draws it as the
+            // whole editor does (FK-11: up to three short options a row, more
+            // the dropdown, the same in every editor and at every width).
+            if (formListsOtherwise(field)) return false;
             const modes = propertyModes(type);
             return Boolean(modes?.edit || (field.readonly === true && modes?.view));
         });
@@ -2619,6 +2935,7 @@ class SfPropertyView extends PropertyViewElement {
             backLabel: this.backLabel,
             drawerStep: this.drawerStep,
             sectionsLayout: this.sectionsLayout,
+            sectionsFeed: this.sectionsFeed,
             nestedUnder: this._nestedUnderLabel || "",
             canDeleteRecord: this.canDeleteRecord,
             recordMenuItems: this.recordMenuItems,
@@ -2814,8 +3131,14 @@ class SfPropertyView extends PropertyViewElement {
             ? this.sections.find((section) => (section.groups ?? []).some((group) => String(group.key) === String(answer.group)))
             : null;
         if (!known) {
+            // The section the page's address names (C456, #section), when
+            // the record is the page.
+            const addressed = answered ? null : this._sectionFromAddress();
             this.selectedSection = answered ? String(answered.key)
-                : this.sections.length ? String(this.sections[0].key) : null;
+                : addressed ?? (this.sections.length ? String(this.sections[0].key) : null);
+            if (addressed && this.sectionsFeed) {
+                this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(addressed, {smooth: false})), {next: true});
+            }
         }
         this._setState("ready");
         if (byGroup) this._readShownGroups("started");
@@ -2853,7 +3176,7 @@ class SfPropertyView extends PropertyViewElement {
     // The groups on screen: every group of an open-all surface or of the view
     // being arranged, otherwise the groups of the section being read.
     _shownGroups() {
-        const shown = this.openAll || this.configuring
+        const shown = this.openAll || this.configuring || this.sectionsFeed
             ? this.sections
             : this.sections.filter((section) => String(section.key) === this.selectedSection);
         return shown.flatMap((section) => (section.groups ?? []).map((group) => ({section: String(section.key), group: String(group.key)})));
@@ -3249,7 +3572,8 @@ class SfPropertyView extends PropertyViewElement {
     // the motion must be clearly horizontal (the vertical page scroll wins).
     sectionSwipeStart(event) {
         this._swipe = null;
-        if (this.sectionsLayout !== "phone" || this.configuring || this.editing) return;
+        // Read as the feed (C456) a section is reached by scrolling: no swipe.
+        if (this.sectionsLayout !== "phone" || this.configuring || this.editing || this.sectionsFeed) return;
         if (!["touch", "pen"].includes(event.pointerType)) return;
         if ((this.sections?.length ?? 0) < 2) return;
         const target = event.target;
@@ -3313,7 +3637,14 @@ class SfPropertyView extends PropertyViewElement {
 
     selectSection(key) {
         this.selectedSection = String(key);
+        this._keepFormEntries();
         this.requestComponentUpdate("section");
+        // Read as the feed (C456), every section is drawn: the choice
+        // scrolls its heading to the line under the head.
+        if (this.sectionsFeed) {
+            this._writeSectionAddress(this.selectedSection);
+            this.whenRendered?.(() => this._scrollToSection(this.selectedSection), {next: true});
+        }
         // A section that starts reads the groups it has not read at this
         // revision (port 1.15.0, group-load).
         this._readShownGroups("started");

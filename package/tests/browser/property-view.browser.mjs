@@ -34,6 +34,8 @@ const styles = [
   'component/component/icon-buttons/css/icon-buttons.css',
   'smart/smart/button-copy/css/button-copy.css',
   'smart/smart/input-lookup/css/input-lookup.css',
+  // Three short options are a row of radios or checks since FK-11 (view round 24 d).
+  'smart/smart/input-choice/css/input-choice.css',
   'smart/smart/view-properties/css/view-properties.css',
   'smart/smart/sortable/css/sortable.css',
   'smart/smart/view-table/css/view-table.css', 'smart/smart/resizer/css/resizer.css',
@@ -57,6 +59,7 @@ const modules = [
   // A record, a relation and a user are edited in sf-input-lookup since
   // field-renderers 1.9.0 (C139 (1)).
   'smart/smart/input-lookup/js/input-lookup.js',
+  'smart/smart/input-choice/js/input-choice.js',
   'smart/smart/field-renderers/js/field-renderers.js',
   'smart/smart/sortable/js/sortable.js',
   // A related group composes a data view, which brings a table and a page row.
@@ -1320,26 +1323,27 @@ try {
     })();
 
     // Several values, measured as behaviour and not as an attribute: the two the
-    // field holds arrive selected, and choosing a third keeps them. The attribute
-    // alone would have proved nothing -- the component's initial selection comes
-    // from the options' own `selected`, not from a value attribute.
+    // field holds arrive checked, and checking a third keeps them. Three short
+    // options are a row of checks in every editor since FK-11 (view round 24 d,
+    // C165): sf-input-choice appearance="list", pressed as a person presses it.
     const choices = await (async () => {
-      const node = root.querySelector('[data-field="modules"] sf-dropdown');
+      const node = root.querySelector('[data-field="modules"] sf-input-choice');
       if (!node) return null;
-      for (let attempt = 0; attempt < 40 && !Array.isArray(node.selectedValues); attempt += 1) {
+      const boxes = () => [...node.querySelectorAll('input[type="checkbox"], [role="checkbox"]')];
+      for (let attempt = 0; attempt < 40 && boxes().length < 3; attempt += 1) {
         await new Promise((done) => setTimeout(done, 50));
       }
-      if (!Array.isArray(node.selectedValues)) return {upgraded: false};
-      const chosen = () => (node.selectedValues ?? []).map(String).sort().join(',');
+      if (boxes().length < 3) return {upgraded: false};
+      const LABELS = {'Обновления': 'updates', 'Оплата': 'billing', 'Аудит': 'audit'};
+      const checked = (box) => box.checked === true || box.getAttribute('aria-checked') === 'true';
+      const chosen = () => boxes().filter(checked)
+        .map((box) => LABELS[(box.closest('label, .sf-choice-row') ?? box.parentElement)?.textContent?.trim() ?? ''] ?? box.value)
+        .sort().join(',');
       const before = chosen();
-      node.selectOptionByValue?.('audit');
-      if (!node.selectOptionByValue) {
-        const option = [...node.querySelectorAll('[role="option"], .sf-list-item')]
-          .find((item) => /Аудит/u.test(item.textContent ?? ''));
-        option?.click();
-      }
+      const audit = [...node.querySelectorAll('label, .sf-choice-row')].find((item) => /Аудит/u.test(item.textContent ?? ''));
+      audit?.click();
       await new Promise((done) => setTimeout(done, 250));
-      return {multiple: node.hasAttribute('multiple'), before, after: chosen(),
+      return {multiple: boxes().length === 3 && !node.querySelector('[role="radio"], input[type="radio"]'), before, after: chosen(),
         written: JSON.stringify(view.changed.get('modules') ?? null)};
     })();
     // The save button must read as the main action: a real appearance from the
@@ -2004,7 +2008,7 @@ try {
     }
     if (measured.choices?.multiple !== true || measured.choices?.before !== 'billing,updates') {
       note({case: 'several values arrive selected, all of them', got: measured.choices,
-        expected: 'multiple set and both values already chosen'});
+        expected: 'a row of three checks with both values already checked'});
     }
     if (measured.choices?.after !== 'audit,billing,updates') {
       note({case: 'choosing a third value keeps the first two', got: measured.choices,
@@ -2101,28 +2105,30 @@ try {
     });
     await new Promise((done) => setTimeout(done, 700));
     const screenOf = () => view.querySelector('.sf-property-view-layout')?.getAttribute('data-screen') ?? null;
-    // S-A 3 (View round 19, replaces C386 at phone widths): the phone's
-    // sections are tabs on top, the first section's groups drawn under them;
-    // a tab (or a sideways swipe) turns to another section, no level and no
-    // way back. The C289 (5) list of section rows is gone.
+    // C456 (R47, view round 24 d, replaces S-A 3 at phone widths): the
+    // phone's sections are one feed -- every section's groups drawn in turn,
+    // no tab strip -- with the current section's name and «n из N» on a line
+    // pinned under the head; choosing a section scrolls the feed to it, no
+    // level and no way back. The C289 (5) list of section rows stays gone.
     const listedRows = () => view.querySelector('sf-list.sf-property-view-phone-sections')?.items?.length ?? 0;
     const tabButtons = () => [...view.querySelectorAll('.sf-property-view-tabs button[role="tab"]')].filter((node) => node.getClientRects().length);
-    const openTab = (label) => tabButtons().find((node) => node.textContent.includes(label))?.click();
-    const shownGroup = () => [...view.querySelectorAll('.sf-property-view-group')].find((node) => node.getClientRects().length)?.getAttribute('data-group') ?? null;
+    const feedLine = () => view.querySelector('.sf-property-view-feed-bar')?.textContent?.replace(/\s+/gu, ' ').trim() ?? null;
+    const drawnGroups = () => [...view.querySelectorAll('.sf-property-view-group')].filter((node) => node.getClientRects().length).map((node) => node.getAttribute('data-group'));
     const first = {
       screen: screenOf(),
       listed: listedRows(),
       tabs: tabButtons().length,
-      group: shownGroup(),
+      groups: drawnGroups(),
+      line: feedLine(),
       tree: Boolean(view.querySelector('sf-tree')),
     };
-    openTab('Прочее');
-    await new Promise((done) => setTimeout(done, 400));
+    view.selectSection('extra');
+    await new Promise((done) => setTimeout(done, 900));
     const opened = {
       screen: screenOf(),
       back: Boolean(view.querySelector('[data-action="phone-back"]')),
-      group: shownGroup(),
-      active: view.querySelector('.sf-property-view-tabs')?.getAttribute('active-index') ?? null,
+      section: view.selectedSection,
+      line: feedLine(),
     };
     view.editGroup('extra', 'g2');
     await new Promise((done) => setTimeout(done, 400));
@@ -2148,9 +2154,9 @@ try {
     };
     view.cancelEdit();
     await new Promise((done) => setTimeout(done, 200));
-    openTab('Основное');
-    await new Promise((done) => setTimeout(done, 400));
-    const back = {screen: screenOf(), group: shownGroup(), active: view.querySelector('.sf-property-view-tabs')?.getAttribute('active-index') ?? null};
+    view.selectSection('main');
+    await new Promise((done) => setTimeout(done, 900));
+    const back = {screen: screenOf(), section: view.selectedSection, line: feedLine()};
     // A two-column group on a phone: the container query has to collapse it, or
     // every label and every value wraps onto two lines in a 390px panel.
     const fields = view.querySelector('[data-group="g1"] .sf-property-view-group-fields');
@@ -2170,20 +2176,21 @@ try {
     view.remove();
     return {first, opened, barSeen, back, columns, containment, columnCount: columns ? columns.split(/\s+/u).length : null};
   });
-  if (phone.first.tabs !== 2 || phone.first.listed !== 0 || phone.first.group !== 'g1' || phone.first.tree !== false
-    || phone.first.screen !== 'groups') {
-    note({case: 'on a phone the sections are tabs on top and the first section is drawn under them (S-A 3)',
+  if (phone.first.tabs !== 0 || phone.first.listed !== 0 || phone.first.groups.join(',') !== 'g1,g2' || phone.first.tree !== false
+    || phone.first.screen !== 'groups' || !/Основное/u.test(phone.first.line ?? '') || !/1 из 2/u.test(phone.first.line ?? '')) {
+    note({case: 'on a phone the sections are one feed under a pinned «Основное 1 из 2», no tab strip (C456)',
       got: phone.first,
-      expected: 'two tabs, no section list, g1 drawn, and no desktop section tree'});
+      expected: 'no tabs, no section list, g1 and g2 drawn, the line «Основное … 1 из 2», no desktop section tree'});
   }
-  if (phone.opened.screen !== 'groups' || phone.opened.back || phone.opened.group !== 'g2' || phone.opened.active !== '1') {
-    note({case: 'a tab turns to its section in place, with no level and no way back (S-A 3)',
+  if (phone.opened.screen !== 'groups' || phone.opened.back || phone.opened.section !== 'extra'
+    || !/Прочее/u.test(phone.opened.line ?? '') || !/2 из 2/u.test(phone.opened.line ?? '')) {
+    note({case: 'choosing a section moves the feed to it, with no level and no way back (C456)',
       got: phone.opened,
-      expected: {screen: 'groups', back: false, group: 'g2', active: '1'}});
+      expected: {screen: 'groups', back: false, section: 'extra', line: 'Прочее … 2 из 2'}});
   }
-  if (phone.back.group !== 'g1' || phone.back.active !== '0') {
-    note({case: 'the first tab brings the first section back', got: phone.back,
-      expected: {group: 'g1', active: '0'}});
+  if (phone.back.section !== 'main' || !/1 из 2/u.test(phone.back.line ?? '')) {
+    note({case: 'choosing the first section brings the feed back to it', got: phone.back,
+      expected: {section: 'main', line: 'Основное … 1 из 2'}});
   }
   if (phone.columnCount !== 1) {
     note({case: 'a two-column group becomes one column in a phone-width panel',

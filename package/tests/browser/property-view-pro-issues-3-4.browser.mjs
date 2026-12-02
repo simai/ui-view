@@ -117,9 +117,11 @@ try {
   for (const theme of themes) {
     const seen = results[theme] = {};
 
-    // #3.1: one group read, not the record.
+    // #3.1: one group read, not the record. One section at a time (sections-as
+    // written): read as the feed (C456, view round 24 d) every drawn section's
+    // group is read at once.
     {
-      const {page, errors} = await open(theme, '<sf-view-properties id="v" collection="demo"></sf-view-properties>');
+      const {page, errors} = await open(theme, '<sf-view-properties id="v" collection="demo" sections-as="tabs"></sf-view-properties>');
       const born = await page.evaluate(() => {
         const view = document.getElementById('v');
         return {state: view.getAttribute('data-state'), busy: view.getAttribute('aria-busy')};
