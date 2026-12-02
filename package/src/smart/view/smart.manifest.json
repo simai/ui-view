@@ -842,7 +842,7 @@
   },
   "events": {
     "sf-view-open": {
-      "summary": "A row's view action asks to open its record, vocabulary §5 open {id}: a cancelable request; the host's record.open follows unless a listener refused it. Opened from a card that browses its pictures, it carries the picture shown (C443): picture (0 the first) and picture_src.",
+      "summary": "A row's view action asks to open its record, vocabulary §5 open {id}: a cancelable request; the host's record.open follows unless a listener refused it.",
       "payload": {
         "type": "object",
         "required": [

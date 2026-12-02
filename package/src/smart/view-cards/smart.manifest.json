@@ -210,7 +210,7 @@
   },
   "events": {
     "sf-view-cards-open": {
-      "summary": "A press on a card, Enter, or «Открыть» in its menu (vocabulary open; trigger pointer|keyboard|menu|api): the host opens the record card (sf-view-properties beside the list, C305). A card that browses its pictures adds the one it shows (C443): picture, its place among the record's pictures (0 the first), and picture_src.",
+      "summary": "A press on a card, Enter, or «Открыть» in its menu (vocabulary open; trigger pointer|keyboard|menu|api): the host opens the record card (sf-view-properties beside the list, C305).",
       "payload": {
         "type": "object",
         "required": [
