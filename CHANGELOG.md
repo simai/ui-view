@@ -32,6 +32,9 @@ r22 batch items R10 and the rest of C443. Over the SIMAI Framework pair
 - `sf-view-cards` 1.7.0: a press on a card that browses its pictures opens
   the record at the picture shown: sf-view-cards-open carries `picture` and
   `picture_src` (C443). The options description no longer names rule ids.
+  The picture marks are the owner's choice E: thin segments just above the
+  photo's bottom edge over a soft shade only beneath them, hidden at rest,
+  shown under the mouse, on a touch while browsing and as a short hint.
 
 ## 1.22.0 — 2026-12-02
 

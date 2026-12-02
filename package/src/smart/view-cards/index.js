@@ -111,11 +111,18 @@ function browseCovers() {
         hovered = null;
     }, {passive: true});
     // A new press starts afresh, so a swipe that brought no click does not
-    // swallow the next press.
+    // swallow the next press. A finger on the cover shows its marks; they
+    // stay LIVE_MS after it lifts (owner's choice E).
     doc.addEventListener("pointerdown", (event) => {
         const cover = event.pointerType === "touch" ? event.target?.closest?.(BROWSING) ?? null : null;
         swipe = cover ? {cover, x: event.clientX, y: event.clientY, index: Number(cover.getAttribute("data-index") || 0), done: false} : null;
+        if (cover) liveMarks(cover, 0);
     }, {passive: true});
+    const release = () => {
+        if (swipe?.cover) liveMarks(swipe.cover);
+    };
+    doc.addEventListener("pointerup", release, {passive: true});
+    doc.addEventListener("pointercancel", release, {passive: true});
     doc.addEventListener("click", (event) => {
         if (!swipe?.done) return;
         swipe = null;
@@ -127,6 +134,42 @@ function browseCovers() {
 // How far a finger moves sideways before it is a swipe (the platform's
 // touch slop is 8-16; a third of a 72 px thumb).
 const SWIPE_MIN = 24;
+
+// Owner's choice E (control/evidence/2026-12-01-study-view-card-dots): on a
+// touch screen the marks show while a finger browses, LIVE_MS after it
+// lifts, and once as a hint when a browsing cover first comes on screen
+// (60 % of it); a mouse shows them while it is over the card (CSS).
+const LIVE_MS = 1500;
+const HINTED = Symbol.for("sf-view-cards.hinted");
+
+function liveMarks(cover, ms = LIVE_MS) {
+    globalThis.clearTimeout?.(cover._sfLive);
+    cover.setAttribute("data-live", "");
+    if (ms > 0) cover._sfLive = globalThis.setTimeout?.(() => cover.removeAttribute("data-live"), ms);
+}
+
+function touchScreen() {
+    return Boolean(globalThis.matchMedia?.("(hover: none)").matches);
+}
+
+// The hint: one observer for the page (a mark on globalThis, as the
+// browsing listener), each browsing cover hinted once.
+function hintCovers(root) {
+    if (!touchScreen() || typeof globalThis.IntersectionObserver !== "function") return;
+    const doc = globalThis.document;
+    const observer = doc[HINTED] ??= new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            observer.unobserve(entry.target);
+            liveMarks(entry.target);
+        }
+    }, {threshold: 0.6});
+    for (const cover of root.querySelectorAll(BROWSING)) {
+        if (cover[HINTED]) continue;
+        cover[HINTED] = true;
+        observer.observe(cover);
+    }
+}
 
 class SfViewCards extends CardsElement {
     static get props() {
@@ -419,6 +462,7 @@ class SfViewCards extends CardsElement {
     afterRender(changed) {
         super.afterRender?.(changed);
         this._quietControls();
+        hintCovers(this);
         this._keepMoreFocus();
     }
 

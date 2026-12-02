@@ -178,3 +178,19 @@ test('R10 (VL-109): a board, the cards and the calendar have «Поля»; «В�
   // «Сбросить» brings back the fields of the panel's opening, as the table's column window.
   assert.match(head, /addEventListener\("sf-settings-opened", \(\) => \{ this\._recordFieldsAtOpen = this\._recordFieldsNow\(\); \}\)/u);
 });
+
+test('C443 marks, owner choice E: segments over a soft shade, hidden at rest, live on touch', () => {
+  const template = read('src/smart/view-cards/js/templates/default.js');
+  assert.match(template, /<span class="sf-view-cards__marks">\s*<span class="sf-view-cards__shade"><\/span>\s*<span class="sf-view-cards__bars">/u);
+  const css = read('src/smart/view-cards/js/templates/default.css');
+  assert.match(css, /background: linear-gradient\(to top, var\(--sf-black--alfa-28\), transparent\);/u);
+  assert.match(css, /\.sf-view-cards__shade \{[^}]*block-size: var\(--sf-space-2\);/u);
+  assert.match(css, /\.sf-view-cards__bar \{[^}]*background: var\(--sf-white--alfa-80\);/u);
+  assert.doesNotMatch(css, /\.sf-view-cards__bar \{[^}]*box-shadow/u, 'no outline');
+  assert.match(css, /\.sf-view-cards__marks \{[^}]*opacity: 0;/u, 'hidden at rest');
+  assert.match(css, /@media \(hover: hover\) \{\s*\.sf-view-cards__card:hover \.sf-view-cards__marks \{ opacity: 1; \}/u);
+  assert.match(css, /\.sf-view-cards__cover\[data-live\] \.sf-view-cards__marks \{ opacity: 1; \}/u);
+  const index = read('src/smart/view-cards/index.js');
+  assert.match(index, /const LIVE_MS = 1500;/u);
+  assert.match(index, /hintCovers\(this\);/u);
+});

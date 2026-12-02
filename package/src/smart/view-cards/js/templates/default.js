@@ -34,7 +34,10 @@ function renderCover(context, record) {
     const component = context.component;
     // C443 (R15, VL-114): with browsing on and more than one picture, the
     // first leads and the rest are browsed: one bar a picture at the foot,
-    // at most maxPictures, «Ещё N фото» over the last one shown.
+    // at most maxPictures, «Ещё N фото» over the last one shown. The bars
+    // stand over a soft shade only beneath them (owner's choice E of the
+    // card-dots study, 2026-12-02): shown under the mouse, on a touch while
+    // browsing and as a short hint (the marks layer, default.css).
     const pictures = component.picturesOf?.(record) ?? [];
     const cover = pictures[0] ?? component.coverOf(record);
     // The frame keeps its ratio whether the picture has come or not (CD-3):
@@ -46,8 +49,11 @@ function renderCover(context, record) {
                          data-pictures=${JSON.stringify(shown.map((one) => one.src))} data-extra=${String(extra)}>
             <img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
                  width=${cover.width ?? nothing} height=${cover.height ?? nothing}>
-            <span class="sf-view-cards__bars">${shown.map((one, index) => html`<span class="sf-view-cards__bar" ?data-on=${index === 0}></span>`)}</span>
             ${extra > 0 ? html`<span class="sf-view-cards__extra" hidden>${component.word("more-photos-text", {count: extra})}</span>` : nothing}
+            <span class="sf-view-cards__marks">
+                <span class="sf-view-cards__shade"></span>
+                <span class="sf-view-cards__bars">${shown.map((one, index) => html`<span class="sf-view-cards__bar" ?data-on=${index === 0}></span>`)}</span>
+            </span>
         </div>`;
     }
     return html`<div class="sf-view-cards__cover" aria-hidden="true">
