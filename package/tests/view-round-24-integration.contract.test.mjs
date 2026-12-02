@@ -27,9 +27,9 @@ test('one word «Поля» for the fields of every kind, the table too', () => 
   assert.equal(json('src/smart/view/lang/ru.json').runtime['head-fields-tab'], 'Поля');
 });
 
-test('VL-64 with FK-11 (a): a choice edited in place keeps its row', () => {
+test('VL-64 with FK-11 (a): a short choice keeps its row in every editor', () => {
   const css = read('src/smart/view-properties/js/templates/default.css');
-  assert.match(css, /\.sf-property-view-row--edit \.sf-property-view-choice-row \.sf-choice--list\[data-flow='row'\] \.sf-choice-options \{\n\s+flex-direction: row;\n\s+\}/u);
+  assert.match(css, /\n  \.sf-property-view-choice-row \.sf-choice--list\[data-flow='row'\] \.sf-choice-options \{\n\s+flex-direction: row;\n\s+\}/u);
 });
 
 test('the row under the pointer draws its own actions cell, not the table', () => {
