@@ -35,9 +35,11 @@ View round 24 d (round/view-r24-d; ui-control
 - `sf-view-properties` 1.35.0 (C165, FK-11): a choice or choices field of
   up to three short options (each up to 20 characters, no hint) is a row of
   radios or checks in the whole-record editor as in a group's editing; more
-  options keep the field's dropdown. A group whose SIMAI Framework sf-form
-  would draw a longer list as a column of radios is edited in the card's
-  own form until sf-form follows the same rule.
+  options keep the field's dropdown. A group holding a choice SIMAI
+  Framework sf-form would draw as its own group of radios (a column from
+  the fourth option; three beside its label, a column again at 768) is
+  edited in the card's own form, so the same field looks the same in every
+  editor and at every width, until sf-form follows the same rule.
 - `sf-view-flow` 1.4.0: shares the field renderer above (relation
   cl-input-choice); no behaviour change of its own.
 

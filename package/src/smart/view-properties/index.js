@@ -2539,9 +2539,10 @@ class SfPropertyView extends PropertyViewElement {
         return fields.every((field) => {
             const type = String(field.propertyType || field.type || "");
             if (field.when || drawsSetField(field) || FORMLESS_TYPES.has(type)) return false;
-            // A choice sf-form would draw as a column of radios or checks
-            // keeps its dropdown in the card's own form (FK-11: up to three
-            // short options a row, more the dropdown, in every editor).
+            // A choice sf-form would draw as its own group of radios or
+            // checks is edited in the card's own form, which draws it as the
+            // whole editor does (FK-11: up to three short options a row, more
+            // the dropdown, the same in every editor and at every width).
             if (formListsOtherwise(field)) return false;
             const modes = propertyModes(type);
             return Boolean(modes?.edit || (field.readonly === true && modes?.view));

@@ -8,15 +8,17 @@ import {fieldTemplate} from '../../view-common/field-renderers.js';
 // sf-input-choice appearance="list" (its flow auto lays such a list in a
 // row, as sf-form's group does); a field with more options, or
 // a longer one, keeps the field's dropdown. The same field draws the same in
-// the whole-record editor, a group edited in the card's own form and a group
-// edited by sf-form, which draws its list through the same component.
+// the whole-record editor and in a group's edit.
 //
 // The numbers are the Framework's (sf-input-choice choice-model.mjs ROW_MOST,
-// SHORT_OPTION_LENGTH; sf-form js/choice-list.js LIST_MOST): sf-form draws a
-// field of up to five options as the group, a column from the fourth, which is
-// what DEV's decision gives the dropdown -- so a group holding such a field is
-// edited in the card's own form (FORM_LIST_MOST, index.js formDraws) until
-// sf-form takes the same rule (reported for group build 25).
+// SHORT_OPTION_LENGTH; sf-form js/choice-list.js LIST_MOST). sf-form draws a
+// field of up to five options as its own group: a column from the fourth,
+// which DEV's decision gives the dropdown, and for three short ones a row
+// beside its label, where a field under the component's 24rem step (a 768
+// screen: 360 px) is a column again while the whole editor keeps the row
+// (round 24 d probe fk11). So a group holding such a field is edited in the
+// card's own form, the whole editor's renderer (FORM_LIST_MOST, index.js
+// formDraws), until sf-form takes the same rule (reported for group build 25).
 export const ROW_MOST = 3;
 export const SHORT_OPTION_LENGTH = 20;
 export const FORM_LIST_MOST = 5;
@@ -53,11 +55,11 @@ export function isRowChoice(field = {}) {
             && optionLabel(option).length <= SHORT_OPTION_LENGTH);
 }
 
-/** Whether sf-form would draw the field as a group the row rule does not give. */
+/** Whether sf-form would draw the field as its own group of radios or checks, not as the card's editors draw it. */
 export function formListsOtherwise(field = {}) {
     if (!plainChoice(field)) return false;
     const count = choiceOptions(field).length;
-    return count > 0 && count <= FORM_LIST_MOST && !isRowChoice(field);
+    return count > 0 && count <= FORM_LIST_MOST;
 }
 
 /**

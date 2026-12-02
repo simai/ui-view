@@ -15,8 +15,9 @@ import vm from 'node:vm';
 //   kept per width class through SF.Preferences.
 // - C165 with FK-11 as DEV decided it: a choice of up to three short options
 //   is a row of radios or checks in every editor; more options keep the
-//   dropdown, so a group sf-form would draw as a column of radios is edited
-//   in the card's own form.
+//   dropdown; a group sf-form would draw as its own group of radios (beside
+//   its label, a column under 24rem at 768) is edited in the card's own form,
+//   so the same field looks the same in every editor and at every width.
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -74,6 +75,8 @@ test('FK-11: up to three short options a row in every editor, the rest the dropd
     assert.match(choiceRow, /appearance="list"/u);
     assert.match(fieldValue, /if \(editing && isRowChoice\(field\)\)/u);
     assert.match(index, /if \(formListsOtherwise\(field\)\) return false;/u);
+    // Every choice sf-form would list goes to the card's own form, the row ones too.
+    assert.match(choiceRow, /return count > 0 && count <= FORM_LIST_MOST;\n\}/u);
     for (const rule of ['src/smart/view-properties/rule.js', 'src/smart/view-flow/rule.js']) {
         assert.ok(relations(rule).includes('cl-input-choice'), rule);
     }
