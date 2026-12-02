@@ -12,11 +12,14 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const table = () => read('src/smart/view-table/index.js');
 const view = () => read('src/smart/view/index.js');
 
-test('V1: three row heights without a density island; one column list with the phone switch', () => {
+test('V1: three row heights without a density island; the phone row in its own tab (R18)', () => {
   const source = table();
   assert.match(source, /\["compact", "normal", "wide"\]\.includes\(density\)/u);
-  assert.match(source, /phoneSwitch: phone\.length > 0/u);
-  assert.match(source, /if \(id === "columns" && this\.applyPhoneSetting\(value\)\) return this\.settleColumnsSetting\(settings\);/u);
+  // R18 (C457, view round 24): the phone is its own tab «Телефон», not a
+  // switch per row.
+  assert.doesNotMatch(source, /phoneSwitch: phone\.length > 0/u);
+  assert.match(source, /\{id: "phone-columns", type: "fields", text: this\.text\("settingsPhoneTab"\), options: phoneOptions\}/u);
+  assert.match(source, /if \(id === "phone-columns"\) \{\n\s+this\.applyPhoneSetting\(value\);/u);
   assert.doesNotMatch(source, /const island = density === "compact"/u);
   const css = read('src/smart/view-table/js/templates/default.css');
   assert.match(css, /\[data-key="select"\]:first-child \{\n\s+padding-inline: calc\(\(var\(--sf-b6\) \+ var\(--sf-px\) \* 2\) \/ 2\);/u);

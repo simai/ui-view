@@ -18,8 +18,9 @@
 //   (another preferences key) opens compact with nothing chosen.
 // - C406 / LV3-20 / LV3-21: the gear above «≡» is drawn under the list head
 //   and opens the column window; «Колонки» opens the same window; it holds no
-//   «Просторно» and no «Для всех моих таблиц». LV3-11: «На телефоне» in it; a
-//   field switched on there by a real click shows in the phone row.
+//   «Просторно» and no «Для всех моих таблиц». LV3-11: the tab «Телефон» in
+//   its header (R18, C457); a field ticked there by real clicks shows in the
+//   phone row.
 // - LV2-2: marks on page 1 and page 2 add up. C413 (view round 15m): each
 //   presentation keeps its own marks: the cards start unmarked, a card marked
 //   there stays the cards' own, and the table's three come back with the
@@ -209,7 +210,8 @@ const settingsPanel = (page) => page.evaluate(() => {
   if (!panel) return null;
   const text = panel.textContent.replace(/\s+/gu, ' ');
   return {id: panel.getAttribute('for'), fields: panel.querySelectorAll('[role="checkbox"]').length,
-    phone: /На телефоне/u.test(text), spacious: /Просторно/u.test(text), everywhere: /Для всех моих/u.test(text), text: text.slice(0, 160)};
+    // R18 (C457, view round 24): the phone row's fields are the header tab «Телефон».
+    phone: [...panel.querySelectorAll('.sf-settings-panel-head [role="tab"]')].some((tab) => /Телефон/u.test(tab.textContent)), spacious: /Просторно/u.test(text), everywhere: /Для всех моих/u.test(text), text: text.slice(0, 160)};
 });
 const closeAll = async (page) => {
   await page.keyboard.press('Escape');
@@ -339,7 +341,7 @@ try {
           const byGear = await settingsPanel(page);
           if (!byGear?.fields) failures.push({...label, item: 'C406', got: byGear, want: 'the column window'});
           if (byGear?.spacious || byGear?.everywhere) failures.push({...label, item: 'LV3-20', got: byGear});
-          if (!byGear?.phone) failures.push({...label, item: 'LV3-11', got: byGear, want: '«На телефоне» in the column window'});
+          if (!byGear?.phone) failures.push({...label, item: 'LV3-11', got: byGear, want: 'the tab «Телефон» in the column window (R18, C457)'});
           if (run === 1) await shot(page, `gear-${width}-${theme}`);
           await closeAll(page);
           await openZone(page);
@@ -348,10 +350,11 @@ try {
           const byColumns = await settingsPanel(page);
           if (!byColumns?.fields || byColumns.phone !== byGear?.phone) failures.push({...label, item: 'LV3-21', got: {byGear, byColumns}, want: 'the same window from «Колонки»'});
           results.push({...label, item: 'C406', byGear, byColumns});
-          // LV3-11: «Менеджер» switched on for the phone row by a real click
-          // (VL-82, view round 23: the field's own «На телефоне» switch in the
-          // one column list, named for its field).
-          const row = page.locator('sf-settings[data-table-settings] [role="switch"][aria-label*="Менеджер"]').last();
+          // LV3-11: «Менеджер» ticked for the phone row by real clicks: the
+          // header tab «Телефон», then its box (R18, C457, view round 24).
+          await page.locator('sf-settings[data-table-settings] .sf-settings-panel-head [role="tab"]', {hasText: 'Телефон'}).last().click({timeout: 5000}).catch((error) => errors.push(`phone tab: ${error.message.slice(0, 120)}`));
+          await page.waitForTimeout(300);
+          const row = page.locator('sf-settings[data-table-settings] [data-sf-setting="phone-columns"][role="checkbox"]', {hasText: 'Менеджер'}).last();
           await row.click({timeout: 5000}).catch((error) => errors.push(`phone field: ${error.message.slice(0, 120)}`));
           await page.waitForTimeout(400);
           await closeAll(page);
