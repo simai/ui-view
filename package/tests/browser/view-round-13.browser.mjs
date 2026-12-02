@@ -472,7 +472,12 @@ try {
       // Since View round 24 (R10, VL-109) the board's card fields are in «Поля»
       // (the head button where the table has «Колонки»), a panel of boxes; «Вид»
       // keeps the board's own settings.
-      await page.locator('#v .sf-view-head-columns:not([hidden]) button').first().click({timeout: 5000}).catch((error) => errors.push(`«Поля» did not open: ${error.message.slice(0, 80)}`));
+      // The views zone holds it, as it holds «Вид» (openCustomize).
+      if (!(await page.evaluate(() => { const node = document.querySelector('#v .sf-view-head-zone'); return Boolean(node && !node.hidden && node.getClientRects().length); }))) {
+        await page.locator('#v .sf-view-head-zone-toggle button').click({timeout: 5000}).catch(() => {});
+        await page.waitForTimeout(300);
+      }
+      await page.locator('#v .sf-view-head-columns:not([hidden]) button:visible').first().click({timeout: 5000}).catch((error) => errors.push(`«Поля» did not open: ${error.message.slice(0, 80)}`));
       await page.waitForTimeout(600);
       const listed = await page.locator('sf-settings[data-fields-menu] [role="checkbox"]').allTextContents().then((rows) => rows.map((row) => row.replace(/\s+/gu, ' ').trim()).filter(Boolean)).catch(() => []);
       await page.locator('sf-settings[data-fields-menu] [role="checkbox"]', {hasText: 'Сумма'}).first().click({timeout: 5000}).catch(() => errors.push('«Сумма» could not be ticked'));
