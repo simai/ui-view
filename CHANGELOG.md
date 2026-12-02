@@ -16,6 +16,29 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — view round 24 (a)
+
+View round 24, part a (round/view-r24-a, from main 33384b2 = view 1.22.0):
+the saves of the r22 batch, owner decision C440 (remarks R6, R17, R19;
+register VL-105, VL-119, VL-115). Over the SIMAI Framework pair
+`ui-a2bff293ba2a` (ui-source `bb3b4cd81`); no Framework change. Not
+released; package 1.23.0 is a candidate. Evidence: ui-control
+`control/evidence/2026-12-02-view-r24-a`.
+
+- `sf-view` 1.45.0: «Сохранить» of a changed view saves it at once, no menu
+  behind it; «Сбросить изменения» is its own button beside it (R6, C440). A
+  setting changed in «Вид» shows at once and waits for «Сохранить»; the
+  reset draws the saved state again and writes nothing; a view handed
+  with a stored layout opens in it (a saved «Канбан» after a reload) (R19). «Фильтр»
+  stands alone: a chosen set that changed gets «Сохранить» (writes into
+  it) and «Сбросить изменения»; with no set, «Сохранить фильтр» asks the
+  name, suggested from the conditions; «Сохранённые» ends with «+ Сохранить
+  текущий как новый», off without conditions; another set over unsaved
+  conditions shows «Несохранённые условия убраны · Вернуть»; each window
+  under its pressed trigger, one at a time (R17, C440).
+- `sf-view-table` 1.42.0: `setTableView(patch, {keep: false})` shows a look
+  without writing it; `commitPendingView()` and `clearPendingView()`.
+
 ## 1.22.0 — 2026-12-02
 
 View round 23 V7 (round/view-r23 4712de5; ui-control

@@ -6365,7 +6365,9 @@ class SfTable extends TableElement {
         const key = this.viewPreferenceKey;
         const general = preferences()?.read(GENERAL_TABLE_PREFERENCE)?.view ?? {};
         const own = key ? preferences()?.read(key)?.view ?? {} : this._sessionView ?? {};
-        return {...TABLE_VIEW_DEFAULTS, ...general, ...own};
+        // R19 (VL-115): a look changed in the list's «Вид» and not saved yet
+        // is shown over the kept one (setTableView keep: false).
+        return {...TABLE_VIEW_DEFAULTS, ...general, ...own, ...(this._pendingView ?? {})};
     }
 
     // The density a person chose in the gear's «Вид», or none.
@@ -6373,7 +6375,7 @@ class SfTable extends TableElement {
         const key = this.viewPreferenceKey;
         const general = preferences()?.read(GENERAL_TABLE_PREFERENCE)?.view ?? {};
         const own = key ? preferences()?.read(key)?.view ?? {} : this._sessionView ?? {};
-        const density = own.density ?? general.density;
+        const density = this._pendingView?.density ?? own.density ?? general.density;
         // A stored «Просторно» (before D4) reads as the nearest, «Обычные».
         if (density === "spacious") return "normal";
         // «Широкие» is the third step (C446).
@@ -6641,7 +6643,17 @@ class SfTable extends TableElement {
     // tables (owner decision C408): it is written to the person's tables and
     // taken off this one, so this one follows them. everywhere: false keeps
     // it for this table alone (a host's own choice; no row offers it).
-    setTableView(patch = {}, {everywhere = true} = {}) {
+    // R19 (VL-115, view round 24): keep: false shows the look without
+    // writing it anywhere -- a change in the list's «Вид» that waits for
+    // «Сохранить»; commitPendingView() writes it, clearPendingView() drops it.
+    setTableView(patch = {}, {everywhere = true, keep = true} = {}) {
+        if (!keep) {
+            this._pendingView = {...(this._pendingView ?? {}), ...patch};
+            this.applyTableView();
+            this.requestComponentUpdate("table-view");
+            this.emitTableEvent("view-change", Object.freeze({view: this.tableView, everywhere: false}));
+            return this;
+        }
         const key = this.viewPreferenceKey;
         if (everywhere || !key) {
             if (everywhere) {
@@ -6666,10 +6678,28 @@ class SfTable extends TableElement {
         return this;
     }
 
+    // R19 (VL-115): the pending look written as the person's (in all their
+    // tables, C408), or dropped and the kept look drawn again.
+    commitPendingView() {
+        const pending = this._pendingView;
+        this._pendingView = null;
+        if (pending && Object.keys(pending).length) this.setTableView(pending);
+        return this;
+    }
+
+    clearPendingView() {
+        if (!this._pendingView) return this;
+        this._pendingView = null;
+        this.applyTableView();
+        this.requestComponentUpdate("table-view");
+        return this;
+    }
+
     resetTableView() {
         const key = this.viewPreferenceKey;
         if (key) this.writeTablePreference(key, {view: {}});
         this._sessionView = null;
+        this._pendingView = null;
         this.applyTableView();
         this.requestComponentUpdate("table-view");
         return this;

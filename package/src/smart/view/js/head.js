@@ -640,7 +640,9 @@ export class ListHead {
     get changed() {
         const open = this.openFilter;
         if (!open) return false;
-        const active = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)));
+        // Sorted by field: a set written back by «Сохранить» comes back from
+        // the host in another key order and read as changed (VL-119).
+        const active = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
         return !same(active(open.filters), active(this.filters)) || !same(open.fields ?? [], this.chosen);
     }
 
@@ -683,15 +685,14 @@ export class ListHead {
         const toggle = `<sf-button-icon class="sf-view-head-zone-toggle" data-zone-toggle size="${size}" appearance="ghost" scheme="on-surface" icon="view_quilt" aria-controls="" hidden></sf-button-icon>`;
         // The owner's data menu is «⋯» (C407), not more_vert.
         const more = `<sf-button-icon class="sf-view-head-more" data-list-menu size="${size}" appearance="outline" scheme="on-surface" icon="more_horiz" aria-haspopup="menu" hidden></sf-button-icon>`;
-        // VL-80 (DEV decision): a view that differs from what is saved shows
-        // «Сохранить» where «Изменено» stood; it opens the ways out (save for
-        // everyone where allowed, «Сохранить как новое», «Сбросить
-        // изменения»). Nothing is shown while the view is as saved.
-        // VL-99 (view round 20): its ways out are an ordinary menu, the
-        // page's one menu (SF.menu.open), as every other menu of the head;
-        // the popover stays only as the window «Сохранить как новое» names
-        // the new view in, at this button.
-        const changed = pop("state", "bottom-start", `<sf-button slot="trigger" class="sf-view-head-changed" size="${size}" appearance="outline" scheme="primary" icon-start="save" icon-end="expand_more" aria-haspopup="menu"></sf-button>`);
+        // R6 / C440 (VL-105, view round 24): a view that differs from what is
+        // saved shows «Сохранить», which saves it at once -- no list behind it
+        // (VL-80 and VL-99 superseded) -- and «Сбросить изменения», its own
+        // small button beside it. A new view is the «+» of the views list.
+        // The popover stays as the place that list's naming window opens at.
+        // Nothing is shown while the view is as saved.
+        const reset = `<sf-button-icon class="sf-view-head-reset" data-view-reset size="${size}" appearance="ghost" scheme="on-surface" icon="undo" hidden></sf-button-icon>`;
+        const changed = pop("state", "bottom-start", `<sf-button slot="trigger" class="sf-view-head-changed" size="${size}" appearance="outline" scheme="primary" icon-start="save"></sf-button>`) + reset;
         this.root.innerHTML = phone
             ? `<div class="sf-view-head-title" data-title>
                  <h2 class="sf-view-head-name"><span data-name></span></h2>
@@ -709,7 +710,8 @@ export class ListHead {
                  <sf-button-icon class="sf-view-head-kind-menu" data-kind-menu size="${size}" appearance="ghost" scheme="on-surface" icon="table_rows" aria-haspopup="menu"></sf-button-icon>
                  <sf-button-icon class="sf-view-head-tune sf-view-head-look" data-look size="${size}" appearance="ghost" scheme="on-surface" icon="tune" aria-haspopup="menu"></sf-button-icon>
                  <sf-button-icon class="sf-view-head-columns" data-columns size="${size}" appearance="ghost" scheme="on-surface" icon="view_column" aria-haspopup="dialog"></sf-button-icon>
-                 <sf-button class="sf-view-head-changed" data-state-menu size="${size}" appearance="outline" scheme="primary" icon-start="save" icon-end="expand_more" aria-haspopup="menu" hidden></sf-button>
+                 <sf-button class="sf-view-head-changed" data-state-menu size="${size}" appearance="outline" scheme="primary" icon-start="save" hidden></sf-button>
+                 ${reset}
                </div>
                <sf-drawer data-sheet data-sf-role="head-sheet" placement="bottom"><div slot="content" data-body></div></sf-drawer>`
             : `<div class="sf-view-head-title" data-title>
@@ -719,10 +721,14 @@ export class ListHead {
                  <div class="sf-view-head-start">
                    ${toggle}
                    <div class="sf-view-head-join" data-filter-group>
-                     ${pop("filter", "bottom-start", `<sf-button slot="trigger" class="sf-view-head-filter" size="${size}" segment="start" icon-start="filter_list"></sf-button>`)}
-                     ${pop("save", "bottom-start", `<sf-button-icon slot="trigger" class="sf-view-head-save" size="${size}" segment="end" icon="bookmark_add"></sf-button-icon>`)}
+                     ${pop("filter", "bottom-start", `<sf-button slot="trigger" class="sf-view-head-filter" size="${size}" icon-start="filter_list" aria-haspopup="dialog"></sf-button>`)}
                    </div>
                    <div class="sf-view-head-fields" data-fields></div>
+                   <div class="sf-view-head-filter-save" data-filter-save>
+                     <sf-button class="sf-view-head-filter-update" data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" hidden></sf-button>
+                     <sf-button-icon class="sf-view-head-filter-revert" data-filter-revert size="${size}" appearance="ghost" scheme="on-surface" icon="undo" hidden></sf-button-icon>
+                     ${pop("save", "bottom-start", `<sf-button slot="trigger" class="sf-view-head-save" size="${size}" appearance="outline" scheme="primary" icon-start="save" aria-haspopup="dialog"></sf-button>`)}
+                   </div>
                  </div>
                  <div class="sf-view-head-end">
                    <div class="sf-view-head-search"><sf-input data-search appearance="bordered" size="${size}" icon-start="search" input-type="search" clearable></sf-input></div>
@@ -742,6 +748,15 @@ export class ListHead {
                  </div>
                </div>`;
         const zone = this.root.querySelector("[data-zone]");
+        // R17 / C440 (VL-119): «Несохранённые условия убраны · Вернуть», under
+        // the head row for 10 s after a saved set replaced conditions that
+        // were not saved.
+        const undoLine = document.createElement("div");
+        undoLine.className = "sf-view-head-filter-undo";
+        undoLine.setAttribute("data-filter-undo-line", "");
+        undoLine.setAttribute("role", "status");
+        undoLine.hidden = true;
+        this.root.querySelector(".sf-view-head-row")?.after(undoLine);
         zone.id = `sf-view-head-zone-${++ZONE_IDS}`;
         // «Вид» (C405): SIMAI Framework sf-settings in its drill look, the
         // shown display kind's own rows, each applied at once. It opens
@@ -810,7 +825,8 @@ export class ListHead {
         const filterTitle = filterName ? `${filterText}${dot ? ` ${this.text("headFilterChanged")}` : ""}` : null;
         // «Filter» is outline; with conditions set it is toned (C301 (3)).
         const look = this.anyCondition ? {appearance: "tonal", scheme: "primary"} : {appearance: "outline", scheme: "on-surface"};
-        for (const node of [one(".sf-view-head-filter"), one(".sf-view-head-save"), one(".sf-view-head-filter-icon")]) {
+        // «Сохранить фильтр» is no longer the filter's split half (C440): it keeps its own look.
+        for (const node of [one(".sf-view-head-filter"), one(".sf-view-head-filter-icon")]) {
             set(node, "appearance", look.appearance);
             set(node, "scheme", look.scheme);
         }
@@ -819,8 +835,24 @@ export class ListHead {
         set(filterButton, "text", `${filterText}${dot}`);
         set(filterButton, "title", filterTitle);
         set(one(".sf-view-head-filter-icon"), "aria-label", filterName ? filterText : this.text("headFilter"));
-        set(one(".sf-view-head-save"), "aria-label", this.text("headSaveFilter"));
-        for (const node of root.querySelectorAll(".sf-view-head-filter, .sf-view-head-save, .sf-view-head-filter-icon")) set(node, "disabled", refused ? "" : null);
+        // R17 / C440 (VL-119): a chosen set that differs -> «Сохранить» (writes
+        // into that set) and «Сбросить изменения»; no set and some conditions
+        // -> «Сохранить фильтр» (its window asks the name); nothing else. On a
+        // phone the same buttons stand in the fields strip (_renderFields).
+        const differs = Boolean(open) && this.changed;
+        const fresh = !open && this.anyCondition;
+        const update = one(".sf-view-head-filter-update");
+        set(update, "hidden", !phone && differs ? null : "");
+        set(update, "text", this.text("headSave"));
+        set(update, "title", open ? this.text("headUpdateFilter").replace("{name}", open.name ?? open.id) : null);
+        const revert = one(".sf-view-head-filter-revert");
+        set(revert, "hidden", !phone && differs ? null : "");
+        set(revert, "aria-label", this.text("headViewReset"));
+        set(revert, "tooltip", this.text("headViewReset"));
+        set(one('sf-popover[data-pop="save"]'), "hidden", !phone && fresh ? null : "");
+        set(one(".sf-view-head-save"), "text", this.text("headSaveFilter"));
+        this._markOpenTriggers();
+        for (const node of root.querySelectorAll(".sf-view-head-filter, .sf-view-head-save, .sf-view-head-filter-icon, .sf-view-head-filter-update, .sf-view-head-filter-revert")) set(node, "disabled", refused ? "" : null);
         const search = one("[data-search]");
         set(search, "placeholder", this.text("headSearch"));
         set(search, "aria-label", this.view.getAttribute("aria-label") ? `${this.text("headSearch")}: ${this.view.getAttribute("aria-label")}` : this.text("headSearch"));
@@ -847,6 +879,7 @@ export class ListHead {
         const filterShown = this.filterShown;
         set(one(".sf-view-head-search"), "hidden", this.view.renders("search") ? null : "");
         set(one("[data-filter-group]"), "hidden", filterShown ? null : "");
+        set(one("[data-filter-save]"), "hidden", filterShown ? null : "");
         set(one(".sf-view-head-filter-icon"), "hidden", filterShown ? null : "");
         const lookShown = this.view.renders("look");
         for (const node of root.querySelectorAll(".sf-view-head-look")) set(node, "hidden", lookShown ? null : "");
@@ -918,14 +951,17 @@ export class ListHead {
         return "";
     }
 
-    // The open view differs from what is saved for everyone: its filters, its
-    // display kind, or a setting the person changed here (C298: a personal
-    // change applies at once and is saved only for them). A personal view
-    // saves at once and is never «changed».
+    // The open view differs from what is saved for everyone: its filter
+    // fields, its display kind, or a setting the person changed here and has
+    // not saved yet (R19: a change shows at once and waits for «Сохранить»).
+    // A personal view is «changed» only by such a setting.
     get viewChanged() {
         const view = this.currentView;
-        if (!view || this.viewLevel(view) === "personal") return false;
+        if (!view) return false;
+        // R19: a setting waiting for «Сохранить» is a change in every view, a
+        // personal one too (it saved at once before, C298).
         if (this._settings && Object.values(this._settings).some((entry) => entry && Object.keys(entry).length)) return true;
+        if (this.viewLevel(view) === "personal") return false;
         // The conditions are not the view's (owner decision C414): a view
         // keeps the look, the conditions are the filter's, so choosing a
         // saved filter or a condition leaves the view as it is (it showed
@@ -1047,7 +1083,12 @@ export class ListHead {
             const host = node.closest("sf-popover[data-pop]") ?? node;
             set(host, "hidden", changed ? null : "");
             set(node, "text", this.text("headViewChanged"));
-            set(node, "title", this.text("headViewState"));
+            set(node, "title", this.text("headViewChanged"));
+        }
+        for (const node of this.root.querySelectorAll(".sf-view-head-reset")) {
+            set(node, "hidden", changed ? null : "");
+            set(node, "aria-label", this.text("headViewReset"));
+            set(node, "tooltip", this.text("headViewReset"));
         }
     }
 
@@ -1111,7 +1152,9 @@ export class ListHead {
             parts.push(`<div class="sf-view-head-join">${own ? button : `<sf-popover data-pop="value:${esc(name)}" placement="bottom-start" width="20rem" offset="var(--sf-space-1\\/4)">${button}<div slot="content" data-body></div></sf-popover>`}${remove}</div>`);
         }
         if (this.anyCondition) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`);
-        if (phone && this.chosen.length) parts.push(`<sf-button-icon data-head-open="save" size="${size}" icon="bookmark_add" appearance="outline" scheme="on-surface" aria-label="${esc(this.text("headSaveFilter"))}"></sf-button-icon>`);
+        // R17 / C440 (VL-119): the phone's strip carries the same saves as the desktop row.
+        if (phone && open && this.changed) parts.push(`<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button><sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);
+        else if (phone && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
         box.innerHTML = parts.join("");
         for (const node of box.querySelectorAll(".sf-view-head-filter-name")) this._truncate(node, "14rem");
         box.hidden = phone ? parts.length === 0 : false;
@@ -1219,19 +1262,26 @@ export class ListHead {
         // «Сохранить представление» opened the filter window (VL-48).
         const borrowed = popover.__sfViewHeadKind;
         popover.__sfViewHeadKind = null;
-        // A press on «Сохранить» opens its menu, not the popover (VL-99).
+        // A press on «Сохранить» saves the view at once (R6, C440): no window.
         if (!borrowed && popover.getAttribute("data-pop") === "state") {
             event.preventDefault?.();
-            this._stateMenu(popover.querySelector(".sf-view-head-changed"));
+            this._saveOpenView();
             return;
         }
         const kind = borrowed ?? popover.getAttribute("data-pop");
         if (["filter", "save", "state", "view-new"].includes(kind) || kind.startsWith("rename:")) popover.setAttribute("label", this._title(kind));
         this._show(kind, popover, popover.querySelector("[data-body]"));
+        // C440 (VL-119): one window at a time; its trigger shows it is open.
+        for (const other of this.root?.querySelectorAll("sf-popover[data-pop]") ?? []) {
+            if (other !== popover && (other.open || other.hasAttribute("open"))) other.close?.("api");
+        }
+        this._markTrigger(popover, true);
     }
 
     _onPopoverClosed(event) {
         const popover = event.target?.closest?.("sf-popover[data-pop]");
+        // C440: the trigger stops looking pressed with its window closed.
+        if (popover && this.root?.contains(popover)) this._markTrigger(popover, false);
         if (!popover || this.open?.host !== popover) return;
         this.open = null;
         this.temp = {};
@@ -1380,7 +1430,11 @@ export class ListHead {
                 + `<div class="sf-view-head-panel" data-tab-body>${this._panel(this.tab.filter === "fields" ? "filter:fields" : "filter:saved")}</div>`;
         }
         if (kind === "filter:saved") {
-            if (!this.savedFilters.length) return this._note(this.text("headNoSaved"));
+            // R17 / C440 (VL-119): a new set is made here, from the conditions
+            // on screen; off without conditions, and says why.
+            const any = this.anyCondition;
+            const plus = `<div class="sf-view-head-saved-new"><sf-button data-act="filter-new" size="${size}" appearance="ghost" scheme="primary" icon-start="add" text="${esc(this.text("headSaveCurrentNew"))}"${any ? "" : " disabled"}></sf-button>${any ? "" : this._note(this.text("headSaveNeedConditions"))}</div>`;
+            if (!this.savedFilters.length) return this._note(this.text("headNoSaved")) + plus;
             const open = this.query.saved_filter == null ? null : String(this.query.saved_filter);
             return `<div class="sf-view-head-list" role="radiogroup" aria-label="${esc(this.text("headSavedTab"))}">${this.savedFilters.map((item) => {
                 const id = String(item.id);
@@ -1393,7 +1447,7 @@ export class ListHead {
                 ].join("");
                 return `<div class="sf-view-head-saved"><sf-radio data-saved="${esc(id)}" size="${size}" name="sf-view-head-saved" value="${esc(id)}" label="${esc(label)}"${id === open ? " checked" : ""}></sf-radio><span class="sf-view-head-saved-end">${marks}`
                     + `<sf-button-icon data-saved-menu="${esc(id)}" size="${size}" icon="more_horiz" appearance="ghost" scheme="on-surface" aria-haspopup="menu" aria-label="${esc(this.text("headFilterActions").replace("{name}", item.name ?? id))}"></sf-button-icon></span></div>`;
-            }).join("")}</div>`;
+            }).join("")}</div>${plus}`;
         }
         if (kind === "filter:fields") {
             const chosen = new Set(this.chosen);
@@ -1401,13 +1455,12 @@ export class ListHead {
                 + this._foot(["fields-apply", this.text("headApply")], ["fields-reset", this.text("headReset")]);
         }
         if (kind === "save") {
-            const open = this.openFilter;
-            const mine = open && (open.kind === "own" || open.mine === true);
+            // C440: the name is asked at save and suggested from the
+            // conditions; «Сохранить» in the row writes into a chosen set.
             return this._note(this.text("headSaveNote"))
-                + `<sf-input data-name size="${size}" label="${esc(this.text("headSaveName"))}"></sf-input>`
+                + `<sf-input data-name size="${size}" label="${esc(this.text("headSaveName"))}" value="${esc(this._suggestName())}"></sf-input>`
                 + `<sf-checkbox data-default size="${size}" label="${esc(this.text("headSaveDefault"))}"></sf-checkbox>`
                 + (this.permissions.share_filters ? `<sf-checkbox data-shared size="${size}" label="${esc(this.text("headSaveShared"))}" description="${esc(this.text("headSaveSharedHint"))}"></sf-checkbox>` : "")
-                + (mine && this.changed ? `<sf-button data-act="filter-update" size="${size}" appearance="ghost" scheme="primary" text="${esc(this.text("headUpdateFilter").replace("{name}", open.name ?? open.id))}"></sf-button>` : "")
                 + this._foot(["filter-save", this.text("headSave")], ["close", this.text("headCancel")]);
         }
         if (kind.startsWith("rename:")) {
@@ -1760,6 +1813,30 @@ export class ListHead {
     _onClick(event) {
         const target = event.target;
         if (!target?.closest) return;
+        // R17 / C440 (VL-119): «Сохранить» writes the chosen set at once;
+        // «Сбросить изменения» puts it back on screen; «Вернуть» brings back
+        // the conditions a set replaced.
+        if (target.closest("[data-filter-update]")) {
+            const open = this.openFilter;
+            if (open) this.raise("filter.update", {id: open.id, fields: this.chosen, filters: this._activeFilters(), ...(open.revision != null ? {revision: open.revision} : {})});
+            return;
+        }
+        if (target.closest("[data-filter-revert]")) {
+            const open = this.openFilter;
+            if (open) this._useSaved(open.id, {quiet: true});
+            return;
+        }
+        if (target.closest("[data-filter-undo]")) {
+            const kept = this._undoKept;
+            this._hideUndo();
+            if (kept) this._query(kept);
+            return;
+        }
+        // R6 / C440 (VL-105): the view's own reset, beside «Сохранить».
+        if (target.closest("[data-view-reset]")) {
+            this._resetView();
+            return;
+        }
         const unchoose = target.closest("[data-unchoose]");
         if (unchoose) {
             const key = unchoose.getAttribute("data-unchoose");
@@ -1813,9 +1890,9 @@ export class ListHead {
             this._listMenu(listMenu);
             return;
         }
-        const stateMenu = target.closest("[data-state-menu]");
-        if (stateMenu) {
-            this._stateMenu(stateMenu);
+        // The phone zone's «Сохранить» saves at once too (R6, C440).
+        if (target.closest("[data-state-menu]")) {
+            this._saveOpenView();
             return;
         }
         const create = target.closest("[data-create]");
@@ -1886,8 +1963,9 @@ export class ListHead {
         const view = this.savedViews.find((item) => String(item.key) === String(key));
         const type = view?.settings?.layout && this.kinds.includes(view.settings.layout) && this.drawable(view.settings.layout) ? view.settings.layout : this.kind;
         // Another view starts from what is saved for it: no change of the
-        // person's carries over from the view they left.
-        this._settings = null;
+        // person's carries over from the view they left; a change waiting for
+        // «Сохранить» (R19) is dropped and the saved look drawn again.
+        this._dropPending();
         // A view saved as a board opens as one (and a table view as a table):
         // the layout's own query first, then the view.
         if (type !== this.view.layoutKind && this.drawable(type)) this.view.switchLayout?.(type);
@@ -1901,30 +1979,23 @@ export class ListHead {
         this.render();
     }
 
-    // «Сохранить» of a changed view (VL-80, VL-99): an ordinary menu of its
-    // ways out, named for what they do -- «Сохранить для всех» where the
-    // person may write the shared view (never over a system view),
-    // «Сохранить как новое» (a view of their own, named in the window
-    // «Сохранить представление»), «Сбросить изменения» back to the saved
-    // view. The menu is named by the view's state for a screen reader: a
-    // setting changed in «Настроить вид» is already the person's (C298), a
-    // filter or a display kind changed here is not saved. It was a panel of
-    // the same ways as buttons across its width (view round 19).
-    async _stateMenu(anchor) {
-        if (!anchor || !this.viewChanged) return;
+    // «Сохранить» of a changed view (R6 / C440, VL-105; VL-80 and VL-99
+    // superseded): the open view saved as it is shown, at once, at the level
+    // the person may write -- a shared view with the right to change shared
+    // views for everyone; a system view, a shared one without the right, or a
+    // personal one as the person's own version of it (view.save personal
+    // under its key). The settings changed here and waiting for this press go
+    // with it (R19, _commitSettings). A new view is the views list's «+».
+    _saveOpenView() {
+        if (!this.viewChanged) return;
         const view = this.currentView;
-        const name = String(view?.label ?? view?.name ?? view?.key ?? "");
-        const shared = (this.permissions.shared_settings || this.permissions.share_views) && this.viewLevel(view) !== "system";
-        const mine = Boolean(this._settings && Object.values(this._settings).some((entry) => entry && Object.keys(entry).length));
-        const entries = [
-            ...(shared ? [{id: "view-save-all", text: this.text("headViewSaveAll")}] : []),
-            {id: "view-open-new", text: this.text("headViewSaveNew")},
-            {id: "view-reset-all", text: this.text("headViewReset")},
-        ];
-        const id = await this._menu(anchor, this.text(mine ? "headViewStateMine" : "headViewStateUnsaved").replace("{name}", name), entries);
-        if (id === "view-open-new") return this._openKind("view-new");
-        if (id === "view-save-all") return this._saveViewForAll();
-        if (id === "view-reset-all") return this._resetView();
+        if (!view) return;
+        const level = this.viewLevel(view) === "shared" && (this.permissions.shared_settings || this.permissions.share_views) ? "shared" : "personal";
+        if (level === "shared") return this._saveViewForAll();
+        this._commitSettings();
+        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "personal", settings: {...(view.settings ?? {}), filter_fields: this.chosen, layout: this.kind}});
+        this._settings = null;
+        this.render();
     }
 
     async _listMenu(anchor) {
@@ -2026,28 +2097,74 @@ export class ListHead {
         return input?.value ?? node?.value ?? "";
     }
 
-    // A personal setting applies at once (C298): settings.save personal. What
-    // a person sets for how a kind looks holds in all their lists of that
-    // kind (owner decision C408): kept by the view as theirs for the kind.
+    // R19 (VL-115, view round 24; owner 2026-11-29 «Сбросить изменения не
+    // сбрасывает, а Сохранить не сохраняет»): a setting changed in «Вид» or
+    // «Поля» shows at once (C298) and waits for «Сохранить»
+    // (_commitSettings); «Сбросить изменения» draws again the value it had
+    // before the first change, kept here (_dropPending). Nothing is written
+    // before the save. Once saved, what a person sets for how a kind looks
+    // holds in all their lists of that kind (owner decision C408).
     _applySetting(kind, key, value) {
         const current = this._kindSettings(kind);
         if (same(current[key], value)) return;
+        this._baseline ??= {};
+        this._baseline[kind] ??= {};
+        if (!Object.hasOwn(this._baseline[kind], key)) this._baseline[kind][key] = copy(current[key]);
         this._settings ??= {};
         this._settings[kind] = {...(this._settings[kind] ?? {}), [key]: value};
+        this._showSetting(kind, key, value);
+        this.render();
+    }
+
+    // What a setting looks like on screen, without keeping it: the table's
+    // rows, one line and lines go to the table as a pending look
+    // (setTableView keep: false); the rest as they always showed.
+    _showSetting(kind, key, value) {
+        const table = this.view.table;
         if (kind === "table" && key === "columns") this._showColumns(value);
         else if (kind === "table" && key === "paging") this.view.applyPaging?.(value);
-        // The table keeps them as the person's view of it, as its gear did.
-        else if (kind === "table" && key === "density") this.view.table?.setTableView?.({density: value});
-        else if (kind === "table" && key === "single_line") this.view.table?.setTableView?.({singleLine: value === true});
-        else if (kind === "table" && key === "lines") this.view.table?.setTableView?.({lines: value === true});
+        else if (kind === "table" && key === "density") table?.setTableView?.({density: value}, {keep: false});
+        else if (kind === "table" && key === "single_line") table?.setTableView?.({singleLine: value === true}, {keep: false});
+        else if (kind === "table" && key === "lines") table?.setTableView?.({lines: value === true}, {keep: false});
         // The cards' paging (view round 14, D1 for the cards) shows at once too.
         else if (kind === "cards" && key === "paging") this.view.applyPaging?.(value, "cards");
         // A board's, the cards' and the calendar's settings show at once too
         // (VHF-13, C298): they only went to the host and showed after a reload.
         else if (kind !== "table") this.view.applyLayoutSettings?.(kind, {[key]: value});
-        this.view.keepKindSetting?.(kind, key, value);
-        this._saveSettings("personal", {[key]: value});
-        this.render();
+    }
+
+    // «Сохранить» (R19): the pending settings become the person's -- the
+    // table's look in their tables (C408), the kind's look in their lists of
+    // the kind -- and settings.save personal per kind to the host.
+    _commitSettings() {
+        const pending = this._settings;
+        this.view.table?.commitPendingView?.();
+        this._baseline = null;
+        if (!pending) return;
+        const config = this.view.viewConfig;
+        for (const [kind, entry] of Object.entries(pending)) {
+            if (!entry || !Object.keys(entry).length) continue;
+            for (const [key, value] of Object.entries(entry)) this.view.keepKindSetting?.(kind, key, value);
+            this.raise("settings.save", {layer: "personal", view: this.currentView?.key ?? null, type: kind, patch: copy(entry), ...(config?.revision != null ? {base_revision: config.revision} : {})});
+        }
+    }
+
+    // The pending settings dropped (R19): the table's pending look goes, and
+    // every other changed setting is drawn again with the value kept before
+    // its first change. Nothing is written.
+    _dropPending() {
+        const baseline = this._baseline ?? {};
+        const had = Boolean(this._settings || this._baseline);
+        this._settings = null;
+        this._baseline = null;
+        this.view.table?.clearPendingView?.();
+        for (const [kind, entry] of Object.entries(baseline)) {
+            for (const [key, value] of Object.entries(entry)) {
+                if (kind === "table" && ["density", "single_line", "lines"].includes(key)) continue;
+                this._showSetting(kind, key, value);
+            }
+        }
+        return had;
     }
 
     // The table's columns as «Настроить вид» says (view round 10, V10-2): a
@@ -2111,6 +2228,16 @@ export class ListHead {
         case "close":
             this._closeOpen();
             return;
+        case "filter-new": {
+            // R17 / C440 (VL-119): the name window opens in the window «+»
+            // was pressed in, at the same trigger.
+            if (!this.anyCondition) return;
+            const host = this.open?.host;
+            this._show("save", host, body);
+            if (host?.localName === "sf-drawer") host.setAttribute("heading", this._title("save"));
+            else host?.setAttribute?.("label", this._title("save"));
+            return;
+        }
         case "fields-reset": {
             const open = this.openFilter;
             const keep = new Set(open?.fields ?? []);
@@ -2153,7 +2280,13 @@ export class ListHead {
             }
             const filter = {name, fields: this.chosen, filters: this._activeFilters(), shared: this._checked(body.querySelector("[data-shared]")), default: this._checked(body.querySelector("[data-default]"))};
             this._closeOpen();
-            this.raise("filter.save", {filter});
+            // C440: the new set is the chosen one at once (its conditions are
+            // the ones on screen), so its «Сохранить» writes into it next.
+            Promise.resolve(this.raise("filter.save", {filter})).then((answer) => {
+                if (answer?.answer !== "applied") return;
+                const made = [...this.savedFilters].reverse().find((item) => item?.name === name);
+                if (made) this._query({saved_filter: String(made.id)});
+            });
             return;
         }
         case "filter-update": {
@@ -2180,6 +2313,11 @@ export class ListHead {
             const level = this._checked(body.querySelector("[data-shared]")) ? "shared" : "personal";
             this._closeOpen();
             this.view.saveView?.({key: `view-${Date.now().toString(36)}`, label, level, settings: {filter_fields: this.chosen, layout: this.kind, ...(this._settings?.[this.kind] ? {layouts: {[this.kind]: copy(this._settings[this.kind])}} : {})}});
+            // R19: the look waiting for «Сохранить» went into the new view;
+            // the table keeps it as the person's, nothing waits any more.
+            this.view.table?.commitPendingView?.();
+            this._settings = null;
+            this._baseline = null;
             return;
         }
         default:
@@ -2190,6 +2328,9 @@ export class ListHead {
         const view = this.currentView;
         if (!view) return;
         if (this._settings?.[this.kind]) this._saveSettings("shared", this._kindSettings(this.kind));
+        // R19: the table's pending look becomes the person's too.
+        this.view.table?.commitPendingView?.();
+        this._baseline = null;
         this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "shared", roles: view.roles, settings: {...(view.settings ?? {}), filter_fields: this.chosen, layout: this.kind}});
         this._settings = null;
     }
@@ -2197,15 +2338,65 @@ export class ListHead {
     _resetView() {
         const view = this.currentView;
         if (!view) return;
-        if (this._settings) {
-            this._settings = null;
-            this._saveSettings("personal", null);
-        }
+        // R19 (VL-115): nothing was written before «Сохранить», so the reset
+        // writes nothing either; the saved state is drawn again.
+        if (this._dropPending()) this.render();
         const filters = copy(view.query?.filters ?? view.filters ?? {});
-        const fields = Array.isArray(view.settings?.filter_fields) ? view.settings.filter_fields.map(String) : Object.keys(filters);
+        // R6: a view that keeps no filter fields of its own leaves the
+        // person's fields as they are (they were never its change, VS-8): the
+        // reset took every chip away on the default view.
+        const fields = Array.isArray(view.settings?.filter_fields) ? view.settings.filter_fields.map(String) : [...new Set([...this.chosen, ...Object.keys(filters)])];
         const layout = this.viewKind(view);
         if (typeof layout === "string" && layout !== this.kind && this.kinds.includes(layout)) this._setKind(layout);
         this._query({filters, filters_chosen: fields});
+    }
+
+    // C440 (VL-119): the name a new set is offered -- its conditions in
+    // words («Срочность: Срочно, Состояние: Новый»).
+    _suggestName() {
+        return this.chosen.filter((key) => this._active(key, this.filters[key])).map((key) => {
+            const field = this.field(key);
+            const words = this._conditionWords(field, this.filters[key]);
+            return words ? `${field?.label ?? key}: ${words}` : String(field?.label ?? key);
+        }).join(", ");
+    }
+
+    _showUndo(kept) {
+        const line = this.root?.querySelector("[data-filter-undo-line]");
+        if (!line) return;
+        this._undoKept = kept;
+        const size = esc(this.size);
+        line.innerHTML = `<span class="sf-view-head-filter-undo-text">${esc(this.text("headFilterUndoNote"))}</span><sf-button data-filter-undo size="${size}" appearance="ghost" scheme="primary" text="${esc(this.text("headFilterUndo"))}"></sf-button>`;
+        line.hidden = false;
+        clearTimeout(this._undoTimer);
+        this._undoTimer = setTimeout(() => this._hideUndo(), 10000);
+    }
+
+    _hideUndo() {
+        clearTimeout(this._undoTimer);
+        this._undoKept = null;
+        const line = this.root?.querySelector("[data-filter-undo-line]");
+        if (line) {
+            line.hidden = true;
+            line.replaceChildren();
+        }
+    }
+
+    // C440 (VL-119): a window's trigger shows that its window is open -- the
+    // Framework's pressed look (.active), with aria-expanded from sf-popover
+    // -- so the window reads as that button's.
+    _markTrigger(popover, on) {
+        if (!popover) return;
+        popover.toggleAttribute("data-sf-view-head-open", on);
+        popover.querySelector(':scope > [slot="trigger"] button')?.classList.toggle("active", on);
+    }
+
+    _markOpenTriggers() {
+        for (const popover of this.root?.querySelectorAll("sf-popover[data-pop]") ?? []) {
+            const on = Boolean(popover.open || popover.hasAttribute("open"));
+            if (on !== popover.hasAttribute("data-sf-view-head-open")) this._markTrigger(popover, on);
+            else if (on) popover.querySelector(':scope > [slot="trigger"] button')?.classList.add("active");
+        }
     }
 
     _activeFilters() {
@@ -2214,9 +2405,16 @@ export class ListHead {
 
     // Opening a saved filter puts its fields and conditions on screen; it
     // keeps the search (search AND filters).
-    _useSaved(id) {
+    _useSaved(id, {quiet = false} = {}) {
         const item = this.savedFilter(id);
         if (!item) return;
+        // C440 (VL-119): conditions that were not saved are replaced without
+        // a question, and can come back («Несохранённые условия убраны · Вернуть»).
+        const open = this.openFilter;
+        const unsaved = open ? this.changed : this.anyCondition;
+        if (!quiet && unsaved && String(open?.id ?? "") !== String(item.id)) {
+            this._showUndo({saved_filter: open ? String(open.id) : null, filters_chosen: [...this.chosen], filters: copy(this.filters)});
+        }
         this._query({saved_filter: String(item.id), filters_chosen: Array.isArray(item.fields) ? item.fields.map(String) : Object.keys(item.filters ?? {}), filters: copy(item.filters ?? {})});
         if (this.open?.kind === "filter") this._renderOpen();
     }
