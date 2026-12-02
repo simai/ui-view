@@ -2117,7 +2117,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "58fc1ad8d569881a3aa753ef5e5375ee323a5f93ca5968ba4944d55830e631a8"
+        "sha256": "2808fcf902c64da8b70016b42ae0c41b3072b3ea30422d72c9a9f01b2a6a3c28"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
