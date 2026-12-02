@@ -19,11 +19,13 @@ test('the kit marks its own delete destructive and nothing else', () => {
   assert.deepEqual(marked, ['delete']);
   // The icon in the actions column keeps the family it falls back to, and the
   // destructive one says so with its status (2026-10-23): the row menu paints
-  // delete in `error`, so the inline icon does too.
+  // delete in `error`, so the inline icon does too. Its status is `danger`
+  // (view round 24): the control's status (C13), drawn with the error roles;
+  // `error` drew the same and notes a deprecation in the pair.
   assert.deepEqual(catalogue.map((action) => action.component.props.scheme),
     ['on-surface', 'on-surface', 'on-surface']);
   assert.deepEqual(catalogue.map((action) => action.component.props.status ?? null),
-    [null, null, 'error']);
+    [null, null, 'danger']);
 });
 
 test('the row menu carries the mark through, for an action and for a group member', () => {

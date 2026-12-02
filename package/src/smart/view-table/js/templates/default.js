@@ -779,10 +779,10 @@ function rowStrings(kinds) {
                 // .sf-icon inside the box (sf-checkbox's own template does the
                 // same with sf-icon); without it a checked row showed a filled
                 // box and no tick (DEV recipes p1, 2026-11-15).
-                '><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true" .textContent=', ROW_HOLE, '></i></span></label>');
+                '><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true" .textContent=', ROW_HOLE, '></i></span></label>');
         } else if (kind === 'menu') {
             pieces.push('<button type="button" class=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' value="menu" data-sf-row-menu @click=', ROW_HOLE,
-                '><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true">menu</i></button>');
+                '><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true">menu</i></button>');
         } else if (kind === 'text') {
             pieces.push('<span class=', ROW_HOLE, ' title=', ROW_HOLE, ' .textContent=', ROW_HOLE, '></span>');
         } else if (kind === 'time') {
@@ -992,7 +992,7 @@ export function renderTableTemplate(context) {
                 @click=${(event) => {
                     event.stopPropagation();
                     component.openRowMenu(event, row);
-                }}><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true">menu</i></button></span>`;
+                }}><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true">menu</i></button></span>`;
     }
 
     // The amount of a record row (C259): the first money (else number)

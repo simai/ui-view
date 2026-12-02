@@ -3148,7 +3148,8 @@
           "view round 24 (a): over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableView and storedViewDensity read _pendingView over the kept look; setTableView(patch, {keep: false}) keeps it in _pendingView and emits view-change with everywhere false; commitPendingView, clearPendingView; resetTableView clears it.",
           "view round 24 b: over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableSettingsItems: groups «Компьютер» (fields 'columns') and «Телефон» (heading + fields 'phone-columns', title/state disabled), no phoneSwitch; _settingsGroups maps the header tab index to columns/phone/view (settingsTabOf, showSettingsPanel); applyPhoneSetting reads checked of 'phone-columns'; settleColumnsSetting(settings, id); reset on «Телефон» restores _phoneFieldsOnOpen; lang settings-desktop-tab, settings-phone-tab, settings-phone-heading.",
           "round 24 integration: actionsCell takes a drawing (a function) and keeps it on the cell (_sfActionsDraw); setActionsRow calls redrawRowActions([before, next]) and falls back to requestComponentUpdate('row-actions') only when a cell on screen has no drawing.",
-          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
+          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
+          "round 24 integration (pro-deprecations proposal, ui-control 2026-12-01-pro-deprecations): the row menu glyph and the actions column's menu write pointer-events-none for the retired pointer-event-none (C268), and the delete action's sf-button-icon status 'danger' for 'error'; the pair draws both the same (sf-icon-button--danger and --error, the utility under both names), so the look is unchanged; the static first-paint pages follow."
         ]
       }
     ]
@@ -3159,11 +3160,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "4d65b30f3f57455fcbb9f713d6ffca2ab60a77c455121410d78b8b802546ced8"
+        "sha256": "64ada19e9f9a7ee86eced390d214fc2a825854e51b24833ae06be767739a28a9"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "2e8352f9fd8718caa8636700d35912a50eb46c0ae1d8ef31d4a22ae8df746005"
+        "sha256": "b458347cb239f22e35543b1e035adcdbd9cdae5aa26ed014996067a5b986ca8f"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",

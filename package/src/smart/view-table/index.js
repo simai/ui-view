@@ -537,7 +537,7 @@ class SfTable extends TableElement {
                     // no longer the price of leaving it to the kit (Larena
                     // storage QA, 2026-10-22). The icon in the actions column
                     // (gone with variant В, C146 (5); kept for list rows)
-                    // says the same with `status: 'error'` (decided 2026-10-23,
+                    // says the same with `status: 'danger'` (decided 2026-10-23,
                     // control/VISUAL-DECISIONS.md «Разрушительное действие
                     // строкой»): one act must not look like two on the two
                     // surfaces of one row, and with the column's default
@@ -552,7 +552,7 @@ class SfTable extends TableElement {
                             size: '1',
                             appearance: 'ghost',
                             scheme: 'on-surface',
-                            status: 'error',
+                            status: 'danger',
                             icon: 'delete',
                             ariaLabel: this.text('deleteActionText'),
                             value: 'delete'

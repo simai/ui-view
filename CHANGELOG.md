@@ -39,7 +39,11 @@ them. Evidence: ui-control
   next load).
 - `sf-view-table` 1.42.0: the row under the pointer draws its own actions
   cell (and the one it left) and nothing else; the whole table was drawn
-  again for each row the pointer crossed (~50 ms a row).
+  again for each row the pointer crossed (~50 ms a row). It no longer
+  writes retired names: the row menu's glyph has `pointer-events-none`
+  (was `pointer-event-none`, C268) and the delete action's icon button
+  `status: 'danger'` (was `'error'`); the pair draws both the same, so
+  nothing looks different and the page notes no deprecation for them.
 - `sf-view-properties` 1.35.0: a short choice keeps its row in every
   editor and wraps only where it does not fit, also below 24rem (VL-64
   with FK-11, option (a), agreed by DEV); rows under a group edited in
