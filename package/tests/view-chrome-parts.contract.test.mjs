@@ -98,11 +98,14 @@ test('the head hides each part and an emptied row, and «Фильтр» without 
 
 test('head.look draws only the rows it names', () => {
   assert.match(head, /const look = this\.view\.look;\s*const shows = \(key\) => !look \|\| look\.includes\(key\);/u);
-  for (const key of ['row_actions', 'density', 'single_line', 'paging', 'lane_field', 'card_fields', 'empty_lanes', 'size', 'date_field', 'color_field']) {
+  for (const key of ['row_actions', 'density', 'single_line', 'paging', 'lane_field', 'empty_lanes', 'size', 'date_field', 'color_field']) {
     assert.match(head, new RegExp(`add\\("${key}", `, 'u'), key);
   }
-  // «Колонки» is a button of the strip beside «Вид» (C404), named by columns.
-  assert.match(head, /lookShown && \(!look \|\| look\.includes\("columns"\)\) && this\.kind === "table"/u);
+  // R10 (VL-109): the card fields are «Поля», not a row of «Вид».
+  assert.doesNotMatch(head, /add\("card_fields", /u);
+  // «Колонки» is a button of the strip beside «Вид» (C404), named by columns;
+  // a board, the cards and the calendar have «Поля» there (R10).
+  assert.match(head, /lookShown && \(!look \|\| look\.includes\("columns"\)\) && \(tableColumns \|\| fieldsItems\.length > 0\)/u);
 });
 
 test('the view document and the manifest declare the keys', () => {

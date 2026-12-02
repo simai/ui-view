@@ -157,3 +157,22 @@ test('R39 (VL-121): the board card «⋯» is plain', () => {
   const board = read('src/smart/view-board/js/templates/default.js');
   assert.match(board, /class="sf-view-board__menu" size=\$\{context\.size\} appearance="plain"/u);
 });
+
+test('C443 (R15): a press opens the record at the picture the card shows', () => {
+  const index = read('src/smart/view-cards/index.js');
+  assert.match(index, /this\.sfEmit\("open", \{id: String\(id\), trigger: String\(trigger\), \.\.\.this\.shownPicture\(id\)\}\)/u);
+  assert.match(index, /return at >= 0 \? \{picture: at, picture_src: String\(list\[at\]\)\} : \{\};/u);
+  const wiring = read('src/smart/view/js/cards.js');
+  assert.match(wiring, /Number\.isInteger\(detail\.picture\) \? \{picture: detail\.picture, picture_src: String\(detail\.picture_src \?\? ""\)\} : \{\}/u);
+  const view = read('src/smart/view/index.js');
+  assert.match(view, /this\.sfEmit\("open", \{id, \.\.\.shown\}, \{cancelable: true\}\)/u, 'sf-view-open carries the picture');
+});
+
+test('R10 (VL-109): a board, the cards and the calendar have «Поля»; «Вид» holds no card fields', () => {
+  const head = read('src/smart/view/js/head.js');
+  assert.match(head, /fieldsMenu\.setAttribute\("look", "panel"\);\s*fieldsMenu\.setAttribute\("search", ""\);\s*fieldsMenu\.setAttribute\("data-fields-menu", ""\);/u);
+  assert.match(head, /if \(!\["board", "cards", "calendar"\]\.includes\(kind\)\) return \[\];/u);
+  assert.match(head, /const key = kind === "calendar" \? "event_fields" : "card_fields";/u);
+  assert.match(head, /if \(columns && this\.kind !== "table"\) return;/u, 'the table keeps its own column window');
+  assert.doesNotMatch(head, /add\("card_fields", /u);
+});

@@ -623,10 +623,25 @@ class SfViewCards extends CardsElement {
 
     // ── what the cards ask the host ────────────────────────────────────────
 
-    /** Opens a record: sf-view-cards-open {id, trigger}; the host (sf-view) opens the record card (C305). */
+    /**
+     * Opens a record: sf-view-cards-open {id, trigger}; the host (sf-view)
+     * opens the record card. A card that browses its pictures says the one
+     * shown (C443: the record opens at it): picture, its place among the
+     * record's pictures (0 the first), and picture_src.
+     */
     openRecord(id, trigger = "api") {
         this._active = String(id);
-        return this.sfEmit("open", {id: String(id), trigger: String(trigger)});
+        return this.sfEmit("open", {id: String(id), trigger: String(trigger), ...this.shownPicture(id)});
+    }
+
+    /** The picture a card shows now (C443): {picture, picture_src}, or {} for a card that does not browse. */
+    shownPicture(id) {
+        const card = this.querySelector(`${CARD}[data-id="${escape(String(id))}"]`);
+        const cover = card?.querySelector(BROWSING);
+        if (!cover) return {};
+        const list = coverPictures(cover);
+        const at = Math.min(list.length - 1, Math.max(0, Number(cover.getAttribute("data-index")) || 0));
+        return at >= 0 ? {picture: at, picture_src: String(list[at])} : {};
     }
 
     // sf-pagination's «Показать ещё» inside the cards is the cards' own ask.

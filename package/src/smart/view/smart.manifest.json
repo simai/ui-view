@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -842,14 +842,22 @@
   },
   "events": {
     "sf-view-open": {
-      "summary": "A row's view action asks to open its record, vocabulary §5 open {id}: a cancelable request; the host's record.open follows unless a listener refused it.",
+      "summary": "A row's view action asks to open its record, vocabulary §5 open {id}: a cancelable request; the host's record.open follows unless a listener refused it. Opened from a card that browses its pictures, it carries the picture shown (C443): picture (0 the first) and picture_src.",
       "payload": {
         "type": "object",
         "required": [
-          "id"
+          "id",
+          "picture",
+          "picture_src"
         ],
         "properties": {
-          "id": {}
+          "id": {},
+          "picture": {
+            "type": "number"
+          },
+          "picture_src": {
+            "type": "string"
+          }
         },
         "additionalProperties": true
       },
@@ -2093,6 +2101,13 @@
         "changes": [
           "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); _renderBulkBar places the bar by _placeBulkBar (place row in the head root, else the dock slot) and _syncBulkRow (host data-sf-view-bulk-row, the head's end margin); _bulkResult keeps the marks but for a destructive action and passes the action id; _bulkBarActions takes doneText and icons; head.js toggleAppearance outline, _layStick without the gap, _fitLists (R41), the filter tabs in .sf-bar[data-tabs-bar], _offered (filterWindow.offered); the data-clear path and the table's empty filter change write saved_filter null; first paint: keptShape per size and width bucket in preferences.firstPaint (_keepShape, _scheduleShape), the head skeleton and the phone list take it."
         ]
+      },
+      {
+        "from": "1.44.0",
+        "to": "1.45.0",
+        "changes": [
+          "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; head.js: an sf-settings[data-fields-menu] (look panel, search) bound by for= to .sf-view-head-columns for the board, the cards and the calendar (_recordFieldsItems, _onRecordFieldsChanged through _applySetting), the button's word head-fields-tab off the table; _lookItems drops card_fields; _kindSettings gives the calendar event_fields from calendarOptions.eventFields; _openRecord(id, detail, shown) passes picture and picture_src to sf-view-open; js/cards.js forwards them from sf-view-cards-open."
+        ]
       }
     ]
   },
@@ -2102,7 +2117,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "327460b718fc8649c397d3f2dd81eb150d3a25d451a4aae3054a0c1bfb8d2837"
+        "sha256": "c5f6baf38e97a0fbe77b35ca5881bfab2a9c6e235ac248cb8e21f482e64edcb1"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2110,7 +2125,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "58fc1ad8d569881a3aa753ef5e5375ee323a5f93ca5968ba4944d55830e631a8"
+        "sha256": "1f6099927054c867d4ab14ee81c90c9647b2e46a840bd6ce84f2283b8d8e3a97"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2126,7 +2141,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "77458bbfc8d052a33d2e92f19b301839436918b36348011ef9e7ed9ec8ce6102"
+        "sha256": "dec1af668385e45d4eb71530470344a7ea896dafcd1cb6cb38f77c0ece32c302"
       }
     ],
     "generated_runtime": []

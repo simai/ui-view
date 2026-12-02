@@ -16,6 +16,21 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — view round 24 (c)
+
+View round 24, part c (round/view-r24-c, from main 33384b2 = 1.22.0): the
+r22 batch items R10 and the rest of C443. Over the SIMAI Framework pair
+`ui-a2bff293ba2a`; not released.
+
+- `sf-view` 1.45.0: a board, the cards and the calendar have «Поля» where
+  the table has «Колонки» -- the Framework's fields panel with its search,
+  ticking the fields the kind draws; their «Вид» keeps the kind's own
+  settings and no longer lists the card fields (R10, VL-109). sf-view-open
+  carries the picture a card showed (C443).
+- `sf-view-cards` 1.7.0: a press on a card that browses its pictures opens
+  the record at the picture shown: sf-view-cards-open carries `picture` and
+  `picture_src` (C443). The options description no longer names rule ids.
+
 ## 1.22.0 — 2026-12-02
 
 View round 23 V7 (round/view-r23 4712de5; ui-control
