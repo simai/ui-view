@@ -387,19 +387,25 @@ try {
         continue;
       }
       if (width === 390) {
-        // VRS-8 since View round 19 (S-A 3, replaces C386 at phone widths):
-        // the sections are tabs on top, not a list of rows; a tab turns to its
-        // section in place.
-        const got = await page.evaluate(() => {
-          const tabs = [...document.querySelectorAll('.sf-property-view-tabs button[role="tab"]')].filter((node) => node.getClientRects().length);
-          return {tabs: tabs.length, list: Boolean(document.querySelector('.sf-property-view-phone-sections')),
-            active: document.querySelector('.sf-property-view-tabs')?.getAttribute('active-index') ?? null};
-        });
-        if (got.tabs !== 3 || got.list || got.active !== '0') failures.push({...label, item: 'VRS-8', got});
-        await page.locator('.sf-property-view-tabs button[role="tab"]').nth(1).click({timeout: 5000}).catch(() => failures.push({...label, item: 'VRS-8', got: 'the section tab could not be clicked'}));
-        await page.waitForFunction(() => document.querySelector('.sf-property-view-tabs')?.getAttribute('active-index') === '1'
-          && [...document.querySelectorAll('.sf-property-view-group')].some((node) => node.getBoundingClientRect().height > 0), null, {timeout: 5000})
-          .catch(() => failures.push({...label, item: 'VRS-8', got: 'a click on a section tab did not turn to it'}));
+        // VRS-8 since View round 24 (C456, R47; replaces S-A 3 at phone widths):
+        // the sections are one feed -- every section with its heading, no tab
+        // strip, no list of section rows -- under a pinned line with the
+        // current section's name and «n из N»; a press on the name opens the
+        // jump list, a press on a section's row brings the feed to it.
+        const state = () => page.evaluate(() => ({
+          tabs: [...document.querySelectorAll('.sf-property-view-tabs button[role="tab"]')].filter((node) => node.getClientRects().length).length,
+          list: Boolean(document.querySelector('.sf-property-view-phone-sections')),
+          feed: document.querySelectorAll('.sf-property-view-feed-section').length,
+          line: document.querySelector('.sf-property-view-feed-bar')?.textContent?.replace(/\s+/gu, ' ').trim() ?? null,
+        }));
+        const got = await state();
+        if (got.tabs !== 0 || got.list || got.feed !== 3 || !/1 из 3/u.test(got.line ?? '')) failures.push({...label, item: 'VRS-8', got, want: 'a feed of 3 sections, no tabs, the line «… 1 из 3»'});
+        await page.locator('.sf-property-view-feed-bar sf-button > button').first().click({timeout: 5000}).catch(() => failures.push({...label, item: 'VRS-8', got: 'the section name on the pinned line could not be pressed'}));
+        await page.waitForTimeout(600);
+        await page.locator('sf-menu-context [role="menuitemradio"]').nth(1).click({timeout: 5000}).catch(() => failures.push({...label, item: 'VRS-8', got: 'the jump list has no second section'}));
+        await page.waitForFunction(() => /2 из 3/u.test(document.querySelector('.sf-property-view-feed-bar')?.textContent ?? ''), null, {timeout: 5000})
+          .catch(() => failures.push({...label, item: 'VRS-8', got: 'choosing the second section did not bring the feed to it'}));
+        got.after = (await state()).line;
         if (run === 1) results.push({theme, item: 'VRS-8', width, ...got});
       }
       if (width === 1440 && panel) {

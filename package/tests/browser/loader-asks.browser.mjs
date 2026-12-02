@@ -109,7 +109,10 @@ try {
     // is read whole: nothing else on it draws an sf- tag.
     const undefinedTags = () => page.evaluate(() => [...new Set([...document.querySelectorAll(':not(:defined)')]
       .map((node) => node.localName).filter((tag) => tag.startsWith('sf-')))]);
-    const sections = await page.evaluate(() => document.querySelectorAll('sf-tabs, sf-list.sf-property-view-phone-sections, sf-menu.sf-property-view-section-menu').length);
+    // Since View round 24 (C456) the sections are a feed (every section with its
+    // heading) where the host writes no sections-as; tabs and the phone list stay
+    // for hosts that write one.
+    const sections = await page.evaluate(() => document.querySelectorAll('sf-tabs, sf-list.sf-property-view-phone-sections, sf-menu.sf-property-view-section-menu, .sf-property-view-feed-section').length);
     // On a phone the sections are a list first: the first one is opened.
     await page.evaluate(() => document.getElementById('view').openPhoneSection?.('main'));
     await page.waitForTimeout(1200);

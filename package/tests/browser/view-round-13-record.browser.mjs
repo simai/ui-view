@@ -60,7 +60,11 @@ ${dock ? '<div id="list" data-sf-drawer-dock-host style="block-size:600px;border
 <sf-view-properties id="c" aria-label="Заказ" size="1/2" mode="auto"${panel || full ? ' panel' : ''}${full ? ' panel-size="full"' : step ? ` panel-size="${step}"` : ''}${panel && !dock && !full ? ' modal="true"' : ''}></sf-view-properties></main>
 <script>
 (function(){
-  var ST=[{value:'new',label:'Новый'},{value:'sent',label:'Отправлен'}];
+  // Six states: since View round 24 d (FK-11, 2bb23f5) a group holding a choice
+  // sf-form would draw as its own radios is edited in the card's own form;
+  // with more options than sf-form lists (LIST_MOST 5) the group stays sf-form's,
+  // whose in-place geometry C400/C401 measure here.
+  var ST=[{value:'new',label:'Новый'},{value:'sent',label:'Отправлен'},{value:'paid',label:'Оплачен'},{value:'packed',label:'Собран'},{value:'shipped',label:'Отгружен'},{value:'done',label:'Завершён'}];
   var f=function(k,l,v){return {key:k,label:l,propertyType:'string',value:v,editable:true}};
   var SECTIONS=[{key:'order',label:'Заказ',icon:'receipt',groups:[{key:'g1',label:'Основное',fields:[{key:'status',label:'Состояние',propertyType:'choice',value:'sent',options:ST,editable:true},f('client','Клиент','ООО «Ромашка»'),f('amount','Сумма','12 450,00 ₽'),f('note','Комментарий','')]}]},
     {key:'client',label:'Клиент',icon:'person',groups:[{key:'g2',label:'Контакты',fields:[f('phone','Телефон','+7 900 000-00-00')]}]},
