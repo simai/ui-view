@@ -37,7 +37,7 @@
     "head-clear": "Clear",
     "head-colour-field": "Record colour by field",
     "head-colour-none": "No colour",
-    "head-columns": "Columns",
+    "head-columns": "Fields",
     "head-copy": "Duplicate",
     "head-copy-suffix": "(copy)",
     "head-count": "Records: {count}",
