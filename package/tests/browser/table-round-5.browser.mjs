@@ -169,9 +169,9 @@ try {
       oldMenu: Boolean(document.querySelector('sf-menu-context [data-column-key]')),
     };
   });
-  if (kind.look !== 'panel' || kind.role !== 'dialog' || kind.tabs.join() !== 'Поля,Вид' || !kind.search
+  if (kind.look !== 'panel' || kind.role !== 'dialog' || kind.tabs.join() !== 'Компьютер,Телефон,Вид' || !kind.search
       || kind.footer.join() !== 'Сбросить' || kind.oldMenu) {
-    note({case: 'the gear opens sf-settings look=panel', got: kind, expected: 'a dialog with «Поля», «Вид», a search and one «Сбросить»'});
+    note({case: 'the gear opens sf-settings look=panel', got: kind, expected: 'a dialog with «Компьютер», «Телефон», «Вид» (R18, C457), a search and one «Сбросить»'});
   }
 
   // 2. A pin applies on the spot, reaches the host and shows a pinned mark.

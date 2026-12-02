@@ -123,7 +123,8 @@ try {
   await viewed.waitForTimeout(600);
   const PANEL = 'sf-settings[data-table-settings] .sf-settings-panel';
   const tabs = await viewed.evaluate((panel) => [...document.querySelectorAll(`${panel} .sf-settings-panel-tabs [role="tab"]`)].map((tab) => tab.textContent.trim()), PANEL);
-  await viewed.evaluate((panel) => [...document.querySelectorAll(`${panel} .sf-settings-panel-tabs [role="tab"]`)][1]?.click(), PANEL);
+  // R18 (C457, view round 24): «Компьютер», «Телефон», «Вид»; the tab is pressed by its word.
+  await viewed.evaluate((panel) => [...document.querySelectorAll(`${panel} .sf-settings-panel-tabs [role="tab"]`)].find((tab) => tab.textContent.trim() === 'Вид')?.click(), PANEL);
   await viewed.waitForTimeout(500);
   // A row of the panel is pressed as a person presses it.
   const pick = (setting, option = null) => viewed.evaluate(([panel, id, value]) => {
@@ -153,7 +154,7 @@ try {
     general: JSON.parse(localStorage.getItem('sf-pref:sf-table/*') ?? 'null')?.view ?? null,
     lines: document.getElementById('t').hasAttribute('data-sf-view-lines'),
   }));
-  if (tabs.join() !== 'Поля,Вид' || !panel) note({case: 'the gear has «Поля» and «Вид»', got: {tabs, panel}});
+  if (tabs.join() !== 'Компьютер,Телефон,Вид' || !panel) note({case: 'the gear has «Компьютер», «Телефон» and «Вид» (R18, C457)', got: {tabs, panel}});
   // The tabs and a way out on one row (owner, 2026-10-15): the panel's head.
   const head = await viewed.evaluate((selector) => {
     const panel = document.querySelector(selector);
