@@ -53,10 +53,11 @@ test('R67-2: the head saves a view, keeps a locked one as mine, and resets', () 
   assert.equal(table['templates-tab-text'], 'Представления');
   assert.equal(table['save-filter-template-label'], 'Сохранить представление');
   const head = read('src/smart/view/js/head.js');
-  // VL-99 (view round 20): the ways out are an ordinary menu of «Сохранить».
-  assert.match(head, /\{id: "view-open-new", text: this\.text\("headViewSaveNew"\)\}/u);
-  assert.match(head, /\{id: "view-reset-all", text: this\.text\("headViewReset"\)\}/u);
-  assert.doesNotMatch(head, /_statePanel/u);
+  // R6 / C440 (VL-105, view round 24; VL-80 and VL-99 superseded):
+  // «Сохранить» saves at once, no menu behind it; the reset is its own button.
+  assert.doesNotMatch(head, /_stateMenu|_statePanel|id: "view-open-new"/u);
+  assert.match(head, /class="sf-view-head-reset" data-view-reset/u);
+  assert.match(head, /class="sf-view-head-changed" size="\$\{size\}" appearance="outline" scheme="primary" icon-start="save"><\/sf-button>/u);
 });
 
 test('R67-1: a board and cards keep the footer start that says their count', () => {
