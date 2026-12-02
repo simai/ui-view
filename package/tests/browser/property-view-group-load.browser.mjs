@@ -10,6 +10,8 @@
 //   conflict keeps what was typed and reads the shown group again, so the next
 //   save goes at the current revision; unknown-group reads the arrangement;
 // - without it record.load is asked once and every section is served from it.
+// One section at a time (sections-as written): read as the feed (C456, view
+// round 24 d) every section is drawn, so every group is read at once.
 import {resolve, join} from 'node:path';
 import {chromium} from 'playwright';
 
@@ -84,7 +86,7 @@ const open = async (capabilities) => {
   page.on('pageerror', (error) => {
     if (!/Automatic publicPath/u.test(error.message)) note({case: 'page error', message: error.message});
   });
-  await page.setContent('<!doctype html><html class="theme-light" lang="ru"><head><meta charset="utf-8"></head><body style="margin:0"><sf-view-properties id="v" collection="pages" mode="auto" full></sf-view-properties></body></html>');
+  await page.setContent('<!doctype html><html class="theme-light" lang="ru"><head><meta charset="utf-8"></head><body style="margin:0"><sf-view-properties id="v" collection="pages" mode="auto" full sections-as="tabs"></sf-view-properties></body></html>');
   for (const path of styles) await page.addStyleTag({path}).catch(() => {});
   for (const path of modules) await page.addScriptTag({path, type: 'module'}).catch(() => {});
   await page.waitForFunction(() => customElements.get('sf-view-properties'), null, {timeout: 8000});

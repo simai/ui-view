@@ -1022,6 +1022,10 @@ class SfPropertyView extends PropertyViewElement {
         const choice = this.sectionsViewChoice;
         if (choice === "feed") return true;
         if (choice === "single") return false;
+        // A host that writes sections-as keeps the way it asked for until the
+        // person chooses the feed in ⋯ → «Разделы» (no host changes its look
+        // by an update: tabs, the column, the rail stay what it wrote).
+        if (this.hasAttribute?.("sections-as")) return false;
         return !this.wide || count <= FEED_MOST;
     }
 

@@ -40,6 +40,8 @@ test('C456: the three ways of reading the sections, auto the feed up to eight se
     assert.match(index, /const SECTIONS_VIEWS = \["auto", "feed", "single"\];/u);
     assert.match(index, /const FEED_MOST = 8;/u);
     assert.match(index, /return !this\.wide \|\| count <= FEED_MOST;/u);
+    // A host that writes sections-as keeps it until the person chooses the feed.
+    assert.match(index, /if \(this\.hasAttribute\?\.\("sections-as"\)\) return false;\n        return !this\.wide/u);
     // The choice is the Framework's preferences store, never the page's storage.
     assert.match(index, /preferences\(\)\?\.write\?\.\(key, \{\.\.\.stored, v: 1, sections\}\)/u);
     assert.doesNotMatch(index, /localStorage/u);
