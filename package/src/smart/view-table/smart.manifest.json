@@ -3146,7 +3146,8 @@
         "to": "1.42.0",
         "changes": [
           "view round 24 (a): over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableView and storedViewDensity read _pendingView over the kept look; setTableView(patch, {keep: false}) keeps it in _pendingView and emits view-change with everywhere false; commitPendingView, clearPendingView; resetTableView clears it.",
-          "view round 24 b: over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableSettingsItems: groups «Компьютер» (fields 'columns') and «Телефон» (heading + fields 'phone-columns', title/state disabled), no phoneSwitch; _settingsGroups maps the header tab index to columns/phone/view (settingsTabOf, showSettingsPanel); applyPhoneSetting reads checked of 'phone-columns'; settleColumnsSetting(settings, id); reset on «Телефон» restores _phoneFieldsOnOpen; lang settings-desktop-tab, settings-phone-tab, settings-phone-heading."
+          "view round 24 b: over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableSettingsItems: groups «Компьютер» (fields 'columns') and «Телефон» (heading + fields 'phone-columns', title/state disabled), no phoneSwitch; _settingsGroups maps the header tab index to columns/phone/view (settingsTabOf, showSettingsPanel); applyPhoneSetting reads checked of 'phone-columns'; settleColumnsSetting(settings, id); reset on «Телефон» restores _phoneFieldsOnOpen; lang settings-desktop-tab, settings-phone-tab, settings-phone-heading.",
+          "round 24 integration: actionsCell takes a drawing (a function) and keeps it on the cell (_sfActionsDraw); setActionsRow calls redrawRowActions([before, next]) and falls back to requestComponentUpdate('row-actions') only when a cell on screen has no drawing."
         ]
       }
     ]
@@ -3157,11 +3158,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "cd8dcc7197b51949c52bf87080f03b9cd1df735e4a32f59b19aef0bfae73f7c4"
+        "sha256": "4d65b30f3f57455fcbb9f713d6ffca2ab60a77c455121410d78b8b802546ced8"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "09cf99cf64d31e7c6b371d8195f80299fd55ae2b448a6bb1e544cabad2f0ea18"
+        "sha256": "2e8352f9fd8718caa8636700d35912a50eb46c0ae1d8ef31d4a22ae8df746005"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",

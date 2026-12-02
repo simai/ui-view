@@ -16,7 +16,32 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 24 (a)
+## Unreleased — view round 24 (package candidate 1.23.0)
+
+View round 24, the parts a-d merged on round/view-r24 (from main 33384b2 =
+view 1.22.0) with the integration fixes on top, over the SIMAI Framework
+pair `ui-a2bff293ba2a` (ui-source `bb3b4cd81`); no Framework change. Not
+released. One number per component: `sf-view` 1.45.0 (a, c, integration),
+`sf-view-table` 1.42.0 (a, b, integration), `sf-view-properties` 1.35.0
+(d, integration), `sf-view-cards` and `sf-view-flow` as part c and d set
+them. Evidence: ui-control
+`control/evidence/2026-12-02-view-r24-integration`.
+
+### Integration
+
+- `sf-view` 1.45.0: a view handed with a stored layout opens in it after a
+  reload even though the first draw named the drawn kind in the query; only
+  a switch, a printed query or a query patch naming a kind counts as a
+  choice (R19-save-kind). The table's button in the views row is «Поля»,
+  the word every other kind has (it was «Колонки»).
+- `sf-view-table` 1.42.0: the row under the pointer draws its own actions
+  cell (and the one it left) and nothing else; the whole table was drawn
+  again for each row the pointer crossed (~50 ms a row).
+- `sf-view-properties` 1.35.0: a short choice edited in place keeps its
+  row and wraps only where it does not fit (VL-64 with FK-11, option (a));
+  rows under it no longer move.
+
+### Part a
 
 View round 24, part a (round/view-r24-a, from main 33384b2 = view 1.22.0):
 the saves of the r22 batch, owner decision C440 (remarks R6, R17, R19;
@@ -39,7 +64,7 @@ released; package 1.23.0 is a candidate. Evidence: ui-control
 - `sf-view-table` 1.42.0: `setTableView(patch, {keep: false})` shows a look
   without writing it; `commitPendingView()` and `clearPendingView()`.
 
-## Unreleased — view round 24 (b)
+### Part b
 
 View round 24 b (round/view-r24-b, from main 33384b2 = view 1.22.0), over the
 SIMAI Framework pair `ui-a2bff293ba2a`; no Framework change. Not released.
@@ -49,7 +74,7 @@ SIMAI Framework pair `ui-a2bff293ba2a`; no Framework change. Not released.
   owner decision C457, variant B); «Телефон» is one column of boxes for the
   phone row's fields, the title and the state ticked and unavailable.
 
-## Unreleased — view round 24 (c)
+### Part c
 
 View round 24, part c (round/view-r24-c, from main 33384b2 = 1.22.0): the
 r22 batch items R10 and the rest of C443. Over the SIMAI Framework pair
@@ -69,7 +94,7 @@ r22 batch items R10 and the rest of C443. Over the SIMAI Framework pair
   photo's bottom edge over a soft shade only beneath them, hidden at rest,
   shown under the mouse, on a touch while browsing and as a short hint.
 
-## Unreleased — view round 24 d
+### Part d
 
 View round 24 d (round/view-r24-d; ui-control
 `control/evidence/2026-12-02-view-r24-d`), from 1.22.0 over the pair
