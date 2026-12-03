@@ -283,6 +283,8 @@ export class ListHead {
     detach() {
         if (this._measureFrame) (globalThis.cancelAnimationFrame ?? globalThis.clearTimeout)(this._measureFrame);
         this._measureFrame = null;
+        if (this._rowFrame) (globalThis.cancelAnimationFrame ?? globalThis.clearTimeout)(this._rowFrame);
+        this._rowFrame = null;
         this._resize?.disconnect();
         this._kindsWatch?.disconnect();
         this._kindsWatched = null;
@@ -386,6 +388,26 @@ export class ListHead {
         if (stacked !== root.hasAttribute("data-stacked")) root.toggleAttribute("data-stacked", stacked);
         this._layZone();
         this.view?._scheduleShape?.();
+    }
+
+    // The row laid once more at the start of the next frame (view round 25,
+    // DEV r24 acceptance N4). render() lays it at once, but the parts drawn
+    // by SIMAI Framework (the chips' sf-button, the view toggle's and the
+    // menu's sf-button-icon, «Создать») draw their buttons after it, and a
+    // part not drawn yet measures 0 and is left out: on a cold load the row
+    // read as fitting, the first frame was painted on one line with the end
+    // wrapped under it, and the row stacked a frame later -- start and end
+    // traded places once (CLS 0.09 at 1440, 0.04 at 768 on the polygon). A
+    // frame callback runs before that frame's layout and paint, and by then
+    // the parts are drawn, so the first frame painted has the row's final
+    // state.
+    _layRowNextFrame() {
+        if (this._rowFrame) return;
+        const next = globalThis.requestAnimationFrame ?? ((fn) => globalThis.setTimeout(fn, 16));
+        this._rowFrame = next(() => {
+            this._rowFrame = null;
+            if (this.root?.isConnected) this._layRow();
+        });
     }
 
     // The view strip is one line (VM-1, view round 15): a record docked
@@ -922,6 +944,7 @@ export class ListHead {
             set(row, "hidden", filled ? null : "");
         }
         this._layRow();
+        this._layRowNextFrame();
         // An open window shows the state it was opened over.
         if (this.open && !this.open.kind.startsWith("value:") && this.open.kind !== "save" && !this.open.kind.startsWith("rename:")) this._renderOpen();
     }
@@ -1000,6 +1023,29 @@ export class ListHead {
         if (fields && !same(fields.filter((key) => this.field(key)).sort(), [...this.chosen].sort())) return true;
         const layout = this.viewKind(view);
         return typeof layout === "string" && this.kinds.includes(layout) && layout !== this.kind;
+    }
+
+    // Whether the person may save a view for everyone here: the right to
+    // (shared_settings or share_views) and a host that declares the write
+    // (shared-saved-views, view.save_shared). The default polygon gives the
+    // right but not the capability, and «Сохранить» of a shared view ended in
+    // «Хост не поддерживает это действие» (view round 25, DEV msg-49f34c84).
+    get sharesViews() {
+        return Boolean(this.permissions.shared_settings || this.permissions.share_views)
+            && this.view.hostOffers("shared-saved-views");
+    }
+
+    // The level «Сохранить» writes the open view at, or null when the host
+    // declares no write for it (view round 25): a shared view is saved for
+    // everyone where the person may and the host can (sharesViews); a system
+    // view, a shared one without the right or without the host's write, or a
+    // personal one as the person's own version (view.save personal, the
+    // capability saved-views). With neither, there is no «Сохранить».
+    get saveLevel() {
+        const view = this.currentView;
+        if (!view) return null;
+        if (this.viewLevel(view) === "shared" && this.sharesViews) return "shared";
+        return this.view.hostOffers("saved-views") ? "personal" : null;
     }
 
     // The display kind a view stands for: the one it was saved with, else the
@@ -1108,9 +1154,13 @@ export class ListHead {
         const kindsShown = (kinds && !kinds.hasAttribute("hidden")) || (kindMenu && !kindMenu.hasAttribute("hidden"));
         set(one("[data-zone-line]"), "hidden", views?.hasAttribute("hidden") || !kindsShown ? "" : null);
         set(kindMenu, "aria-label", `${this.text("headDisplay")}: ${this.kindLabel(this.kind)}`);
+        // «Сохранить» only where the host declares the write it would make
+        // (view round 25, saveLevel); «Сбросить изменения» writes nothing and
+        // stays with every change.
+        const saves = changed && this.saveLevel !== null;
         for (const node of this.root.querySelectorAll(".sf-view-head-changed")) {
             const host = node.closest("sf-popover[data-pop]") ?? node;
-            set(host, "hidden", changed ? null : "");
+            set(host, "hidden", saves ? null : "");
             set(node, "text", this.text("headViewChanged"));
             set(node, "title", this.text("headViewChanged"));
         }
@@ -1502,7 +1552,8 @@ export class ListHead {
             return `<div class="sf-view-head-actions">${this._savedMenu(item).filter((entry) => !entry.kind).map((entry) => `<sf-button data-saved-act="${esc(entry.id)}" data-saved-id="${esc(item.id)}" size="${size}" appearance="ghost" scheme="${entry.status === "danger" ? "primary" : "on-surface"}"${entry.status === "danger" ? ' status="danger"' : ""} icon-start="${esc(entry.icon)}" text="${esc(entry.text)}"></sf-button>`).join("")}</div>`;
         }
         if (kind === "view-new") {
-            const shared = this.permissions.shared_settings || this.permissions.share_views;
+            // «Для всех» only where the host can write a shared view (view round 25).
+            const shared = this.sharesViews;
             return this._note(this.text("headSaveViewNote"))
                 + `<sf-input data-name size="${size}" label="${esc(this.text("headSaveName"))}"></sf-input>`
                 + (shared ? `<sf-checkbox data-shared size="${size}" label="${esc(this.text("headSaveShared"))}" description="${esc(this.text("headSaveSharedHint"))}"></sf-checkbox>` : "")
@@ -2079,8 +2130,8 @@ export class ListHead {
     _saveOpenView() {
         if (!this.viewChanged) return;
         const view = this.currentView;
-        if (!view) return;
-        const level = this.viewLevel(view) === "shared" && (this.permissions.shared_settings || this.permissions.share_views) ? "shared" : "personal";
+        const level = this.saveLevel;
+        if (!view || !level) return;
         if (level === "shared") return this._saveViewForAll();
         this._commitSettings();
         this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "personal", settings: {...(view.settings ?? {}), filter_fields: this.chosen, layout: this.kind}});
@@ -2206,7 +2257,9 @@ export class ListHead {
         // A host that hands no saved view has no «Сохранить» to wait for
         // (viewChanged needs a view): the setting is the person's at once, as
         // before R19 (C298, C408), or it would be lost on the next load.
-        if (!this.currentView) { this._commitSettings(); this._settings = null; }
+        // The same where the host declares no write for the open view
+        // (view round 25: no «Сохранить» is drawn there, saveLevel).
+        if (!this.currentView || this.saveLevel === null) { this._commitSettings(); this._settings = null; }
         this.render();
     }
 
