@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -524,6 +524,13 @@
         "changes": [
           "view round 24 d: the bundled view-properties js/field-value.js draws a choice of up to three short options through js/choice-row.js (sf-input-choice appearance list) in editing; relation cl-input-choice (lazy)."
         ]
+      },
+      {
+        "from": "1.4.0",
+        "to": "1.4.1",
+        "changes": [
+          "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): provenance of src/smart/helpers/confirm-surface.js (ui-source 0d53b5074, the waiting state); nothing of the flow's own."
+        ]
       }
     ]
   },
@@ -557,7 +564,7 @@
       },
       {
         "path": "src/smart/helpers/confirm-surface.js",
-        "sha256": "99d1bdb61234ed478fa55db65b30a21b4716a7d474ed68880b40310bf9d48c8c"
+        "sha256": "c3ce80d1d3988091b2a08afc2e12da4ae4602db23782b6e369351415074b7ed2"
       },
       {
         "path": "src/smart/view-flow/rule.js",

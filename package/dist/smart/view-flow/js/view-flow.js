@@ -350,8 +350,15 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 // to `open` when the answer could not be delivered. It is a confirm surface in
 // the §19.4 sense: an assembly's `ask` opens it and waits for the answer.
 //
+// `waiting` (owner decision 2026-12-01) is the host's word that the answer has
+// gone out and now waits for another person's approval: no answers, as in an
+// outcome, the glyph schedule and the line the waiting-text setting gives,
+// else the word waiting-text («Ждёт подтверждения»). Nothing is pressed in it
+// and it never runs out by itself: only the host moves it on, to accepted,
+// declined or expired (or open, to put the question again).
+//
 // confirmSurface(Base, {kind, block, answerId}) gives a class built from a
-// manifest with the settings state, expires-at and disabled, the events
+// manifest with the settings state, expires-at, disabled and waiting-text, the events
 // answer and expired, and the actions open, answer, confirm and cancel:
 //   kind      the element's tag, for the heading's instance path (§7.1.1);
 //   block     the class of the drawn surface (its __status and __actions);
@@ -360,7 +367,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 
 
 
-const CONFIRM_STATES = Object.freeze(["open", "pending", "accepted", "declined", "expired"]); // A timer longer than this is not a timer setTimeout keeps: past 2^31-1 ms it
+const CONFIRM_STATES = Object.freeze(["open", "pending", "waiting", "accepted", "declined", "expired"]); // A timer longer than this is not a timer setTimeout keeps: past 2^31-1 ms it
 // fires at once. An offer valid for longer than 24 days is checked again daily.
 
 const LONGEST_WAIT = 24 * 60 * 60 * 1000; // The steps of the control ladder the answers stand on (C22): the element's
@@ -372,6 +379,7 @@ const CONFIRM_SIZES = Object.freeze(["1/3", "1/2", "1", "2", "3"]); // The glyph
 const CONFIRM_ICON = Object.freeze({
   open: "schedule",
   pending: "schedule",
+  waiting: "schedule",
   accepted: "check_circle",
   declined: "cancel",
   expired: "timer_off"
@@ -450,7 +458,9 @@ function confirmSurface(Base, {
     }
 
     statusText(shown) {
-      if (shown === "pending") return this.sfWord(this._pressed === false ? "declining-text" : "accepting-text");
+      if (shown === "pending") return this.sfWord(this._pressed === false ? "declining-text" : "accepting-text"); // Waiting for another person: the host's own line, else the word.
+
+      if (shown === "waiting") return this.getProp("waitingText") || this.sfWord("waiting-text");
       if (shown === "accepted") return this.sfWord("accepted-text"); // Declined says nothing (owner decision C35, remark R067): the
       // answer changed nothing -- no «Отменено», no «Отклонено»; the host
       // puts the row back and the focus on what was pressed.
@@ -1619,6 +1629,9 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 // (round 24 d probe fk11). So a group holding such a field is edited in the
 // card's own form, the whole editor's renderer (FORM_LIST_MOST, index.js
 // formDraws), until sf-form takes the same rule (reported for group build 25).
+// Pair ui-22467e65a6a9 (GB25) removed the fold below the step
+// (sf-input-choice 1.12.3), so View no longer keeps a row of its own (round
+// 25); the hand-over of such groups to sf-form is a later round's.
 
 const ROW_MOST = 3;
 const SHORT_OPTION_LENGTH = 20;
@@ -1664,8 +1677,9 @@ function formListsOtherwise(field = {}) {
 }
 /**
  * The row: sf-input-choice appearance="list", flow auto as sf-form leaves it
- * (a row for these options, a column where the field is narrower than the
- * component's step). The value goes back
+ * (a row for these options, on one line and wrapping only where they do not
+ * fit, at every width since sf-input-choice 1.12.3, pair ui-22467e65a6a9,
+ * FK-11 / C165). The value goes back
  * in the option's own type; a choice of one is the value or null, of several
  * the list in the options' order (as sf-form's group).
  */
@@ -3582,7 +3596,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e4c87bda9c30"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.4.0","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.4.1","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
 
 /***/ },
 

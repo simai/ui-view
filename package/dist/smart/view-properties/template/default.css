@@ -1982,18 +1982,6 @@
     min-block-size: var(--sf-list-description--control);
   }
 
-  /* A short choice keeps its row in every editor of the record (VL-64 with
-     FK-11 / C165, option (a), agreed by DEV msg-b62663d4 2026-12-02): in a
-     group edited in place the label stands beside the value, so the field
-     is narrower than the 24rem step at which SIMAI Framework folds a row
-     into a column (248 px in the drawer at 1440), and the fold moved every
-     row under it 40 px. The options stay on one line and wrap only when
-     they do not fit (flow row's own wrap), the same in the whole-record
-     editor and at a value. */
-  .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options {
-    flex-direction: row;
-  }
-
   /* ─── View round 19: the record card, study S-B variant A (VL-85, VL-90;
      SB-1..SB-7, SB-21, SB-23). Groups are white areas on the panel's grey
      (--sf-surface-card with a hairline on --sf-surface-area; a record-card

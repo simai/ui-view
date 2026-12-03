@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.35.0",
+  "version": "1.35.1",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2137,6 +2137,13 @@
           "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
           "round 24 integration (first paint): default.js renderMenuControl draws «⋯» while the record loads (context.menuOnTheWay: data-state loading, no record, not arranging, not the history, no host sections-as) since a record of more than one section has «Разделы» (C456); the star moved 32 px left when the sections came (first-paint gate, panel and panel-closed at 390)."
         ]
+      },
+      {
+        "from": "1.35.0",
+        "to": "1.35.1",
+        "changes": [
+          "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): default.css .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options { flex-direction: row } removed (the pair no longer folds the row below 24rem); choice-row.js comments."
+        ]
       }
     ]
   },
@@ -2154,7 +2161,7 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "c3e9fbf3aaaec2118ae464e1fb8f0a991b0b006fec4559f47710dc6725c9adee"
+        "sha256": "27f3fc01447061cd160531888ebd04fda6326f4f613dabe1ff485caeabcfbee4"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
@@ -2166,7 +2173,7 @@
       },
       {
         "path": "src/smart/view-properties/js/choice-row.js",
-        "sha256": "36879cb79df6b380934cd5c3ca1d936efa13ce996d96e1de108a2d629077ca5e"
+        "sha256": "e37a4397ea2d5042434b9f4a01c5ce2d9d19a21b0c36f5f5fe621c061ad272e3"
       },
       {
         "path": "src/smart/view-properties/js/history.js",
