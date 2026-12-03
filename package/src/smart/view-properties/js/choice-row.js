@@ -19,6 +19,9 @@ import {fieldTemplate} from '../../view-common/field-renderers.js';
 // (round 24 d probe fk11). So a group holding such a field is edited in the
 // card's own form, the whole editor's renderer (FORM_LIST_MOST, index.js
 // formDraws), until sf-form takes the same rule (reported for group build 25).
+// Pair ui-22467e65a6a9 (GB25) removed the fold below the step
+// (sf-input-choice 1.12.3), so View no longer keeps a row of its own (round
+// 25); the hand-over of such groups to sf-form is a later round's.
 export const ROW_MOST = 3;
 export const SHORT_OPTION_LENGTH = 20;
 export const FORM_LIST_MOST = 5;
@@ -64,8 +67,9 @@ export function formListsOtherwise(field = {}) {
 
 /**
  * The row: sf-input-choice appearance="list", flow auto as sf-form leaves it
- * (a row for these options, a column where the field is narrower than the
- * component's step). The value goes back
+ * (a row for these options, on one line and wrapping only where they do not
+ * fit, at every width since sf-input-choice 1.12.3, pair ui-22467e65a6a9,
+ * FK-11 / C165). The value goes back
  * in the option's own type; a choice of one is the value or null, of several
  * the list in the options' order (as sf-form's group).
  */
