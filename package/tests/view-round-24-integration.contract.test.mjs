@@ -27,10 +27,9 @@ test('one word «Поля» for the fields of every kind, the table too', () => 
   assert.equal(json('src/smart/view/lang/ru.json').runtime['head-fields-tab'], 'Поля');
 });
 
-test('VL-64 with FK-11 (a): a short choice keeps its row in every editor', () => {
-  const css = read('src/smart/view-properties/js/templates/default.css');
-  assert.match(css, /\n  \.sf-property-view-choice-row \.sf-choice--list\[data-flow='row'\] \.sf-choice-options \{\n\s+flex-direction: row;\n\s+\}/u);
-});
+// VL-64 with FK-11 (a): View's own flex-direction: row for a short choice
+// was removed in round 25; the pair ui-22467e65a6a9 keeps the row itself
+// (sf-input-choice 1.12.3), see view-round-25.contract.test.mjs.
 
 test('the row under the pointer draws its own actions cell, not the table', () => {
   const table = read('src/smart/view-table/index.js');
@@ -45,7 +44,7 @@ test('the row under the pointer draws its own actions cell, not the table', () =
 test('R19 on a host with no saved view: a setting is kept at once, there is no «Сохранить» to wait for', () => {
   const head = read('src/smart/view/js/head.js');
   const apply = head.slice(head.indexOf('    _applySetting(kind, key, value) {'), head.indexOf('    _showSetting(kind, key, value) {'));
-  assert.match(apply, /this\._showSetting\(kind, key, value\);\n[\s\S]*?if \(!this\.currentView\) \{ this\._commitSettings\(\); this\._settings = null; \}\n\s+this\.render\(\);/u);
+  assert.match(apply, /this\._showSetting\(kind, key, value\);\n[\s\S]*?if \(!this\.currentView(?: \|\| this\.saveLevel === null)?\) \{ this\._commitSettings\(\); this\._settings = null; \}\n\s+this\.render\(\);/u);
   assert.match(head, /get viewChanged\(\) \{\n\s+const view = this\.currentView;\n\s+if \(!view\) return false;/u);
 });
 
