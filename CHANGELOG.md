@@ -16,12 +16,15 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 24 (package candidate 1.23.0)
+## 1.23.0 — 2026-12-03
 
 View round 24, the parts a-d merged on round/view-r24 (from main 33384b2 =
-view 1.22.0) with the integration fixes on top, over the SIMAI Framework
-pair `ui-a2bff293ba2a` (ui-source `bb3b4cd81`); no Framework change. Not
-released. One number per component: `sf-view` 1.45.0 (a, c, integration),
+view 1.22.0) with the integration fixes on top (round/view-r24 d077cc1),
+over the SIMAI Framework pair `ui-a2bff293ba2a` (group build 23; ui-source
+`bb3b4cd81`, the same pin as 1.22.0); no Framework change. Accepted by DEV
+(ui-control `control/evidence/2026-12-03-view-r24-accept`); release
+evidence `control/evidence/2026-12-03-view-release`. New behaviour and
+minor component versions, hence a minor version. One number per component: `sf-view` 1.45.0 (a, c, integration),
 `sf-view-table` 1.42.0 (a, b, integration), `sf-view-properties` 1.35.0
 (d, integration), `sf-view-cards` and `sf-view-flow` as part c and d set
 them. Evidence: ui-control
@@ -29,6 +32,9 @@ them. Evidence: ui-control
 
 ### Integration
 
+- Ruling (DEV, at the acceptance): a host that hands no saved views keeps a
+  setting changed in «Вид» or «Поля» at once; it gets no «Сохранить» of its
+  own. Only a current saved view's changes wait for «Сохранить».
 - `sf-view` 1.45.0: a view handed with a stored layout opens in it after a
   reload even though the first draw named the drawn kind in the query; only
   a switch, a printed query or a query patch naming a kind counts as a
