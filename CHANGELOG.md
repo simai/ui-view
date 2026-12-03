@@ -16,12 +16,14 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 25 (package candidate 1.23.1)
+## 1.23.1 — 2026-12-04
 
-View round 25 on round/view-r25 (from main e368613 = view 1.23.0), over the
-SIMAI Framework pair `ui-22467e65a6a9` (group build 25; ui-source
-`4b03a636d`). Fixes only, hence a patch. Evidence: ui-control
-`control/evidence/2026-12-03-view-r25/README.md`.
+View round 25 on round/view-r25 (from main e368613 = view 1.23.0; head
+6532b06), over the SIMAI Framework pair `ui-22467e65a6a9` (group build 25;
+ui-source `4b03a636d`). Fixes only, hence a patch. Evidence: ui-control
+`control/evidence/2026-12-03-view-r25/README.md`; accepted by DEV with no
+returns (`control/evidence/2026-12-03-view-r25-accept`); release evidence
+`control/evidence/2026-12-04-view-release`.
 
 - The pair: `package/framework.lock.json` and `set.json` pin ui-source
   `4b03a636d`, the source of `ui-22467e65a6a9`.
