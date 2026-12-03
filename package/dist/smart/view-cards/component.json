@@ -2,8 +2,15 @@
   "$comment": "sf-view-cards, standard simai.smart-component 1.4 (vocabulary 1.1.5): the cards layout of the view set (a gallery of record cards; owner decisions C297, C306). Study: ui-control control/research/2026-11-18-cards-view. The card is .sf-card, the cover the layout's own frame, the card fields the Framework field renderers' cell output, «Показать ещё» sf-pagination in its more look, empty states sf-empty-state, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-cards",
   "tag": "sf-view-cards",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "x-history": [
+    {
+      "version": "1.7.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-02",
+      "consumer": "Nothing to change for a host. sf-view-cards-open carries picture (the place of the picture the card shows among the record's pictures, 0 the first) and picture_src where the card browses its pictures (C443), so the record opens at the picture shown; a card that does not browse sends id and trigger as before. The picture marks follow the owner's choice E: thin segments just above the photo's bottom edge over a soft shade only beneath them (white 80, the shown one white; no outline), hidden at rest; a mouse shows them while it is over the card, a touch screen while a finger browses, 1.5 s after it lifts and once as a hint when the card first comes on screen.",
+      "evidence": "control/evidence/2026-12-02-view-r24-c/README.md"
+    },
     {
       "version": "1.6.0",
       "kind": "minor",
@@ -195,7 +202,7 @@
     "options": {
       "type": "object",
       "default": {},
-      "summary": "layouts.cards of simai.view-config/1: cover_field (a file field or null; default the first image field), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9, gallery_field (a second file field of pictures), max (1-10, 5), browse: scrub|none (none by default, C443)}, cover_browse (the person's «Листать фото при наведении»), title_field, card_fields (up to four), card_labels, size s|m|l, density default|compact, more (button), per_page (24). No grouping (C297)."
+      "summary": "layouts.cards of simai.view-config/1: cover_field (a file field or null; default the first image field), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9, gallery_field (a second file field of pictures), max (1-10, 5), browse: scrub|none (none by default)}, cover_browse (the person's «Листать фото при наведении»), title_field, card_fields (up to four), card_labels, size s|m|l, density default|compact, more (button), per_page (24). The cards are not grouped."
     },
     "actions": {
       "type": "list",
@@ -246,7 +253,9 @@
     "open": {
       "carries": {
         "id": "id",
-        "trigger": "string"
+        "trigger": "string",
+        "picture": "number",
+        "picture_src": "string"
       },
       "summary": "A press on a card, Enter, or «Открыть» in its menu (vocabulary open; trigger pointer|keyboard|menu|api): the host opens the record card (sf-view-properties beside the list, C305)."
     },
@@ -730,6 +739,14 @@
           "to": "1.6.0",
           "changes": [
             "view round 23 V7: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); cardsOptions reads cover.gallery_field, cover.max (1-10, 5) and cover.browse / cover_browse into galleryField, maxPictures, browse; picturesOf(record, options); renderCover draws data-browse, data-pictures, data-extra, the bars and .sf-view-cards__extra («more-photos-text»); one document pointer listener (Symbol.for(\"sf-view-cards.browse\")), the cover touch-action: pan-y; the phone grid of S is auto-fill by --sf-view-cards-min; phoneColumns() is 1."
+          ]
+        },
+        {
+          "from": "1.6.0",
+          "to": "1.7.0",
+          "changes": [
+            "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; shownPicture(id) reads the browsing cover's data-index and data-pictures; openRecord adds picture and picture_src to the open event; the options description states browsing and grouping without rule ids. Marks (choice E, study 2026-12-01-study-view-card-dots): .sf-view-cards__marks over the cover holds .sf-view-cards__shade (linear-gradient to top, --sf-black--alfa-28 to transparent, --sf-space-2 high) and the bars (--sf-white--alfa-80, shown --sf-white, no box-shadow); opacity 0 at rest, 1 on :hover under (hover: hover), :focus-visible and the cover's data-live; liveMarks (LIVE_MS 1500) on touch pointerdown/up, hintCovers (IntersectionObserver 0.6, once per cover) under (hover: none) from afterRender.",
+            "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
           ]
         }
       ]

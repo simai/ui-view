@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.41.0",
+  "version": "1.42.0",
   "x-history": [
+    {
+      "version": "1.42.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-02",
+      "consumer": "Nothing to change for a host. setTableView takes keep: false to show a look without writing it (a change in the list's «Вид» waiting for «Сохранить», R19, VL-115); commitPendingView() writes it as the person's look in all their tables (C408), clearPendingView() drops it; resetTableView drops it too. Nothing to change for a host. R18 (owner decision C457, variant B): the column window has the tabs «Компьютер» and «Телефон» in its header (sf-settings draws its groups as sf-tabs in place of the title) where the phone row can take a field. «Компьютер» is the column list, shown, ordered and pinned; «Телефон» is one column of boxes for the phone row's fields, the title and the state ticked and unavailable, under the line «На телефоне строка — название и отмеченные поля». The per-row «На телефоне» switch (phoneSwitch, VL-82) is gone. On the gear of a table outside sf-view the tabs are «Компьютер», «Телефон», «Вид». «Сбросить» on «Телефон» puts back the phone row the window opened with. A table whose phone row takes no field keeps one list «Поля». Round 24 integration: the row under the pointer draws only its own actions cell and the one it left; the table is no longer drawn again for each row the pointer crosses.",
+      "evidence": "control/evidence/2026-12-02-view-r24-integration/README.md"
+    },
     {
       "version": "1.41.0",
       "kind": "minor",
@@ -3335,6 +3342,17 @@
           "to": "1.41.0",
           "changes": [
             "view round 23 phase A: over the SIMAI Framework pair ui-23a7f858ed53 (ui-source 397ac67a7, core.runtime 1.72.0); tableSettingsItems: density compact/normal/wide, phoneSwitch on the fields item, applyPhoneSetting/settleColumnsSetting; storedViewDensity reads wide; applyTableView without the island; settingsBesideGear only clears the translate; select cells padding (b6 + 2px) / 2, the head's box and gear give back their border pixel; syncRail skips a cell across columns or holding the state; .sf-table-state with sf-empty-state sets --sf-empty-state-padding-block; the state row has no hover; setActionsRow returns unless drawsRowActionButtons(); setDataState keeps a populated state without writing it again."
+          ]
+        },
+        {
+          "from": "1.41.0",
+          "to": "1.42.0",
+          "changes": [
+            "view round 24 (a): over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableView and storedViewDensity read _pendingView over the kept look; setTableView(patch, {keep: false}) keeps it in _pendingView and emits view-change with everywhere false; commitPendingView, clearPendingView; resetTableView clears it.",
+            "view round 24 b: over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); tableSettingsItems: groups «Компьютер» (fields 'columns') and «Телефон» (heading + fields 'phone-columns', title/state disabled), no phoneSwitch; _settingsGroups maps the header tab index to columns/phone/view (settingsTabOf, showSettingsPanel); applyPhoneSetting reads checked of 'phone-columns'; settleColumnsSetting(settings, id); reset on «Телефон» restores _phoneFieldsOnOpen; lang settings-desktop-tab, settings-phone-tab, settings-phone-heading.",
+            "round 24 integration: actionsCell takes a drawing (a function) and keeps it on the cell (_sfActionsDraw); setActionsRow calls redrawRowActions([before, next]) and falls back to requestComponentUpdate('row-actions') only when a cell on screen has no drawing.",
+            "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
+            "round 24 integration (pro-deprecations proposal, ui-control 2026-12-01-pro-deprecations): the row menu glyph and the actions column's menu write pointer-events-none for the retired pointer-event-none (C268), and the delete action's sf-button-icon status 'danger' for 'error'; the pair draws both the same (sf-icon-button--danger and --error, the utility under both names), so the look is unchanged; the static first-paint pages follow."
           ]
         }
       ]

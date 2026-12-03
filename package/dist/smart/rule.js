@@ -397,6 +397,10 @@ SF.RuleLoader.registerPackage("view", {
           "name": "cl-input-country"
         },
         {
+          "lazy": true,
+          "name": "cl-input-choice"
+        },
+        {
           "name": "cl-help-mark"
         },
         {
@@ -553,6 +557,10 @@ SF.RuleLoader.registerPackage("view", {
         {
           "lazy": true,
           "name": "cl-dropdown"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-choice"
         },
         {
           "lazy": true,

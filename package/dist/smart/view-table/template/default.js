@@ -744,10 +744,18 @@ class ActionsCellDirective extends Directive {
         return nothing;
     }
 
-    update(part, [content, host]) {
+    update(part, [draw, host]) {
         // A cell never drawn into stays bare; once drawn, Lit's own part
-        // empties it.
-        if (content !== nothing || part.element.childNodes.length) render(content, part.element, {host});
+        // empties it. The cell keeps its own drawing (round 24 integration,
+        // perf study 2026-11-29 section 1): the row under the pointer draws
+        // its buttons through it alone (sf-view-table redrawRowActions), not
+        // the whole table (~50 ms for each row the pointer crossed).
+        const cell = part.element;
+        cell._sfActionsDraw = () => {
+            const content = typeof draw === "function" ? draw() : draw;
+            if (content !== nothing || cell.childNodes.length) render(content, cell, {host});
+        };
+        cell._sfActionsDraw();
         return nothing;
     }
 }
@@ -771,10 +779,10 @@ function rowStrings(kinds) {
                 // .sf-icon inside the box (sf-checkbox's own template does the
                 // same with sf-icon); without it a checked row showed a filled
                 // box and no tick (DEV recipes p1, 2026-11-15).
-                '><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true" .textContent=', ROW_HOLE, '></i></span></label>');
+                '><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true" .textContent=', ROW_HOLE, '></i></span></label>');
         } else if (kind === 'menu') {
             pieces.push('<button type="button" class=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' value="menu" data-sf-row-menu @click=', ROW_HOLE,
-                '><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true">menu</i></button>');
+                '><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true">menu</i></button>');
         } else if (kind === 'text') {
             pieces.push('<span class=', ROW_HOLE, ' title=', ROW_HOLE, ' .textContent=', ROW_HOLE, '></span>');
         } else if (kind === 'time') {
@@ -984,7 +992,7 @@ export function renderTableTemplate(context) {
                 @click=${(event) => {
                     event.stopPropagation();
                     component.openRowMenu(event, row);
-                }}><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true">menu</i></button></span>`;
+                }}><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true">menu</i></button></span>`;
     }
 
     // The amount of a record row (C259): the first money (else number)
@@ -1292,7 +1300,7 @@ export function renderTableTemplate(context) {
                     kinds.push('empty');
                 } else if (column.key === 'actions') {
                     kinds.push('actions');
-                    values.push(actionsCell(fullCell(row, column), component));
+                    values.push(actionsCell(() => fullCell(row, column), component));
                 } else {
                     kinds.push('node');
                     values.push(fullCell(row, column, cellKinds[cellIndex]));

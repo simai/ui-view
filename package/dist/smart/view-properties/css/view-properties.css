@@ -170,7 +170,7 @@
      inline padding, the same step as the gap. It used to be reached by pulling
      the column into that padding with a negative margin, but the scroller that
      holds both columns clips at its own box, so the last pixels of every card
-     were cut -- the card «Фон» lost its right border and «Добавить область» ran
+     were cut -- the card "Background" lost its right border and "Add an area" ran
      to the edge while the view was arranged (Larena, 2026-10-18). Room for the
      column's scrollbar, so a row's last control does not sit under it, is
      reserved only where the scrollbar takes room. */
@@ -254,7 +254,7 @@
     gap: var(--sf-space-4);
   }
   /* Arranging over a narrow card or tabs (C311 (4)): the picker, then
-     «Вкладки», then the fields, one under the other. */
+     "Tabs", then the fields, one under the other. */
   .sf-property-view-layout[data-stacked=true] {
     flex-direction: column;
     align-items: stretch;
@@ -316,7 +316,7 @@
     background-color: var(--sf-primary-container);
     color: var(--sf-on-primary-container);
   }
-  /* Between words only: «Доставк / а» broke inside the word in a 12rem rail. */
+  /* Between words only: "Deliver / y" broke inside the word in a 12rem rail. */
   .sf-property-view-section-tab-label {
     word-wrap: break-word;
   }
@@ -332,7 +332,7 @@
   .sf-property-view-section-tab[data-hidden=true] .sf-property-view-section-tab-select {
     opacity: 0.55;
   }
-  /* «Вкладки» over the list: the name on the text ladder's title rung, the
+  /* "Tabs" over the list: the name on the text ladder's title rung, the
      hint a step below, as the prototype's list head. */
   .sf-property-view-tabs-head {
     gap: var(--sf-space-1\/4);
@@ -377,7 +377,7 @@
   }
   /* The stage keeps its whole word; the fields after it give way and end in
      the ellipsis (view round 12, VHF-7: a long client name squeezed the
-     badge to «Отправ…»). sf-badge draws its box in its child. */
+     badge to "Sen…"). sf-badge draws its box in its child. */
   .sf-property-view-head-line > sf-badge,
   .sf-property-view-head-line > sf-badge > .sf-badge {
     flex: none;
@@ -430,7 +430,7 @@
   }
   /* A card in place ends its stage line with its actions (VHF-6). */
   /* A one-group section's head without the repeated title (VRS-9): the
-     «Изменить» keeps its place at the end. */
+     "Edit" keeps its place at the end. */
   .sf-property-view-group-title-gap {
     flex: 1 1 auto;
   }
@@ -614,6 +614,66 @@
     border-bottom-width: 0;
     border-block-end-width: 0;
   }
+  /* C456 (R47): the pinned section line of the feed -- the current
+     section's name (it opens the jump list) and "n of N" at the end. It is
+     the head's bar as the tabs were (C447), the same box, and on a record
+     page it is held under the page's head while the record scrolls (in a
+     panel the rule above holds it). */
+  .sf-property-view-feed-bar {
+    justify-content: space-between;
+  }
+  :is(sf-view-properties, sf-property-view) > .sf-property-view-feed-bar {
+    position: sticky;
+    top: 0;
+    inset-block-start: 0;
+    z-index: var(--sf-layer--sticky);
+  }
+  .sf-property-view-feed-bar > .sf-property-view-feed-name {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-inline-size: 0;
+  }
+  .sf-property-view-feed-count {
+    flex: none;
+    color: var(--sf-on-surface-variant);
+    font-size: var(--sf-text-size-1\/2);
+    line-height: var(--sf-text-height-1\/2);
+    -webkit-font-feature-settings: "tnum";
+            font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* The feed: the sections one after another, each its heading and its
+     groups; a section a step below the one before it. */
+  .sf-property-view-feed {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sf-space-2);
+  }
+  .sf-property-view-feed-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sf-space-1\/2);
+    min-width: 0;
+    min-inline-size: 0;
+  }
+  /* The column beside the feed is its table of contents (C456): held at
+     the top of the record while the feed scrolls under it, not stretched to
+     the feed's height (where a sticky box has no room to stay). */
+  .sf-property-view-layout[data-feed=true] > .sf-property-view-sections {
+    align-self: flex-start;
+  }
+  .sf-property-view-feed-heading {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    min-height: var(--sf-ui-1\/2--control-height);
+    min-block-size: var(--sf-ui-1\/2--control-height);
+    font-size: var(--sf-text-size-1);
+    line-height: var(--sf-text-height-1);
+    font-weight: var(--sf-weight--medium);
+    color: var(--sf-on-surface-variant);
+  }
   /* The head carries the group's name and the way into editing it, with a line
      under it: the mockup draws one, and without it the title floated among the
      fields at the same size as their labels. */
@@ -684,7 +744,7 @@
     line-height: var(--sf-property-view--value-height, var(--sf-text-medium--height));
     color: var(--sf-on-surface);
   }
-  /* A scale value («Оценка клиента») writes its text at the value's size and
+  /* A scale value ("Customer rating") writes its text at the value's size and
      line, so the label and the value share one baseline (VL-90, view round
      21). The scale is drawn at size 1, text 14/20 beside a 16/24 label: 2 px
      off the line at 1440. sf-progress-scale 1.5.0 (pair ui-4f5678e8c0ed)
@@ -729,9 +789,9 @@
               margin-block-end: var(--sf-space-3);
     }
     /* Arranging, stacked (VO-2): the layout's gap is gone with its flex, so
-       the picker and its hint keep the same step above «Вкладки» as the list
+       the picker and its hint keep the same step above "Tabs" as the list
        keeps above the fields; the hint on its own line starts where
-       «Вкладки» does (the list's inset and its head's). */
+       "Tabs" does (the list's inset and its head's). */
     .sf-property-view-configure-top {
       margin-bottom: var(--sf-space-3);
       -webkit-margin-after: var(--sf-space-3);
@@ -862,7 +922,7 @@
     box-shadow: none;
   }
   /* On the record page the arranging bar holds the window's bottom while the
-     record is in view, so «Сохранить» stays reachable below a long record
+     record is in view, so "Save" stays reachable below a long record
      (View round 20 r2). A panel keeps its own foot (the rule above). */
   .sf-property-view-actions.sf-property-view-configure-bar {
     position: sticky;
@@ -884,7 +944,7 @@
     padding-inline: var(--sf-space-1);
   }
   /* On the record page every bar of the record holds the window's bottom
-     while the record is in view, as arranging does: «Сохранить» / «Отмена» of
+     while the record is in view, as arranging does: "Save" / "Cancel" of
      the whole-record editor were below the fold at 1440 (view round 21). */
   .sf-property-view-actions.sf-property-view-actions--page {
     position: sticky;
@@ -942,9 +1002,9 @@
               margin-block-end: var(--sf-space-3);
     }
     /* Arranging, stacked (VO-2): the layout's gap is gone with its flex, so
-       the picker and its hint keep the same step above «Вкладки» as the list
+       the picker and its hint keep the same step above "Tabs" as the list
        keeps above the fields; the hint on its own line starts where
-       «Вкладки» does (the list's inset and its head's). */
+       "Tabs" does (the list's inset and its head's). */
     .sf-property-view-configure-top {
       margin-bottom: var(--sf-space-3);
       -webkit-margin-after: var(--sf-space-3);
@@ -1323,7 +1383,7 @@
     min-height: calc(var(--sf-space-1\/4) + var(--sf-text-height-1) + var(--sf-space-1\/2));
     min-block-size: calc(var(--sf-space-1\/4) + var(--sf-text-height-1) + var(--sf-space-1\/2));
   }
-  /* «← <Запись>» over the title of a related record opened inside the panel
+  /* "← <Record>" over the title of a related record opened inside the panel
      (C289 (6)): a line of its own, the title stays where it was. */
   .sf-property-view-back {
     display: flex;
@@ -1568,7 +1628,7 @@
     font-size: inherit;
     line-height: inherit;
   }
-  /* A block's title stands a rung above its fields (LV4-12): «Основное» was
+  /* A block's title stands a rung above its fields (LV4-12): "Main" was
      the fields' own 16, read as one more field. 16 over fields of 14 (size
      1/2), 20 over 16 (size 1); compact densities move with the ladder. */
   .sf-list-description--size-half .sf-property-view-group--list .sf-property-view-group-title {
@@ -1592,7 +1652,7 @@
     flex: 1 1 auto;
   }
   /* Rich text is the row's line, not a page's (VL-90, view round 20): its
-     last paragraph kept the text's 16 below it, so a one-line «Описание» was
+     last paragraph kept the text's 16 below it, so a one-line "Description" was
      a 40 px line that started at the row's top, 8 px over its label. The
      paragraphs keep their space between them. */
   .sf-property-view-row .sf-field-html > :first-child {
@@ -1708,7 +1768,7 @@
     width: var(--sf-view-properties-sections-width, var(--sf-property-view--sections-width, 12rem));
     inline-size: var(--sf-view-properties-sections-width, var(--sf-property-view--sections-width, 12rem));
   }
-  /* The column of the full screen and of «Поверх» (C399: always a column on
+  /* The column of the full screen and of "Over" (C399: always a column on
      the left) is the column's width, its sections as wide as it: the
      vertical tabs kept the width of their longest name, so the full screen
      showed a column of 99 px inside its 192 (owner, 2026-11-22). */
@@ -1916,10 +1976,10 @@
          -moz-column-gap: var(--sf-space-1);
               column-gap: var(--sf-space-1);
     }
-    /* C401 on the full screen (VR13-2): «Изменить» keeps the two columns of
+    /* C401 on the full screen (VR13-2): "Edit" keeps the two columns of
        reading, each label beside its field on the same axis, so a value
        becomes its field in place: the form went to one column with a third
-       of the width for its labels, moving «Клиент» 403 px left and the values
+       of the width for its labels, moving "Client" 403 px left and the values
        99 px right. */
     .sf-property-view-list .sf-property-view-group--form :is(.sf-form, .sf-form[data-labels]) .sf-form-fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1950,7 +2010,7 @@
     line-height: var(--sf-list-description--line);
     color: var(--sf-on-surface-variant);
   }
-  /* C402: an empty value keeps its words («не заполнено») (VRS-5), paler
+  /* C402: an empty value keeps its words ("not filled in") (VRS-5), paler
      than the label and still text: the SIMAI Framework's not-set ink
      --sf-on-surface-not-set (VL-65; the text ink at the ink family's 64,
      4.5:1 at the least). A pair without that role keeps the label's ink,
@@ -1958,7 +2018,7 @@
   .sf-property-view-empty {
     color: var(--sf-on-surface-not-set, var(--sf-on-surface-variant));
   }
-  /* C401: «Изменить» turns the values into their fields in place: the group
+  /* C401: "Edit" turns the values into their fields in place: the group
      stays a part of the record's list (no frame, no fill, no inner padding,
      its rows at the list's gap), so the labels keep their axis (VRS-6). */
   .sf-property-view-list .sf-property-view-group--form {
@@ -1978,13 +2038,13 @@
             border-block-end: 0;
   }
   /* VR14-3 (view round 15m): an edited group keeps the head it read with;
-     the head's «Изменить» stays as an unseen stand-in holding its height. */
+     the head's "Edit" stays as an unseen stand-in holding its height. */
   .sf-property-view-group-action-kept {
     visibility: hidden;
   }
   /* VL-64 / VR14-3 (view round 15, C401): a value read in the record's list
      takes the room of the field it turns into -- the list's control height,
-     40 at the normal density and 32 at the compact one -- so «Изменить»
+     40 at the normal density and 32 at the compact one -- so "Edit"
      moves no row. The value's text stands in the middle of that room, as
      the field's text does. Beside its value (a wide list) the label stands
      on the same line: it keeps the room above it the value has. */
@@ -2052,6 +2112,17 @@
   .sf-property-view-row--edit > .sf-list-description-value > .sf-property-view-field-value {
     min-height: var(--sf-list-description--control);
     min-block-size: var(--sf-list-description--control);
+  }
+  /* A short choice keeps its row in every editor of the record (VL-64 with
+     FK-11 / C165, option (a), agreed by DEV msg-b62663d4 2026-12-02): in a
+     group edited in place the label stands beside the value, so the field
+     is narrower than the 24rem step at which SIMAI Framework folds a row
+     into a column (248 px in the drawer at 1440), and the fold moved every
+     row under it 40 px. The options stay on one line and wrap only when
+     they do not fit (flow row's own wrap), the same in the whole-record
+     editor and at a value. */
+  .sf-property-view-choice-row .sf-choice--list[data-flow=row] .sf-choice-options {
+    flex-direction: row;
   }
   /* ─── View round 19: the record card, study S-B variant A (VL-85, VL-90;
      SB-1..SB-7, SB-21, SB-23). Groups are white areas on the panel's grey

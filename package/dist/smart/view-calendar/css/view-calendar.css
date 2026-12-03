@@ -1,7 +1,7 @@
 @charset "UTF-8";
 @layer sf.reset, sf.tokens, sf.base, sf.paint, sf.utilities, sf.components, sf.overrides, sf.states;
 /* sf-view-calendar: the bar, the month grid, the time grid, the list and the
-   «Без даты» column. Colours, sizes and spaces are SIMAI Framework tokens
+   "No date" column. Colours, sizes and spaces are SIMAI Framework tokens
    only (C18, C19); an event's colour is its option's colour role (C140). A
    month day has a fixed height (the number row, per_day rows, the last one a
    control's height for «+N»), so nothing grows as the events come; the first
@@ -695,7 +695,7 @@
     color: var(--sf-primary);
   }
   /* The phone's chosen day: its heading carries + (always shown there) and
-     «Без даты» swaps the list; both heading lines are one control high. */
+     "No date" swaps the list; both heading lines are one control high. */
   .sf-view-calendar__lday-h[data-picked] {
     display: flex;
     align-items: center;
@@ -789,7 +789,7 @@
     min-inline-size: 0;
   }
   /* A phone's row in two lines (VCL-4): the time, the title and the second
-     «Кратко» field at the line's end; the first field under the title. Long
+     "Summary" field at the line's end; the first field under the title. Long
      values end with «…». */
   .sf-view-calendar[data-phone] .sf-view-calendar__row {
     grid-template-columns: var(--sf-e4) minmax(0, 1fr) auto;
@@ -828,7 +828,7 @@
   .sf-view-calendar[data-phone] .sf-view-calendar__row > .sf-view-calendar__field ~ .sf-view-calendar__field ~ .sf-view-calendar__field {
     display: none;
   }
-  /* ── the «Без даты» column and the pick window ── */
+  /* ── the "No date" column and the pick window ── */
   .sf-view-calendar__und {
     flex: 0 0 var(--sf-view-calendar-undated-width);
     width: var(--sf-view-calendar-undated-width);

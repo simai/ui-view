@@ -197,10 +197,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _js_templates_default__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("40b137e60526");
 /* harmony import */ var _js_conditions_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("844bdc4d24eb");
 /* harmony import */ var _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("db94c32f22be");
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("f8f76dff9bfe");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_16__, _js_history_js__WEBPACK_IMPORTED_MODULE_17__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_16__, _js_history_js__WEBPACK_IMPORTED_MODULE_17__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("442be3123430");
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("15cc710b6cd3");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("06a40de06677");
+/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("f8f76dff9bfe");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_history_js__WEBPACK_IMPORTED_MODULE_19__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_history_js__WEBPACK_IMPORTED_MODULE_19__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__);
@@ -208,7 +210,8 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 /* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__);
 /* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_view_common_density_js__WEBPACK_IMPORTED_MODULE_10__);
 /* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__);
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_16___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_16__);
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__);
 // One object's fields, shown and edited. The pair to sf-view: that one is a
 // set of records in any layout, this one is a single object -- a storage record,
 // a related record, site settings, a profile. Named for the property rather than
@@ -242,6 +245,8 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
  // The day-and-time reading is the field renderers' (A-14): this view kept a
 // copy from before it was lifted into the Framework.
+
+
 
 
 
@@ -344,9 +349,25 @@ const versionAtLeast = (version, minimum) => {
 // components use is reported rather than settled here.
 
 
-const WIDE_MEDIA_QUERY = "(min-width: 48rem)"; // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
+const WIDE_MEDIA_QUERY = "(min-width: 48rem)"; // How a record's sections are read (owner decision C456, R47; study
+// control/evidence/2026-11-29-study-view-record-sections, variant B «Лента
+// везде»): `feed` -- every section one after another, under the head the
+// current section's name with «n из N» and the jump list on a phone, the
+// column on the left as a table of contents on a wide screen (a press
+// scrolls, the selection follows the scroll); `single` -- one section on the
+// screen, as before (the column, the rail or the tabs); `auto` -- the feed,
+// except a wide record of more than FEED_MOST sections, read one at a time.
+// The person chooses in ⋯ → «Разделы»; the choice is kept per list and per
+// width class (wide, phone) in the browser.
+
+const SECTIONS_VIEWS = ["auto", "feed", "single"];
+const FEED_MOST = 8; // The Framework's preferences store (SF.Preferences, the bundled copy where a
+// page has none): one way to keep what a person chooses about a look.
+
+const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default()); // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
 // the drawer draws no close control of its own here, so its `close` is a script
 // asking; `outside` is a press on the dimmed page.
+
 
 const DRAWER_CLOSE_REASONS = {
   escape: "escape",
@@ -522,7 +543,7 @@ class SfPropertyView extends PropertyViewElement {
   // The history adapter for a host that stores a snapshot per revision
   // (js/history.js): record.history answered from neighbouring revisions.
   static historyFromRevisions(revisions, options) {
-    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_17__.historyFromRevisions)(revisions, options);
+    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.historyFromRevisions)(revisions, options);
   }
 
   static get props() {
@@ -1433,10 +1454,339 @@ class SfPropertyView extends PropertyViewElement {
       // tabs on top in a side panel any more (the interim of C399).
 
       return this._railShort() ? "level" : "rail";
+    } // C456: a record page read as the feed keeps its column on the left
+    // as the table of contents, unless the page wrote sections-as="tabs"
+    // (the pinned section line then stands under the head instead).
+
+
+    const tabs = this.sectionsAs === "tabs" && !(this.sectionsFeed && !this.hasAttribute("sections-as"));
+    if (tabs || !this.sectionColumnFits) return "tabs";
+    return "column";
+  } // ---------- the sections feed (C456) ----------
+  // The person's choice for this width class, or auto: SF.Preferences
+  // `sf-view-properties/<collection>` {v: 1, sections: {wide, phone}}. A
+  // store that throws keeps auto.
+
+
+  get sectionsViewChoice() {
+    let value = null;
+
+    try {
+      value = preferences()?.read?.(this._sectionsViewKey())?.sections?.[this.wide ? "wide" : "phone"] ?? null;
+    } catch {
+      value = null;
     }
 
-    if (this.sectionsAs === "tabs" || !this.sectionColumnFits) return "tabs";
-    return "column";
+    value ??= this._sectionsViewHeld?.[this.wide ? "wide" : "phone"] ?? null;
+    return SECTIONS_VIEWS.includes(value) ? value : "auto";
+  }
+
+  _sectionsViewKey() {
+    return `sf-view-properties/${this.collection || "record"}`;
+  } // RC: ⋯ → «Разделы». The place stays: the section in view (or shown)
+  // is the one the other way of reading opens on, and nothing typed is
+  // lost -- the edits are the card's own (changed, formEdit), not the DOM's.
+
+
+  setSectionsView(value) {
+    const choice = SECTIONS_VIEWS.includes(value) ? value : "auto";
+
+    const key = this._sectionsViewKey(); // Held on the element too, for a store that refuses.
+
+
+    this._sectionsViewHeld = { ...(this._sectionsViewHeld ?? {}),
+      [this.wide ? "wide" : "phone"]: choice
+    };
+
+    try {
+      const stored = preferences()?.read?.(key) ?? {};
+      const sections = { ...(stored.sections ?? {}),
+        [this.wide ? "wide" : "phone"]: choice
+      };
+      preferences()?.write?.(key, { ...stored,
+        v: 1,
+        sections
+      });
+    } catch {// A store that refuses: the choice lasts while the page does.
+    }
+
+    this._keepFormEntries();
+
+    const at = this.selectedSection;
+    this.phoneSection = null;
+    this.requestComponentUpdate("sections-view");
+    if (this.sectionsFeed && at) this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(at, {
+      smooth: false
+    })), {
+      next: true
+    });
+
+    this._readShownGroups("started");
+
+    return this;
+  } // Whether the sections are read as one feed now.
+
+
+  get sectionsFeed() {
+    if (this.configuring || this.historyOpen) return false;
+    const count = this.visible(this.sections ?? []).length;
+    if (count < 2) return false;
+    const choice = this.sectionsViewChoice;
+    if (choice === "feed") return true;
+    if (choice === "single") return false; // A host that writes sections-as keeps the way it asked for (no host
+    // changes its look by an update: tabs, the column, the rail stay what
+    // it wrote; ⋯ offers «Разделы» on the records left to auto).
+
+    if (this.hasAttribute?.("sections-as")) return false;
+    return !this.wide || count <= FEED_MOST;
+  } // The scroller the feed moves in: the panel's frame beside a rail, the
+  // panel's scroll area, else the nearest box that scrolls (the record
+  // itself on a page that gives it a height, else the page).
+
+
+  _feedScroller() {
+    const root = this.panel ? this.panelContent?.() : this;
+    if (!root) return null;
+
+    if (this.panel) {
+      return root.querySelector?.(".sf-property-view-panel--railed .sf-property-view-frame") ?? root.querySelector?.(".sf-property-view-scroll") ?? null;
+    }
+
+    for (let node = this; node && node.nodeType === 1; node = node.parentElement) {
+      const style = globalThis.getComputedStyle?.(node);
+      if (style && /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) return node;
+    }
+
+    return globalThis.document?.scrollingElement ?? null;
+  }
+
+  _feedHeadings() {
+    const root = this.panel ? this.panelContent?.() : this;
+    return [...(root?.querySelectorAll?.("[data-feed-section]") ?? [])];
+  } // The line a section's heading reaches when it is the current one: the
+  // scroller's top, under the pinned section line where there is one.
+
+
+  _feedLine(scroller) {
+    const page = scroller === globalThis.document?.scrollingElement;
+    const top = page ? 0 : scroller.getBoundingClientRect().top;
+    const root = this.panel ? this.panelContent?.() : this;
+    const bar = root?.querySelector?.(".sf-property-view-feed-bar");
+    const under = bar ? Math.max(top, bar.getBoundingClientRect().bottom) : top;
+    return under;
+  } // Scroll-spy: the current section is the last whose heading has reached
+  // the line; at the scroller's end, the last one.
+
+
+  _spyFeed() {
+    if (!this.sectionsFeed || this._feedJumping) return;
+
+    const scroller = this._feedScroller();
+
+    const headings = this._feedHeadings();
+
+    if (!scroller || !headings.length) return;
+    const page = scroller === globalThis.document?.scrollingElement;
+    const at = page ? globalThis.scrollY : scroller.scrollTop; // A section chosen in the column or the jump list stays chosen while
+    // the feed rests where the jump left it -- a short record cannot bring
+    // a late heading to the line -- and the spy takes over once it moves.
+
+    if (this._feedHeld && Math.abs(at - this._feedHeld.at) <= 2) return;
+    this._feedHeld = null;
+    const line = this._feedLine(scroller) + 2;
+    let current = headings[0];
+
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= line) current = heading;
+    }
+
+    const end = page ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2 : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+    if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
+    const key = current?.getAttribute("data-feed-section");
+    if (!key || key === this.selectedSection) return;
+    this.selectedSection = key;
+
+    this._writeSectionAddress(key);
+
+    this.requestComponentUpdate("section-spy");
+  } // The scroller is watched while the feed is drawn (after every render).
+
+
+  _watchFeed() {
+    const scroller = this.sectionsFeed ? this._feedScroller() : null;
+    const target = scroller === globalThis.document?.scrollingElement ? globalThis : scroller;
+    if (this._feedWatched === target) return;
+    this._feedWatched?.removeEventListener?.("scroll", this._onFeedScroll);
+    this._feedWatched = target ?? null;
+    if (!target) return;
+
+    this._onFeedScroll ??= () => {
+      if (this._feedFrame) return;
+      this._feedFrame = requestAnimationFrame(() => {
+        this._feedFrame = 0;
+
+        this._spyFeed();
+      });
+    };
+
+    target.addEventListener("scroll", this._onFeedScroll, {
+      passive: true
+    });
+  } // A press in the column or the jump list: the section's heading comes to
+  // the line; the spy waits until the scroll ends.
+
+
+  _scrollToSection(key, {
+    smooth = true
+  } = {}) {
+    const scroller = this._feedScroller();
+
+    const heading = this._feedHeadings().find(node => node.getAttribute("data-feed-section") === String(key));
+
+    if (!scroller || !heading) return false;
+    const page = scroller === globalThis.document?.scrollingElement;
+
+    const delta = heading.getBoundingClientRect().top - this._feedLine(scroller);
+
+    const first = heading === this._feedHeadings()[0];
+
+    const top = first ? 0 : Math.max(0, (page ? globalThis.scrollY : scroller.scrollTop) + delta);
+    const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const behavior = smooth && !reduce ? "smooth" : "instant";
+    this._feedJumping = true;
+    clearTimeout(this._feedJumpTimer); // The pinned line sticks only once the record moves under it, so the
+    // line it draws at rest is lower than the one it holds: after the
+    // scroll the heading is measured again and set on the line exactly.
+
+    let settled = false;
+
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(this._feedJumpTimer);
+      const rest = first ? 0 : heading.getBoundingClientRect().top - this._feedLine(scroller); // "instant": a page whose CSS scrolls smoothly would animate "auto"
+      // and the spy would read the frames in between.
+
+      if (Math.abs(rest) > 1) (page ? globalThis : scroller).scrollBy?.({
+        top: rest,
+        behavior: "instant"
+      });
+      this._feedHeld = {
+        key: String(key),
+        at: page ? globalThis.scrollY : scroller.scrollTop
+      };
+      requestAnimationFrame(() => {
+        this._feedJumping = false;
+      });
+    };
+
+    (page ? globalThis : scroller).addEventListener?.("scrollend", done, {
+      once: true
+    }); // A scroll that does not move (already there) sends no scrollend; on a
+    // busy machine a smooth one outlasts any fixed wait, so the fallback
+    // settles only once the position stops changing (at most 3 s).
+
+    const position = () => page ? globalThis.scrollY : scroller.scrollTop;
+
+    let last = position();
+    let waited = 0;
+    let moved = false;
+    const step = behavior === "smooth" ? 150 : 60;
+
+    const tick = () => {
+      if (settled) return;
+      const now = position();
+      waited += step; // Still moving, or not started yet towards a place it can reach.
+
+      const reachable = Math.abs(now - top) > 2 && (page ? globalThis.document.documentElement.scrollHeight - globalThis.innerHeight : scroller.scrollHeight - scroller.clientHeight) > now + 2;
+
+      if (waited < 3000 && (now !== last || !moved && reachable)) {
+        if (now !== last) moved = true;
+        last = now;
+        this._feedJumpTimer = setTimeout(tick, step);
+        return;
+      }
+
+      done();
+    };
+
+    this._feedJumpTimer = setTimeout(tick, behavior === "smooth" ? 300 : step);
+    (page ? globalThis : scroller).scrollTo?.({
+      top,
+      behavior
+    });
+    return true;
+  } // The section in the address (#key) where the record is the page (C456);
+  // replaced, so going back leaves the record, not a section.
+
+
+  _writeSectionAddress(key) {
+    if (this.panel || !this.standsOnPage || !this.sectionsFeed) return;
+    const location = globalThis.location;
+    if (!location || location.hash === `#${key}`) return;
+
+    try {
+      globalThis.history?.replaceState?.(globalThis.history.state, "", `${location.pathname}${location.search}#${encodeURIComponent(key)}`);
+    } catch {// An address the page may not write stays as it is.
+    }
+  } // The section the address names, when the record is the page.
+
+
+  _sectionFromAddress() {
+    if (this.panel || !this.standsOnPage) return null;
+    const hash = globalThis.location?.hash ?? "";
+    if (hash.length < 2) return null;
+    let key = hash.slice(1);
+
+    try {
+      key = decodeURIComponent(key);
+    } catch {
+      return null;
+    }
+
+    return this.sections.some(section => String(section.key) === key) ? key : null;
+  } // The jump list under the pinned section name: the sections, the current
+  // one marked; a choice scrolls to it.
+
+
+  openSectionJump(anchor) {
+    const sections = this.visible(this.sections ?? []);
+    return this.openStandardMenu(anchor, {
+      label: this.sectionsLabel,
+      align: "start",
+      entries: sections.map(section => ({
+        id: `jump:${String(section.key)}`,
+        text: String(section.label ?? section.key),
+        kind: "radio",
+        checked: String(section.key) === this.selectedSection,
+        ...(section.icon ? {
+          icon: String(section.icon)
+        } : {})
+      })),
+      select: id => {
+        const value = String(id ?? "");
+        if (value.startsWith("jump:")) this.selectSection(value.slice("jump:".length));
+        return true;
+      }
+    });
+  } // An edit of a group in sf-form keeps what was typed when the form is
+  // drawn again in another place: its value is the saved value with the
+  // card's changes over it.
+
+
+  _keepFormEntries() {
+    const form = this.formEdit;
+    if (!form) return;
+    const value = { ...form.value
+    };
+
+    for (const field of form.fields ?? []) {
+      if (this.changed.has(field.key)) value[field.key] = this.changed.get(field.key);
+    }
+
+    this.formEdit = { ...form,
+      value
+    };
   } // Once per element: a former `panel-width` is said in the console with
   // the step it lands on, and noted in SF.deprecations.
 
@@ -2040,6 +2390,39 @@ class SfPropertyView extends PropertyViewElement {
         name: this.showRare ? this.hideRareText : this.showRareText,
         icon: this.showRare ? "unfold_less" : "unfold_more"
       });
+    } // ⋯ → «Разделы» (C456): how the sections are read, a choice kept
+    // per width class. Not while the view is arranged (the sections are
+    // its rows then), for a record of one section, or where the host
+    // writes sections-as: that record keeps the look it asked for, its
+    // head included (no ⋯ it did not have).
+
+
+    if (!this.configuring && !this.historyOpen && this.visible(this.sections ?? []).length > 1 && !(this.hasAttribute?.("sections-as") && this.sectionsViewChoice === "auto")) {
+      const choice = this.sectionsViewChoice;
+
+      const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+
+      items.push({
+        id: "sections-view",
+        name: word("sectionsViewText"),
+        icon: "view_agenda",
+        submenu: [{
+          id: "sections-view:auto",
+          text: word("sectionsAutoText"),
+          kind: "radio",
+          checked: choice === "auto"
+        }, {
+          id: "sections-view:feed",
+          text: word(this.wide ? "sectionsFeedWideText" : "sectionsFeedText"),
+          kind: "radio",
+          checked: choice === "feed"
+        }, {
+          id: "sections-view:single",
+          text: word("sectionsSingleText"),
+          kind: "radio",
+          checked: choice === "single"
+        }]
+      });
     }
 
     return items;
@@ -2196,7 +2579,10 @@ class SfPropertyView extends PropertyViewElement {
     entries.push(...items.map(item => ({
       id: item.id,
       text: item.name,
-      icon: item.icon
+      icon: item.icon,
+      ...(item.submenu ? {
+        submenu: item.submenu
+      } : {})
     })));
     const hosted = this.hostMenuEntries();
     if (entries.length && hosted.length) entries.push({
@@ -2257,6 +2643,8 @@ class SfPropertyView extends PropertyViewElement {
       if (!control?.matches?.("a[href]")) control?.click?.();
       return true;
     }
+
+    if (value.startsWith("sections-view:")) return this.setSectionsView(value.slice("sections-view:".length));
 
     if (value.startsWith("history-kinds:")) {
       const kinds = value.slice("history-kinds:".length);
@@ -2499,7 +2887,10 @@ class SfPropertyView extends PropertyViewElement {
             preventScroll: true
           });
         });
-      } // The full screen's history column reads its first page itself.
+      } // The feed's scroller is watched while the feed is drawn (C456).
+
+
+      this._watchFeed(); // The full screen's history column reads its first page itself.
 
 
       if (this.historySide && (!this.historyFeed || this.historyFeed.record !== this.recordId) && this.record && !this._sideAsked) {
@@ -2679,6 +3070,9 @@ class SfPropertyView extends PropertyViewElement {
     this._offAfterRender?.();
     this._offAfterRender = null;
     this._offEveryRender?.();
+    this._feedWatched?.removeEventListener?.("scroll", this._onFeedScroll);
+    this._feedWatched = null;
+    clearTimeout(this._feedJumpTimer);
     this._offEveryRender = null;
     this._panelWasOpen = false; // The settings surface listens on the document, so a panel that goes away
     // while it is open takes that listener with it.
@@ -2952,8 +3346,13 @@ class SfPropertyView extends PropertyViewElement {
     if (!fields.length || !globalThis.customElements?.get?.("sf-form")) return false;
     return fields.every(field => {
       const type = String(field.propertyType || field.type || "");
-      if (field.when || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__.drawsSetField)(field) || FORMLESS_TYPES.has(type)) return false;
-      const modes = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_16__.propertyModes)(type);
+      if (field.when || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__.drawsSetField)(field) || FORMLESS_TYPES.has(type)) return false; // A choice sf-form would draw as its own group of radios or
+      // checks is edited in the card's own form, which draws it as the
+      // whole editor does (FK-11: up to three short options a row, more
+      // the dropdown, the same in every editor and at every width).
+
+      if ((0,_js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__.formListsOtherwise)(field)) return false;
+      const modes = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__.propertyModes)(type);
       return Boolean(modes?.edit || field.readonly === true && modes?.view);
     });
   } // The fields and the saved value an sf-form gets for one group's edit.
@@ -3213,7 +3612,7 @@ class SfPropertyView extends PropertyViewElement {
       failed: false,
       hasMore: answer.has_more === true,
       cursor: answer.cursor ?? null,
-      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_17__.timelineItems)(events, {
+      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.timelineItems)(events, {
         words: this.historyWords,
         fieldOf: key => this.fieldAt(key)?.field ?? null,
         host: this.viewHost
@@ -3255,6 +3654,14 @@ class SfPropertyView extends PropertyViewElement {
       // The first load draws the fields it waits for; a failed one says
       // why in sf-empty-state.
       loading: this.getAttribute("data-state") === "loading" && !this.record,
+      // The record on its way is drawn as one with sections (the
+      // skeleton's), and a record of more than one section has «⋯» for
+      // «Разделы» (C456): the «⋯» stands from the first frame, so the
+      // star and the host's actions do not move 32 px when the sections
+      // come (first-paint gate 24, panel at 390, view round 24). Not
+      // where «Разделы» is not offered (arranging, the history, a host
+      // that writes sections-as).
+      menuOnTheWay: this.getAttribute("data-state") === "loading" && !this.record && !this.configuring && !this.historyOpen && !(this.hasAttribute("sections-as") && this.sectionsViewChoice === "auto"),
       panel: this.panel,
       onPage: this.standsOnPage,
       panelOpen: this.panelOpen,
@@ -3401,6 +3808,7 @@ class SfPropertyView extends PropertyViewElement {
       backLabel: this.backLabel,
       drawerStep: this.drawerStep,
       sectionsLayout: this.sectionsLayout,
+      sectionsFeed: this.sectionsFeed,
       nestedUnder: this._nestedUnderLabel || "",
       canDeleteRecord: this.canDeleteRecord,
       recordMenuItems: this.recordMenuItems,
@@ -3644,7 +4052,18 @@ class SfPropertyView extends PropertyViewElement {
     const answered = byGroup && answer.group !== undefined && answer.group !== null ? this.sections.find(section => (section.groups ?? []).some(group => String(group.key) === String(answer.group))) : null;
 
     if (!known) {
-      this.selectedSection = answered ? String(answered.key) : this.sections.length ? String(this.sections[0].key) : null;
+      // The section the page's address names (C456, #section), when
+      // the record is the page.
+      const addressed = answered ? null : this._sectionFromAddress();
+      this.selectedSection = answered ? String(answered.key) : addressed ?? (this.sections.length ? String(this.sections[0].key) : null);
+
+      if (addressed && this.sectionsFeed) {
+        this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(addressed, {
+          smooth: false
+        })), {
+          next: true
+        });
+      }
     }
 
     this._setState("ready");
@@ -3692,7 +4111,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _shownGroups() {
-    const shown = this.openAll || this.configuring ? this.sections : this.sections.filter(section => String(section.key) === this.selectedSection);
+    const shown = this.openAll || this.configuring || this.sectionsFeed ? this.sections : this.sections.filter(section => String(section.key) === this.selectedSection);
     return shown.flatMap(section => (section.groups ?? []).map(group => ({
       section: String(section.key),
       group: String(group.key)
@@ -4181,8 +4600,9 @@ class SfPropertyView extends PropertyViewElement {
 
 
   sectionSwipeStart(event) {
-    this._swipe = null;
-    if (this.sectionsLayout !== "phone" || this.configuring || this.editing) return;
+    this._swipe = null; // Read as the feed (C456) a section is reached by scrolling: no swipe.
+
+    if (this.sectionsLayout !== "phone" || this.configuring || this.editing || this.sectionsFeed) return;
     if (!["touch", "pen"].includes(event.pointerType)) return;
     if ((this.sections?.length ?? 0) < 2) return;
     const target = event.target;
@@ -4257,8 +4677,21 @@ class SfPropertyView extends PropertyViewElement {
 
   selectSection(key) {
     this.selectedSection = String(key);
-    this.requestComponentUpdate("section"); // A section that starts reads the groups it has not read at this
+
+    this._keepFormEntries();
+
+    this.requestComponentUpdate("section"); // Read as the feed (C456), every section is drawn: the choice
+    // scrolls its heading to the line under the head.
+
+    if (this.sectionsFeed) {
+      this._writeSectionAddress(this.selectedSection);
+
+      this.whenRendered?.(() => this._scrollToSection(this.selectedSection), {
+        next: true
+      });
+    } // A section that starts reads the groups it has not read at this
     // revision (port 1.15.0, group-load).
+
 
     this._readShownGroups("started");
 
@@ -6265,7 +6698,7 @@ class SfPropertyView extends PropertyViewElement {
     const subtitle = head.subtitle.map(key => {
       const field = this.headField(key);
       const value = this.changed?.has?.(key) ? this.changed.get(key) : field?.value;
-      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_17__.valueText)(field, value, this.viewHost) : "";
+      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.valueText)(field, value, this.viewHost) : "";
       return text ? {
         key,
         text
@@ -6277,7 +6710,7 @@ class SfPropertyView extends PropertyViewElement {
     if (stage) {
       const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
       const option = (stage.options ?? []).find(item => String(item?.value ?? item?.id ?? item) === String(value ?? ""));
-      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_17__.valueText)(stage, stage.value, this.viewHost);
+      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.valueText)(stage, stage.value, this.viewHost);
       if (text) status = {
         key: String(stage.key),
         text,
@@ -6618,6 +7051,133 @@ __webpack_async_result__();
 
 /***/ },
 
+/***/ "442be3123430"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FORM_LIST_MOST: () => (/* binding */ FORM_LIST_MOST),
+/* harmony export */   ROW_MOST: () => (/* binding */ ROW_MOST),
+/* harmony export */   SHORT_OPTION_LENGTH: () => (/* binding */ SHORT_OPTION_LENGTH),
+/* harmony export */   choiceOptions: () => (/* binding */ choiceOptions),
+/* harmony export */   formListsOtherwise: () => (/* binding */ formListsOtherwise),
+/* harmony export */   isRowChoice: () => (/* binding */ isRowChoice),
+/* harmony export */   renderChoiceRow: () => (/* binding */ renderChoiceRow)
+/* harmony export */ });
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("06a40de06677");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__);
+
+ // A short choice in every editor of the record (owner rule C165, FK-11 as
+// DEV decided it, msg-a9419e37 2026-12-02): a `choice` or `choices` field of
+// up to three short options -- each label up to 20 characters, no caption --
+// is a row of radios or checks, the ready group of SIMAI Framework
+// sf-input-choice appearance="list" (its flow auto lays such a list in a
+// row, as sf-form's group does); a field with more options, or
+// a longer one, keeps the field's dropdown. The same field draws the same in
+// the whole-record editor and in a group's edit.
+//
+// The numbers are the Framework's (sf-input-choice choice-model.mjs ROW_MOST,
+// SHORT_OPTION_LENGTH; sf-form js/choice-list.js LIST_MOST). sf-form draws a
+// field of up to five options as its own group: a column from the fourth,
+// which DEV's decision gives the dropdown, and for three short ones a row
+// beside its label, where a field under the component's 24rem step (a 768
+// screen: 360 px) is a column again while the whole editor keeps the row
+// (round 24 d probe fk11). So a group holding such a field is edited in the
+// card's own form, the whole editor's renderer (FORM_LIST_MOST, index.js
+// formDraws), until sf-form takes the same rule (reported for group build 25).
+
+const ROW_MOST = 3;
+const SHORT_OPTION_LENGTH = 20;
+const FORM_LIST_MOST = 5;
+const LIST_TYPES = new Set(['choice', 'choices']);
+const DEFAULT_TEMPLATE = 'dropdown';
+/** The options a field offers, those with a value (as sf-form reads them). */
+
+function choiceOptions(field = {}) {
+  const options = field.options || field.filter?.options || field.constraints?.options || [];
+  return (Array.isArray(options) ? options : []).filter(option => option && option.value !== null && option.value !== undefined && String(option.value) !== '');
+}
+
+const optionLabel = option => String(option.label ?? option.text ?? option.value); // A choice drawn with the type's own template: not a host's other template
+// (buttons, a checklist, C302) and not the former variant `select`, which
+// keeps the dropdown at any length (as sf-form reads it).
+
+
+function plainChoice(field = {}) {
+  if (!field || field.readonly === true) return false;
+  const {
+    type,
+    template
+  } = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.fieldTemplate)(field);
+  if (!LIST_TYPES.has(type) || template !== DEFAULT_TEMPLATE) return false;
+  const variant = String(field.variant ?? field.filter?.variant ?? '');
+  return !(variant === 'select' && !field.template);
+}
+/** Whether the field is drawn as a row of radios or checks. */
+
+
+function isRowChoice(field = {}) {
+  if (!plainChoice(field)) return false;
+  const options = choiceOptions(field);
+  return options.length > 0 && options.length <= ROW_MOST && options.every(option => !option.caption && !option.hint && !option.description && optionLabel(option).length <= SHORT_OPTION_LENGTH);
+}
+/** Whether sf-form would draw the field as its own group of radios or checks, not as the card's editors draw it. */
+
+function formListsOtherwise(field = {}) {
+  if (!plainChoice(field)) return false;
+  const count = choiceOptions(field).length;
+  return count > 0 && count <= FORM_LIST_MOST;
+}
+/**
+ * The row: sf-input-choice appearance="list", flow auto as sf-form leaves it
+ * (a row for these options, a column where the field is narrower than the
+ * component's step). The value goes back
+ * in the option's own type; a choice of one is the value or null, of several
+ * the list in the options' order (as sf-form's group).
+ */
+
+function renderChoiceRow(field, value, host, {
+  disabled = false
+} = {}) {
+  const options = choiceOptions(field);
+  const multiple = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.fieldTemplate)(field).type === 'choices';
+  const items = options.map(option => ({
+    value: String(option.value),
+    label: optionLabel(option),
+    ...(option.disabled ? {
+      disabled: true
+    } : {})
+  }));
+
+  const own = text => options.find(option => String(option.value) === text)?.value ?? text;
+
+  const chosen = multiple ? (Array.isArray(value) ? value : []).map(one => String(one)).join(',') : value === null || value === undefined ? '' : String(value);
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input-choice
+        class="sf-property-view-choice-row"
+        appearance="list"
+        name=${String(field.key ?? '')}
+        aria-label=${String(field.label || field.key || '')}
+        ?multiple=${multiple}
+        ?required=${field.required === true}
+        ?disabled=${disabled}
+        .items=${items}
+        .value=${chosen}
+        @change=${event => {
+    const values = Array.isArray(event.detail?.values) ? event.detail.values : [];
+    if (multiple) host.setFieldValue(field, values.map(own));else host.setFieldValue(field, values.length ? own(String(values[0])) : null);
+  }}
+    ></sf-input-choice>`;
+}
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
 /***/ "844bdc4d24eb"
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
@@ -6945,10 +7505,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("06a40de06677");
 /* harmony import */ var _set_fields_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("db94c32f22be");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _choice_row_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("442be3123430");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__, _choice_row_js__WEBPACK_IMPORTED_MODULE_3__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__, _choice_row_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__);
+
 
 
  // One field's value, shown or edited, drawn by the SIMAI Framework field
@@ -7013,7 +7575,15 @@ function renderFieldValue(context, field, editing, {
   // inline list, whose value is the same {value, label}. It fell back to
   // the read-only name, so «Изменить» on a group showed «Менеджер» as text
   // (VL-90 SB-C13, view round 20).
+  // A choice of up to three short options is a row of radios or checks in
+  // every editor (C165, FK-11): the group sf-form draws for it, here too.
 
+
+  if (editing && (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_3__.isRowChoice)(field)) {
+    return (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_3__.renderChoiceRow)(field, context.changed.has(key) ? context.changed.get(key) : field.value, editHost, {
+      disabled
+    });
+  }
 
   const listed = editing && (field.propertyType || field.type) === 'user' && !context.canPickRecords && Array.isArray(field.options) && field.options.length > 0;
   const content = editing ? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.renderEditField)(listed ? { ...field,
@@ -10062,7 +10632,7 @@ function renderMenuControl(context) {
 
   const views = !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
   const record = (context.recordMenuItems?.length ?? 0) > 0 || context.canDeleteRecord;
-  if (!items.length && !host && !views && !record) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing; // Always the menu, never the one item drawn in its place. The place is the
+  if (!items.length && !host && !views && !record && !context.menuOnTheWay) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing; // Always the menu, never the one item drawn in its place. The place is the
   // panel's own: what belongs in it depends on the task, and a consumer that
   // slots its items into `menu` finds the same «\u2026» wherever it looks --
   // which it could not when one item meant a different glyph in that corner
@@ -10273,7 +10843,7 @@ function sectionLevels(context) {
 
 
 function phoneLevel(context) {
-  return Boolean(context.panel && sectionLevels(context) && (context.sections?.length ?? 0) > 1 && context.phoneSection !== null);
+  return Boolean(context.panel && sectionLevels(context) && !context.sectionsFeed && (context.sections?.length ?? 0) > 1 && context.phoneSection !== null);
 } // The phone's list screen: below the breakpoint, with more than one section and
 // none of them opened. Named once rather than written out at each of the three
 // places that ask it -- the first version repeated the expression and the third
@@ -10284,7 +10854,7 @@ function phoneLevel(context) {
 function onPhoneSectionList(context, sections) {
   // Arranging draws «Вкладки» over the fields at every width (C311 (4)): the
   // phone's list screen is a way to read, not to arrange.
-  return !context.configuring && sectionLevels(context) && sections.length > 1 && context.phoneSection === null;
+  return !context.configuring && sectionLevels(context) && !context.sectionsFeed && sections.length > 1 && context.phoneSection === null;
 } // The section being arranged, named where its areas are. The section list is
 // drawn by sf-tabs, whose tabs take a label as a string and nothing else, so
 // neither a pencil nor a field can stand in the list
@@ -10431,7 +11001,62 @@ function sidebarDrawn(context) {
 
 
 function lineTabsDrawn(context, sections) {
-  return (context.sectionsLayout === 'tabs' || context.sectionsLayout === 'phone') && sections.length > 1 && !context.configuring;
+  return (context.sectionsLayout === 'tabs' || context.sectionsLayout === 'phone') && sections.length > 1 && !context.configuring && !context.sectionsFeed;
+} // The pinned section line (C456): read as the feed where no column stands
+// beside it -- a phone, tabs on top, a panel too narrow for a rail.
+
+
+function feedBarDrawn(context, sections) {
+  return Boolean(context.sectionsFeed && sections.length > 1 && !context.configuring && ['tabs', 'phone', 'level'].includes(context.sectionsLayout));
+} // Under the head, the current section's name and «n из N» (C456, R47): the
+// name opens the jump list; the line keeps the place of the tabs it stands
+// for (the head's bar, C447), stuck under the head while the record scrolls.
+
+
+function renderFeedBar(context, sections) {
+  const at = Math.max(0, sections.findIndex(section => String(section.key) === context.selectedSection));
+  const current = sections[at];
+  const name = current ? sectionName(context, current) : '';
+  const count = context.word('sectionCountText').replace('{n}', String(at + 1)).replace('{count}', String(sections.length));
+  const label = context.word('sectionJumpText').replace('{name}', name).replace('{n}', String(at + 1)).replace('{count}', String(sections.length));
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+        <div class="sf-bar sf-property-view-tabs-bar sf-property-view-feed-bar" data-feed-bar>
+            <sf-button
+                    class="sf-property-view-feed-name"
+                    appearance="ghost"
+                    scheme="on-surface"
+                    size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                    icon-end="expand_more"
+                    text=${name}
+                    data-action="section-jump"
+                    aria-haspopup="menu"
+                    aria-label=${label}
+                    @click=${event => context.component.openSectionJump(event.currentTarget.querySelector('button') ?? event.currentTarget)}
+            ></sf-button>
+            <span class="sf-property-view-feed-count" aria-hidden="true">${count}</span>
+        </div>
+    `;
+} // Every section one after another (C456): its heading, then its groups. The
+// heading is where a press in the column or the jump list brings the
+// section, and what the scroll-spy reads.
+
+
+function renderFeed(context, sections) {
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+        <div class="sf-property-view-feed">
+            ${sections.map(section => {
+    const key = String(section.key ?? '');
+    const id = `sf-property-view-section-${context.recordId || 'record'}-${key}`;
+    return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+                    <section class="sf-property-view-feed-section" data-section=${key} aria-labelledby=${id}>
+                        <h2 class="sf-property-view-feed-heading" id=${id} data-feed-section=${key}>${sectionName(context, section)}</h2>
+                        <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
+                            <div class="sf-list-description-list">${context.visible(section.groups).map(group => renderGroup(context, section, group))}</div>
+                        </div>
+                    </section>`;
+  })}
+        </div>
+    `;
 } // While arranging, «Вкладки» stand over the fields wherever the sections are
 // not a column beside them -- tabs, and a narrow card (C311 (4)).
 
@@ -10585,13 +11210,15 @@ function renderBody(context, railOutside = false, withActions = true) {
                 ${renderMenuControl(context)}` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing)}
         ${onPhoneSectionList(context, sections) ? renderPhoneSectionList(context, sections) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         ${lineTabsDrawn(context, sections) ? renderSectionTabs(context, sections) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+        ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
              @pointerdown=${event => context.component.sectionSwipeStart(event)}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}
              data-sections=${String(sections.length)}
              data-screen=${onPhoneSectionList(context, sections) ? 'sections' : 'groups'}
+             data-feed=${context.sectionsFeed ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
              data-stacked=${sectionsStacked(context) ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>
-            ${!context.panel && !context.wide && !context.configuring && sections.length > 1 && context.phoneSection !== null ? renderPhoneSectionHead(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${!context.panel && !context.wide && !context.configuring && !context.sectionsFeed && sections.length > 1 && context.phoneSection !== null ? renderPhoneSectionHead(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             ${onPhoneSectionList(context, sections) ? renderViewChooser(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             ${sectionsStacked(context) ? renderConfigureTop(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             ${sidebarDrawn(context) && !railOutside || sectionsStacked(context) ? renderSectionList(context, sections) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -10615,9 +11242,10 @@ function renderBody(context, railOutside = false, withActions = true) {
                         <div class="sf-property-view-body flex-auto min-w-0 flex flex-col gap-4">
                             ${renderViewChooser(context)}
                             ${renderErrorSummary(context)}
+                            ${context.sectionsFeed ? renderFeed(context, sections) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                             <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
                                 <div class="sf-list-description-list">${context.visible(current?.groups).map(group => renderGroup(context, current, group))}</div>
-                            </div>
+                            </div>`}
                         </div>`}
             ${!context.panel && context.historySide ? renderHistorySide(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>
@@ -10809,6 +11437,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "15cc710b6cd3"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/preferences", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/preferences", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "4bd9c3b168e0"
 (__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
@@ -10848,21 +11483,21 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.34.0","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.35.0","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
 /***/ "99fb492b7fba"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Property view","events":{"state":{"label":"Record state"},"address-copy":{"label":"Address copied"},"favourite":{"label":"Favourite"}},"runtime":{"add-field-text":"Add a field","add-group-text":"Add an area","add-section-text":"Add a section","add-view-text":"Add a view","back-label":"Back","cancel-configuring-text":"Cancel","cancel-name-text":"Leave the name","cancel-text":"Cancel","changed-text":"Fields changed","close-label":"Close","close-unsaved-accept-text":"Close without saving","close-unsaved-text":"There are unsaved changes","configure-hint-narrow-text":"Drag fields between groups. Applied at once.","configure-hint-text":"Drag fields between groups and onto a section on the left. Applied at once.","configure-text":"Arrange the view","confirm-save-text":"Confirm and save","conflict-text":"The record changed; read it again","copy-link-label":"Copy link","create-text":"Create","delete-text":"Delete","delete-view-text":"Remove the view","done-configuring-text":"Save","edit-all-text":"Edit all","edit-text":"Edit","empty-record-text":"This record has nothing to show","empty-text":"not filled in","errors-text":"Errors","favourite-label":"Favourite","field-label-text":"Name","field-settings-text":"Field settings","hidden-text":"Hide","hide-rare-text":"Hide rare fields","hint-text":"Hint","history-all-text":"All events","history-changed-many-text":"changed {n} fields","history-changed-one-text":"changed «{field}»","history-create-text":"created the record","history-delete-text":"deleted the record","history-empty-text":"No changes yet","history-failed-text":"The history could not be loaded","history-fields-text":"Field changes only","history-publish-text":"published the record","history-restore-text":"restored the record","history-sealed-text":"Value hidden: {fields}","history-text":"Change history","in-this-group-text":"In this area","inherited-text":"by default","keep-editing-text":"Keep editing","last-shared-view-text":"The only view everyone has","leave-unsaved-text":"Go on without saving","link-copied-label":"Link copied","menu-label":"More","move-down-text":"Move down","move-up-text":"Move up","new-group-title":"New area","new-section-title":"New section","new-view-text":"New view","no-match-text":"Nothing matches","open-full-label":"Open as a page","personal-layer-text":"Personal","rare-text":"rare","read-only-text":"You can only view this record","remove-field-text":"Remove from this area","remove-group-text":"Remove this area","remove-section-text":"Remove this section","rename-text":"Rename","required-error-text":"Fill in this field","reset-view-ask-text":"Reset the whole view?","reset-view-text":"Back to the shared view","save-failed-text":"The save failed","save-name-text":"Save the name","save-text":"Save","section-icon-text":"Section glyph","sections-label":"Sections","shared-layer-text":"Everyone\'s","show-rare-text":"Show rare fields","shown-text":"Shown","state-load-failed":"The record could not be read","state-loading":"Reading the record","state-port-not-connected":"The record port is not connected","state-unavailable":"The record is unavailable","unplaced-hint-text":"Fields this view does not show. Drag a field into an area or press the eye to show it.","unplaced-title":"Hidden fields","variant-text":"Look","view-conflict-text":"The view changed and was read again","view-denied-text":"You may not change this layer","view-profile-label":"View","view-reset-failed-text":"The view could not be reset","view-save-failed-text":"The view could not be saved","width-text":"Full width","view-published-text":"Saved for everyone","view-changed-text":"The view changed","save-as-mine-text":"Save as mine","save-as-mine-label-text":"{name} (mine)","publish-view-text":"Save for everyone","undo-mine-text":"Undo my edits","tab-rename-text":"Name…","tab-icon-text":"Icon…","tab-up-text":"Up","tab-down-text":"Down","tab-hide-text":"Hide the tab","tab-show-text":"Show the tab","tab-delete-text":"Delete the tab…","tab-menu-text":"Settings of the tab «{name}»","tab-hidden-text":"The tab is hidden","tabs-title":"Tabs","tabs-hint-text":"Drag by the handle to change the order","add-tab-text":"Tab","new-tab-group-title":"Fields","lock-text":"Lock for changes","unlock-text":"Unlock for changes","locked-text":"Locked by the administrator","field-menu-text":"Settings of the field «{name}»","head-subtitle-on-text":"Show in the head","head-subtitle-off-text":"Remove from the head","head-status-on-text":"As the stage in the head","head-status-off-text":"Remove the stage from the head","to-tab-text":"To the tab «{name}»","hide-field-text":"Hide «{name}»","show-field-text":"Show «{name}»","configure-personal-hint-text":"«Save» keeps it for you only. The shared view is changed by an administrator.","configure-admin-hint-text":"«Save» keeps it for you only, «Save for everyone» for everyone.","configure-required-hint-text":"This view is required. Edits stay until you leave the page.","new-field-text":"New field…","view-refused-invalid-text":"The view was not saved: its settings do not fit","view-refused-shared-denied-text":"You may not set the view for everyone","view-refused-own-text":"This is a person\'s own view, not a view for everyone","view-refused-unknown-text":"This view no longer exists","view-refused-required-text":"This card has a required view: it cannot be changed or replaced","view-refused-lock-invalid-text":"This setting cannot be locked","view-refused-head-invalid-text":"The head takes up to two fields, and the status is a field with a list of values","view-refused-icon-invalid-text":"This tab icon is unknown","own-view-text":"My view"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Property view","events":{"state":{"label":"Record state"},"address-copy":{"label":"Address copied"},"favourite":{"label":"Favourite"}},"runtime":{"add-field-text":"Add a field","add-group-text":"Add an area","add-section-text":"Add a section","add-view-text":"Add a view","back-label":"Back","cancel-configuring-text":"Cancel","cancel-name-text":"Leave the name","cancel-text":"Cancel","changed-text":"Fields changed","close-label":"Close","close-unsaved-accept-text":"Close without saving","close-unsaved-text":"There are unsaved changes","configure-hint-narrow-text":"Drag fields between groups. Applied at once.","configure-hint-text":"Drag fields between groups and onto a section on the left. Applied at once.","configure-text":"Arrange the view","confirm-save-text":"Confirm and save","conflict-text":"The record changed; read it again","copy-link-label":"Copy link","create-text":"Create","delete-text":"Delete","delete-view-text":"Remove the view","done-configuring-text":"Save","edit-all-text":"Edit all","edit-text":"Edit","empty-record-text":"This record has nothing to show","empty-text":"not filled in","errors-text":"Errors","favourite-label":"Favourite","field-label-text":"Name","field-settings-text":"Field settings","hidden-text":"Hide","hide-rare-text":"Hide rare fields","hint-text":"Hint","history-all-text":"All events","history-changed-many-text":"changed {n} fields","history-changed-one-text":"changed «{field}»","history-create-text":"created the record","history-delete-text":"deleted the record","history-empty-text":"No changes yet","history-failed-text":"The history could not be loaded","history-fields-text":"Field changes only","history-publish-text":"published the record","history-restore-text":"restored the record","history-sealed-text":"Value hidden: {fields}","history-text":"Change history","in-this-group-text":"In this area","inherited-text":"by default","keep-editing-text":"Keep editing","last-shared-view-text":"The only view everyone has","leave-unsaved-text":"Go on without saving","link-copied-label":"Link copied","menu-label":"More","move-down-text":"Move down","move-up-text":"Move up","new-group-title":"New area","new-section-title":"New section","new-view-text":"New view","no-match-text":"Nothing matches","open-full-label":"Open as a page","personal-layer-text":"Personal","rare-text":"rare","read-only-text":"You can only view this record","remove-field-text":"Remove from this area","remove-group-text":"Remove this area","remove-section-text":"Remove this section","rename-text":"Rename","required-error-text":"Fill in this field","reset-view-ask-text":"Reset the whole view?","reset-view-text":"Back to the shared view","save-failed-text":"The save failed","save-name-text":"Save the name","save-text":"Save","section-icon-text":"Section glyph","sections-label":"Sections","shared-layer-text":"Everyone\'s","show-rare-text":"Show rare fields","shown-text":"Shown","state-load-failed":"The record could not be read","state-loading":"Reading the record","state-port-not-connected":"The record port is not connected","state-unavailable":"The record is unavailable","unplaced-hint-text":"Fields this view does not show. Drag a field into an area or press the eye to show it.","unplaced-title":"Hidden fields","variant-text":"Look","view-conflict-text":"The view changed and was read again","view-denied-text":"You may not change this layer","view-profile-label":"View","view-reset-failed-text":"The view could not be reset","view-save-failed-text":"The view could not be saved","width-text":"Full width","view-published-text":"Saved for everyone","view-changed-text":"The view changed","save-as-mine-text":"Save as mine","save-as-mine-label-text":"{name} (mine)","publish-view-text":"Save for everyone","undo-mine-text":"Undo my edits","tab-rename-text":"Name…","tab-icon-text":"Icon…","tab-up-text":"Up","tab-down-text":"Down","tab-hide-text":"Hide the tab","tab-show-text":"Show the tab","tab-delete-text":"Delete the tab…","tab-menu-text":"Settings of the tab «{name}»","tab-hidden-text":"The tab is hidden","tabs-title":"Tabs","tabs-hint-text":"Drag by the handle to change the order","add-tab-text":"Tab","new-tab-group-title":"Fields","lock-text":"Lock for changes","unlock-text":"Unlock for changes","locked-text":"Locked by the administrator","field-menu-text":"Settings of the field «{name}»","head-subtitle-on-text":"Show in the head","head-subtitle-off-text":"Remove from the head","head-status-on-text":"As the stage in the head","head-status-off-text":"Remove the stage from the head","to-tab-text":"To the tab «{name}»","hide-field-text":"Hide «{name}»","show-field-text":"Show «{name}»","configure-personal-hint-text":"«Save» keeps it for you only. The shared view is changed by an administrator.","configure-admin-hint-text":"«Save» keeps it for you only, «Save for everyone» for everyone.","configure-required-hint-text":"This view is required. Edits stay until you leave the page.","new-field-text":"New field…","view-refused-invalid-text":"The view was not saved: its settings do not fit","view-refused-shared-denied-text":"You may not set the view for everyone","view-refused-own-text":"This is a person\'s own view, not a view for everyone","view-refused-unknown-text":"This view no longer exists","view-refused-required-text":"This card has a required view: it cannot be changed or replaced","view-refused-lock-invalid-text":"This setting cannot be locked","view-refused-head-invalid-text":"The head takes up to two fields, and the status is a field with a list of values","view-refused-icon-invalid-text":"This tab icon is unknown","own-view-text":"My view","sections-view-text":"Sections","sections-auto-text":"Auto","sections-feed-text":"Feed","sections-feed-wide-text":"Contents on the left","sections-single-text":"One section at a time","section-count-text":"{n} of {count}","section-jump-text":"Record sections: {name}, {n} of {count}"}}');
 
 /***/ },
 
 /***/ "d614908e644f"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Запись","events":{"state":{"label":"Состояние записи"},"address-copy":{"label":"Адрес скопирован"},"favourite":{"label":"Избранное"}},"runtime":{"add-field-text":"Добавить поле","add-group-text":"Добавить область","add-section-text":"Добавить раздел","add-view-text":"Добавить вид","back-label":"Назад","cancel-configuring-text":"Отменить","cancel-name-text":"Оставить название","cancel-text":"Отмена","changed-text":"Изменено полей","close-label":"Закрыть","close-unsaved-accept-text":"Закрыть без сохранения","close-unsaved-text":"Есть несохранённые изменения","configure-hint-narrow-text":"Перетаскивайте поля между группами. Применяется сразу.","configure-hint-text":"Перетаскивайте поля между группами и на разделы слева. Применяется сразу.","configure-text":"Настроить вид","confirm-save-text":"Подтвердить и сохранить","conflict-text":"Запись изменилась, обновите её","copy-link-label":"Копировать ссылку","create-text":"Создать","delete-text":"Удалить","delete-view-text":"Удалить вид","done-configuring-text":"Сохранить","edit-all-text":"Изменить всё","edit-text":"Изменить","empty-record-text":"В этой записи нечего показать","empty-text":"не заполнено","errors-text":"Ошибок","favourite-label":"В избранное","field-label-text":"Название","field-settings-text":"Настройки поля","hidden-text":"Скрыть","hide-rare-text":"Скрыть редкие поля","hint-text":"Подсказка","history-all-text":"Все события","history-changed-many-text":"изменение полей: {n}","history-changed-one-text":"изменение поля «{field}»","history-create-text":"создание записи","history-delete-text":"удаление записи","history-empty-text":"Изменений пока нет","history-failed-text":"Историю не удалось загрузить","history-fields-text":"Только изменения полей","history-publish-text":"публикация записи","history-restore-text":"восстановление записи","history-sealed-text":"Значение скрыто: {fields}","history-text":"История изменений","in-this-group-text":"В этой области","inherited-text":"по умолчанию","keep-editing-text":"Вернуться к правке","last-shared-view-text":"Единственный общий вид","leave-unsaved-text":"Перейти без сохранения","link-copied-label":"Ссылка скопирована","menu-label":"Ещё","move-down-text":"Ниже","move-up-text":"Выше","new-group-title":"Новая область","new-section-title":"Новый раздел","new-view-text":"Новый вид","no-match-text":"Ничего не найдено","open-full-label":"Открыть на всю страницу","personal-layer-text":"Персональный","rare-text":"редкое","read-only-text":"Эту запись можно только смотреть","remove-field-text":"Убрать из области","remove-group-text":"Удалить область","remove-section-text":"Удалить раздел","rename-text":"Переименовать","required-error-text":"Заполните поле","reset-view-ask-text":"Сбросить весь вид?","reset-view-text":"Вернуть общий вид","save-failed-text":"Не удалось сохранить","save-name-text":"Сохранить название","save-text":"Сохранить","section-icon-text":"Значок раздела","sections-label":"Разделы","shared-layer-text":"Для всех","show-rare-text":"Показать редкие поля","shown-text":"Показывать","state-load-failed":"Не удалось загрузить запись","state-loading":"Загрузка записи","state-port-not-connected":"Порт записи не подключён","state-unavailable":"Запись недоступна","unplaced-hint-text":"Поля, которые этот вид не показывает. Перетащите поле в группу или нажмите на глаз, чтобы показать.","unplaced-title":"Скрытые поля","variant-text":"Вид","view-conflict-text":"Вид изменился, он перезагружен","view-denied-text":"Нет права менять этот слой","view-profile-label":"Вид","view-reset-failed-text":"Не удалось сбросить вид","view-save-failed-text":"Не удалось сохранить вид","width-text":"На всю ширину","view-published-text":"Сохранено для всех","view-changed-text":"Вид изменился","save-as-mine-text":"Сохранить как моё","save-as-mine-label-text":"{name} (моё)","publish-view-text":"Сохранить для всех","undo-mine-text":"Отменить мои правки","tab-rename-text":"Название…","tab-icon-text":"Значок…","tab-up-text":"Выше","tab-down-text":"Ниже","tab-hide-text":"Скрыть вкладку","tab-show-text":"Показать вкладку","tab-delete-text":"Удалить вкладку…","tab-menu-text":"Настройки вкладки «{name}»","tab-hidden-text":"Вкладка скрыта","tabs-title":"Вкладки","tabs-hint-text":"Перетащите за ручку, чтобы поменять порядок","add-tab-text":"Вкладка","new-tab-group-title":"Поля","lock-text":"Закрыть для изменений","unlock-text":"Открыть для изменений","locked-text":"Закрыто администратором","field-menu-text":"Настройки поля «{name}»","head-subtitle-on-text":"Показать в шапке","head-subtitle-off-text":"Убрать из шапки","head-status-on-text":"Стадией в шапке","head-status-off-text":"Убрать стадию из шапки","to-tab-text":"На вкладку «{name}»","hide-field-text":"Скрыть «{name}»","show-field-text":"Показать «{name}»","configure-personal-hint-text":"«Сохранить» — только для вас. Общий вид меняет администратор.","configure-admin-hint-text":"«Сохранить» — только для вас, «Сохранить для всех» — для всех.","configure-required-hint-text":"Вид обязательный. Правки видны до ухода со страницы.","new-field-text":"Новое поле…","view-refused-invalid-text":"Вид не сохранён: настройки не подходят","view-refused-shared-denied-text":"Нет права настраивать вид для всех","view-refused-own-text":"Это личный вид, а не вид для всех","view-refused-unknown-text":"Такого вида больше нет","view-refused-required-text":"У этой карточки обязательный вид: его нельзя менять или заменить","view-refused-lock-invalid-text":"Эту настройку нельзя закрыть","view-refused-head-invalid-text":"В заголовке не больше двух полей, а статус — поле со списком значений","view-refused-icon-invalid-text":"Неизвестный значок вкладки","own-view-text":"Мой вид"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Запись","events":{"state":{"label":"Состояние записи"},"address-copy":{"label":"Адрес скопирован"},"favourite":{"label":"Избранное"}},"runtime":{"add-field-text":"Добавить поле","add-group-text":"Добавить область","add-section-text":"Добавить раздел","add-view-text":"Добавить вид","back-label":"Назад","cancel-configuring-text":"Отменить","cancel-name-text":"Оставить название","cancel-text":"Отмена","changed-text":"Изменено полей","close-label":"Закрыть","close-unsaved-accept-text":"Закрыть без сохранения","close-unsaved-text":"Есть несохранённые изменения","configure-hint-narrow-text":"Перетаскивайте поля между группами. Применяется сразу.","configure-hint-text":"Перетаскивайте поля между группами и на разделы слева. Применяется сразу.","configure-text":"Настроить вид","confirm-save-text":"Подтвердить и сохранить","conflict-text":"Запись изменилась, обновите её","copy-link-label":"Копировать ссылку","create-text":"Создать","delete-text":"Удалить","delete-view-text":"Удалить вид","done-configuring-text":"Сохранить","edit-all-text":"Изменить всё","edit-text":"Изменить","empty-record-text":"В этой записи нечего показать","empty-text":"не заполнено","errors-text":"Ошибок","favourite-label":"В избранное","field-label-text":"Название","field-settings-text":"Настройки поля","hidden-text":"Скрыть","hide-rare-text":"Скрыть редкие поля","hint-text":"Подсказка","history-all-text":"Все события","history-changed-many-text":"изменение полей: {n}","history-changed-one-text":"изменение поля «{field}»","history-create-text":"создание записи","history-delete-text":"удаление записи","history-empty-text":"Изменений пока нет","history-failed-text":"Историю не удалось загрузить","history-fields-text":"Только изменения полей","history-publish-text":"публикация записи","history-restore-text":"восстановление записи","history-sealed-text":"Значение скрыто: {fields}","history-text":"История изменений","in-this-group-text":"В этой области","inherited-text":"по умолчанию","keep-editing-text":"Вернуться к правке","last-shared-view-text":"Единственный общий вид","leave-unsaved-text":"Перейти без сохранения","link-copied-label":"Ссылка скопирована","menu-label":"Ещё","move-down-text":"Ниже","move-up-text":"Выше","new-group-title":"Новая область","new-section-title":"Новый раздел","new-view-text":"Новый вид","no-match-text":"Ничего не найдено","open-full-label":"Открыть на всю страницу","personal-layer-text":"Персональный","rare-text":"редкое","read-only-text":"Эту запись можно только смотреть","remove-field-text":"Убрать из области","remove-group-text":"Удалить область","remove-section-text":"Удалить раздел","rename-text":"Переименовать","required-error-text":"Заполните поле","reset-view-ask-text":"Сбросить весь вид?","reset-view-text":"Вернуть общий вид","save-failed-text":"Не удалось сохранить","save-name-text":"Сохранить название","save-text":"Сохранить","section-icon-text":"Значок раздела","sections-label":"Разделы","shared-layer-text":"Для всех","show-rare-text":"Показать редкие поля","shown-text":"Показывать","state-load-failed":"Не удалось загрузить запись","state-loading":"Загрузка записи","state-port-not-connected":"Порт записи не подключён","state-unavailable":"Запись недоступна","unplaced-hint-text":"Поля, которые этот вид не показывает. Перетащите поле в группу или нажмите на глаз, чтобы показать.","unplaced-title":"Скрытые поля","variant-text":"Вид","view-conflict-text":"Вид изменился, он перезагружен","view-denied-text":"Нет права менять этот слой","view-profile-label":"Вид","view-reset-failed-text":"Не удалось сбросить вид","view-save-failed-text":"Не удалось сохранить вид","width-text":"На всю ширину","view-published-text":"Сохранено для всех","view-changed-text":"Вид изменился","save-as-mine-text":"Сохранить как моё","save-as-mine-label-text":"{name} (моё)","publish-view-text":"Сохранить для всех","undo-mine-text":"Отменить мои правки","tab-rename-text":"Название…","tab-icon-text":"Значок…","tab-up-text":"Выше","tab-down-text":"Ниже","tab-hide-text":"Скрыть вкладку","tab-show-text":"Показать вкладку","tab-delete-text":"Удалить вкладку…","tab-menu-text":"Настройки вкладки «{name}»","tab-hidden-text":"Вкладка скрыта","tabs-title":"Вкладки","tabs-hint-text":"Перетащите за ручку, чтобы поменять порядок","add-tab-text":"Вкладка","new-tab-group-title":"Поля","lock-text":"Закрыть для изменений","unlock-text":"Открыть для изменений","locked-text":"Закрыто администратором","field-menu-text":"Настройки поля «{name}»","head-subtitle-on-text":"Показать в шапке","head-subtitle-off-text":"Убрать из шапки","head-status-on-text":"Стадией в шапке","head-status-off-text":"Убрать стадию из шапки","to-tab-text":"На вкладку «{name}»","hide-field-text":"Скрыть «{name}»","show-field-text":"Показать «{name}»","configure-personal-hint-text":"«Сохранить» — только для вас. Общий вид меняет администратор.","configure-admin-hint-text":"«Сохранить» — только для вас, «Сохранить для всех» — для всех.","configure-required-hint-text":"Вид обязательный. Правки видны до ухода со страницы.","new-field-text":"Новое поле…","view-refused-invalid-text":"Вид не сохранён: настройки не подходят","view-refused-shared-denied-text":"Нет права настраивать вид для всех","view-refused-own-text":"Это личный вид, а не вид для всех","view-refused-unknown-text":"Такого вида больше нет","view-refused-required-text":"У этой карточки обязательный вид: его нельзя менять или заменить","view-refused-lock-invalid-text":"Эту настройку нельзя закрыть","view-refused-head-invalid-text":"В заголовке не больше двух полей, а статус — поле со списком значений","view-refused-icon-invalid-text":"Неизвестный значок вкладки","own-view-text":"Мой вид","sections-view-text":"Разделы","sections-auto-text":"Авто","sections-feed-text":"Лента","sections-feed-wide-text":"Оглавление слева","sections-single-text":"Один раздел на экране","section-count-text":"{n} из {count}","section-jump-text":"Разделы записи: {name}, {n} из {count}"}}');
 
 /***/ }
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -846,10 +846,18 @@
       "payload": {
         "type": "object",
         "required": [
-          "id"
+          "id",
+          "picture",
+          "picture_src"
         ],
         "properties": {
-          "id": {}
+          "id": {},
+          "picture": {
+            "type": "number"
+          },
+          "picture_src": {
+            "type": "string"
+          }
         },
         "additionalProperties": true
       },
@@ -2093,6 +2101,18 @@
         "changes": [
           "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); _renderBulkBar places the bar by _placeBulkBar (place row in the head root, else the dock slot) and _syncBulkRow (host data-sf-view-bulk-row, the head's end margin); _bulkResult keeps the marks but for a destructive action and passes the action id; _bulkBarActions takes doneText and icons; head.js toggleAppearance outline, _layStick without the gap, _fitLists (R41), the filter tabs in .sf-bar[data-tabs-bar], _offered (filterWindow.offered); the data-clear path and the table's empty filter change write saved_filter null; first paint: keptShape per size and width bucket in preferences.firstPaint (_keepShape, _scheduleShape), the head skeleton and the phone list take it."
         ]
+      },
+      {
+        "from": "1.44.0",
+        "to": "1.45.0",
+        "changes": [
+          "view round 24 (a): over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81); head.js: the state trigger is a plain «Сохранить» (no icon-end, no aria-haspopup), _saveOpenView replaces _stateMenu, .sf-view-head-reset[data-view-reset] beside it (desktop and phone zone); _applySetting keeps a baseline and shows the value (_showSetting, table looks with keep: false), _commitSettings writes keepKindSetting and settings.save personal per kind at «Сохранить», _dropPending on reset and on another view; index.js _openStoredLayout opens the open view in its stored layout once, when saved views first arrive, the page wrote no layout and no kind is chosen; viewChanged counts pending settings in a personal view; the filter group is «Фильтр» alone, [data-filter-save] holds .sf-view-head-filter-update / -revert and the «save» popover, the phone strip the same buttons; filter:saved ends with .sf-view-head-saved-new (data-act filter-new); the save panel suggests the name (_suggestName) and drops the filter-update link; filter.save selects the new set; _useSaved({quiet}) and the [data-filter-undo-line] status line; _markTrigger/_markOpenTriggers and one open popover; changed compares sorted conditions; words head-save-current-new, head-save-need-conditions, head-filter-undo, head-filter-undo-note; head.css .sf-view-head-filter-save, -filter-undo, -saved-new.",
+          "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; head.js: an sf-settings[data-fields-menu] (look panel, search) bound by for= to .sf-view-head-columns for the board, the cards and the calendar (_recordFieldsItems, _onRecordFieldsChanged through _applySetting; sf-settings-reset applies _recordFieldsNow() kept at sf-settings-opened), the button's word head-fields-tab off the table; _lookItems drops card_fields; _kindSettings gives the calendar event_fields from calendarOptions.eventFields; _openRecord(id, detail, shown) passes picture and picture_src to sf-view-open; js/cards.js forwards them from sf-view-cards-open.",
+          "round 24 integration: _kindChosen set by switchLayout (not the call _openStoredLayout makes, marked by _storedSwitch), _seedPrintedQuery with a view type and changeQuery with patch.view.type; _openStoredLayout tests it in place of query.view.type; lang head-columns «Поля» / «Fields».",
+          "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
+          "round 24 integration: head.js _applySetting commits at once (_commitSettings, _settings cleared) when currentView is null; viewChanged needs a view, so a host without saved views had no «Сохранить» and lost every setting (browser probes view-round-13 D1, view-round-14 C408).",
+          "round 24 integration (first paint): head.css .sf-view-head > sf-settings[data-fields-menu] { display: contents } beside [data-look-menu]; the undefined sf-settings of «Поля» was an empty flex item of the head and took one more row gap (12 / 8) until the Framework's code came (slow-line first paint 18/30: the table moved up at ~22 s)."
+        ]
       }
     ]
   },
@@ -2102,7 +2122,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "327460b718fc8649c397d3f2dd81eb150d3a25d451a4aae3054a0c1bfb8d2837"
+        "sha256": "c1f9ff66a8507ebeaf4de44d512d33e7ae943955256608a2183ba39a9f33f995"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2110,7 +2130,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "58fc1ad8d569881a3aa753ef5e5375ee323a5f93ca5968ba4944d55830e631a8"
+        "sha256": "ba139770eb869b87accff38c68c6e712d0b2da09704a5520bfb89b3923de6136"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2122,11 +2142,11 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "d9314bebd3bfe302fb05becaa8038f8f6cb3f85c709ba48fd9e19680bffdbf72"
+        "sha256": "4eb4d406090bccec7626c0bfda6983c1e34ee3abf2dd67a19af26f639e6cdba9"
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "77458bbfc8d052a33d2e92f19b301839436918b36348011ef9e7ed9ec8ce6102"
+        "sha256": "dec1af668385e45d4eb71530470344a7ea896dafcd1cb6cb38f77c0ece32c302"
       }
     ],
     "generated_runtime": []

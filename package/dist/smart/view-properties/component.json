@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.34.0",
+  "version": "1.35.0",
   "x-history": [
+    {
+      "version": "1.35.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-02",
+      "consumer": "Nothing to change for a host. A record's sections read as one feed (owner decision C456, R47): on a phone every section one after another, under the head the current section's name with «n из N» (it opens the list of sections, a choice scrolls there); on a wide screen the column on the left is the table of contents over the feed (a press scrolls, the selection follows the scroll). A wide record of more than eight sections is read one section at a time, as before. The person chooses in ⋯ → «Разделы» (Авто, Лента or Оглавление слева, Один раздел на экране), kept per list and per width class in SF.Preferences (sf-view-properties/<collection>); switching keeps what was typed. A record that is the page writes the current section in the address (#section) and opens on the section the address names. A choice or choices field of up to three short options (up to 20 characters, no caption) is a row of radios or checks in every editor, the whole record, a group and the window at a value (C165, FK-11); with more options it keeps the dropdown, also in a group sf-form would have drawn as a column of radios (that group is edited in the card's own form until sf-form takes the same rule). Round 24 integration: a short choice keeps its row in every editor (VL-64 with FK-11, option (a), agreed by DEV): its options stay on one line and wrap only where they do not fit, also below 24rem, where the Framework folds them into a column; rows under a group edited in place no longer move. The panel's «⋯» stands while the record loads, so the star and the host's actions do not move when the sections arrive.",
+      "evidence": "control/evidence/2026-12-02-view-r24-integration/README.md"
+    },
     {
       "version": "1.34.0",
       "kind": "minor",
@@ -1194,6 +1201,13 @@
     {
       "name": "cl-dropdown",
       "lazy": true
+    },
+    {
+      "name": "cl-input-choice",
+      "lazy": true,
+      "$comment": [
+        "A short choice is a row of radios or checks in every editor (C165, FK-11)."
+      ]
     },
     {
       "name": "cl-input-lookup",
@@ -2668,6 +2682,16 @@
           "to": "1.34.0",
           "changes": [
             "view round 23 phase B: over the SIMAI Framework group build 23 candidate (ui-source integration/gb23 93b77f94ad38); default.js HEAD_D_STYLE / HEAD_RAILED_STYLE / TITLE_ROW_D_STYLE, the star after the host's actions, renderHeadLine badge size option (1/3 in the panel head), renderSectionTabs wraps the phone tabs in .sf-bar.sf-property-view-tabs-bar (not sticky itself); default.css data-head-d rules, the tabs bar (sticky, bleed, the head's line off), the row-gap defaults --sf-space-1/3, the value cell's line inset (FK-7) with the framed-value exception beside the label, .sf-property-view-scroll position relative and one gutter edge below 48rem; set-fields.js SET_FIELD_TYPES and SET_CONTROLS complex, percentTemplate, currencyDisplayOf, gap-1/3 row actions; money.js currencyOf(code, locale, display), formatMoney(..., display)."
+          ]
+        },
+        {
+          "from": "1.34.0",
+          "to": "1.35.0",
+          "changes": [
+            "view round 24 d over the SIMAI Framework pair ui-a2bff293ba2a (ui-source bb3b4cd81): C456 sectionsFeed / sectionsViewChoice / setSectionsView (SF.Preferences sf-view-properties/<collection> {v, sections: {wide, phone}}), the ⋯ entry sections-view with its submenu, scroll-spy on the feed's scroller, _scrollToSection, the address #section on a record page, openSectionJump; a record page read as the feed keeps the column; a host that writes sections-as keeps its layout and its head (no «Разделы» in ⋯ there); default.js renderFeed, renderFeedBar (.sf-bar.sf-property-view-tabs-bar.sf-property-view-feed-bar), feedBarDrawn, lineTabs / phone list / level off in the feed; default.css feed, heading and pinned line; FK-11 js/choice-row.js (isRowChoice, formListsOtherwise, renderChoiceRow: sf-input-choice appearance list), field-value.js draws it in every editor, formDraws leaves a group with any choice sf-form would draw as its own group of radios or checks to the card's own form (the same look at every width); relation cl-input-choice (lazy).",
+            "round 24 integration: default.css .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options { flex-direction: row } in every editor (VL-64 vs FK-11 option (a), DEV msg-b62663d4).",
+            "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
+            "round 24 integration (first paint): default.js renderMenuControl draws «⋯» while the record loads (context.menuOnTheWay: data-state loading, no record, not arranging, not the history, no host sections-as) since a record of more than one section has «Разделы» (C456); the star moved 32 px left when the sections came (first-paint gate, panel and panel-closed at 390)."
           ]
         }
       ]

@@ -92,11 +92,39 @@
   .sf-view-cards[data-fit="contain"] .sf-view-cards__image { object-fit: contain; }
 
   /* C443 (R15, VL-114): a browsing cover -- one bar a picture at its foot,
-     the shown one in full white; «Ещё N фото» over the last one on the
+     the shown one in full white; "N more photos" over the last one on the
      scrim; a touch swipes sideways while the page still scrolls up and down.
      The pictures are any colour, so the marks are white over a black edge
      (the alpha ladder: ink 64, fill 16, scrim 48; black 12 is a kept alias). */
   .sf-view-cards__cover[data-browse] { touch-action: pan-y; }
+
+  /* The picture marks, owner's choice E (control/evidence/2026-12-01-study-view-card-dots):
+     thin segments just above the photo's bottom edge over a soft shade only beneath them, no
+     pill, no outline. Hidden at rest; shown while a mouse is over the card (it scrubs), on
+     keyboard focus, and on a touch while a finger browses, a short time after a swipe and as
+     a short hint when the card first comes on screen (data-live, set by the cards). */
+  .sf-view-cards__marks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--sf-duration-normal) linear;
+  }
+
+  @media (hover: hover) {
+    .sf-view-cards__card:hover .sf-view-cards__marks { opacity: 1; }
+  }
+
+  .sf-view-cards__card:focus-visible .sf-view-cards__marks,
+  .sf-view-cards__cover[data-live] .sf-view-cards__marks { opacity: 1; }
+
+  .sf-view-cards__shade {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: var(--sf-space-2);
+    background: linear-gradient(to top, var(--sf-black--alfa-28), transparent);
+  }
 
   .sf-view-cards__bars {
     position: absolute;
@@ -104,18 +132,21 @@
     inset-block-end: var(--sf-space-1\/4);
     display: flex;
     gap: var(--sf-space-1\/4);
-    pointer-events: none;
   }
 
   .sf-view-cards__bar {
     flex: 1 1 0;
     block-size: var(--sf-a2);
     border-radius: var(--sf-a2);
-    background: var(--sf-white--alfa-64);
-    box-shadow: 0 0 0 var(--sf-px) var(--sf-black--alfa-16);
+    background: var(--sf-white--alfa-80);
+    transition: background-color var(--sf-duration-fast) linear;
   }
 
   .sf-view-cards__bar[data-on] { background: var(--sf-white); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-view-cards__marks, .sf-view-cards__bar { transition: none; }
+  }
 
   .sf-view-cards__extra {
     position: absolute;
@@ -223,7 +254,7 @@
     line-height: var(--sf-text-height-1);
   }
 
-  /* Up to four «Кратко» fields, one under the other, each its label over
+  /* Up to four "Summary" fields, one under the other, each its label over
      its value (owner decision D3, 2026-11-21; it was two columns of values
      pushed to the card's foot, VC-1 / R8-1, where a long client fell into a
      narrow second column and a value beside its label broke into syllables).
@@ -307,7 +338,7 @@
     color: var(--sf-on-surface);
   }
 
-  /* Phone (C306, q-phone В): by the grid's own width, so a printed grid and
+  /* Phone (C306, q-phone variant B): by the grid's own width, so a printed grid and
      the drawn one lay out the same. */
   @container (max-width: 599.98px) {
     .sf-view-cards__grid { grid-template-columns: minmax(0, 1fr); }

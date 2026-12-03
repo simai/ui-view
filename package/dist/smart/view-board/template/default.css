@@ -199,7 +199,7 @@
     grid-column: 2 / -1;
   }
 
-  /* Up to four «Кратко» fields in two columns: text at the start, numbers and dates at the end. */
+  /* Up to four "Summary" fields in two columns: text at the start, numbers and dates at the end. */
   .sf-view-board__fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -312,7 +312,7 @@
   .sf-view-board[data-size="1"] .sf-view-board__switch-row { min-block-size: var(--sf-ui-1--control-height); }
   .sf-view-board__switch-row .sf-tabs-main-container { display: none; }
 
-  /* S-A 4: «Выбрать» at the end of the lane tabs' row, the tabs scroll in
+  /* S-A 4: "Select" at the end of the lane tabs' row, the tabs scroll in
      the rest of it. */
   .sf-view-board__switch-row {
     display: flex;
@@ -327,7 +327,7 @@
 
   /* S-A 4 (draft «Touch screens» 4): a phone layout under a fine pointer (a
      narrow desktop window) reserves no slot for a box nobody sees: the box
-     column goes until the choosing mode («Выбрать», Space) brings the boxes;
+     column goes until the choosing mode ("Select", Space) brings the boxes;
      the title starts where the fields do (an empty 28 px gap before). */
   @media not (pointer: coarse) {
     .sf-view-board[data-phone]:not([data-selecting]) .sf-view-board__box { display: none; }

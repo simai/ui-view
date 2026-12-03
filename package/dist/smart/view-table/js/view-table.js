@@ -1024,7 +1024,7 @@ class SfTable extends TableElement {
       // no longer the price of leaving it to the kit (Larena
       // storage QA, 2026-10-22). The icon in the actions column
       // (gone with variant В, C146 (5); kept for list rows)
-      // says the same with `status: 'error'` (decided 2026-10-23,
+      // says the same with `status: 'danger'` (decided 2026-10-23,
       // control/VISUAL-DECISIONS.md «Разрушительное действие
       // строкой»): one act must not look like two on the two
       // surfaces of one row, and with the column's default
@@ -1039,7 +1039,7 @@ class SfTable extends TableElement {
           size: '1',
           appearance: 'ghost',
           scheme: 'on-surface',
-          status: 'error',
+          status: 'danger',
           icon: 'delete',
           ariaLabel: this.text('deleteActionText'),
           value: 'delete'
@@ -2166,16 +2166,45 @@ class SfTable extends TableElement {
     const field = kind === "focus" ? "_focusRowKey" : "_pointerRowKey";
     const next = key ? String(key) : null;
     if (this[field] === next) return;
+    const before = this[field];
     this[field] = next; // V-R53 (4), perf study item 6 (DEV msg-b241f096): only the actions
     // column draws a row's buttons (actionsShownFor). Without it -- every
     // action in the «≡» menu, or the buttons shown in every row -- the
     // row under the pointer changes nothing on screen, and the whole
     // table was drawn again for each row the pointer crossed (~50 ms).
 
-    if (!this.drawsRowActionButtons()) return; // The buttons of one row, not the table's layout: no measuring after it.
+    if (!this.drawsRowActionButtons()) return; // Only the two rows' actions cells are drawn again: the row left and
+    // the row come to (round 24 integration; the whole table was drawn
+    // for each, ~50 ms a row, perf study 2026-11-29 section 1). A row
+    // whose cell is not on screen has nothing to draw; a cell drawn some
+    // other way falls back to the table's update.
+
+    if (this.redrawRowActions([before, next])) return; // The buttons of one row, not the table's layout: no measuring after it.
 
     this._layoutUnchanged = true;
     this.requestComponentUpdate("row-actions");
+  } // Draws the actions cells of the rows with these keys again, each through
+  // its own drawing (the template's actionsCell). Answers false when a row
+  // on screen has an actions cell without one.
+
+
+  redrawRowActions(keys) {
+    const table = this.refs.table?.value;
+    if (!table) return false;
+    const cells = [];
+
+    for (const key of keys) {
+      if (key === null || key === undefined || key === "") continue;
+      const row = [...table.querySelectorAll(":scope > tbody > tr[data-row-id]")].find(one => one.dataset.rowId === String(key));
+      const cell = row?.querySelector(':scope > td[data-key="actions"]');
+      if (!row || !cell) continue;
+      if (typeof cell._sfActionsDraw !== "function") return false;
+      cells.push(cell);
+    }
+
+    for (const cell of cells) cell._sfActionsDraw();
+
+    return true;
   } // Whether a row's buttons depend on the row a person is on: the actions
   // column is drawn, and its buttons are not shown in every row.
 
@@ -6573,34 +6602,61 @@ class SfTable extends TableElement {
       type: "switch",
       text: this.text(word),
       value: view[id] === true
-    }); // «На телефоне» (R3, VL-102, VL-82): one list for the computer and the
-    // phone -- the box is the column on a computer, the Framework's switch
-    // (sf-settings phoneSwitch) the field in the phone row. A column the
-    // phone row cannot take (the title, a system column) has none. The
-    // second list «в строке записи» is gone.
+    }); // R18 (owner decision C457, variant B of the r22 choices study): the
+    // computer and the phone are tabs «Компьютер» / «Телефон» in the
+    // window's header -- sf-settings draws its groups as sf-tabs in the
+    // header, in place of the title -- each with one column of boxes.
+    // «Компьютер»: the columns, shown or not, ordered and pinned.
+    // «Телефон»: the fields of the phone row; the title and the state are
+    // always there (ticked, unavailable), no pin and no order (the row's
+    // own). It replaces the per-row «На телефоне» switch (R3, VL-82),
+    // which the owner read as tied to the box beside it. A table whose
+    // phone row can take no field keeps one list «Поля».
 
 
     const phone = this.phoneColumns();
     const phoneKeys = new Set(phone.map(column => String(column.key)));
     const shown = new Set(this.phoneShownKeys());
-
-    for (const option of options) {
-      if (phoneKeys.has(option.id)) option.phone = shown.has(option.id);else option.phoneSwitch = false;
-    }
-
+    const system = new Set(this.getColumnItems().filter(column => column?.key && (column.system || SYSTEM_COLUMN_KEYS.has(column.key))).map(column => String(column.key)));
+    const phoneOptions = options.filter(option => !system.has(option.id)).map(({
+      id,
+      text
+    }) => phoneKeys.has(id) ? {
+      id,
+      text,
+      checked: shown.has(id)
+    } : {
+      id,
+      text,
+      checked: true,
+      disabled: true
+    });
+    const devices = phone.length > 0;
+    const fields = {
+      id: "columns",
+      type: "fields",
+      text: this.text("settingsFieldsTab"),
+      sortable: true,
+      pinnable: true,
+      options
+    };
     const items = [{
       type: "group",
-      text: this.text("settingsFieldsTab"),
+      text: this.text(devices ? "settingsDesktopTab" : "settingsFieldsTab"),
+      items: [fields]
+    }, ...(devices ? [{
+      type: "group",
+      text: this.text("settingsPhoneTab"),
       items: [{
-        id: "columns",
+        type: "heading",
+        text: this.text("settingsPhoneHeading")
+      }, {
+        id: "phone-columns",
         type: "fields",
-        text: this.text("settingsFieldsTab"),
-        sortable: true,
-        pinnable: true,
-        phoneSwitch: phone.length > 0,
-        options
+        text: this.text("settingsPhoneTab"),
+        options: phoneOptions
       }]
-    }, {
+    }] : []), {
       type: "group",
       text: this.text("settingsViewTab"),
       items: [{
@@ -6620,8 +6676,11 @@ class SfTable extends TableElement {
     // gear duplicates «Колонки» there.
     // VR14-5: its one group's rows stand alone, so «Поля» is not said
     // twice (the group's heading over the fields list's own).
+    // With the device tabs the two lists stay groups: they are the tabs.
 
-    if (this.hasAttribute("data-sf-columns-only")) items.splice(0, items.length, ...items[0].items);
+    if (this.hasAttribute("data-sf-columns-only")) items.splice(0, items.length, ...(devices ? items.slice(0, 2) : items[0].items)); // The tab each group is, in order, for the tab the window stands on.
+
+    this._settingsGroups = items.every(item => item.type === "group") ? items.map(item => item.items.some(one => one.id === "phone-columns") ? "phone" : item.items.some(one => one.id === "columns") ? "columns" : "view") : ["columns"];
     const key = JSON.stringify(items);
     if (this._settingsItems?.key !== key) this._settingsItems = {
       key,
@@ -6632,20 +6691,19 @@ class SfTable extends TableElement {
   // after a change the table took otherwise or not at all.
 
 
-  tableSettingsColumns() {
-    const items = this.tableSettingsItems();
-    const columns = (items.find(item => item.id === "columns") ?? items[0].items[0]).options;
+  tableSettingsColumns(id = "columns") {
+    const list = items => items.flatMap(item => item.type === "group" ? list(item.items) : [item]);
+
+    const columns = list(this.tableSettingsItems()).find(item => item.id === id)?.options ?? [];
     return columns.map(({
-      id,
+      id: key,
       checked,
-      pinned,
-      phone
+      pinned
     }) => ({
-      id,
+      id: key,
       checked,
-      pinned,
-      ...(typeof phone === "boolean" ? {
-        phone
+      ...(typeof pinned === "boolean" ? {
+        pinned
       } : {})
     }));
   } // A setting a person changed in the panel, applied as the window's own
@@ -6662,7 +6720,12 @@ class SfTable extends TableElement {
       id,
       value
     } = event.detail ?? {};
-    if (id === "columns" && this.applyPhoneSetting(value)) return this.settleColumnsSetting(settings);
+
+    if (id === "phone-columns") {
+      this.applyPhoneSetting(value);
+      return this.settleColumnsSetting(settings, "phone-columns");
+    }
+
     if (id === "columns") this.applyColumnsSetting(value);else if (String(id ?? "").startsWith("phone:")) {
       const key = String(id).slice(6);
       const keys = new Set(this.phoneShownKeys());
@@ -6683,21 +6746,21 @@ class SfTable extends TableElement {
     if (id === "columns") this.settleColumnsSetting(settings);
   }
 
-  settleColumnsSetting(settings) {
+  settleColumnsSetting(settings, id = "columns") {
     requestAnimationFrame(() => {
-      if (settings?.isConnected) settings.setValue?.("columns", this.tableSettingsColumns());
+      if (settings?.isConnected) settings.setValue?.(id, this.tableSettingsColumns(id));
     });
-  } // R3 (VL-102): a «На телефоне» switch of the one list -- the phone row's
-  // fields, kept for this table as the former second list kept them. True
-  // when the change was a switch.
+  } // R18 (C457): the «Телефон» tab's boxes -- the phone row's fields, kept
+  // for this table. The title and the state are not the person's to take
+  // off. True when the phone row changed.
 
 
   applyPhoneSetting(value = []) {
     const candidates = this.phoneColumns().map(column => String(column.key));
-    const asked = (Array.isArray(value) ? value : []).filter(one => typeof one?.phone === "boolean" && candidates.includes(String(one.id)));
+    const asked = (Array.isArray(value) ? value : []).filter(one => candidates.includes(String(one?.id)));
     if (!asked.length) return false;
     const now = new Set(this.phoneShownKeys());
-    const on = new Set(asked.filter(one => one.phone).map(one => String(one.id)));
+    const on = new Set(asked.filter(one => one.checked).map(one => String(one.id)));
     if (asked.every(one => now.has(String(one.id)) === on.has(String(one.id)))) return false;
     const keys = new Set(now);
 
@@ -6738,17 +6801,27 @@ class SfTable extends TableElement {
     return this.commitColumnSettings("column-order");
   } // The tab the panel stands on: its groups are tabs (a search and a fields
   // list), «Поля» first.
+  // With the device tabs (C457) «Компьютер», «Телефон», then «Вид».
 
 
   settingsTabOf(settings) {
     const tabs = settings?.querySelector?.(".sf-settings-panel-tabs");
-    return Number(tabs?.getAttribute("active-index") ?? 0) === 1 ? "view" : "fields";
-  }
+    return (this._settingsGroups ?? ["columns"])[Number(tabs?.getAttribute("active-index") ?? 0)] ?? "columns";
+  } // «Сбросить» on «Телефон» puts back the phone row the window opened with.
+
 
   onTableSettingsReset(event) {
     event.stopPropagation();
     event.preventDefault();
-    if (this.settingsTabOf(event.currentTarget) === "view") this.resetTableView();else this.restoreColumnSettingsOnOpen();
+    const tab = this.settingsTabOf(event.currentTarget);
+    if (tab === "view") this.resetTableView();else if (tab === "phone") {
+      this.setTableView({
+        phoneFields: this._phoneFieldsOnOpen ?? null
+      }, {
+        everywhere: false
+      });
+      this.settleColumnsSetting(event.currentTarget, "phone-columns");
+    } else this.restoreColumnSettingsOnOpen();
   } // The window opens again on the tab it was closed on.
 
 
@@ -6771,12 +6844,16 @@ class SfTable extends TableElement {
     await customElements.whenDefined("sf-settings");
     await settings.whenRendered?.();
     if (!settings.isConnected) return;
-    const view = this._settingsTab === "view";
-    const answer = await settings.show?.(view ? "density" : "columns");
+    const tab = (this._settingsGroups ?? []).includes(this._settingsTab) ? this._settingsTab : "columns";
+    const answer = await settings.show?.({
+      view: "density",
+      phone: "phone-columns"
+    }[tab] ?? "columns");
 
     if (answer?.outcome === "unavailable" && answer.reason === "no-trigger" && settings.isConnected) {
       settings.toggle?.(this.state.contextMenu?.anchor ?? this);
-      if (view) settings.chooseGroup?.(1);
+      const at = (this._settingsGroups ?? []).indexOf(tab);
+      if (at > 0) settings.chooseGroup?.(at);
     }
 
     this.settingsBesideGear(settings);
@@ -7333,10 +7410,13 @@ class SfTable extends TableElement {
   get tableView() {
     const key = this.viewPreferenceKey;
     const general = preferences()?.read(GENERAL_TABLE_PREFERENCE)?.view ?? {};
-    const own = key ? preferences()?.read(key)?.view ?? {} : this._sessionView ?? {};
+    const own = key ? preferences()?.read(key)?.view ?? {} : this._sessionView ?? {}; // R19 (VL-115): a look changed in the list's «Вид» and not saved yet
+    // is shown over the kept one (setTableView keep: false).
+
     return { ...TABLE_VIEW_DEFAULTS,
       ...general,
-      ...own
+      ...own,
+      ...(this._pendingView ?? {})
     };
   } // The density a person chose in the gear's «Вид», or none.
 
@@ -7345,7 +7425,7 @@ class SfTable extends TableElement {
     const key = this.viewPreferenceKey;
     const general = preferences()?.read(GENERAL_TABLE_PREFERENCE)?.view ?? {};
     const own = key ? preferences()?.read(key)?.view ?? {} : this._sessionView ?? {};
-    const density = own.density ?? general.density; // A stored «Просторно» (before D4) reads as the nearest, «Обычные».
+    const density = this._pendingView?.density ?? own.density ?? general.density; // A stored «Просторно» (before D4) reads as the nearest, «Обычные».
 
     if (density === "spacious") return "normal"; // «Широкие» is the third step (C446).
 
@@ -7644,11 +7724,28 @@ class SfTable extends TableElement {
   // tables (owner decision C408): it is written to the person's tables and
   // taken off this one, so this one follows them. everywhere: false keeps
   // it for this table alone (a host's own choice; no row offers it).
+  // R19 (VL-115, view round 24): keep: false shows the look without
+  // writing it anywhere -- a change in the list's «Вид» that waits for
+  // «Сохранить»; commitPendingView() writes it, clearPendingView() drops it.
 
 
   setTableView(patch = {}, {
-    everywhere = true
+    everywhere = true,
+    keep = true
   } = {}) {
+    if (!keep) {
+      this._pendingView = { ...(this._pendingView ?? {}),
+        ...patch
+      };
+      this.applyTableView();
+      this.requestComponentUpdate("table-view");
+      this.emitTableEvent("view-change", Object.freeze({
+        view: this.tableView,
+        everywhere: false
+      }));
+      return this;
+    }
+
     const key = this.viewPreferenceKey;
 
     if (everywhere || !key) {
@@ -7693,6 +7790,23 @@ class SfTable extends TableElement {
       everywhere
     }));
     return this;
+  } // R19 (VL-115): the pending look written as the person's (in all their
+  // tables, C408), or dropped and the kept look drawn again.
+
+
+  commitPendingView() {
+    const pending = this._pendingView;
+    this._pendingView = null;
+    if (pending && Object.keys(pending).length) this.setTableView(pending);
+    return this;
+  }
+
+  clearPendingView() {
+    if (!this._pendingView) return this;
+    this._pendingView = null;
+    this.applyTableView();
+    this.requestComponentUpdate("table-view");
+    return this;
   }
 
   resetTableView() {
@@ -7701,6 +7815,7 @@ class SfTable extends TableElement {
       view: {}
     });
     this._sessionView = null;
+    this._pendingView = null;
     this.applyTableView();
     this.requestComponentUpdate("table-view");
     return this;
@@ -8533,6 +8648,7 @@ class SfTable extends TableElement {
 
     if (data.menu === 'table-settings') {
       this._columnSettingsOnOpen = JSON.parse(JSON.stringify(this.getColumnSettings() || {}));
+      this._phoneFieldsOnOpen = this.phoneFields;
     }
 
     this.set({
@@ -11750,12 +11866,23 @@ class ActionsCellDirective extends lit_directive_js__WEBPACK_IMPORTED_MODULE_1__
     return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   }
 
-  update(part, [content, host]) {
+  update(part, [draw, host]) {
     // A cell never drawn into stays bare; once drawn, Lit's own part
-    // empties it.
-    if (content !== lit__WEBPACK_IMPORTED_MODULE_0__.nothing || part.element.childNodes.length) (0,lit__WEBPACK_IMPORTED_MODULE_0__.render)(content, part.element, {
-      host
-    });
+    // empties it. The cell keeps its own drawing (round 24 integration,
+    // perf study 2026-11-29 section 1): the row under the pointer draws
+    // its buttons through it alone (sf-view-table redrawRowActions), not
+    // the whole table (~50 ms for each row the pointer crossed).
+    const cell = part.element;
+
+    cell._sfActionsDraw = () => {
+      const content = typeof draw === "function" ? draw() : draw;
+      if (content !== lit__WEBPACK_IMPORTED_MODULE_0__.nothing || cell.childNodes.length) (0,lit__WEBPACK_IMPORTED_MODULE_0__.render)(content, cell, {
+        host
+      });
+    };
+
+    cell._sfActionsDraw();
+
     return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   }
 
@@ -11779,9 +11906,9 @@ function rowStrings(kinds) {
       // .sf-icon inside the box (sf-checkbox's own template does the
       // same with sf-icon); without it a checked row showed a filled
       // box and no tick (DEV recipes p1, 2026-11-15).
-      '><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true" .textContent=', ROW_HOLE, '></i></span></label>');
+      '><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true" .textContent=', ROW_HOLE, '></i></span></label>');
     } else if (kind === 'menu') {
-      pieces.push('<button type="button" class=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' value="menu" data-sf-row-menu @click=', ROW_HOLE, '><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true">menu</i></button>');
+      pieces.push('<button type="button" class=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' value="menu" data-sf-row-menu @click=', ROW_HOLE, '><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true">menu</i></button>');
     } else if (kind === 'text') {
       pieces.push('<span class=', ROW_HOLE, ' title=', ROW_HOLE, ' .textContent=', ROW_HOLE, '></span>');
     } else if (kind === 'time') {
@@ -12006,7 +12133,7 @@ function renderTableTemplate(context) {
                 @click=${event => {
       event.stopPropagation();
       component.openRowMenu(event, row);
-    }}><i class="sf-icon sf-icon--weight-regular pointer-event-none" aria-hidden="true">menu</i></button></span>`;
+    }}><i class="sf-icon sf-icon--weight-regular pointer-events-none" aria-hidden="true">menu</i></button></span>`;
   } // The amount of a record row (C259): the first money (else number)
   // column's value, as its cell shows it.
 
@@ -12312,7 +12439,7 @@ function renderTableTemplate(context) {
           kinds.push('empty');
         } else if (column.key === 'actions') {
           kinds.push('actions');
-          values.push(actionsCell(fullCell(row, column), component));
+          values.push(actionsCell(() => fullCell(row, column), component));
         } else {
           kinds.push('node');
           values.push(fullCell(row, column, cellKinds[cellIndex]));
@@ -12881,7 +13008,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "c1f17ed5a348"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-table","tag":"sf-view-table","version":"1.41.0","kind":"leaf","settings":{"selectable":{"type":"boolean","default":true},"settings":{"type":"boolean","default":true},"actions":{"type":"boolean","default":true},"row-actions":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":true},"filter-templates":{"type":"boolean","default":true},"settings-menu":{"type":"boolean","default":true},"pagin":{"type":"boolean","default":false},"filter-text":{"type":"string","default-from":"runtime.filter-text"},"clear-text":{"type":"string","default-from":"runtime.clear-text"},"search-placeholder":{"type":"string","default-from":"runtime.search-placeholder"},"create-text":{"type":"string","default-from":"runtime.create-text"},"pagination-total":{"type":"number","default":10,"integer":true,"min":0},"pagination-page-size":{"type":"number","default":10,"integer":true,"min":1,"max":100},"page-sizes":{"type":"string","default":"10,20,30,40"},"context-menu-columns":{"type":"number","default":1,"integer":true,"min":1,"max":4},"remember-widths":{"type":"boolean","default":false},"table-settings-key":{"type":"string","default":""},"data-state":{"type":"enum","values":["auto","loading","ready","populated","empty","error"],"default":"auto","x-alias":{"populated":"ready"}},"loading-text":{"type":"string","default-from":"runtime.loading-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"empty-description":{"type":"string"},"error-text":{"type":"string","default-from":"runtime.error-text"},"retry-text":{"type":"string","default-from":"runtime.retry-text"},"toolbar":{"type":"boolean","default":true},"stripes":{"type":"boolean","default":false},"pin-column-label":{"type":"string","default-from":"runtime.pin-column-label"},"unpin-column-label":{"type":"string","default-from":"runtime.unpin-column-label"},"column-move-label":{"type":"string","default-from":"runtime.column-move-label"},"column-search-placeholder":{"type":"string","default-from":"runtime.column-search-placeholder"},"column-search-empty-text":{"type":"string","default-from":"runtime.column-search-empty-text"},"vertical-scroll":{"type":"enum","values":["self","page"],"default":"self"},"filter-apply-text":{"type":"string","default-from":"runtime.filter-apply-text"},"layout":{"type":"enum","values":["auto","table","list"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"list-fields":{"type":"number","default":3},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"preferences-key":{"type":"string","default":""},"row-actions-visible":{"type":"enum","values":["hover","always"],"default":"hover"},"drag-rows":{"type":"boolean","default":false},"row-reorder":{"type":"boolean","default":false},"inline-edit":{"type":"boolean","default":false},"total":{"type":"number","default":0},"row-offset":{"type":"number","default":0},"active-filter-fields":{"type":"list","entries":{"key":"id"}},"bulk-actions":{"type":"list"},"columns":{"type":"list","of":{"key":"string","label":"string"}},"create-items":{"type":"list"},"filter-fields":{"type":"list"},"rows":{"type":"list","entries":{"key":"id","changes":"revision"},"of":{"id":"id","revision":{"type":"string","optional":true}}},"table-data":{"type":"object"},"table-settings":{"type":"object"},"templates":{"type":"list"},"toolbar-actions":{"type":"list"},"sort":{"type":"list","of":{"key":"string","direction":{"type":"enum","values":["asc","desc"]}},"controlled":true},"totals":{"type":"object"},"current":{"type":"string","default":""}},"values":{"selected":{"type":"id","optional":true},"selection":{"type":"list","default":[]}},"events":{"select":{"carries":{"ids":"list"}},"apply":{"carries":{"action":"string","scope":{"type":"enum","values":["entry","selection","filter"]},"ids":"list","revisions":{"type":"object","optional":true}}},"save":{"carries":{"kind":{"type":"enum","values":["columns"]},"reason":"string","column-settings":{"type":"object"},"table-settings-key":{"type":"string"}}},"column-settings-reset":{"carries":{"target":{"type":"enum","values":["personal"]},"table-settings-key":{"type":"string","nullable":true}},"own-verb":true},"create":{"carries":{"item":{"type":"string","nullable":true,"optional":true}}},"filter-change":{"carries":{"template-key":{"type":"string"},"template-label":{"type":"string"},"values":{"type":"object"},"tags":{"type":"object"}},"own-verb":true},"query":{"carries":{"reason":"string","context":"object","sequence":{"type":"number","integer":true}}},"refresh":{"carries":{}},"search-change":{"carries":{"search":"string"},"own-verb":true},"sort-change":{"carries":{"key":{"type":"string","schema":{"minLength":1}},"direction":{"type":"enum","values":["asc","desc",null],"nullable":true}},"own-verb":true},"template-delete":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"template-save":{"carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"own-verb":true},"template-select":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"toolbar-action":{"carries":{"action":"string","href":{"type":"string","nullable":true,"optional":true}},"cancelable":true,"own-verb":true},"reference-open":{"carries":{"field":"string","value":"object","href":"string"},"cancelable":true,"own-verb":true},"expand":{"carries":{"id":"id","expanded":{"type":"boolean","optional":true}}},"load-more":{"carries":{"direction":{"type":"enum","values":["after"]},"parent":{"type":"id","nullable":true},"cursor":{"type":"string","nullable":true}}},"rows-drag":{"carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"source":{"type":"string","nullable":true}},"own-verb":true},"move":{"carries":{"ids":"list","before":{"type":"id","nullable":true},"order":"list"}},"cell-set":{"carries":{"id":"object","key":"string","value":"object","revision":"object"},"own-verb":true},"view-change":{"carries":{"view":"object","everywhere":"boolean"},"own-verb":true},"window":{"carries":{"first":{"type":"number","integer":true},"last":{"type":"number","integer":true}},"own-verb":true},"layout-change":{"carries":{"layout":{"type":"enum","values":["list","table"]}},"own-verb":true},"open":{"carries":{"id":"id","newTab":"boolean"},"own-verb":true}},"actions":{"add-rows":{"with":{"rows":"list"}},"apply-query-result":{"with":{"sequence":{"type":"number","integer":true,"schema":{"minimum":1}},"rows":"list"}},"clear-selection":{},"request-action-intent":{"with":{"action-id":{"type":"string","schema":{"minLength":1}},"record-ids":{"type":"list","schema":{"items":{"type":["string","integer"],"minLength":1},"minItems":1}}},"emits":"apply"},"request-create-intent":{"with":{"item-id":{"type":"string","optional":true,"nullable":true}},"emits":"create"},"request-retry":{"emits":"refresh"},"set-sort":{"with":{"key":{"type":"string","nullable":true},"direction":{"type":"enum","values":["asc","desc"],"nullable":true}}},"toggle-tree-row":{"with":{"row":"object"},"emits":"expand"},"request-tree-more":{"with":{"row":"object"},"emits":"load-more"},"focus-row":{"with":{"id":"id"}},"set-layout":{"with":{"layout":{"type":"enum","values":["list","table"]}},"emits":"layout-change"},"scroll-to-row":{"with":{"id":"id"}}},"port":{"id":"simai.dataview-port","version":"1.0.0","contract":"src/core/contracts/ports/simai.dataview-port/1.0.0/port.json"},"presentation":{"skeleton":{"late":["rows"]}},"host-states":{"data-sf-view-stripes":"boolean","data-sf-page-scroll":"boolean"},"css-variables":{"--sf-view-table-row-block-size":{"type":"length","state":"default"},"--sf-view-table-head-block-size":{"type":"length","state":"default"},"--sf-view-table-edge":{"type":"length","state":"default"},"--sf-view-table-line-color":{"type":"color","state":"default"},"--sf-view-table-head-color":{"type":"color","state":"default"},"--sf-view-table-row-background-color":{"type":"color","state":"default"},"--sf-view-table-selected-background-color":{"type":"color","state":"default"},"--sf-view-table-title-lines":{"type":"integer","state":"default"},"--sf-table-row-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-block-size-1":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1":{"type":"length","state":"default"},"--sf-table-head-block-size-1/2":{"type":"length","state":"default"},"--sf-table-head-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1/2":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-gap":{"type":"length","state":"default"},"--sf-table-head--background-color":{"type":"color","state":"default"},"--sf-table-row--background-color":{"type":"color","state":"default"},"--sf-table--cell-spacing":{"type":"length","state":"default"},"--sf-table-cell--line-clamp":{"type":"number","state":"default"},"--sf-table-context-menu--z-index":{"type":"number","state":"open"},"--sf-table-context-menu--max-width":{"type":"length","state":"open"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-table","tag":"sf-view-table","version":"1.42.0","kind":"leaf","settings":{"selectable":{"type":"boolean","default":true},"settings":{"type":"boolean","default":true},"actions":{"type":"boolean","default":true},"row-actions":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":true},"filter-templates":{"type":"boolean","default":true},"settings-menu":{"type":"boolean","default":true},"pagin":{"type":"boolean","default":false},"filter-text":{"type":"string","default-from":"runtime.filter-text"},"clear-text":{"type":"string","default-from":"runtime.clear-text"},"search-placeholder":{"type":"string","default-from":"runtime.search-placeholder"},"create-text":{"type":"string","default-from":"runtime.create-text"},"pagination-total":{"type":"number","default":10,"integer":true,"min":0},"pagination-page-size":{"type":"number","default":10,"integer":true,"min":1,"max":100},"page-sizes":{"type":"string","default":"10,20,30,40"},"context-menu-columns":{"type":"number","default":1,"integer":true,"min":1,"max":4},"remember-widths":{"type":"boolean","default":false},"table-settings-key":{"type":"string","default":""},"data-state":{"type":"enum","values":["auto","loading","ready","populated","empty","error"],"default":"auto","x-alias":{"populated":"ready"}},"loading-text":{"type":"string","default-from":"runtime.loading-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"empty-description":{"type":"string"},"error-text":{"type":"string","default-from":"runtime.error-text"},"retry-text":{"type":"string","default-from":"runtime.retry-text"},"toolbar":{"type":"boolean","default":true},"stripes":{"type":"boolean","default":false},"pin-column-label":{"type":"string","default-from":"runtime.pin-column-label"},"unpin-column-label":{"type":"string","default-from":"runtime.unpin-column-label"},"column-move-label":{"type":"string","default-from":"runtime.column-move-label"},"column-search-placeholder":{"type":"string","default-from":"runtime.column-search-placeholder"},"column-search-empty-text":{"type":"string","default-from":"runtime.column-search-empty-text"},"vertical-scroll":{"type":"enum","values":["self","page"],"default":"self"},"filter-apply-text":{"type":"string","default-from":"runtime.filter-apply-text"},"layout":{"type":"enum","values":["auto","table","list"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"list-fields":{"type":"number","default":3},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"preferences-key":{"type":"string","default":""},"row-actions-visible":{"type":"enum","values":["hover","always"],"default":"hover"},"drag-rows":{"type":"boolean","default":false},"row-reorder":{"type":"boolean","default":false},"inline-edit":{"type":"boolean","default":false},"total":{"type":"number","default":0},"row-offset":{"type":"number","default":0},"active-filter-fields":{"type":"list","entries":{"key":"id"}},"bulk-actions":{"type":"list"},"columns":{"type":"list","of":{"key":"string","label":"string"}},"create-items":{"type":"list"},"filter-fields":{"type":"list"},"rows":{"type":"list","entries":{"key":"id","changes":"revision"},"of":{"id":"id","revision":{"type":"string","optional":true}}},"table-data":{"type":"object"},"table-settings":{"type":"object"},"templates":{"type":"list"},"toolbar-actions":{"type":"list"},"sort":{"type":"list","of":{"key":"string","direction":{"type":"enum","values":["asc","desc"]}},"controlled":true},"totals":{"type":"object"},"current":{"type":"string","default":""}},"values":{"selected":{"type":"id","optional":true},"selection":{"type":"list","default":[]}},"events":{"select":{"carries":{"ids":"list"}},"apply":{"carries":{"action":"string","scope":{"type":"enum","values":["entry","selection","filter"]},"ids":"list","revisions":{"type":"object","optional":true}}},"save":{"carries":{"kind":{"type":"enum","values":["columns"]},"reason":"string","column-settings":{"type":"object"},"table-settings-key":{"type":"string"}}},"column-settings-reset":{"carries":{"target":{"type":"enum","values":["personal"]},"table-settings-key":{"type":"string","nullable":true}},"own-verb":true},"create":{"carries":{"item":{"type":"string","nullable":true,"optional":true}}},"filter-change":{"carries":{"template-key":{"type":"string"},"template-label":{"type":"string"},"values":{"type":"object"},"tags":{"type":"object"}},"own-verb":true},"query":{"carries":{"reason":"string","context":"object","sequence":{"type":"number","integer":true}}},"refresh":{"carries":{}},"search-change":{"carries":{"search":"string"},"own-verb":true},"sort-change":{"carries":{"key":{"type":"string","schema":{"minLength":1}},"direction":{"type":"enum","values":["asc","desc",null],"nullable":true}},"own-verb":true},"template-delete":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"template-save":{"carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"own-verb":true},"template-select":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"toolbar-action":{"carries":{"action":"string","href":{"type":"string","nullable":true,"optional":true}},"cancelable":true,"own-verb":true},"reference-open":{"carries":{"field":"string","value":"object","href":"string"},"cancelable":true,"own-verb":true},"expand":{"carries":{"id":"id","expanded":{"type":"boolean","optional":true}}},"load-more":{"carries":{"direction":{"type":"enum","values":["after"]},"parent":{"type":"id","nullable":true},"cursor":{"type":"string","nullable":true}}},"rows-drag":{"carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"source":{"type":"string","nullable":true}},"own-verb":true},"move":{"carries":{"ids":"list","before":{"type":"id","nullable":true},"order":"list"}},"cell-set":{"carries":{"id":"object","key":"string","value":"object","revision":"object"},"own-verb":true},"view-change":{"carries":{"view":"object","everywhere":"boolean"},"own-verb":true},"window":{"carries":{"first":{"type":"number","integer":true},"last":{"type":"number","integer":true}},"own-verb":true},"layout-change":{"carries":{"layout":{"type":"enum","values":["list","table"]}},"own-verb":true},"open":{"carries":{"id":"id","newTab":"boolean"},"own-verb":true}},"actions":{"add-rows":{"with":{"rows":"list"}},"apply-query-result":{"with":{"sequence":{"type":"number","integer":true,"schema":{"minimum":1}},"rows":"list"}},"clear-selection":{},"request-action-intent":{"with":{"action-id":{"type":"string","schema":{"minLength":1}},"record-ids":{"type":"list","schema":{"items":{"type":["string","integer"],"minLength":1},"minItems":1}}},"emits":"apply"},"request-create-intent":{"with":{"item-id":{"type":"string","optional":true,"nullable":true}},"emits":"create"},"request-retry":{"emits":"refresh"},"set-sort":{"with":{"key":{"type":"string","nullable":true},"direction":{"type":"enum","values":["asc","desc"],"nullable":true}}},"toggle-tree-row":{"with":{"row":"object"},"emits":"expand"},"request-tree-more":{"with":{"row":"object"},"emits":"load-more"},"focus-row":{"with":{"id":"id"}},"set-layout":{"with":{"layout":{"type":"enum","values":["list","table"]}},"emits":"layout-change"},"scroll-to-row":{"with":{"id":"id"}}},"port":{"id":"simai.dataview-port","version":"1.0.0","contract":"src/core/contracts/ports/simai.dataview-port/1.0.0/port.json"},"presentation":{"skeleton":{"late":["rows"]}},"host-states":{"data-sf-view-stripes":"boolean","data-sf-page-scroll":"boolean"},"css-variables":{"--sf-view-table-row-block-size":{"type":"length","state":"default"},"--sf-view-table-head-block-size":{"type":"length","state":"default"},"--sf-view-table-edge":{"type":"length","state":"default"},"--sf-view-table-line-color":{"type":"color","state":"default"},"--sf-view-table-head-color":{"type":"color","state":"default"},"--sf-view-table-row-background-color":{"type":"color","state":"default"},"--sf-view-table-selected-background-color":{"type":"color","state":"default"},"--sf-view-table-title-lines":{"type":"integer","state":"default"},"--sf-table-row-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-block-size-1":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1":{"type":"length","state":"default"},"--sf-table-head-block-size-1/2":{"type":"length","state":"default"},"--sf-table-head-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1/2":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-gap":{"type":"length","state":"default"},"--sf-table-head--background-color":{"type":"color","state":"default"},"--sf-table-row--background-color":{"type":"color","state":"default"},"--sf-table--cell-spacing":{"type":"length","state":"default"},"--sf-table-cell--line-clamp":{"type":"number","state":"default"},"--sf-table-context-menu--z-index":{"type":"number","state":"open"},"--sf-table-context-menu--max-width":{"type":"length","state":"open"}}}');
 
 /***/ }
 

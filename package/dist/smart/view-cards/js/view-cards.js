@@ -142,7 +142,8 @@ function browseCovers() {
   }, {
     passive: true
   }); // A new press starts afresh, so a swipe that brought no click does not
-  // swallow the next press.
+  // swallow the next press. A finger on the cover shows its marks; they
+  // stay LIVE_MS after it lifts (owner's choice E).
 
   doc.addEventListener("pointerdown", event => {
     const cover = event.pointerType === "touch" ? event.target?.closest?.(BROWSING) ?? null : null;
@@ -153,7 +154,19 @@ function browseCovers() {
       index: Number(cover.getAttribute("data-index") || 0),
       done: false
     } : null;
+    if (cover) liveMarks(cover, 0);
   }, {
+    passive: true
+  });
+
+  const release = () => {
+    if (swipe?.cover) liveMarks(swipe.cover);
+  };
+
+  doc.addEventListener("pointerup", release, {
+    passive: true
+  });
+  doc.addEventListener("pointercancel", release, {
     passive: true
   });
   doc.addEventListener("click", event => {
@@ -166,7 +179,45 @@ function browseCovers() {
 // touch slop is 8-16; a third of a 72 px thumb).
 
 
-const SWIPE_MIN = 24;
+const SWIPE_MIN = 24; // Owner's choice E (control/evidence/2026-12-01-study-view-card-dots): on a
+// touch screen the marks show while a finger browses, LIVE_MS after it
+// lifts, and once as a hint when a browsing cover first comes on screen
+// (60 % of it); a mouse shows them while it is over the card (CSS).
+
+const LIVE_MS = 1500;
+const HINTED = Symbol.for("sf-view-cards.hinted");
+
+function liveMarks(cover, ms = LIVE_MS) {
+  globalThis.clearTimeout?.(cover._sfLive);
+  cover.setAttribute("data-live", "");
+  if (ms > 0) cover._sfLive = globalThis.setTimeout?.(() => cover.removeAttribute("data-live"), ms);
+}
+
+function touchScreen() {
+  return Boolean(globalThis.matchMedia?.("(hover: none)").matches);
+} // The hint: one observer for the page (a mark on globalThis, as the
+// browsing listener), each browsing cover hinted once.
+
+
+function hintCovers(root) {
+  if (!touchScreen() || typeof globalThis.IntersectionObserver !== "function") return;
+  const doc = globalThis.document;
+  const observer = doc[HINTED] ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      liveMarks(entry.target);
+    }
+  }, {
+    threshold: 0.6
+  });
+
+  for (const cover of root.querySelectorAll(BROWSING)) {
+    if (cover[HINTED]) continue;
+    cover[HINTED] = true;
+    observer.observe(cover);
+  }
+}
 
 class SfViewCards extends CardsElement {
   static get props() {
@@ -517,6 +568,8 @@ class SfViewCards extends CardsElement {
 
     this._quietControls();
 
+    hintCovers(this);
+
     this._keepMoreFocus();
   } // The more button is busy while the page loads and the focus falls to the
   // page; once the cards are drawn it goes back to the button (or, on the
@@ -809,15 +862,35 @@ class SfViewCards extends CardsElement {
     });
   } // ── what the cards ask the host ────────────────────────────────────────
 
-  /** Opens a record: sf-view-cards-open {id, trigger}; the host (sf-view) opens the record card (C305). */
+  /**
+   * Opens a record: sf-view-cards-open {id, trigger}; the host (sf-view)
+   * opens the record card. A card that browses its pictures says the one
+   * shown (C443: the record opens at it): picture, its place among the
+   * record's pictures (0 the first), and picture_src.
+   */
 
 
   openRecord(id, trigger = "api") {
     this._active = String(id);
     return this.sfEmit("open", {
       id: String(id),
-      trigger: String(trigger)
+      trigger: String(trigger),
+      ...this.shownPicture(id)
     });
+  }
+  /** The picture a card shows now (C443): {picture, picture_src}, or {} for a card that does not browse. */
+
+
+  shownPicture(id) {
+    const card = this.querySelector(`${CARD}[data-id="${escape(String(id))}"]`);
+    const cover = card?.querySelector(BROWSING);
+    if (!cover) return {};
+    const list = coverPictures(cover);
+    const at = Math.min(list.length - 1, Math.max(0, Number(cover.getAttribute("data-index")) || 0));
+    return at >= 0 ? {
+      picture: at,
+      picture_src: String(list[at])
+    } : {};
   } // sf-pagination's «Показать ещё» inside the cards is the cards' own ask.
 
 
@@ -1361,7 +1434,10 @@ function renderShape(shape, owner) {
 function renderCover(context, record) {
   const component = context.component; // C443 (R15, VL-114): with browsing on and more than one picture, the
   // first leads and the rest are browsed: one bar a picture at the foot,
-  // at most maxPictures, «Ещё N фото» over the last one shown.
+  // at most maxPictures, «Ещё N фото» over the last one shown. The bars
+  // stand over a soft shade only beneath them (owner's choice E of the
+  // card-dots study, 2026-12-02): shown under the mouse, on a touch while
+  // browsing and as a short hint (the marks layer, default.css).
 
   const pictures = component.picturesOf?.(record) ?? [];
   const cover = pictures[0] ?? component.coverOf(record); // The frame keeps its ratio whether the picture has come or not (CD-3):
@@ -1374,10 +1450,13 @@ function renderCover(context, record) {
                          data-pictures=${JSON.stringify(shown.map(one => one.src))} data-extra=${String(extra)}>
             <img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
                  width=${cover.width ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing} height=${cover.height ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>
-            <span class="sf-view-cards__bars">${shown.map((one, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-cards__bar" ?data-on=${index === 0}></span>`)}</span>
             ${extra > 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-cards__extra" hidden>${component.word("more-photos-text", {
       count: extra
     })}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            <span class="sf-view-cards__marks">
+                <span class="sf-view-cards__shade"></span>
+                <span class="sf-view-cards__bars">${shown.map((one, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-cards__bar" ?data-on=${index === 0}></span>`)}</span>
+            </span>
         </div>`;
   }
 
@@ -1590,7 +1669,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e1bd4ec6daa1"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.6.0","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.0","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
 
 /***/ },
 

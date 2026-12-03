@@ -144,6 +144,13 @@
     "view-refused-lock-invalid-text": "Эту настройку нельзя закрыть",
     "view-refused-head-invalid-text": "В заголовке не больше двух полей, а статус — поле со списком значений",
     "view-refused-icon-invalid-text": "Неизвестный значок вкладки",
-    "own-view-text": "Мой вид"
+    "own-view-text": "Мой вид",
+    "sections-view-text": "Разделы",
+    "sections-auto-text": "Авто",
+    "sections-feed-text": "Лента",
+    "sections-feed-wide-text": "Оглавление слева",
+    "sections-single-text": "Один раздел на экране",
+    "section-count-text": "{n} из {count}",
+    "section-jump-text": "Разделы записи: {name}, {n} из {count}"
   }
 }

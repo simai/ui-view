@@ -1580,6 +1580,133 @@ __webpack_async_result__();
 
 /***/ },
 
+/***/ "442be3123430"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FORM_LIST_MOST: () => (/* binding */ FORM_LIST_MOST),
+/* harmony export */   ROW_MOST: () => (/* binding */ ROW_MOST),
+/* harmony export */   SHORT_OPTION_LENGTH: () => (/* binding */ SHORT_OPTION_LENGTH),
+/* harmony export */   choiceOptions: () => (/* binding */ choiceOptions),
+/* harmony export */   formListsOtherwise: () => (/* binding */ formListsOtherwise),
+/* harmony export */   isRowChoice: () => (/* binding */ isRowChoice),
+/* harmony export */   renderChoiceRow: () => (/* binding */ renderChoiceRow)
+/* harmony export */ });
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("06a40de06677");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__);
+
+ // A short choice in every editor of the record (owner rule C165, FK-11 as
+// DEV decided it, msg-a9419e37 2026-12-02): a `choice` or `choices` field of
+// up to three short options -- each label up to 20 characters, no caption --
+// is a row of radios or checks, the ready group of SIMAI Framework
+// sf-input-choice appearance="list" (its flow auto lays such a list in a
+// row, as sf-form's group does); a field with more options, or
+// a longer one, keeps the field's dropdown. The same field draws the same in
+// the whole-record editor and in a group's edit.
+//
+// The numbers are the Framework's (sf-input-choice choice-model.mjs ROW_MOST,
+// SHORT_OPTION_LENGTH; sf-form js/choice-list.js LIST_MOST). sf-form draws a
+// field of up to five options as its own group: a column from the fourth,
+// which DEV's decision gives the dropdown, and for three short ones a row
+// beside its label, where a field under the component's 24rem step (a 768
+// screen: 360 px) is a column again while the whole editor keeps the row
+// (round 24 d probe fk11). So a group holding such a field is edited in the
+// card's own form, the whole editor's renderer (FORM_LIST_MOST, index.js
+// formDraws), until sf-form takes the same rule (reported for group build 25).
+
+const ROW_MOST = 3;
+const SHORT_OPTION_LENGTH = 20;
+const FORM_LIST_MOST = 5;
+const LIST_TYPES = new Set(['choice', 'choices']);
+const DEFAULT_TEMPLATE = 'dropdown';
+/** The options a field offers, those with a value (as sf-form reads them). */
+
+function choiceOptions(field = {}) {
+  const options = field.options || field.filter?.options || field.constraints?.options || [];
+  return (Array.isArray(options) ? options : []).filter(option => option && option.value !== null && option.value !== undefined && String(option.value) !== '');
+}
+
+const optionLabel = option => String(option.label ?? option.text ?? option.value); // A choice drawn with the type's own template: not a host's other template
+// (buttons, a checklist, C302) and not the former variant `select`, which
+// keeps the dropdown at any length (as sf-form reads it).
+
+
+function plainChoice(field = {}) {
+  if (!field || field.readonly === true) return false;
+  const {
+    type,
+    template
+  } = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.fieldTemplate)(field);
+  if (!LIST_TYPES.has(type) || template !== DEFAULT_TEMPLATE) return false;
+  const variant = String(field.variant ?? field.filter?.variant ?? '');
+  return !(variant === 'select' && !field.template);
+}
+/** Whether the field is drawn as a row of radios or checks. */
+
+
+function isRowChoice(field = {}) {
+  if (!plainChoice(field)) return false;
+  const options = choiceOptions(field);
+  return options.length > 0 && options.length <= ROW_MOST && options.every(option => !option.caption && !option.hint && !option.description && optionLabel(option).length <= SHORT_OPTION_LENGTH);
+}
+/** Whether sf-form would draw the field as its own group of radios or checks, not as the card's editors draw it. */
+
+function formListsOtherwise(field = {}) {
+  if (!plainChoice(field)) return false;
+  const count = choiceOptions(field).length;
+  return count > 0 && count <= FORM_LIST_MOST;
+}
+/**
+ * The row: sf-input-choice appearance="list", flow auto as sf-form leaves it
+ * (a row for these options, a column where the field is narrower than the
+ * component's step). The value goes back
+ * in the option's own type; a choice of one is the value or null, of several
+ * the list in the options' order (as sf-form's group).
+ */
+
+function renderChoiceRow(field, value, host, {
+  disabled = false
+} = {}) {
+  const options = choiceOptions(field);
+  const multiple = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.fieldTemplate)(field).type === 'choices';
+  const items = options.map(option => ({
+    value: String(option.value),
+    label: optionLabel(option),
+    ...(option.disabled ? {
+      disabled: true
+    } : {})
+  }));
+
+  const own = text => options.find(option => String(option.value) === text)?.value ?? text;
+
+  const chosen = multiple ? (Array.isArray(value) ? value : []).map(one => String(one)).join(',') : value === null || value === undefined ? '' : String(value);
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-input-choice
+        class="sf-property-view-choice-row"
+        appearance="list"
+        name=${String(field.key ?? '')}
+        aria-label=${String(field.label || field.key || '')}
+        ?multiple=${multiple}
+        ?required=${field.required === true}
+        ?disabled=${disabled}
+        .items=${items}
+        .value=${chosen}
+        @change=${event => {
+    const values = Array.isArray(event.detail?.values) ? event.detail.values : [];
+    if (multiple) host.setFieldValue(field, values.map(own));else host.setFieldValue(field, values.length ? own(String(values[0])) : null);
+  }}
+    ></sf-input-choice>`;
+}
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
 /***/ "844bdc4d24eb"
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
@@ -1907,10 +2034,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("06a40de06677");
 /* harmony import */ var _set_fields_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("db94c32f22be");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _choice_row_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("442be3123430");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__, _choice_row_js__WEBPACK_IMPORTED_MODULE_3__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__, _choice_row_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__);
+
 
 
  // One field's value, shown or edited, drawn by the SIMAI Framework field
@@ -1975,7 +2104,15 @@ function renderFieldValue(context, field, editing, {
   // inline list, whose value is the same {value, label}. It fell back to
   // the read-only name, so «Изменить» on a group showed «Менеджер» as text
   // (VL-90 SB-C13, view round 20).
+  // A choice of up to three short options is a row of radios or checks in
+  // every editor (C165, FK-11): the group sf-form draws for it, here too.
 
+
+  if (editing && (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_3__.isRowChoice)(field)) {
+    return (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_3__.renderChoiceRow)(field, context.changed.has(key) ? context.changed.get(key) : field.value, editHost, {
+      disabled
+    });
+  }
 
   const listed = editing && (field.propertyType || field.type) === 'user' && !context.canPickRecords && Array.isArray(field.options) && field.options.length > 0;
   const content = editing ? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.renderEditField)(listed ? { ...field,
@@ -3445,7 +3582,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e4c87bda9c30"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.3.2","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.4.0","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
 
 /***/ },
 
