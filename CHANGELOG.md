@@ -16,6 +16,33 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — view round 25 (package candidate 1.23.1)
+
+View round 25 on round/view-r25 (from main e368613 = view 1.23.0), over the
+SIMAI Framework pair `ui-22467e65a6a9` (group build 25; ui-source
+`4b03a636d`). Fixes only, hence a patch. Evidence: ui-control
+`control/evidence/2026-12-03-view-r25/README.md`.
+
+- The pair: `package/framework.lock.json` and `set.json` pin ui-source
+  `4b03a636d`, the source of `ui-22467e65a6a9`.
+- `sf-view-properties` 1.35.1: a short choice keeps its row by the pair's
+  own rule (sf-input-choice 1.12.3, FK-11 / C165): View's own
+  `flex-direction: row` of round 24 (VL-64, option (a)) is removed; the
+  options stay on one line and wrap only where they do not fit.
+- `sf-view` 1.45.1: «Сохранить» of a changed view shows only where the host
+  declares the write: a shared view for everyone with the right and
+  `shared-saved-views`, else the person's own version with `saved-views`,
+  else no «Сохранить» (a changed setting is then the person's at once).
+  «Для всех» in the new view's window needs `shared-saved-views` too. On the
+  default polygon «Сохранить» of a changed shared view said the host does
+  not support the action (DEV msg-49f34c84).
+- `sf-view` 1.45.1: the list head row is laid again at the start of the
+  next frame, so the first painted frame is the final one: on a cold load
+  the row's start and end no longer trade places once (CLS 0.09 at 1440
+  on the polygon; DEV r24 acceptance N4).
+- `sf-view-flow` 1.4.1: provenance only, the Framework's
+  `confirm-surface.js` it builds in gained the waiting state.
+
 ## 1.23.0 — 2026-12-03
 
 View round 24, the parts a-d merged on round/view-r24 (from main 33384b2 =

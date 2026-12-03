@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.45.0",
+  "version": "1.45.1",
   "x-history": [
+    {
+      "version": "1.45.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-03",
+      "consumer": "Nothing to change for a host. «Сохранить» of a changed view shows only where the host declares the write it would make: a shared view is saved for everyone where the person has the right and the host declares shared-saved-views, otherwise (a system view, a shared one without the right or without that capability, a personal one) as the person's own version where the host declares saved-views; with neither there is no «Сохранить», and a setting changed in «Вид» or «Поля» is the person's at once, as on a host with no saved view. «Для всех» in the new view's window needs shared-saved-views too. On the default polygon (right given, no shared-saved-views) a changed «Заказы по состоянию» pressed «Сохранить» and was told the host does not support the action (DEV msg-49f34c84). The head row is laid again at the start of the next frame, so its first painted frame is its final one: on a cold load its start and end no longer trade places once (CLS 0.09 at 1440 on the polygon, DEV r24 acceptance N4).",
+      "evidence": "control/evidence/2026-12-03-view-r25/README.md"
+    },
     {
       "version": "1.45.0",
       "kind": "minor",
@@ -2360,6 +2367,13 @@
             "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed.",
             "round 24 integration: head.js _applySetting commits at once (_commitSettings, _settings cleared) when currentView is null; viewChanged needs a view, so a host without saved views had no «Сохранить» and lost every setting (browser probes view-round-13 D1, view-round-14 C408).",
             "round 24 integration (first paint): head.css .sf-view-head > sf-settings[data-fields-menu] { display: contents } beside [data-look-menu]; the undefined sf-settings of «Поля» was an empty flex item of the head and took one more row gap (12 / 8) until the Framework's code came (slow-line first paint 18/30: the table moved up at ~22 s)."
+          ]
+        },
+        {
+          "from": "1.45.0",
+          "to": "1.45.1",
+          "changes": [
+            "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): head.js sharesViews (permission and hostOffers shared-saved-views), saveLevel (shared / personal by saved-views / null), «Сохранить» (.sf-view-head-changed) drawn only with a level, _saveOpenView writes at saveLevel, view-new «Для всех» by sharesViews, _applySetting commits at once when saveLevel is null; _layRowNextFrame (one requestAnimationFrame after render's _layRow, cancelled on detach): the chips' sf-button and the other Framework parts draw after render, measured 0 and left out, so the row read as fitting on a cold load and stacked a frame later."
           ]
         }
       ]

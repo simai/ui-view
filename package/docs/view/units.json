@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.45.1",
+      "recorded_on": "2026-12-03",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. «Сохранить» of a changed view shows only where the host declares the write it would make: a shared view is saved for everyone where the person has the right and the host declares shared-saved-views, otherwise (a system view, a shared one without the right or without that capability, a personal one) as the person's own version where the host declares saved-views; with neither there is no «Сохранить», and a setting changed in «Вид» or «Поля» is the person's at once, as on a host with no saved view. «Для всех» in the new view's window needs shared-saved-views too. On the default polygon (right given, no shared-saved-views) a changed «Заказы по состоянию» pressed «Сохранить» and was told the host does not support the action (DEV msg-49f34c84). The head row is laid again at the start of the next frame, so its first painted frame is its final one: on a cold load its start and end no longer trade places once (CLS 0.09 at 1440 on the polygon, DEV r24 acceptance N4).",
+      "summary": "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): head.js sharesViews (permission and hostOffers shared-saved-views), saveLevel (shared / personal by saved-views / null), «Сохранить» (.sf-view-head-changed) drawn only with a level, _saveOpenView writes at saveLevel, view-new «Для всех» by sharesViews, _applySetting commits at once when saveLevel is null; _layRowNextFrame (one requestAnimationFrame after render's _layRow, cancelled on detach): the chips' sf-button and the other Framework parts draw after render, measured 0 and left out, so the row read as fitting on a cold load and stacked a frame later.",
+      "evidence": "control/evidence/2026-12-03-view-r25/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.45.0",
       "recorded_on": "2026-12-02",
       "change": "minor",
@@ -761,6 +770,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.35.1",
+      "recorded_on": "2026-12-03",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. A short choice keeps its row by SIMAI Framework's own rule (pair ui-22467e65a6a9, sf-input-choice 1.12.3, FK-11 / C165): View's own flex-direction: row for it (round 24, VL-64 option (a)) is removed; the options stay on one line and wrap only where they do not fit, at every width.",
+      "summary": "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): default.css .sf-property-view-choice-row .sf-choice--list[data-flow='row'] .sf-choice-options { flex-direction: row } removed (the pair no longer folds the row below 24rem); choice-row.js comments.",
+      "evidence": "control/evidence/2026-12-03-view-r25/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.35.0",
       "recorded_on": "2026-12-02",
       "change": "minor",
@@ -1109,6 +1127,15 @@
       "consumer": "Nothing to change for a host: the panel's title and foot follow the drawer's window steps.",
       "summary": "In its panel (VP-5, VP-8 of the 2026-11-16 re-check; C157 (3), C157 (7) = C159 (4), (5)): (1) the title reads the window title step the drawer's panel publishes, --sf-drawer--title-size / --sf-drawer--title-height (sf-drawer 1.16.4), before the h4 role: the head stands inside the drawer's body, where sf-drawer 1.16.0 moves the heading roles down for the content, and the title drew 16/18 (a phone 14/16) instead of 20/24 (16). --sf-property-view--title-* still come first; with no drawer, or a drawer before 1.16.4, the h4 role as before. (2) On a phone (below 48rem) Save (or Create) and Cancel in the foot share the row in equal halves, 8 apart, the main one first; what else the bar holds wraps under them. The desktop foot is unchanged. Markup, settings, events and the host port unchanged.",
       "evidence": "https://github.com/simai/ui-view/commit/85b747fe0b6d2682ff478130d431c2412d5d0b96"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.4.1",
+      "recorded_on": "2026-12-03",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. Over the SIMAI Framework pair ui-22467e65a6a9 the Framework file the flow builds in, src/smart/helpers/confirm-surface.js, gains the waiting state of sf-confirm-change 1.11.0 (module.smart-helpers 1.22.0); provenance only, nothing of the flow's own.",
+      "summary": "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): provenance of src/smart/helpers/confirm-surface.js (ui-source 0d53b5074, the waiting state); nothing of the flow's own.",
+      "evidence": "control/evidence/2026-12-03-view-r25/README.md"
     },
     {
       "unit": "smart.view-flow",

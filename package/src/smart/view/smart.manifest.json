@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.45.0",
+  "version": "1.45.1",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2113,6 +2113,13 @@
           "round 24 integration: head.js _applySetting commits at once (_commitSettings, _settings cleared) when currentView is null; viewChanged needs a view, so a host without saved views had no «Сохранить» and lost every setting (browser probes view-round-13 D1, view-round-14 C408).",
           "round 24 integration (first paint): head.css .sf-view-head > sf-settings[data-fields-menu] { display: contents } beside [data-look-menu]; the undefined sf-settings of «Поля» was an empty flex item of the head and took one more row gap (12 / 8) until the Framework's code came (slow-line first paint 18/30: the table moved up at ~22 s)."
         ]
+      },
+      {
+        "from": "1.45.0",
+        "to": "1.45.1",
+        "changes": [
+          "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): head.js sharesViews (permission and hostOffers shared-saved-views), saveLevel (shared / personal by saved-views / null), «Сохранить» (.sf-view-head-changed) drawn only with a level, _saveOpenView writes at saveLevel, view-new «Для всех» by sharesViews, _applySetting commits at once when saveLevel is null; _layRowNextFrame (one requestAnimationFrame after render's _layRow, cancelled on detach): the chips' sf-button and the other Framework parts draw after render, measured 0 and left out, so the row read as fitting on a cold load and stacked a frame later."
+        ]
       }
     ]
   },
@@ -2130,7 +2137,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "ba139770eb869b87accff38c68c6e712d0b2da09704a5520bfb89b3923de6136"
+        "sha256": "c80a5b9ec269ee57f6a118ee8b4ac1494e03463563380d4fbb9c06338b871491"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
