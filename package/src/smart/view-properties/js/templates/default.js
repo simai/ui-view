@@ -1903,15 +1903,14 @@ function renderHistoryFeed(context) {
     const feed = context.history;
     const items = feed?.items ?? [];
     const loading = !feed || feed.loading;
-    const size = context.size === '1/2' ? '1/2' : '1';
     // H-2 (study 2026-12-04, §8): the first page failed -- «Историю не
     // удалось загрузить» with «Повторить», or «Нет доступа к истории записи»
-    // without it -- in sf-empty-state at the list's size, not the
+    // without it -- in a small sf-empty-state (1/2, inside a panel), not the
     // timeline's empty line. The first page loading with no item yet is
     // still the timeline's own (H-1, sf-list-timeline, SIMAI Framework).
     if (feed?.failed && !items.length) {
         const denied = feed.failure === 'no-access';
-        return html`<sf-empty-state class="sf-property-view-history-state" kind=${denied ? 'no-access' : 'error'} size=${size} heading-level="3"
+        return html`<sf-empty-state class="sf-property-view-history-state" kind=${denied ? 'no-access' : 'error'} size="1/2" heading-level="3"
             heading=${denied ? context.word('historyDeniedText') : context.word('historyFailedText')}
             text=${denied ? context.word('historyDeniedHintText') : context.word('historyFailedHintText')}
             .actions=${feed.retry ? [{id: 'retry', text: context.word('historyRetryText')}] : []}
