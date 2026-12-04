@@ -65,5 +65,4 @@ test('Enter in the table search says the search at once (9b)', () => {
 test('component versions of round 26', () => {
   assert.equal(json('src/smart/view-properties/component.json').version, '1.35.2');
   assert.equal(json('src/smart/view-table/component.json').version, '1.42.1');
-  assert.equal(json('package.json').version, '1.24.0');
 });

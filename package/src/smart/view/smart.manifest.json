@@ -103,6 +103,7 @@
         "collection",
         "current",
         "record-card",
+        "page-sizes",
         "aria-label"
       ],
       "data": {},
@@ -450,17 +451,17 @@
         "default": "",
         "description": "The id of an sf-view-properties panel on the page (C305 (4)): a record opened from the list or the board opens in it beside the list, its steps follow the view's order (recordBeside), its close gives the focus back; empty: the host's record.open as before."
       },
+      "page-sizes": {
+        "type": "string",
+        "default": "",
+        "description": "The page sizes the view offers in its page row (since 1.46.0, Larena C97-2): whole numbers above zero, comma- or space-separated (\"10,25,50\"), written on the view's page row as the default 10, 20, 50, 100 is; empty or anything else is the default. A page-sizes the page row was given itself wins."
+      },
       "aria-label": {
         "type": "string",
         "default": "Представление данных"
       },
       "bulk-actions": {
         "type": "array"
-      },
-      "page-sizes": {
-        "type": "string",
-        "default": "",
-        "description": "The page sizes the view offers in its page row: whole numbers above zero, comma- or space-separated; a page row's own page-sizes wins."
       },
       "first-answer": {
         "type": "object"
