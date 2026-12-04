@@ -2117,6 +2117,10 @@ class SfPropertyView extends PropertyViewElement {
         if (typeof registry?.get !== "function" || typeof loader?.ensure !== "function") return;
         const tags = new Set();
         const values = this.fieldValues();
+        // The renderers draw a control only for a host that takes its value:
+        // a stand-in that takes nothing, over the card's own host.
+        const host = Object.create(this.viewHost ?? null);
+        host.setFieldValue = () => {};
         for (const section of this.sections ?? []) {
             for (const group of section?.groups ?? []) {
                 if (group?.kind === "related" || group?.editable === false) continue;
@@ -2124,11 +2128,15 @@ class SfPropertyView extends PropertyViewElement {
                     if (!field || field.readonly === true) continue;
                     let template = null;
                     try {
-                        template = renderEditField(field, values[field.key], this.viewHost, {size: this.size});
+                        template = renderEditField(field, values[field.key], host, {size: this.size});
                     } catch {
                         template = null;
                     }
                     for (const tag of templateTags(template)) tags.add(tag);
+                    // A short choice is drawn as sf-input-choice in a list by
+                    // sf-form and by the card's own form (FK-11), not by the
+                    // renderer's dropdown.
+                    if (["choice", "choices"].includes(String(field.propertyType ?? field.type ?? ""))) tags.add("sf-input-choice");
                 }
             }
         }
