@@ -387,7 +387,9 @@ receives.
   to the record. A later page that failed keeps the pages read and puts «Не
   удалось загрузить» and «Повторить» where «Показать ещё» was. The first page
   on its way is drawn by `sf-list-timeline` itself (its empty line shows until
-  SIMAI Framework draws a busy state there, H-1).
+  SIMAI Framework draws a busy state there, H-1). The keyboard stays in the
+  history: after «Повторить» the focus is on the first new event, and where
+  «Показать ещё» fails it is on the inline «Повторить».
 
   The port: the card raises `record.history`
   `{record_id, collection, cursor, kinds, limit}` and the host answers

@@ -66,3 +66,11 @@ test('component versions of round 26', () => {
   assert.equal(json('src/smart/view-properties/component.json').version, '1.35.2');
   assert.equal(json('src/smart/view-table/component.json').version, '1.42.1');
 });
+
+test('R1: the keyboard stays in the history, Enter says the head search at once', () => {
+  const card = read('src/smart/view-properties/index.js');
+  assert.match(card, /const focused = this\._historyHasFocus\(\);[\s\S]{0,300}?if \(focused && answer\) this\._placeHistoryFocus\(more \? before : 0\);/u);
+  assert.match(card, /if \(feed\?\.moreFailed\) target = this\.querySelector\("\.sf-property-view-history-more button"\);/u);
+  const head = read('src/smart/view/js/head.js');
+  assert.match(head, /if \(search && event\.key === "Enter" && !event\.isComposing && this\._searchTimer\) \{/u);
+});

@@ -21,6 +21,9 @@
 //   «Повторить» pressed, the events come), refused for access (said, no
 //   retry), not offered (the column goes) and failing on a later page (the
 //   pages read stay, the line and «Повторить» in place of «Показать ещё»);
+// - keys (DEV r26 acceptance R1): Enter in the list head's search says it at
+//   once; «Повторить» and a failed «Показать ещё» keep the keyboard in the
+//   history (the first new event, the inline «Повторить»);
 // - edit tags: a card that may edit has the controls of its fields defined
 //   before «Изменить» is pressed (O3).
 // Console clean on every page (a warning expected by the step is named).
@@ -319,6 +322,54 @@ try {
     entry.total = await page.evaluate(() => window.__intents.filter((one) => one.intent === 'query.change' && one.search === 'Ромашка 1').length);
     want(entry.total === 1, `the search was said ${entry.total} times`);
   });
+  // R1 (DEV r26 acceptance): Enter in the list head's own search says it at once too.
+  await run('enter-head', 1440, 'light', {'/': LIST('light', {caps: CAPS_PERSONAL, views: [VIEWS[0]]})}, async (page, entry, want) => {
+    await ready(page);
+    await page.waitForTimeout(500);
+    const field = page.locator('#v [data-search] input').filter({visible: true}).first();
+    await field.click();
+    await page.keyboard.type('Ромашка 1', {delay: 20});
+    const before = await page.evaluate(() => performance.now());
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+    entry.asked = await page.evaluate((from) => window.__intents.filter((one) => one.intent === 'query.change' && one.at >= from && one.search === 'Ромашка 1').map((one) => Math.round(one.at - from)), before);
+    want(entry.asked.length === 1, `Enter in the head search did not say it within 250 ms (${JSON.stringify(entry.asked)})`);
+    await page.waitForTimeout(700);
+    entry.total = await page.evaluate(() => window.__intents.filter((one) => one.intent === 'query.change' && one.search === 'Ромашка 1').length);
+    want(entry.total === 1, `the head search was said ${entry.total} times`);
+  });
+  // R1 (DEV r26 acceptance): the keyboard stays in the history. «Повторить»
+  // by Enter puts the focus on the first event; «Показать ещё» failing puts it
+  // on the inline «Повторить», whose Enter puts it on the first new event.
+  for (const theme of ['light', 'dark']) {
+    for (const hist of ['fail', 'more']) {
+      await run(`history-keys-${hist}`, 1440, theme, {'/': CARD(theme, hist)}, async (page, entry, want) => {
+        await page.waitForFunction(() => document.querySelector('#c .sf-property-view-group'), null, {timeout: 15000});
+        await page.waitForTimeout(1500);
+        const where = () => page.evaluate(() => {
+          const active = document.activeElement;
+          const item = active?.closest?.('.sf-list-timeline-item');
+          return {tag: active?.tagName ?? null, text: (active?.textContent ?? '').replace(/\s+/gu, ' ').trim().slice(0, 40),
+            inTimeline: Boolean(active?.closest?.('sf-list-timeline')), inMore: Boolean(active?.closest?.('.sf-property-view-history-more')),
+            item: item ? [...document.querySelectorAll('#c .sf-list-timeline-item')].indexOf(item) : -1};
+        });
+        const enter = async (locator) => { await locator.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(900); };
+        const retry = page.locator('#c sf-empty-state button', {hasText: 'Повторить'}).filter({visible: true}).first();
+        if (hist === 'fail') {
+          await enter(retry);
+          entry.afterRetry = await where();
+          want(entry.afterRetry.inTimeline && entry.afterRetry.item === 0, `after «Повторить» the focus is not on the first event: ${JSON.stringify(entry.afterRetry)}`);
+        } else {
+          await enter(page.locator('#c sf-list-timeline button', {hasText: 'Показать ещё'}).filter({visible: true}).first());
+          entry.afterMore = await where();
+          want(entry.afterMore.inMore && entry.afterMore.tag === 'BUTTON' && /Повторить/u.test(entry.afterMore.text), `after a failed «Показать ещё» the focus is not on the inline «Повторить»: ${JSON.stringify(entry.afterMore)}`);
+          await enter(retry);
+          entry.afterRetry = await where();
+          want(entry.afterRetry.inTimeline && entry.afterRetry.item === 1, `after the inline «Повторить» the focus is not on the first new event: ${JSON.stringify(entry.afterRetry)}`);
+        }
+      });
+    }
+  }
   // H-2: the history's failures, in its column (1440).
   for (const theme of ['light', 'dark']) {
     for (const hist of ['fail', 'denied', 'off', 'more']) {

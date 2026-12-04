@@ -2188,11 +2188,20 @@ export class ListHead {
         if (!search) return;
         clearTimeout(this._searchTimer);
         // The search text is never saved: it goes with the query only (C297).
-        this._searchTimer = setTimeout(() => this._query({search: String(search.value ?? "")}), 300);
+        this._searchTimer = setTimeout(() => { this._searchTimer = null; this._query({search: String(search.value ?? "")}); }, 300);
     }
 
     _onKey(event) {
         const search = event.target?.closest?.("[data-search]");
+        // Enter says the search at once (DEV r26 acceptance O1, as the table's
+        // own search does since round 26, Larena 9b): what waits for the
+        // pause goes now; a text already said is not said twice.
+        if (search && event.key === "Enter" && !event.isComposing && this._searchTimer) {
+            clearTimeout(this._searchTimer);
+            this._searchTimer = null;
+            this._query({search: String(search.value ?? "")});
+            return;
+        }
         if (!search || event.key !== "Escape" || !search.value) return;
         search.value = "";
         clearTimeout(this._searchTimer);

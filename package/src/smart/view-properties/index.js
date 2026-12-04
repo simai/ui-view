@@ -2790,6 +2790,56 @@ class SfPropertyView extends PropertyViewElement {
     // the cursor the host gave.
     async loadHistory({more = false} = {}) {
         if (!this.historyOffered) return null;
+        // The keyboard stays in the history (DEV r26 acceptance R1): a press on
+        // «Повторить» or «Показать ещё» takes its button away, and the focus
+        // fell to the page. Where it was in the history, it goes back there
+        // once the answer is drawn (_placeHistoryFocus).
+        const focused = this._historyHasFocus();
+        const before = this.historyFeed?.record === this.recordId ? (this.historyFeed.items?.length ?? 0) : 0;
+        const answer = await this._loadHistory({more});
+        if (focused && answer) this._placeHistoryFocus(more ? before : 0);
+        return answer;
+    }
+
+    _historyHasFocus() {
+        const active = globalThis.document?.activeElement;
+        return Boolean(active && this.contains(active)
+            && active.closest?.(".sf-property-view-history, .sf-property-view-history-state, .sf-property-view-history-more"));
+    }
+
+    // After the history's answer is drawn: a failure with «Повторить» puts the
+    // focus on it (the inline one where «Показать ещё» was); events put it on
+    // the first new event, as the timeline's own «Ещё N» does (tabindex -1),
+    // else on the timeline's list. Only where the focus was lost meanwhile.
+    _placeHistoryFocus(from) {
+        let frames = 0;
+        const place = () => {
+            const active = globalThis.document?.activeElement;
+            if (active && active !== globalThis.document.body && active.isConnected) return;
+            const feed = this.historyFeed;
+            let target = null;
+            if (feed?.moreFailed) target = this.querySelector(".sf-property-view-history-more button");
+            else if (feed?.failed) target = this.querySelector(".sf-property-view-history-state button")
+                ?? this.querySelector(".sf-property-view-history-state");
+            else if (feed && !feed.loading) {
+                const timeline = this.querySelector("sf-list-timeline.sf-property-view-history");
+                const id = feed.items?.[from]?.id;
+                target = (id != null ? timeline?.querySelector(`.sf-list-timeline-item[data-id="${globalThis.CSS?.escape ? CSS.escape(String(id)) : String(id)}"]`) : null)
+                    ?? timeline?.querySelectorAll(".sf-list-timeline-item")?.[from]
+                    ?? timeline?.querySelector(".sf-list-timeline-item")
+                    ?? timeline?.querySelector("ol");
+            }
+            if (!target) {
+                if (++frames < 30) requestAnimationFrame(place);
+                return;
+            }
+            if (!target.matches("button, a[href], [tabindex]")) target.setAttribute("tabindex", "-1");
+            target.focus({preventScroll: false});
+        };
+        requestAnimationFrame(place);
+    }
+
+    async _loadHistory({more = false} = {}) {
         const kinds = this.historyFeed?.kinds ?? null;
         if (!more || !this.historyFeed || this.historyFeed.record !== this.recordId) {
             this.historyFeed = {record: this.recordId, kinds, events: [], items: [], cursor: null, hasMore: false, loading: true, failed: false};

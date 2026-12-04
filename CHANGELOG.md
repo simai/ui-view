@@ -48,8 +48,13 @@ New attributes, hence a minor version. Evidence: ui-control
   not offer history hides the entry; a later page that fails keeps the
   events read and shows a line with «Повторить» in place of «Показать
   ещё». The timeline's own gaps (H-1) stay with the Framework.
+  The keyboard stays in the history: after «Повторить» the focus is on the
+  first new event; where «Показать ещё» fails it is on the inline
+  «Повторить» (DEV r26 acceptance R1; it fell to the page before).
 - `sf-view-table` 1.42.1: Enter in the table's own search runs the search at
   once instead of after the pause (Larena 9b).
+- `sf-view` 1.46.0: Enter in the list head's search runs it at once too
+  (DEV r26 acceptance O1).
 - Row hover already redraws only the two rows' actions cells (round 24);
   round 26 adds a browser probe on a table with a «Действия» column.
 
