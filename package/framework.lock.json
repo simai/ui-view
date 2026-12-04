@@ -1,10 +1,10 @@
 {
   "schema": "simai.framework.product-package-source-lock",
   "schema_version": 1,
-  "summary": "The ui-source revision the set view is built and tested against: the overlay is ui-source at this revision with this folder's src/, tests/ and docs/ laid over it, and ui-builder's package build builds the same (standards simai.component-set 1.0.0 and simai.component-package 1.1.1). It is the source of the released SIMAI Framework pair ui-22467e65a6a9 (group build 25; simai/ui contracts/releases/ui-22467e65a6a9.lock.json, build_inputs.source; Build 22467e65a6a9, Bind 8bceaf3eb). The same commit is framework.source_revision in set.json.",
+  "summary": "The ui-source revision the set view is built and tested against: the overlay is ui-source at this revision with this folder's src/, tests/ and docs/ laid over it, and ui-builder's package build builds the same (standards simai.component-set 1.0.0 and simai.component-package 1.1.1). It is the source of the released SIMAI Framework pair ui-1528362d8563 (group build 26; simai/ui contracts/releases/ui-1528362d8563.lock.json, build_inputs.source; Build 1528362d8563, Bind 24d6df6f6b29). The same commit is framework.source_revision in set.json.",
   "package": "view",
   "source": {
     "repository": "simai/ui-source",
-    "revision": "4b03a636dfc51e23d0976e230eca0d18730b031c"
+    "revision": "b11f57eed8f581ab77a58972bf6594d54d13361d"
   }
 }
