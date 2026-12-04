@@ -2,8 +2,15 @@
   "$comment": "sf-view-cards, standard simai.smart-component 1.4 (vocabulary 1.1.5): the cards layout of the view set (a gallery of record cards; owner decisions C297, C306). Study: ui-control control/research/2026-11-18-cards-view. The card is .sf-card, the cover the layout's own frame, the card fields the Framework field renderers' cell output, «Показать ещё» sf-pagination in its more look, empty states sf-empty-state, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-cards",
   "tag": "sf-view-cards",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "x-history": [
+    {
+      "version": "1.7.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-04",
+      "consumer": "Nothing to change for a host. Repinned on the pair ui-1528362d8563: the Framework field renderers in the set's package core (view-common) are 1.32.2 (group build 26: an include value is framed as code from its first frame, no 12 px jump); the provenance of field-renderers/index.js follows the pair; the cards' own code and markup are unchanged.",
+      "evidence": "control/evidence/2026-12-04-view-1.24.0-release/README.md"
+    },
     {
       "version": "1.7.0",
       "kind": "minor",
@@ -747,6 +754,13 @@
           "changes": [
             "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; shownPicture(id) reads the browsing cover's data-index and data-pictures; openRecord adds picture and picture_src to the open event; the options description states browsing and grouping without rule ids. Marks (choice E, study 2026-12-01-study-view-card-dots): .sf-view-cards__marks over the cover holds .sf-view-cards__shade (linear-gradient to top, --sf-black--alfa-28 to transparent, --sf-space-2 high) and the bars (--sf-white--alfa-80, shown --sf-white, no box-shadow); opacity 0 at rest, 1 on :hover under (hover: hover), :focus-visible and the cover's data-live; liveMarks (LIVE_MS 1500) on touch pointerdown/up, hintCovers (IntersectionObserver 0.6, once per cover) under (hover: none) from afterRender.",
             "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
+          ]
+        },
+        {
+          "from": "1.7.0",
+          "to": "1.7.1",
+          "changes": [
+            "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
           ]
         }
       ]

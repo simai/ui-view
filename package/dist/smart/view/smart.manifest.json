@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.45.1",
+  "version": "1.46.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -103,6 +103,7 @@
         "collection",
         "current",
         "record-card",
+        "page-sizes",
         "aria-label"
       ],
       "data": {},
@@ -449,6 +450,11 @@
         "type": "string",
         "default": "",
         "description": "The id of an sf-view-properties panel on the page (C305 (4)): a record opened from the list or the board opens in it beside the list, its steps follow the view's order (recordBeside), its close gives the focus back; empty: the host's record.open as before."
+      },
+      "page-sizes": {
+        "type": "string",
+        "default": "",
+        "description": "The page sizes the view offers in its page row (since 1.46.0, Larena C97-2): whole numbers above zero, comma- or space-separated (\"10,25,50\"), written on the view's page row as the default 10, 20, 50, 100 is; empty or anything else is the default. A page-sizes the page row was given itself wins."
       },
       "aria-label": {
         "type": "string",
@@ -2120,6 +2126,13 @@
         "changes": [
           "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): head.js sharesViews (permission and hostOffers shared-saved-views), saveLevel (shared / personal by saved-views / null), «Сохранить» (.sf-view-head-changed) drawn only with a level, _saveOpenView writes at saveLevel, view-new «Для всех» by sharesViews, _applySetting commits at once when saveLevel is null; _layRowNextFrame (one requestAnimationFrame after render's _layRow, cancelled on detach): the chips' sf-button and the other Framework parts draw after render, measured 0 and left out, so the row read as fitting on a cold load and stacked a frame later."
         ]
+      },
+      {
+        "from": "1.45.1",
+        "to": "1.46.0",
+        "changes": [
+          "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): observedAttributes bulk-actions and page-sizes; _readBulkActionsAttribute (connect and attribute change, _bulkFromAttribute, _bulkAttributeRead) sets bulkActions; offeredPageSizes (the attribute, sorted, else VIEW_PAGE_SIZES) written on the page row (data-sf-view-page-sizes), the view's own written sizes dropped on a change of the attribute; head.js _openSavedView: without saved-views switchLayout(type, {refresh: false}) and refresh('view-switch') in place of openView; _openStoredLayout holds _storedLayoutWait while the first-paint skeleton stands, _endFirstPaint waits for it, _reshapeFirstPaint draws the skeleton for the stored kind."
+        ]
       }
     ]
   },
@@ -2129,7 +2142,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "c1f9ff66a8507ebeaf4de44d512d33e7ae943955256608a2183ba39a9f33f995"
+        "sha256": "5dacdf605e038446a0e9cbfc3c5a8d1d24ff6f6981a8dc4f9e6b06974c5230cb"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2137,7 +2150,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "c80a5b9ec269ee57f6a118ee8b4ac1494e03463563380d4fbb9c06338b871491"
+        "sha256": "afe5fa39844b9279670eb0a14fc098f66a6822bf24c26adc48927de404f27b9a"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
