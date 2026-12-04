@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.45.1",
+  "version": "1.46.0",
   "x-history": [
+    {
+      "version": "1.46.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-04",
+      "consumer": "Two attributes for markup a server writes, nothing to change for a host that sets neither. bulk-actions takes the marked rows' actions as JSON, the same list as the bulkActions property ([{id, label, icon?}]): read when the view connects and whenever it changes, a later property wins until the attribute changes again, a value that is not a JSON list is said in the console and not taken, removed it takes its actions away (Larena C97-3: a lock that lists the view's attributes could not carry the property). page-sizes on sf-view (whole numbers above zero, comma- or space-separated) is written on the view's page row as the default 10, 20, 50, 100 was; a page row's own page-sizes still wins (C97-2). A host that lists its saved views without saved-views: a view picked from the views menu opens by the query alone (one query.change naming it, no view.open), where it kept «Все заказы» under the picked view's kind (r25 acceptance O1). A list whose default view is a board no longer moves on a cold load: the first paint waits for the stored kind and ends once on it (CLS 0.15-0.30 before, r25 acceptance O2).",
+      "evidence": "control/evidence/2026-12-04-view-r26/README.md"
+    },
     {
       "version": "1.45.1",
       "kind": "patch",
@@ -562,7 +569,13 @@
           "optional": true
         }
       },
-      "x-shape": "the actions offered for the marked rows; an assembly gives the ids, their words are its language file's roles.<role>.items.<id> (§11.3); a page may write them on its page row instead; an icon is read where the pair carries sf-bulk-actions (the bar's buttons, and the one button of a phone)"
+      "x-shape": "the actions offered for the marked rows; an assembly gives the ids, their words are its language file's roles.<role>.items.<id> (§11.3); a page may write them on its page row instead; an icon is read where the pair carries sf-bulk-actions (the bar's buttons, and the one button of a phone)",
+      "x-markup": "the attribute takes the same list as JSON (since 1.46.0, Larena C97-3): read when the view connects and whenever it changes; a later bulkActions property wins until the attribute changes again; not a JSON list: said in the console and not taken; removed: its actions go"
+    },
+    "page-sizes": {
+      "type": "string",
+      "default": "",
+      "summary": "The page sizes the view offers in its page row (since 1.46.0, Larena C97-2): whole numbers above zero, comma- or space-separated (\"10,25,50\"), written on the view's page row as the default 10, 20, 50, 100 is; empty or anything else is the default. A page-sizes the page row was given itself wins."
     },
     "first-answer": {
       "type": "object",
@@ -2374,6 +2387,13 @@
           "to": "1.45.1",
           "changes": [
             "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): head.js sharesViews (permission and hostOffers shared-saved-views), saveLevel (shared / personal by saved-views / null), «Сохранить» (.sf-view-head-changed) drawn only with a level, _saveOpenView writes at saveLevel, view-new «Для всех» by sharesViews, _applySetting commits at once when saveLevel is null; _layRowNextFrame (one requestAnimationFrame after render's _layRow, cancelled on detach): the chips' sf-button and the other Framework parts draw after render, measured 0 and left out, so the row read as fitting on a cold load and stacked a frame later."
+          ]
+        },
+        {
+          "from": "1.45.1",
+          "to": "1.46.0",
+          "changes": [
+            "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): observedAttributes bulk-actions and page-sizes; _readBulkActionsAttribute (connect and attribute change, _bulkFromAttribute, _bulkAttributeRead) sets bulkActions; offeredPageSizes (the attribute, sorted, else VIEW_PAGE_SIZES) written on the page row (data-sf-view-page-sizes), the view's own written sizes dropped on a change of the attribute; head.js _openSavedView: without saved-views switchLayout(type, {refresh: false}) and refresh('view-switch') in place of openView; _openStoredLayout holds _storedLayoutWait while the first-paint skeleton stands, _endFirstPaint waits for it, _reshapeFirstPaint draws the skeleton for the stored kind."
           ]
         }
       ]

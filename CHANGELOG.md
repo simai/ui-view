@@ -16,6 +16,43 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — view round 26 (package candidate 1.24.0)
+
+View round 26 on round/view-r26 (from main 517f799 = view 1.23.1), over the
+same SIMAI Framework pair `ui-22467e65a6a9` (group build 25; ui-source
+`4b03a636d`); no Framework change. The notes of DEV's r25 acceptance, the
+history gaps H-2 of the record history study and Larena C97-2 / C97-3 / 9b.
+New attributes, hence a minor version. Evidence: ui-control
+`control/evidence/2026-12-04-view-r26/README.md`.
+
+- `sf-view` 1.46.0: a view picked from the views menu opens on a host that
+  lists its views without `saved-views`: the list switches to the view's
+  kind and asks one query naming the view (before, the head kept the old
+  view's name and kind).
+- `sf-view` 1.46.0: a list whose default view is a board no longer moves on
+  a cold load: the first paint holds until the stored kind is laid, and the
+  skeleton is drawn for that kind (CLS 0.15-0.30 to 0 on the polygon).
+- `sf-view` 1.46.0: `bulk-actions` as a JSON attribute, the same list of
+  `{id, label}` as the `bulkActions` property, so server markup can write
+  it; a value that is not such a list is said in the console and not taken;
+  removing the attribute removes the actions it gave (Larena C97-3).
+- `sf-view` 1.46.0: an optional `page-sizes` attribute on `sf-view` itself
+  (comma-separated); without it the sizes stay 10, 20, 50, 100 (Larena
+  C97-2).
+- `sf-view-properties` 1.35.2: a card that may edit asks the Loader for its
+  fields' edit controls before «Изменить» is pressed, so Chrome no longer
+  warns that the preloaded scripts were not used.
+- `sf-view-properties` 1.35.2: the record's history tells its failures
+  apart (H-2): a first page that fails says so with «Повторить»; a refusal
+  for access says there is no access, without a retry; a host that does
+  not offer history hides the entry; a later page that fails keeps the
+  events read and shows a line with «Повторить» in place of «Показать
+  ещё». The timeline's own gaps (H-1) stay with the Framework.
+- `sf-view-table` 1.42.1: Enter in the table's own search runs the search at
+  once instead of after the pause (Larena 9b).
+- Row hover already redraws only the two rows' actions cells (round 24);
+  round 26 adds a browser probe on a table with a «Действия» column.
+
 ## 1.23.1 — 2026-12-04
 
 View round 25 on round/view-r25 (from main e368613 = view 1.23.0; head

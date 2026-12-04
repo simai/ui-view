@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.46.0",
+      "recorded_on": "2026-12-04",
+      "change": "minor",
+      "consumer": "Two attributes for markup a server writes, nothing to change for a host that sets neither. bulk-actions takes the marked rows' actions as JSON, the same list as the bulkActions property ([{id, label, icon?}]): read when the view connects and whenever it changes, a later property wins until the attribute changes again, a value that is not a JSON list is said in the console and not taken, removed it takes its actions away (Larena C97-3: a lock that lists the view's attributes could not carry the property). page-sizes on sf-view (whole numbers above zero, comma- or space-separated) is written on the view's page row as the default 10, 20, 50, 100 was; a page row's own page-sizes still wins (C97-2). A host that lists its saved views without saved-views: a view picked from the views menu opens by the query alone (one query.change naming it, no view.open), where it kept «Все заказы» under the picked view's kind (r25 acceptance O1). A list whose default view is a board no longer moves on a cold load: the first paint waits for the stored kind and ends once on it (CLS 0.15-0.30 before, r25 acceptance O2).",
+      "summary": "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): observedAttributes bulk-actions and page-sizes; _readBulkActionsAttribute (connect and attribute change, _bulkFromAttribute, _bulkAttributeRead) sets bulkActions; offeredPageSizes (the attribute, sorted, else VIEW_PAGE_SIZES) written on the page row (data-sf-view-page-sizes), the view's own written sizes dropped on a change of the attribute; head.js _openSavedView: without saved-views switchLayout(type, {refresh: false}) and refresh('view-switch') in place of openView; _openStoredLayout holds _storedLayoutWait while the first-paint skeleton stands, _endFirstPaint waits for it, _reshapeFirstPaint draws the skeleton for the stored kind.",
+      "evidence": "control/evidence/2026-12-04-view-r26/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.45.1",
       "recorded_on": "2026-12-03",
       "change": "patch",
@@ -410,6 +419,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.42.1",
+      "recorded_on": "2026-12-04",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. Enter in the table's own search says the search at once instead of after the half-second pause (Larena answers 9b).",
+      "summary": "view round 26: handleSearchKeyDown flushes the pending search on Enter (not while composing): debounce cleared, updateSearchState at once.",
+      "evidence": "control/evidence/2026-12-04-view-r26/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.42.0",
       "recorded_on": "2026-12-02",
       "change": "minor",
@@ -767,6 +785,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.35.2",
+      "recorded_on": "2026-12-04",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. The record's history tells its failures apart (study 2026-12-04 H-2): a failed first page says so with «Повторить»; a refusal for access says «Нет доступа к истории записи» with no retry; another refusal says the failure without a retry; unavailable with not-offered (or capability-not-provided) takes «История изменений» away for that record and closes an open history; a failed later page keeps the pages read and puts «Не удалось загрузить» and «Повторить» where «Показать ещё» was. A card that may edit asks for the controls its fields are edited with once its record is drawn, not at «Изменить»: a press near the browser's own check of the page's preloads warned that sf-input-date and sf-input-choice were preloaded and not used in time (r25 acceptance O3).",
+      "summary": "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): loadHistory reads the refusal (historyAccessRefused, failure no-access / error, retry, moreFailed / moreRetry, historyNotOffered per record in historyOffered); renderHistoryFeed draws sf-empty-state size 1/2 for a failed first page and an inline sf-empty-state after the timeline for a failed later page; words history-denied-text, history-denied-hint-text, history-failed-hint-text, history-more-failed-text, history-retry-text; _askForEditTags (after render, once per record, when mayEdit) collects the sf-* tags of renderEditField templates (templateTags) for every editable field with a stand-in host, plus sf-input-choice for choice fields, and asks SF.Loader.ensure.",
+      "evidence": "control/evidence/2026-12-04-view-r26/README.md"
     },
     {
       "unit": "smart.view-properties",

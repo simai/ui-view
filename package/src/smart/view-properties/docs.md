@@ -376,6 +376,19 @@ receives.
   switches «Только изменения полей» / «Все события». From 80rem a full-screen
   card shows the history as a column of its own (24rem).
 
+  What went wrong is told apart (since 1.35.2, study 2026-12-04 H-2): a first
+  page that failed (`unavailable`, or the host threw) says «Историю не удалось
+  загрузить» with «Повторить»; a refusal for access (`refused` with
+  `access_denied`, `forbidden`, `scope_denied` or a code ending in
+  `_access_denied` / `_scope_denied`) says «Нет доступа к истории записи» with
+  no retry; another refusal says the failure without a retry; `unavailable`
+  with `not-offered` (or `capability-not-provided`) means this record keeps no
+  history: «История изменений» leaves «⋯» for it and an open history goes back
+  to the record. A later page that failed keeps the pages read and puts «Не
+  удалось загрузить» and «Повторить» where «Показать ещё» was. The first page
+  on its way is drawn by `sf-list-timeline` itself (its empty line shows until
+  SIMAI Framework draws a busy state there, H-1).
+
   The port: the card raises `record.history`
   `{record_id, collection, cursor, kinds, limit}` and the host answers
   `{answer: "applied", events, has_more, cursor}`, each event
