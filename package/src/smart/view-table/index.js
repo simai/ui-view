@@ -912,6 +912,16 @@ class SfTable extends TableElement {
     }
 
     handleSearchKeyDown(event) {
+        // Enter says the search now (Larena answers 2026-12-04, 9b): what was
+        // typed is not held for the rest of the half-second pause.
+        if (event?.key === "Enter" && !event.isComposing && this._searchPendingProps) {
+            const pendingProps = this._searchPendingProps;
+            this._searchPendingProps = null;
+            this._searchHoldKey = '';
+            this.clearSearchDebounce();
+            this.updateSearchState(pendingProps);
+            return this;
+        }
         if (!this.isSearchHoldKey(event?.key)) {
             return this;
         }

@@ -2107,16 +2107,24 @@ export class ListHead {
         // person's carries over from the view they left; a change waiting for
         // «Сохранить» (R19) is dropped and the saved look drawn again.
         this._dropPending();
+        // A host that lists its views without saved-views has no view.open
+        // (view round 26, r25 acceptance O1): the view is opened by the query
+        // alone, which names it -- one query.change, after the kind is
+        // switched without a query of its own. view.open went unanswered
+        // there, the kind's query still named the view left, and the list
+        // kept «Все заказы» under the picked view's kind.
+        const opens = this.view.hostOffers("saved-views");
         // A view saved as a board opens as one (and a table view as a table):
         // the layout's own query first, then the view.
-        if (type !== this.view.layoutKind && this.drawable(type)) this.view.switchLayout?.(type);
+        if (type !== this.view.layoutKind && this.drawable(type)) this.view.switchLayout?.(type, {refresh: opens});
         // Its filter fields come with it (VS-8): the ones it keeps, else none
         // chosen (the fields of its conditions, as the host answers them).
         const query = {...(this.view.query ?? {})};
         delete query.filters_chosen;
         const fields = this.viewFilterFields(view);
         this.view.query = {...query, ...(fields ? {filters_chosen: fields} : {}), view: {id: key, type}};
-        this.view.openView?.(key);
+        if (opens) this.view.openView?.(key);
+        else this.view.refresh?.("view-switch");
         this.render();
     }
 

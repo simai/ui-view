@@ -802,6 +802,38 @@ class SfDataView extends DataViewElement {
         if (skeleton && skeleton.hasAttribute("data-select") !== held) skeleton.innerHTML = this._firstPaintMarkup(skeleton);
     }
 
+    // C97-3 (Larena answers 2026-12-04, view round 26): the same list as a
+    // JSON attribute, bulk-actions='[{"id":"publish","label":"Опубликовать"}]',
+    // so markup a server writes (a lock that lists the view's attributes) can
+    // carry it. Read when the view connects and whenever the attribute
+    // changes; the property set later wins until the attribute changes again.
+    // Not JSON or not a list: nothing is taken, and the console says why.
+    // Removed: the actions it gave go.
+    _readBulkActionsAttribute() {
+        const raw = this.getAttribute("bulk-actions");
+        if (raw === this._bulkAttributeRead) return;
+        this._bulkAttributeRead = raw;
+        if (raw === null) {
+            if (this._bulkFromAttribute) {
+                this._bulkFromAttribute = false;
+                this.bulkActions = [];
+            }
+            return;
+        }
+        let list = null;
+        try {
+            list = JSON.parse(raw);
+        } catch {
+            list = null;
+        }
+        if (!Array.isArray(list)) {
+            console.warn(`sf-view: bulk-actions is not a JSON list of {id, label} and is not taken: ${raw.slice(0, 80)}`);
+            return;
+        }
+        this._bulkFromAttribute = true;
+        this.bulkActions = list;
+    }
+
     _applyBulkActions() {
         const pagination = this.pagination;
         if (!pagination) return;
@@ -1856,6 +1888,7 @@ class SfDataView extends DataViewElement {
         if (this._pageLayout === undefined) this._pageLayout = this.getAttribute("layout");
         this._lightDefaults();
         this._readPrintedPageSize();
+        this._readBulkActionsAttribute();
         super.connectedCallback();
         // Alt+Down / Alt+Up from the list while a record card is open beside it
         // (C305 (4), VR2-3): the card steps to the next or the previous record
@@ -2019,6 +2052,17 @@ class SfDataView extends DataViewElement {
         if (!row) return;
         const printed = Number.parseInt(row.getAttribute("page-size") ?? "", 10);
         this._printedPageSize = Number.isInteger(printed) && printed > 0 ? printed : 0;
+    }
+
+    // The page sizes the view offers (C388): its page-sizes attribute (C97-2,
+    // view round 26), comma- or space-separated whole numbers above zero,
+    // in rising order; anything else, or none, is 10, 20, 50 and 100.
+    get offeredPageSizes() {
+        const raw = this.getAttribute("page-sizes");
+        if (raw === null) return VIEW_PAGE_SIZES;
+        const sizes = [...new Set(raw.split(/[\s,]+/u).filter(Boolean).map(Number))];
+        if (!sizes.length || sizes.some((size) => !Number.isInteger(size) || size <= 0)) return VIEW_PAGE_SIZES;
+        return sizes.sort((a, b) => a - b).join(",");
     }
 
     // The first query asks for the page the page printed (its page row's
@@ -2443,6 +2487,8 @@ class SfDataView extends DataViewElement {
     // skeleton goes and the layout comes, in one frame.
     _endFirstPaint() {
         if (this.getAttribute("data-sf-awaiting") === null) return;
+        // The stored kind is still to open (_openStoredLayout).
+        if (this._storedLayoutWait) return;
         this._dropFirstPaint();
         this._scheduleShape();
         // The bar for marked rows is made with the list (V10-1, _renderBulkBar).
@@ -2747,7 +2793,7 @@ class SfDataView extends DataViewElement {
     }
 
     static get observedAttributes() {
-        return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "paging", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
+        return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "paging", "bulk-actions", "page-sizes", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
     }
 
     // The words of the table and the pagination the view draws itself, written
@@ -2777,6 +2823,10 @@ class SfDataView extends DataViewElement {
         if (previous === next || !this.isConnected) return;
         if (name === "preferences-key") this._applyPreferences();
         if (name === "chrome") this._lightDefaults();
+        if (name === "bulk-actions") this._readBulkActionsAttribute();
+        // The sizes the view wrote on its page row follow its own attribute
+        // (written again by _renderProjection below); a row's own stay.
+        if (name === "page-sizes" && this.pagination?.hasAttribute?.("data-sf-view-page-sizes")) this.pagination.removeAttribute("page-sizes");
         // A layout written after the view drew (switchLayout, or a page):
         // the content element becomes the layout's own.
         if (name === "layout") {
@@ -4458,11 +4508,15 @@ class SfDataView extends DataViewElement {
         // The page sizes the view offers (C388, view round 5 LV-12): 10, 20, 50
         // and 100, written on a page row the page gave none; an author's own
         // page-sizes is kept.
+        // C97-2 (view round 26): the view's own page-sizes, for a host that
+        // places a bare view, is written on its page row the same way; a
+        // size list the page row was given itself still wins.
+        const offered = this.offeredPageSizes;
         if (pagination?.setAttribute && !pagination.hasAttribute?.("page-sizes")) {
-            pagination.setAttribute("page-sizes", VIEW_PAGE_SIZES);
+            pagination.setAttribute("page-sizes", offered);
             pagination.setAttribute("data-sf-view-page-sizes", "");
         }
-        const sizes = String(pagination?.getAttribute?.("page-sizes") ?? VIEW_PAGE_SIZES).split(/[\s,]+/u).map(Number).filter((size) => Number.isInteger(size) && size > 0);
+        const sizes = String(pagination?.getAttribute?.("page-sizes") ?? offered).split(/[\s,]+/u).map(Number).filter((size) => Number.isInteger(size) && size > 0);
         const perPage = Number(this.query.per_page);
         // Only a size in force: the view's own default before the page's printed
         // page-size is read is not one (it put 25 among 10/20/50/100, LV-12).
@@ -4595,7 +4649,7 @@ class SfDataView extends DataViewElement {
         if (typeof layout !== "string" || !layout || layout === this.layoutKind) return;
         // After the rest of this answer is read and the host's description
         // (the layouts the view may open in) is in.
-        Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
+        const opening = Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
             if (!this.isConnected || this._kindChosen || layout === this.layoutKind) return;
             const kinds = this._head?.kinds;
             if (Array.isArray(kinds) && kinds.length && !kinds.includes(layout)) return;
@@ -4608,7 +4662,31 @@ class SfDataView extends DataViewElement {
             } finally {
                 this._storedSwitch = false;
             }
+            // The skeleton still up takes the stored kind's shape.
+            this._reshapeFirstPaint();
         });
+        // View round 26 (r25 acceptance O2): the first paint waits for the
+        // stored kind. The skeleton went at the first answer, the table's
+        // place showed the kind's own loading skeleton, and the board drew
+        // above it for a frame before it went: CLS 0.15-0.30 on every cold
+        // load of a list whose default view is a board. Held here, the first
+        // paint ends once, on the stored kind (_dropFirstPaint waits for the
+        // board's lanes, BD-2), as the table's does.
+        if (this.getAttribute("data-sf-awaiting") === null) return;
+        const held = opening.catch(() => {}).then(() => {
+            if (this._storedLayoutWait === held) this._storedLayoutWait = null;
+            // The switch's own query, if one went, ends the first paint when
+            // it answers; else the answer already in does now.
+            if (this.isConnected && this._dataState && this._dataState !== "loading") this._endFirstPaint();
+        });
+        this._storedLayoutWait = held;
+    }
+
+    // The first-paint skeleton drawn again for the kind now on screen.
+    _reshapeFirstPaint() {
+        if (this.getAttribute("data-sf-awaiting") === null) return;
+        const skeleton = this.querySelector?.(':scope > .sf-data-view-skeleton[slot="first-paint"]');
+        if (skeleton) skeleton.innerHTML = this._firstPaintMarkup(skeleton);
     }
 
     // The view the person opened last, from their layer (port 1.16.0

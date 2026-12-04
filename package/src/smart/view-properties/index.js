@@ -36,7 +36,7 @@ import {fieldConditions} from "./js/conditions.js";
 import {drawsSetField} from "./js/set-fields.js";
 import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
-import {propertyModes} from "../view-common/field-renderers.js";
+import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 
 // Whether the page's sheets hold SIMAI Framework's own ground for the sticky
@@ -238,6 +238,28 @@ const DRAWN_TAGS = [
     "sf-help-mark", "sf-empty-state", "sf-confirm", "sf-menu-context", "sf-badge", "sf-icon",
     "sf-popover", "sf-form", "sf-list-timeline", "sf-menu",
 ];
+
+// A refused history for access (H-2), in both spellings the hosts use, as
+// sf-view reads a refused list: forbidden, access_denied, scope_denied, or a
+// code ending in _access_denied or _scope_denied.
+function historyAccessRefused(reason) {
+    const code = String(reason ?? "").replace(/-/gu, "_");
+    return ["forbidden", "access_denied", "scope_denied"].includes(code) || code.endsWith("_access_denied") || code.endsWith("_scope_denied");
+}
+
+// The SIMAI Framework parts (sf-*) a Lit template would draw, read from its
+// strings and its values' templates, nested lists included; nothing is drawn.
+function templateTags(template, found = new Set(), depth = 0) {
+    if (!template || depth > 8) return found;
+    if (Array.isArray(template)) {
+        for (const one of template) templateTags(one, found, depth + 1);
+        return found;
+    }
+    if (typeof template !== "object" || !Array.isArray(template.strings)) return found;
+    for (const [, tag] of template.strings.join("").matchAll(/<(sf-[a-z0-9-]+)/gu)) found.add(tag);
+    for (const value of template.values ?? []) templateTags(value, found, depth + 1);
+    return found;
+}
 
 // The parts only the arranging mode and the select-only chooser draw (C311):
 // the view picker, the lists that drag, a section's icon (a dropdown) and the
@@ -1319,7 +1341,9 @@ class SfPropertyView extends PropertyViewElement {
     // (capability record-history) and the page did not turn it off.
     get historyOffered() {
         return this.getAttribute("history") !== "off" && this.mode !== "create" && Boolean(this.recordId)
-            && Boolean(this.hostPort?.capabilities?.includes?.("record-history"));
+            && Boolean(this.hostPort?.capabilities?.includes?.("record-history"))
+            // The host said it keeps no history for this record (H-2).
+            && this.historyNotOffered !== this.recordId;
     }
 
     // C305 (3): the full screen keeps the history in a column of its own
@@ -2076,6 +2100,42 @@ class SfPropertyView extends PropertyViewElement {
         Promise.resolve(loader.ensure([...missing], {timeout: 10000})).catch(() => null);
     }
 
+    // The controls the record's fields are edited with (view round 26, r25
+    // acceptance O3): asked of the Loader once the card knows it may edit,
+    // not at «Изменить». Asked at the press, each control's script was
+    // preloaded while it waited for its relations and run a moment later, and
+    // a press near the browser's own check of the page's preloads (about 3 s
+    // after load) warned that sf-input-date and sf-input-choice were
+    // «preloaded but not used within a few seconds». The tags are those the
+    // Framework's field renderers draw for each editable field (read from the
+    // templates, nothing is drawn); a tag already defined costs nothing.
+    _askForEditTags() {
+        if (!this.record || !this.recordId || this._editTagsAsked === this.recordId || this.mode === "view" || !this.mayEdit) return;
+        this._editTagsAsked = this.recordId;
+        const registry = globalThis.customElements;
+        const loader = globalThis.SF?.Loader;
+        if (typeof registry?.get !== "function" || typeof loader?.ensure !== "function") return;
+        const tags = new Set();
+        const values = this.fieldValues();
+        for (const section of this.sections ?? []) {
+            for (const group of section?.groups ?? []) {
+                if (group?.kind === "related" || group?.editable === false) continue;
+                for (const field of group?.fields ?? []) {
+                    if (!field || field.readonly === true) continue;
+                    let template = null;
+                    try {
+                        template = renderEditField(field, values[field.key], this.viewHost, {size: this.size});
+                    } catch {
+                        template = null;
+                    }
+                    for (const tag of templateTags(template)) tags.add(tag);
+                }
+            }
+        }
+        const missing = [...tags].filter((tag) => !registry.get(tag));
+        if (missing.length) Promise.resolve(loader.ensure(missing, {timeout: 10000})).catch(() => null);
+    }
+
     // The arranging mode's own parts (C311): the view picker and the lists
     // that drag. They are lazy relations, asked for only once the mode drew
     // them, so the picker came about a hundred milliseconds after the mode and
@@ -2189,6 +2249,7 @@ class SfPropertyView extends PropertyViewElement {
             }
             this._askForUndefinedTags();
             this._askForArrangingTags();
+            this._askForEditTags();
             if (this.sectionsLayout === "column") requestAnimationFrame(() => this._checkSectionColumn());
             if (this.sectionsLayout === "rail") requestAnimationFrame(() => this._checkRail());
             // The panel's level for a related record (C289 (6)): whether this
@@ -2725,7 +2786,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!more || !this.historyFeed || this.historyFeed.record !== this.recordId) {
             this.historyFeed = {record: this.recordId, kinds, events: [], items: [], cursor: null, hasMore: false, loading: true, failed: false};
         } else {
-            this.historyFeed = {...this.historyFeed, loading: true};
+            this.historyFeed = {...this.historyFeed, loading: true, moreFailed: false};
         }
         this.requestComponentUpdate("history");
         const epoch = ++this.historyEpoch;
@@ -2739,15 +2800,37 @@ class SfPropertyView extends PropertyViewElement {
         }, {stale: () => epoch !== this.historyEpoch});
         if (!answer) return null;
         if (answer.answer !== "applied") {
-            this.historyFeed = {...this.historyFeed, loading: false, failed: true, hasMore: false};
             // A refused history is no state of the record: the record stays ready.
             if (this.getAttribute("data-state") === "error" && this.record) this._setState("ready");
+            // H-2 (study 2026-12-04, reason and history §8): what went wrong is
+            // told apart. Not offered for this record (unavailable not-offered,
+            // or capability-not-provided): no «История изменений» for it, and
+            // an open history goes back to the record. No access: said, no
+            // retry. Any other failure: the first page says so with
+            // «Повторить»; a later page keeps the pages read and puts the line
+            // and «Повторить» where «Показать ещё» was.
+            const reason = String(answer.reason ?? "");
+            if (answer.answer === "unavailable" && (reason === "not-offered" || reason === "capability-not-provided")) {
+                this.historyNotOffered = this.recordId;
+                this.historyFeed = null;
+                this.historyOpen = false;
+                this.requestComponentUpdate("history");
+                return answer;
+            }
+            const denied = answer.answer === "refused" && historyAccessRefused(reason);
+            const failure = denied ? "no-access" : "error";
+            // A refusal other than access (record_unknown, history_invalid) is
+            // not mended by asking again: no «Повторить» for it.
+            const retry = !denied && answer.answer !== "refused";
+            this.historyFeed = more && this.historyFeed.events.length
+                ? {...this.historyFeed, loading: false, failed: false, moreFailed: true, moreRetry: retry}
+                : {...this.historyFeed, loading: false, failed: true, failure, retry, hasMore: false};
             this.requestComponentUpdate("history");
             return answer;
         }
         const events = [...this.historyFeed.events, ...(Array.isArray(answer.events) ? answer.events : [])];
         this.historyFeed = {
-            ...this.historyFeed, events, loading: false, failed: false,
+            ...this.historyFeed, events, loading: false, failed: false, moreFailed: false,
             hasMore: answer.has_more === true, cursor: answer.cursor ?? null,
             items: timelineItems(events, {
                 words: this.historyWords,
