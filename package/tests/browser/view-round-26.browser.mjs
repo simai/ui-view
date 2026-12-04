@@ -276,6 +276,17 @@ try {
     await run('hover', width, theme, {'/': LIST(theme, {caps: CAPS_PERSONAL, views: [VIEWS[0]], actionsColumn: true, rowsActions: true})}, async (page, entry, want) => {
       await ready(page);
       await page.waitForTimeout(600);
+      // The rows settle first: late class upgrades of the cells' own parts
+      // (sf-badge, sf-icon) land while the page is idle, not under the
+      // pointer (DEV r26 acceptance, idle / hover split); quiet for 400 ms.
+      await page.evaluate(() => new Promise((done) => {
+        let last = performance.now();
+        const watch = new MutationObserver(() => { last = performance.now(); });
+        watch.observe(document.querySelector('#v sf-view-table tbody'), {subtree: true, childList: true, attributes: true, characterData: true});
+        const start = performance.now();
+        const tick = () => { if (performance.now() - last > 400 || performance.now() - start > 5000) { watch.disconnect(); done(); } else setTimeout(tick, 50); };
+        tick();
+      }));
       await page.evaluate(() => {
         const table = document.querySelector('#v sf-view-table');
         window.__updates = [];
@@ -285,6 +296,8 @@ try {
         new MutationObserver((list) => {
           for (const record of list) {
             const cell = (record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest('td');
+            // A part's own class upgrade (sf-badge, sf-icon) is not a redraw.
+            if (record.type === 'attributes' && record.attributeName === 'class' && /^SF-/u.test(record.target.tagName ?? '') && cell?.dataset.key !== 'actions') { window.__cells.upgrades = (window.__cells.upgrades ?? 0) + 1; continue; }
             if (cell?.dataset.key === 'actions') window.__cells.actions += 1; else window.__cells.other += 1;
           }
         }).observe(table.querySelector('tbody'), {subtree: true, childList: true, attributes: true, characterData: true});
