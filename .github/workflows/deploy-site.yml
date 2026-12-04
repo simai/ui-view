@@ -1,0 +1,130 @@
+name: Deploy the site to the simai-env server
+
+# view.simai.io on the simai-env server 201.51.24.222, the same route as
+# admin.simai.io (simai/ui-admin), ui.simai.io (simai/ui-doc) and
+# effects.simai.io (simai/ui-effects): the repository's CI builds the site, then
+# sends the release over ssh to a forced-command key that may only run
+# `deploy-artifact` for view.simai.io (atomic switch, health check, previous
+# release kept for rollback). ui-control control/SERVER-SIMAI-IO-PLAN-2026-10-20.md.
+#
+# Inert until enabled. A push to main does nothing until the repository
+# variable SIMAI_SERVER_DEPLOY is "true". A manual run always builds and, by
+# default (dry_run), stops there: the release is kept as an artifact for a
+# look and nothing reaches the server. The deploy job additionally needs the
+# environment simai-server with the secrets SIMAI_DEPLOY_KEY and
+# SIMAI_DEPLOY_KNOWN_HOSTS, issued by SIMAI ENV for view.simai.io only.
+#
+# Never on a pull request: the deploy key must not be reachable from a branch
+# someone else wrote.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "package/dist/**"
+      - "deploy/simai-server/**"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and keep the release only; deploy nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.SIMAI_SERVER_DEPLOY == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # Full history: build-reference reads the package source at the
+          # receipt's revision (git show).
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24.21.0"
+      # The site is a Docara site built with PHP and the Docara release
+      # site/composer.lock pins; the same setup as simai/ui-admin's deploy.
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: "8.3"
+          coverage: none
+          ini-values: memory_limit=2G
+          tools: composer
+      # The site's materializer reads the Framework pair from git objects of
+      # simai/ui (the release lock, the registry and distr at the commits it
+      # pins), so a full clone without a checkout is enough.
+      - name: Clone simai/ui
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            git clone --quiet --no-checkout https://github.com/simai/ui.git "$RUNNER_TEMP/ui" && break
+            rm -rf "$RUNNER_TEMP/ui"
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 10
+          done
+      - name: Install Docara
+        run: |
+          composer --working-dir=site validate --no-check-publish
+          composer --working-dir=site install --no-interaction --prefer-dist
+      - name: Build the site over the released set
+        run: bash deploy/simai-server/build-site.sh "$RUNNER_TEMP/ui" "$RUNNER_TEMP/site"
+      - name: Smoke the release
+        run: bash deploy/simai-server/smoke.sh "$RUNNER_TEMP/site"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: >-
+      vars.SIMAI_SERVER_DEPLOY == 'true'
+      && github.ref == 'refs/heads/main'
+      && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: simai-server
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site
+          path: ${{ runner.temp }}/deploy/site
+      # The key and the host key reach the files through the environment,
+      # never through a command line or the log.
+      - name: Write the deploy key and the server's host key
+        working-directory: ${{ runner.temp }}/deploy
+        env:
+          SIMAI_DEPLOY_KEY: ${{ secrets.SIMAI_DEPLOY_KEY }}
+          SIMAI_DEPLOY_KNOWN_HOSTS: ${{ secrets.SIMAI_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$SIMAI_DEPLOY_KEY" && test -n "$SIMAI_DEPLOY_KNOWN_HOSTS"
+          install -m 600 /dev/null key
+          printf '%s\n' "$SIMAI_DEPLOY_KEY" >> key
+          install -m 600 /dev/null known_hosts
+          printf '%s\n' "$SIMAI_DEPLOY_KNOWN_HOSTS" >> known_hosts
+      - name: Deploy
+        working-directory: ${{ runner.temp }}/deploy
+        run: |
+          set -euo pipefail
+          tar -C site -czf site.tgz .
+          sum=$(sha256sum site.tgz | cut -d' ' -f1)
+          echo "artifact sha256 $sum"
+          ssh -i key -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes simai-deploy@201.51.24.222 "deploy-artifact $sum" < site.tgz
+      - name: Remove the deploy key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/deploy/key" "$RUNNER_TEMP/deploy/known_hosts"
