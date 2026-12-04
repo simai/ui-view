@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -561,6 +561,13 @@
           "view round 24 (c): over the SIMAI Framework pair ui-a2bff293ba2a; shownPicture(id) reads the browsing cover's data-index and data-pictures; openRecord adds picture and picture_src to the open event; the options description states browsing and grouping without rule ids. Marks (choice E, study 2026-12-01-study-view-card-dots): .sf-view-cards__marks over the cover holds .sf-view-cards__shade (linear-gradient to top, --sf-black--alfa-28 to transparent, --sf-space-2 high) and the bars (--sf-white--alfa-80, shown --sf-white, no box-shadow); opacity 0 at rest, 1 on :hover under (hover: hover), :focus-visible and the cover's data-live; liveMarks (LIVE_MS 1500) on touch pointerdown/up, hintCovers (IntersectionObserver 0.6, once per cover) under (hover: none) from afterRender.",
           "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
         ]
+      },
+      {
+        "from": "1.7.0",
+        "to": "1.7.1",
+        "changes": [
+          "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
+        ]
       }
     ]
   },
@@ -586,7 +593,7 @@
       },
       {
         "path": "src/smart/field-renderers/index.js",
-        "sha256": "49742968e662b1eaf6ff83aa0505db468535f523972ae0e05bff422fbb425c21"
+        "sha256": "ed048b0eaf84b9785ace9fde9d3da2538ffdef86770ae51bb2278d31149ab3bf"
       },
       {
         "path": "src/smart/view-cards/rule.js",

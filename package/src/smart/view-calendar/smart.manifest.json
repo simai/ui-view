@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-calendar",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "title": "Calendar",
   "summary": "The calendar layout of the view set: month, week, day and list; records on the days of their date field, a move or a stretch is a change of the date fields the host settles. sf-view layout=\"calendar\" draws it over the date window.",
   "kind": "smart",
@@ -636,6 +636,13 @@
         "changes": [
           "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
         ]
+      },
+      {
+        "from": "1.3.4",
+        "to": "1.3.5",
+        "changes": [
+          "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
+        ]
       }
     ]
   },
@@ -661,7 +668,7 @@
       },
       {
         "path": "src/smart/field-renderers/index.js",
-        "sha256": "49742968e662b1eaf6ff83aa0505db468535f523972ae0e05bff422fbb425c21"
+        "sha256": "ed048b0eaf84b9785ace9fde9d3da2538ffdef86770ae51bb2278d31149ab3bf"
       },
       {
         "path": "src/smart/view-calendar/rule.js",

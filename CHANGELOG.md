@@ -16,15 +16,27 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — view round 26 (package candidate 1.24.0)
+## 1.24.0 — 2026-12-04
 
-View round 26 on round/view-r26 (from main 517f799 = view 1.23.1), over the
-same SIMAI Framework pair `ui-22467e65a6a9` (group build 25; ui-source
-`4b03a636d`); no Framework change. The notes of DEV's r25 acceptance, the
-history gaps H-2 of the record history study and Larena C97-2 / C97-3 / 9b.
-New attributes, hence a minor version. Evidence: ui-control
-`control/evidence/2026-12-04-view-r26/README.md`.
+View round 26 on round/view-r26 (from main 517f799 = view 1.23.1; head
+80cfde9), built and accepted over the SIMAI Framework pair
+`ui-22467e65a6a9` (group build 25), released over the pair
+`ui-1528362d8563` (group build 26; ui-source `b11f57eed`). The notes of
+DEV's r25 acceptance, the history gaps H-2 of the record history study
+and Larena C97-2 / C97-3 / 9b. New attributes, hence a minor version.
+Evidence: ui-control `control/evidence/2026-12-04-view-r26/README.md`;
+accepted by DEV after the R1 fix
+(`control/evidence/2026-12-04-view-r26-r1-recheck`); release evidence
+`control/evidence/2026-12-04-view-1.24.0-release`.
 
+- The pair: `package/framework.lock.json` and `set.json` pin ui-source
+  `b11f57eed`, the source of `ui-1528362d8563`. The set's package core
+  carries the pair's field renderers 1.32.2: an include value on a record
+  card is framed as code from its first frame (no 12 px jump when the
+  highlighting arrives; GB26 item 3).
+- `sf-view-board` 1.5.5, `sf-view-cards` 1.7.1, `sf-view-calendar` 1.3.5:
+  the provenance of `field-renderers/index.js` follows the pair; their own
+  code and markup are unchanged.
 - `sf-view` 1.46.0: a view picked from the views menu opens on a host that
   lists its views without `saved-views`: the list switches to the view's
   kind and asks one query naming the view (before, the head kept the old

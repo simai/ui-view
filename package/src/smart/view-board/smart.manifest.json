@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -629,6 +629,13 @@
         "changes": [
           "round 24 integration (P2 of the English re-acceptance): Russian words in the stylesheet comments translated to English; no rule changed."
         ]
+      },
+      {
+        "from": "1.5.4",
+        "to": "1.5.5",
+        "changes": [
+          "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
+        ]
       }
     ]
   },
@@ -654,7 +661,7 @@
       },
       {
         "path": "src/smart/field-renderers/index.js",
-        "sha256": "49742968e662b1eaf6ff83aa0505db468535f523972ae0e05bff422fbb425c21"
+        "sha256": "ed048b0eaf84b9785ace9fde9d3da2538ffdef86770ae51bb2278d31149ab3bf"
       },
       {
         "path": "src/smart/view-board/rule.js",
