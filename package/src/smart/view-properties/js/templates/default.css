@@ -527,7 +527,7 @@
      it keeps to the scroller's own width, which is all of it a person can
      see (the scroller clips at its edges). Reaching past them by the drawer's
      gutter, as the head and the foot do outside the scroller, made the
-     scroller 24 px wider than its view; right to left the browser scrolled
+     scroller 12 px wider than its view; right to left the browser scrolled
      it by that much and the whole record ran 12 px past the screen's right
      edge (ar at 390). The first tab keeps its axis: the gutter it no longer
      reaches into is taken off the row's start padding. */
@@ -2065,8 +2065,11 @@
 
   /* S-A 3: on a phone the fields take a sideways swipe (to the next or the
      previous section); the page keeps its vertical scroll, and a box that
-     scrolls sideways itself keeps its own. */
-  [data-sections-layout="phone"] .sf-property-view-layout {
+     scrolls sideways itself keeps its own. The mark is on the fields
+     themselves (view round 29): the record page has no panel to carry the
+     sections layout, so the browser took the sideways move as its own pan
+     there and cancelled the swipe. */
+  .sf-property-view-layout[data-section-swipe] {
     touch-action: pan-y;
   }
 

@@ -2038,6 +2038,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
              @pointerdown=${(event) => context.component.sectionSwipeStart(event)}
+             data-section-swipe=${context.sectionsLayout === 'phone' ? 'true' : nothing}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}
              data-sections=${String(sections.length)}
              data-screen=${onPhoneSectionList(context, sections) ? 'sections' : 'groups'}

@@ -16,6 +16,25 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased (view round 29)
+
+View round 29 on round/view-r29 (from main 73c4ca4 = view 1.24.1), over
+the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`);
+no Framework change. Evidence: ui-control
+`control/evidence/2026-12-06-view-r29`.
+
+- `sf-view-properties` 1.35.3, phone (390): a sideways touch swipe over the
+  fields of a record page (no panel) turns to the next or the previous
+  section, as it does in the panel. The rule that let the fields keep the
+  move (`touch-action: pan-y`) was read through the panel's
+  `data-sections-layout`, which a record page does not have, so the browser
+  took the move as its own pan and cancelled the swipe (DEV's r28
+  acceptance, finding 3). The fields now carry their own mark.
+- `sf-view-properties` 1.35.3 also names the round 28 code shipped in
+  1.24.1 under 1.35.2 (phone tabs into view, tabs bar and feed line inside
+  the panel scroller); a stylesheet comment there says 12 px, as measured,
+  not 24.
+
 ## 1.24.1 — 2026-12-06
 
 View round 28 on round/view-r28 (from main a11ebf0 = view 1.24.0; head

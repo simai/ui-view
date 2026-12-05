@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.35.2",
+  "version": "1.35.3",
   "x-history": [
+    {
+      "version": "1.35.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-06",
+      "consumer": "Nothing to change for a host. On a phone (390) a section chosen by the host, a swipe or a new language scrolls its tab into view (the tabs' own action go-to), and right to left the section tabs bar and the feed's pinned line keep to the panel's scroller, so the record no longer runs past the right edge and the feed count «n из N» is no longer cut (view round 28, shipped in view 1.24.1 under 1.35.2). A sideways touch swipe over the fields of a record page (no panel) turns to the next or the previous section as it does in the panel; the browser took the move as its own pan there and cancelled the swipe (view round 29).",
+      "evidence": "control/evidence/2026-12-06-view-r29/README.md"
+    },
     {
       "version": "1.35.2",
       "kind": "patch",
@@ -2720,6 +2727,13 @@
           "to": "1.35.2",
           "changes": [
             "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): loadHistory reads the refusal (historyAccessRefused, failure no-access / error, retry, moreFailed / moreRetry, historyNotOffered per record in historyOffered); renderHistoryFeed draws sf-empty-state size 1/2 for a failed first page and an inline sf-empty-state after the timeline for a failed later page; words history-denied-text, history-denied-hint-text, history-failed-hint-text, history-more-failed-text, history-retry-text; _askForEditTags (after render, once per record, when mayEdit) collects the sf-* tags of renderEditField templates (templateTags) for every editable field with a stand-in host, plus sf-input-choice for choice fields, and asks SF.Loader.ensure."
+          ]
+        },
+        {
+          "from": "1.35.2",
+          "to": "1.35.3",
+          "changes": [
+            "view rounds 28 and 29 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): _bringTabIntoView (the phone tabs' goTo) called first in selectSection; default.css .sf-property-view-panel .sf-property-view-tabs-bar loses its inline bleed, the feed bar keeps the start bleed only, the tabs row start padding is the axis less the bleed (round 28); the layout writes data-section-swipe on a phone and .sf-property-view-layout[data-section-swipe] { touch-action: pan-y } replaces [data-sections-layout=\"phone\"] .sf-property-view-layout, which only the panel carried (round 29)."
           ]
         }
       ]

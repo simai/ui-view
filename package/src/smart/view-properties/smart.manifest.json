@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.35.2",
+  "version": "1.35.3",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2151,6 +2151,13 @@
         "changes": [
           "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): loadHistory reads the refusal (historyAccessRefused, failure no-access / error, retry, moreFailed / moreRetry, historyNotOffered per record in historyOffered); renderHistoryFeed draws sf-empty-state size 1/2 for a failed first page and an inline sf-empty-state after the timeline for a failed later page; words history-denied-text, history-denied-hint-text, history-failed-hint-text, history-more-failed-text, history-retry-text; _askForEditTags (after render, once per record, when mayEdit) collects the sf-* tags of renderEditField templates (templateTags) for every editable field with a stand-in host, plus sf-input-choice for choice fields, and asks SF.Loader.ensure."
         ]
+      },
+      {
+        "from": "1.35.2",
+        "to": "1.35.3",
+        "changes": [
+          "view rounds 28 and 29 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): _bringTabIntoView (the phone tabs' goTo) called first in selectSection; default.css .sf-property-view-panel .sf-property-view-tabs-bar loses its inline bleed, the feed bar keeps the start bleed only, the tabs row start padding is the axis less the bleed (round 28); the layout writes data-section-swipe on a phone and .sf-property-view-layout[data-section-swipe] { touch-action: pan-y } replaces [data-sections-layout=\"phone\"] .sf-property-view-layout, which only the panel carried (round 29)."
+        ]
       }
     ]
   },
@@ -2164,11 +2171,11 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "4d3d71acec2c9d320a9c327ffdca54cfe3d8534900adad70bc576dd51f031551"
+        "sha256": "3bae1a025f178826f4c10cb1f4d54f30b2280510bf4056cd2fd84d7a375ebc35"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "180d423d36d31062c73766b0e8443dead7d3b37c377b685fe89707f869f37ad8"
+        "sha256": "4e111e7cdcd46dc50f3fdb4ad2b951b2b15d0828aadb36e8ddbfaf4867551a2d"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
