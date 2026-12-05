@@ -3768,6 +3768,22 @@ class SfPropertyView extends PropertyViewElement {
         }
     }
 
+    // A phone's tabs scroll sideways (view round 28): a section chosen by the
+    // host, a swipe or a new language would be written as the tabs'
+    // active-index, which selects the tab but leaves it where it stands, off
+    // the row's edge. The tabs' own action go-to selects it and scrolls it into
+    // view; it runs before the drawing, which then writes the same index, and
+    // reports nothing, so no change comes back here. A tab the person pressed
+    // is already the selected one and the action refuses it as current.
+    _bringTabIntoView(key) {
+        if (this.sectionsLayout !== "phone" || this.sectionsFeed || this.configuring) return;
+        const root = this.panel ? this.panelContent?.() : this;
+        const tabs = root?.querySelector?.("sf-tabs.sf-property-view-tabs[data-phone-tabs]");
+        if (typeof tabs?.goTo !== "function") return;
+        const at = this.visible(this.sections).findIndex((section) => String(section.key) === key);
+        if (at >= 0) tabs.goTo(at);
+    }
+
     sectionSwipeEnd(event) {
         const swipe = this._swipe;
         this._swipe = null;
@@ -3786,6 +3802,7 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     selectSection(key) {
+        this._bringTabIntoView(String(key));
         this.selectedSection = String(key);
         this._keepFormEntries();
         this.requestComponentUpdate("section");

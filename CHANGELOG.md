@@ -16,6 +16,19 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased (view round 28)
+
+- `sf-view-properties`, phone (390): a section chosen by the host, a swipe or
+  a new language now scrolls its tab into view; it stayed off the row's edge
+  (DEV msg-095a0309e0674e558d4d, 1). The tabs' own action `go-to` does it.
+- `sf-view-properties`, phone, right to left: the section tabs bar no longer
+  reaches past the panel's scroller, which Chrome scrolled by the bleed and
+  pushed the fields past the right edge (DEV, 2). The first tab keeps its
+  place on the head's axis.
+- The empty band under the phone tabs with a mouse is the Framework's
+  `sf-tabs overflow="scroll"` scrollbar; it is reported to the Framework
+  and not changed here.
+
 ## 1.24.0 — 2026-12-04
 
 View round 26 on round/view-r26 (from main 517f799 = view 1.23.1; head
