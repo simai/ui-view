@@ -577,32 +577,52 @@
      record page (no panel head) it stays in the page's column under the
      page's head, as the strip did (VL-98: the step pulled it 4 px under the
      page head's «⋯»). */
+  /* The bar stands in the panel's scroller, not around it (view round 28):
+     it keeps to the scroller's own width, which is all of it a person can
+     see (the scroller clips at its edges). Reaching past them by the drawer's
+     gutter, as the head and the foot do outside the scroller, made the
+     scroller 24 px wider than its view; right to left the browser scrolled
+     it by that much and the whole record ran 12 px past the screen's right
+     edge (ar at 390). The first tab keeps its axis: the gutter it no longer
+     reaches into is taken off the row's start padding. */
   .sf-property-view-panel .sf-property-view-tabs-bar {
     margin-top: calc(-1 * var(--sf-space-1));
     -webkit-margin-before: calc(-1 * var(--sf-space-1));
             margin-block-start: calc(-1 * var(--sf-space-1));
+  }
+  /* The feed's pinned line (C456) sets its name on the bar's own edge, so it
+     still reaches into the drawer's gutter at its start, where the scroller
+     cannot scroll to; at its end it keeps to the scroller as the tabs do (it
+     ran 12 px under the scrollbar's gutter, cutting the count «n of N», and right to
+     left it pushed the record past the right edge as the tabs bar did). */
+  .sf-property-view-panel .sf-property-view-feed-bar:where(:dir(ltr)){
     margin-left: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+  }
+  .sf-property-view-panel .sf-property-view-feed-bar:where(:dir(rtl)){
     margin-right: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
-    margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+  }
+  .sf-property-view-panel .sf-property-view-feed-bar {
+    -webkit-margin-start: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+            margin-inline-start: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
   }
   .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(ltr)){
-    padding-left: var(--sf-property-view--panel-axis, var(--sf-space-1));
+    padding-left: calc(var(--sf-property-view--panel-axis, var(--sf-space-1)) - var(--sf-property-view--panel-bleed, 0px));
     padding-right: var(--sf-bar-gap, var(--sf-space-1\/3));
   }
   .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(rtl)){
-    padding-right: var(--sf-property-view--panel-axis, var(--sf-space-1));
+    padding-right: calc(var(--sf-property-view--panel-axis, var(--sf-space-1)) - var(--sf-property-view--panel-bleed, 0px));
     padding-left: var(--sf-bar-gap, var(--sf-space-1\/3));
   }
   .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(ltr)){
-    padding-left: var(--sf-space-1);
+    padding-left: calc(var(--sf-space-1) - 0px);
     padding-right: var(--sf-space-1\/3);
   }
   .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top:where(:dir(rtl)){
-    padding-right: var(--sf-space-1);
+    padding-right: calc(var(--sf-space-1) - 0px);
     padding-left: var(--sf-space-1\/3);
   }
   .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top {
-    padding-inline: var(--sf-property-view--panel-axis, var(--sf-space-1)) var(--sf-bar-gap, var(--sf-space-1\/3));
+    padding-inline: calc(var(--sf-property-view--panel-axis, var(--sf-space-1)) - var(--sf-property-view--panel-bleed, 0px)) var(--sf-bar-gap, var(--sf-space-1\/3));
   }
   .sf-property-view-panel .sf-property-view-tabs-bar {
     position: sticky;
