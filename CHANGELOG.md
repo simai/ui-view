@@ -16,7 +16,16 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased (view round 28)
+## 1.24.1 — 2026-12-06
+
+View round 28 on round/view-r28 (from main a11ebf0 = view 1.24.0; head
+0a27c3c), over the same SIMAI Framework pair `ui-1528362d8563` (group
+build 26; ui-source `b11f57eed`); no Framework change. Two phone defects
+of `sf-view-properties` at 390 (DEV msg-095a0309e0674e558d4d). Fixes
+only, hence a patch. Evidence: ui-control
+`control/evidence/2026-12-05-view-r28`; accepted by DEV
+(`control/evidence/2026-12-05-view-r28-accept`); release evidence
+`control/evidence/2026-12-06-view-1.24.1-release`.
 
 - `sf-view-properties`, phone (390): a section chosen by the host, a swipe or
   a new language now scrolls its tab into view; it stayed off the row's edge
