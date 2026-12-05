@@ -535,10 +535,13 @@
     margin-block-start: calc(-1 * var(--sf-space-1));
   }
 
-  /* The feed's pinned line (C456) sets its words on the bar's own edge, so it
-     keeps reaching to the drawer's gutter, as before. */
+  /* The feed's pinned line (C456) sets its name on the bar's own edge, so it
+     still reaches into the drawer's gutter at its start, where the scroller
+     cannot scroll to; at its end it keeps to the scroller as the tabs do (it
+     ran 12 px under the scrollbar's gutter, cutting «1 из 4», and right to
+     left it pushed the record past the right edge as the tabs bar did). */
   .sf-property-view-panel .sf-property-view-feed-bar {
-    margin-inline: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
+    margin-inline-start: calc(-1 * var(--sf-property-view--panel-bleed, 0px));
   }
 
   .sf-property-view-panel .sf-property-view-tabs-bar .sf-tabs-top {

@@ -21,6 +21,6 @@ test('2: the phone tabs bar stays inside the panel scroller (no bleed, right to 
   const bar = css.match(/\.sf-property-view-panel \.sf-property-view-tabs-bar \{([^}]*)\}/u);
   assert.ok(bar, 'the panel rule of the tabs bar');
   assert.doesNotMatch(bar[1], /margin-inline/u);
-  assert.match(css, /\.sf-property-view-panel \.sf-property-view-feed-bar \{\s*margin-inline: calc\(-1 \* var\(--sf-property-view--panel-bleed, 0px\)\);/u);
+  assert.match(css, /\.sf-property-view-panel \.sf-property-view-feed-bar \{\s*margin-inline-start: calc\(-1 \* var\(--sf-property-view--panel-bleed, 0px\)\);/u);
   assert.match(css, /padding-inline: calc\(var\(--sf-property-view--panel-axis, var\(--sf-space-1\)\) - var\(--sf-property-view--panel-bleed, 0px\)\) var\(--sf-bar-gap/u);
 });

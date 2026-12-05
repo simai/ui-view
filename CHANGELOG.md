@@ -24,7 +24,9 @@ up). Each component.json says the same under `x-decisions`
 - `sf-view-properties`, phone, right to left: the section tabs bar no longer
   reaches past the panel's scroller, which Chrome scrolled by the bleed and
   pushed the fields past the right edge (DEV, 2). The first tab keeps its
-  place on the head's axis.
+  place on the head's axis. The feed's pinned line had the same overreach:
+  it no longer runs under the scrollbar's gutter at its end, where it cut
+  «1 из 4», nor past the right edge right to left.
 - The empty band under the phone tabs with a mouse is the Framework's
   `sf-tabs overflow="scroll"` scrollbar; it is reported to the Framework
   and not changed here.
