@@ -22,7 +22,13 @@
     display: block !important;
     block-size: 100%;
     overflow: auto;
-    overscroll-behavior: contain;
+    /* Up and down the rest of a gesture goes on to the page (view round 29):
+       contained, a record as tall as its content (a region of no set height)
+       is a scroll box with nothing to scroll, and a finger or a wheel inside
+       it moved nothing at all, so a page longer than the screen could not be
+       read. Sideways it stays contained: a swipe past the first or the last
+       section is not the browser's back or forward. */
+    overscroll-behavior-x: contain;
   }
 
   /* sf-drawer portals its content out of the element, so an open panel is no
@@ -528,7 +534,7 @@
      it keeps to the scroller's own width, which is all of it a person can
      see (the scroller clips at its edges). Reaching past them by the drawer's
      gutter, as the head and the foot do outside the scroller, made the
-     scroller 24 px wider than its view; right to left the browser scrolled
+     scroller 12 px wider than its view; right to left the browser scrolled
      it by that much and the whole record ran 12 px past the screen's right
      edge (ar at 390). The first tab keeps its axis: the gutter it no longer
      reaches into is taken off the row's start padding. */
@@ -2066,8 +2072,11 @@
 
   /* S-A 3: on a phone the fields take a sideways swipe (to the next or the
      previous section); the page keeps its vertical scroll, and a box that
-     scrolls sideways itself keeps its own. */
-  [data-sections-layout="phone"] .sf-property-view-layout {
+     scrolls sideways itself keeps its own. The mark is on the fields
+     themselves (view round 29): the record page has no panel to carry the
+     sections layout, so the browser took the sideways move as its own pan
+     there and cancelled the swipe. */
+  .sf-property-view-layout[data-section-swipe] {
     touch-action: pan-y;
   }
 
