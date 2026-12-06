@@ -16,6 +16,24 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased (view round 30)
+
+View round 30 on round/view-r30 (from main 3e79a1a = view 1.24.2), over
+the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`);
+no Framework change, no runtime change. Evidence: ui-control
+`control/evidence/2026-12-06-view-r30`.
+
+- `sf-view-properties` 1.35.4 (docs): a record's own action -- «Добавить
+  язык» of a site page whose languages are sections of its card -- stands
+  in the card's head, before the star, the «⋯» and the close (owner
+  decision C459, the study's variant «В»), not in the row of section tabs:
+  the host's `sf-button-icon` in the slot `actions` (size 1/3 in a panel,
+  as the close; in place the card's own size, as its «⋯») opens the host's
+  own `sf-menu-context`. The same place with the sections as tabs, as a
+  column on the left and on a phone, left to right and right to left. The
+  docs say how; the browser probe `property-view-head-action` holds it by
+  real presses.
+
 ## 1.24.2 — 2026-12-06
 
 View round 29 and 29b on round/view-r29 (from main 73c4ca4 = view 1.24.1;

@@ -510,6 +510,60 @@ and the record page.
   `sf-profile-picker` above the fields: nothing to rename, create or reset; a
   choice raises `view.profile`.
 
+## An action of the record in the head (C459, view round 30)
+
+A record's own action that is neither a field nor a section -- «Добавить язык»
+of a site page whose languages are sections of its card -- stands in the
+card's head, before the star, the «⋯» and the close (owner decision C459,
+2026-12-06; study `control/studies/2026-12-05-view-tabs-action` in
+ui-control). Not at the end of the row of section tabs and not as a «+»
+pseudo-tab: the head is the one place whatever the sections are drawn as --
+tabs on top, a column on the left, a list on a phone -- and in both reading
+directions. Nothing new in the component: the host puts its own
+`sf-button-icon` in the slot `actions` and opens its own `sf-menu-context`
+from it.
+
+```html
+<sf-view-properties panel sections-as="tabs" record-id="p101" collection="site.pages">
+  <sf-button-icon slot="actions" size="1/3" appearance="ghost" scheme="on-surface"
+                  icon="translate" aria-label="Добавить язык" title="Добавить язык"
+                  aria-haspopup="menu" aria-expanded="false"></sf-button-icon>
+</sf-view-properties>
+<sf-menu-context id="languages" popup aria-label="Добавить язык"></sf-menu-context>
+<script>
+  const card = document.querySelector('sf-view-properties');
+  const add = card.querySelector('[slot="actions"]');
+  const menu = document.getElementById('languages');
+  add.addEventListener('click', () => {
+    // One row per language the page lacks: its own name, the page language's name as the caption.
+    menu.entries = [{id: 'de', text: 'Deutsch', caption: 'немецкий', lang: 'de'}];
+    add.setAttribute('aria-expanded', 'true');
+    menu.openFor(add.querySelector('button') ?? add, {side: 'block-end', align: 'end'});
+  });
+  menu.addEventListener('sf-menu-context-close', () => add.setAttribute('aria-expanded', 'false'));
+  menu.addEventListener('sf-menu-context-select', async (event) => {
+    // The host adds the translation, reads the record again and shows the new section.
+    await card.load('requested');
+    card.selectSection(`language_${event.detail.id}`);
+  });
+</script>
+```
+
+- The step is the head's: `size="1/3"` in a panel, as the star, the «⋯» and
+  the close (C205 (2): no head button taller than the close); in place (no
+  panel) the card's own `size`, none when the card has none, as the «⋯»
+  beside it. The button joins the head's one group of buttons (the gap
+  between the star and the «⋯»).
+- The slotted button is a live node captured before the first render: the
+  host's listeners and its `aria-expanded` survive every render, the one
+  after a new language included.
+- The name and the words are the host's (ru / en from its own dictionary);
+  the menu closes on Escape, Tab, a press outside or a choice and gives the
+  focus back to the button (sf-menu-context).
+- Probe: `tests/browser/property-view-head-action.browser.mjs` (tabs, a
+  column on the left, a phone, a card in place; left to right and right to
+  left; light and dark; real presses).
+
 ## Conditional fields
 
 A field's `when` says when it is shown, required and enabled (port 1.14.0):

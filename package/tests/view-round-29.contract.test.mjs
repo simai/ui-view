@@ -40,8 +40,8 @@ test('2: the tabs bar comment names the 12 px measured', () => {
 test('3: sf-view-properties 1.35.3 is journalled', () => {
   const component = JSON.parse(read('src/smart/view-properties/component.json'));
   const manifest = JSON.parse(read('src/smart/view-properties/smart.manifest.json'));
-  assert.equal(component.version, '1.35.3');
-  assert.equal(manifest.version, '1.35.3');
-  assert.equal(component['x-history'][0].version, '1.35.3');
+  // The current version moved on in view round 30 (1.35.4, docs only); 1.35.3 stays journalled.
+  assert.ok(component['x-history'].some((one) => one.version === '1.35.3'));
+  assert.ok(manifest.compatibility.migrations.some((one) => one.from === '1.35.2' && one.to === '1.35.3'));
   assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.35.2' && one.to === '1.35.3'));
 });
