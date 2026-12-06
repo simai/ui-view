@@ -30,6 +30,13 @@ no Framework change. Evidence: ui-control
   `data-sections-layout`, which a record page does not have, so the browser
   took the move as its own pan and cancelled the swipe (DEV's r28
   acceptance, finding 3). The fields now carry their own mark.
+- `sf-view-properties` 1.35.3, record page: a vertical drag (or a wheel)
+  inside a card the page gives no set height scrolls the page again. The
+  card contained what was left of every gesture (`overscroll-behavior:
+  contain`); as tall as its content it had nothing to scroll, so the page
+  could not be scrolled from inside it at all. Only the sideways rest is
+  contained now (no browser back or forward past the first or the last
+  section); a card with a set height still scrolls itself first.
 - `sf-view-properties` 1.35.3 also names the round 28 code shipped in
   1.24.1 under 1.35.2 (phone tabs into view, tabs bar and feed line inside
   the panel scroller); a stylesheet comment there says 12 px, as measured,

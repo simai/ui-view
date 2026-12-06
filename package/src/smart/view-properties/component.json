@@ -8,7 +8,7 @@
       "version": "1.35.3",
       "kind": "patch",
       "recorded_on": "2026-12-06",
-      "consumer": "Nothing to change for a host. On a phone (390) a section chosen by the host, a swipe or a new language scrolls its tab into view (the tabs' own action go-to), and right to left the section tabs bar and the feed's pinned line keep to the panel's scroller, so the record no longer runs past the right edge and the feed count «n из N» is no longer cut (view round 28, shipped in view 1.24.1 under 1.35.2). A sideways touch swipe over the fields of a record page (no panel) turns to the next or the previous section as it does in the panel; the browser took the move as its own pan there and cancelled the swipe (view round 29).",
+      "consumer": "Nothing to change for a host. On a phone (390) a section chosen by the host, a swipe or a new language scrolls its tab into view (the tabs' own action go-to), and right to left the section tabs bar and the feed's pinned line keep to the panel's scroller, so the record no longer runs past the right edge and the feed count «n из N» is no longer cut (view round 28, shipped in view 1.24.1 under 1.35.2). A sideways touch swipe over the fields of a record page (no panel) turns to the next or the previous section as it does in the panel; the browser took the move as its own pan there and cancelled the swipe (view round 29). A vertical drag or a wheel inside a record page card that has nothing of its own to scroll (a region of no set height) moves the page again: the card contained the rest of the gesture and the page could not be scrolled from inside it (view round 29b).",
       "evidence": "control/evidence/2026-12-06-view-r29/README.md"
     },
     {
@@ -2733,7 +2733,7 @@
           "from": "1.35.2",
           "to": "1.35.3",
           "changes": [
-            "view rounds 28 and 29 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): _bringTabIntoView (the phone tabs' goTo) called first in selectSection; default.css .sf-property-view-panel .sf-property-view-tabs-bar loses its inline bleed, the feed bar keeps the start bleed only, the tabs row start padding is the axis less the bleed (round 28); the layout writes data-section-swipe on a phone and .sf-property-view-layout[data-section-swipe] { touch-action: pan-y } replaces [data-sections-layout=\"phone\"] .sf-property-view-layout, which only the panel carried (round 29)."
+            "view rounds 28 and 29 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): _bringTabIntoView (the phone tabs' goTo) called first in selectSection; default.css .sf-property-view-panel .sf-property-view-tabs-bar loses its inline bleed, the feed bar keeps the start bleed only, the tabs row start padding is the axis less the bleed (round 28); the layout writes data-section-swipe on a phone and .sf-property-view-layout[data-section-swipe] { touch-action: pan-y } replaces [data-sections-layout=\"phone\"] .sf-property-view-layout, which only the panel carried (round 29); the record card (not a panel) contains only the sideways rest of a gesture (overscroll-behavior-x: contain in place of overscroll-behavior: contain), so a vertical one goes on to the page (round 29b)."
           ]
         }
       ]

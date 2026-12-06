@@ -22,6 +22,15 @@ test('1: the fields carry their own swipe mark, with or without a panel', () => 
   assert.doesNotMatch(css, /\[data-sections-layout="phone"\] \.sf-property-view-layout/u);
 });
 
+test('1b: the record card contains only the sideways rest of a gesture (29b)', () => {
+  const css = read('src/smart/view-properties/js/templates/default.css');
+  const rule = css.match(/:is\(sf-view-properties, sf-property-view\)\[full\] \{([^}]*)\}/u);
+  assert.ok(rule, 'the record card rule');
+  assert.match(rule[1], /overflow: auto;/u);
+  assert.match(rule[1], /overscroll-behavior-x: contain;/u);
+  assert.doesNotMatch(rule[1], /overscroll-behavior(-y|-block)?: contain/u);
+});
+
 test('2: the tabs bar comment names the 12 px measured', () => {
   const css = read('src/smart/view-properties/js/templates/default.css');
   assert.match(css, /scroller 12 px wider than its view/u);

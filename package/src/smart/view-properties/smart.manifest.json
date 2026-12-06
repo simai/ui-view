@@ -2156,7 +2156,7 @@
         "from": "1.35.2",
         "to": "1.35.3",
         "changes": [
-          "view rounds 28 and 29 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): _bringTabIntoView (the phone tabs' goTo) called first in selectSection; default.css .sf-property-view-panel .sf-property-view-tabs-bar loses its inline bleed, the feed bar keeps the start bleed only, the tabs row start padding is the axis less the bleed (round 28); the layout writes data-section-swipe on a phone and .sf-property-view-layout[data-section-swipe] { touch-action: pan-y } replaces [data-sections-layout=\"phone\"] .sf-property-view-layout, which only the panel carried (round 29)."
+          "view rounds 28 and 29 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): _bringTabIntoView (the phone tabs' goTo) called first in selectSection; default.css .sf-property-view-panel .sf-property-view-tabs-bar loses its inline bleed, the feed bar keeps the start bleed only, the tabs row start padding is the axis less the bleed (round 28); the layout writes data-section-swipe on a phone and .sf-property-view-layout[data-section-swipe] { touch-action: pan-y } replaces [data-sections-layout=\"phone\"] .sf-property-view-layout, which only the panel carried (round 29); the record card (not a panel) contains only the sideways rest of a gesture (overscroll-behavior-x: contain in place of overscroll-behavior: contain), so a vertical one goes on to the page (round 29b)."
         ]
       }
     ]
@@ -2175,7 +2175,7 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "4e111e7cdcd46dc50f3fdb4ad2b951b2b15d0828aadb36e8ddbfaf4867551a2d"
+        "sha256": "dac293ccfa49bb32140c23316eba43c4cb4cb49032fcc91132c2243ccdf208a3"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",

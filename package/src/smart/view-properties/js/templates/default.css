@@ -21,7 +21,13 @@
     display: block !important;
     block-size: 100%;
     overflow: auto;
-    overscroll-behavior: contain;
+    /* Up and down the rest of a gesture goes on to the page (view round 29):
+       contained, a record as tall as its content (a region of no set height)
+       is a scroll box with nothing to scroll, and a finger or a wheel inside
+       it moved nothing at all, so a page longer than the screen could not be
+       read. Sideways it stays contained: a swipe past the first or the last
+       section is not the browser's back or forward. */
+    overscroll-behavior-x: contain;
   }
 
   /* sf-drawer portals its content out of the element, so an open panel is no
