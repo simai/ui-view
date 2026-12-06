@@ -421,6 +421,15 @@
     margin-inline-start: auto;
   }
 
+  /* A card in place: the host's actions and the «⋯» are one group of buttons,
+     so they stand on --sf-space-1/3 as the panel's title row does (C105 H5:
+     4 at a desktop, 8 on a phone), not on the 12 of gap-1 (view round 30b).
+     Written in the sheet as well as the utility, so the first frame has it. */
+  .sf-property-view-head-line-end,
+  .sf-property-view-host-actions {
+    gap: var(--sf-space-1\/3);
+  }
+
   /* The line's last button stands at the record's edge, and its touch hit
      area (the icon button's ::after, --sf-hit--touch, half the rest on each
      side) reached past it: a record on its own page at 390 and 480 was 4 px

@@ -54,3 +54,11 @@ test('4: sf-view-properties 1.35.4 is journalled, docs only', () => {
   assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.35.3' && one.to === '1.35.4'));
   assert.ok(manifest.compatibility.migrations.some((one) => one.from === '1.35.3' && one.to === '1.35.4'));
 });
+
+test('5: in place the host actions and the «⋯» stand on the group gap (round 30b, C105 H5)', () => {
+  const template = read('src/smart/view-properties/js/templates/default.js');
+  assert.match(template, /class="sf-property-view-head-line-end flex items-cross-center gap-1\/3"/u);
+  assert.match(template, /class="sf-property-view-host-actions flex flex-wrap items-cross-center justify-end gap-1\/3"/u);
+  const css = read('src/smart/view-properties/js/templates/default.css');
+  assert.match(css, /\.sf-property-view-head-line-end,\s*\.sf-property-view-host-actions \{\s*gap: var\(--sf-space-1\\\/3\);\s*\}/u);
+});

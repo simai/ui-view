@@ -15,7 +15,9 @@
 //   place), before the star in reading order, as tall as the close (C205 (2): no head
 //   button taller than the close), centred on the close, and as far from the star as the
 //   star is from the «⋯» (one group); in place (no close, no star in this record) as tall
-//   as the card's «⋯» and centred on it;
+//   as the card's «⋯» and centred on it; in every scene the gap to the next button (the star
+//   in a panel, the «⋯» in place) is the head's group gap --sf-space-1/3 (C105 H5; round 30b:
+//   in place it stood 12, gap-1);
 // - a press opens the host's menu under it, Escape closes it and gives the focus back to
 //   the button; a press on «Deutsch» adds the section, the host reads the record again and
 //   selects it: the section is drawn, and the button is the same node, still in the head,
@@ -66,6 +68,8 @@ const SCENES = [
   {name: 'column', width: 1440, panel: true, sectionsAs: 'list'},
   {name: 'phone', width: 390, panel: true, sectionsAs: 'tabs'},
   {name: 'in-place', width: 1440, panel: false, sectionsAs: 'tabs'},
+  {name: 'in-place', width: 768, panel: false, sectionsAs: 'tabs'},
+  {name: 'in-place', width: 390, panel: false, sectionsAs: 'tabs'},
 ];
 
 const failures = [];
@@ -183,8 +187,17 @@ try {
       const c = box(native(close));
       const rtl = getComputedStyle(scope ?? action).direction === 'rtl';
       const gap = (first, second) => (first && second ? Math.round(rtl ? first.left - second.right : second.left - first.right) : null);
+      // The head's group gap (C105 H5): --sf-space-1/3 where the head stands.
+      const ruler = document.createElement('div');
+      ruler.style.cssText = 'position: absolute; inline-size: var(--sf-space-1\\/3); block-size: 0';
+      (scope ?? document.body).append(ruler);
+      const groupGap = Math.round(ruler.getBoundingClientRect().width);
+      ruler.remove();
+      // The button after the action in reading order: the star in a panel, the «⋯» in place.
+      const next = b ? [s, m, c].filter(Boolean).filter((one) => (rtl ? one.right <= b.left + 0.5 : one.left >= b.right - 0.5))
+        .sort((x, y) => (rtl ? y.right - x.right : x.left - y.left))[0] : null;
       return {
-        inHead: Boolean(head), where: scope?.className?.split?.(' ')[0] ?? null, rtl,
+        inHead: Boolean(head), groupGap, toNext: gap(b, next), toMore: m && b ? Math.round(rtl ? b.left - m.right : m.left - b.right) : null, where: scope?.className?.split?.(' ')[0] ?? null, rtl,
         height: b && Math.round(b.height), closeHeight: c && Math.round(c.height), starHeight: s && Math.round(s.height),
         centre: b && c ? Math.round((b.top + b.height / 2) - (c.top + c.height / 2)) : null,
         beforeStar: b && s ? (rtl ? b.left > s.left : b.left < s.left) : null,
@@ -207,6 +220,10 @@ try {
     if (!first.inHead) fail('the host button stands in the head', first);
     if (first.height == null || first.closeHeight == null || first.height !== first.closeHeight) fail('as tall as the close (C205 (2)); in place as the «⋯»', first);
     if (first.centre == null || Math.abs(first.centre) > 1) fail('centred on the close', first);
+    // One group (C105 H5, view round 30b): the action stands on the head's group gap from the button after it --
+    // the star in a panel, the «⋯» in place (it stood 12 there, gap-1).
+    if (first.toNext == null || first.toNext !== first.groupGap) fail('the group gap to the next button (C105 H5)', first);
+    if (!scene.panel && first.toMore !== first.groupGap) fail('in place: the group gap to the «⋯»', first);
     if (scene.panel || first.starHeight) {
       if (first.beforeStar !== true) fail('before the star in reading order', first);
       if (first.toStar == null || first.toStar !== first.starToMore) fail('one group: as far from the star as the star from the «⋯»', first);
@@ -249,6 +266,6 @@ try {
   await browser.close();
 }
 console.log(JSON.stringify(results.map(({scene, first, opened, reopened}) => ({scene, height: first.height, close: first.closeHeight,
-  toStar: first.toStar, starToMore: first.starToMore, where: first.where, opened, reopened}))));
+  groupGap: first.groupGap, toNext: first.toNext, toMore: first.toMore, toStar: first.toStar, starToMore: first.starToMore, where: first.where, opened, reopened}))));
 if (failures.length) { console.error(JSON.stringify(failures, null, 2)); process.exit(1); }
 console.log('PROPERTY_VIEW_HEAD_ACTION_OK');

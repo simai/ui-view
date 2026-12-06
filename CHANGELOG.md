@@ -20,7 +20,7 @@ up). Each component.json says the same under `x-decisions`
 
 View round 30 on round/view-r30 (from main 3e79a1a = view 1.24.2), over
 the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`);
-no Framework change, no runtime change. Evidence: ui-control
+no Framework change. Evidence: ui-control
 `control/evidence/2026-12-06-view-r30`.
 
 - `sf-view-properties` 1.35.4 (docs): a record's own action -- «Добавить
@@ -33,6 +33,11 @@ no Framework change, no runtime change. Evidence: ui-control
   column on the left and on a phone, left to right and right to left. The
   docs say how; the browser probe `property-view-head-action` holds it by
   real presses.
+- `sf-view-properties` 1.35.4 (round 30b, the acceptance's return): a card
+  in place (on a page, no panel) drew its host actions and its «⋯» 12 px
+  apart (`gap-1`); they are one group of buttons and now stand on
+  `--sf-space-1/3` as in the panel's head (4 at a desktop, 8 on a phone,
+  C105 H5). The probe measures the gap to the next button in every scene.
 
 ## 1.24.2 — 2026-12-06
 

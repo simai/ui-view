@@ -1624,7 +1624,7 @@ function renderHeadLine(context, end = nothing, {badge = '1/2'} = {}) {
                     text=${line.status.text} data-head-status=${line.status.key}></sf-badge>` : nothing}
             ${line.subtitle.length ? html`<span class="sf-property-view-head-subtitle color-on-surface-variant min-w-0 overflow-hidden"
                     data-head-subtitle>${line.subtitle.map((item) => item.text).join(' · ')}</span>` : nothing}
-            ${end === nothing ? nothing : html`<div class="sf-property-view-head-line-end flex items-cross-center gap-1">${end}</div>`}
+            ${end === nothing ? nothing : html`<div class="sf-property-view-head-line-end flex items-cross-center gap-1/3">${end}</div>`}
         </div>
     `;
 }
@@ -2025,7 +2025,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         </div>
         ${!context.panel && inPlaceActions(context) && !headLineDrawn(context)
                 ? html`
-                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center justify-end gap-1">
+                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center justify-end gap-1/3">
                         ${context.hasHostSlot('actions') ? context.hostSlot('actions') : nothing}
                         ${renderMenuControl(context)}
                     </div>`

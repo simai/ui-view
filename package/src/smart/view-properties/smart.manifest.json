@@ -2163,7 +2163,7 @@
         "from": "1.35.3",
         "to": "1.35.4",
         "changes": [
-          "view round 30 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): docs.md section «An action of the record in the head» (owner decision C459: a record's own action such as «Добавить язык» is the host's sf-button-icon in the slot actions, size 1/3 in a panel, the card's own size in place, opening the host's sf-menu-context); browser probe tests/browser/property-view-head-action.browser.mjs; no runtime change (template, sheet and scripts as in 1.35.3)."
+          "view round 30 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): docs.md section «An action of the record in the head» (owner decision C459: a record's own action such as «Добавить язык» is the host's sf-button-icon in the slot actions, size 1/3 in a panel, the card's own size in place, opening the host's sf-menu-context); browser probe tests/browser/property-view-head-action.browser.mjs; the template and the sheet: one group gap in place (below). Round 30b: default.js .sf-property-view-head-line-end and .sf-property-view-host-actions take gap-1/3 (were gap-1), default.css writes gap: var(--sf-space-1/3) on both for the first frame."
         ]
       }
     ]
@@ -2178,11 +2178,11 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "3bae1a025f178826f4c10cb1f4d54f30b2280510bf4056cd2fd84d7a375ebc35"
+        "sha256": "d72a0d328d962dcbb8be992c13cea3522c13d4499de057d62b30c431b7c705c2"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "dac293ccfa49bb32140c23316eba43c4cb4cb49032fcc91132c2243ccdf208a3"
+        "sha256": "6f92b4cf6e08601f13a1143394674ac2e0768b218850d56fd28a0c7b84c684f1"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
