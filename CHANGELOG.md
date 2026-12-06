@@ -16,12 +16,15 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased (view round 29)
+## 1.24.2 — 2026-12-06
 
-View round 29 on round/view-r29 (from main 73c4ca4 = view 1.24.1), over
-the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`);
-no Framework change. Evidence: ui-control
-`control/evidence/2026-12-06-view-r29`.
+View round 29 and 29b on round/view-r29 (from main 73c4ca4 = view 1.24.1;
+head 40c2758), over the same SIMAI Framework pair `ui-1528362d8563`
+(group build 26; ui-source `b11f57eed`); no Framework change. Two touch
+fixes of `sf-view-properties` on a record page at 390. Fixes only, hence
+a patch. Evidence: ui-control `control/evidence/2026-12-06-view-r29`;
+accepted by DEV (msg-296a63e43ca64645b06d); release evidence
+`control/evidence/2026-12-06-view-1.24.2-release`.
 
 - `sf-view-properties` 1.35.3, phone (390): a sideways touch swipe over the
   fields of a record page (no panel) turns to the next or the previous
