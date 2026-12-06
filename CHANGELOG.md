@@ -16,12 +16,17 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased (view round 30)
+## 1.24.3 — 2026-12-07
 
-View round 30 on round/view-r30 (from main 3e79a1a = view 1.24.2), over
-the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`);
-no Framework change. Evidence: ui-control
-`control/evidence/2026-12-06-view-r30`.
+View round 30 and 30b on round/view-r30 (from main 3e79a1a = view 1.24.2;
+head f2ea731), over the same SIMAI Framework pair `ui-1528362d8563`
+(group build 26; ui-source `b11f57eed`); no Framework change. A record's
+own action in the card head (owner decision C459) and the card head's
+button gap, `sf-view-properties` 1.35.4. Fixes only, hence a patch.
+Evidence: ui-control `control/evidence/2026-12-06-view-r30`; accepted by
+DEV (msg-f3d287fff183462daed9;
+`control/evidence/2026-12-06-view-r30-accept`); release evidence
+`control/evidence/2026-12-07-view-1.24.3-release`.
 
 - `sf-view-properties` 1.35.4 (docs): a record's own action -- «Добавить
   язык» of a site page whose languages are sections of its card -- stands
