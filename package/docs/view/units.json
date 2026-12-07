@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.48.0",
+      "recorded_on": "2026-12-08",
+      "change": "minor",
+      "consumer": "Nothing to change for a host. A list with preferences-key reopens the view the person opened last after a reload (owner 2026-12-04, register VL-128): per list, by its key, and per person as SF.Preferences keeps it (this browser; the person's own store where the host plugs one into SF.Preferences). A host that keeps the person's layer (personal-preferences, port 1.16.0) is read as before and the browser's copy is not. A view the host no longer lists (deleted, no longer permitted) is not opened and nothing is said: the default view shows. A view the page names itself (the printed query, the declared port's first query, a query asked before the first answer) wins over the kept one, with a layer too; a page that printed a view only as its default should stop naming it. The first paint ends on the kept view, not on the default one for a frame.",
+      "summary": "view round 33 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): index.js _keepView (openView, the table's template-select, the list head's pick on a host without saved-views) writes {view} beside the sort and the page size under preferences-key (SF.Preferences sf-table/<key>); _forgetView (deleteView, template-delete); _openBrowserView opens it once when saved_views first arrive from a connected port that offers no personal-preferences; _openKeptView takes the layer's or the browser's view, opens by view.open or (no saved-views) by the head's query, skips a view not listed and a view the page named (_viewNamed: _seedPrintedQuery, changeQuery before the first answer), and holds the first paint (_keptViewWait, read by _endFirstPaint) until the view's answer; js/head.js _openSavedView keeps the view where there is no view.open; settings preferences-key summary; docs.md (The view opened last).",
+      "evidence": "control/evidence/2026-12-08-view-r33/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.47.0",
       "recorded_on": "2026-12-07",
       "change": "minor",

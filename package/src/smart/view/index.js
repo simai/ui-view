@@ -2208,6 +2208,9 @@ class SfDataView extends DataViewElement {
         this.query = {...this.query, ...copy(printed), ...copy(this._keptState ?? {})};
         // A kind the page printed (its address) or the person kept is chosen.
         if (this.query.view?.type) this._kindChosen = true;
+        // A view the page names (its address) is the one to show: the view
+        // the person opened last does not open over it (view round 33).
+        if (printed.view?.id != null && printed.view.id !== "") this._viewNamed = true;
         if (Number.isInteger(this.query.per_page) && this.query.per_page > 0) this._pageSizeDeclared = true;
         return true;
     }
@@ -2506,6 +2509,8 @@ class SfDataView extends DataViewElement {
         if (this.getAttribute("data-sf-awaiting") === null) return;
         // The stored kind is still to open (_openStoredLayout).
         if (this._storedLayoutWait) return;
+        // So is the kept view, the one the person opened last (_openKeptView).
+        if (this._keptViewWait) return;
         this._dropFirstPaint();
         this._scheduleShape();
         // The bar for marked rows is made with the list (V10-1, _renderBulkBar).
@@ -3404,6 +3409,8 @@ class SfDataView extends DataViewElement {
         this._anchorFirst = null;
         // A kind the page or the host asks for is chosen (R19).
         if (patch.view && typeof patch.view === "object" && patch.view.type) this._kindChosen = true;
+        // A view the page asks for before the first answer is the one to show.
+        if (!this._answered && patch.view && typeof patch.view === "object" && patch.view.id != null && patch.view.id !== "") this._viewNamed = true;
         if (!["page-change", "page-size-change", "show-more"].includes(reason)) this.query.page = 1;
         if (reason === "page-size-change" && this.layoutKind === "cards" && Number.isSafeInteger(Number(patch.per_page))) this._cardsPageSize = Number(patch.per_page);
         return this.refresh(reason);
@@ -3503,6 +3510,7 @@ class SfDataView extends DataViewElement {
         if (Array.isArray(data.saved_views)) {
             this.savedViews = copy(data.saved_views);
             this._openStoredLayout();
+            this._openBrowserView();
         }
         if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
         if (Array.isArray(data.saved_filters)) this.savedFilters = copy(data.saved_filters);
@@ -4770,17 +4778,65 @@ class SfDataView extends DataViewElement {
         });
     }
 
-    deleteView(key) { return this._raise("view.delete", {key}); }
+    deleteView(key) {
+        this._forgetView(key);
+        return this._raise("view.delete", {key});
+    }
     // Which view was opened, so its own settings can be put back when the
     // answer arrives: the fields the filter was showing are saved with it.
     // Where the host keeps the person's layer (port 1.16.0) the view opened
-    // goes to it (preferences.save {view}), so the next visit opens it again.
+    // goes to it (preferences.save {view}), so the next visit opens it again;
+    // the browser keeps it too (_keepView), for a host with no such layer.
     openView(key) {
         this._openedView = key;
+        this._keepView(key);
         if (this.personalLayer && key != null && String(this._personalLayer.view ?? "") !== String(key)) {
             this._savePersonal({view: String(key)});
         }
-        return this._raise("view.open", {key});
+        this._viewOpening = this._raise("view.open", {key});
+        return this._viewOpening;
+    }
+
+    // The view the person opened last, kept for this list (view round 33,
+    // owner 2026-12-04: after a reload the list opens the view the person
+    // worked with, not the default one; per person and per list). It is one
+    // more field of what the list already keeps under preferences-key
+    // (SF.Preferences: this browser, and the person's own store where the host
+    // plugs one in), beside the sort and the page size; no key, nothing kept.
+    // A host with the person's layer (port 1.16.0) keeps it there as well and
+    // its answer is the one read on load.
+    _keepView(key) {
+        const kept = this.preferencesKey;
+        if (!kept || key == null || key === "") return;
+        const stored = preferences()?.read(kept) ?? {};
+        if (stored.view === String(key)) return;
+        preferences()?.write(kept, {...stored, v: 1, view: String(key)});
+    }
+
+    // A view deleted is no longer the one to open next time.
+    _forgetView(key) {
+        const kept = this.preferencesKey;
+        if (!kept || key == null) return;
+        const stored = preferences()?.read(kept);
+        if (!stored || stored.view !== String(key)) return;
+        const {view: gone, ...rest} = stored;
+        preferences()?.write(kept, rest);
+    }
+
+    // On load, where the host keeps no layer of the person (a guest, a port
+    // before 1.16.0): the view kept in the browser opens, once, when the
+    // host's views first arrive. With a layer the layer says it
+    // (_acceptPersonal), never the browser: the browser may be another
+    // person's. Before the port is connected (a printed answer) nothing can
+    // be opened: the revalidation's answer is the one waited for.
+    _openBrowserView() {
+        if (this._browserViewDone || !this.hostPort) return;
+        this._browserViewDone = true;
+        if (this._personalOffered()) return;
+        const key = this.preferencesKey;
+        let kept = null;
+        try { kept = key ? preferences()?.read(key)?.view : null; } catch { kept = null; }
+        if (typeof kept === "string" && kept !== "") this._openKeptView({view: kept});
     }
 
     // R19 (VL-115, view round 24): the open view's own display kind. A view
@@ -4847,21 +4903,29 @@ class SfDataView extends DataViewElement {
     }
 
     // The view the person opened last, from their layer (port 1.16.0
-    // data.preferences.view): opened on load as if they had chosen it in the
-    // views menu, when the host offers saved views and lists it and the list
-    // is not already showing it (the page's own query or the default view).
-    // The layer's page size rides with it. Answers whether a view was opened.
+    // data.preferences.view) or, where the host keeps none, from the browser
+    // (_openBrowserView): opened on load as if they had chosen it in the
+    // views menu, when the host lists it and the list is not already showing
+    // it. A view the host no longer lists (deleted, no longer permitted) is
+    // not opened and nothing is said: the default view stays. A view the
+    // page names itself (its address: the printed query, a query asked
+    // before the first answer) wins over the kept one. The layer's page size
+    // rides with it. Answers whether a view was opened.
     _openKeptView(layer) {
         const key = typeof layer.view === "string" && layer.view !== "" ? layer.view : null;
-        if (key === null || !this.hostOffers("saved-views")) return false;
+        if (key === null || this._viewNamed) return false;
+        // Opened by view.open where the host offers saved-views, else by the
+        // query alone, which the list head asks (round 26, O1).
+        const offered = this.hostOffers("saved-views");
+        if (!offered && typeof this._head?._openSavedView !== "function") return false;
         const views = Array.isArray(this.savedViews) ? this.savedViews : [];
         if (!views.some((view) => String(view?.key) === key)) return false;
         const size = layer.page_size;
         const sized = Number.isInteger(size) && size > 0;
         // After the rest of this answer (its echo writes the query) is read,
         // and after the host's description (the layouts the view may open in).
-        Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
-            if (!this.isConnected) return;
+        const opening = Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
+            if (!this.isConnected || !this.hostPort) return;
             const shown = this.query.view?.id;
             const fallback = views.find((view) => view?.default === true || view?.is_default === true) ?? views[0];
             const showing = shown != null && shown !== "" ? String(shown) === key : String(fallback?.key) === key;
@@ -4872,9 +4936,22 @@ class SfDataView extends DataViewElement {
                 this.query = {...this.query, per_page: size, page: 1};
             }
             if (showing) return;
+            this._viewOpening = null;
             if (typeof this._head?._openSavedView === "function") this._head._openSavedView(key);
-            else this.openView(key);
+            else if (offered) this.openView(key);
+            // The view's own answer (view.open; the head's query where the
+            // host has no view.open puts the list in loading by itself).
+            return this._viewOpening;
         });
+        // The first paint waits for the kept view, as it does for a stored
+        // kind (_openStoredLayout): the skeleton goes once, on the view the
+        // person opened last, never on the default one for a frame first.
+        if (this.getAttribute("data-sf-awaiting") === null) return true;
+        const held = opening.catch(() => {}).then(() => {
+            if (this._keptViewWait === held) this._keptViewWait = null;
+            if (this.isConnected && this._dataState && this._dataState !== "loading") this._endFirstPaint();
+        });
+        this._keptViewWait = held;
         return true;
     }
 
@@ -5368,6 +5445,9 @@ class SfDataView extends DataViewElement {
             const templates = Array.isArray(detail.templates) ? detail.templates : detail;
             return Array.isArray(templates) ? Promise.all(templates.filter((view) => view?.key).map(save)) : save(templates);
         }
+        // The table's own views picker: the view opened is kept, a deleted one forgotten.
+        if (intent === "view.open") this._keepView(event.detail?.key);
+        if (intent === "view.delete") this._forgetView(event.detail?.key);
         if (intent) return this._raise(intent, copy(event.detail ?? {}));
     }
 }

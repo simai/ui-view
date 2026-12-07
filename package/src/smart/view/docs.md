@@ -629,9 +629,23 @@ current stays 1.15.0 until the pinned pair carries 1.16.0. Two things, both addi
   The browser keeps a copy either way for the first paint.
 - **The view opened last** (from sf-view 1.27.0). `data.preferences.view` names the
   saved view the person opened last. On the layer's first answer the view opens it
-  by itself, as the views menu does, unless the list already shows it (the page's
-  own query or the default view), and that query carries the layer's page size.
+  by itself, as the views menu does, unless the list already shows it, and that
+  query carries the layer's page size.
   Opening another view raises `preferences.save {view}`, so the next visit opens it.
+- **The view opened last, without a layer** (from sf-view 1.48.0; owner 2026-12-04).
+  A host that keeps no layer of the person (a guest, a port before 1.16.0) changes
+  nothing: a list with `preferences-key` keeps the view opened last under that key,
+  beside the sort and the page size (SF.Preferences: this browser, and the person's
+  own store where the host plugs one in with `SF.Preferences.useHost`), and opens it
+  again when the host's `saved_views` first arrive. So it is kept per list (two lists
+  on a page, two keys) and per person as SF.Preferences is. With a layer the layer
+  is read and the browser's copy is not. Three rules hold for both: a view the host
+  no longer lists (deleted, no longer permitted) is not opened and nothing is said,
+  the default view shows; a view the page names itself (the printed query, the
+  declared port's first query, a query asked before the first answer: its address)
+  wins over the kept one; the first paint ends on the kept view, never on the
+  default one for a frame. No `preferences-key`, nothing is kept. A page that prints
+  its first answer draws it at once and the kept view opens after the port connects.
 
 Port [1.5.0](../../core/contracts/ports/simai.dataview-port/1.5.0/port.json) adds two things, both additive. The 24 cases
 of the [1.4.0 kit](../../core/contracts/ports/simai.dataview-port/1.4.0/kit/manifest.json) are byte for byte the first 24

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.47.0",
+  "version": "1.48.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -430,7 +430,7 @@
       "preferences-key": {
         "type": "string",
         "default": "",
-        "description": "The key the person's view of this list is kept under (SF.Preferences, sf-table/<key>): the table's arrangement, the sort and the page size, applied before the first paint and the first query. Usually the collection."
+        "description": "The key the person's view of this list is kept under (SF.Preferences, sf-table/<key>): the table's arrangement, the sort and the page size, applied before the first paint and the first query, and the saved view opened last, opened again on the next visit (since 1.48.0). Usually the collection."
       },
       "accept-files": {
         "type": "boolean",
@@ -2141,6 +2141,13 @@
         "changes": [
           "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.17.0 (r31b); a confirm_required answer whose data.confirm.reason is offered opens _askConfirm, the C39 question window (sf-modal size=question + sf-confirm appearance=window, danger for a delete, the host's summary on the plate, sf-input-textarea in options): an empty required or too long reason holds it; a press keeps it pending with the field read-only until the host answers; applied closes it; reason_required, reason_invalid or approval_reason_invalid keep it with the host's words under the field; a new confirm_required asks again in the same window; a plain confirmation stays _dialog (r31b); lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
         ]
+      },
+      {
+        "from": "1.47.0",
+        "to": "1.48.0",
+        "changes": [
+          "view round 33 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): index.js _keepView (openView, the table's template-select, the list head's pick on a host without saved-views) writes {view} beside the sort and the page size under preferences-key (SF.Preferences sf-table/<key>); _forgetView (deleteView, template-delete); _openBrowserView opens it once when saved_views first arrive from a connected port that offers no personal-preferences; _openKeptView takes the layer's or the browser's view, opens by view.open or (no saved-views) by the head's query, skips a view not listed and a view the page named (_viewNamed: _seedPrintedQuery, changeQuery before the first answer), and holds the first paint (_keptViewWait, read by _endFirstPaint) until the view's answer; js/head.js _openSavedView keeps the view where there is no view.open; settings preferences-key summary; docs.md (The view opened last)."
+        ]
       }
     ]
   },
@@ -2150,7 +2157,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "75b22e69ab524361b4563f76007a9e1c89b4df893b01b3449dacdb3fdbd08d11"
+        "sha256": "3027b943b17a2efb8ca3ae85d1f709592efd1fda1b1d887eef6f85f271c2ed3e"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2158,7 +2165,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "507838d9fb8ef402dea24111b0ebdfb2013c38d8e57235ff9c65cd82b94ac03d"
+        "sha256": "660a5b2c3440489be54273d703af83fd16d2ba7ddd3bf510a6752ee248e57bb8"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
