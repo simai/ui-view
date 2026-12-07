@@ -415,7 +415,21 @@ receives.
 - **Beside the list**: from 64rem a panel docks beside an element marked
   `data-sf-drawer-dock-host` — no scrim, the list stays usable, a press on
   another row, board card or calendar event opens that record in the same
-  panel. `modal="true"` keeps the scrim. Alt+↓ / Alt+↑ raise
+  panel. `modal="true"` keeps the scrim.
+- **No scrim** (`modal="false"`, since 1.37.0): a panel that never blocks the
+  page beside it -- an object menu, a tree or a list next to the card stays
+  usable while it is open (Larena's «Страницы»). Where it does not dock it
+  floats at the inline end without a scrim: presses reach the page, Tab goes on
+  from the panel to the page, the page scrolls. The cross and Escape close it
+  as before; its title takes the focus when it opens (a modeless panel is
+  handed none by sf-drawer), and the focus goes back to what opened it when it
+  closes. A full-screen panel (`panel-size="full"`, and a phone) stays a window
+  over the page.
+
+  ```html
+  <sf-view-properties panel modal="false" record-id="s1" collection="sections"></sf-view-properties>
+  ```
+- Alt+↓ / Alt+↑ raise
   `sf-view-properties-step {direction}`. A host that announces
   `record-neighbours` names the neighbour over its current view (filters,
   search, sort): `record.neighbours {record_id, collection}` answered

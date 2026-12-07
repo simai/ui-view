@@ -66,9 +66,11 @@ test('Enter in the table search says the search at once (9b)', () => {
 test('component versions of round 26', () => {
   // 1.35.3 since view round 29 (rounds 28 and 29 changed the card's code);
   // 1.35.4 since view round 30 (docs: the record's action in the head, C459);
-  // 1.36.0 since view round 31 (the reason of a change C460, the head at 1/2 C461).
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.36.0');
-  assert.equal(json('src/smart/view-table/component.json').version, '1.42.1');
+  // 1.36.0 since view round 31 (the reason of a change C460, the head at 1/2 C461);
+  // 1.37.0 and sf-view-table 1.43.0 since view round 32 (modal="false", creatable="empty").
+  assert.equal(json('src/smart/view-properties/component.json').version, '1.37.0');
+  assert.equal(json('src/smart/view-table/component.json').version, '1.43.0');
+  assert.ok(json('src/smart/view-table/component.json')['x-history'].some((one) => one.version === '1.42.1'));
 });
 
 test('R1: the keyboard stays in the history, Enter says the head search at once', () => {

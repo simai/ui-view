@@ -447,7 +447,9 @@ class SfPropertyView extends PropertyViewElement {
             // history, and whether a panel is a column beside the list.
             edit: {default: "group+quick", values: EDIT_MODES},
             history: {default: "auto", values: ["auto", "off"]},
-            modal: {default: "auto", values: ["auto", "true"]},
+            // modal="false" (view round 32, Larena msg-f515673090f542239edd):
+            // a panel with no scrim that blocks nothing beside it.
+            modal: {default: "auto", values: ["auto", "true", "false"]},
         };
     }
 
@@ -1553,6 +1555,11 @@ class SfPropertyView extends PropertyViewElement {
     // modal="true", it floats over a scrim.
     // A panel opened over another card's panel (a related record, C289 (6))
     // stays a window over the one below, which the Framework's overlay dims.
+    // modal="false" (view round 32): where the panel does not dock it floats
+    // at the inline end without a scrim and holds nothing -- the page beside
+    // it (an object menu, a tree) stays usable, Tab leaves the panel, the page
+    // scrolls; the close and Escape close it as before. The whole screen
+    // (panel-size="full", a phone) stays a window: it covers the page anyway.
     get docked() {
         if (!this.panel || this.getAttribute("modal") === "true" || this.drawerStep === "full") return false;
         // sf-view opens its record card over the list where docking it would
@@ -3319,6 +3326,7 @@ class SfPropertyView extends PropertyViewElement {
             historySide: this.historySide,
             history: this.historyFeed,
             docked: this._dockBeside(),
+            modeless: this.modeless,
             dockBreakpoint: DOCK_BREAKPOINT,
             // VP-26: sf-tabs vertical once it places its box by its own column;
             // until then sf-menu, and sf-tabs where sf-menu is not defined.
@@ -3705,6 +3713,12 @@ class SfPropertyView extends PropertyViewElement {
         return answer;
     }
 
+    // Whether the panel is modeless where it floats (modal="false", view
+    // round 32): sf-drawer modal="false", no scrim, nothing held.
+    get modeless() {
+        return Boolean(this.panel && this.getAttribute("modal") === "false" && this.wide && this.drawerStep !== "full");
+    }
+
     // The drawer that carries this panel: a child of the element (the drawer
     // portals its content, not itself).
     _ownDrawerRoot() {
@@ -3745,10 +3759,11 @@ class SfPropertyView extends PropertyViewElement {
         // page, not a window), so the focus stayed on the row that opened it
         // and the record was not reached from the keyboard (view round 5,
         // LV-9). The title takes it, as a window's does; a person typing in a
-        // field outside keeps it. The ring is drawn for the keyboard only
+        // field outside keeps it. A modeless panel (modal="false", view round
+        // 32) hands out no focus either, and its title takes it the same way. The ring is drawn for the keyboard only
         // (:focus-visible), and nothing with a tooltip is focused.
         if (!panel.contains(active)) {
-            if (!drawer?.dockColumn || active.closest?.("input, textarea, select, [contenteditable], sf-input, sf-select, sf-textarea")) return;
+            if (!(drawer?.dockColumn || drawer?.modal === false) || active.closest?.("input, textarea, select, [contenteditable], sf-input, sf-select, sf-textarea")) return;
             title.tabIndex = -1;
             title.focus({preventScroll: true});
             return;

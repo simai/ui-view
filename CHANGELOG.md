@@ -16,6 +16,31 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased
+
+View round 32 on round/view-r32-larena (from `main` bf630f3 = view 1.25.0),
+over the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
+Two new setting values, nothing changes without them, hence a minor.
+Evidence: ui-control `control/evidence/2026-12-07-view-r32-larena`.
+
+- `sf-view-properties` 1.37.0: `modal="false"` (Larena «Страницы»,
+  msg-f515673090f542239edd): a panel that never blocks the page beside it.
+  Where it does not dock it floats at the inline end without a scrim; presses
+  reach the page (an object menu, a tree), Tab goes on to the page, the page
+  scrolls. The cross and Escape close it as before; its title takes the focus
+  when it opens and the focus goes back to what opened it. A full-screen panel
+  (`panel-size="full"`, a phone) stays a window. Probe
+  `property-view-modeless`.
+- `sf-view-table` 1.43.0: `creatable="empty"` (Larena «Файлы», UX acceptance
+  F6, msg-6e0c60b93f794a5cb975): the create action in the empty list alone, no
+  button in the table's toolbar, for a screen whose head already carries it;
+  the press raises the same create intent. `true` (the default) and `false`
+  are unchanged. Probe `table-create-empty-only`.
+- Right to left on a phone (DEV study 2026-12-05 §7, the record's group card
+  past the right edge at 390, ar): already fixed in view 1.24.1 (round 28); the
+  new probe `property-view-rtl-phone` keeps it (390 touch and desktop browser,
+  1440; the right-to-left look is the mirror of the left-to-right one).
+
 ## 1.25.0 — 2026-12-07
 
 View round 31 and 31b on round/view-r31 (from round/view-r30 f2ea731 =

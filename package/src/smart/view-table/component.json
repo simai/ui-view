@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.42.1",
+  "version": "1.43.0",
   "x-history": [
+    {
+      "version": "1.43.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-07",
+      "consumer": "Nothing changes without the new value. creatable=\"empty\" (Larena «Файлы», F6, msg-6e0c60b93f794a5cb975): the create action stands in the empty list alone, no button in the table's toolbar, for a screen whose head already carries it; the press raises the same create intent.",
+      "evidence": "control/evidence/2026-12-07-view-r32-larena/README.md"
+    },
     {
       "version": "1.42.1",
       "kind": "patch",
@@ -320,9 +327,14 @@
       "default": true
     },
     "creatable": {
-      "type": "boolean",
-      "default": true,
-      "summary": "The create button and its menu of kinds, inside actions. A data view turns it off for a host on port 1.10.0 that does not announce create-record. A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
+      "type": "enum",
+      "values": [
+        "true",
+        "false",
+        "empty"
+      ],
+      "default": "true",
+      "summary": "The create button and its menu of kinds, inside actions. A data view turns it off for a host on port 1.10.0 that does not announce create-record. true -- the toolbar's button and the empty list's; false -- neither; empty (view round 32) -- the empty list's create button alone, no button in the toolbar: for a screen whose head already carries the create action (Larena's files list). A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
     },
     "filter-templates": {
       "type": "boolean",
@@ -3367,6 +3379,13 @@
           "to": "1.42.1",
           "changes": [
             "view round 26: handleSearchKeyDown flushes the pending search on Enter (not while composing): debounce cleared, updateSearchState at once."
+          ]
+        },
+        {
+          "from": "1.42.1",
+          "to": "1.43.0",
+          "changes": [
+            "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings creatable is an enum true, false, empty (the manifest a string of the same values); index.js createPlace() (both, empty, none) feeds the template's creatable (the toolbar's button) and emptyBrick (the empty list's); docs/docs.md «Кнопка создания только в пустом списке»."
           ]
         }
       ]

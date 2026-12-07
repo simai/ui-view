@@ -245,6 +245,25 @@ getComputedStyle(document.documentElement).getPropertyValue('--sf-table-row-bloc
 {"key": "updated_at", "label": "Изменён", "propertyType": "datetime", "variant": "relative"}
 ```
 
+## Кнопка создания только в пустом списке (с версии 1.43.0)
+
+`creatable="empty"` оставляет действие создания только в пустом списке: в
+панели таблицы кнопки нет, в пустом списке — кнопка с текстом `create-text`,
+и нажатие на неё отправляет то же намерение создания
+(`sf-table-create-intent`), что и кнопка панели. Нужна экрану, в шапке
+которого действие создания уже есть (файлы Larena: «Загрузить» в шапке
+экрана), — иначе на пустом экране одна кнопка стоит три раза.
+
+| `creatable` | Панель таблицы | Пустой список |
+| --- | --- | --- |
+| `true` (по умолчанию) | кнопка | кнопка |
+| `empty` | — | кнопка |
+| `false` | — | — |
+
+```html
+<sf-view-table aria-label="Файлы" create-text="Загрузить" creatable="empty"></sf-view-table>
+```
+
 ## Former tag
 
 Until 2027-01-01 the former tag `sf-table` is a dated alias of `sf-view-table`

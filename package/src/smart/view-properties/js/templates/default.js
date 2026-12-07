@@ -2194,7 +2194,7 @@ export function renderPropertyViewTemplate(context) {
         <sf-drawer
                 ?open=${context.panelOpen}
                 placement="inline-end"
-                modal="true"
+                modal=${context.modeless ? 'false' : 'true'}
                 overlay="true"
                 ?docked=${context.docked}
                 dock-breakpoint=${context.docked ? context.dockBreakpoint : nothing}

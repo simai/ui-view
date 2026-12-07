@@ -128,11 +128,10 @@ test('8: the head\'s icon buttons are on step 1/2 (C461, amending C205 (2))', ()
 test('9: versions journalled; ports 1.23.0 and 1.17.0 accepted', () => {
   const properties = json('src/smart/view-properties/component.json');
   const view = json('src/smart/view/component.json');
-  assert.equal(properties.version, '1.36.0');
-  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.36.0');
+  // The card moved on in view round 32 (1.37.0, modal="false"); 1.36.0 stays journalled.
+  assert.ok(properties['x-history'].some((one) => one.version === '1.36.0'));
   assert.equal(view.version, '1.47.0');
   assert.equal(json('src/smart/view/smart.manifest.json').version, '1.47.0');
-  assert.equal(properties['x-history'][0].version, '1.36.0');
   assert.equal(view['x-history'][0].version, '1.47.0');
   // r31b: accepted, as 1.19.0 was: in the code, x-port.supports and the
   // manifest's host_port.supported_versions (a 1.23.0 / 1.17.0 host was refused).
