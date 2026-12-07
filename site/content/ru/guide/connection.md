@@ -13,7 +13,7 @@ Loader сам находит набор, загружает его правил�
 
 <!-- release:cdn -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261120.1816/distr/core/js/core.min.js" data-sf-sets="view"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view"></script>
 ```
 <!-- /release:cdn -->
 
@@ -26,14 +26,14 @@ Loader сам находит набор, загружает его правил�
 jsDelivr.
 
 <!-- release:compat -->
-Эта сборка сайта — кандидат версии 1.10.2: собрана над выпуском SIMAI Framework `ui-b654460cad2a` (npm `@simai-studio/ui@5.20261120.1816`) и работает с `core.runtime` 1.51.0 или новее. В npm последняя выпущенная версия — 1.10.1 (`view-3dc9ad31d0f4`).
+Версия 1.25.0 (выпуск `view-ace1f218e26f`) собрана над выпуском SIMAI Framework `ui-1528362d8563` (npm `@simai-studio/ui@5.20261204.638`) и работает с `core.runtime` 1.69.0 или новее.
 <!-- /release:compat -->
 
 Ссылка на выпуск закрепляет Core и набор вместе:
 
 <!-- release:cdn-pinned -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261120.1816/distr/core/js/core.min.js" data-sf-sets="view@1.10.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.25.0"></script>
 ```
 <!-- /release:cdn-pinned -->
 
@@ -47,7 +47,7 @@ jsDelivr.
 <script>
   window.SF_BOOT_CONFIG = {
     packages: {
-      view: {base: '/assets/ui-view/smart', version: '1.10.2'}
+      view: {base: '/assets/ui-view/smart', version: '1.25.0'}
     }
   };
 </script>
@@ -77,7 +77,7 @@ jsDelivr.
 
 <!-- release:npm -->
 ```bash
-npm install @simai-studio/view@1.10.2 @simai-studio/ui@5.20261120.1816
+npm install @simai-studio/view@1.25.0 @simai-studio/ui@5.20261204.638
 ```
 <!-- /release:npm -->
 
@@ -95,7 +95,23 @@ npm install @simai-studio/view@1.10.2 @simai-studio/ui@5.20261120.1816
 <!-- release:versions -->
 | Набор | Выпуск | Собран над SIMAI Framework | Нужен Core |
 |:---|:---|:---|:---|
-| 1.10.2 | кандидат, эта сборка сайта | `ui-b654460cad2a` | `core.runtime` 1.51.0 или новее |
+| 1.25.0 | `view-ace1f218e26f` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.24.3 | `view-db9c184e9e9b` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.24.2 | `view-38fab65a0621` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.24.1 | `view-ed6b98b9ab82` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.24.0 | `view-c47fed16ce1d` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.23.1 | `view-c8310078fd6b` | `ui-22467e65a6a9` | `core.runtime` 1.69.0 или новее |
+| 1.23.0 | `view-63928f9bf333` | `ui-a2bff293ba2a` | `core.runtime` 1.69.0 или новее |
+| 1.22.0 | `view-36bd018f8a1a` | `ui-a2bff293ba2a` | `core.runtime` 1.69.0 или новее |
+| 1.21.0 | `view-b3726e054f88` | `ui-23a7f858ed53` | `core.runtime` 1.69.0 или новее |
+| 1.20.2 | `view-a33b643d6497` | `ui-da57c86bfa12` | `core.runtime` 1.69.0 или новее |
+| 1.20.1 | `view-576ff3348e33` | `ui-4f5678e8c0ed` | `core.runtime` 1.69.0 или новее |
+| 1.20.0 | `view-7ea7e90364f7` | `ui-73df5d1b4d4c` | `core.runtime` 1.69.0 или новее |
+| 1.19.1 | `view-4bbad6d3dc5a` | `ui-73df5d1b4d4c` | `core.runtime` 1.69.0 или новее |
+| 1.19.0 | `view-f5d10cd517d2` | `ui-3963bfe39302` | `core.runtime` 1.68.0 или новее |
+| 1.18.0 | `view-390e92b1d643` | `ui-b4f79e1c58b7` | `core.runtime` 1.67.0 или новее |
+| 1.17.0 | `view-974a2524bd40` | `ui-b4f79e1c58b7` | `core.runtime` 1.67.0 или новее |
+| 1.11.0 | `view-2cc3a6afbc95` | `ui-b654460cad2a` | `core.runtime` 1.51.0 или новее |
 | 1.10.1 | `view-3dc9ad31d0f4` | `ui-b654460cad2a` | `core.runtime` 1.51.0 или новее |
 | 1.10.0 | `view-705a90193256` | `ui-b654460cad2a` | `core.runtime` 1.51.0 или новее |
 | 1.9.0 | `view-acd69c85b6aa` | `ui-dc9fc39aeb26` | `core.runtime` 1.51.0 или новее |
@@ -145,5 +161,4 @@ SIMAI View распространяется по лицензии SIMAI Pro, о�
 ## См. также
 
 - [Быстрый старт](../quick-start/)
-- [История изменений](../changes/)
 - [Компоненты](/ru/components/)

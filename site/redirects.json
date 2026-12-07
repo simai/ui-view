@@ -3,7 +3,8 @@
   "version": 1,
   "redirects": [
     {"from": "connection", "to": "ru/guide/connection"},
-    {"from": "changes", "to": "ru/guide/changes"},
+    {"from": "changes", "to": "ru/guide/upgrading"},
+    {"from": "ru/guide/changes", "to": "ru/guide/upgrading"},
     {"from": "components/view", "to": "ru/components/view"},
     {"from": "components/view-table", "to": "ru/components/view-table"},
     {"from": "components/view-properties", "to": "ru/components/view-properties"},

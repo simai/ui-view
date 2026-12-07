@@ -15,8 +15,8 @@ profile: landing
 
 ## Один список в разных видах
 
-Это живой список заказов. Зона представления над ним открыта: переключите
-«Таблица», «Доска», «Карточки» и «Календарь» — фильтр и поиск остаются, а
+Это живой список заказов. Полоса представления над ним открыта: переключите
+«Таблица», «Канбан», «Карточки» и «Календарь» — фильтр и поиск остаются, а
 приложение отвечает теми же данными в форме нужного вида. Откройте заказ —
 карточка записи встанет рядом со списком: стадия, клиент и сумма в её шапке,
 короткие поля правятся прямо у значения, группа — кнопкой «Изменить», а в
@@ -101,7 +101,7 @@ profile: landing
 
 <!-- release:cdn -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261120.1816/distr/core/js/core.min.js" data-sf-sets="view"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view"></script>
 ```
 <!-- /release:cdn -->
 
@@ -123,11 +123,11 @@ profile: landing
 ::::grid {columns=3 gap=4}
 :::card {variant=plain}
 ### Версия
-SIMAI View 1.10.2, кандидат выпуска; последняя выпущенная — 1.10.1 от 21 ноября 2026 года. [История изменений](/ru/guide/changes/)
+SIMAI View 1.25.0 от 7 декабря 2026 года. [Обновление версий](/ru/guide/upgrading/)
 :::
 :::card {variant=plain}
 ### Совместимость
-Собран и проверен над выпуском SIMAI Framework `ui-b654460cad2a`; работает с Core `core.runtime` 1.51.0 или новее. [Подключение](/ru/guide/connection/)
+Собран и проверен над выпуском SIMAI Framework `ui-1528362d8563`; работает с Core `core.runtime` 1.69.0 или новее. [Подключение](/ru/guide/connection/)
 :::
 :::card {variant=plain}
 ### Лицензия

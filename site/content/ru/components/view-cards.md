@@ -5,7 +5,7 @@ profile: reference
 
 # Карточки
 
-:badge[sf-view-cards]{variant=main scheme=on-surface size=1} :badge[Версия 1.0.6]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
+:badge[sf-view-cards]{variant=main scheme=on-surface size=1} :badge[Версия 1.7.1]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
 
 Карточки показывают записи сеткой: у каждой — обложка (картинка из поля-файла), название и до четырёх полей. Колонок столько, сколько вмещает ширина: на телефоне одна, у маленьких карточек две. Под сеткой — «Показать ещё»: приложение отдаёт следующие 24 записи, сетка их добавляет.
 
@@ -116,13 +116,13 @@ Escape снимает отметку. «Показать ещё» добавля
 
 ## Параметры
 
-Справочник собран из манифеста компонента в сборке-кандидате набора (`simai/ui-view@9609c88a4e14`) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-ace1f218e26f` (версия 1.25.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-cards>` |
 | Назначение | Раскладка карточек набора представлений: записи карточками в сетке, колонок столько, сколько вмещает ширина; обложку рисует раскладка, под ней — название и до четырёх полей на месте «Кратко»; «Показать ещё» добавляет следующую страницу. sf-view с layout="cards" рисует её там, где автор её включил. |
-| Контракт | `smart.view-cards`, версия `1.0.6` |
+| Контракт | `smart.view-cards`, версия `1.7.1` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 
 ### Атрибуты
@@ -137,11 +137,14 @@ Escape снимает отметку. «Показать ещё» добавля
 - `total` — `integer`. Сколько записей под фильтром (total приложения). Не задано — сколько показано.
 - `has-next` — `boolean`, по умолчанию `false`. Есть ли следующая страница (has_next ответа). Не задано — total больше, чем показано.
 - `count-known` — `boolean`, по умолчанию `true`. false, когда приложение не считает записи: «Показано N» без «из M».
+- `keep-selection` — `boolean`, по умолчанию `false`. Отметки записей, которых нет на экране, сохраняются (так задаёт `sf-view`: отметки держатся при смене страниц карточек, а у каждого вида показа свои отметки): `selected` может называть записи других страниц, а полоса считает все отметки.
+- `all-selected` — `boolean`, по умолчанию `false`. Отмечены все записи под фильтром («Выбрать все N» на полосе карточек; «Выбраны все N» таблицы остаётся у таблицы): каждая карточка рисуется отмеченной, полоса называет общее число, действие запрашивает область `all`; снятая отметка с одной карточки это заканчивает.
+- `bulk-bar` — `boolean`, по умолчанию `true`. Рисуют ли карточки свою полосу выбора. `sf-view` задаёт `false`: за карточки говорит полоса списка, поэтому после переключения из таблицы видна одна полоса, а не две.
 - `current` — `string`, по умолчанию пусто. Запись, открытая в карточке записи рядом со списком: её карточка отмечена.
 - `aria-label` — `string`, по умолчанию пусто.
 - `records` — `array`, по умолчанию `[]`. Показанные записи в порядке представления: все страницы, запрошенные до сих пор (окно {page, per_page}).
 - `fields` — `array`, по умолчанию `[]`. Описания полей (колонки sf-view): среди них поле обложки, поле названия и поля карточки; поля карточки рисуют отрисовщики полей SIMAI Framework.
-- `options` — `object`, по умолчанию `{}`. layouts.cards из simai.view-config/1: cover_field (поле-файл или null; по умолчанию первое поле с картинками), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9}, title_field, card_fields (до четырёх), card_labels, size s|m|l, density default|compact, more (button), per_page (24). Группировки нет.
+- `options` — `object`, по умолчанию `{}`. layouts.cards из simai.view-config/1: cover_field (поле-файл или null; по умолчанию первое поле с картинками), cover {fit: cover|contain, ratio: 1:1|4:3|3:4|16:9, gallery_field (второе поле-файл с картинками), max (1–10, 5), browse: scrub|none (по умолчанию none)}, cover_browse (настройка человека «Листать фото при наведении»), title_field, card_fields (до четырёх), card_labels, size s|m|l, density default|compact, more (button), per_page (24). Карточки не группируются.
 - `actions` — `array`, по умолчанию `[]`. Действия приложения над отмеченными (bulk actions представления); они же в меню карточки для этой записи.
 - `selected` — `array`, по умолчанию `[]`. Отмеченные id.
 - `empty-context` — `object`, по умолчанию `{}`. Почему список пуст, как это знает sf-view: {kind: no-data|nothing-found|no-access|error, message?}; рисует sf-empty-state.
@@ -150,11 +153,11 @@ Escape снимает отметку. «Показать ещё» добавля
 
 События приходят на сам элемент и всплывают.
 
-- `sf-view-cards-open` — `detail`: `{ id, trigger: string }`. Нажатие на карточку, Enter или «Открыть» в её меню (слово open; trigger pointer|keyboard|menu|api): приложение открывает карточку записи (sf-view-properties рядом со списком).
-- `sf-view-cards-select` — `detail`: `{ ids: array }`. Отметка изменилась (слово select).
+- `sf-view-cards-open` — `detail`: `{ id, trigger: string, picture?: integer, picture_src?: string }`. Нажатие на карточку, Enter или «Открыть» в её меню (слово open; trigger pointer|keyboard|menu|api): приложение открывает карточку записи (sf-view-properties рядом со списком).
+- `sf-view-cards-select` — `detail`: `{ ids: array, all: boolean }`. Изменился выбор (словарь `select`); `all` — `true`, пока «Выбраны все N» охватывает весь список под фильтром, и `false`, когда это заканчивается.
 - `sf-view-cards-more` — `detail`: `{ page: number, offset: number, per_page: number }`. «Показать ещё»: приложение отвечает следующей страницей; sf-view добавляет её (records), приложение без sf-view вызывает appendRecords.
 - `sf-view-cards-menu` — `detail`: `{ id }`. Меню карточки сейчас откроется (правая кнопка, Shift+F10, «⋯»); отмените событие, чтобы нарисовать своё.
-- `sf-view-cards-apply` — `detail`: `{ action, ids: array, scope: string }`. Действие приложения, выбранное для отмеченных (scope selection) или в меню карточки (scope record).
+- `sf-view-cards-apply` — `detail`: `{ action, ids: array, scope: string }`. Действие хоста, выбранное для отмеченных записей (область `selection`) или в меню карточки (область `record`); область `all`, когда выбраны все записи под фильтром.
 - `sf-view-cards-create` — `detail` не описан. «Создать» в пустом списке.
 - `sf-view-cards-reset` — `detail` не описан. «Сбросить фильтр», когда ничего не найдено: приложение очищает поиск и фильтры.
 - `sf-view-cards-refresh` — `detail` не описан. «Повторить» после неудачной загрузки.
@@ -184,7 +187,7 @@ Escape снимает отметку. «Показать ещё» добавля
 
 ## Источник
 
-- `simai/ui-view@9609c88a4e14:package/src/smart/view-cards`
+- `simai/ui-view@ace1f218e26f:package/src/smart/view-cards`
 
 ## См. также
 

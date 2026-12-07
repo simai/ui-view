@@ -11,7 +11,6 @@ profile: how_to
 
 ## Перед началом
 
-- Прочитайте [историю изменений](../changes/) между вашей и новой версией.
 - Посмотрите в таблице [версий и совместимости](../connection/#версии-и-совместимость),
   какой Core нужен новой версии.
 
@@ -23,7 +22,7 @@ profile: how_to
 
    <!-- release:cdn-pinned -->
    ```html
-   <script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261120.1816/distr/core/js/core.min.js" data-sf-sets="view@1.10.2"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.25.0"></script>
    ```
    <!-- /release:cdn-pinned -->
 
@@ -65,5 +64,4 @@ profile: how_to
 
 ## См. также
 
-- [История изменений](../changes/)
 - [Подключение](../connection/)

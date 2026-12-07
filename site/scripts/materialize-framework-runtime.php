@@ -30,11 +30,11 @@ declare(strict_types=1);
  * files' hashes in simai-framework.lock.json, never the files.
  */
 
-const UI_METADATA_REVISION = 'd2a771f662d609dee30557168b571e9d4ee8dab8';
-const UI_RUNTIME_REVISION = 'b654460cad2ac1ffe146261f6c301be334d8e24d';
-const SOURCE_REVISION = '049a2ba3dc7d35cbec5c95eb495fab71eddac6f2';
-const BUILDER_REVISION = '0ec5196b35aea0251abed7af4c60f498e1a3e411';
-const RELEASE_LOCK = 'contracts/releases/ui-b654460cad2a.lock.json';
+const UI_METADATA_REVISION = '24d6df6f6b29ebcbb6c18f22dab7522afd955b8c';
+const UI_RUNTIME_REVISION = '1528362d85637398ff09ec12aa8e000f901d8bdc';
+const SOURCE_REVISION = 'b11f57eed8f581ab77a58972bf6594d54d13361d';
+const BUILDER_REVISION = '58fc73027f3b40a9f6fcc82f67e89542e4f1fb05';
+const RELEASE_LOCK = 'contracts/releases/ui-1528362d8563.lock.json';
 // The release on npm, the form the guide's CDN snippets use
 // (https://cdn.jsdelivr.net/npm/<package>@<version>/distr/...). The version is
 // derived from the release commit, never chosen: 5.<yyyymmdd>.<hhmm> of its
@@ -42,7 +42,7 @@ const RELEASE_LOCK = 'contracts/releases/ui-b654460cad2a.lock.json';
 // the commit. scripts/sync-framework-documentation-versions.php checks the
 // version against UI_RUNTIME_REVISION and moves the snippets with it.
 const NPM_PACKAGE = '@simai-studio/ui';
-const NPM_VERSION = '5.20261120.1816';
+const NPM_VERSION = '5.20261204.638';
 // The set this repository holds: its receipt must name this repository's
 // package folder (checked against the checkout below).
 const PACKAGES = [
