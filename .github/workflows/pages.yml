@@ -1,0 +1,102 @@
+name: Site on GitHub Pages
+
+# Builds the set site (site/) over the released set (package/dist) and
+# publishes it on GitHub Pages: https://simai.github.io/ui-view/ as a project
+# site, https://view.simai.io/ once the Pages custom domain is set. The base
+# path and the site address come from configure-pages, as in simai/docara
+# pages.yml and simai/ui-doc quality.yml; the committed site/docara.json keeps
+# "/" for local builds.
+#
+# deploy/site/build-site.sh refuses a site pinned over another Framework pair
+# than the one package/dist's receipt names, so a push that moves the set
+# without repinning the site fails here instead of publishing a mismatch.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "package/dist/**"
+      - "deploy/site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # Full history: build-reference reads the package source at the
+          # receipt's revision (git show).
+          fetch-depth: 0
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24.21.0"
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: "8.3"
+          coverage: none
+          ini-values: memory_limit=2G
+          tools: composer
+      # The site's materializer reads the Framework pair from git objects of
+      # simai/ui (the release lock, the registry and distr at the commits it
+      # pins), so a full clone without a checkout is enough.
+      - name: Clone simai/ui
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            git clone --quiet --no-checkout https://github.com/simai/ui.git "$RUNNER_TEMP/ui" && break
+            rm -rf "$RUNNER_TEMP/ui"
+            [ "$attempt" -lt 3 ] || exit 1
+            sleep 10
+          done
+      - name: Install Docara
+        run: |
+          composer --working-dir=site validate --no-check-publish
+          composer --working-dir=site install --no-interaction --prefer-dist
+      # base_path is "/ui-view" for the project site and empty for a custom
+      # domain; base_url is the full address. Rewritten in the checkout only.
+      - name: Set the site base URL and site URL
+        working-directory: site
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          jq --arg base "${BASE_PATH%/}/" --arg site "${SITE_URL%/}/" \
+            '.base_url = $base | .site_url = $site' docara.json > docara.json.pages
+          mv docara.json.pages docara.json
+          jq -r '.base_url, .site_url' docara.json
+      - name: Build the site over the released set
+        run: bash deploy/site/build-site.sh "$RUNNER_TEMP/ui" "$RUNNER_TEMP/site"
+      - name: Smoke the release under its base path
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: bash deploy/site/smoke.sh "$RUNNER_TEMP/site" "${BASE_PATH:-/}"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
