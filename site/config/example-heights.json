@@ -59,6 +59,10 @@
     "wide": 294,
     "narrow": 598
   },
+  "guide/static-table": {
+    "wide": 226,
+    "narrow": 232
+  },
   "home/list": {
     "wide": 693,
     "narrow": 1550
