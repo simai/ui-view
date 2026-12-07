@@ -51,7 +51,8 @@ test('2: group.save and record.save carry the reason, held and refused as the po
 test('3: the bars draw «Указать причину» at the far end and the field above them', () => {
   const button = template.slice(template.indexOf('function renderReasonButton('), template.indexOf('function renderGroupEditBar('));
   assert.match(button, /if \(!context\.reasonOffered \|\| context\.reasonShown\) return nothing;/u);
-  assert.match(button, /<span class="grow"><\/span><sf-button\s+appearance="ghost"\s+scheme="on-surface"/u);
+  assert.match(button, /<span class="sf-property-view-reason-add"><sf-button\s+appearance="ghost"\s+scheme="on-surface"/u);
+  assert.match(read('src/smart/view-properties/js/templates/default.css'), /\.sf-property-view-reason-add \{\n\s+display: flex;\n\s+margin-inline-start: auto;/u);
   assert.match(button, /icon-start="edit_note"/u);
   const field = template.slice(template.indexOf('function renderReasonField('), template.indexOf('function renderReasonButton('));
   assert.match(field, /<sf-input-textarea class="sf-property-view-reason"/u);

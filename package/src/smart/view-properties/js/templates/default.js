@@ -1243,10 +1243,14 @@ function renderReasonField(context) {
 
 // «Указать причину»: a quiet button at the far end of the bar (C159 (4): a
 // separate action at the end), only while the field is closed and not
-// required. On a phone the bar wraps it to its own line.
+// required. Where the bar is narrow (a panel, a phone) it wraps to its own
+// line, at that line's end.
 function renderReasonButton(context) {
     if (!context.reasonOffered || context.reasonShown) return nothing;
-    return html`<span class="grow"></span><sf-button
+    // The wrapper carries the push to the end (sf-button's host is
+    // display: contents): on the bar's line, or at the end of its own line
+    // when the bar wraps it.
+    return html`<span class="sf-property-view-reason-add"><sf-button
             appearance="ghost"
             scheme="on-surface"
             size=${context.controlSize ?? nothing}
@@ -1254,7 +1258,7 @@ function renderReasonButton(context) {
             text=${context.word('reasonAddText')}
             data-action="reason"
             @click=${() => context.component.openReason()}
-    ></sf-button>`;
+    ></sf-button></span>`;
 }
 
 function renderGroupEditBar(context) {

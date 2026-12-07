@@ -2185,11 +2185,11 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "177b2f463f5d53301b425e72bc0f766697ff1c2a277b9d608448eb45573d649c"
+        "sha256": "577c134dcbd2608244fd11618ba67189bd35289a3a9a5910b8b7a24b24a759e4"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "69b6061d426bb63b1c79ab2809e72dd342b6555dff5b5faf274798871c6b321a"
+        "sha256": "bd74bf9fd7b6ca62b610585666bc876daa04a3b6480f2de1adbda4cabb66b656"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",

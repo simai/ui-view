@@ -162,20 +162,27 @@ try {
       const icons = ['star', 'menu', 'close'].map((key) => entry.head[key]);
       want(icons.every(Boolean), `head buttons drawn: ${JSON.stringify(entry.head)}`);
       want(icons.every((one) => one?.height === entry.head.half), `head buttons on the 1/2 step (${entry.head.half}): ${JSON.stringify(entry.head)}`);
-      want(entry.head.half === (phone ? 28 : 32), `the 1/2 step is ${phone ? 28 : 32} here: ${entry.head.half}`);
+      // 32 with a 20 glyph at a desktop, 28 with a 16 glyph on a phone (the study's measure;
+      // 768 takes the dense step, 28 / 16, as the token says there).
+      if (width === 1440) want(entry.head.half === 32 && icons.every((one) => one?.glyph === 20), `1440: 32 / 20: ${JSON.stringify(entry.head)}`);
+      if (phone) want(entry.head.half === 28 && icons.every((one) => one?.glyph === 16), `390: 28 / 16: ${JSON.stringify(entry.head)}`);
+      want(new Set(icons.map((one) => one?.glyph)).size === 1, `one glyph size in the head: ${JSON.stringify(entry.head)}`);
 
       // R-B, optional: «Указать причину» last in the bar, the field above it on a press.
       await press(page, visible(page, '[data-group="price"] [data-action="edit"]'), phone);
       await until(page, () => document.querySelector('[data-group="price"] [data-action="save"]'));
       const bar = await page.evaluate(() => {
         const row = document.querySelector('[data-group="price"] .sf-property-view-actions--group');
-        const items = [...(row?.children ?? [])].filter((node) => node.getClientRects().length && node.getBoundingClientRect().width > 0);
+        // sf-button's host is display: contents: a child is drawn when it or what it holds has a box.
+        const drawn = (node) => [node, ...node.querySelectorAll('*')].some((one) => one.getBoundingClientRect().width > 0);
+        const items = [...(row?.children ?? [])].filter(drawn);
         const last = items.at(-1);
-        const button = row?.querySelector('[data-action="reason"]');
+        const button = row?.querySelector('button[data-action="reason"], [data-action="reason"] button');
         const rect = button?.getBoundingClientRect();
         const box = row?.getBoundingClientRect();
         const rtl = getComputedStyle(row).direction === 'rtl';
         return {last: last?.getAttribute('data-action') ?? last?.querySelector?.('[data-action]')?.getAttribute('data-action') ?? last?.localName,
+          lines: new Set(items.map((node) => Math.round([node, ...node.querySelectorAll('*')].find((one) => one.getBoundingClientRect().width > 0).getBoundingClientRect().top))).size,
           text: button?.textContent.trim(), field: Boolean(document.querySelector('[data-group="price"] sf-input-textarea[data-reason]')),
           end: rect && box ? Math.round(rtl ? rect.left - box.left : box.right - rect.right) : null};
       });
@@ -275,28 +282,33 @@ try {
       // Delete in the C39 window (the record requires a reason).
       await press(page, visible(page, '.sf-property-view-head [data-action="menu"]'), phone);
       await press(page, page.locator('[role^=menuitem]', {hasText: 'Удалить'}).filter({visible: true}).first(), phone);
-      await until(page, () => document.querySelector('sf-modal.sf-property-view-delete-window sf-input-textarea[data-reason] textarea'));
+      // sf-modal draws its content in its portal at the end of the body: the window is the dialog.
+      const dialog = () => page.locator('[role="dialog"]').filter({hasText: 'Удалить запись'}).filter({visible: true}).first();
+      await until(page, () => document.querySelector('sf-input-textarea[data-reason="delete"] textarea'));
       await page.waitForTimeout(500);
       entry.window = await page.evaluate(() => {
         const modal = document.querySelector('sf-modal.sf-property-view-delete-window');
+        const field = document.querySelector('sf-input-textarea[data-reason="delete"]');
         return {heading: modal?.getAttribute('heading'), size: modal?.getAttribute('size'), focus: document.activeElement?.textContent?.trim() ?? null,
+          field: Boolean(field?.getClientRects().length || field?.querySelector('textarea')?.getClientRects().length), inOptions: field?.parentElement?.getAttribute('slot') === 'options',
           sent: window.__log.filter((one) => one.intent === 'record.delete').length};
       });
       want(entry.window.heading === 'Удалить запись «Кофе в зёрнах, 1 кг»?' && entry.window.size === 'question', `the C39 window: ${JSON.stringify(entry.window)}`);
       want(/Отмена/u.test(entry.window.focus ?? ''), `the focus on «Отмена»: ${JSON.stringify(entry.window)}`);
       want(entry.window.sent === 0, 'a required reason is asked before anything is sent');
-      const accept = () => page.locator('sf-modal.sf-property-view-delete-window button', {hasText: 'Удалить'}).filter({visible: true}).first();
+      want(entry.window.field && entry.window.inOptions, `the reason field in the window's options: ${JSON.stringify(entry.window)}`);
+      const accept = () => dialog().locator('button', {hasText: /^\s*Удалить\s*$/u}).filter({visible: true}).first();
       await press(page, accept(), phone);
       await page.waitForTimeout(400);
-      entry.windowEmpty = await page.evaluate(() => ({error: document.querySelector('sf-modal.sf-property-view-delete-window sf-input-textarea[data-reason]')?.getAttribute('error-message'),
+      entry.windowEmpty = await page.evaluate(() => ({error: document.querySelector('sf-input-textarea[data-reason="delete"]')?.getAttribute('error-message'),
         sent: window.__log.filter((one) => one.intent === 'record.delete').length}));
       want(entry.windowEmpty.error === 'Укажите причину удаления' && entry.windowEmpty.sent === 0, `an empty reason holds the window: ${JSON.stringify(entry.windowEmpty)}`);
-      await page.locator('sf-modal.sf-property-view-delete-window sf-input-textarea[data-reason] textarea').first().fill('Снят с продажи');
+      await page.locator('sf-input-textarea[data-reason="delete"] textarea').first().fill('Снят с продажи');
       await press(page, accept(), phone);
-      await until(page, () => document.querySelector('sf-modal.sf-property-view-delete-window')?.textContent.includes('двух подборок'));
+      await until(page, () => [...document.querySelectorAll('[role="dialog"]')].some((node) => node.textContent.includes('двух подборок')));
       await page.waitForTimeout(400);
-      entry.confirmAsked = await page.evaluate(() => ({plate: document.querySelector('sf-modal.sf-property-view-delete-window')?.textContent.includes('Товар пропадёт из каталога'),
-        reason: document.querySelector('sf-modal.sf-property-view-delete-window sf-input-textarea[data-reason] textarea')?.value}));
+      entry.confirmAsked = await page.evaluate(() => ({plate: [...document.querySelectorAll('[role="dialog"]')].some((node) => node.textContent.includes('Товар пропадёт из каталога')),
+        reason: document.querySelector('sf-input-textarea[data-reason="delete"] textarea')?.value}));
       want(entry.confirmAsked.plate && entry.confirmAsked.reason === 'Снят с продажи', `the host's question in the same window, the reason kept: ${JSON.stringify(entry.confirmAsked)}`);
       await press(page, accept(), phone);
       await until(page, () => window.__closed === 'deleted');

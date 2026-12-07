@@ -938,6 +938,11 @@
     margin-block-start: var(--sf-space-1\/2);
   }
 
+  .sf-property-view-reason-add {
+    display: flex;
+    margin-inline-start: auto;
+  }
+
   .sf-property-view-reason:not(.sf-property-view-group > .sf-property-view-reason) {
     padding-inline: var(--sf-property-view--panel-axis, 0);
   }
