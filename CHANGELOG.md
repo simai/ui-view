@@ -16,17 +16,20 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased (view round 31)
+## 1.25.0 — 2026-12-07
 
-View round 31 on round/view-r31 (from round/view-r30 f2ea731, over view
-1.24.2 and rounds 30 and 30b), over the same SIMAI Framework pair
-`ui-1528362d8563` (ui-source `b11f57eed`). Ports
+View round 31 and 31b on round/view-r31 (from round/view-r30 f2ea731 =
+view 1.24.3's round; head 2c64c47), over the same SIMAI Framework pair
+`ui-1528362d8563` (group build 26; ui-source `b11f57eed`). New behaviour
+(the reason of a change, the reason window), hence a minor. Ports
 `simai.property-view-port` 1.23.0 and `simai.dataview-port` 1.17.0 are
 accepted ahead of the pair that carries them (ui-source `feat/ports-reason`;
 since 31b in each component's supported list, `x-port.supports` and the
 manifest's `host_port.supported_versions`, so a host declaring them is
 taken); the declared contracts stay the pair's editions. Evidence: ui-control
-`control/evidence/2026-12-07-view-r31`.
+`control/evidence/2026-12-07-view-r31`; accepted by DEV
+(msg-6132871515374fac9ae0; `control/evidence/2026-12-07-view-r31-accept`);
+release evidence `control/evidence/2026-12-07-view-1.25.0-release`.
 
 - `sf-view-properties` 1.36.0: the reason of a change (owner decision C460,
   variant R-B). A host announcing `change-reason` gets a quiet «Указать
