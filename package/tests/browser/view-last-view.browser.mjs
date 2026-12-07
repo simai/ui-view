@@ -87,6 +87,8 @@ ${list('b', {caps})}
     var ROWS=[];for(var i=0;i<24;i++)ROWS.push({id:id+i,revision:'1',title:LISTS[id].label+' №'+(2001+i),status:ST[i%3].value,client:'ООО «Ромашка» '+i});
     var VIEWS=LISTS[id].views.filter(function(v){return gone.indexOf(id+':'+v.key)===-1});
     var DEFAULT=VIEWS[0].key;
+    // The view this host has open: view.open sets it, in the page's memory only (no layer of the person).
+    var OPEN=null;
     var rowsOf=function(key){return key==='urgent'?ROWS.slice(0,5):ROWS};
     var port={version:'1.15.0',capabilities:CAPS,
       describe:function(){return {fields:[{key:'status',label:'Состояние',propertyType:'choice',filter:{options:ST}}],layouts:['table','cards','board'],permissions:{shared_settings:true}}},
@@ -94,16 +96,18 @@ ${list('b', {caps})}
         window.__intents.push({list:id,intent:intent,key:p.key||null,view:p.query&&p.query.view?p.query.view.id:null});
         if(intent==='query.change'){var qy=p.query||{},per=+qy.per_page||10,page=+qy.page||1;
           if(qy.window&&qy.window.per_page){per=+qy.window.per_page;page=+qy.window.page||1}
-          var shown=(qy.view&&qy.view.id)||DEFAULT;
-          if(!VIEWS.some(function(v){return v.key===shown}))return Promise.resolve({answer:'refused',reason:'view-missing',sequence:p.sequence});
+          var asked=(qy.view&&qy.view.id)||DEFAULT;
+          if(!VIEWS.some(function(v){return v.key===asked}))return Promise.resolve({answer:'refused',reason:'view-missing',sequence:p.sequence});
+          var shown=OPEN||asked;
           var rows=rowsOf(shown);
           var lanes=view.getAttribute('data-display')==='board'&&ST.map(function(s){var r=rows.filter(function(x){return x.status===s.value}).slice(0,6);return {value:s.value,label:s.label,records:r,total:8}});
           return new Promise(function(done){setTimeout(function(){done({answer:'applied',sequence:p.sequence,data:{columns:COLS,records:rows.slice((page-1)*per,page*per),total:rows.length,
             lanes:lanes||undefined,board:lanes?{order_field:''}:undefined,saved_views:VIEWS,
             view_config:{layouts:{cards:{card_fields:['status','client']},board:{lane_field:'status',card_fields:['client']}}},
-            echo:{filters:qy.filters||{},search:qy.search||'',sort:qy.sort||[],page:page,per_page:per,view:{id:shown,type:(qy.view&&qy.view.type)||'table'}}}})},60)})}
+            echo:{filters:qy.filters||{},search:qy.search||'',sort:qy.sort||[],page:page,per_page:per,view:{id:OPEN||asked,type:(qy.view&&qy.view.type)||'table'}}}})},60)})}
         if(intent==='view.open'){
           if(!VIEWS.some(function(v){return v.key===p.key}))return Promise.resolve({answer:'refused',reason:'view-missing'});
+          OPEN=p.key;
           return new Promise(function(done){setTimeout(function(){done({answer:'applied',data:{saved_views:VIEWS}})},60)})}
         return Promise.resolve({answer:'applied'})}};
     customElements.whenDefined('sf-view').then(function(){view.setHostPort(port)});
