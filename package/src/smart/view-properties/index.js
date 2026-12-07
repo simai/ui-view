@@ -2413,7 +2413,11 @@ class SfPropertyView extends PropertyViewElement {
             if (!open) this._endTitleFocus();
             this._panelWasOpen = open;
             if (this._titleFocusUntil) requestAnimationFrame(() => this._focusTitleFirst());
-        });
+        // Every render (view round 32): once, as onAfterRender runs a callback
+        // by default, it saw only the first render, so a panel a page opened
+        // later (open="false" and then open, as Larena's lists do) never
+        // started the watch and its title never took the focus.
+        }, {once: false});
         // Every render, not once (onAfterRender runs a callback once unless
         // told otherwise): the errors to focus after a refused Save, the tags
         // to ask the Loader for, the back line of a related record.

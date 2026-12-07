@@ -423,7 +423,8 @@ receives.
   from the panel to the page, the page scrolls. The cross and Escape close it
   as before; its title takes the focus when it opens (a modeless panel is
   handed none by sf-drawer), and the focus goes back to what opened it when it
-  closes. A full-screen panel (`panel-size="full"`, and a phone) stays a window
+  closes (since 1.37.0 also for a panel a page opens after its first render,
+  `open="false"` and then open). A full-screen panel (`panel-size="full"`, and a phone) stays a window
   over the page.
 
   ```html

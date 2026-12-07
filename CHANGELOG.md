@@ -29,8 +29,10 @@ Evidence: ui-control `control/evidence/2026-12-07-view-r32-larena`.
   reach the page (an object menu, a tree), Tab goes on to the page, the page
   scrolls. The cross and Escape close it as before; its title takes the focus
   when it opens and the focus goes back to what opened it. A full-screen panel
-  (`panel-size="full"`, a phone) stays a window. Probe
-  `property-view-modeless`.
+  (`panel-size="full"`, a phone) stays a window. Fixed on the way: a panel a
+  page opens after its first render (`open="false"`, then open) gives its
+  title the focus as one open from the start does (the watch saw the first
+  render only). Probe `property-view-modeless`.
 - `sf-view-table` 1.43.0: `creatable="empty"` (Larena «Файлы», UX acceptance
   F6, msg-6e0c60b93f794a5cb975): the create action in the empty list alone, no
   button in the table's toolbar, for a screen whose head already carries it;

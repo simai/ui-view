@@ -2179,7 +2179,7 @@
         "from": "1.36.0",
         "to": "1.37.0",
         "changes": [
-          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's; default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim»."
+          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim»."
         ]
       }
     ]
@@ -2190,7 +2190,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "3e24d8a2bbb9a5c1ef31c927048fb933009f06b8925fb4ae7d5270bd2292e222"
+        "sha256": "f93f06ff4d4d98a66c3b4809d2f414b71d36e19673d8d510c6d420b62ca84687"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2254,7 +2254,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "fa008e668eebb2225b27d74b0735c3077a7c31c382061fcb6d22477175003242"
+        "sha256": "31586cd58108615a87cf036c8494e7fc967c010a8aed22164361172a90c9a2f4"
       }
     ],
     "generated_runtime": []

@@ -24,6 +24,8 @@ test('1: modal takes auto, true and false; false is modeless where the panel is 
   assert.match(card, /modeless: this\.modeless,/u);
   // The drawer hands a modeless panel no focus: its title takes it, as a docked column's does.
   assert.match(card, /if \(!\(drawer\?\.dockColumn \|\| drawer\?\.modal === false\) \|\|/u);
+  // The title-focus watch starts on every render, so a panel opened after the first one is watched too.
+  assert.match(card, /if \(open && !this\._panelWasOpen\) this\._startTitleFocus\(\);[\s\S]{0,700}?\}, \{once: false\}\);/u);
   const template = read('src/smart/view-properties/js/templates/default.js');
   assert.match(template, /modal=\$\{context\.modeless \? 'false' : 'true'\}/u);
   for (const path of ['src/smart/view-properties/component.json']) {
