@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.46.0",
+  "version": "1.47.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -190,7 +190,8 @@
           "1.13.0",
           "1.14.0",
           "1.15.0",
-          "1.16.0"
+          "1.16.0",
+          "1.17.0"
         ]
       }
     }
@@ -2133,6 +2134,13 @@
         "changes": [
           "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): observedAttributes bulk-actions and page-sizes; _readBulkActionsAttribute (connect and attribute change, _bulkFromAttribute, _bulkAttributeRead) sets bulkActions; offeredPageSizes (the attribute, sorted, else VIEW_PAGE_SIZES) written on the page row (data-sf-view-page-sizes), the view's own written sizes dropped on a change of the attribute; head.js _openSavedView: without saved-views switchLayout(type, {refresh: false}) and refresh('view-switch') in place of openView; _openStoredLayout holds _storedLayoutWait while the first-paint skeleton stands, _endFirstPaint waits for it, _reshapeFirstPaint draws the skeleton for the stored kind."
         ]
+      },
+      {
+        "from": "1.46.0",
+        "to": "1.47.0",
+        "changes": [
+          "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.17.0 (r31b); a confirm_required answer whose data.confirm.reason is offered opens _askConfirm, the C39 question window (sf-modal size=question + sf-confirm appearance=window, danger for a delete, the host's summary on the plate, sf-input-textarea in options): an empty required or too long reason holds it; a press keeps it pending with the field read-only until the host answers; applied closes it; reason_required, reason_invalid or approval_reason_invalid keep it with the host's words under the field; a new confirm_required asks again in the same window; a plain confirmation stays _dialog (r31b); lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
+        ]
       }
     ]
   },
@@ -2142,7 +2150,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "5dacdf605e038446a0e9cbfc3c5a8d1d24ff6f6981a8dc4f9e6b06974c5230cb"
+        "sha256": "75b22e69ab524361b4563f76007a9e1c89b4df893b01b3449dacdb3fdbd08d11"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2150,7 +2158,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "afe5fa39844b9279670eb0a14fc098f66a6822bf24c26adc48927de404f27b9a"
+        "sha256": "507838d9fb8ef402dea24111b0ebdfb2013c38d8e57235ff9c65cd82b94ac03d"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

@@ -781,6 +781,10 @@ function renderGroup(context, section, group) {
                          @sf-form-submit=${(event) => context.component.submitForm(event)}
                          @sf-form-cancel=${() => context.component.cancelEdit()}
                          @sf-form-input=${(event) => {
+                             if (event.detail?.key === context.reasonKey) {
+                                 context.component.setReason(event.detail?.value ?? '');
+                                 return;
+                             }
                              const at = context.component.fieldAt(event.detail?.key);
                              if (at) context.component.changeField(at.field, event.detail?.value);
                          }}
@@ -1214,9 +1218,54 @@ function renderConfirmation(context, {inGroup = false} = {}) {
 // group is in view, as sf-form's footer="sticky" does for a form's group: Save
 // stays reachable without the rows scrolling through it.
 const groupBarSticky = (context) => Boolean(context.panel || context.sectionsLayout === 'phone');
+
+// The reason of the change (owner decision C460, variant R-B; port 1.23.0):
+// above the bar, inside the group or the surface being edited, the field's own
+// label and the host's hint; 3 rows growing to 10, the count from 80 % of the
+// limit and the error past it (sf-input-textarea, C141). It stays through a
+// confirmation and a conflict and is cleared when the save applies.
+function renderReasonField(context) {
+    if (!context.reasonShown) return nothing;
+    // The wrapper takes the full row: the Framework draws the field's host as display:contents.
+    return html`<div class="sf-property-view-reason"><sf-input-textarea
+            data-reason="edit"
+            size=${context.controlSize ?? nothing}
+            name="reason"
+            label=${context.word('reasonText')}
+            hint=${context.reasonHint}
+            maxlength=${String(context.reasonLimit)}
+            ?required=${context.reasonRequired}
+            .value=${context.reasonText}
+            ?invalid=${Boolean(context.reasonError)}
+            error-message=${context.reasonError || nothing}
+            @input=${(event) => context.component.setReason(event.target?.value ?? '')}
+    ></sf-input-textarea></div>`;
+}
+
+// «Указать причину»: a quiet button at the far end of the bar (C159 (4): a
+// separate action at the end), only while the field is closed and not
+// required. Where the bar is narrow (a panel, a phone) it wraps to its own
+// line, at that line's end.
+function renderReasonButton(context) {
+    if (!context.reasonOffered || context.reasonShown) return nothing;
+    // The wrapper carries the push to the end (sf-button's host is
+    // display: contents): on the bar's line, or at the end of its own line
+    // when the bar wraps it.
+    return html`<span class="sf-property-view-reason-add"><sf-button
+            appearance="ghost"
+            scheme="on-surface"
+            size=${context.controlSize ?? nothing}
+            icon-start="edit_note"
+            text=${context.word('reasonAddText')}
+            data-action="reason"
+            @click=${() => context.component.openReason()}
+    ></sf-button></span>`;
+}
+
 function renderGroupEditBar(context) {
-    if (context.confirmation) return renderConfirmation(context, {inGroup: true});
+    if (context.confirmation) return html`${renderReasonField(context)}${renderConfirmation(context, {inGroup: true})}`;
     return html`
+        ${renderReasonField(context)}
         <div class="sf-property-view-actions sf-property-view-actions--group flex items-cross-center gap-1/3 flex-wrap" role="group"
              ?data-sticky=${groupBarSticky(context)}>
             <sf-button
@@ -1240,6 +1289,7 @@ function renderGroupEditBar(context) {
             ${context.conflict
                     ? html`<span class="sf-property-view-conflict color-error" role="alert">${context.conflict}</span>`
                     : nothing}
+            ${renderReasonButton(context)}
         </div>
     `;
 }
@@ -1247,9 +1297,10 @@ function renderGroupEditBar(context) {
 // The foot of a surface open all at once: Create or Save, and Cancel, with
 // what went wrong beside them.
 function renderOpenAllBar(context) {
-    if (context.confirmation) return renderConfirmation(context);
+    if (context.confirmation) return html`${renderReasonField(context)}${renderConfirmation(context)}`;
     const creating = context.mode === 'create';
     return html`
+        ${renderReasonField(context)}
         <div class="sf-property-view-actions ${pageBar(context)} flex items-cross-center gap-1/3 flex-wrap" role="group">
             <sf-button
                     appearance="default"
@@ -1272,6 +1323,7 @@ function renderOpenAllBar(context) {
             ${context.conflict
                     ? html`<span class="sf-property-view-conflict color-error" role="alert">${context.conflict}</span>`
                     : nothing}
+            ${renderReasonButton(context)}
         </div>
     `;
 }
@@ -1448,7 +1500,7 @@ function renderMenuControl(context) {
         <sf-button-icon
                 appearance="ghost"
                 scheme="on-surface"
-                size=${context.panel ? '1/3' : (context.controlSize ?? nothing)}
+                size=${context.panel ? '1/2' : (context.controlSize ?? nothing)}
                 icon="more_horiz"
                 data-action="menu"
                 aria-haspopup="menu"
@@ -1521,7 +1573,9 @@ function renderPanelHead(context) {
     const railed = !history && (sidebarDrawn(context)
         || Boolean(context.loading && (context.sectionsLayout === 'column' || context.sectionsLayout === 'rail')));
     // One row of the ladder's step 2 (48 at a desktop; C289 (6), R254), its
-    // buttons the head's 1/3 as sf-drawer draws its own (C180 (2)). A related
+    // icon buttons on step 1/2 (C461, amending C205 (2): 32 with a 20 glyph at
+    // a desktop, 28 with a 16 glyph dense and on a phone, the title row's own
+    // step; they were 1/3, as sf-drawer drew its own, C180 (2)). A related
     // record opened from this one is drawn inside the same panel (sf-drawer
     // C157 (6)); its way back is the line «← <Запись>» over the title, on the
     // drawer's own back part (data-sf-drawer-back), so the title does not move
@@ -1554,7 +1608,7 @@ function renderPanelHead(context) {
             </div>` : nothing}
             <div class="sf-property-view-title-row" style=${headD ? TITLE_ROW_D_STYLE : TITLE_ROW_STYLE}>
                 ${level ? html`<sf-button-icon
-                        size="1/3"
+                        size="1/2"
                         appearance="ghost"
                         scheme="on-surface"
                         icon="arrow_back"
@@ -1575,7 +1629,7 @@ function renderPanelHead(context) {
                     // button, one name says the action.
                     ? html`<sf-button-icon
                         appearance=${context.starLook}
-                        size="1/3"
+                        size="1/2"
                         icon="star"
                         pressed=${context.favourite ? 'true' : 'false'}
                         data-action="favourite"
@@ -1586,7 +1640,7 @@ function renderPanelHead(context) {
                     : html`<sf-button-icon
                         appearance="ghost"
                         scheme="on-surface"
-                        size="1/3"
+                        size="1/2"
                         icon="star"
                         ?filled=${context.favourite}
                         data-action="favourite"
@@ -1596,7 +1650,7 @@ function renderPanelHead(context) {
                 ></sf-button-icon>`) : nothing}
                 ${renderMenuControl(context)}
                 <sf-button-close
-                        size="1/3"
+                        size="1/2"
                         aria-label=${context.closeLabel}
                         data-action="close"
                         @click=${() => context.component.closePanel('close')}

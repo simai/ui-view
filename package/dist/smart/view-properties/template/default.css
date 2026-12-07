@@ -929,6 +929,25 @@
 
   /* In a panel and on a phone it holds the scroller's bottom while its group
      is in view, on the group's own surface (sf-form's sticky footer). */
+  /* The reason of the change (C460, R-B): a row of the group being edited,
+     across the label and value columns, the rows' half step above it, as
+     the bar under it; before the foot of a surface open all at once it keeps
+     the panel's axis. */
+  .sf-property-view-reason {
+    display: block;
+    grid-column: 1 / -1;
+    margin-block-start: var(--sf-space-1\/2);
+  }
+
+  .sf-property-view-reason-add {
+    display: flex;
+    margin-inline-start: auto;
+  }
+
+  .sf-property-view-reason:not(.sf-property-view-group > .sf-property-view-reason) {
+    padding-inline: var(--sf-property-view--panel-axis, 0);
+  }
+
   .sf-property-view-group > .sf-property-view-actions.sf-property-view-actions--group[data-sticky] {
     position: sticky;
     inset-block-end: 0;

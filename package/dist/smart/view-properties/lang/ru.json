@@ -156,6 +156,15 @@
     "sections-feed-wide-text": "Оглавление слева",
     "sections-single-text": "Один раздел на экране",
     "section-count-text": "{n} из {count}",
-    "section-jump-text": "Разделы записи: {name}, {n} из {count}"
+    "section-jump-text": "Разделы записи: {name}, {n} из {count}",
+    "reason-text": "Причина изменения",
+    "reason-add-text": "Указать причину",
+    "reason-hint-text": "Попадёт в историю записи",
+    "reason-required-text": "Укажите причину изменения",
+    "reason-delete-required-text": "Укажите причину удаления",
+    "reason-too-long-text": "Сократите причину до {n} знаков",
+    "reason-invalid-text": "Причину не приняли: опишите её иначе",
+    "history-reason-sealed-text": "Причина скрыта",
+    "delete-question-text": "Удалить запись «{record}»?"
   }
 }

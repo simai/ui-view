@@ -156,6 +156,15 @@
     "sections-feed-wide-text": "Contents on the left",
     "sections-single-text": "One section at a time",
     "section-count-text": "{n} of {count}",
-    "section-jump-text": "Record sections: {name}, {n} of {count}"
+    "section-jump-text": "Record sections: {name}, {n} of {count}",
+    "reason-text": "Reason for the change",
+    "reason-add-text": "Add a reason",
+    "reason-hint-text": "It goes into the record's history",
+    "reason-required-text": "Give the reason for the change",
+    "reason-delete-required-text": "Give the reason for deleting",
+    "reason-too-long-text": "Shorten the reason to {n} characters",
+    "reason-invalid-text": "The reason was not accepted: put it another way",
+    "history-reason-sealed-text": "Reason hidden",
+    "delete-question-text": "Delete the record «{record}»?"
   }
 }
