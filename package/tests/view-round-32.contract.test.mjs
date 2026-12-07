@@ -4,8 +4,10 @@
 // - sf-view-table creatable="empty" (F6, msg-6e0c60b93f794a5cb975): the create action in the empty
 //   list alone.
 // - the right-to-left phone panel (DEV study 2026-12-05 §7) was fixed by round 28 already.
+// - another group's «Изменить» over unsaved entries asks first (Larena save-placement study §3).
 // The behaviour is held by real presses in tests/browser/property-view-modeless.browser.mjs,
-// table-create-empty-only.browser.mjs and property-view-rtl-phone.browser.mjs.
+// table-create-empty-only.browser.mjs, property-view-rtl-phone.browser.mjs and
+// property-view-switch-dirty.browser.mjs.
 // Evidence: ui-control control/evidence/2026-12-07-view-r32-larena.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,7 +64,24 @@ test('3: versions journalled; the three probes are in the suite', () => {
   assert.equal(table.version, '1.43.0');
   assert.equal(json('src/smart/view-table/smart.manifest.json').version, '1.43.0');
   assert.equal(table['x-history'][0].version, '1.43.0');
-  for (const name of ['property-view-modeless', 'table-create-empty-only', 'property-view-rtl-phone']) {
+  for (const name of ['property-view-modeless', 'table-create-empty-only', 'property-view-rtl-phone', 'property-view-switch-dirty']) {
     assert.ok(existsSync(resolve(root, `tests/browser/${name}.browser.mjs`)), name);
   }
+});
+
+test('4: another group\'s Edit over unsaved entries asks Save, Don\'t save, Cancel', () => {
+  const card = read('src/smart/view-properties/index.js');
+  assert.match(card, /editGroup\(section, group, \{focus = null\} = \{\}\) \{[\s\S]{0,900}?this\._commitFocusedEntry\(\);\n\s+if \(this\.unsavedFields\) \{\n\s+this\.switchAsk = \{/u);
+  assert.match(card, /async answerSwitch\(answer\) \{[\s\S]{0,400}?if \(answer === "save"\)[\s\S]{0,300}?if \(answer === "discard"\) \{\n\s+this\.cancelEdit\(\);\n\s+this\.editGroup\(ask\.section, ask\.group/u);
+  assert.match(card, /switchAsk: this\.switchAsk,/u);
+  const template = read('src/smart/view-properties/js/templates/default.js');
+  assert.match(template, /function renderGroupEditBar\(context\) \{\n\s+if \(context\.confirmation\) return[^\n]*\n\s+if \(context\.switchAsk\) return/u);
+  assert.match(template, /<\/sf-form>\n\s+\$\{context\.switchAsk \? renderSwitchAsk\(context\) : nothing\}/u);
+  for (const action of ['switch-save', 'switch-discard', 'switch-cancel']) assert.match(template, new RegExp(`data-action="${action}"`, 'u'));
+  for (const lang of ['ru', 'en']) {
+    const words = json(`src/smart/view-properties/lang/${lang}.json`).runtime;
+    for (const key of ['switch-unsaved-text', 'switch-unsaved-plain-text', 'switch-discard-text']) assert.ok(words[key], `${lang} ${key}`);
+    assert.match(words['switch-unsaved-text'], /\{group\}/u);
+  }
+  assert.match(read('src/smart/view-properties/docs.md'), /\*\*Another group's «Изменить» over unsaved entries\*\* \(since 1\.37\.0\)/u);
 });

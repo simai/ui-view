@@ -48,6 +48,16 @@ Evidence: ui-control `control/evidence/2026-12-07-view-r32-larena`.
   set nothing against it). Probe `property-view-rtl-phone` (390 touch and
   desktop browser, 1440; a long value; the panel's scrollers, overflow hidden
   included, hold nothing sideways; right to left mirrors left to right).
+- `sf-view-properties` 1.37.0, another group's «Изменить» over unsaved
+  entries (Larena save-placement study 2026-12-07 §3: the typed text was
+  dropped, no question, no cancel event): the edited group asks in place of
+  its «Сохранить», «Сохранить изменения в «Доставка»?» — «Сохранить» saves and
+  then opens the other group, «Не сохранять» sends the group's
+  `sf-view-properties-cancel` and opens it, «Отмена» (and Esc) keeps editing.
+  Nothing typed, the group switches as before. Three answers, so the card's
+  own markup in the inline question's look (`sf-confirm` answers yes or no
+  only). Probe `property-view-switch-dirty` (1440, 768, 390 touch, light and
+  dark; real presses, Tab and Enter, Esc).
 
 ## 1.25.0 — 2026-12-07
 

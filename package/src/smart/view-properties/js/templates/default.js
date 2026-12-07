@@ -755,7 +755,7 @@ function renderGroup(context, section, group) {
     const form = context.formEdit;
     if (editing && !configuring && form && form.group === groupKey && form.section === String(section.key ?? '')) {
         return html`
-            <section class="sf-property-view-group sf-property-view-group--editing sf-property-view-group--form" data-group=${groupKey}>
+            <section class="sf-property-view-group sf-property-view-group--editing sf-property-view-group--form ${context.switchAsk ? 'sf-property-view-group--switching' : ''}" data-group=${groupKey}>
                 ${titled || readEdit ? html`<div class="sf-list-description-head sf-property-view-group-header">
                     ${titled ? html`<div class="sf-list-description-title sf-property-view-group-title" role="heading" aria-level="3">${String(group.label ?? groupKey)}</div>`
                             : html`<span class="sf-property-view-group-title-gap" aria-hidden="true"></span>`}
@@ -789,6 +789,7 @@ function renderGroup(context, section, group) {
                              if (at) context.component.changeField(at.field, event.detail?.value);
                          }}
                 ></sf-form>
+                ${context.switchAsk ? renderSwitchAsk(context) : nothing}
             </section>`;
     }
     // Edited in the card's own form (a group sf-form does not draw: a lookup,
@@ -1262,8 +1263,59 @@ function renderReasonButton(context) {
     ></sf-button></span>`;
 }
 
+// «Изменить» of another group over unsaved entries (view round 32, item 4):
+// the edited group asks in place of its bar, where its Save stood --
+// «Сохранить изменения в «Доставка»?» and three answers, Save first and
+// filled, «Не сохранять», a quiet «Отмена». The look of the card's inline
+// question (sf-confirm appearance="inline", C166): a quiet plate, the
+// question, the answers at the start. sf-confirm itself answers yes or no
+// only, so the three are drawn here with the Framework's buttons. Esc is
+// Cancel; the focus comes to Save when it is asked and goes back to the
+// pressed «Изменить» on Cancel.
+function renderSwitchAsk(context) {
+    return html`
+        <section class="sf-property-view-switch" role="group" aria-label=${context.switchQuestion} data-switching="true"
+                 ?data-sticky=${groupBarSticky(context)}
+                 @keydown=${(event) => {
+                     if (event.key !== 'Escape') return;
+                     event.preventDefault();
+                     event.stopPropagation();
+                     context.component.answerSwitch('cancel');
+                 }}>
+            <p class="sf-property-view-switch-question" aria-hidden="true">${context.switchQuestion}</p>
+            <div class="sf-property-view-switch-actions">
+                <sf-button
+                        appearance="default"
+                        scheme="primary"
+                        size=${context.controlSize ?? nothing}
+                        text=${context.saveText}
+                        data-action="switch-save"
+                        @click=${() => context.component.answerSwitch('save')}
+                ></sf-button>
+                <sf-button
+                        appearance="outline"
+                        scheme="on-surface"
+                        size=${context.controlSize ?? nothing}
+                        text=${context.word('switchDiscardText')}
+                        data-action="switch-discard"
+                        @click=${() => context.component.answerSwitch('discard')}
+                ></sf-button>
+                <sf-button
+                        appearance="ghost"
+                        scheme="on-surface"
+                        size=${context.controlSize ?? nothing}
+                        text=${context.cancelText}
+                        data-action="switch-cancel"
+                        @click=${() => context.component.answerSwitch('cancel')}
+                ></sf-button>
+            </div>
+        </section>
+    `;
+}
+
 function renderGroupEditBar(context) {
     if (context.confirmation) return html`${renderReasonField(context)}${renderConfirmation(context, {inGroup: true})}`;
+    if (context.switchAsk) return html`${renderReasonField(context)}${renderSwitchAsk(context)}`;
     return html`
         ${renderReasonField(context)}
         <div class="sf-property-view-actions sf-property-view-actions--group flex items-cross-center gap-1/3 flex-wrap" role="group"

@@ -566,6 +566,16 @@ class SfPropertyView extends PropertyViewElement {
         // A close (or a step to the next record) asked over unsaved entries
         // (C159 (6)): {kind: close|step, reason|direction} until answered.
         this.leaveAsk = null;
+        // «Изменить» of another group pressed over unsaved entries (view round
+        // 32, item 4): {section, group, focus} of the group asked for, until the
+        // person answers Save, Don't save or Cancel in the edited group.
+        this.switchAsk = null;
+        // The group to open once a save asked from that question applies (a
+        // host's confirmation may stand between).
+        this._switchAfterSave = null;
+        // Where the focus goes after the question is drawn or answered:
+        // "ask" (its Save) or {group} (that group's «Изменить»).
+        this._focusSwitchAfterRender = null;
         // The record's history (C305 (2)): open as a level of the panel, or in
         // the full screen's side column; its events as the port answered them.
         this.historyOpen = false;
@@ -2426,6 +2436,23 @@ class SfPropertyView extends PropertyViewElement {
                 this._focusErrorsAfterRender = false;
                 requestAnimationFrame(() => this._focusErrors());
             }
+            if (this._focusSwitchAfterRender) {
+                const target = this._focusSwitchAfterRender;
+                this._focusSwitchAfterRender = null;
+                let frames = 0;
+                const give = () => {
+                    const root = this.panel ? this.panelContent() : this;
+                    const selector = target === "ask"
+                        ? "[data-switching] [data-action='switch-save']"
+                        : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
+                    const host = root?.querySelector?.(selector);
+                    const button = host?.localName === "button" ? host : host?.querySelector?.("button");
+                    if (!button && frames++ < 30) return requestAnimationFrame(give);
+                    button?.focus?.({preventScroll: false});
+                    if (target === "ask") host?.closest?.("[data-switching]")?.scrollIntoView?.({block: "nearest"});
+                };
+                requestAnimationFrame(give);
+            }
             // A long field's value pressed: its group opens with the focus on
             // it (VP-21); sf-form gives it once its controls are drawn.
             if (this._focusFieldAfterRender && this.editing) {
@@ -2925,6 +2952,8 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     _dropEntries() {
+        this.switchAsk = null;
+        this._switchAfterSave = null;
         this.editing = null;
         this.quick = null;
         this.editAll = false;
@@ -3315,6 +3344,8 @@ class SfPropertyView extends PropertyViewElement {
             savedKeys: this.savedKeys,
             editAll: this.editAll,
             leaveAsk: this.leaveAsk,
+            switchAsk: this.switchAsk,
+            switchQuestion: this.switchQuestion,
             formEdit: this.formEdit,
             // C460, R-B: the reason of the change in the edit.
             reasonKey: REASON_KEY,
@@ -3843,6 +3874,18 @@ class SfPropertyView extends PropertyViewElement {
     // is not a value yet -- a masked text not filled in is work the person did,
     // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
     // an entry closed without asking).
+    // «Сохранить изменения в «Доставка»?»: the edited group's own name, the
+    // section's where the group has none, a bare question where neither does.
+    get switchQuestion() {
+        if (!this.switchAsk || !this.editing) return "";
+        const section = this.sections.find((entry) => String(entry.key) === this.editing.section);
+        const group = (section?.groups ?? []).find((entry) => String(entry.key) === this.editing.group);
+        const name = String(group?.label ?? "").trim() || String(section?.label ?? "").trim();
+        return name
+            ? pageText(PROPERTY_VIEW_TEXT, "switchUnsavedText", this).replace("{group}", name)
+            : pageText(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
+    }
+
     get unsavedFields() {
         return new Set([...this.changed.keys(), ...this.inputErrors.keys()]).size;
     }
@@ -4210,6 +4253,23 @@ class SfPropertyView extends PropertyViewElement {
 
     editGroup(section, group, {focus = null} = {}) {
         if (!this.mayEdit) return this;
+        // Another group's «Изменить» over unsaved entries (view round 32, item
+        // 4; Larena save-placement study §3): the entries were dropped without
+        // a word and without the cancel event. The edited group asks first --
+        // Save, Don't save, Cancel -- and the other group opens on the answer.
+        const other = this.editing && !this.openAll && !this.editAll
+            && (this.editing.section !== String(section) || this.editing.group !== String(group));
+        if (other) {
+            this._commitFocusedEntry();
+            if (this.unsavedFields) {
+                this.switchAsk = {section: String(section), group: String(group), focus: focus === null || focus === undefined ? null : String(focus)};
+                this.confirmation = null;
+                this._focusSwitchAfterRender = "ask";
+                this.requestComponentUpdate("switch");
+                return this;
+            }
+        }
+        this.switchAsk = null;
         this.quick = null;
         this.editing = {section: String(section), group: String(group)};
         // sf-form draws the group when it draws every field (C182, VP-19);
@@ -4277,6 +4337,8 @@ class SfPropertyView extends PropertyViewElement {
         // from the button's text or the panel's internals. The same event as
         // the whole-object cancel, with the group it was for.
         const group = this.editing;
+        this.switchAsk = null;
+        this._switchAfterSave = null;
         this.editing = null;
         this.formEdit = null;
         this._resetReason();
@@ -4390,6 +4452,40 @@ class SfPropertyView extends PropertyViewElement {
         }
         const scope = this.panel ? (this._ownDrawerRoot?.() ?? this) : this;
         scope?.querySelector?.(".sf-property-view-error-summary")?.focus?.({preventScroll: false});
+    }
+
+    // The answer to «Сохранить изменения в «…»?» (view round 32, item 4):
+    // "save" saves the edited group and opens the asked one once the save
+    // applies (a refusal, a conflict or a host's confirmation keeps the edit
+    // where it is); "discard" drops the entries as Cancel does -- the same
+    // sf-view-properties-cancel event -- and opens it; "cancel" keeps editing.
+    async answerSwitch(answer) {
+        const ask = this.switchAsk;
+        this.switchAsk = null;
+        if (!ask) return null;
+        if (answer === "save") {
+            this._switchAfterSave = ask;
+            const result = await this.saveGroup();
+            this._openSwitchTarget();
+            return result;
+        }
+        if (answer === "discard") {
+            this.cancelEdit();
+            this.editGroup(ask.section, ask.group, {focus: ask.focus});
+            return null;
+        }
+        this._focusSwitchAfterRender = {group: ask.group};
+        this.requestComponentUpdate("switch");
+        return null;
+    }
+
+    _openSwitchTarget() {
+        const target = this._switchAfterSave;
+        if (!target) return;
+        // A host's confirmation stands between: the group opens when it applies.
+        if (this.editing && this.confirmation) return;
+        this._switchAfterSave = null;
+        if (!this.editing) this.editGroup(target.section, target.group, {focus: target.focus});
     }
 
     async saveGroup({confirm = null} = {}) {
@@ -4758,10 +4854,16 @@ class SfPropertyView extends PropertyViewElement {
         const digest = this.confirmation?.digest;
         if (!digest) return Promise.resolve(null);
         if (!this._checkReason()) return Promise.resolve(null);
-        return this.openAll ? this.saveAll({confirm: digest}) : this.saveGroup({confirm: digest});
+        const saved = this.openAll ? this.saveAll({confirm: digest}) : this.saveGroup({confirm: digest});
+        // A group asked for over unsaved entries opens once this save applies.
+        return this.openAll ? saved : saved.then((answer) => {
+            this._openSwitchTarget();
+            return answer;
+        });
     }
 
     cancelConfirmation() {
+        this._switchAfterSave = null;
         this.confirmation = null;
         this.requestComponentUpdate("confirmation");
         return this;

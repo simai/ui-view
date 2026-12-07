@@ -363,6 +363,18 @@ receives.
   person whose choices come with the field (`options`) is chosen from that
   list where the port has no `field-options`. «Изменить всё» is in «⋯»; a press
   on a long value opens its group with the focus on that field.
+- **Another group's «Изменить» over unsaved entries** (since 1.37.0): the
+  edited group asks in place of its «Сохранить» — «Сохранить изменения в
+  «Доставка»?» with three answers. «Сохранить» saves the group and opens the
+  other one once the save applies (a refusal, a conflict or the host's
+  confirmation keeps the edit where it is); «Не сохранять» drops the entries
+  with the group's `cancel` event (`scope: "group"`) and opens the other
+  group; «Отмена» (or Esc) keeps editing and gives the focus back to the
+  pressed «Изменить». The question takes the focus on «Сохранить». Nothing
+  typed, the other group opens at once, as before. `answerSwitch("save" |
+  "discard" | "cancel")` answers it from a script. The SIMAI Framework
+  `sf-confirm` answers yes or no only, so the three answers are the card's
+  own markup in the inline question's look (C166).
 - **Ground**: in a panel the groups are white areas on the panel's grey; a
   record that is the page draws the same grey ground itself
   (`--sf-surface-area`, since 1.33.0, VL-85). Placed inside another component

@@ -1276,7 +1276,7 @@
       "canonical": true
     },
     "sf-view-properties-cancel": {
-      "summary": "An edit was cancelled; what the person typed is dropped. A surface open all at once (edit, create) leaves scope absent and the host decides where that leads (a panel closes); a single group's cancel (since 1.7.0) carries scope group with its section and group, so a host tracking unsaved work learns the entries were dropped.",
+      "summary": "An edit was cancelled; what the person typed is dropped. A surface open all at once (edit, create) leaves scope absent and the host decides where that leads (a panel closes); a single group's cancel (since 1.7.0) carries scope group with its section and group, so a host tracking unsaved work learns the entries were dropped. Since 1.37.0 it is sent too when «Не сохранять» answers the question asked as another group's «Изменить» is pressed over unsaved entries, before that group opens.",
       "payload": {
         "type": "object",
         "required": [
@@ -2179,7 +2179,7 @@
         "from": "1.36.0",
         "to": "1.37.0",
         "changes": [
-          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left)."
+          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text."
         ]
       }
     ]
@@ -2190,15 +2190,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "f93f06ff4d4d98a66c3b4809d2f414b71d36e19673d8d510c6d420b62ca84687"
+        "sha256": "b6a123dda7233a307584561d909f8c55a2c140f7d9755a46271bccf4066df505"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "f3f85f719196025f9ad9db388973699ade4faf203d5a24f02fe402cc3f4d4a07"
+        "sha256": "7e38c088024f3713f56c03854b685a36d62be4b94625435372de28cf8b666c2a"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "6c424802e15e48cd92a5a5d61d9d8645afc4cf376dee533a858ec2b13f4959d7"
+        "sha256": "e46092639986ae86e015ac216f8f4cbbf0bbf8303862d90b53309555ae0cb59e"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
@@ -2254,7 +2254,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "31586cd58108615a87cf036c8494e7fc967c010a8aed22164361172a90c9a2f4"
+        "sha256": "f9f102599015879593824d7ad838e895f94de249d13d6ca9abe6bdc3514914c3"
       }
     ],
     "generated_runtime": []
