@@ -1226,7 +1226,8 @@ const groupBarSticky = (context) => Boolean(context.panel || context.sectionsLay
 // confirmation and a conflict and is cleared when the save applies.
 function renderReasonField(context) {
     if (!context.reasonShown) return nothing;
-    return html`<sf-input-textarea class="sf-property-view-reason"
+    // The wrapper takes the full row: the Framework draws the field's host as display:contents.
+    return html`<div class="sf-property-view-reason"><sf-input-textarea
             data-reason="edit"
             size=${context.controlSize ?? nothing}
             name="reason"
@@ -1238,7 +1239,7 @@ function renderReasonField(context) {
             ?invalid=${Boolean(context.reasonError)}
             error-message=${context.reasonError || nothing}
             @input=${(event) => context.component.setReason(event.target?.value ?? '')}
-    ></sf-input-textarea>`;
+    ></sf-input-textarea></div>`;
 }
 
 // «Указать причину»: a quiet button at the far end of the bar (C159 (4): a

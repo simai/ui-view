@@ -55,7 +55,7 @@ test('3: the bars draw «Указать причину» at the far end and the 
   assert.match(read('src/smart/view-properties/js/templates/default.css'), /\.sf-property-view-reason-add \{\n\s+display: flex;\n\s+margin-inline-start: auto;/u);
   assert.match(button, /icon-start="edit_note"/u);
   const field = template.slice(template.indexOf('function renderReasonField('), template.indexOf('function renderReasonButton('));
-  assert.match(field, /<sf-input-textarea class="sf-property-view-reason"/u);
+  assert.match(field, /<div class="sf-property-view-reason"><sf-input-textarea/u);
   assert.match(field, /maxlength=\$\{String\(context\.reasonLimit\)\}/u);
   assert.match(field, /\?required=\$\{context\.reasonRequired\}/u);
   for (const name of ['renderGroupEditBar', 'renderOpenAllBar']) {
