@@ -85,7 +85,16 @@ test('6: a confirmation of the data view may ask the reason (port 1.17.0)', () =
   const view = read('src/smart/view/index.js');
   assert.match(view, /const rule = confirmReason\(answer\.data\.confirm\.reason\);/u);
   assert.match(view, /const REASON_REFUSALS = new Set\(\["reason_required", "reason_invalid", "approval_reason_invalid"\]\);/u);
-  assert.match(view, /reasonField = document\.createElement\("sf-input-textarea"\);/u);
+  // r31b: the C39 question window, not the view's plain window (C460).
+  assert.match(view, /if \(rule\) return this\._askConfirm\(intent, payload, answer\.data\.confirm, rule\);/u);
+  const ask = view.slice(view.indexOf('    async _askConfirm('), view.indexOf('    async _dialog('));
+  assert.match(ask, /modal\.setAttribute\("size", "question"\);/u);
+  assert.match(ask, /ask\.setAttribute\("appearance", "window"\);/u);
+  assert.match(ask, /options\.slot = "options";/u);
+  assert.match(ask, /input\.setAttribute\("readonly", ""\);/u);
+  assert.match(ask, /event\.preventDefault\(\);/u);
+  const dialog = view.slice(view.indexOf('    async _dialog('), view.indexOf('    _renderTreeRows('));
+  assert.doesNotMatch(dialog, /sf-input-textarea|reasonField|confirmReason/u, 'the plain window has no reason field');
 });
 
 test('7: the words, ru and en', () => {
@@ -116,7 +125,7 @@ test('8: the head\'s icon buttons are on step 1/2 (C461, amending C205 (2))', ()
   assert.match(docs, /C461, amending C205 \(2\)/u);
 });
 
-test('9: versions journalled; the declared port contracts stay the pair\'s', () => {
+test('9: versions journalled; ports 1.23.0 and 1.17.0 accepted', () => {
   const properties = json('src/smart/view-properties/component.json');
   const view = json('src/smart/view/component.json');
   assert.equal(properties.version, '1.36.0');
@@ -125,7 +134,15 @@ test('9: versions journalled; the declared port contracts stay the pair\'s', () 
   assert.equal(json('src/smart/view/smart.manifest.json').version, '1.47.0');
   assert.equal(properties['x-history'][0].version, '1.36.0');
   assert.equal(view['x-history'][0].version, '1.47.0');
-  assert.ok(!properties['x-port'].supports.includes('1.23.0'), 'property-view-port 1.23.0 waits for a pair');
-  assert.ok(!view['x-port'].supports.includes('1.17.0'), 'dataview-port 1.17.0 waits for a pair');
+  // r31b: accepted, as 1.19.0 was: in the code, x-port.supports and the
+  // manifest's host_port.supported_versions (a 1.23.0 / 1.17.0 host was refused).
+  const propertiesCode = read('src/smart/view-properties/index.js');
+  const viewCode = read('src/smart/view/index.js');
+  assert.match(propertiesCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.22\.1", "1\.23\.0"\];/u);
+  assert.match(viewCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.16\.0", "1\.17\.0"\];/u);
+  assert.ok(properties['x-port'].supports.includes('1.23.0'));
+  assert.ok(view['x-port'].supports.includes('1.17.0'));
+  assert.ok(json('src/smart/view-properties/smart.manifest.json').composition.declarative.host_port.supported_versions.includes('1.23.0'));
+  assert.ok(json('src/smart/view/smart.manifest.json').composition.declarative.host_port.supported_versions.includes('1.17.0'));
   assert.ok(existsSync(resolve(root, 'tests/browser/property-view-reason.browser.mjs')));
 });

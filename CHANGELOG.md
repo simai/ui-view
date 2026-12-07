@@ -22,8 +22,10 @@ View round 31 on round/view-r31 (from round/view-r30 f2ea731, over view
 1.24.2 and rounds 30 and 30b), over the same SIMAI Framework pair
 `ui-1528362d8563` (ui-source `b11f57eed`). Ports
 `simai.property-view-port` 1.23.0 and `simai.dataview-port` 1.17.0 are
-accepted ahead of the pair that carries them (ui-source `feat/ports-reason`);
-the declared contracts stay the pair's editions. Evidence: ui-control
+accepted ahead of the pair that carries them (ui-source `feat/ports-reason`;
+since 31b in each component's supported list, `x-port.supports` and the
+manifest's `host_port.supported_versions`, so a host declaring them is
+taken); the declared contracts stay the pair's editions. Evidence: ui-control
 `control/evidence/2026-12-07-view-r31`.
 
 - `sf-view-properties` 1.36.0: the reason of a change (owner decision C460,
@@ -40,8 +42,14 @@ the declared contracts stay the pair's editions. Evidence: ui-control
   the event's note, a sealed one «Причина скрыта». The head's icon buttons
   are on step 1/2 (owner decision C461, amending C205 (2)).
 - `sf-view` 1.47.0: a confirmation that asks the reason
-  (`data.confirm.reason`) draws the field in its window and raises the write
-  again with `confirm` and `reason`; a refusal for the reason asks again.
+  (`data.confirm.reason`) is the C39 question window (`sf-modal
+  size="question"` with `sf-confirm appearance="window"`, red for a delete):
+  the host's words on the plate, the field under them; a press keeps the
+  window pending with the field read-only until the host answers and raises
+  the write again with `confirm` and `reason`; a refusal for the reason keeps
+  the same window with the host's words under the field; a new
+  `confirm_required` asks in the same window. A confirmation without a
+  reason keeps the view's own window.
 
 ## Unreleased (view round 30)
 

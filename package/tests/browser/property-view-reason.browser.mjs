@@ -81,7 +81,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'r31', pluginListVersion: 'r31', preloade
   var card=document.getElementById('c');
   card.addEventListener('sf-view-properties-close',function(e){window.__closed=window.__closed||(e.detail&&e.detail.reason)});
   card.setAttribute('record-id','r1');
-  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.17.0',capabilities:['change-reason','record-history','record-open'],
+  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:['change-reason','record-history','record-open'],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));window.__log.push({intent:intent,payload:p});
       return new Promise(function(done){setTimeout(function(){done(answer(intent,p))},120)})}})});
   function answer(intent,p){

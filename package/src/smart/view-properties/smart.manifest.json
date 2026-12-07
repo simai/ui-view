@@ -236,7 +236,8 @@
           "1.20.0",
           "1.21.0",
           "1.22.0",
-          "1.22.1"
+          "1.22.1",
+          "1.23.0"
         ]
       }
     }
@@ -2170,7 +2171,7 @@
         "from": "1.35.4",
         "to": "1.36.0",
         "changes": [
-          "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.property-view-port 1.23.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js reasonOffered/reasonRequired/reasonLimit/reasonHint, changeReason from record.load and group.load, openReason, setReason, _checkReason, _reasonPayload, _refusedForReason, _formWithReason (sf-form edits take the reason field, key __sf_change_reason), reason on group.save and record.save, confirm.reason opens the field, quickEdit off while a reason is required, deleteRecord through _raiseDelete and _askDelete (sf-modal size question + sf-confirm appearance window, the reason in slot options, confirm and reason raised again); js/history.js note from reason, «Причина скрыта» from reason_sealed; default.js renderReasonField and renderReasonButton in the group bar and the open-all bar, the head's star, «⋯» (panel), close and phone back size 1/3 -> 1/2 (C461); default.css .sf-property-view-reason; lang ru/en reason-*, history-reason-sealed-text, delete-question-text; docs.md sections «The reason of a change» and the head action at 1/2."
+          "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.property-view-port 1.23.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.23.0, r31b): index.js reasonOffered/reasonRequired/reasonLimit/reasonHint, changeReason from record.load and group.load, openReason, setReason, _checkReason, _reasonPayload, _refusedForReason, _formWithReason (sf-form edits take the reason field, key __sf_change_reason), reason on group.save and record.save, confirm.reason opens the field, quickEdit off while a reason is required, deleteRecord through _raiseDelete and _askDelete (sf-modal size question + sf-confirm appearance window, the reason in slot options, confirm and reason raised again); js/history.js note from reason, «Причина скрыта» from reason_sealed; default.js renderReasonField and renderReasonButton in the group bar and the open-all bar, the head's star, «⋯» (panel), close and phone back size 1/3 -> 1/2 (C461); default.css .sf-property-view-reason; lang ru/en reason-*, history-reason-sealed-text, delete-question-text; docs.md sections «The reason of a change» and the head action at 1/2."
         ]
       }
     ]
@@ -2181,7 +2182,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "a9401e588f74afe9a091722e23bed627b8ab3e9f14d9214b9f0b5970fe06a368"
+        "sha256": "98aca3dc00d7cd2b12dfb6d9c03970d27077f5e3c57a9d6374a45b910d50721d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

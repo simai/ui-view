@@ -160,7 +160,7 @@ function projectColumn(column) {
     return projected;
 }
 
-const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0"];
+const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0"];
 
 // Creating a record and saving personal column settings became capabilities in
 // port 1.10.0. A host that declares an earlier version was offered both without
@@ -3106,34 +3106,18 @@ class SfDataView extends DataViewElement {
             if (!query && answer.answer === "refused" && answer.reason === "confirm_required"
                 && answer.data?.confirm?.digest && !payload?.confirm) {
                 await this._ensureElements(["sf-button"]);
-                // A confirmation may ask why (port 1.17.0 data.confirm.reason,
-                // owner decision C460): the field stands in the same window; a
-                // reason the host refuses (reason_required, reason_invalid,
-                // Larena's approval_reason_invalid) asks again with its words
-                // under the field and what was written kept.
+                // A confirmation that asks why (port 1.17.0 data.confirm.reason,
+                // owner decision C460) is the C39 question window (_askConfirm);
+                // a plain one stays the view's own window.
                 const rule = confirmReason(answer.data.confirm.reason);
-                let reason = "";
-                let error = "";
-                for (;;) {
-                    const confirmed = await this._dialog({
-                        title: pageText(DATA_VIEW_TEXT, "confirmTitle", this),
-                        text: String(answer.data.confirm.summary ?? ""),
-                        apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
-                        reason: rule ? {...rule, value: reason, error} : null,
-                    });
-                    if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
-                    reason = rule && typeof confirmed === "object" ? String(confirmed.reason ?? "") : "";
-                    const next = await this._raise(intent, {
-                        ...payload,
-                        confirm: String(answer.data.confirm.digest),
-                        ...(rule && reason ? {reason} : {}),
-                    });
-                    if (rule && next?.answer === "refused" && REASON_REFUSALS.has(String(next.reason ?? ""))) {
-                        error = next.message || pageText(DATA_VIEW_TEXT, next.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this);
-                        continue;
-                    }
-                    return next;
-                }
+                if (rule) return this._askConfirm(intent, payload, answer.data.confirm, rule);
+                const confirmed = await this._dialog({
+                    title: pageText(DATA_VIEW_TEXT, "confirmTitle", this),
+                    text: String(answer.data.confirm.summary ?? ""),
+                    apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
+                });
+                if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
+                return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)});
             }
             if (answer.answer === "applied") {
                 // Where a node may go is an answer to a question, not a view of
@@ -4030,6 +4014,128 @@ class SfDataView extends DataViewElement {
         return globalThis.SF?.Loader?.ensure?.(tags);
     }
 
+    // The C39 question window of a confirmation that asks why (owner decision
+    // C460, study 2026-12-04 §7, §8; port 1.17.0 data.confirm.reason):
+    // sf-modal size="question" with sf-confirm appearance="window", the host's
+    // words on the plate, the reason field in the options, the main answer
+    // first and the focus on «Отмена». A press holds the window (pending, the
+    // field read-only) until the host answers: applied closes it; a refusal
+    // for the reason (reason_required, reason_invalid, Larena's
+    // approval_reason_invalid) keeps it with the host's words under the field
+    // and what was written; a new confirmation is asked in the same window.
+    // Resolves with the host's last answer, or not-confirmed.
+    async _askConfirm(intent, payload, confirm, rule) {
+        await this._ensureElements(["sf-modal", "sf-confirm", "sf-input-textarea"]);
+        const registry = globalThis.customElements;
+        if (!registry?.get?.("sf-modal") || !registry?.get?.("sf-confirm")) {
+            this.notify(pageText(DATA_VIEW_TEXT, "noticeUnavailable", this));
+            return {answer: "refused", reason: "not-confirmed"};
+        }
+        const word = (key) => pageText(DATA_VIEW_TEXT, key, this);
+        const question = word("confirmTitle");
+        let current = String(confirm.digest);
+        let limit = rule.max_length;
+        const modal = document.createElement("sf-modal");
+        modal.slot = "dialog";
+        modal.className = "sf-data-view-dialog sf-data-view-confirm-window";
+        modal.setAttribute("heading", question);
+        modal.setAttribute("size", "question");
+        const ask = document.createElement("sf-confirm");
+        ask.slot = "content";
+        ask.setAttribute("appearance", "window");
+        if (/delete|remove|destroy|trash/iu.test(String(intent))) ask.setAttribute("status", "danger");
+        ask.setAttribute("question", question);
+        ask.setAttribute("confirm-id", `confirm-${this.instanceId}`);
+        ask.setAttribute("accept-text", word("confirmApply"));
+        const description = document.createElement("p");
+        description.slot = "description";
+        const describe = (text) => {
+            description.textContent = text;
+            if (text && !description.isConnected) ask.prepend(description);
+            if (!text) description.remove();
+        };
+        describe(String(confirm.summary ?? ""));
+        const options = document.createElement("div");
+        options.slot = "options";
+        const input = document.createElement("sf-input-textarea");
+        input.dataset.reason = "confirm";
+        input.setAttribute("name", "reason");
+        input.setAttribute("label", word("reasonText"));
+        input.addEventListener("input", () => {
+            input.removeAttribute("invalid");
+            input.removeAttribute("error-message");
+        });
+        const drawRule = () => {
+            input.setAttribute("hint", rule.hint || word("reasonHintText"));
+            input.setAttribute("maxlength", String(rule.max_length));
+            input.toggleAttribute("required", rule.required);
+            limit = rule.max_length;
+        };
+        drawRule();
+        options.append(input);
+        ask.append(options);
+        modal.append(ask);
+        this.append(modal);
+        const fieldError = (message) => {
+            input.setAttribute("error-message", message);
+            input.setAttribute("invalid", "");
+            requestAnimationFrame(() => (input.querySelector("textarea") ?? input).focus?.());
+        };
+        return new Promise((resolve) => {
+            let settled = false;
+            const finish = (answer) => {
+                if (settled) return;
+                settled = true;
+                setTimeout(() => modal.remove(), 400);
+                resolve(answer);
+            };
+            modal.addEventListener("sf-modal-closed", () => finish({answer: "refused", reason: "not-confirmed"}));
+            ask.addEventListener("sf-confirm-answer", async (event) => {
+                if (event.target !== ask || !event.detail?.accepted) return;
+                const written = reasonText(input.value);
+                if (written.length > limit) {
+                    event.preventDefault();
+                    fieldError(word("reasonTooLongText").replace("{n}", String(limit)));
+                    return;
+                }
+                if (rule.required && !written) {
+                    event.preventDefault();
+                    fieldError(word("reasonRequiredText"));
+                    return;
+                }
+                input.setAttribute("readonly", "");
+                const next = await this._raise(intent, {...payload, confirm: current, ...(written ? {reason: written} : {})});
+                input.removeAttribute("readonly");
+                if (!next) {
+                    ask.state = "open";
+                    return;
+                }
+                const again = next.answer === "refused" && next.reason === "confirm_required" ? next.data?.confirm : null;
+                if (again && typeof again.digest === "string" && again.digest) {
+                    // Something moved: the person confirms what will happen now.
+                    current = again.digest;
+                    describe(String(again.summary || next.message || ""));
+                    const moved = confirmReason(again.reason);
+                    if (moved) {
+                        rule = moved;
+                        drawRule();
+                    }
+                    ask.state = "open";
+                    return;
+                }
+                if (next.answer === "refused" && REASON_REFUSALS.has(String(next.reason ?? ""))) {
+                    ask.state = "open";
+                    fieldError(next.message || word(next.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText"));
+                    return;
+                }
+                ask.state = next.answer === "applied" ? "accepted" : "declined";
+                modal.close?.();
+                finish(next);
+            });
+            requestAnimationFrame(() => modal.open?.());
+        });
+    }
+
     // One small window for both the move and the confirmation: the
     // Framework's sf-modal, a modal layer of the one document stack (core
     // layer-stack.js) with the shared scrim, Escape, a press on the scrim and
@@ -4040,8 +4146,8 @@ class SfDataView extends DataViewElement {
     // element (slot dialog) and draws in its portal at the end of the body, in
     // this element's language and theme. Resolves with what was chosen, true
     // for a plain confirmation, or null.
-    async _dialog({title, text = "", apply, options = null, reorder = false, reason = null}) {
-        await this._ensureElements(["sf-modal", "sf-button", ...(options ? ["sf-input-choice"] : []), ...(reason ? ["sf-input-textarea"] : [])]);
+    async _dialog({title, text = "", apply, options = null, reorder = false}) {
+        await this._ensureElements(["sf-modal", "sf-button", ...(options ? ["sf-input-choice"] : [])]);
         if (!globalThis.customElements?.get("sf-modal")) {
             this.notify(pageText(DATA_VIEW_TEXT, "noticeUnavailable", this));
             return null;
@@ -4093,29 +4199,6 @@ class SfDataView extends DataViewElement {
                 content.append(placeChoice);
             }
         }
-        // The reason of the change (port 1.17.0 confirm.reason, C460): the
-        // field under the host's words, its label and hint, the count from
-        // 80 % of the limit (sf-input-textarea, C141).
-        let reasonField = null;
-        if (reason) {
-            reasonField = document.createElement("sf-input-textarea");
-            reasonField.dataset.reason = "confirm";
-            reasonField.setAttribute("name", "reason");
-            reasonField.setAttribute("label", pageText(DATA_VIEW_TEXT, "reasonText", this));
-            reasonField.setAttribute("hint", reason.hint || pageText(DATA_VIEW_TEXT, "reasonHintText", this));
-            reasonField.setAttribute("maxlength", String(reason.max_length));
-            if (reason.required) reasonField.setAttribute("required", "");
-            reasonField.value = reason.value ?? "";
-            if (reason.error) {
-                reasonField.setAttribute("invalid", "");
-                reasonField.setAttribute("error-message", reason.error);
-            }
-            reasonField.addEventListener("input", () => {
-                reasonField.removeAttribute("invalid");
-                reasonField.removeAttribute("error-message");
-            });
-            content.append(reasonField);
-        }
         // The footer of every window (C159 (4), C144): the main action first at
         // the start, the quiet «Отмена» last, --sf-space-1/3 apart (8, compact
         // 4). It was an outline «Отмена» first and the main button last at the
@@ -4142,19 +4225,7 @@ class SfDataView extends DataViewElement {
         let chosen = null;
         cancel.addEventListener("click", () => modal.close({reason: "cancelled"}));
         confirm.addEventListener("click", () => {
-            if (reasonField) {
-                const written = reasonText(reasonField.value);
-                const wrong = written.length > reason.max_length
-                    ? pageText(DATA_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(reason.max_length))
-                    : reason.required && !written ? pageText(DATA_VIEW_TEXT, "reasonRequiredText", this) : "";
-                if (wrong) {
-                    reasonField.setAttribute("error-message", wrong);
-                    reasonField.setAttribute("invalid", "");
-                    (reasonField.querySelector("textarea") ?? reasonField).focus?.();
-                    return;
-                }
-                chosen = {reason: written};
-            } else if (!options) {
+            if (!options) {
                 chosen = true;
             } else {
                 const value = chosenValue(parentChoice, "");
@@ -4168,7 +4239,6 @@ class SfDataView extends DataViewElement {
         // accepted through confirm(), else closed by Escape, the scrim, the
         // close button or «Отмена».
         const scope = new AbortController();
-        if (reason?.error) requestAnimationFrame(() => (reasonField?.querySelector("textarea") ?? reasonField)?.focus?.());
         const answer = await modal.open({}, {signal: scope.signal});
         modal.remove();
         return answer?.outcome === "applied" && answer.value?.accepted === true ? chosen : null;

@@ -1648,7 +1648,8 @@
       "1.13.0",
       "1.14.0",
       "1.15.0",
-      "1.16.0"
+      "1.16.0",
+      "1.17.0"
     ]
   },
   "x-renamed": [
@@ -2407,7 +2408,7 @@
           "from": "1.46.0",
           "to": "1.47.0",
           "changes": [
-            "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; the confirm_required branch of _raise asks through _dialog with reason and raises again with confirm and reason, again on a refusal for the reason; _dialog draws sf-input-textarea (label, hint, maxlength, required, value, error) and holds the window on an empty required or too long reason; lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
+            "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.17.0 (r31b); a confirm_required answer whose data.confirm.reason is offered opens _askConfirm, the C39 question window (sf-modal size=question + sf-confirm appearance=window, danger for a delete, the host's summary on the plate, sf-input-textarea in options): an empty required or too long reason holds it; a press keeps it pending with the field read-only until the host answers; applied closes it; reason_required, reason_invalid or approval_reason_invalid keep it with the host's words under the field; a new confirm_required asks again in the same window; a plain confirmation stays _dialog (r31b); lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
           ]
         }
       ]
