@@ -39,9 +39,15 @@ Evidence: ui-control `control/evidence/2026-12-07-view-r32-larena`.
   the press raises the same create intent. `true` (the default) and `false`
   are unchanged. Probe `table-create-empty-only`.
 - Right to left on a phone (DEV study 2026-12-05 §7, the record's group card
-  past the right edge at 390, ar): already fixed in view 1.24.1 (round 28); the
-  new probe `property-view-rtl-phone` keeps it (390 touch and desktop browser,
-  1440; the right-to-left look is the mirror of the left-to-right one).
+  past the right edge at 390, ar): the study's short values were fixed in view
+  1.24.1 (round 28). A value with no break in it (a URL, a path) still ran past
+  its field (acceptance D1: 609 px in 326, the panel's hidden scroller 638 in
+  352) and, right to left in a desktop browser, scrolled that scroller 14 px
+  sideways, every card 2 px past the right edge: `sf-view-properties` 1.37.0
+  wraps a field's value anywhere (its cell's own rule; the Framework renderers
+  set nothing against it). Probe `property-view-rtl-phone` (390 touch and
+  desktop browser, 1440; a long value; the panel's scrollers, overflow hidden
+  included, hold nothing sideways; right to left mirrors left to right).
 
 ## 1.25.0 — 2026-12-07
 

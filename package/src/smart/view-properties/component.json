@@ -8,7 +8,7 @@
       "version": "1.37.0",
       "kind": "minor",
       "recorded_on": "2026-12-07",
-      "consumer": "Nothing changes without the new value. modal=\"false\" (Larena msg-f515673090f542239edd): a panel that never blocks the page beside it -- where it does not dock it floats at the inline end without a scrim, presses reach the page (an object menu, a tree), Tab goes on to the page, the page scrolls; the cross and Escape close it as before, its title takes the focus when it opens and the focus goes back to the opener when it closes. A full-screen panel (panel-size full, a phone) stays a window. Fixed on the way: a panel a page opens later (open=\"false\", then open) now gives its title the focus as one open from the start does (the watch ran on the first render only).",
+      "consumer": "Nothing changes without the new value. modal=\"false\" (Larena msg-f515673090f542239edd): a panel that never blocks the page beside it -- where it does not dock it floats at the inline end without a scrim, presses reach the page (an object menu, a tree), Tab goes on to the page, the page scrolls; the cross and Escape close it as before, its title takes the focus when it opens and the focus goes back to the opener when it closes. A full-screen panel (panel-size full, a phone) stays a window. Fixed on the way: a panel a page opens later (open=\"false\", then open) now gives its title the focus as one open from the start does (the watch ran on the first render only). A value with no break in it (a URL, a path) wraps inside its field: at 390 it ran past the panel and, right to left in a desktop browser, scrolled the panel's hidden scroller 14 px sideways (round 32 acceptance D1).",
       "evidence": "control/evidence/2026-12-07-view-r32-larena/README.md"
     },
     {
@@ -2777,7 +2777,7 @@
           "from": "1.36.0",
           "to": "1.37.0",
           "changes": [
-            "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim»."
+            "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left)."
           ]
         }
       ]

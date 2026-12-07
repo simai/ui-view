@@ -794,6 +794,20 @@
        sit on one line with the label above, so the box is a flex row rather than
        a block: a bare string and an element must align the same way. */
     display: flex;
+    /* A value with no break in it (a URL, a path, a long number) breaks inside
+       the field rather than running past it (view round 32, acceptance D1): it
+       stood 609 px wide in a 326 px field at 390, the panel's scroller (overflow
+       hidden) took 638 px of content in 352, and right to left a desktop
+       browser scrolled that scroller 14 px sideways, every card of the section
+       2 px past the right edge. `anywhere` also lowers the text's min-content,
+       so the flex item below can shrink to the field. */
+    overflow-wrap: anywhere;
+  }
+
+  /* The value's own element is a flex item of the cell: at min-width auto it
+     kept the width of its longest word whatever the cell allowed. */
+  .sf-property-view-field-value > * {
+    min-inline-size: 0;
   }
 
   /* A colour with a palette wraps inside its field: the chip, the code, the

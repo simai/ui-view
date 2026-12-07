@@ -47,6 +47,12 @@ test('2: creatable="empty" keeps the empty list\'s create button and drops the t
   assert.match(read('src/smart/view-table/docs/docs.md'), /## Кнопка создания только в пустом списке \(с версии 1\.43\.0\)/u);
 });
 
+test('2b: a field value with no break in it wraps inside its field (acceptance D1)', () => {
+  const css = read('src/smart/view-properties/js/templates/default.css');
+  assert.match(css, /a bare string and an element must align the same way\. \*\/\n\s+display: flex;[\s\S]{0,700}?overflow-wrap: anywhere;\n  \}/u);
+  assert.match(css, /\.sf-property-view-field-value > \* \{\n\s+min-inline-size: 0;\n  \}/u);
+});
+
 test('3: versions journalled; the three probes are in the suite', () => {
   const properties = json('src/smart/view-properties/component.json');
   const table = json('src/smart/view-table/component.json');

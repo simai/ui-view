@@ -2179,7 +2179,7 @@
         "from": "1.36.0",
         "to": "1.37.0",
         "changes": [
-          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim»."
+          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left)."
         ]
       }
     ]
@@ -2198,7 +2198,7 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "bd74bf9fd7b6ca62b610585666bc876daa04a3b6480f2de1adbda4cabb66b656"
+        "sha256": "6c424802e15e48cd92a5a5d61d9d8645afc4cf376dee533a858ec2b13f4959d7"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",

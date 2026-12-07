@@ -13,6 +13,11 @@
 // visible box; right to left is the mirror of left to right (the card's two
 // gaps to the panel's edges swap sides, within a pixel); the panel scrolls
 // nothing sideways. A press on the second tab and back keeps it so.
+// Round 32 acceptance (D1): the first section holds a value with no break in
+// it (a URL). It has to wrap inside its field; the panel's own scrollers
+// (overflow hidden included) hold no sideways overflow and stand at
+// scrollLeft 0 -- a hidden scroller with 638 px of content in 352 was
+// scrolled 14 px sideways right to left, every card 2 px past the edge.
 // R32_LOADS=3 runs each look three times.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -52,7 +57,8 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'r32', pluginListVersion: 'r32', preloade
   var record={record_id:'p1',collection:'pages',revision:'1',label:'About the company',title:'About the company',actions:['record.edit'],
     sections:[
       {key:'main',label:'Main',groups:[{key:'page',label:'Page',fields:[field('title','Title','About the company'),field('address','Address','about/'),
-        field('state','State','draft','choice'),field('template','Template','Page')]}]},
+        field('state','State','draft','choice'),field('template','Template','Page'),
+        field('note','Note','https://example.test/very/long/path/without/spaces/that/should/wrap/or/clip/inside/the/card')]}]},
       {key:'seo',label:'SEO',groups:[{key:'meta',label:'Meta',fields:[field('description','Description','A page about the company and its people')]}]},
       {key:'access',label:'Access',groups:[{key:'who',label:'Who sees it',fields:[field('roles','Roles','Everyone')]}]}]};
   record.sections[0].groups[0].fields[2].options=[{value:'draft',label:'Draft'},{value:'live',label:'Live'}];
@@ -75,6 +81,14 @@ const measure = (page) => page.evaluate(() => {
   const groups = [...(content?.querySelectorAll('[data-group]') ?? [])].filter((node) => node.getClientRects().length);
   const box = (rect) => ({left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width)});
   const scroll = content?.querySelector('.sf-property-view-scroll, .sf-property-view-frame')?.getBoundingClientRect();
+  // The panel's own scrollers, overflow hidden included: nothing sideways, not scrolled.
+  const own = [...(content?.querySelectorAll('.sf-property-view-scroll, .sf-property-view-frame, .sf-property-view-sections') ?? [])]
+    .filter((node) => node.getClientRects().length && (node.scrollWidth > node.clientWidth + 1 || Math.abs(node.scrollLeft) > 0))
+    .map((node) => `${String(node.className).split(' ')[0]} ${node.scrollWidth}/${node.clientWidth} at ${node.scrollLeft}`);
+  // The long value: its text inside its field.
+  const leaf = [...(content?.querySelectorAll('*') ?? [])].find((node) => !node.children.length && node.textContent.startsWith('https://example.test/'));
+  const field = leaf?.closest('.sf-property-view-field-value');
+  const valueBox = (node) => { const rect = node?.getBoundingClientRect(); return rect ? {left: Math.round(rect.left), right: Math.round(rect.right)} : null; };
   const scrollers = [...(content?.querySelectorAll('*') ?? [])].filter((node) => node.scrollWidth > node.clientWidth + 1
     && ['auto', 'scroll'].includes(getComputedStyle(node).overflowX) && !node.closest('sf-tabs, [role="tablist"]'));
   return {
@@ -90,6 +104,8 @@ const measure = (page) => page.evaluate(() => {
         fieldsRight: inner.length ? Math.round(Math.max(...inner.map((one) => one.right))) : null};
     }),
     sideways: scrollers.map((node) => `${node.className || node.localName} ${node.scrollWidth}/${node.clientWidth}`),
+    own,
+    longValue: leaf ? {text: valueBox(leaf), field: valueBox(field)} : null,
   };
 });
 
@@ -109,6 +125,13 @@ const check = (entry, seen, want, label) => {
     }
   }
   want(seen.sideways.length === 0, `${label}: nothing in the panel scrolls sideways: ${JSON.stringify(seen.sideways)}`);
+  want(seen.own.length === 0, `${label}: the panel's scrollers hold nothing sideways and are not scrolled: ${JSON.stringify(seen.own)}`);
+  want(seen.longValue, `${label}: the long value is drawn`);
+  if (seen.longValue) {
+    const {text, field} = seen.longValue;
+    want(text && field && text.left >= field.left - 1 && text.right <= field.right + 1,
+      `${label}: the long value wraps inside its field: ${JSON.stringify(seen.longValue)}`);
+  }
 };
 
 try {
