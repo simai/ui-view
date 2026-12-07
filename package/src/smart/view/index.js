@@ -179,6 +179,23 @@ const portAtLeast = (version, minimum) => {
 // read under the camelCase keys a product registers more languages by.
 const camelWords = (words = {}) => Object.fromEntries(Object.entries(words)
     .map(([key, word]) => [key.replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase()), word]));
+// The reason a confirmation asks for (port 1.17.0 data.confirm.reason): read
+// only when offered; the longest reason the host keeps, 500 when absent.
+const REASON_REFUSALS = new Set(["reason_required", "reason_invalid", "approval_reason_invalid"]);
+function confirmReason(rule) {
+    if (!rule || typeof rule !== "object" || rule.offered !== true) return null;
+    const limit = Number(rule.max_length);
+    return {
+        required: rule.required === true,
+        max_length: Number.isInteger(limit) && limit >= 1 && limit <= 500 ? limit : 500,
+        hint: typeof rule.hint === "string" && rule.hint.trim() ? rule.hint : "",
+    };
+}
+// Trimmed, no control characters but a line feed (the port's pattern).
+function reasonText(value) {
+    return String(value ?? "").replace(/\r\n?/gu, "\n").replace(/[\u0000-\u0009\u000B-\u001F\u007F]/gu, "").trim();
+}
+
 const DATA_VIEW_TEXT = {
     en: camelWords(en.runtime),
     ru: camelWords(ru.runtime),
@@ -3089,13 +3106,34 @@ class SfDataView extends DataViewElement {
             if (!query && answer.answer === "refused" && answer.reason === "confirm_required"
                 && answer.data?.confirm?.digest && !payload?.confirm) {
                 await this._ensureElements(["sf-button"]);
-                const confirmed = await this._dialog({
-                    title: pageText(DATA_VIEW_TEXT, "confirmTitle", this),
-                    text: String(answer.data.confirm.summary ?? ""),
-                    apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
-                });
-                if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
-                return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)});
+                // A confirmation may ask why (port 1.17.0 data.confirm.reason,
+                // owner decision C460): the field stands in the same window; a
+                // reason the host refuses (reason_required, reason_invalid,
+                // Larena's approval_reason_invalid) asks again with its words
+                // under the field and what was written kept.
+                const rule = confirmReason(answer.data.confirm.reason);
+                let reason = "";
+                let error = "";
+                for (;;) {
+                    const confirmed = await this._dialog({
+                        title: pageText(DATA_VIEW_TEXT, "confirmTitle", this),
+                        text: String(answer.data.confirm.summary ?? ""),
+                        apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
+                        reason: rule ? {...rule, value: reason, error} : null,
+                    });
+                    if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
+                    reason = rule && typeof confirmed === "object" ? String(confirmed.reason ?? "") : "";
+                    const next = await this._raise(intent, {
+                        ...payload,
+                        confirm: String(answer.data.confirm.digest),
+                        ...(rule && reason ? {reason} : {}),
+                    });
+                    if (rule && next?.answer === "refused" && REASON_REFUSALS.has(String(next.reason ?? ""))) {
+                        error = next.message || pageText(DATA_VIEW_TEXT, next.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this);
+                        continue;
+                    }
+                    return next;
+                }
             }
             if (answer.answer === "applied") {
                 // Where a node may go is an answer to a question, not a view of
@@ -4002,8 +4040,8 @@ class SfDataView extends DataViewElement {
     // element (slot dialog) and draws in its portal at the end of the body, in
     // this element's language and theme. Resolves with what was chosen, true
     // for a plain confirmation, or null.
-    async _dialog({title, text = "", apply, options = null, reorder = false}) {
-        await this._ensureElements(["sf-modal", "sf-button", ...(options ? ["sf-input-choice"] : [])]);
+    async _dialog({title, text = "", apply, options = null, reorder = false, reason = null}) {
+        await this._ensureElements(["sf-modal", "sf-button", ...(options ? ["sf-input-choice"] : []), ...(reason ? ["sf-input-textarea"] : [])]);
         if (!globalThis.customElements?.get("sf-modal")) {
             this.notify(pageText(DATA_VIEW_TEXT, "noticeUnavailable", this));
             return null;
@@ -4055,6 +4093,29 @@ class SfDataView extends DataViewElement {
                 content.append(placeChoice);
             }
         }
+        // The reason of the change (port 1.17.0 confirm.reason, C460): the
+        // field under the host's words, its label and hint, the count from
+        // 80 % of the limit (sf-input-textarea, C141).
+        let reasonField = null;
+        if (reason) {
+            reasonField = document.createElement("sf-input-textarea");
+            reasonField.dataset.reason = "confirm";
+            reasonField.setAttribute("name", "reason");
+            reasonField.setAttribute("label", pageText(DATA_VIEW_TEXT, "reasonText", this));
+            reasonField.setAttribute("hint", reason.hint || pageText(DATA_VIEW_TEXT, "reasonHintText", this));
+            reasonField.setAttribute("maxlength", String(reason.max_length));
+            if (reason.required) reasonField.setAttribute("required", "");
+            reasonField.value = reason.value ?? "";
+            if (reason.error) {
+                reasonField.setAttribute("invalid", "");
+                reasonField.setAttribute("error-message", reason.error);
+            }
+            reasonField.addEventListener("input", () => {
+                reasonField.removeAttribute("invalid");
+                reasonField.removeAttribute("error-message");
+            });
+            content.append(reasonField);
+        }
         // The footer of every window (C159 (4), C144): the main action first at
         // the start, the quiet «Отмена» last, --sf-space-1/3 apart (8, compact
         // 4). It was an outline «Отмена» first and the main button last at the
@@ -4081,7 +4142,19 @@ class SfDataView extends DataViewElement {
         let chosen = null;
         cancel.addEventListener("click", () => modal.close({reason: "cancelled"}));
         confirm.addEventListener("click", () => {
-            if (!options) {
+            if (reasonField) {
+                const written = reasonText(reasonField.value);
+                const wrong = written.length > reason.max_length
+                    ? pageText(DATA_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(reason.max_length))
+                    : reason.required && !written ? pageText(DATA_VIEW_TEXT, "reasonRequiredText", this) : "";
+                if (wrong) {
+                    reasonField.setAttribute("error-message", wrong);
+                    reasonField.setAttribute("invalid", "");
+                    (reasonField.querySelector("textarea") ?? reasonField).focus?.();
+                    return;
+                }
+                chosen = {reason: written};
+            } else if (!options) {
                 chosen = true;
             } else {
                 const value = chosenValue(parentChoice, "");
@@ -4095,6 +4168,7 @@ class SfDataView extends DataViewElement {
         // accepted through confirm(), else closed by Escape, the scrim, the
         // close button or «Отмена».
         const scope = new AbortController();
+        if (reason?.error) requestAnimationFrame(() => (reasonField?.querySelector("textarea") ?? reasonField)?.focus?.());
         const answer = await modal.open({}, {signal: scope.signal});
         modal.remove();
         return answer?.outcome === "applied" && answer.value?.accepted === true ? chosen : null;

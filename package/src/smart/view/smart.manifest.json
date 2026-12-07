@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.46.0",
+  "version": "1.47.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2133,6 +2133,13 @@
         "changes": [
           "view round 26 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): observedAttributes bulk-actions and page-sizes; _readBulkActionsAttribute (connect and attribute change, _bulkFromAttribute, _bulkAttributeRead) sets bulkActions; offeredPageSizes (the attribute, sorted, else VIEW_PAGE_SIZES) written on the page row (data-sf-view-page-sizes), the view's own written sizes dropped on a change of the attribute; head.js _openSavedView: without saved-views switchLayout(type, {refresh: false}) and refresh('view-switch') in place of openView; _openStoredLayout holds _storedLayoutWait while the first-paint skeleton stands, _endFirstPaint waits for it, _reshapeFirstPaint draws the skeleton for the stored kind."
         ]
+      },
+      {
+        "from": "1.46.0",
+        "to": "1.47.0",
+        "changes": [
+          "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; the confirm_required branch of _raise asks through _dialog with reason and raises again with confirm and reason, again on a refusal for the reason; _dialog draws sf-input-textarea (label, hint, maxlength, required, value, error) and holds the window on an empty required or too long reason; lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
+        ]
       }
     ]
   },
@@ -2142,7 +2149,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "5dacdf605e038446a0e9cbfc3c5a8d1d24ff6f6981a8dc4f9e6b06974c5230cb"
+        "sha256": "b3a1a7b2d9c6cf250cce306f9bf18a7f375594d865782a915ebddedc87dde12a"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2150,7 +2157,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "afe5fa39844b9279670eb0a14fc098f66a6822bf24c26adc48927de404f27b9a"
+        "sha256": "cbeaeb4c9a5365bb647b386a05955acd76476f62417263845cf618f2ec8cd3e0"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

@@ -159,6 +159,11 @@
     "state-port-not-connected": "The data port is not connected",
     "state-query-failed": "The request could not be completed",
     "state-unavailable": "The data is temporarily unavailable",
-    "unnamed-action": "Action"
+    "unnamed-action": "Action",
+    "reason-text": "Reason for the change",
+    "reason-hint-text": "It goes into the record's history",
+    "reason-required-text": "Give the reason for the change",
+    "reason-too-long-text": "Shorten the reason to {n} characters",
+    "reason-invalid-text": "The reason was not accepted: put it another way"
   }
 }

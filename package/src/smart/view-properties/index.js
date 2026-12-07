@@ -175,6 +175,13 @@ const SIDE_MEDIA_QUERY = "(min-width: 80rem)";
 // it floats over a scrim.
 const DOCK_BREAKPOINT = "64rem";
 const HISTORY_PAGE = 20;
+// The reason of a change (owner decision C460, variant R-B; port 1.23.0,
+// capability change-reason): the key the reason field takes in an sf-form
+// edit, never a field of the record, and the longest reason a host keeps.
+const REASON_KEY = "__sf_change_reason";
+const REASON_LIMIT = 500;
+// No control characters but a line feed (the port's pattern for `reason`).
+const REASON_CONTROLS = /[\u0000-\u0009\u000B-\u001F\u007F]/gu;
 
 // The panel's widths are sf-drawer's ladder and nothing else (C157 (2), C289
 // (2)): 20, 24 and 30rem and the whole screen. `panel-width` is the dated
@@ -238,6 +245,9 @@ const DRAWN_TAGS = [
     "sf-help-mark", "sf-empty-state", "sf-confirm", "sf-menu-context", "sf-badge", "sf-icon",
     "sf-popover", "sf-form", "sf-list-timeline", "sf-menu",
 ];
+// Asked only when the host takes a reason (C460): the field and the delete's
+// question window.
+const REASON_TAGS = ["sf-input-textarea", "sf-modal"];
 
 // A refused history for access (H-2), in both spellings the hosts use, as
 // sf-view reads a refused list: forbidden, access_denied, scope_denied, or a
@@ -493,6 +503,15 @@ class SfPropertyView extends PropertyViewElement {
         // person confirms or goes back to editing. Nothing is written meanwhile,
         // and what was entered stays.
         this.confirmation = null;
+        // The reason of the change being edited (C460, R-B; port 1.23.0): how
+        // the record takes one (change_reason of the last answer that carried
+        // the record), whether the person opened the field, what it holds and
+        // what is wrong with it. Kept across a confirmation and a conflict, as
+        // the entries are; cleared when a save applies or the edit is left.
+        this.changeReason = null;
+        this.reasonOpen = false;
+        this.reasonText = "";
+        this.reasonError = "";
         // Candidate records for a reference field, per field: the page the host
         // last answered with and the search it was answered for. Held for
         // rendering only, and dropped when the search changes -- a page is not the
@@ -666,12 +685,31 @@ class SfPropertyView extends PropertyViewElement {
     // Deleting is the host's, including whether to ask first. The component says
     // it was asked for and closes when the host says it is done; a host that
     // refuses sends its reason and the panel stays open with it on screen.
+    //
+    // Since port 1.23.0 the host may ask first (refused confirm_required with
+    // `confirm`): the card asks in the C39 question window, the reason field
+    // in it (owner decision C460), and raises the delete again with the
+    // digest and the reason. A record that requires a reason asks in the
+    // same window before anything is sent.
     async deleteRecord() {
         if (this.mode === "view" || this.mode === "create" || !this.recordActions.includes("record.delete")) return false;
+        if (this.reasonRequired) return this._askDelete({summary: "", digest: null, reason: null});
+        const answer = await this._raiseDelete({});
+        if (!answer) return false;
+        const confirm = answer.answer === "refused" && answer.reason === "confirm_required" ? answer.confirm : null;
+        if (confirm && typeof confirm.digest === "string" && confirm.digest) {
+            return this._askDelete({summary: String(confirm.summary || answer.message || ""), digest: confirm.digest, reason: confirm.reason ?? null});
+        }
+        return this._deleteAnswered(answer);
+    }
+
+    async _raiseDelete({reason = "", confirm = null}) {
         const answer = await this._raise("record.delete", {
             record_id: this.recordId || null,
             collection: this.collection || null,
             revision: this.record?.revision ?? null,
+            ...(reason ? {reason} : {}),
+            ...(confirm ? {confirm} : {}),
         });
         // Vocabulary §5 delete; sf-property-view-delete-record follows once (aliases.json).
         this.sfEmit("delete", {
@@ -680,6 +718,10 @@ class SfPropertyView extends PropertyViewElement {
             revision: this.record?.revision ?? null,
             answer: answer?.answer ?? null,
         });
+        return answer;
+    }
+
+    _deleteAnswered(answer) {
         if (!answer) return false;
         if (answer.answer === "applied") {
             this.closePanel("deleted");
@@ -694,6 +736,156 @@ class SfPropertyView extends PropertyViewElement {
         this._setState("ready");
         this.requestComponentUpdate("delete-refused");
         return false;
+    }
+
+    // The C39 question window of a delete (owner decision C460, study
+    // 2026-12-04 §8): sf-modal size="question" with sf-confirm
+    // appearance="window", «Удалить запись «…»?» its heading, the host's
+    // words on the plate, the reason field in the options, the red
+    // «Удалить» first and the focus on «Отмена». A press holds the window
+    // (pending, the field read-only) until the host answers: applied closes
+    // it and the card; a refusal for the reason keeps it with the host's
+    // words under the field; a new confirmation is asked in the same window.
+    async _askDelete({summary = "", digest = null, reason = null}) {
+        const registry = globalThis.customElements;
+        const missing = ["sf-modal", "sf-confirm", "sf-input-textarea"].filter((tag) => !registry?.get?.(tag));
+        if (missing.length && typeof globalThis.SF?.Loader?.ensure === "function") {
+            await Promise.resolve(globalThis.SF.Loader.ensure(missing, {timeout: 10000})).catch(() => null);
+        }
+        if (!registry?.get?.("sf-modal") || !registry?.get?.("sf-confirm")) {
+            this.message = this.viewDeniedText;
+            this.requestComponentUpdate("delete-refused");
+            return false;
+        }
+        const word = (key) => pageText(PROPERTY_VIEW_TEXT, key, this);
+        const record = String(this.panelLabel || this._recordName(this.record) || this.recordId || "");
+        let rule = reason && reason.offered === true ? {...reason} : (this.reasonOffered ? (this.changeReason ?? {required: false}) : null);
+        let current = digest;
+        const question = word("deleteQuestionText").replace("{record}", record);
+        const modal = document.createElement("sf-modal");
+        modal.setAttribute("heading", question);
+        modal.setAttribute("size", "question");
+        modal.className = "sf-property-view-delete-window";
+        const lang = this.closest("[lang]")?.getAttribute("lang");
+        if (lang) modal.setAttribute("lang", lang);
+        const dir = this.closest("[dir]")?.getAttribute("dir");
+        if (dir) modal.setAttribute("dir", dir);
+        const ask = document.createElement("sf-confirm");
+        ask.slot = "content";
+        ask.setAttribute("appearance", "window");
+        ask.setAttribute("status", "danger");
+        ask.setAttribute("question", question);
+        ask.setAttribute("confirm-id", `delete-${this.recordId ?? ""}`);
+        ask.setAttribute("accept-text", word("deleteText"));
+        const description = document.createElement("p");
+        description.slot = "description";
+        const describe = (text) => {
+            description.textContent = text;
+            if (text && !description.isConnected) ask.prepend(description);
+            if (!text) description.remove();
+        };
+        describe(summary);
+        let input = null;
+        let inputLimit = REASON_LIMIT;
+        const drawField = () => {
+            if (!rule) {
+                input?.parentElement?.remove();
+                input = null;
+                return;
+            }
+            if (!input) {
+                const options = document.createElement("div");
+                options.slot = "options";
+                input = document.createElement("sf-input-textarea");
+                input.dataset.reason = "delete";
+                input.setAttribute("name", "reason");
+                input.addEventListener("input", () => {
+                    input.removeAttribute("invalid");
+                    input.removeAttribute("error-message");
+                });
+                options.append(input);
+                ask.append(options);
+            }
+            input.setAttribute("label", word("reasonText"));
+            input.setAttribute("hint", typeof rule.hint === "string" && rule.hint.trim() ? rule.hint : word("reasonHintText"));
+            const limit = Number.isInteger(Number(rule.max_length)) && rule.max_length >= 1 && rule.max_length <= REASON_LIMIT ? Number(rule.max_length) : REASON_LIMIT;
+            input.setAttribute("maxlength", String(limit));
+            input.toggleAttribute("required", rule.required === true);
+            inputLimit = limit;
+        };
+        drawField();
+        modal.append(ask);
+        document.body.append(modal);
+        const fieldError = (message) => {
+            if (!input) return;
+            input.setAttribute("error-message", message);
+            input.setAttribute("invalid", "");
+            requestAnimationFrame(() => (input.querySelector("textarea") ?? input).focus?.());
+        };
+        const reasonOf = () => String(input?.value ?? "").replace(/\r\n?/gu, "\n").replace(REASON_CONTROLS, "").trim();
+        return new Promise((resolve) => {
+            let settled = false;
+            const finish = (deleted) => {
+                if (settled) return;
+                settled = true;
+                setTimeout(() => modal.remove(), 400);
+                resolve(deleted);
+                if (deleted) this.closePanel("deleted");
+            };
+            modal.addEventListener("sf-modal-closed", () => finish(false));
+            ask.addEventListener("sf-confirm-answer", async (event) => {
+                if (event.target !== ask) return;
+                if (!event.detail?.accepted) return;
+                const text = reasonOf();
+                if (input && text.length > inputLimit) {
+                    event.preventDefault();
+                    fieldError(word("reasonTooLongText").replace("{n}", String(inputLimit)));
+                    return;
+                }
+                if (input && rule?.required === true && !text) {
+                    event.preventDefault();
+                    fieldError(word("reasonDeleteRequiredText"));
+                    return;
+                }
+                input?.setAttribute("readonly", "");
+                const answer = await this._raiseDelete({reason: input ? text : "", confirm: current});
+                input?.removeAttribute("readonly");
+                if (!answer) {
+                    ask.state = "open";
+                    return;
+                }
+                if (answer.answer === "applied") {
+                    ask.state = "accepted";
+                    modal.close?.();
+                    finish(true);
+                    return;
+                }
+                const again = answer.answer === "refused" && answer.reason === "confirm_required" ? answer.confirm : null;
+                if (again && typeof again.digest === "string" && again.digest) {
+                    // Something moved: the person confirms what will happen now.
+                    current = again.digest;
+                    describe(String(again.summary || answer.message || ""));
+                    if (again.reason?.offered === true) rule = {...again.reason};
+                    drawField();
+                    ask.state = "open";
+                    return;
+                }
+                if (answer.answer === "refused" && ["reason_required", "reason_invalid"].includes(answer.reason)) {
+                    if (!input) {
+                        rule = {required: answer.reason === "reason_required"};
+                        drawField();
+                    }
+                    ask.state = "open";
+                    fieldError(answer.message || word(answer.reason === "reason_required" ? "reasonDeleteRequiredText" : "reasonInvalidText"));
+                    return;
+                }
+                ask.state = "declined";
+                modal.close?.();
+                finish(false);
+                this._deleteAnswered(answer);
+            });
+            requestAnimationFrame(() => modal.open?.());
+        });
     }
 
     get changedText() {
@@ -1321,8 +1513,11 @@ class SfPropertyView extends PropertyViewElement {
     // The window at a value is SIMAI Framework sf-popover: where the page has
     // not defined it yet, a short field goes through its group as before.
     get quickEdit() {
+        // A record that requires a reason is edited through its groups, where
+        // the reason has its place (C460: one control at the value cannot
+        // hold it, study 2026-12-04 §4 R-B).
         return this.editMode === "group+quick" && this.mayEdit && !this.openAll && !this.configuring
-            && Boolean(globalThis.customElements?.get?.("sf-popover"));
+            && !this.reasonRequired && Boolean(globalThis.customElements?.get?.("sf-popover"));
     }
 
     // A short field: one control at its value, by its type. A list of several,
@@ -2140,6 +2335,9 @@ class SfPropertyView extends PropertyViewElement {
                 }
             }
         }
+        // The reason's field and the delete's window (C460), when the host
+        // takes a reason.
+        if (this.reasonOffered) for (const tag of REASON_TAGS) tags.add(tag);
         const missing = [...tags].filter((tag) => !registry.get(tag));
         if (missing.length) Promise.resolve(loader.ensure(missing, {timeout: 10000})).catch(() => null);
     }
@@ -2669,6 +2867,10 @@ class SfPropertyView extends PropertyViewElement {
         const value = Object.fromEntries(this.visible(found.fields, {conditions: false})
             .filter((field) => field.value !== undefined && field.value !== null)
             .map((field) => [String(field.key ?? ""), field.value]));
+        // The reason (C460): a field of the form below the group's own, when
+        // the record requires one or the person opened it (the sf-form edit
+        // has no place for «Указать причину» in its footer; see docs.md).
+        if (this.reasonRequired || this.reasonOpen) fields.push(this._reasonFieldDescriptor());
         return {section: String(section), group: String(group), fields, value};
     }
 
@@ -2678,7 +2880,9 @@ class SfPropertyView extends PropertyViewElement {
         event?.preventDefault?.();
         if (!this.formEdit || !this.editing) return null;
         const value = event?.detail?.value ?? {};
+        if (REASON_KEY in value) this.setReason(value[REASON_KEY]);
         for (const field of this.formEdit.fields) {
+            if (field.key === REASON_KEY) continue;
             const at = this.fieldAt(field.key);
             if (!at) continue;
             const next = value[field.key];
@@ -2719,6 +2923,7 @@ class SfPropertyView extends PropertyViewElement {
         this.errors.clear();
         this.conflict = null;
         this.confirmation = null;
+        this._resetReason();
         this.requestComponentUpdate("editing");
     }
 
@@ -2907,6 +3112,7 @@ class SfPropertyView extends PropertyViewElement {
             historyRestore: word("historyRestoreText"), historyPublish: word("historyPublishText"),
             historyChangedOne: word("historyChangedOneText"), historyChangedMany: word("historyChangedManyText"),
             historySealed: word("historySealedText"),
+            historyReasonSealed: word("historyReasonSealedText"),
         };
     }
 
@@ -3099,6 +3305,15 @@ class SfPropertyView extends PropertyViewElement {
             editAll: this.editAll,
             leaveAsk: this.leaveAsk,
             formEdit: this.formEdit,
+            // C460, R-B: the reason of the change in the edit.
+            reasonKey: REASON_KEY,
+            reasonOffered: this.reasonOffered,
+            reasonRequired: this.reasonRequired,
+            reasonShown: this.reasonShown,
+            reasonText: this.reasonText,
+            reasonError: this.reasonError,
+            reasonLimit: this.reasonLimit,
+            reasonHint: this.reasonHint,
             historyOffered: this.historyOffered,
             historyOpen: this.historyOpen && !this.historySide,
             historySide: this.historySide,
@@ -3259,6 +3474,7 @@ class SfPropertyView extends PropertyViewElement {
             return answer;
         }
         this.record = byGroup ? {...(answer.record ?? {}), revision: answer.revision ?? answer.record?.revision ?? null} : answer.record ?? null;
+        this._takeChangeReason(answer);
         // Copied, not held by reference. Configuring moves a field between groups
         // in this array before the host answers -- «applied immediately» is what
         // the request asks for -- and a component that did that to the object the
@@ -3377,6 +3593,7 @@ class SfPropertyView extends PropertyViewElement {
         }
         const revision = answer.revision ?? answer.record?.revision ?? this.record?.revision ?? null;
         this.record = {...this.record, ...(answer.record ?? {}), revision};
+        this._takeChangeReason(answer);
         this._takeSections(this.record);
         this.requestComponentUpdate("group-read");
         return answer;
@@ -3978,6 +4195,7 @@ class SfPropertyView extends PropertyViewElement {
         this.editing = {section: String(section), group: String(group)};
         // sf-form draws the group when it draws every field (C182, VP-19);
         // its fields and saved value are kept for the whole edit.
+        this._resetReason();
         this.formEdit = this._formEditOf(section, group);
         this._focusFieldAfterRender = focus === null || focus === undefined ? null : String(focus);
         this.changed.clear();
@@ -4030,6 +4248,7 @@ class SfPropertyView extends PropertyViewElement {
             this.errors.clear();
             this.conflict = null;
             this.confirmation = null;
+            this._resetReason();
             this.requestComponentUpdate("editing");
             return this;
         }
@@ -4041,6 +4260,7 @@ class SfPropertyView extends PropertyViewElement {
         const group = this.editing;
         this.editing = null;
         this.formEdit = null;
+        this._resetReason();
         this.changed.clear();
         this._clearInputs();
         this.errors.clear();
@@ -4173,6 +4393,8 @@ class SfPropertyView extends PropertyViewElement {
         }
         const values = this._savedValues();
         if (!Object.keys(values).length) return null;
+        if (!this._checkReason()) return null;
+        const reasonPayload = this._reasonPayload();
         this.confirmation = null;
         const epoch = ++this.epoch;
         const answer = await this._raise("group.save", {
@@ -4182,11 +4404,14 @@ class SfPropertyView extends PropertyViewElement {
             group: target.group,
             values,
             revision: this.record?.revision ?? null,
+            ...reasonPayload,
             ...(confirm ? {confirm} : {}),
         }, {stale: () => epoch !== this.epoch});
         if (!answer) return null;
         if (this._askedToConfirm(answer)) return answer;
+        if (this._refusedForReason(answer)) return answer;
         if (answer.answer === "applied") {
+            this._resetReason();
             this.record = answer.record ? {...answer.record, revision: answer.revision ?? answer.record.revision}
                 : {...this.record, revision: answer.revision ?? this.record?.revision ?? null};
             this._takeSections(this.record);
@@ -4245,6 +4470,8 @@ class SfPropertyView extends PropertyViewElement {
         const creating = this.mode === "create";
         const values = this._savedValues();
         if (!creating && !Object.keys(values).length) return null;
+        if (!creating && !this._checkReason()) return null;
+        const reasonPayload = creating ? {} : this._reasonPayload();
         this.confirmation = null;
         const epoch = ++this.epoch;
         const answer = creating
@@ -4257,12 +4484,15 @@ class SfPropertyView extends PropertyViewElement {
                 collection: this.collection || null,
                 values,
                 revision: this.record?.revision ?? null,
+                ...reasonPayload,
                 ...(confirm ? {confirm} : {}),
             }, {stale: () => epoch !== this.epoch});
         if (!answer) return null;
         // A create is not confirmed: record.create carries no digest.
         if (!creating && this._askedToConfirm(answer)) return answer;
+        if (!creating && this._refusedForReason(answer)) return answer;
         if (answer.answer === "applied") {
+            this._resetReason();
             const written = Object.keys(values);
             this.changed.clear();
             this._clearInputs();
@@ -4336,14 +4566,179 @@ class SfPropertyView extends PropertyViewElement {
         this.confirmation = {
             text: String(confirm.summary || answer.message || ""),
             digest: confirm.digest,
+            // A host that asks the reason only at confirmation (port 1.23.0
+            // confirm.reason): the field opens above the question.
+            reason: confirm.reason && typeof confirm.reason === "object" && confirm.reason.offered === true ? {...confirm.reason} : null,
         };
+        if (this.confirmation.reason) {
+            this.reasonOpen = true;
+            this._formWithReason();
+        }
         this.requestComponentUpdate("confirmation");
         return true;
+    }
+
+    // ─── C460: the reason of a change (variant R-B, port 1.23.0) ───────────
+
+    // The host records a reason with a write (capability change-reason); a
+    // card that only shows, or creates, has no write to give a reason for.
+    get reasonOffered() {
+        if (this.mode === "view" || this.mode === "create") return false;
+        return Boolean(this.hostPort?.capabilities?.includes?.("change-reason")) || Boolean(this.confirmation?.reason);
+    }
+
+    // How a reason is taken now: the confirmation's own (confirm.reason)
+    // while the host asks, else the record's (change_reason).
+    get _reasonRule() {
+        return this.confirmation?.reason ?? this.changeReason ?? null;
+    }
+
+    // The record says a write is not made without a reason: the field is
+    // open from the start, marked required, and «Указать причину» is not
+    // drawn (R-B becomes R-A).
+    get reasonRequired() {
+        return this.reasonOffered && this._reasonRule?.required === true;
+    }
+
+    get reasonLimit() {
+        const limit = Number(this._reasonRule?.max_length);
+        return Number.isInteger(limit) && limit >= 1 && limit <= REASON_LIMIT ? limit : REASON_LIMIT;
+    }
+
+    get reasonHint() {
+        const own = this._reasonRule?.hint;
+        return typeof own === "string" && own.trim() ? own : pageText(PROPERTY_VIEW_TEXT, "reasonHintText", this);
+    }
+
+    // Is the field on screen in the edit: required, or opened by the person.
+    get reasonShown() {
+        return this.reasonOffered && (this.reasonRequired || this.reasonOpen);
+    }
+
+    _takeChangeReason(answer) {
+        const own = answer?.change_reason ?? answer?.record?.change_reason ?? null;
+        if (own && typeof own === "object") this.changeReason = {...own};
+        else if (answer && ("change_reason" in answer || answer.record)) this.changeReason = null;
+    }
+
+    _reasonFieldDescriptor() {
+        return {
+            key: REASON_KEY,
+            label: pageText(PROPERTY_VIEW_TEXT, "reasonText", this),
+            propertyType: "text",
+            hint: this.reasonHint,
+            required: this.reasonRequired,
+            width: "full",
+        };
+    }
+
+    // «Указать причину»: the field opens above the bar, with the focus in it.
+    openReason() {
+        if (!this.reasonOffered || this.reasonOpen) return false;
+        this.reasonOpen = true;
+        this._formWithReason();
+        this.requestComponentUpdate("reason");
+        this.whenRendered?.(() => requestAnimationFrame(() => this._focusReason()), {next: true});
+        return true;
+    }
+
+    setReason(value) {
+        this.reasonText = typeof value === "string" ? value : String(value ?? "");
+        if (this.reasonError) {
+            this.reasonError = "";
+            this.requestComponentUpdate("reason");
+        }
+        return this;
+    }
+
+    // An sf-form edit takes the reason as its last field; what was typed in
+    // the group's fields and in the reason stays (the form is given its value
+    // again with the field).
+    _formWithReason() {
+        const form = this.formEdit;
+        if (!form || form.fields.some((field) => field.key === REASON_KEY)) return;
+        const value = {...form.value};
+        for (const field of form.fields) if (this.changed.has(field.key)) value[field.key] = this.changed.get(field.key);
+        if (this.reasonText) value[REASON_KEY] = this.reasonText;
+        this.formEdit = {...form, fields: [...form.fields, this._reasonFieldDescriptor()], value};
+    }
+
+    _resetReason() {
+        this.reasonOpen = false;
+        this.reasonText = "";
+        this.reasonError = "";
+    }
+
+    // What travels: trimmed, without control characters but a line feed,
+    // and only when something is left; never without the capability.
+    _reasonValue() {
+        return String(this.reasonText ?? "").replace(/\r\n?/gu, "\n").replace(REASON_CONTROLS, "").trim();
+    }
+
+    _reasonPayload() {
+        if (!this.reasonOffered) return {};
+        const reason = this._reasonValue();
+        return reason ? {reason} : {};
+    }
+
+    // Held before anything is sent: too long, or required and empty.
+    _checkReason({deleting = false} = {}) {
+        if (!this.reasonOffered) return true;
+        const reason = this._reasonValue();
+        let error = "";
+        if (reason.length > this.reasonLimit) {
+            error = pageText(PROPERTY_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(this.reasonLimit));
+        } else if (this.reasonRequired && !reason) {
+            error = pageText(PROPERTY_VIEW_TEXT, deleting ? "reasonDeleteRequiredText" : "reasonRequiredText", this);
+        }
+        if (!error) return true;
+        if (!deleting) this._showReasonError(error);
+        return false;
+    }
+
+    // The host refused for the reason (reason_required, reason_invalid):
+    // nothing was written, the entries and the reason stay, its words stand
+    // under the field.
+    _refusedForReason(answer) {
+        if (answer?.answer !== "refused" || !["reason_required", "reason_invalid"].includes(answer.reason)) return false;
+        this._showReasonError(answer.message || pageText(PROPERTY_VIEW_TEXT,
+            answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
+        return true;
+    }
+
+    _showReasonError(message) {
+        const opened = !this.reasonOpen && !this.reasonRequired;
+        this.reasonOpen = true;
+        this.reasonError = String(message);
+        if (opened) this._formWithReason();
+        this.requestComponentUpdate("reason");
+        this.whenRendered?.(() => requestAnimationFrame(() => {
+            const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+            if (form?.setErrors) form.setErrors({errors: {[REASON_KEY]: this.reasonError}});
+            this._focusReason();
+        }), {next: true});
+    }
+
+    _reasonControl() {
+        const root = this.panel ? (this.panelContent?.() ?? this) : this;
+        if (this.formEdit) {
+            const form = this._formOf(this.formEdit.group);
+            return form?.querySelector?.(`.sf-form-field[data-key="${CSS.escape(REASON_KEY)}"] sf-input-textarea`) ?? null;
+        }
+        return root?.querySelector?.("sf-input-textarea[data-reason]") ?? null;
+    }
+
+    _focusReason() {
+        const control = this._reasonControl();
+        (control?.querySelector?.("textarea") ?? control)?.focus?.({preventScroll: false});
+        control?.scrollIntoView?.({block: "nearest"});
+        return Boolean(control);
     }
 
     confirmSave() {
         const digest = this.confirmation?.digest;
         if (!digest) return Promise.resolve(null);
+        if (!this._checkReason()) return Promise.resolve(null);
         return this.openAll ? this.saveAll({confirm: digest}) : this.saveGroup({confirm: digest});
     }
 

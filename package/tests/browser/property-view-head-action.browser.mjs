@@ -6,7 +6,7 @@
 // the row of section tabs, because the head is the one place whatever the sections are
 // drawn as: tabs on top, a column on the left, a list on a phone; left to right and right
 // to left. The host puts its own sf-button-icon in the slot "actions" at the head's step
-// (size 1/3 in a panel, C205 (2); in place the card's own size, as its «⋯») and opens its
+// (size 1/2 in a panel, C461 amending C205 (2); in place the card's own size, as its «⋯») and opens its
 // own sf-menu-context from it; nothing new in the component. This probe holds that place, by real presses:
 // - sections as tabs (1440) and as a column on the left (1440), a phone (390), and a
 //   card in place on a page (1440, no panel); left to right and right to left; light and
@@ -113,9 +113,9 @@ try {
       for (const [name, value] of attrs) card.setAttribute(name, value);
       const action = document.createElement('sf-button-icon');
       action.id = 'add-language';
-      // The head's step: 1/3 in a panel (C205 (2), as the star, the «⋯» and the close); in place
+      // The head's step: 1/2 in a panel (C461, as the star, the «⋯» and the close); in place
       // the card's own size, none when the card has none, as its «⋯» beside it.
-      if (panel) action.setAttribute('size', '1/3');
+      if (panel) action.setAttribute('size', '1/2');
       for (const [name, value] of [['slot', 'actions'], ['appearance', 'ghost'], ['scheme', 'on-surface'],
         ['icon', 'translate'], ['aria-label', 'Добавить язык'], ['title', 'Добавить язык'], ['aria-haspopup', 'menu'], ['aria-expanded', 'false']]) {
         action.setAttribute(name, value);

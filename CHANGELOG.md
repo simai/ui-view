@@ -16,6 +16,33 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased (view round 31)
+
+View round 31 on round/view-r31 (from round/view-r30 f2ea731, over view
+1.24.2 and rounds 30 and 30b), over the same SIMAI Framework pair
+`ui-1528362d8563` (ui-source `b11f57eed`). Ports
+`simai.property-view-port` 1.23.0 and `simai.dataview-port` 1.17.0 are
+accepted ahead of the pair that carries them (ui-source `feat/ports-reason`);
+the declared contracts stay the pair's editions. Evidence: ui-control
+`control/evidence/2026-12-07-view-r31`.
+
+- `sf-view-properties` 1.36.0: the reason of a change (owner decision C460,
+  variant R-B). A host announcing `change-reason` gets a quiet «Указать
+  причину» at the far end of the edit bar that opens the reason field above
+  it; a record with `change_reason.required` shows the field open and
+  required (quick edit then goes through the group); `reason` travels on
+  group.save and record.save, through a confirmation, and refusals
+  `reason_required` / `reason_invalid` keep the entries and the reason. A
+  group edited in `sf-form` takes the required reason as its last field (its
+  optional button waits for an sf-form footer place, ordered from SIMAI
+  Framework). A delete the host confirms first, or one that requires a
+  reason, is asked in the C39 window with the field. History: the reason is
+  the event's note, a sealed one «Причина скрыта». The head's icon buttons
+  are on step 1/2 (owner decision C461, amending C205 (2)).
+- `sf-view` 1.47.0: a confirmation that asks the reason
+  (`data.confirm.reason`) draws the field in its window and raises the write
+  again with `confirm` and `reason`; a refusal for the reason asks again.
+
 ## Unreleased (view round 30)
 
 View round 30 on round/view-r30 (from main 3e79a1a = view 1.24.2), over

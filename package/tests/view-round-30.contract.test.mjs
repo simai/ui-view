@@ -20,7 +20,8 @@ test('1: the docs say where a record action stands and at which step', () => {
   assert.ok(at > 0, 'the section');
   const section = docs.slice(at, docs.indexOf('\n## ', at + 4));
   assert.match(section, /slot="actions"/u);
-  assert.match(section, /size="1\/3"/u);
+  // The head's step moved to 1/2 with owner decision C461 (view round 31).
+  assert.match(section, /size="1\/2"/u);
   assert.match(section, /C205 \(2\)/u);
   assert.match(section, /sf-menu-context/u);
   assert.match(section, /in place \(no\s+panel\) the card's own `size`/u);
@@ -48,9 +49,8 @@ test('3: the browser probe of the head action is in the suite', () => {
 test('4: sf-view-properties 1.35.4 is journalled, docs only', () => {
   const component = JSON.parse(read('src/smart/view-properties/component.json'));
   const manifest = JSON.parse(read('src/smart/view-properties/smart.manifest.json'));
-  assert.equal(component.version, '1.35.4');
-  assert.equal(manifest.version, '1.35.4');
-  assert.equal(component['x-history'][0].version, '1.35.4');
+  // The current version moved on in view round 31 (1.36.0, C460 and C461); 1.35.4 stays journalled.
+  assert.ok(component['x-history'].some((one) => one.version === '1.35.4'));
   assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.35.3' && one.to === '1.35.4'));
   assert.ok(manifest.compatibility.migrations.some((one) => one.from === '1.35.3' && one.to === '1.35.4'));
 });

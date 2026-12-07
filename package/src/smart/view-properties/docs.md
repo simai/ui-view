@@ -525,7 +525,7 @@ from it.
 
 ```html
 <sf-view-properties panel sections-as="tabs" record-id="p101" collection="site.pages">
-  <sf-button-icon slot="actions" size="1/3" appearance="ghost" scheme="on-surface"
+  <sf-button-icon slot="actions" size="1/2" appearance="ghost" scheme="on-surface"
                   icon="translate" aria-label="Добавить язык" title="Добавить язык"
                   aria-haspopup="menu" aria-expanded="false"></sf-button-icon>
 </sf-view-properties>
@@ -549,8 +549,10 @@ from it.
 </script>
 ```
 
-- The step is the head's: `size="1/3"` in a panel, as the star, the «⋯» and
-  the close (C205 (2): no head button taller than the close); in place (no
+- The step is the head's: `size="1/2"` in a panel, as the star, the «⋯» and
+  the close (C461, amending C205 (2): 32 with a 20 glyph at a desktop, 28
+  with a 16 glyph dense and on a phone; no head button taller than the
+  close); in place (no
   panel) the card's own `size`, none when the card has none, as the «⋯»
   beside it. The button joins the head's one group of buttons (the gap
   between the star and the «⋯»).
@@ -563,6 +565,68 @@ from it.
 - Probe: `tests/browser/property-view-head-action.browser.mjs` (tabs, a
   column on the left, a phone, a card in place; left to right and right to
   left; light and dark; real presses).
+
+## The reason of a change (C460, view round 31, port 1.23.0)
+
+A host that records why a record changed announces the capability
+`change-reason` (simai.property-view-port 1.23.0; accepted here before a pair
+carries the edition, as 1.19.0 was: the declared contract stays the pair's).
+Owner decision C460 (2026-12-07, variant R-B of the study
+`control/studies/2026-12-04-reason-and-history` in ui-control):
+
+- A group edited in place and a surface open all at once keep Save and
+  Cancel and, at the far end of the bar, a quiet «Указать причину» (ghost,
+  `edit_note`). A press opens the field above the bar, inside the group, with
+  the focus in it: `sf-input-textarea`, label «Причина изменения», the host's
+  `change_reason.hint` (else «Попадёт в историю записи») as its hint, 3 rows
+  growing to 10, the count from 80 % of `max_length` (500 when absent) and
+  the error colour past it. On a phone the bar wraps the button to its own
+  line.
+- A record answered with `change_reason.required: true` (record.load,
+  group.load) shows the field open and marked required, without the button;
+  an empty Save says «Укажите причину изменения» under the field, puts the
+  focus there and sends nothing. Quick edit at the value is off for such a
+  record: the field is edited in its group, where the reason has its place.
+- The reason travels as `reason` on group.save and record.save -- trimmed,
+  without control characters but a line feed, only when something is left,
+  never without the capability. A save the host confirms first
+  (`confirm_required`) is raised again with the same reason; a confirmation
+  that asks the reason itself (`confirm.reason`) opens the field above the
+  question. A refusal `reason_required` or `reason_invalid` keeps every
+  entry and the reason, with the host's `message` under the field. An applied
+  save clears the field.
+- A group edited in `sf-form` takes the reason as the form's last field
+  when the record requires it (or the host refused for it). The form's
+  footer has no place for a third action, so «Указать причину» is not
+  drawn there yet: ordered from SIMAI Framework (an `sf-form` footer slot for
+  one action at the far end).
+- Delete: a host that asks first (record.delete refused `confirm_required`
+  with `confirm`), or a record that requires a reason, gets the C39 question
+  window: `sf-modal size="question"` with `sf-confirm appearance="window"`,
+  «Удалить запись «…»?» its heading, the host's summary on the plate, the
+  reason field in the slot `options` (with the capability or
+  `confirm.reason`), the red «Удалить» first and the focus on «Отмена». The
+  press holds the window (pending, the field read-only) until the host
+  answers: applied closes the window and the card; `reason_required` or
+  `reason_invalid` keeps it with the host's words under the field; a new
+  `confirm_required` asks again in the same window with the host's new
+  words. The delete is raised again with `confirm` (the digest) and
+  `reason`. A host that never asks deletes as before.
+- History: an event's `reason` is drawn as its note (sf-list-timeline 1.7.0,
+  the outline under the meta line); `reason_sealed` says «Причина скрыта»,
+  never leaves it out. `not-offered` hides the history, `history_unavailable`
+  offers «Повторить» (round 26, H-2).
+
+```js
+host.capabilities = [...host.capabilities, 'change-reason'];
+// record.load answers: {answer: 'applied', record, change_reason: {required: false, max_length: 500, hint: 'Попадёт в историю записи'}}
+// group.save payload: {record_id, collection, section, group, values, revision, reason: 'Снизили цену по акции'}
+// record.delete: refused {reason: 'confirm_required', confirm: {summary, digest}} -> raised again {..., confirm: digest, reason}
+```
+
+Probe: `tests/browser/property-view-reason.browser.mjs` (an optional
+reason, a required one, a refusal, the delete window, the history note;
+real presses and typing).
 
 ## Conditional fields
 

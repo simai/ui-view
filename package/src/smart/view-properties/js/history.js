@@ -53,6 +53,12 @@ export function timelineItems(events, {words, fieldOf, host}) {
             ...(kind === 'delete' ? {status: 'error'} : kind === 'publish' || kind === 'restore' ? {status: 'success'} : {}),
             ...(changes.length === 1 ? {change: changes[0]} : changes.length > 1 ? {changes} : {}),
             ...(sealed.length ? {text: words.historySealed.replace('{fields}', sealed.join(', '))} : {}),
+            // The reason of the change (port 1.23.0, owner decision C460): the
+            // event's note, in the timeline's outline under the meta line
+            // (sf-list-timeline 1.7.0); a reason the reader may not see is
+            // said, never left out.
+            ...(event.reason_sealed === true && words.historyReasonSealed ? {note: words.historyReasonSealed}
+                : typeof event.reason === 'string' && event.reason.trim() ? {note: event.reason.trim()} : {}),
         };
     });
 }

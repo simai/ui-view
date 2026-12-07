@@ -31,7 +31,8 @@ test('bulk-actions and page-sizes are attributes of sf-view (C97-3, C97-2)', () 
   assert.match(view, /if \(name === "bulk-actions"\) this\._readBulkActionsAttribute\(\);/u);
   assert.match(view, /get offeredPageSizes\(\) \{\n\s+const raw = this\.getAttribute\("page-sizes"\);/u);
   const component = json('src/smart/view/component.json');
-  assert.equal(component.version, '1.46.0');
+  // 1.47.0 since view round 31 (a confirmation's reason, C460); 1.46.0 stays journalled.
+  assert.ok(component['x-history'].some((one) => one.version === '1.46.0'));
   assert.match(JSON.stringify(component), /page-sizes/u);
   const manifest = json('src/smart/view/smart.manifest.json');
   assert.ok(manifest.inputs.properties['page-sizes'], 'manifest declares page-sizes');
@@ -64,8 +65,9 @@ test('Enter in the table search says the search at once (9b)', () => {
 
 test('component versions of round 26', () => {
   // 1.35.3 since view round 29 (rounds 28 and 29 changed the card's code);
-  // 1.35.4 since view round 30 (docs: the record's action in the head, C459).
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.35.4');
+  // 1.35.4 since view round 30 (docs: the record's action in the head, C459);
+  // 1.36.0 since view round 31 (the reason of a change C460, the head at 1/2 C461).
+  assert.equal(json('src/smart/view-properties/component.json').version, '1.36.0');
   assert.equal(json('src/smart/view-table/component.json').version, '1.42.1');
 });
 

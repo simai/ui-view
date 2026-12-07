@@ -159,6 +159,11 @@
     "state-port-not-connected": "Порт данных не подключён",
     "state-query-failed": "Запрос не выполнен",
     "state-unavailable": "Данные временно недоступны",
-    "unnamed-action": "Действие"
+    "unnamed-action": "Действие",
+    "reason-text": "Причина изменения",
+    "reason-hint-text": "Попадёт в историю записи",
+    "reason-required-text": "Укажите причину изменения",
+    "reason-too-long-text": "Сократите причину до {n} знаков",
+    "reason-invalid-text": "Причину не приняли: опишите её иначе"
   }
 }
