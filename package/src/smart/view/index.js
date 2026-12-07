@@ -3194,7 +3194,12 @@ class SfDataView extends DataViewElement {
         // «Подробнее» and «Повторить» (L-2).
         const inBar = intent === "bulk.apply_selected" && this._bulkBarRaising === true
             && answer.reason !== "not-confirmed" && typeof this._bulkBar?.result === "function";
-        if (!inBar && (!stated && ["conflict", "refused"].includes(answer.answer)
+        // A refusal the C39 reason window states under its field, or a new
+        // confirmation it asks in place (C460), is not said again in the
+        // corner: on a phone the notice covered the window's answers.
+        const inWindow = this._reasonWindowRaising === true && answer.answer === "refused"
+            && (REASON_REFUSALS.has(String(answer.reason ?? "")) || answer.reason === "confirm_required");
+        if (!inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer)
             || (answer.answer === "unavailable" && intent !== "query.change"))) {
             const text = this._noticeText(answer);
             this._setState(this.records.length ? "populated" : "empty", text);
@@ -4104,7 +4109,15 @@ class SfDataView extends DataViewElement {
                     return;
                 }
                 input.setAttribute("readonly", "");
-                const next = await this._raise(intent, {...payload, confirm: current, ...(written ? {reason: written} : {})});
+                // What the window says itself (a refusal for the reason, a new
+                // confirmation) is not said again in a notice over it.
+                this._reasonWindowRaising = true;
+                let next = null;
+                try {
+                    next = await this._raise(intent, {...payload, confirm: current, ...(written ? {reason: written} : {})});
+                } finally {
+                    this._reasonWindowRaising = false;
+                }
                 input.removeAttribute("readonly");
                 if (!next) {
                     ask.state = "open";

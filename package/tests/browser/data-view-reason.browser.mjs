@@ -2,7 +2,7 @@
 // that asks why (simai.dataview-port 1.17.0 data.confirm.reason) is the C39
 // question window, by real presses, on a host that declares 1.17.0, served
 // through the Loader:
-// - table: pressing a row's checkbox raises record.set; the host asks to
+// - table (a list on a phone): pressing a row's checkbox raises record.set; the host asks to
 //   confirm with a required reason; the window is sf-modal size="question"
 //   with sf-confirm appearance="window", the host's words on the plate, the
 //   field under them and above the answers, the focus on «Отмена»;
@@ -104,7 +104,13 @@ const windowState = (page) => page.evaluate((dialogSelector) => {
   const dialog = dialogs.at(-1) ?? null;
   const field = dialog?.querySelector('sf-input-textarea[data-reason="confirm"]') ?? null;
   const area = field?.querySelector('textarea') ?? null;
-  const words = dialog?.querySelector('[slot="description"]') ?? null;
+  // The host's words, wherever sf-confirm draws them on its plate.
+  const summary = window.__summary ?? '';
+  let words = null;
+  if (dialog && summary) {
+    const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) if (node.textContent.includes(summary)) { words = node.parentElement; break; }
+  }
   const answers = [...(dialog?.querySelectorAll('button') ?? [])].filter((button) => /Подтвердить|Отмена/u.test(button.textContent ?? ''));
   const box = (node) => node?.getBoundingClientRect() ?? null;
   const fieldBox = box(field?.querySelector('textarea') ?? field);
@@ -119,7 +125,7 @@ const windowState = (page) => page.evaluate((dialogSelector) => {
     status: ask?.getAttribute('status') ?? null,
     state: ask?.state ?? null,
     dialog: Boolean(dialog),
-    words: words?.textContent?.trim() ?? '',
+    words: words ? summary : '',
     field: Boolean(field),
     required: field?.hasAttribute('required') ?? null,
     readonly: Boolean(field?.hasAttribute('readonly') || area?.readOnly),
@@ -159,11 +165,15 @@ try {
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     try {
       await page.goto('http://probe.test/');
-      await page.waitForFunction(() => document.querySelector('#t tbody tr[data-row-id="code"] [data-cell-edit="hidden"]'), null, {timeout: 15000});
+      await page.waitForFunction(() => document.querySelector('#t [data-row-id="code"] [data-cell-edit="hidden"] label'), null, {timeout: 15000});
       await page.waitForTimeout(400);
 
       // Table: the row's checkbox, a required reason.
-      await press(page.locator('#t tbody tr[data-row-id="code"] [data-cell-edit="hidden"]').filter({visible: true}).first(), phone);
+      await page.evaluate(() => { window.__summary = 'Поле пропадёт из карточек трёх разделов.'; });
+      await page.evaluate(() => { window.__notices = []; const own = window.SF?.notify; if (typeof own === 'function' && !own.__probe) { const wrapped = function (options) { window.__notices.push(options?.message ?? options?.text ?? String(options ?? '')); return own.apply(this, arguments); }; wrapped.__probe = true; window.SF.notify = wrapped; } });
+      // The checkbox's own box (its host is display:contents): a row of the
+      // table at 768 and up, an item of the list on a phone.
+      await press(page.locator('#t [data-row-id="code"] [data-cell-edit="hidden"] label').filter({visible: true}).first(), phone);
       await until(page, () => document.querySelector('sf-modal.sf-data-view-confirm-window') && [...document.querySelectorAll('[role="dialog"]')].some((node) => node.querySelector('sf-input-textarea[data-reason="confirm"]')));
       await page.waitForTimeout(400);
       await page.evaluate(() => { const modal = document.querySelector('sf-modal.sf-data-view-confirm-window'); if (modal) modal.__probeMark = 'first'; });
@@ -195,6 +205,8 @@ try {
       state = await windowState(page);
       entry.refused = {mark: state.mark, error: state.error, value: state.value, state: state.state};
       want(state.mark === 'first' && state.modals === 1 && state.plainModals === 0, 'a refusal keeps the same window, no new one', state);
+      const notices = await page.evaluate(() => window.__notices.length);
+      want(notices === 0, 'the refusal is said under the field only, no notice over the window', notices);
       want(state.error === 'Опишите причину подробнее: не меньше 10 знаков.' && state.value?.trim() === 'коротко' && !state.readonly,
         'the host\'s words under the field, what was written kept, the field writable again', state);
       sets = await raised(page, 'record.set');
@@ -209,6 +221,7 @@ try {
       want(state.modals === 0 && sets.at(-1)?.reason === 'Поле дублирует код склада' && sets.at(-1)?.confirm === 'd1', 'a good reason is sent trimmed and the window closes', {modals: state.modals, last: sets.at(-1)});
 
       // Tree: the move window, then the C39 window with an optional reason.
+      await page.evaluate(() => { window.__summary = 'Ветка переедет вместе с двумя вложенными полями.'; });
       await page.evaluate(() => { window.__move = document.getElementById('v').openMoveDialog({id: 'status', title: 'STATUS'}); });
       await until(page, () => [...document.querySelectorAll('[role="dialog"]')].some((node) => /Переместить/u.test(node.textContent ?? '')));
       await page.waitForTimeout(300);
