@@ -290,7 +290,14 @@ try {
         const modal = document.querySelector('sf-modal.sf-property-view-delete-window');
         const field = document.querySelector('sf-input-textarea[data-reason="delete"]');
         return {heading: modal?.getAttribute('heading'), size: modal?.getAttribute('size'), focus: document.activeElement?.textContent?.trim() ?? null,
-          field: Boolean(field?.getClientRects().length || field?.querySelector('textarea')?.getClientRects().length), inOptions: field?.parentElement?.getAttribute('slot') === 'options',
+          field: Boolean(field?.querySelector('textarea')?.getClientRects().length),
+          // In the window, under the question's words and above the answers (sf-confirm lays the slot options there).
+          inOptions: (() => {
+            const box = field?.querySelector('textarea')?.getBoundingClientRect();
+            const dialog = field?.closest('[role="dialog"]');
+            const answers = [...(dialog?.querySelectorAll('button') ?? [])].filter((one) => /^(Удалить|Отмена)$/u.test(one.textContent.trim()));
+            return Boolean(box && dialog && answers.length === 2 && answers.every((one) => one.getBoundingClientRect().top >= box.bottom));
+          })(),
           sent: window.__log.filter((one) => one.intent === 'record.delete').length};
       });
       want(entry.window.heading === 'Удалить запись «Кофе в зёрнах, 1 кг»?' && entry.window.size === 'question', `the C39 window: ${JSON.stringify(entry.window)}`);
