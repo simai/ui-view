@@ -6,14 +6,15 @@
     "allowed_duplicates: modules found in exactly these bundles are allowed up to max_gzip in all (their gzip bytes as the unminified modules, measured the same way); any other module in two bundles fails, and so does an entry that matches nothing.",
     "2026-12-01, view round 23 phase B over the GB23 candidate (ui-source 93b77f94a), measured against the same commit over the released source (4712de5): view-common js 55233 -> 67310, the GB23 field renderers (async directives with lit's core, currency display, the filter window's offered and search types; 66990 with no View change); view js 61507 -> 62734, phase B (filter tabs in the header bar, the offered-field check, one reset path; R40, VL-146, V-R54-2); view-properties css 6819 -> 7240, phase B (head D, the phone tabs bar, row gaps, the value's first line, the meter's number; C451, R48, C442, FK-7, FK-3). Each moved to its measured size by the same rule.",
     "2026-12-02, view round 24 integration (round/view-r24 fc9c4e2, pair ui-a2bff293ba2a): view-cards js 10380 -> 11706, part c (R10 «Поля» panel bindings, C443 the picture shown on open, picture marks variant E by the owner's decision); moved to its measured size by the same rule. The view-flow / view-properties allowed duplicates 22444 -> 25672 gzip, part d (C165 / FK-11 choice row in the shared field value, its sf-input-choice row; C456 feed words), max_gzip moved by the same rule.",
-    "2026-12-07, view round 31 (round/view-r31 5d8bb36, pair ui-1528362d8563): view-properties js budget 63744 -> measured 66670, the reason of a change (C460: the reason field and «Указать причину», the reason on saves and its refusals, the C39 delete window, the history note); moved to its measured size by the same rule."
+    "2026-12-07, view round 31 (round/view-r31 5d8bb36, pair ui-1528362d8563): view-properties js budget 63744 -> measured 66670, the reason of a change (C460: the reason field and «Указать причину», the reason on saves and its refusals, the C39 delete window, the history note); moved to its measured size by the same rule.",
+    "2026-12-07, view round 31b (round/view-r31, pair ui-1528362d8563): view js budget 66048 -> measured 66474, the C39 question window of a confirmation that asks the reason (C460: _askConfirm, sf-confirm window, pending and refusals in the same window); moved to its measured size by the same rule."
   ],
   "bundles": {
     "view": {
-      "js_gz": 66048,
+      "js_gz": 69888,
       "css_gz": 5632,
       "measured": {
-        "js_gz": 62734,
+        "js_gz": 66474,
         "css_gz": 4557
       }
     },
