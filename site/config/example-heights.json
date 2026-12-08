@@ -1,243 +1,64 @@
 {
-  "components/view-application": {
-    "wide": 450,
-    "narrow": 1121
-  },
-  "components/view-board": {
-    "wide": 466,
-    "narrow": 542
-  },
-  "components/view-calendar": {
-    "wide": 685,
-    "narrow": 525
-  },
-  "components/view-cards": {
-    "wide": 5145,
-    "narrow": 8554
-  },
-  "components/view-flow": {
-    "wide": 522,
-    "narrow": 702
-  },
-  "components/view-head": {
-    "wide": 562,
-    "narrow": 1396
-  },
-  "components/view-properties-card": {
-    "wide": 710,
-    "narrow": 718
-  },
-  "components/view-properties-related": {
-    "wide": 631,
-    "narrow": 690
-  },
-  "components/view-properties-settings": {
-    "wide": 1049,
-    "narrow": 1137
-  },
-  "components/view-table-former-tag": {
-    "wide": 194,
-    "narrow": 334
-  },
-  "components/view-table-list": {
-    "wide": 419,
-    "narrow": 479
-  },
-  "components/view-table-overview": {
-    "wide": 280,
-    "narrow": 604
-  },
-  "guide/bulk-orders": {
-    "wide": 546,
-    "narrow": 1505
-  },
-  "guide/density": {
-    "wide": 748,
-    "narrow": 1558
-  },
-  "guide/flow-chat": {
-    "wide": 486,
-    "narrow": 486
-  },
-  "guide/list-footer": {
-    "wide": 860,
-    "narrow": 2520
-  },
-  "guide/quick-start": {
-    "wide": 266,
-    "narrow": 624
-  },
-  "guide/record-card": {
-    "wide": 546,
-    "narrow": 1440
-  },
-  "guide/relative-dates": {
-    "wide": 322,
-    "narrow": 780
-  },
-  "guide/search": {
-    "wide": 826,
-    "narrow": 2546
-  },
-  "guide/sizes": {
-    "wide": 582,
-    "narrow": 1026
-  },
-  "guide/states": {
-    "wide": 254,
-    "narrow": 506
-  },
-  "guide/static-table": {
-    "wide": 186,
-    "narrow": 200
-  },
-  "guide/views": {
-    "wide": 640,
-    "narrow": 1610
-  },
-  "home/list": {
-    "wide": 700,
-    "narrow": 1539
-  },
-  "home/set-board": {
-    "narrow": 262
-  },
-  "home/set-calendar": {
-    "narrow": 262
-  },
-  "home/set-card": {
-    "narrow": 262
-  },
-  "home/set-cards": {
-    "narrow": 262
-  },
-  "home/set-flow": {
-    "narrow": 262
-  },
-  "home/set-head": {
-    "narrow": 262
-  },
-  "home/set-table": {
-    "narrow": 262
-  },
-  "home/showcase": {
-    "wide": 820,
-    "narrow": 2111
-  },
-  "properties/all": {
-    "wide": 5877,
-    "narrow": 6995
-  },
-  "properties/boolean": {
-    "wide": 800,
-    "narrow": 1044
-  },
-  "properties/choice": {
-    "wide": 952,
-    "narrow": 1248
-  },
-  "properties/choices": {
-    "wide": 984,
-    "narrow": 1340
-  },
-  "properties/color": {
-    "wide": 996,
-    "narrow": 1272
-  },
-  "properties/complex": {
-    "wide": 1565,
-    "narrow": 1925
-  },
-  "properties/date": {
-    "wide": 888,
-    "narrow": 1144
-  },
-  "properties/datetime": {
-    "wide": 908,
-    "narrow": 1212
-  },
-  "properties/email": {
-    "wide": 828,
-    "narrow": 1088
-  },
-  "properties/file": {
-    "wide": 1080,
-    "narrow": 1382
-  },
-  "properties/html": {
-    "wide": 1194,
-    "narrow": 1591
-  },
-  "properties/include": {
-    "wide": 1260,
-    "narrow": 1684
-  },
-  "properties/items": {
-    "wide": 3011,
-    "narrow": 3702
-  },
-  "properties/link": {
-    "wide": 980,
-    "narrow": 1344
-  },
-  "properties/lookup": {
-    "wide": 916,
-    "narrow": 1220
-  },
-  "properties/money": {
-    "wide": 976,
-    "narrow": 1232
-  },
-  "properties/number": {
-    "wide": 936,
-    "narrow": 1232
-  },
-  "properties/password": {
-    "wide": 832,
-    "narrow": 1088
-  },
-  "properties/percent": {
-    "wide": 872,
-    "narrow": 1128
-  },
-  "properties/phone": {
-    "wide": 812,
-    "narrow": 1068
-  },
-  "properties/record": {
-    "wide": 1131,
-    "narrow": 1299
-  },
-  "properties/relation": {
-    "wide": 1131,
-    "narrow": 1283
-  },
-  "properties/ru-inn": {
-    "wide": 812,
-    "narrow": 1068
-  },
-  "properties/ru-requisites": {
-    "wide": 2229,
-    "narrow": 2969
-  },
-  "properties/string": {
-    "wide": 848,
-    "narrow": 1108
-  },
-  "properties/text": {
-    "wide": 920,
-    "narrow": 1248
-  },
-  "properties/time": {
-    "wide": 872,
-    "narrow": 1128
-  },
-  "properties/url": {
-    "wide": 828,
-    "narrow": 1088
-  },
-  "properties/user": {
-    "wide": 1206,
-    "narrow": 1378
-  }
+  "components/view-application": [{"width":286,"height":1121},{"width":568,"height":925},{"width":606,"height":465},{"width":760,"height":450}],
+  "components/view-board": [{"width":286,"height":542},{"width":568,"height":502},{"width":606,"height":466},{"width":760,"height":466}],
+  "components/view-calendar": [{"width":286,"height":525},{"width":568,"height":489},{"width":606,"height":721},{"width":760,"height":685}],
+  "components/view-cards": [{"width":286,"height":8554},{"width":568,"height":13590},{"width":606,"height":4472},{"width":760,"height":5145}],
+  "components/view-flow": [{"width":286,"height":702},{"width":568,"height":522},{"width":606,"height":522},{"width":760,"height":522}],
+  "components/view-head": [{"width":286,"height":1396},{"width":568,"height":1376},{"width":606,"height":562},{"width":760,"height":562}],
+  "components/view-properties-card": [{"width":286,"height":718},{"width":568,"height":710},{"width":606,"height":710},{"width":760,"height":710}],
+  "components/view-properties-related": [{"width":286,"height":690},{"width":568,"height":670},{"width":606,"height":670},{"width":760,"height":631}],
+  "components/view-properties-settings": [{"width":286,"height":1137},{"width":568,"height":1049},{"width":606,"height":1049},{"width":760,"height":1049}],
+  "components/view-table-former-tag": [{"width":286,"height":334},{"width":568,"height":334},{"width":606,"height":194},{"width":760,"height":194}],
+  "components/view-table-list": [{"width":286,"height":479},{"width":568,"height":419},{"width":606,"height":419},{"width":760,"height":419}],
+  "components/view-table-overview": [{"width":286,"height":604},{"width":568,"height":604},{"width":606,"height":280},{"width":760,"height":280}],
+  "guide/bulk-orders": [{"width":286,"height":1505},{"width":568,"height":1445},{"width":606,"height":602},{"width":760,"height":546}],
+  "guide/density": [{"width":286,"height":1558},{"width":568,"height":1518},{"width":606,"height":784},{"width":760,"height":748}],
+  "guide/flow-chat": [{"width":286,"height":486},{"width":568,"height":486},{"width":606,"height":486},{"width":760,"height":486}],
+  "guide/list-footer": [{"width":286,"height":2520},{"width":568,"height":2520},{"width":606,"height":896},{"width":760,"height":860}],
+  "guide/quick-start": [{"width":286,"height":624},{"width":568,"height":624},{"width":606,"height":274},{"width":760,"height":266}],
+  "guide/record-card": [{"width":286,"height":1440},{"width":568,"height":1356},{"width":606,"height":546},{"width":760,"height":546}],
+  "guide/relative-dates": [{"width":286,"height":780},{"width":568,"height":680},{"width":606,"height":336},{"width":760,"height":322}],
+  "guide/search": [{"width":286,"height":2546},{"width":568,"height":2506},{"width":606,"height":882},{"width":760,"height":826}],
+  "guide/sizes": [{"width":286,"height":1026},{"width":568,"height":986},{"width":606,"height":582},{"width":760,"height":582}],
+  "guide/states": [{"width":286,"height":506},{"width":568,"height":466},{"width":606,"height":254},{"width":760,"height":254}],
+  "guide/static-table": [{"width":286,"height":200},{"width":568,"height":186},{"width":606,"height":186},{"width":760,"height":186}],
+  "guide/views": [{"width":286,"height":1610},{"width":568,"height":1510},{"width":606,"height":696},{"width":760,"height":640}],
+  "home/list": [{"width":286,"height":1559},{"width":318,"height":1539},{"width":568,"height":1499},{"width":606,"height":656},{"width":638,"height":656},{"width":760,"height":636},{"width":904,"height":600},{"width":1288,"height":700}],
+  "home/set-board": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/set-calendar": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/set-card": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/set-cards": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/set-flow": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/set-head": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/set-table": [{"width":290,"height":262},{"width":318,"height":262},{"width":415,"height":262},{"width":607,"height":262}],
+  "home/showcase": [{"width":286,"height":2111},{"width":568,"height":1639},{"width":606,"height":1619},{"width":760,"height":820}],
+  "properties/all": [{"width":286,"height":6995},{"width":568,"height":6605},{"width":606,"height":6533},{"width":760,"height":5877}],
+  "properties/boolean": [{"width":286,"height":1044},{"width":568,"height":932},{"width":606,"height":932},{"width":760,"height":800}],
+  "properties/choice": [{"width":286,"height":1248},{"width":568,"height":1096},{"width":606,"height":1096},{"width":760,"height":952}],
+  "properties/choices": [{"width":286,"height":1340},{"width":568,"height":1160},{"width":606,"height":1140},{"width":760,"height":984}],
+  "properties/color": [{"width":286,"height":1272},{"width":568,"height":1172},{"width":606,"height":1172},{"width":760,"height":996}],
+  "properties/complex": [{"width":286,"height":1925},{"width":568,"height":1565},{"width":606,"height":1565},{"width":760,"height":1565}],
+  "properties/date": [{"width":286,"height":1144},{"width":568,"height":1048},{"width":606,"height":1048},{"width":760,"height":888}],
+  "properties/datetime": [{"width":286,"height":1212},{"width":568,"height":1068},{"width":606,"height":1068},{"width":760,"height":908}],
+  "properties/email": [{"width":286,"height":1088},{"width":568,"height":988},{"width":606,"height":988},{"width":760,"height":828}],
+  "properties/file": [{"width":286,"height":1382},{"width":568,"height":1270},{"width":606,"height":1270},{"width":760,"height":1080}],
+  "properties/html": [{"width":286,"height":1591},{"width":568,"height":1479},{"width":606,"height":1479},{"width":760,"height":1194}],
+  "properties/include": [{"width":286,"height":1684},{"width":568,"height":1574},{"width":606,"height":1574},{"width":760,"height":1260}],
+  "properties/items": [{"width":286,"height":3702},{"width":568,"height":3586},{"width":606,"height":3586},{"width":760,"height":3011}],
+  "properties/link": [{"width":286,"height":1344},{"width":568,"height":1216},{"width":606,"height":1216},{"width":760,"height":980}],
+  "properties/lookup": [{"width":286,"height":1220},{"width":568,"height":1092},{"width":606,"height":1092},{"width":760,"height":916}],
+  "properties/money": [{"width":286,"height":1232},{"width":568,"height":1104},{"width":606,"height":1104},{"width":760,"height":976}],
+  "properties/number": [{"width":286,"height":1232},{"width":568,"height":1096},{"width":606,"height":1096},{"width":760,"height":936}],
+  "properties/password": [{"width":286,"height":1088},{"width":568,"height":1008},{"width":606,"height":992},{"width":760,"height":832}],
+  "properties/percent": [{"width":286,"height":1128},{"width":568,"height":1032},{"width":606,"height":1032},{"width":760,"height":872}],
+  "properties/phone": [{"width":286,"height":1068},{"width":568,"height":972},{"width":606,"height":972},{"width":760,"height":812}],
+  "properties/record": [{"width":286,"height":1299},{"width":568,"height":1187},{"width":606,"height":1187},{"width":760,"height":1131}],
+  "properties/relation": [{"width":286,"height":1283},{"width":568,"height":1187},{"width":606,"height":1187},{"width":760,"height":1131}],
+  "properties/ru-inn": [{"width":286,"height":1068},{"width":568,"height":972},{"width":606,"height":972},{"width":760,"height":812}],
+  "properties/ru-requisites": [{"width":286,"height":2969},{"width":568,"height":2249},{"width":606,"height":2229},{"width":760,"height":2229}],
+  "properties/string": [{"width":286,"height":1108},{"width":568,"height":1008},{"width":606,"height":1008},{"width":760,"height":848}],
+  "properties/text": [{"width":286,"height":1248},{"width":568,"height":1112},{"width":606,"height":1112},{"width":760,"height":920}],
+  "properties/time": [{"width":286,"height":1128},{"width":568,"height":1032},{"width":606,"height":1032},{"width":760,"height":872}],
+  "properties/url": [{"width":286,"height":1088},{"width":568,"height":988},{"width":606,"height":988},{"width":760,"height":828}],
+  "properties/user": [{"width":286,"height":1378},{"width":568,"height":1262},{"width":606,"height":1262},{"width":760,"height":1206}]
 }

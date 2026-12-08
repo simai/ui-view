@@ -66,11 +66,13 @@ Each generator takes `--check` (fails on drift).
   in the verified build: Docara requests 14 and 15. A public deployment needs those requests or the
   same step in its pipeline, with verify-static run before it.
   The same step gives every example frame of every page its recorded height
-  (`config/example-heights.json`, written by
-  `scripts/record-example-heights.mjs --base <served build>`; `--apply`,
+  (`config/example-heights.json`: a reading per frame width, taken at pages of
+  1440, 1024, 768 and 390 px by
+  `scripts/record-example-heights.mjs --base <served local copy>`; `--apply`,
   `build-properties.mjs` and `build-pages.mjs` write it into the examples'
   sheets), so a frame has its drawn height before its document loads. Record
-  again after a change that moves an example's height.
+  again after a change that moves an example's height (`--pages` for the
+  pages that show it).
 - `config/reference.ru.json` — Russian for every manifest string the
   reference shows (`css:<variable>` keys for CSS variables). The generator
   reads the manifests at the commit the set receipt names (the released one,

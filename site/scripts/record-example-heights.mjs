@@ -13,12 +13,14 @@
 // Docara the final height at once; Docara's own share (the frame's 192 px
 // reserve before the styles arrive) is Docara's.
 //
-// This script opens every page of a built site (served on --base) at 1440
-// and 390 px, scrolls it through so every example frame loads, waits until
-// the examples have drawn, and reads each example's height (the frame's body
-// without the preview's inset) with the frame's width. It writes config/example-heights.json:
-// {"<examples folder>": {"wide": px, "narrow": px}}, wide being frames from
-// 641 px, narrow below (the largest of every page the example is on). Then:
+// This script opens every page of a built site (served on --base) at 1440,
+// 1024, 768 and 390 px, scrolls it through so every example frame loads,
+// waits until the examples have drawn, and reads each example's height (the
+// frame's body without the preview's inset) with the frame's width. It writes
+// config/example-heights.json: {"<examples folder>": [{"width": px,
+// "height": px}, ...]}, a reading per frame width the example was seen at,
+// narrowest first (an example on two pages is read on both; the same width
+// keeps the larger height). Then:
 //
 //   - scripts/build-properties.mjs writes each property example's reserve
 //     into its index.css;
@@ -45,7 +47,9 @@ const apply = argv.includes('--apply');
 const store = join(site, 'config/example-heights.json');
 const START = '/* reserve: written by scripts/record-example-heights.mjs */';
 const END = '/* reserve: end */';
-const NARROW = 640;
+// The page widths read: a desktop, a laptop with the side columns, a tablet
+// and a phone. A frame's width follows from the page's.
+const WIDTHS = [1440, 1024, 768, 390];
 // The set's own parts an example waits for before it shows.
 const PARTS = 'sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow';
 // A view that has drawn: defined and past its first answer.
@@ -53,8 +57,35 @@ const DRAWN = ':is(sf-view, sf-data-view):defined:not([data-sf-awaiting])';
 
 // The CSS block that holds an example's drawn height (also used by
 // build-properties.mjs for the property examples).
+// The height to hold at every frame width, from the readings: [{max, height}],
+// the first without a limit, each next one for frames up to `max` px wide (a
+// later one stands over an earlier one, as rules do).
+//
+// The first version held two heights, frames from 641 px and frames below,
+// read at 1440 and 390 px. An example turns from a table into stacked rows at
+// a width of its own, not at 640: on a tablet (a frame of 606 px) the list of
+// the home page drew 688 px and held the phone's 1571, an empty band of 883 px
+// under it. So a height is held only where it was read: at a reading's width
+// its height, between two readings the smaller of the two, beyond the outer
+// readings the outer one. Between readings an example may still grow once, to
+// its drawn height; it never holds more than it draws at a width that was read.
+export function reserveSteps(entry) {
+  const readings = (Array.isArray(entry) ? entry : []).filter((reading) => reading.width > 0 && reading.height > 0)
+    .map((reading) => ({width: Math.ceil(reading.width), height: Math.ceil(reading.height)})).sort((a, b) => a.width - b.width);
+  if (readings.length === 0) return [];
+  const steps = [{max: null, height: readings.at(-1).height}];
+  const add = (max, height) => { if (steps.at(-1).height !== height) steps.push({max, height}); };
+  for (let index = readings.length - 1; index >= 0; index -= 1) {
+    // A frame's width may be a fraction of a pixel off the reading's.
+    add(readings[index].width + 1, readings[index].height);
+    add(readings[index].width - 2, index > 0 ? Math.min(readings[index].height, readings[index - 1].height) : readings[index].height);
+  }
+  return steps;
+}
+
 export function reserveCss(entry) {
-  if (!entry || !(entry.wide > 0 || entry.narrow > 0)) return '';
+  const steps = reserveSteps(entry);
+  if (steps.length === 0) return '';
   const lines = [START,
     '/* The height this example has drawn, held from its first frame: Docara sizes the frame by its body before the',
     '   SIMAI Framework parts inside have drawn, and the page below moved when they did. */'];
@@ -80,9 +111,7 @@ export function reserveCss(entry) {
   // The height recorded is the body's border box without the preview's
   // inset: Docara moves the preview panel's padding into the frame's body
   // (--docara-example-inset, above and below), and that padding follows the
-  // page's width (20 px on a desktop, 16 px on a phone), not the frame's. A
-  // small frame of the home page is narrow on both and drew 302 and 294 px;
-  // without the inset it is one height.
+  // page's width (20 px on a desktop, 16 px on a phone), not the frame's.
   const inset = '2 * var(--docara-example-inset, 0px)';
   // The body's own margin is off from the first frame, as the Framework's
   // sheet sets it: Docara counts the margins into the height the frame
@@ -90,8 +119,10 @@ export function reserveCss(entry) {
   // (the browser's 8 px above and below); on a slow network Docara applies
   // it after three seconds, and the frame grew by 16 px and came back.
   lines.push('body { box-sizing: border-box; margin: 0; }');
-  if (entry.wide > 0) lines.push(`body { min-block-size: calc(${Math.ceil(entry.wide)}px + ${inset}) !important; }`);
-  if (entry.narrow > 0) lines.push(`@media (max-width: ${NARROW}px) { body { min-block-size: calc(${Math.ceil(entry.narrow)}px + ${inset}) !important; } }`);
+  for (const step of steps) {
+    const rule = `body { min-block-size: calc(${step.height}px + ${inset}) !important; }`;
+    lines.push(step.max === null ? rule : `@media (max-width: ${step.max}px) { ${rule} }`);
+  }
   lines.push(END);
   return lines.join('\n') + '\n';
 }
@@ -125,9 +156,10 @@ function withReserve(css, entry) {
 // into the built pages after verify-static, by scripts/landing-transform.mjs
 // (run by publish-local.sh and by deploy/site/build-site.sh).
 //
-// Each frame gets its two heights as custom properties; one rule per page
-// reads them. The frame's width decides wide or narrow, as inside the frame,
-// so the panel is the query container (its content box is the frame's width).
+// Each frame is named by its example; the page gets the example's heights by
+// frame width as a custom property, and two rules read it. The frame's width
+// decides, as inside the frame, so the panel is the query container (its
+// content box is the frame's width).
 // Until the frame's document is in, the panel still has its own padding above
 // and below and the frame takes the recorded height; then the padding moves
 // into the frame (the panel is marked data-docara-example-inset) and the
@@ -138,38 +170,36 @@ function withReserve(css, entry) {
 // after three seconds on a slow network: the body still had the browser's
 // 8 px margins and no inset, and the frame dipped by 24 px and came back).
 // The responsive viewer sizes its frame itself and is left alone.
-export const HOST_RESERVE_STYLE = `<style data-view-example-reserve>
-.docara-example-preview__panel:has(> iframe[data-view-example-reserve]) { container-type: inline-size; }
-${[['wide', ''], ['narrow', `@container (max-width: ${NARROW}px)`]].map(([kind, query]) => {
-  const frame = (panel) => `.docara-example-preview:not([data-docara-example-viewer-active="true"]) .docara-example-preview__panel${panel} > iframe[data-docara-example-frame][data-view-example-reserve]`;
-  const rules = [
-    `${frame('')} { block-size: var(--view-example-${kind}); min-block-size: var(--view-example-${kind}); }`,
-    `${frame('[data-docara-example-inset]')} { block-size: calc(var(--view-example-${kind}) + 2 * var(--sf-space-2)); min-block-size: calc(var(--view-example-${kind}) + 2 * var(--sf-space-2)); }`,
-  ];
-  return query ? `${query} {\n  ${rules.join('\n  ')}\n}` : rules.join('\n');
-}).join('\n')}
-</style>
-`;
+const HOST_FRAME = (panel) => `.docara-example-preview:not([data-docara-example-viewer-active="true"]) .docara-example-preview__panel${panel} > iframe[data-docara-example-frame][data-view-example-reserve]`;
+const HOST_RESERVE_RULES = [
+  '.docara-example-preview__panel:has(> iframe[data-view-example-reserve]) { container-type: inline-size; }',
+  `${HOST_FRAME('')} { block-size: var(--view-example-reserve); min-block-size: var(--view-example-reserve); }`,
+  `${HOST_FRAME('[data-docara-example-inset]')} { block-size: calc(var(--view-example-reserve) + 2 * var(--sf-space-2)); min-block-size: calc(var(--view-example-reserve) + 2 * var(--sf-space-2)); }`,
+];
 
 // A built page with the reserve on each of its example frames: {html, count}.
 // A frame whose example has no recorded height is left as Docara made it.
 export function hostReserve(html, heights) {
   let count = 0;
+  const folders = new Map();
   const next = html.replace(/<iframe\b(?=[^>]*\bdata-docara-example-frame\b)(?![^>]*\bdata-view-example-reserve\b)[^>]*>/gu, (tag) => {
     const folder = tag.match(/&lt;base href=&quot;[^&]*?\/_docara\/examples\/([^&]+?)\/&quot;/u)?.[1];
-    const entry = folder ? heights[folder] : null;
-    if (!entry || !(entry.wide > 0 || entry.narrow > 0)) return tag;
+    if (!folder || !/^[\w./-]+$/u.test(folder)) return tag;
+    const steps = reserveSteps(heights[folder]);
+    if (steps.length === 0) return tag;
     count += 1;
-    // An example seen at one kind of width only (a small frame in a card of
-    // the home page is narrow on every screen) holds that height at both.
-    const wide = Math.ceil(entry.wide > 0 ? entry.wide : entry.narrow);
-    const narrow = Math.ceil(entry.narrow > 0 ? entry.narrow : entry.wide);
-    return `<iframe data-view-example-reserve style="--view-example-wide:${wide}px;--view-example-narrow:${narrow}px"${tag.slice('<iframe'.length)}`;
+    folders.set(folder, steps);
+    return `<iframe data-view-example-reserve="${folder}"${tag.slice('<iframe'.length)}`;
   });
   if (count === 0) return {html, count};
+  const rules = [...HOST_RESERVE_RULES];
+  for (const [folder, steps] of folders) for (const step of steps) {
+    const rule = `iframe[data-view-example-reserve="${folder}"] { --view-example-reserve: ${step.height}px; }`;
+    rules.push(step.max === null ? rule : `@container (max-width: ${step.max}px) { ${rule} }`);
+  }
   const head = next.indexOf('</head>');
   if (head < 0) throw new Error('record-example-heights: a page with example frames has no </head>');
-  return {html: `${next.slice(0, head)}${HOST_RESERVE_STYLE}${next.slice(head)}`, count};
+  return {html: `${next.slice(0, head)}<style data-view-example-reserve>\n${rules.join('\n')}\n</style>\n${next.slice(head)}`, count};
 }
 
 async function record() {
@@ -191,7 +221,7 @@ async function record() {
   })();
   const browser = await chromium.launch({headless: true, channel: 'chrome', ignoreDefaultArgs: ['--hide-scrollbars']});
   const heights = {};
-  for (const path of pages) for (const width of [1440, 390]) {
+  for (const path of pages) for (const width of WIDTHS) {
     const context = await browser.newContext({viewport: {width, height: 900}});
     const page = await context.newPage();
     await page.goto(base + path, {waitUntil: 'load'}).catch(() => {});
@@ -219,6 +249,8 @@ async function record() {
     for (const frame of page.frames()) {
       if (frame === page.mainFrame()) continue;
       const read = await frame.evaluate(() => {
+        // A frame Docara has not styled yet has not drawn: it is not read.
+        if (!frameElement?.hasAttribute('data-docara-example-styled')) return null;
         const at = String(document.baseURI).match(/\/_docara\/examples\/(.+?)\/?(?:index\.html)?(?:[?#].*)?$/u);
         if (!at) return null;
         const body = document.body;
@@ -232,19 +264,26 @@ async function record() {
         return {folder: at[1], height, width: document.documentElement.clientWidth};
       }).catch(() => null);
       if (!read || !(read.height > 0)) continue;
-      const kind = read.width > NARROW ? 'wide' : 'narrow';
       heights[read.folder] ??= {};
-      heights[read.folder][kind] = Math.max(heights[read.folder][kind] ?? 0, read.height);
+      heights[read.folder][read.width] = Math.max(heights[read.folder][read.width] ?? 0, read.height);
     }
     await context.close();
     console.log(path, width);
   }
   await browser.close();
-  // A run over named pages replaces the examples it has seen and keeps the
-  // rest of the record; a run over every page writes the record whole.
-  const all = option('--pages') ? {...readHeights(), ...heights} : heights;
-  const sorted = Object.fromEntries(Object.keys(all).sort().map((key) => [key, all[key]]));
-  writeFileSync(store, JSON.stringify(sorted, null, 2) + '\n');
+  // A run over named pages replaces the readings it has made (an example's
+  // reading at a frame width) and keeps the rest of the record; a run over
+  // every page writes the record whole.
+  const all = {};
+  if (option('--pages')) {
+    for (const [folder, readings] of Object.entries(readHeights())) {
+      all[folder] = Object.fromEntries((Array.isArray(readings) ? readings : []).map((reading) => [reading.width, reading.height]));
+    }
+  }
+  for (const [folder, readings] of Object.entries(heights)) all[folder] = {...all[folder], ...readings};
+  const sorted = Object.fromEntries(Object.keys(all).sort().map((key) => [key,
+    Object.keys(all[key]).map(Number).sort((a, b) => a - b).map((width) => ({width, height: all[key][width]}))]));
+  writeFileSync(store, '{\n' + Object.entries(sorted).map(([folder, readings]) => `  ${JSON.stringify(folder)}: ${JSON.stringify(readings)}`).join(',\n') + '\n}\n');
   return sorted;
 }
 
