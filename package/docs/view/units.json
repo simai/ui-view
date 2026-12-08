@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.49.0",
+      "recorded_on": "2026-12-08",
+      "change": "minor",
+      "consumer": "Nothing changes for a page that does not write the attribute: the list head is drawn as before, node for node. A page whose own head already says the name (sf-header-page above the list) showed it twice, because head=\"list\" always drew its title row; no-heading on sf-view takes that row away (Larena's list screens). The row held the name alone (the count is the footer's since 1.25.0, the views, the display kind and the list menu are in the head row and the view zone), so nothing moves: the head row starts where the title row started and the head is shorter by the row and one row gap; the first paint holds one row less; the part of the head that sticks is the whole head. Keep aria-label on the view: it is the list's name for a screen reader, and no heading element is left behind. The attribute can be set and taken off at any time; no-heading=\"false\" reads as absent. The version 1.48.0 is view round 33's (round/view-r33, the view opened last), which is not on this branch.",
+      "summary": "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0.",
+      "evidence": "control/evidence/2026-12-08-view-r34-list-title/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.47.0",
       "recorded_on": "2026-12-07",
       "change": "minor",

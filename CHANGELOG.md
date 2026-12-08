@@ -16,6 +16,27 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased
+
+View round 34 on round/view-r34 (from `main` 9050c1c = view 1.25.0), over
+the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`). A
+new attribute, nothing changes without it, hence a minor; no port change.
+Evidence: ui-control `control/evidence/2026-12-08-view-r34-list-title`.
+
+- `sf-view` 1.49.0: `no-heading` takes the list head's title row away
+  (Larena's list step, 20 admin screens: a page whose name is drawn by
+  `sf-header-page` showed it twice, since `head="list"` always drew the
+  row). The row leaves the tree, so no heading is left for a screen reader
+  and no gap where it stood: the head row starts where the title row
+  started, the head is shorter by the row and one row gap, the first paint
+  holds one row less, the whole head sticks. The row held the name alone, so
+  nothing else moves; the view's `aria-label` stays the list's name. The
+  attribute can be set and taken off at any time; a head without it is node
+  for node what it was. A boolean attribute rather than a `chrome` word: a
+  word would have taken the title off every page whose `chrome` already
+  names parts. Probe `view-no-heading`. (1.48.0 is view round 33's, on
+  round/view-r33.)
+
 ## 1.25.0 — 2026-12-07
 
 View round 31 and 31b on round/view-r31 (from round/view-r30 f2ea731 =

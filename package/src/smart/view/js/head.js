@@ -859,6 +859,21 @@ export class ListHead {
         };
 
         // The title row: the name only (the count is the footer's, C388).
+        // no-heading (sf-view 1.48.0): a page that already draws the name
+        // (sf-header-page) takes the row away. Its node leaves the tree (no
+        // heading left for a screen reader to read twice, no gap where it
+        // stood) and is kept, so the attribute taken off puts the same row
+        // back first; the view's aria-label stays the list's name.
+        const titleRow = root.querySelector(":scope > [data-title]");
+        if (this.view.noHeading) {
+            if (titleRow) {
+                this._titleRow = titleRow;
+                titleRow.remove();
+            }
+        } else if (!titleRow && this._titleRow) {
+            root.prepend(this._titleRow);
+            this._titleRow = null;
+        }
         const name = this.view.getAttribute("heading") || this.view.getAttribute("aria-label") || "";
         const nameNode = one("[data-name]");
         if (nameNode && nameNode.textContent !== name) nameNode.textContent = name;

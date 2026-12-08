@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.47.0",
+  "version": "1.49.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -64,6 +64,7 @@
         "chrome",
         "head",
         "heading",
+        "no-heading",
         "row-cap",
         "expected-columns",
         "list-shape",
@@ -231,7 +232,12 @@
       "heading": {
         "type": "string",
         "default": "",
-        "description": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label."
+        "description": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label. Not drawn with no-heading."
+      },
+      "no-heading": {
+        "type": "boolean",
+        "default": false,
+        "description": "The list head (head=\"list\") without its title row, for a page whose own head (sf-header-page) already says the name. The row leaves the tree: no heading element stays for a screen reader, no gap stays where it stood, and the head row, the filter fields and the view zone are what they were. The view's aria-label stays the list's name. Can be set and taken off at any time; \"false\" reads as absent. Without head=\"list\" it does nothing."
       },
       "row-cap": {
         "type": "integer",
@@ -2141,6 +2147,13 @@
         "changes": [
           "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.17.0 (r31b); a confirm_required answer whose data.confirm.reason is offered opens _askConfirm, the C39 question window (sf-modal size=question + sf-confirm appearance=window, danger for a delete, the host's summary on the plate, sf-input-textarea in options): an empty required or too long reason holds it; a press keeps it pending with the field read-only until the host answers; applied closes it; reason_required, reason_invalid or approval_reason_invalid keep it with the host's words under the field; a new confirm_required asks again in the same window; a plain confirmation stays _dialog (r31b); lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
         ]
+      },
+      {
+        "from": "1.47.0",
+        "to": "1.49.0",
+        "changes": [
+          "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
+        ]
       }
     ]
   },
@@ -2150,7 +2163,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "75b22e69ab524361b4563f76007a9e1c89b4df893b01b3449dacdb3fdbd08d11"
+        "sha256": "6214c8ff461e58e7d2f4c7bb17fd3672206187e312996ecfc37c233d9fdbe959"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2158,7 +2171,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "507838d9fb8ef402dea24111b0ebdfb2013c38d8e57235ff9c65cd82b94ac03d"
+        "sha256": "6a433b8e920ba026137d5f5b57c9b3533be435e070f9046c13c07cd01c4afb5b"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

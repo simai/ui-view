@@ -2431,7 +2431,7 @@ class SfDataView extends DataViewElement {
             ownToolbar ? '<div class="sf-data-view-skeleton-own-toolbar"></div>' : "",
             // The list head's two rows hold their height from the first paint.
             // A view zone the person left open (VZ-1) holds its framed row too.
-            headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"${kept?.row > 0 || kept?.fields > 0 ? " data-kept" : ""}><div>${bar}</div>${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "",
+            headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"${kept?.row > 0 || kept?.fields > 0 ? " data-kept" : ""}>${this.noHeading ? "" : `<div>${bar}</div>`}${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "",
             '<div class="sf-data-view-skeleton-records">',
             toolbar ? toolbarMarkup : "",
             `<div class="sf-data-view-skeleton-table">${row()}${Array.from({length: rows}, () => row()).join("")}</div>`,
@@ -2810,7 +2810,7 @@ class SfDataView extends DataViewElement {
     }
 
     static get observedAttributes() {
-        return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "paging", "bulk-actions", "page-sizes", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
+        return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "no-heading", "paging", "bulk-actions", "page-sizes", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
     }
 
     // The words of the table and the pagination the view draws itself, written
@@ -2933,6 +2933,13 @@ class SfDataView extends DataViewElement {
     // light DOM (slot head) where the Framework's styles reach them. Without
     // it the table draws its own toolbar, as before.
     get listHead() { return this.getAttribute("head") === "list"; }
+
+    // no-heading (1.48.0): the list head without its title row, for a page
+    // whose own head (sf-header-page) already says the name. A boolean
+    // attribute, not a chrome word: a chrome that names parts would lose the
+    // title on every page written before. "false" reads as absent. The
+    // list's name stays the view's aria-label (accessibility.name).
+    get noHeading() { return this.hasAttribute("no-heading") && this.getAttribute("no-heading") !== "false"; }
 
     // «Вид» of the list head (head="list", C405: the drill menu of the shown
     // display kind), opened from outside the head. Answers an outcome;
