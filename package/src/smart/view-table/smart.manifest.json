@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.42.1",
+  "version": "1.44.0",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -862,7 +862,7 @@
       }
     },
     "requestCreateIntent": {
-      "summary": "Emit sf-table-create-intent for the main button (null) or a declared create item id.",
+      "summary": "Emit sf-view-table-create for no kind (null) or a declared create item id. The create button asks for the first item, null without items.",
       "arguments": [
         {
           "name": "args",
@@ -1192,7 +1192,7 @@
       }
     },
     "setCreateItems": {
-      "summary": "Set the create split-button menu items ({id, name} only). Without items the create button has no arrow.",
+      "summary": "Set the kinds of creation ({id, name} only): the create button creates the first, its arrow lists the others. Without items, or with one, the create button has no arrow.",
       "arguments": [
         {
           "name": "items",
@@ -1315,7 +1315,7 @@
       }
     },
     "setToolbarActions": {
-      "summary": "Declare the view's own actions for the toolbar menu: {id, label, icon?, href?}. An href must name this same site. Without actions the control is not rendered.",
+      "summary": "Declare the view's own actions for the toolbar menu: {id, label, icon?, href?}. An href must name this same site. Without actions the control is not rendered. Under sf-view head=\"list\" they are drawn in the list head's «⋯».",
       "arguments": [
         {
           "name": "items",
@@ -1495,7 +1495,7 @@
       "canonical": true
     },
     "sf-view-table-create": {
-      "summary": "The create button or one of its kinds, vocabulary §5 create {item}. The old name sf-table-create-intent follows once with its old detail until 2027-01-01 (aliases.json).",
+      "summary": "The create button or one of its kinds, vocabulary §5 create {item}: the button sends the first create item (null without items), its arrow the others (since 1.44.0; before, the button sent null and the arrow listed them all). The old name sf-table-create-intent follows once with its old detail until 2027-01-01 (aliases.json).",
       "payload": {
         "type": "object",
         "required": [],
@@ -3158,6 +3158,13 @@
         "changes": [
           "view round 26: handleSearchKeyDown flushes the pending search on Enter (not while composing): debounce cleared, updateSearchState at once."
         ]
+      },
+      {
+        "from": "1.42.1",
+        "to": "1.44.0",
+        "changes": [
+          "view round 35: js/templates/default.js the toolbar's create button calls requestCreateIntent(createItems[0]?.id ?? null), the arrow is drawn from two items and opens the menu create (actionMenu lists createItems.slice(1)); the compact list's «+» sends the only item or opens create-all (every item); setToolbarActions and setCreateItems call _listHeadChanged, the list head's hook (sf-view js/head.js _watchTable); the row key handler reads the direction for a tree row's arrows. component.json: the create event's and requestCreateIntent's words. Contract test view-round-35; browser probe view-head-host-actions (the bare table's create button too). 1.43.0 is taken by view rounds 32 and 33 (round/view-r32-larena, round/view-r33, not on this branch), hence 1.44.0 from 1.42.1."
+        ]
       }
     ]
   },
@@ -3167,11 +3174,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "e4e7634764d80162c33813239f07d2bcdf48b218d6da5264b430e04a5bfcacc4"
+        "sha256": "d46eaaddc91d113ff46b1bdfcac4b2a43a3c3b94e5397b84b74bc763cfd3869d"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "b458347cb239f22e35543b1e035adcdbd9cdae5aa26ed014996067a5b986ca8f"
+        "sha256": "6c9e4ad3614c025c0af796c48027cbfefaaa7895e7d88b4c76dab7a24392c6e9"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
@@ -3187,7 +3194,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "6ee6a7c8b82ef308cd105d041c77626f22b3a13b0f867f012be74d7a1d3966e4"
+        "sha256": "91404b4cf82197c36539392f32c291fb00949a1fc66b5b421763658e6dd0d09e"
       },
       {
         "path": "src/smart/pagination/index.js",

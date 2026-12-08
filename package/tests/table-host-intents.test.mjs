@@ -50,9 +50,11 @@ test('create button and menu items emit a create intent with the chosen item', (
     assert.equal(owner.events.length, 2);
 });
 
-test('toolbar wires the create button and renders the arrow only with items', () => {
-    assert.match(template, /@click=\$\{\(\) => context\.component\.requestCreateIntent\(null\)\}/);
-    assert.match(template, /state\.createItems\?\.length \? html`\s*<sf-button-icon/);
+test('toolbar wires the create button and renders the arrow only with more items than the first', () => {
+    // View round 35 (sf-view-table 1.44.0, C119): the button creates the first
+    // item (null without items), the arrow lists the rest.
+    assert.match(template, /@click=\$\{\(\) => context\.component\.requestCreateIntent\(state\.createItems\?\.\[0\]\?\.id \?\? null\)\}/);
+    assert.match(template, /state\.createItems\?\.length > 1 \? html`\s*<sf-button-icon/);
     assert.match(template, /menu: 'create'/);
 });
 

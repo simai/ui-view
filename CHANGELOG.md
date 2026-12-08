@@ -37,6 +37,57 @@ Evidence: ui-control `control/evidence/2026-12-08-view-r34-list-title`.
   names parts. Probe `view-no-heading`. (1.48.0 is view round 33's, on
   round/view-r33.)
 
+View round 35 on round/view-r35 (from round/view-r34 ba0923d), over the same
+pair, no port change, no SIMAI Framework change: what Larena's list step
+still lacked under `head="list"`. Evidence: ui-control
+`control/evidence/2026-12-08-view-r35-list-head-host`.
+
+- `sf-view` 1.50.0: the page's own actions show in the list head's «⋯». The
+  host gives them to its table (`setToolbarActions([{id, label, icon?,
+  href?}])`); under the list head the table draws no toolbar, so they were
+  kept and never drawn. The host's rows first, a divider, then the list's
+  three (record fields, rights, export, by `describe().permissions`); host
+  rows alone have no divider; with neither there is no «⋯». A choice is the
+  table's own request, `sf-view-table-toolbar-action {action, href}`,
+  cancelable, as from the table's toolbar; a row with an `href` is a real
+  link, so Ctrl, Cmd or Shift with a press and the middle button open a new
+  tab and raise nothing. Actions (and create items) given after the head was
+  drawn show at once; the phone head too. A head without host actions is
+  node for node what it was.
+- `sf-view` 1.50.0: `sf-view-settings-open {id: "record-fields"}` is raised
+  always and first, and can be refused: a host that keeps the entity's fields
+  on a page of its own calls `preventDefault()` and navigates, and the record
+  card does not enter its arranging mode. Not refused, nothing changes. The
+  id is declared (it was sent and missing from the event's list); the event
+  is declared cancelable.
+- `sf-view` 1.50.0: a tree under the list head (`head="list"`, `no-heading`)
+  is held by a browser probe for the first time (`view-tree-list-head`:
+  levels, open and close, the arrow keys, move, create under a node, the
+  head's search and «Создать»). It found one defect, the same without the
+  list head: the move window did not draw «На верхний уровень» (its value
+  was `""`, which `sf-input-choice` does not draw) while it was the place
+  chosen by default, so «Переместить» pressed without a choice moved the node
+  to the top level. A place is now its number in the list; the first one
+  drawn is the one chosen. Two more, also the same without the list head: a
+  branch open inside another came back marked open and empty after the list
+  was read again (a move, a write, a refresh) -- its children are now asked
+  for as its level arrives; and right to left the arrow keys of a tree row
+  were not mirrored (`sf-view-table` 1.44.0: the left arrow opens there).
+- `sf-view-table` 1.44.0: «Создать» creates the first create item and its
+  arrow lists the rest, as the list head has done since sf-view 1.15.0
+  (owner decision C119: the main action is not repeated in the menu;
+  register VL-05; the port's create case: «the chosen kind, or null when
+  there is only one»). Until now the table's own toolbar sent `{item: null}`
+  from the button and listed every item under the arrow. No items: `null`,
+  no arrow (unchanged); one: that item, no arrow; two or more: the first
+  from the button, the others from the arrow; the compact list's «+» sends
+  the only item or lists them all. **A host that gives create items to a
+  table with its own toolbar and reads `null` from the button now reads the
+  first item.** (1.43.0 is view rounds 32 and 33's.)
+- Contract test `view-round-35`; probes `view-head-host-actions` and
+  `view-tree-list-head` (1440, 768, 390; ltr, rtl; light, dark; real presses
+  and keys).
+
 ## 1.25.0 — 2026-12-07
 
 View round 31 and 31b on round/view-r31 (from round/view-r30 f2ea731 =

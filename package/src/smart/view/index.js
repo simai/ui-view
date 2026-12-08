@@ -621,16 +621,18 @@ class SfDataView extends DataViewElement {
     // for the card's arrangement, one per entity whatever the layout (C311
     // (3)). It drew a fields panel of its own with entity.fields.save. A page
     // without a record card beside the list hears settings-open.
+    // View round 35: settings-open {id: "record-fields"} is raised always and
+    // first, and can be refused -- a host that keeps the entity's fields on a
+    // page of its own calls preventDefault and goes there; the card then does
+    // not enter its arranging mode. Not refused, everything is as it was.
     async openRecordSettings() {
+        if (this.sfEmit("settings-open", {id: "record-fields"}, {cancelable: true}) === false) return null;
         const card = this.recordCard;
         const rows = this.layoutKind === "board"
             ? (this.board?.boardLanes ?? this.boardLanes ?? []).filter((lane) => !lane.hidden).flatMap((lane) => lane.records ?? [])
             : (this.cappedRecords ?? []);
         const first = this._cardOpen ?? (rows[0]?.id != null ? String(rows[0].id) : null);
-        if (!card || !first) {
-            this.sfEmit("settings-open", {id: "record-fields"});
-            return null;
-        }
+        if (!card || !first) return null;
         const ready = () => card.getAttribute("record-id") === first && card.getAttribute("data-state") === "ready" && card.record;
         const shown = ready()
             ? Promise.resolve()
@@ -2349,7 +2351,7 @@ class SfDataView extends DataViewElement {
         const switchValue = this.getAttribute?.("layout-switch");
         const layoutSwitch = switchValue !== null && switchValue !== undefined && switchValue !== "false" && this.renders("toolbar");
         const known = (read) => { try { return read(); } catch { return undefined; } };
-        const createSplit = creatable && (known(() => table?.createItems?.length) ?? 0) > 0;
+        const createSplit = creatable && (known(() => table?.createItems?.length) ?? 0) > 1;
         const toolbarActions = settings && (known(() => table?.toolbarActions?.length) ?? 0) > 0;
         const createMarkup = creatable
             ? (createSplit ? `<span data-part="create">${label("create", word("createText", "create-text"))}${control("split")}</span>` : label("create", word("createText", "create-text")))
@@ -3450,6 +3452,14 @@ class SfDataView extends DataViewElement {
             });
             this.records = knownRecords(this.tree);
             this._renderProjection();
+            // A branch that was open inside this one before the list was read
+            // again (view round 35): the re-read asked only for the open
+            // roots' children, so a second level came back marked open and
+            // empty. Its children are asked for as its own level arrives.
+            for (const record of data.records) {
+                const id = String(record?.id);
+                if (this.tree.expanded.has(id) && record?.has_children === true && !hasLevel(this.tree, id)) this.expandNode(id);
+            }
             return;
         }
         // An answer without records is no new shape of the list (a settings
@@ -4201,12 +4211,17 @@ class SfDataView extends DataViewElement {
             parentChoice.setAttribute("name", name);
             parentChoice.setAttribute("aria-label", title);
             parentChoice.style.cssText = "overflow-y: auto; min-block-size: 0; flex: 1 1 auto;";
-            parentChoice.items = options.map((option) => ({
-                value: option.id === null ? "" : String(option.id),
+            // A place is named by its number in the list (view round 35):
+            // the top level was the value "", which sf-input-choice does not
+            // draw, so «На верхний уровень» was chosen by default and never
+            // shown -- «Переместить» pressed without a choice moved the node
+            // to the top level.
+            parentChoice.items = options.map((option, index) => ({
+                value: String(index),
                 label: String(option.label),
                 ...(Array.isArray(option.path) && option.path.length ? {caption: option.path.join(" / ")} : {}),
             }));
-            parentChoice.value = options[0].id === null ? "" : String(options[0].id);
+            parentChoice.value = "0";
             content.append(parentChoice);
             if (reorder) {
                 placeChoice = document.createElement("sf-input-choice");
@@ -4248,8 +4263,7 @@ class SfDataView extends DataViewElement {
             if (!options) {
                 chosen = true;
             } else {
-                const value = chosenValue(parentChoice, "");
-                const option = options.find((item) => (item.id === null ? "" : String(item.id)) === value) ?? options[0];
+                const option = options[Number(chosenValue(parentChoice, "0"))] ?? options[0];
                 const place = reorder ? chosenValue(placeChoice, "last") : "last";
                 chosen = {parent: option.id, index: place === "first" ? 0 : null};
             }

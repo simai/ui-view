@@ -43,6 +43,9 @@
 // 2026-11-17-views-architecture/view-config-1-draft.md).
 import {menuOpen} from "../../view-common/menu-open.js";
 
+// The prefix of a host action's row in «⋯» (view round 35).
+const HOST_ACTION = "host:";
+
 const PHONE_WIDTH = 600;
 
 // An element's content box width: its border box less its inline padding and
@@ -689,6 +692,36 @@ export class ListHead {
         ].filter(Boolean);
     }
 
+    // The page's own actions (view round 35): what the host gave its table
+    // with setToolbarActions([{id, label, icon?, href?}]). Under head="list"
+    // the table draws no toolbar, so its «⋯» was never drawn and the actions
+    // were kept and never shown; the head's «⋯» shows them. The table drawn
+    // or the page's own one parked beside a board, the cards, the calendar.
+    get hostActions() {
+        let items = null;
+        try { items = this.table?.toolbarActions; } catch { items = null; }
+        return Array.isArray(items) ? items.filter((item) => item && item.id != null) : [];
+    }
+
+    // The rows of «⋯»: the host's first, a divider, then the list's own
+    // three. A host row's id is prefixed, so a host action named as one of
+    // the three is still the host's; one with an href is a link row.
+    get listEntries() {
+        const host = this.hostActions.map((item) => ({id: `${HOST_ACTION}${item.id}`, text: String(item.label ?? item.id),
+            ...(item.icon ? {icon: String(item.icon)} : {}), ...(item.href ? {href: String(item.href)} : {})}));
+        const own = this.listMenu;
+        return [...host, ...(host.length && own.length ? [{type: "separator"}] : []), ...own];
+    }
+
+    // The table tells the head when its host gave it other actions or create
+    // items after the head was drawn (view round 35): «⋯» and the «Создать»
+    // split follow at once, not at the next answer.
+    _watchTable() {
+        const table = this.table;
+        this._tableChanged ??= () => { if (this.root && this.table?._listHeadChanged === this._tableChanged) this.render(); };
+        if (table && table._listHeadChanged !== this._tableChanged) table._listHeadChanged = this._tableChanged;
+    }
+
     // ---------- drawing ----------
 
     // The rows, once per mode; render() fills them.
@@ -878,7 +911,8 @@ export class ListHead {
         const nameNode = one("[data-name]");
         if (nameNode && nameNode.textContent !== name) nameNode.textContent = name;
         const listMenu = one(".sf-view-head-more");
-        set(listMenu, "hidden", this.listMenu.length ? null : "");
+        this._watchTable();
+        set(listMenu, "hidden", this.listEntries.length ? null : "");
         set(listMenu, "aria-label", this.text("headListMenu"));
         this._renderZone(one, set);
 
@@ -2163,8 +2197,36 @@ export class ListHead {
     }
 
     async _listMenu(anchor) {
-        const id = await this._menu(anchor, this.text("headListMenu"), this.listMenu);
+        // A host row with an href is a real link (view round 35): a press
+        // with a modifier key, or the middle button, is the browser's own --
+        // a new tab or window, nothing raised, this page stays. A plain press
+        // or Enter is held back here, so the host can refuse the event below
+        // and route the page itself.
+        let browsers = false;
+        const doc = globalThis.document;
+        const onPress = (event) => {
+            const path = event.composedPath?.() ?? [];
+            const link = path.find((node) => node?.localName === "a" && node.hasAttribute?.("href"));
+            if (!link || !path.some((node) => node?.localName === "sf-menu-context")) return;
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) browsers = true;
+            else event.preventDefault();
+        };
+        doc?.addEventListener?.("click", onPress, true);
+        let id = null;
+        try {
+            id = await this._menu(anchor, this.text("headListMenu"), this.listEntries);
+        } finally {
+            doc?.removeEventListener?.("click", onPress, true);
+        }
         if (!id) return;
+        if (String(id).startsWith(HOST_ACTION)) {
+            const action = String(id).slice(HOST_ACTION.length);
+            // Taken away by the host while the menu stood open: nothing to ask.
+            if (browsers || !this.hostActions.some((item) => String(item.id) === action)) return;
+            // The table's own request: sf-view-table-toolbar-action {action,
+            // href}, cancelable; not refused, an href is followed.
+            return this.table?.requestToolbarAction?.(action);
+        }
         // The card's own arranging mode (C311 (1), RC-4).
         if (id === "record-fields") return this.view.openRecordSettings?.();
         // Rights and export are the host's pages: the view says which was asked.
