@@ -111,9 +111,9 @@ function renderListToolbar(context) {
                             scheme="primary"
                             icon="add"
                             aria-label=${context.createText}
-                            @click=${(e) => (state.createItems?.length
-                                ? context.component.openContextMenu(e, {type: 'bottom', menu: 'create'})
-                                : context.component.requestCreateIntent(null))}
+                            @click=${(e) => (state.createItems?.length > 1
+                                ? context.component.openContextMenu(e, {type: 'bottom', menu: 'create-all'})
+                                : context.component._createFirst())}
                     ></sf-button-icon>` : nothing}
             </div>
             ${active.length ? html`
@@ -299,10 +299,10 @@ function renderToolbar(context) {
                                         appearance="default"
                                         scheme="primary"
                                         text=${context.createText}
-                                        segment=${state.createItems?.length ? 'start' : nothing}
-                                        @click=${() => context.component.requestCreateIntent(null)}
+                                        segment=${state.createItems?.length > 1 ? 'start' : nothing}
+                                        @click=${() => context.component._createFirst()}
                                 ></sf-button>
-                                ${state.createItems?.length ? html`
+                                ${state.createItems?.length > 1 ? html`
                                     <sf-button-icon
                                             size=${context.controlSize ?? nothing}
                                             appearance="default"

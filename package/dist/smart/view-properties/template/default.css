@@ -795,6 +795,20 @@
        sit on one line with the label above, so the box is a flex row rather than
        a block: a bare string and an element must align the same way. */
     display: flex;
+    /* A value with no break in it (a URL, a path, a long number) breaks inside
+       the field rather than running past it (view round 32, acceptance D1): it
+       stood 609 px wide in a 326 px field at 390, the panel's scroller (overflow
+       hidden) took 638 px of content in 352, and right to left a desktop
+       browser scrolled that scroller 14 px sideways, every card of the section
+       2 px past the right edge. `anywhere` also lowers the text's min-content,
+       so the flex item below can shrink to the field. */
+    overflow-wrap: anywhere;
+  }
+
+  /* The value's own element is a flex item of the cell: at min-width auto it
+     kept the width of its longest word whatever the cell allowed. */
+  .sf-property-view-field-value > * {
+    min-inline-size: 0;
   }
 
   /* A colour with a palette wraps inside its field: the chip, the code, the
@@ -946,6 +960,60 @@
 
   .sf-property-view-reason:not(.sf-property-view-group > .sf-property-view-reason) {
     padding-inline: var(--sf-property-view--panel-axis, 0);
+  }
+
+  /* The question asked over unsaved entries when another group's Edit is
+     pressed (view round 32, item 4): the card's inline
+     question (sf-confirm appearance="inline", C166) with three answers -- a
+     quiet plate (surface-container, --sf-radius-2, --sf-space-1/2 by
+     --sf-space-1 inside, --sf-space-1/2 all round below sm), the question,
+     the answers at the start a button group's gap apart; they wrap on a
+     narrow screen. It stands where the group's Save stood: an sf-form's own
+     footer gives it its place while it asks. */
+  .sf-property-view-switch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sf-space-1\/3);
+    min-inline-size: 0;
+    margin-block-start: var(--sf-space-1\/2);
+    padding: var(--sf-space-1\/2) var(--sf-space-1);
+    border-radius: var(--sf-radius-2);
+    background-color: var(--sf-surface-container);
+    color: var(--sf-on-surface);
+  }
+
+  /* A group edited in the card's own form is the record's list, a grid of a
+     label and a value column: the question spans both, as the bar it stands
+     for does (round 32 acceptance D2: it sat in the label column, 160 px of
+     a 452 px group, its answers wrapped inside themselves). */
+  .sf-property-view-group > .sf-property-view-switch {
+    grid-column: 1 / -1;
+  }
+
+  .sf-property-view-switch-question {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-property-view-switch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sf-gap--actions);
+  }
+
+  .sf-property-view-group--switching .sf-form-footer {
+    display: none;
+  }
+
+  .sf-property-view-group > .sf-property-view-switch[data-sticky] {
+    position: sticky;
+    inset-block-end: 0;
+  }
+
+  @media (width < 32rem) { /* below sm, as sf-confirm's inline plate */
+    .sf-property-view-switch {
+      padding: var(--sf-space-1\/2);
+    }
   }
 
   .sf-property-view-group > .sf-property-view-actions.sf-property-view-actions--group[data-sticky] {

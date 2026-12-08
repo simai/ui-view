@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.36.0",
+  "version": "1.37.0",
   "x-history": [
+    {
+      "version": "1.37.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-07",
+      "consumer": "Nothing changes without the new value. modal=\"false\" (Larena msg-f515673090f542239edd): a panel that never blocks the page beside it -- where it does not dock it floats at the inline end without a scrim, presses reach the page (an object menu, a tree), Tab goes on to the page, the page scrolls; the cross and Escape close it as before, its title takes the focus when it opens and the focus goes back to the opener when it closes. A full-screen panel (panel-size full, a phone) stays a window. Fixed on the way: a panel a page opens later (open=\"false\", then open) now gives its title the focus as one open from the start does (the watch ran on the first render only). A value with no break in it (a URL, a path) wraps inside its field: at 390 it ran past the panel and, right to left in a desktop browser, scrolled the panel's hidden scroller 14 px sideways (round 32 acceptance D1). «Изменить» of another group over unsaved entries no longer drops them without a word (Larena save-placement study §3): the edited group asks in place of its Save, «Сохранить изменения в «Доставка»?» with «Сохранить» (saves, then opens the other group), «Не сохранять» (the group's cancel event, then opens it) and «Отмена» (keeps editing; Esc too); nothing typed, the other group opens as before. Acceptance returns D2 and D3: in a group edited in the card's own form the question spans the group as after an sf-form (it sat in the label column, 160 px of 452, its answers wrapped inside themselves); after «Сохранить» of the question that did not apply (a conflict, the host unavailable, its confirmation declined) the focus is on the «Сохранить» of the group still edited, not on the page body.",
+      "evidence": "control/evidence/2026-12-07-view-r32-larena/README.md"
+    },
     {
       "version": "1.36.0",
       "kind": "minor",
@@ -761,10 +768,11 @@
       "type": "enum",
       "values": [
         "auto",
-        "true"
+        "true",
+        "false"
       ],
       "default": "auto",
-      "summary": "Where a panel stands (C305 (4)): auto -- from 64rem a column beside the list (sf-drawer docked; the page marks the list data-sf-drawer-dock-host), the list stays usable and another record opens in the same panel; narrower, and on a phone, over a scrim. true -- always over a scrim. A full-screen panel is always over the page."
+      "summary": "Where a panel stands (C305 (4)): auto -- from 64rem a column beside the list (sf-drawer docked; the page marks the list data-sf-drawer-dock-host), the list stays usable and another record opens in the same panel; narrower, and on a phone, over a scrim. true -- always over a scrim. A full-screen panel is always over the page. false (view round 32) -- never a scrim: where it does not dock, the panel floats at the inline end and holds nothing, so the page beside it (an object menu, a tree, a list) stays usable, Tab goes on to the page and the page scrolls; the cross and Escape close it as before, its title takes the focus when it opens and the focus goes back to what opened it when it closes. A full-screen panel (panel-size full, and a phone) stays a window over the page."
     }
   },
   "values": {
@@ -895,7 +903,7 @@
           "optional": true
         }
       },
-      "summary": "An edit was cancelled; what the person typed is dropped. A surface open all at once (edit, create) leaves scope absent and the host decides where that leads (a panel closes); a single group's cancel (since 1.7.0) carries scope group with its section and group, so a host tracking unsaved work learns the entries were dropped."
+      "summary": "An edit was cancelled; what the person typed is dropped. A surface open all at once (edit, create) leaves scope absent and the host decides where that leads (a panel closes); a single group's cancel (since 1.7.0) carries scope group with its section and group, so a host tracking unsaved work learns the entries were dropped. Since 1.37.0 it is sent too when «Не сохранять» answers the question asked as another group's «Изменить» is pressed over unsaved entries, before that group opens."
     },
     "state": {
       "carries": {
@@ -2763,6 +2771,13 @@
           "to": "1.36.0",
           "changes": [
             "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.property-view-port 1.23.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.23.0, r31b): index.js reasonOffered/reasonRequired/reasonLimit/reasonHint, changeReason from record.load and group.load, openReason, setReason, _checkReason, _reasonPayload, _refusedForReason, _formWithReason (sf-form edits take the reason field, key __sf_change_reason), reason on group.save and record.save, confirm.reason opens the field, quickEdit off while a reason is required, deleteRecord through _raiseDelete and _askDelete (sf-modal size question + sf-confirm appearance window, the reason in slot options, confirm and reason raised again); js/history.js note from reason, «Причина скрыта» from reason_sealed; default.js renderReasonField and renderReasonButton in the group bar and the open-all bar, the head's star, «⋯» (panel), close and phone back size 1/3 -> 1/2 (C461); default.css .sf-property-view-reason; lang ru/en reason-*, history-reason-sealed-text, delete-question-text; docs.md sections «The reason of a change» and the head action at 1/2."
+          ]
+        },
+        {
+          "from": "1.36.0",
+          "to": "1.37.0",
+          "changes": [
+            "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text. Acceptance returns: default.css .sf-property-view-group > .sf-property-view-switch grid-column 1 / -1 (D2: the question was a cell of the own form's label column); index.js _focusSaveOfEdit from _openSwitchTarget and cancelConfirmation, _focusSwitchAfterRender {save} gives the focus to the edited group's Save (the bar's or its sf-form's) when nothing else took it (D3)."
           ]
         }
       ]

@@ -165,6 +165,9 @@
     "reason-too-long-text": "Сократите причину до {n} знаков",
     "reason-invalid-text": "Причину не приняли: опишите её иначе",
     "history-reason-sealed-text": "Причина скрыта",
-    "delete-question-text": "Удалить запись «{record}»?"
+    "delete-question-text": "Удалить запись «{record}»?",
+    "switch-unsaved-text": "Сохранить изменения в «{group}»?",
+    "switch-unsaved-plain-text": "Сохранить изменения?",
+    "switch-discard-text": "Не сохранять"
   }
 }

@@ -2,8 +2,22 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.47.0",
+  "version": "1.50.0",
   "x-history": [
+    {
+      "version": "1.50.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-08",
+      "consumer": "Nothing changes for a page that gave its table no toolbar actions: the list head without them is node for node what it was. (1) The page's own actions show in the list head's «⋯» (head=\"list\"): what the host gives its table with setToolbarActions([{id, label, icon?, href?}]) was kept and never drawn, because under the list head the table draws no toolbar. They stand first, then a divider, then the list's own three (record fields, rights, export, by describe().permissions); with host actions alone there is no divider, with neither there is no «⋯». A choice raises the table's sf-view-table-toolbar-action {action, href}, cancelable, exactly as the table's toolbar does: not refused, an href is followed. A row with an href is a real link: Ctrl, Cmd or Shift with a press, or the middle button, opens it in a new tab or window and raises nothing. Actions given after the head was drawn show at once, on a phone too; listen on the table (or above it, the event bubbles). (2) sf-view-settings-open {id: \"record-fields\"} is now raised always and first when «Настройки полей записи» is chosen (and by openRecordSettings()), and the event is cancelable: a host that keeps the entity's fields on a page of its own calls preventDefault and navigates, and the record card then does not enter its arranging mode. Not refused, everything is as before; a page that listened for it only without a record card now hears it with one too. (3) A tree's move window draws the top level («На верхний уровень») among the places when the host offers it (move_targets.root): it was chosen by default and never drawn, so «Переместить» pressed without a choice moved the node to the top level; found by the tree probe under the list head, the same without it. The first place drawn is the one chosen. A branch open inside another stays open when the list is read again (after a move, a write, a refresh): only the open roots were asked for their children again, so a second level came back marked open and empty. (4) The first-paint skeleton of a table toolbar holds the create arrow only with two or more create items (sf-view-table 1.44.0).",
+      "evidence": "control/evidence/2026-12-08-view-r35-list-head-host/README.md"
+    },
+    {
+      "version": "1.49.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-08",
+      "consumer": "Nothing changes for a page that does not write the attribute: the list head is drawn as before, node for node. A page whose own head already says the name (sf-header-page above the list) showed it twice, because head=\"list\" always drew its title row; no-heading on sf-view takes that row away (Larena's list screens). The row held the name alone (the count is the footer's since 1.25.0, the views, the display kind and the list menu are in the head row and the view zone), so nothing moves: the head row starts where the title row started and the head is shorter by the row and one row gap; the first paint holds one row less; the part of the head that sticks is the whole head, and stuck it keeps the same inset above the head row as a head with its title row (the head's row gap, in the head's own surface; nothing is added at rest). Keep aria-label on the view: it is the list's name for a screen reader, and no heading element is left behind; a view that has heading and no aria-label is named by heading (its region, the search field, the board) instead of the stock word. The attribute can be set and taken off at any time; no-heading=\"false\" reads as absent. The version 1.48.0 is view round 33's (round/view-r33, the view opened last), which is not on this branch.",
+      "evidence": "control/evidence/2026-12-08-view-r34-list-title/README.md"
+    },
     {
       "version": "1.47.0",
       "kind": "minor",
@@ -361,7 +375,12 @@
     "heading": {
       "type": "string",
       "default": "",
-      "summary": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label."
+      "summary": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label. Not drawn with no-heading. Without aria-label it is the view's accessible name."
+    },
+    "no-heading": {
+      "type": "boolean",
+      "default": false,
+      "summary": "The list head (head=\"list\") without its title row, for a page whose own head (sf-header-page) already says the name. The row leaves the tree: no heading element stays for a screen reader, no gap stays where it stood, and the head row, the filter fields and the view zone are what they were. The view's aria-label stays the list's name. While the page scrolls the stuck head keeps the head's row gap above the head row, as a head with its title row does. Can be set and taken off at any time; \"false\" reads as absent. Without head=\"list\" it does nothing."
     },
     "row-cap": {
       "type": "number",
@@ -1160,14 +1179,16 @@
         "id": {
           "type": "enum",
           "values": [
+            "record-fields",
             "rights",
             "export",
             "record-field-add"
           ],
-          "summary": "What was asked: the list's access rights, its export, or a new record field."
+          "summary": "What was asked: the record's field settings, the list's access rights, its export, or a new record field."
         }
       },
-      "summary": "The person asked in the list head for a list setting the host keeps on its own pages: access rights or export from «⋯», or «Добавить поле» in the record field settings. The view opens nothing of its own."
+      "cancelable": true,
+      "summary": "The person asked in the list head for a list setting: «Настройки полей записи», access rights or export from «⋯», or «Добавить поле» in the record field settings. Rights, export and a new field are the host's own pages: the view opens nothing of its own. record-fields is raised first and can be refused (since 1.50.0): not refused, the view opens the first record in the card beside the list in its arranging mode (nothing without a card); a host that keeps the fields on a page of its own calls preventDefault and navigates."
     }
   },
   "actions": {
@@ -1428,7 +1449,8 @@
     "role": "region",
     "name": {
       "from": [
-        "aria-label"
+        "aria-label",
+        "heading"
       ]
     },
     "keys": {
@@ -2409,6 +2431,20 @@
           "to": "1.47.0",
           "changes": [
             "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.dataview-port 1.17.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition): index.js confirmReason, reasonText, REASON_REFUSALS; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.17.0 (r31b); a confirm_required answer whose data.confirm.reason is offered opens _askConfirm, the C39 question window (sf-modal size=question + sf-confirm appearance=window, danger for a delete, the host's summary on the plate, sf-input-textarea in options): an empty required or too long reason holds it; a press keeps it pending with the field read-only until the host answers; applied closes it; reason_required, reason_invalid or approval_reason_invalid keep it with the host's words under the field; a new confirm_required asks again in the same window; a plain confirmation stays _dialog (r31b); lang ru/en reason-*; docs.md (Выбор строк и полоса действий)."
+          ]
+        },
+        {
+          "from": "1.47.0",
+          "to": "1.49.0",
+          "changes": [
+            "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). Return D1 of the acceptance (owner remark R13, VL-112): the stuck head without its title row keeps the head's row gap above the head row -- index.js --sf-view--head-inset (--sf-space-1/2 with no-heading, 0 otherwise) added to the head's sticky line and, in js/head.js, to --sf-view--stuck-head; the layout's ::before, a strip of the head's surface in the head's own cell, sticks at the line and fills the gap (the head covers it at rest). The accessible name falls back to heading before the stock word: the region (index.js), the search field (js/head.js), the board; accessibility.name.from aria-label, heading. component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
+          ]
+        },
+        {
+          "from": "1.49.0",
+          "to": "1.50.0",
+          "changes": [
+            "view round 35 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: js/head.js hostActions (table.toolbarActions of the drawn or parked table), listEntries (host rows with the id prefix host:, a separator, listMenu), render() shows «⋯» by listEntries, _watchTable gives the table _listHeadChanged so setToolbarActions and setCreateItems after the first paint draw the head again; _listMenu opens listEntries, holds a plain press on a link row back (capture click on the document while the menu is open) and calls table.requestToolbarAction(id), leaves a press with a modifier or another button to the browser. index.js openRecordSettings raises settings-open {id: \"record-fields\"} first, cancelable, and returns null when refused; the second emit without a card is gone (one event either way); _firstPaintMarkup createSplit from two items; _dialog names a move place by its number in the list (the top level was the value \"\", which sf-input-choice does not draw); applyProjection asks again for the children of a node that was open inside a level as that level arrives. component.json events.settings-open: id record-fields declared, cancelable true. docs.md; contract test view-round-35; browser probes view-head-host-actions and view-tree-list-head."
           ]
         }
       ]

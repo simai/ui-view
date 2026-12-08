@@ -2,8 +2,29 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.42.1",
+  "version": "1.45.0",
   "x-history": [
+    {
+      "version": "1.45.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-08",
+      "consumer": "Nothing to change for a host. The number that holds both lines cut from 1.42.1: creatable=\"empty\" of 1.43.0 (view round 32) and the create rule, the list head's hook and the mirrored tree arrows of 1.44.0 (view round 35). Where the two meet: with creatable=\"empty\" the empty list's «Создать» is the only one the table draws and asks, as every «Создать» of 1.44.0 does, for the first create item, null without items.",
+      "evidence": "control/evidence/2026-12-08-view-r32-r35-joined/README.md"
+    },
+    {
+      "version": "1.44.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-08",
+      "consumer": "A host that gives create items and reads item null from the main button must read the first item instead. (1) The create button creates the first kind and its arrow lists the rest, as the list head of sf-view has done since 1.15.0 (owner decision C119: the main action is not repeated in the menu; register VL-05; the port's create case: the chosen kind, or null when there is only one). Until now, with items given, the main button sent sf-view-table-create {item: null} and the arrow listed every item. Now: no items, item null and no arrow (unchanged); one item, that item and no arrow; two or more, the first from the button and the others from the arrow. The compact list's «+» sends the only item, or lists them all when there are several. The «Создать» of the table's empty state (no records) asks for the same as the button: the first item, null without items; it has no arrow, the other kinds are in the toolbar's or the list head's arrow. requestCreateIntent(null) is still accepted. (2) Under sf-view head=\"list\" the actions of setToolbarActions show in the list head's «⋯» (sf-view 1.50.0); the table tells the head when they or the create items change after it was drawn. Nothing changes for a table with its own toolbar. (3) In a tree read right to left the arrow keys are mirrored, as the node's own arrow is: the left arrow opens the row in focus, the right arrow closes it (the right arrow opened in both directions).",
+      "evidence": "control/evidence/2026-12-08-view-r35-list-head-host/README.md"
+    },
+    {
+      "version": "1.43.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-07",
+      "consumer": "Nothing changes without the new value. creatable=\"empty\" (Larena «Файлы», F6, msg-6e0c60b93f794a5cb975): the create action stands in the empty list alone, no button in the table's toolbar, for a screen whose head already carries it; the press raises the same create intent.",
+      "evidence": "control/evidence/2026-12-07-view-r32-larena/README.md"
+    },
     {
       "version": "1.42.1",
       "kind": "patch",
@@ -320,9 +341,14 @@
       "default": true
     },
     "creatable": {
-      "type": "boolean",
-      "default": true,
-      "summary": "The create button and its menu of kinds, inside actions. A data view turns it off for a host on port 1.10.0 that does not announce create-record. A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
+      "type": "enum",
+      "values": [
+        "true",
+        "false",
+        "empty"
+      ],
+      "default": "true",
+      "summary": "The create button and its menu of kinds, inside actions. A data view turns it off for a host on port 1.10.0 that does not announce create-record. true -- the toolbar's button and the empty list's; false -- neither; empty (view round 32) -- the empty list's create button alone, no button in the toolbar: for a screen whose head already carries the create action (Larena's files list). A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
     },
     "filter-templates": {
       "type": "boolean",
@@ -729,7 +755,7 @@
           "optional": true
         }
       },
-      "summary": "The create button or one of its kinds, vocabulary §5 create {item}. The old name sf-table-create-intent follows once with its old detail until 2027-01-01 (aliases.json)."
+      "summary": "The create button or one of its kinds, vocabulary §5 create {item}: the button sends the first create item (null without items), its arrow the others; the empty state's «Создать» sends what the button does (since 1.44.0; before, both sent null and the arrow listed them all). The old name sf-table-create-intent follows once with its old detail until 2027-01-01 (aliases.json)."
     },
     "filter-change": {
       "carries": {
@@ -1078,7 +1104,7 @@
         }
       },
       "emits": "create",
-      "summary": "Emit sf-table-create-intent for the main button (null) or a declared create item id."
+      "summary": "Emit sf-view-table-create for no kind (null) or a declared create item id. The create button asks for the first item, null without items."
     },
     "request-retry": {
       "emits": "refresh",
@@ -3368,6 +3394,27 @@
           "changes": [
             "view round 26: handleSearchKeyDown flushes the pending search on Enter (not while composing): debounce cleared, updateSearchState at once."
           ]
+        },
+        {
+          "from": "1.42.1",
+          "to": "1.43.0",
+          "changes": [
+            "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings creatable is an enum true, false, empty (the manifest a string of the same values); index.js createPlace() (both, empty, none) feeds the template's creatable (the toolbar's button) and emptyBrick (the empty list's); docs/docs.md «Кнопка создания только в пустом списке»."
+          ]
+        },
+        {
+          "from": "1.42.1",
+          "to": "1.44.0",
+          "changes": [
+            "view round 35: js/templates/default.js the toolbar's create button calls _createFirst(), the arrow is drawn from two items and opens the menu create (actionMenu lists createItems.slice(1)); the compact list's «+» sends the only item or opens create-all (every item); index.js _createFirst is that one rule (the first create item, null without items) for the toolbar's button, the compact «+» and the empty state's create action (sf-empty-state-action create called requestCreateIntent() and sent null whatever the host gave: acceptance return R1); setToolbarActions and setCreateItems call _listHeadChanged, the list head's hook (sf-view js/head.js _watchTable); the row key handler reads the direction for a tree row's arrows. component.json: the create event's and requestCreateIntent's words. Contract test view-round-35; browser probe view-head-host-actions (the bare table's create button and the empty state's, under the list head and bare, too). 1.43.0 is taken by view rounds 32 and 33 (round/view-r32-larena, round/view-r33, not on this branch), hence 1.44.0 from 1.42.1."
+          ]
+        },
+        {
+          "from": "1.44.0",
+          "to": "1.45.0",
+          "changes": [
+            "view rounds 32 and 35 joined (round/view-r32-r35-joined: round/view-r32-larena e3a7a54 merged into round/view-r35-rebased b787fc4): 1.43.0 and 1.44.0 were both cut from 1.42.1, on two lines; 1.45.0 holds both and no code beyond them. index.js: createPlace() of round 32 decides where the create action stands (emptyBrick, the template's creatable), _createFirst() of round 35 decides what its press asks; the two edits touch no common line. Contract tests view-round-32 and view-round-35 hold their own entries as journalled and 1.45.0 as current."
+          ]
         }
       ]
     },
@@ -3700,7 +3747,7 @@
         }
       },
       "setCreateItems": {
-        "summary": "Set the create split-button menu items ({id, name} only). Without items the create button has no arrow.",
+        "summary": "Set the kinds of creation ({id, name} only): the create button creates the first, its arrow lists the others. Without items, or with one, the create button has no arrow.",
         "arguments": [
           {
             "name": "items",
@@ -3823,7 +3870,7 @@
         }
       },
       "setToolbarActions": {
-        "summary": "Declare the view's own actions for the toolbar menu: {id, label, icon?, href?}. An href must name this same site. Without actions the control is not rendered.",
+        "summary": "Declare the view's own actions for the toolbar menu: {id, label, icon?, href?}. An href must name this same site. Without actions the control is not rendered. Under sf-view head=\"list\" they are drawn in the list head's «⋯».",
         "arguments": [
           {
             "name": "items",

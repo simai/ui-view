@@ -549,11 +549,35 @@ class SfDataView extends DataViewElement {
                Under a fixed bar of the page (AN-3, view round 15) both go
                down by --sf-admin-shell-stick, which the Admin set's
                sf-admin-shell writes (its bar and the phone top line); absent,
-               it is 0 and nothing moves. */
-            :host { --sf-view--stuck-head: 0px; }
+               it is 0 and nothing moves.
+               Without the title row (no-heading, view round 34 D1; owner
+               remark R13, VL-112) no row gap stays above the head row, so
+               the stuck head holds the top one row gap lower
+               (--sf-view--head-inset, the head's own row gap; 0 on a view
+               with the title row and on a view inside another), and a strip
+               of the head's surface fills that gap. The strip (the layout's
+               ::before, drawn only while the head is) stands in the head's
+               own cell, under the head, and sticks at the line itself: at
+               rest the head covers it and nothing is added above the head;
+               scrolled, the head stops first and the strip comes out above
+               it. */
+            :host { --sf-view--stuck-head: 0px; --sf-view--head-inset: 0px; }
+            :host([head="list"][no-heading]:not([no-heading="false"])) { --sf-view--head-inset: var(--sf-space-1\\/2); }
             :host([head="list"]) [part="head"] {
               position: sticky;
-              inset-block-start: calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-offset, 0px));
+              inset-block-start: calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-offset, 0px) + var(--sf-view--head-inset, 0px));
+              z-index: var(--sf-z-index-2, 20);
+              background-color: var(--sf-view-head--background-color, var(--sf-surface-page));
+            }
+            :host([head="list"][no-heading]:not([no-heading="false"])) [part="head"] { grid-column: 1; grid-row: 1; }
+            :host([head="list"][no-heading]:not([no-heading="false"])) [part="layout"]:has(> [part="head"]:not([hidden]))::before {
+              content: "";
+              grid-column: 1;
+              grid-row: 1;
+              position: sticky;
+              inset-block-start: var(--sf-admin-shell-stick, 0px);
+              align-self: start;
+              block-size: var(--sf-view--head-inset, 0px);
               z-index: var(--sf-z-index-2, 20);
               background-color: var(--sf-view-head--background-color, var(--sf-surface-page));
             }
@@ -769,19 +793,22 @@ class SfDataView extends DataViewElement {
   // for the card's arrangement, one per entity whatever the layout (C311
   // (3)). It drew a fields panel of its own with entity.fields.save. A page
   // without a record card beside the list hears settings-open.
+  // View round 35: settings-open {id: "record-fields"} is raised always and
+  // first, and can be refused -- a host that keeps the entity's fields on a
+  // page of its own calls preventDefault and goes there; the card then does
+  // not enter its arranging mode. Not refused, everything is as it was.
 
 
   async openRecordSettings() {
+    if (this.sfEmit("settings-open", {
+      id: "record-fields"
+    }, {
+      cancelable: true
+    }) === false) return null;
     const card = this.recordCard;
     const rows = this.layoutKind === "board" ? (this.board?.boardLanes ?? this.boardLanes ?? []).filter(lane => !lane.hidden).flatMap(lane => lane.records ?? []) : this.cappedRecords ?? [];
     const first = this._cardOpen ?? (rows[0]?.id != null ? String(rows[0].id) : null);
-
-    if (!card || !first) {
-      this.sfEmit("settings-open", {
-        id: "record-fields"
-      });
-      return null;
-    }
+    if (!card || !first) return null;
 
     const ready = () => card.getAttribute("record-id") === first && card.getAttribute("data-state") === "ready" && card.record;
 
@@ -2803,7 +2830,7 @@ class SfDataView extends DataViewElement {
       }
     };
 
-    const createSplit = creatable && (known(() => table?.createItems?.length) ?? 0) > 0;
+    const createSplit = creatable && (known(() => table?.createItems?.length) ?? 0) > 1;
     const toolbarActions = settings && (known(() => table?.toolbarActions?.length) ?? 0) > 0;
     const createMarkup = creatable ? createSplit ? `<span data-part="create">${label("create", word("createText", "create-text"))}${control("split")}</span>` : label("create", word("createText", "create-text")) : "";
     const toolbarMarkup = '<div class="sf-data-view-skeleton-toolbar">' + `<div data-part="start">${label("filter", word("filterText", "filter-text"))}${views ? control("segment") : ""}${settings ? control("settings") : ""}</div>` + `<div data-part="end">${control("field")}${layoutSwitch ? control("switch") : ""}${createMarkup}${toolbarActions ? control("actions") : ""}</div>` + "</div>";
@@ -2872,7 +2899,7 @@ class SfDataView extends DataViewElement {
     return [// An own toolbar slot is a row of the view's layout, even empty.
     ownToolbar ? '<div class="sf-data-view-skeleton-own-toolbar"></div>' : "", // The list head's two rows hold their height from the first paint.
     // A view zone the person left open (VZ-1) holds its framed row too.
-    headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"${kept?.row > 0 || kept?.fields > 0 ? " data-kept" : ""}><div>${bar}</div>${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "", '<div class="sf-data-view-skeleton-records">', toolbar ? toolbarMarkup : "", `<div class="sf-data-view-skeleton-table">${row()}${Array.from({
+    headRows ? `<div class="sf-view-head-skeleton" data-size="${this.size}"${kept?.row > 0 || kept?.fields > 0 ? " data-kept" : ""}>${this.noHeading ? "" : `<div>${bar}</div>`}${headRow ? `<div${tall(kept?.row)}>${headRow}</div>` : ""}${kept?.fields > 0 ? `<div${tall(kept.fields)}>${control()}</div>` : ""}${this.keptPreferences?.viewZone === true ? `<div data-zone>${control()}${control()}</div>` : ""}</div>` : "", '<div class="sf-data-view-skeleton-records">', toolbar ? toolbarMarkup : "", `<div class="sf-data-view-skeleton-table">${row()}${Array.from({
       length: rows
     }, () => row()).join("")}</div>`, // The list's page box over its records (sf-view-table 1.24.0, VT-2).
     `<div class="sf-data-view-skeleton-list">${select ? `<div data-list-head>${bar}${bar}</div>` : ""}${record.repeat(rows)}</div>`, "</div>", this.renders("pagination") ? pageRow : ""].join("");
@@ -3295,7 +3322,7 @@ class SfDataView extends DataViewElement {
   }
 
   static get observedAttributes() {
-    return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "paging", "bulk-actions", "page-sizes", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
+    return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "no-heading", "paging", "bulk-actions", "page-sizes", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
   } // The words of the table and the pagination the view draws itself, written
   // on the view and passed on: a host that let the view draw its own table
   // had no way to word it, so a list inside the CMS settings spoke the
@@ -3449,6 +3476,15 @@ class SfDataView extends DataViewElement {
 
   get listHead() {
     return this.getAttribute("head") === "list";
+  } // no-heading (1.49.0): the list head without its title row, for a page
+  // whose own head (sf-header-page) already says the name. A boolean
+  // attribute, not a chrome word: a chrome that names parts would lose the
+  // title on every page written before. "false" reads as absent. The
+  // list's name stays the view's aria-label (accessibility.name).
+
+
+  get noHeading() {
+    return this.hasAttribute("no-heading") && this.getAttribute("no-heading") !== "false";
   } // «Вид» of the list head (head="list", C405: the drill menu of the shown
   // display kind), opened from outside the head. Answers an outcome;
   // without the list head nothing opens. The table's «Все колонки…» opens
@@ -4133,7 +4169,16 @@ class SfDataView extends DataViewElement {
       });
       this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.knownRecords)(this.tree);
 
-      this._renderProjection();
+      this._renderProjection(); // A branch that was open inside this one before the list was read
+      // again (view round 35): the re-read asked only for the open
+      // roots' children, so a second level came back marked open and
+      // empty. Its children are asked for as its own level arrives.
+
+
+      for (const record of data.records) {
+        const id = String(record?.id);
+        if (this.tree.expanded.has(id) && record?.has_children === true && !(0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.hasLevel)(this.tree, id)) this.expandNode(id);
+      }
 
       return;
     } // An answer without records is no new shape of the list (a settings
@@ -5093,15 +5138,20 @@ class SfDataView extends DataViewElement {
       parentChoice.setAttribute("appearance", "list");
       parentChoice.setAttribute("name", name);
       parentChoice.setAttribute("aria-label", title);
-      parentChoice.style.cssText = "overflow-y: auto; min-block-size: 0; flex: 1 1 auto;";
-      parentChoice.items = options.map(option => ({
-        value: option.id === null ? "" : String(option.id),
+      parentChoice.style.cssText = "overflow-y: auto; min-block-size: 0; flex: 1 1 auto;"; // A place is named by its number in the list (view round 35):
+      // the top level was the value "", which sf-input-choice does not
+      // draw, so «На верхний уровень» was chosen by default and never
+      // shown -- «Переместить» pressed without a choice moved the node
+      // to the top level.
+
+      parentChoice.items = options.map((option, index) => ({
+        value: String(index),
         label: String(option.label),
         ...(Array.isArray(option.path) && option.path.length ? {
           caption: option.path.join(" / ")
         } : {})
       }));
-      parentChoice.value = options[0].id === null ? "" : String(options[0].id);
+      parentChoice.value = "0";
       content.append(parentChoice);
 
       if (reorder) {
@@ -5150,8 +5200,7 @@ class SfDataView extends DataViewElement {
       if (!options) {
         chosen = true;
       } else {
-        const value = chosenValue(parentChoice, "");
-        const option = options.find(item => (item.id === null ? "" : String(item.id)) === value) ?? options[0];
+        const option = options[Number(chosenValue(parentChoice, "0"))] ?? options[0];
         const place = reorder ? chosenValue(placeChoice, "last") : "last";
         chosen = {
           parent: option.id,
@@ -5719,8 +5768,10 @@ class SfDataView extends DataViewElement {
 
     const layout = this.shadowRoot.querySelector('[part="layout"]'); // The author's name for the view, when it has one: the generic «Представление
     // данных» replaced it (docs trial 4).
+    // Then the list head's name (heading): a page that kept it and took
+    // the title row away (no-heading) wrote the name, and nothing said it.
 
-    if (layout) layout.setAttribute("aria-label", this.getAttribute("aria-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "layoutLabel", this));
+    if (layout) layout.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("heading") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "layoutLabel", this));
     const fallbackTable = this.querySelector(`:scope > ${(0,_core_js_smart_base__WEBPACK_IMPORTED_MODULE_4__.tagSelector)("sf-view-table")}[data-sf-view-default]`);
 
     if (fallbackTable && !fallbackTable.getAttribute("aria-label")) {
@@ -6418,7 +6469,7 @@ class SfDataView extends DataViewElement {
 
     board.setAttribute("movable", this.hostOffers("inline-edit") && !refused ? "true" : "false");
     if (this.controlSize) board.setAttribute("size", this.controlSize);
-    if (!board.hasAttribute("aria-label")) board.setAttribute("aria-label", this.getAttribute("aria-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "recordsLabel", this));
+    if (!board.hasAttribute("aria-label")) board.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("heading") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "recordsLabel", this));
   }
 
   async _onBoardEvent(event) {
@@ -7356,7 +7407,9 @@ _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_depende
 // settings.save -- a draft until the joint view-config/1
 // contract settles the wire format (ui-control research
 // 2026-11-17-views-architecture/view-config-1-draft.md).
+ // The prefix of a host action's row in «⋯» (view round 35).
 
+const HOST_ACTION = "host:";
 const PHONE_WIDTH = 600; // An element's content box width: its border box less its inline padding and
 // borders (0 where it draws no box, display: contents).
 
@@ -7632,8 +7685,10 @@ class ListHead {
 
     set("--sf-view--head-offset", `${-away}px`); // Under the page's fixed bar, where the Admin set's shell has one
     // (AN-3): the table's head sticks below it as the list head does.
+    // Without the title row (no-heading) the stuck head stands one row
+    // gap lower (--sf-view--head-inset, the view's sheet; 0 otherwise).
 
-    set("--sf-view--stuck-head", `calc(var(--sf-admin-shell-stick, 0px) + ${stays}px)`);
+    set("--sf-view--stuck-head", `calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-inset, 0px) + ${stays}px)`);
   }
 
   detach() {
@@ -8122,6 +8177,56 @@ class ListHead {
       text: this.text("headExport"),
       icon: "download"
     } : null].filter(Boolean);
+  } // The page's own actions (view round 35): what the host gave its table
+  // with setToolbarActions([{id, label, icon?, href?}]). Under head="list"
+  // the table draws no toolbar, so its «⋯» was never drawn and the actions
+  // were kept and never shown; the head's «⋯» shows them. The table drawn
+  // or the page's own one parked beside a board, the cards, the calendar.
+
+
+  get hostActions() {
+    let items = null;
+
+    try {
+      items = this.table?.toolbarActions;
+    } catch {
+      items = null;
+    }
+
+    return Array.isArray(items) ? items.filter(item => item && item.id != null) : [];
+  } // The rows of «⋯»: the host's first, a divider, then the list's own
+  // three. A host row's id is prefixed, so a host action named as one of
+  // the three is still the host's; one with an href is a link row.
+
+
+  get listEntries() {
+    const host = this.hostActions.map(item => ({
+      id: `${HOST_ACTION}${item.id}`,
+      text: String(item.label ?? item.id),
+      ...(item.icon ? {
+        icon: String(item.icon)
+      } : {}),
+      ...(item.href ? {
+        href: String(item.href)
+      } : {})
+    }));
+    const own = this.listMenu;
+    return [...host, ...(host.length && own.length ? [{
+      type: "separator"
+    }] : []), ...own];
+  } // The table tells the head when its host gave it other actions or create
+  // items after the head was drawn (view round 35): «⋯» and the «Создать»
+  // split follow at once, not at the next answer.
+
+
+  _watchTable() {
+    const table = this.table;
+
+    this._tableChanged ??= () => {
+      if (this.root && this.table?._listHeadChanged === this._tableChanged) this.render();
+    };
+
+    if (table && table._listHeadChanged !== this._tableChanged) table._listHeadChanged = this._tableChanged;
   } // ---------- drawing ----------
   // The rows, once per mode; render() fills them.
 
@@ -8301,13 +8406,33 @@ class ListHead {
       if (!node) return;
       if (value === null || value === undefined || value === false) node.removeAttribute(name);else if (node.getAttribute(name) !== String(value)) node.setAttribute(name, String(value));
     }; // The title row: the name only (the count is the footer's, C388).
+    // no-heading (sf-view 1.49.0): a page that already draws the name
+    // (sf-header-page) takes the row away. Its node leaves the tree (no
+    // heading left for a screen reader to read twice, no gap where it
+    // stood) and is kept, so the attribute taken off puts the same row
+    // back first; the view's aria-label stays the list's name.
 
+
+    const titleRow = root.querySelector(":scope > [data-title]");
+
+    if (this.view.noHeading) {
+      if (titleRow) {
+        this._titleRow = titleRow;
+        titleRow.remove();
+      }
+    } else if (!titleRow && this._titleRow) {
+      root.prepend(this._titleRow);
+      this._titleRow = null;
+    }
 
     const name = this.view.getAttribute("heading") || this.view.getAttribute("aria-label") || "";
     const nameNode = one("[data-name]");
     if (nameNode && nameNode.textContent !== name) nameNode.textContent = name;
     const listMenu = one(".sf-view-head-more");
-    set(listMenu, "hidden", this.listMenu.length ? null : "");
+
+    this._watchTable();
+
+    set(listMenu, "hidden", this.listEntries.length ? null : "");
     set(listMenu, "aria-label", this.text("headListMenu"));
 
     this._renderZone(one, set); // The head row.
@@ -8363,7 +8488,8 @@ class ListHead {
 
     const search = one("[data-search]");
     set(search, "placeholder", this.text("headSearch"));
-    set(search, "aria-label", this.view.getAttribute("aria-label") ? `${this.text("headSearch")}: ${this.view.getAttribute("aria-label")}` : this.text("headSearch"));
+    const listName = this.view.getAttribute("aria-label") || this.view.getAttribute("heading");
+    set(search, "aria-label", listName ? `${this.text("headSearch")}: ${listName}` : this.text("headSearch"));
     set(search, "disabled", refused ? "" : null);
     const typed = String(this.query.search ?? "");
     if (search && !search.contains(document.activeElement) && (search.value ?? "") !== typed) search.value = typed; // The data menu's look (LV3-9): outline by default, the height and
@@ -9977,8 +10103,41 @@ class ListHead {
   }
 
   async _listMenu(anchor) {
-    const id = await this._menu(anchor, this.text("headListMenu"), this.listMenu);
-    if (!id) return; // The card's own arranging mode (C311 (1), RC-4).
+    // A host row with an href is a real link (view round 35): a press
+    // with a modifier key, or the middle button, is the browser's own --
+    // a new tab or window, nothing raised, this page stays. A plain press
+    // or Enter is held back here, so the host can refuse the event below
+    // and route the page itself.
+    let browsers = false;
+    const doc = globalThis.document;
+
+    const onPress = event => {
+      const path = event.composedPath?.() ?? [];
+      const link = path.find(node => node?.localName === "a" && node.hasAttribute?.("href"));
+      if (!link || !path.some(node => node?.localName === "sf-menu-context")) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) browsers = true;else event.preventDefault();
+    };
+
+    doc?.addEventListener?.("click", onPress, true);
+    let id = null;
+
+    try {
+      id = await this._menu(anchor, this.text("headListMenu"), this.listEntries);
+    } finally {
+      doc?.removeEventListener?.("click", onPress, true);
+    }
+
+    if (!id) return;
+
+    if (String(id).startsWith(HOST_ACTION)) {
+      const action = String(id).slice(HOST_ACTION.length); // Taken away by the host while the menu stood open: nothing to ask.
+
+      if (browsers || !this.hostActions.some(item => String(item.id) === action)) return; // The table's own request: sf-view-table-toolbar-action {action,
+      // href}, cancelable; not refused, an href is followed.
+
+      return this.table?.requestToolbarAction?.(action);
+    } // The card's own arranging mode (C311 (1), RC-4).
+
 
     if (id === "record-fields") return this.view.openRecordSettings?.(); // Rights and export are the host's pages: the view says which was asked.
 
@@ -10922,7 +11081,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view 
 /***/ "7086146c00cc"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.47.0","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["rights","export","record-field-add"]}}}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.50.0","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 

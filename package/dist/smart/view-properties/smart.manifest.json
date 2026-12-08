@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.36.0",
+  "version": "1.37.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -630,10 +630,11 @@
       "modal": {
         "type": "string",
         "default": "auto",
-        "description": "Where a panel stands (C305 (4)): auto -- from 64rem a column beside the list (sf-drawer docked; the page marks the list data-sf-drawer-dock-host), the list stays usable and another record opens in the same panel; narrower, and on a phone, over a scrim. true -- always over a scrim. A full-screen panel is always over the page.",
+        "description": "Where a panel stands (C305 (4)): auto -- from 64rem a column beside the list (sf-drawer docked; the page marks the list data-sf-drawer-dock-host), the list stays usable and another record opens in the same panel; narrower, and on a phone, over a scrim. true -- always over a scrim. A full-screen panel is always over the page. false (view round 32) -- never a scrim: where it does not dock, the panel floats at the inline end and holds nothing, so the page beside it (an object menu, a tree, a list) stays usable, Tab goes on to the page and the page scrolls; the cross and Escape close it as before, its title takes the focus when it opens and the focus goes back to what opened it when it closes. A full-screen panel (panel-size full, and a phone) stays a window over the page.",
         "enum": [
           "auto",
-          "true"
+          "true",
+          "false"
         ]
       },
       "aria-label": {
@@ -1275,7 +1276,7 @@
       "canonical": true
     },
     "sf-view-properties-cancel": {
-      "summary": "An edit was cancelled; what the person typed is dropped. A surface open all at once (edit, create) leaves scope absent and the host decides where that leads (a panel closes); a single group's cancel (since 1.7.0) carries scope group with its section and group, so a host tracking unsaved work learns the entries were dropped.",
+      "summary": "An edit was cancelled; what the person typed is dropped. A surface open all at once (edit, create) leaves scope absent and the host decides where that leads (a panel closes); a single group's cancel (since 1.7.0) carries scope group with its section and group, so a host tracking unsaved work learns the entries were dropped. Since 1.37.0 it is sent too when «Не сохранять» answers the question asked as another group's «Изменить» is pressed over unsaved entries, before that group opens.",
       "payload": {
         "type": "object",
         "required": [
@@ -2173,6 +2174,13 @@
         "changes": [
           "view round 31 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), port simai.property-view-port 1.23.0 accepted (ui-source feat/ports-reason; the declared contract stays the pair's edition; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.23.0, r31b): index.js reasonOffered/reasonRequired/reasonLimit/reasonHint, changeReason from record.load and group.load, openReason, setReason, _checkReason, _reasonPayload, _refusedForReason, _formWithReason (sf-form edits take the reason field, key __sf_change_reason), reason on group.save and record.save, confirm.reason opens the field, quickEdit off while a reason is required, deleteRecord through _raiseDelete and _askDelete (sf-modal size question + sf-confirm appearance window, the reason in slot options, confirm and reason raised again); js/history.js note from reason, «Причина скрыта» from reason_sealed; default.js renderReasonField and renderReasonButton in the group bar and the open-all bar, the head's star, «⋯» (panel), close and phone back size 1/3 -> 1/2 (C461); default.css .sf-property-view-reason; lang ru/en reason-*, history-reason-sealed-text, delete-question-text; docs.md sections «The reason of a change» and the head action at 1/2."
         ]
+      },
+      {
+        "from": "1.36.0",
+        "to": "1.37.0",
+        "changes": [
+          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text. Acceptance returns: default.css .sf-property-view-group > .sf-property-view-switch grid-column 1 / -1 (D2: the question was a cell of the own form's label column); index.js _focusSaveOfEdit from _openSwitchTarget and cancelConfirmation, _focusSwitchAfterRender {save} gives the focus to the edited group's Save (the bar's or its sf-form's) when nothing else took it (D3)."
+        ]
       }
     ]
   },
@@ -2182,15 +2190,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "98aca3dc00d7cd2b12dfb6d9c03970d27077f5e3c57a9d6374a45b910d50721d"
+        "sha256": "b9813ef5b3f48a4a67363611648b2d1a9827b6c324ed29504f47fb8cf909c0a1"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "c2148edf9b41ef6099584bc032928bb0412c50a8fb6fc1819e9075c7e16405c2"
+        "sha256": "7e38c088024f3713f56c03854b685a36d62be4b94625435372de28cf8b666c2a"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "bd74bf9fd7b6ca62b610585666bc876daa04a3b6480f2de1adbda4cabb66b656"
+        "sha256": "031e316607ccccd494f0cbb0eb01a339bf67ef7a0b4bfca8e4c83638b469c572"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
@@ -2246,7 +2254,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "879300863c7c522fd9cb402af57df47458846ca55b886c4862f352d6d371375d"
+        "sha256": "43a300b22cf56e6902232fc9edc84e97bba07d46f735acaa02c8cd766ac8cbe9"
       }
     ],
     "generated_runtime": []
