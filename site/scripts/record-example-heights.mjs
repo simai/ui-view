@@ -84,7 +84,12 @@ export function reserveCss(entry) {
   // small frame of the home page is narrow on both and drew 302 and 294 px;
   // without the inset it is one height.
   const inset = '2 * var(--docara-example-inset, 0px)';
-  lines.push('body { box-sizing: border-box; }');
+  // The body's own margin is off from the first frame, as the Framework's
+  // sheet sets it: Docara counts the margins into the height the frame
+  // reports, and a report made before that sheet arrived was 16 px taller
+  // (the browser's 8 px above and below); on a slow network Docara applies
+  // it after three seconds, and the frame grew by 16 px and came back.
+  lines.push('body { box-sizing: border-box; margin: 0; }');
   if (entry.wide > 0) lines.push(`body { min-block-size: calc(${Math.ceil(entry.wide)}px + ${inset}) !important; }`);
   if (entry.narrow > 0) lines.push(`@media (max-width: ${NARROW}px) { body { min-block-size: calc(${Math.ceil(entry.narrow)}px + ${inset}) !important; } }`);
   lines.push(END);
