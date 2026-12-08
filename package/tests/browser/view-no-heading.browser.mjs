@@ -151,6 +151,11 @@ const skeletonRows = (page) => page.evaluate(() => {
   return node ? node.children.length : null;
 });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Two loads of a page: the same parts in the same order and height, each
+// within a pixel or two of where it stood (a word's width differs by a
+// fraction between loads; on one page the comparison is exact).
+const alike = (a, b) => a.length === b.length && a.every((one, index) => one.part === b[index].part && one.tag === b[index].tag
+  && one.height === b[index].height && Math.abs(one.start - b[index].start) <= 2 && Math.abs(one.width - b[index].width) <= 2);
 
 try {
   for (const width of [1440, 768, 390]) for (const dir of ['ltr', 'rtl']) for (const theme of ['light', 'dark']) {
@@ -179,6 +184,7 @@ try {
         await page.waitForFunction(() => document.querySelectorAll('#v sf-view-table [data-row-id], #v sf-view-table [data-record-id]').length > 0
           && document.querySelector('#v .sf-view-head-more button')?.getClientRects().length
           && document.querySelector('sf-header-page h1, sf-header-page h2')?.getClientRects().length, null, {timeout: 30000}).catch(() => errors.push('the list, its head and the page head did not come'));
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
         await settle(page);
         return {page, held};
@@ -221,7 +227,7 @@ try {
       if (bare.titleRows !== 0 || bare.headingsInView !== 0 || bare.named !== 1 || bare.hiddenNamed !== 0 || bare.rowTop !== 0) {
         failures.push({...label, page: 'B', got: 'a title row, a heading or a gap', titleRows: bare.titleRows, headingsInView: bare.headingsInView, named: bare.named, hiddenNamed: bare.hiddenNamed, rowTop: bare.rowTop});
       }
-      if (bare.headHeight !== on.headHeight || !same(bare.controls, on.controls)) failures.push({...label, page: 'B', got: 'not the head A has when switched', bare: bare.headHeight, on: on.headHeight, controls: bare.controls, switched: on.controls});
+      if (bare.headHeight !== on.headHeight || !alike(bare.controls, on.controls)) failures.push({...label, page: 'B', got: 'not the head A has when switched', bare: bare.headHeight, on: on.headHeight, controls: bare.controls, switched: on.controls});
       if (bare.label !== NAME || bare.offset !== '0px') failures.push({...label, page: 'B', got: 'the name or the sticky offset', name: bare.label, offset: bare.offset});
       // Real presses on the parts of the head.
       const filter = b.page.locator(bare.phone ? '#v .sf-view-head-filter-icon button' : '#v .sf-view-head-filter button').first();
