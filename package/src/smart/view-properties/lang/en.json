@@ -165,6 +165,9 @@
     "reason-too-long-text": "Shorten the reason to {n} characters",
     "reason-invalid-text": "The reason was not accepted: put it another way",
     "history-reason-sealed-text": "Reason hidden",
-    "delete-question-text": "Delete the record «{record}»?"
+    "delete-question-text": "Delete the record «{record}»?",
+    "switch-unsaved-text": "Save the changes to «{group}»?",
+    "switch-unsaved-plain-text": "Save the changes?",
+    "switch-discard-text": "Don't save"
   }
 }

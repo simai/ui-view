@@ -447,7 +447,9 @@ class SfPropertyView extends PropertyViewElement {
             // history, and whether a panel is a column beside the list.
             edit: {default: "group+quick", values: EDIT_MODES},
             history: {default: "auto", values: ["auto", "off"]},
-            modal: {default: "auto", values: ["auto", "true"]},
+            // modal="false" (view round 32, Larena msg-f515673090f542239edd):
+            // a panel with no scrim that blocks nothing beside it.
+            modal: {default: "auto", values: ["auto", "true", "false"]},
         };
     }
 
@@ -564,6 +566,17 @@ class SfPropertyView extends PropertyViewElement {
         // A close (or a step to the next record) asked over unsaved entries
         // (C159 (6)): {kind: close|step, reason|direction} until answered.
         this.leaveAsk = null;
+        // «Изменить» of another group pressed over unsaved entries (view round
+        // 32, item 4): {section, group, focus} of the group asked for, until the
+        // person answers Save, Don't save or Cancel in the edited group.
+        this.switchAsk = null;
+        // The group to open once a save asked from that question applies (a
+        // host's confirmation may stand between).
+        this._switchAfterSave = null;
+        // Where the focus goes after the question is drawn or answered:
+        // "ask" (its Save), {group} (that group's «Изменить») or {save} (the
+        // Save of that group, still edited after a save that did not apply).
+        this._focusSwitchAfterRender = null;
         // The record's history (C305 (2)): open as a level of the panel, or in
         // the full screen's side column; its events as the port answered them.
         this.historyOpen = false;
@@ -1553,6 +1566,11 @@ class SfPropertyView extends PropertyViewElement {
     // modal="true", it floats over a scrim.
     // A panel opened over another card's panel (a related record, C289 (6))
     // stays a window over the one below, which the Framework's overlay dims.
+    // modal="false" (view round 32): where the panel does not dock it floats
+    // at the inline end without a scrim and holds nothing -- the page beside
+    // it (an object menu, a tree) stays usable, Tab leaves the panel, the page
+    // scrolls; the close and Escape close it as before. The whole screen
+    // (panel-size="full", a phone) stays a window: it covers the page anyway.
     get docked() {
         if (!this.panel || this.getAttribute("modal") === "true" || this.drawerStep === "full") return false;
         // sf-view opens its record card over the list where docking it would
@@ -2406,7 +2424,11 @@ class SfPropertyView extends PropertyViewElement {
             if (!open) this._endTitleFocus();
             this._panelWasOpen = open;
             if (this._titleFocusUntil) requestAnimationFrame(() => this._focusTitleFirst());
-        });
+        // Every render (view round 32): once, as onAfterRender runs a callback
+        // by default, it saw only the first render, so a panel a page opened
+        // later (open="false" and then open, as Larena's lists do) never
+        // started the watch and its title never took the focus.
+        }, {once: false});
         // Every render, not once (onAfterRender runs a callback once unless
         // told otherwise): the errors to focus after a refused Save, the tags
         // to ask the Loader for, the back line of a related record.
@@ -2414,6 +2436,35 @@ class SfPropertyView extends PropertyViewElement {
             if (this._focusErrorsAfterRender) {
                 this._focusErrorsAfterRender = false;
                 requestAnimationFrame(() => this._focusErrors());
+            }
+            if (this._focusSwitchAfterRender) {
+                const target = this._focusSwitchAfterRender;
+                this._focusSwitchAfterRender = null;
+                let frames = 0;
+                const give = () => {
+                    const root = this.panel ? this.panelContent() : this;
+                    // {save}: the Save of the group that stays edited after a
+                    // save asked from the question did not apply -- the bar's
+                    // own, or its sf-form's.
+                    const selector = target === "ask"
+                        ? "[data-switching] [data-action='switch-save']"
+                        : target.save !== undefined
+                            ? `[data-group="${CSS.escape(String(target.save))}"] :is(.sf-property-view-actions--group [data-action='save'], .sf-form-submit)`
+                            : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
+                    const host = root?.querySelector?.(selector);
+                    const button = host?.localName === "button" ? host : host?.querySelector?.("button");
+                    if ((!button || button.disabled) && frames++ < 30) return requestAnimationFrame(give);
+                    if (target.save !== undefined) {
+                        // Only a focus nothing else took: a refused field or
+                        // the error summary keeps it.
+                        let active = document.activeElement;
+                        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+                        if (active && active !== document.body && active !== document.documentElement && active.isConnected) return;
+                    }
+                    button?.focus?.({preventScroll: false});
+                    if (target === "ask") host?.closest?.("[data-switching]")?.scrollIntoView?.({block: "nearest"});
+                };
+                requestAnimationFrame(give);
             }
             // A long field's value pressed: its group opens with the focus on
             // it (VP-21); sf-form gives it once its controls are drawn.
@@ -2914,6 +2965,8 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     _dropEntries() {
+        this.switchAsk = null;
+        this._switchAfterSave = null;
         this.editing = null;
         this.quick = null;
         this.editAll = false;
@@ -3304,6 +3357,8 @@ class SfPropertyView extends PropertyViewElement {
             savedKeys: this.savedKeys,
             editAll: this.editAll,
             leaveAsk: this.leaveAsk,
+            switchAsk: this.switchAsk,
+            switchQuestion: this.switchQuestion,
             formEdit: this.formEdit,
             // C460, R-B: the reason of the change in the edit.
             reasonKey: REASON_KEY,
@@ -3319,6 +3374,7 @@ class SfPropertyView extends PropertyViewElement {
             historySide: this.historySide,
             history: this.historyFeed,
             docked: this._dockBeside(),
+            modeless: this.modeless,
             dockBreakpoint: DOCK_BREAKPOINT,
             // VP-26: sf-tabs vertical once it places its box by its own column;
             // until then sf-menu, and sf-tabs where sf-menu is not defined.
@@ -3705,6 +3761,12 @@ class SfPropertyView extends PropertyViewElement {
         return answer;
     }
 
+    // Whether the panel is modeless where it floats (modal="false", view
+    // round 32): sf-drawer modal="false", no scrim, nothing held.
+    get modeless() {
+        return Boolean(this.panel && this.getAttribute("modal") === "false" && this.wide && this.drawerStep !== "full");
+    }
+
     // The drawer that carries this panel: a child of the element (the drawer
     // portals its content, not itself).
     _ownDrawerRoot() {
@@ -3745,10 +3807,11 @@ class SfPropertyView extends PropertyViewElement {
         // page, not a window), so the focus stayed on the row that opened it
         // and the record was not reached from the keyboard (view round 5,
         // LV-9). The title takes it, as a window's does; a person typing in a
-        // field outside keeps it. The ring is drawn for the keyboard only
+        // field outside keeps it. A modeless panel (modal="false", view round
+        // 32) hands out no focus either, and its title takes it the same way. The ring is drawn for the keyboard only
         // (:focus-visible), and nothing with a tooltip is focused.
         if (!panel.contains(active)) {
-            if (!drawer?.dockColumn || active.closest?.("input, textarea, select, [contenteditable], sf-input, sf-select, sf-textarea")) return;
+            if (!(drawer?.dockColumn || drawer?.modal === false) || active.closest?.("input, textarea, select, [contenteditable], sf-input, sf-select, sf-textarea")) return;
             title.tabIndex = -1;
             title.focus({preventScroll: true});
             return;
@@ -3824,6 +3887,18 @@ class SfPropertyView extends PropertyViewElement {
     // is not a value yet -- a masked text not filled in is work the person did,
     // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
     // an entry closed without asking).
+    // «Сохранить изменения в «Доставка»?»: the edited group's own name, the
+    // section's where the group has none, a bare question where neither does.
+    get switchQuestion() {
+        if (!this.switchAsk || !this.editing) return "";
+        const section = this.sections.find((entry) => String(entry.key) === this.editing.section);
+        const group = (section?.groups ?? []).find((entry) => String(entry.key) === this.editing.group);
+        const name = String(group?.label ?? "").trim() || String(section?.label ?? "").trim();
+        return name
+            ? pageText(PROPERTY_VIEW_TEXT, "switchUnsavedText", this).replace("{group}", name)
+            : pageText(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
+    }
+
     get unsavedFields() {
         return new Set([...this.changed.keys(), ...this.inputErrors.keys()]).size;
     }
@@ -4191,6 +4266,23 @@ class SfPropertyView extends PropertyViewElement {
 
     editGroup(section, group, {focus = null} = {}) {
         if (!this.mayEdit) return this;
+        // Another group's «Изменить» over unsaved entries (view round 32, item
+        // 4; Larena save-placement study §3): the entries were dropped without
+        // a word and without the cancel event. The edited group asks first --
+        // Save, Don't save, Cancel -- and the other group opens on the answer.
+        const other = this.editing && !this.openAll && !this.editAll
+            && (this.editing.section !== String(section) || this.editing.group !== String(group));
+        if (other) {
+            this._commitFocusedEntry();
+            if (this.unsavedFields) {
+                this.switchAsk = {section: String(section), group: String(group), focus: focus === null || focus === undefined ? null : String(focus)};
+                this.confirmation = null;
+                this._focusSwitchAfterRender = "ask";
+                this.requestComponentUpdate("switch");
+                return this;
+            }
+        }
+        this.switchAsk = null;
         this.quick = null;
         this.editing = {section: String(section), group: String(group)};
         // sf-form draws the group when it draws every field (C182, VP-19);
@@ -4258,6 +4350,8 @@ class SfPropertyView extends PropertyViewElement {
         // from the button's text or the panel's internals. The same event as
         // the whole-object cancel, with the group it was for.
         const group = this.editing;
+        this.switchAsk = null;
+        this._switchAfterSave = null;
         this.editing = null;
         this.formEdit = null;
         this._resetReason();
@@ -4371,6 +4465,55 @@ class SfPropertyView extends PropertyViewElement {
         }
         const scope = this.panel ? (this._ownDrawerRoot?.() ?? this) : this;
         scope?.querySelector?.(".sf-property-view-error-summary")?.focus?.({preventScroll: false});
+    }
+
+    // The answer to «Сохранить изменения в «…»?» (view round 32, item 4):
+    // "save" saves the edited group and opens the asked one once the save
+    // applies (a refusal, a conflict or a host's confirmation keeps the edit
+    // where it is); "discard" drops the entries as Cancel does -- the same
+    // sf-view-properties-cancel event -- and opens it; "cancel" keeps editing.
+    async answerSwitch(answer) {
+        const ask = this.switchAsk;
+        this.switchAsk = null;
+        if (!ask) return null;
+        if (answer === "save") {
+            this._switchAfterSave = ask;
+            const result = await this.saveGroup();
+            this._openSwitchTarget();
+            return result;
+        }
+        if (answer === "discard") {
+            this.cancelEdit();
+            this.editGroup(ask.section, ask.group, {focus: ask.focus});
+            return null;
+        }
+        this._focusSwitchAfterRender = {group: ask.group};
+        this.requestComponentUpdate("switch");
+        return null;
+    }
+
+    _openSwitchTarget() {
+        const target = this._switchAfterSave;
+        if (!target) return;
+        // A host's confirmation stands between: the group opens when it applies.
+        if (this.editing && this.confirmation) return;
+        this._switchAfterSave = null;
+        if (!this.editing) {
+            this.editGroup(target.section, target.group, {focus: target.focus});
+            return;
+        }
+        this._focusSaveOfEdit();
+    }
+
+    // The save asked from the question did not apply (a conflict, the host
+    // unavailable, its confirmation refused): the question's Save is gone
+    // with the question, so the focus goes to the Save of the group that
+    // stays edited, the nearest control to the one pressed (round 32
+    // acceptance D3: it fell to the page body).
+    _focusSaveOfEdit() {
+        if (!this.editing || this.switchAsk) return;
+        this._focusSwitchAfterRender = {save: this.editing.group};
+        this.requestComponentUpdate("switch");
     }
 
     async saveGroup({confirm = null} = {}) {
@@ -4739,12 +4882,20 @@ class SfPropertyView extends PropertyViewElement {
         const digest = this.confirmation?.digest;
         if (!digest) return Promise.resolve(null);
         if (!this._checkReason()) return Promise.resolve(null);
-        return this.openAll ? this.saveAll({confirm: digest}) : this.saveGroup({confirm: digest});
+        const saved = this.openAll ? this.saveAll({confirm: digest}) : this.saveGroup({confirm: digest});
+        // A group asked for over unsaved entries opens once this save applies.
+        return this.openAll ? saved : saved.then((answer) => {
+            this._openSwitchTarget();
+            return answer;
+        });
     }
 
     cancelConfirmation() {
+        const switching = Boolean(this._switchAfterSave);
+        this._switchAfterSave = null;
         this.confirmation = null;
         this.requestComponentUpdate("confirmation");
+        if (switching) this._focusSaveOfEdit();
         return this;
     }
 

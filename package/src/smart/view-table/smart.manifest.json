@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -227,9 +227,14 @@
         "default": true
       },
       "creatable": {
-        "type": "boolean",
-        "default": true,
-        "description": "The create button and its menu of kinds, inside actions. A data view turns it off for a host on port 1.10.0 that does not announce create-record. A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
+        "type": "string",
+        "default": "true",
+        "description": "The create button and its menu of kinds, inside actions. A data view turns it off for a host on port 1.10.0 that does not announce create-record. true -- the toolbar's button and the empty list's; false -- neither; empty (view round 32) -- the empty list's create button alone, no button in the toolbar: for a screen whose head already carries the create action (Larena's files list). A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once.",
+        "enum": [
+          "true",
+          "false",
+          "empty"
+        ]
       },
       "filter-templates": {
         "type": "boolean",
@@ -3161,9 +3166,23 @@
       },
       {
         "from": "1.42.1",
+        "to": "1.43.0",
+        "changes": [
+          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings creatable is an enum true, false, empty (the manifest a string of the same values); index.js createPlace() (both, empty, none) feeds the template's creatable (the toolbar's button) and emptyBrick (the empty list's); docs/docs.md «Кнопка создания только в пустом списке»."
+        ]
+      },
+      {
+        "from": "1.42.1",
         "to": "1.44.0",
         "changes": [
           "view round 35: js/templates/default.js the toolbar's create button calls _createFirst(), the arrow is drawn from two items and opens the menu create (actionMenu lists createItems.slice(1)); the compact list's «+» sends the only item or opens create-all (every item); index.js _createFirst is that one rule (the first create item, null without items) for the toolbar's button, the compact «+» and the empty state's create action (sf-empty-state-action create called requestCreateIntent() and sent null whatever the host gave: acceptance return R1); setToolbarActions and setCreateItems call _listHeadChanged, the list head's hook (sf-view js/head.js _watchTable); the row key handler reads the direction for a tree row's arrows. component.json: the create event's and requestCreateIntent's words. Contract test view-round-35; browser probe view-head-host-actions (the bare table's create button and the empty state's, under the list head and bare, too). 1.43.0 is taken by view rounds 32 and 33 (round/view-r32-larena, round/view-r33, not on this branch), hence 1.44.0 from 1.42.1."
+        ]
+      },
+      {
+        "from": "1.44.0",
+        "to": "1.45.0",
+        "changes": [
+          "view rounds 32 and 35 joined (round/view-r32-r35-joined: round/view-r32-larena e3a7a54 merged into round/view-r35-rebased b787fc4): 1.43.0 and 1.44.0 were both cut from 1.42.1, on two lines; 1.45.0 holds both and no code beyond them. index.js: createPlace() of round 32 decides where the create action stands (emptyBrick, the template's creatable), _createFirst() of round 35 decides what its press asks; the two edits touch no common line. Contract tests view-round-32 and view-round-35 hold their own entries as journalled and 1.45.0 as current."
         ]
       }
     ]
@@ -3174,7 +3193,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "b32e34a688390090ba6ef6d3a3826002960041833f4dd5d43c970cb84314a011"
+        "sha256": "8546c54cbf235e9a241f3147da850b7c2a9be4aab5c8d7de9fb5600c9b430a47"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

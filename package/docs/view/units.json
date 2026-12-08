@@ -446,12 +446,30 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.45.0",
+      "recorded_on": "2026-12-08",
+      "change": "minor",
+      "consumer": "Nothing to change for a host. The number that holds both lines cut from 1.42.1: creatable=\"empty\" of 1.43.0 (view round 32) and the create rule, the list head's hook and the mirrored tree arrows of 1.44.0 (view round 35). Where the two meet: with creatable=\"empty\" the empty list's «Создать» is the only one the table draws and asks, as every «Создать» of 1.44.0 does, for the first create item, null without items.",
+      "summary": "view rounds 32 and 35 joined (round/view-r32-r35-joined: round/view-r32-larena e3a7a54 merged into round/view-r35-rebased b787fc4): 1.43.0 and 1.44.0 were both cut from 1.42.1, on two lines; 1.45.0 holds both and no code beyond them. index.js: createPlace() of round 32 decides where the create action stands (emptyBrick, the template's creatable), _createFirst() of round 35 decides what its press asks; the two edits touch no common line. Contract tests view-round-32 and view-round-35 hold their own entries as journalled and 1.45.0 as current.",
+      "evidence": "control/evidence/2026-12-08-view-r32-r35-joined/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.44.0",
       "recorded_on": "2026-12-08",
       "change": "minor",
       "consumer": "A host that gives create items and reads item null from the main button must read the first item instead. (1) The create button creates the first kind and its arrow lists the rest, as the list head of sf-view has done since 1.15.0 (owner decision C119: the main action is not repeated in the menu; register VL-05; the port's create case: the chosen kind, or null when there is only one). Until now, with items given, the main button sent sf-view-table-create {item: null} and the arrow listed every item. Now: no items, item null and no arrow (unchanged); one item, that item and no arrow; two or more, the first from the button and the others from the arrow. The compact list's «+» sends the only item, or lists them all when there are several. The «Создать» of the table's empty state (no records) asks for the same as the button: the first item, null without items; it has no arrow, the other kinds are in the toolbar's or the list head's arrow. requestCreateIntent(null) is still accepted. (2) Under sf-view head=\"list\" the actions of setToolbarActions show in the list head's «⋯» (sf-view 1.50.0); the table tells the head when they or the create items change after it was drawn. Nothing changes for a table with its own toolbar. (3) In a tree read right to left the arrow keys are mirrored, as the node's own arrow is: the left arrow opens the row in focus, the right arrow closes it (the right arrow opened in both directions).",
       "summary": "view round 35: js/templates/default.js the toolbar's create button calls _createFirst(), the arrow is drawn from two items and opens the menu create (actionMenu lists createItems.slice(1)); the compact list's «+» sends the only item or opens create-all (every item); index.js _createFirst is that one rule (the first create item, null without items) for the toolbar's button, the compact «+» and the empty state's create action (sf-empty-state-action create called requestCreateIntent() and sent null whatever the host gave: acceptance return R1); setToolbarActions and setCreateItems call _listHeadChanged, the list head's hook (sf-view js/head.js _watchTable); the row key handler reads the direction for a tree row's arrows. component.json: the create event's and requestCreateIntent's words. Contract test view-round-35; browser probe view-head-host-actions (the bare table's create button and the empty state's, under the list head and bare, too). 1.43.0 is taken by view rounds 32 and 33 (round/view-r32-larena, round/view-r33, not on this branch), hence 1.44.0 from 1.42.1.",
       "evidence": "control/evidence/2026-12-08-view-r35-list-head-host/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.43.0",
+      "recorded_on": "2026-12-07",
+      "change": "minor",
+      "consumer": "Nothing changes without the new value. creatable=\"empty\" (Larena «Файлы», F6, msg-6e0c60b93f794a5cb975): the create action stands in the empty list alone, no button in the table's toolbar, for a screen whose head already carries it; the press raises the same create intent.",
+      "summary": "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings creatable is an enum true, false, empty (the manifest a string of the same values); index.js createPlace() (both, empty, none) feeds the template's creatable (the toolbar's button) and emptyBrick (the empty list's); docs/docs.md «Кнопка создания только в пустом списке».",
+      "evidence": "control/evidence/2026-12-07-view-r32-larena/README.md"
     },
     {
       "unit": "smart.view-table",
@@ -821,6 +839,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.37.0",
+      "recorded_on": "2026-12-07",
+      "change": "minor",
+      "consumer": "Nothing changes without the new value. modal=\"false\" (Larena msg-f515673090f542239edd): a panel that never blocks the page beside it -- where it does not dock it floats at the inline end without a scrim, presses reach the page (an object menu, a tree), Tab goes on to the page, the page scrolls; the cross and Escape close it as before, its title takes the focus when it opens and the focus goes back to the opener when it closes. A full-screen panel (panel-size full, a phone) stays a window. Fixed on the way: a panel a page opens later (open=\"false\", then open) now gives its title the focus as one open from the start does (the watch ran on the first render only). A value with no break in it (a URL, a path) wraps inside its field: at 390 it ran past the panel and, right to left in a desktop browser, scrolled the panel's hidden scroller 14 px sideways (round 32 acceptance D1). «Изменить» of another group over unsaved entries no longer drops them without a word (Larena save-placement study §3): the edited group asks in place of its Save, «Сохранить изменения в «Доставка»?» with «Сохранить» (saves, then opens the other group), «Не сохранять» (the group's cancel event, then opens it) and «Отмена» (keeps editing; Esc too); nothing typed, the other group opens as before. Acceptance returns D2 and D3: in a group edited in the card's own form the question spans the group as after an sf-form (it sat in the label column, 160 px of 452, its answers wrapped inside themselves); after «Сохранить» of the question that did not apply (a conflict, the host unavailable, its confirmation declined) the focus is on the «Сохранить» of the group still edited, not on the page body.",
+      "summary": "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text. Acceptance returns: default.css .sf-property-view-group > .sf-property-view-switch grid-column 1 / -1 (D2: the question was a cell of the own form's label column); index.js _focusSaveOfEdit from _openSwitchTarget and cancelConfirmation, _focusSwitchAfterRender {save} gives the focus to the edited group's Save (the bar's or its sf-form's) when nothing else took it (D3).",
+      "evidence": "control/evidence/2026-12-07-view-r32-larena/README.md"
     },
     {
       "unit": "smart.view-properties",

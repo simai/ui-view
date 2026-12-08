@@ -363,6 +363,21 @@ receives.
   person whose choices come with the field (`options`) is chosen from that
   list where the port has no `field-options`. «Изменить всё» is in «⋯»; a press
   on a long value opens its group with the focus on that field.
+- **Another group's «Изменить» over unsaved entries** (since 1.37.0): the
+  edited group asks in place of its «Сохранить» — «Сохранить изменения в
+  «Доставка»?» with three answers. «Сохранить» saves the group and opens the
+  other one once the save applies (a refusal, a conflict or the host's
+  confirmation keeps the edit where it is); «Не сохранять» drops the entries
+  with the group's `cancel` event (`scope: "group"`) and opens the other
+  group; «Отмена» (or Esc) keeps editing and gives the focus back to the
+  pressed «Изменить». The question takes the focus on «Сохранить»; after a
+  save that did not apply (a conflict, the host unavailable, its confirmation
+  declined) the focus is on the «Сохранить» of the group still edited. The
+  question spans its group in the card's own form as after an `sf-form`. Nothing
+  typed, the other group opens at once, as before. `answerSwitch("save" |
+  "discard" | "cancel")` answers it from a script. The SIMAI Framework
+  `sf-confirm` answers yes or no only, so the three answers are the card's
+  own markup in the inline question's look (C166).
 - **Ground**: in a panel the groups are white areas on the panel's grey; a
   record that is the page draws the same grey ground itself
   (`--sf-surface-area`, since 1.33.0, VL-85). Placed inside another component
@@ -415,7 +430,22 @@ receives.
 - **Beside the list**: from 64rem a panel docks beside an element marked
   `data-sf-drawer-dock-host` — no scrim, the list stays usable, a press on
   another row, board card or calendar event opens that record in the same
-  panel. `modal="true"` keeps the scrim. Alt+↓ / Alt+↑ raise
+  panel. `modal="true"` keeps the scrim.
+- **No scrim** (`modal="false"`, since 1.37.0): a panel that never blocks the
+  page beside it -- an object menu, a tree or a list next to the card stays
+  usable while it is open (Larena's «Страницы»). Where it does not dock it
+  floats at the inline end without a scrim: presses reach the page, Tab goes on
+  from the panel to the page, the page scrolls. The cross and Escape close it
+  as before; its title takes the focus when it opens (a modeless panel is
+  handed none by sf-drawer), and the focus goes back to what opened it when it
+  closes (since 1.37.0 also for a panel a page opens after its first render,
+  `open="false"` and then open). A full-screen panel (`panel-size="full"`, and a phone) stays a window
+  over the page.
+
+  ```html
+  <sf-view-properties panel modal="false" record-id="s1" collection="sections"></sf-view-properties>
+  ```
+- Alt+↓ / Alt+↑ raise
   `sf-view-properties-step {direction}`. A host that announces
   `record-neighbours` names the neighbour over its current view (filters,
   search, sort): `record.neighbours {record_id, collection}` answered

@@ -349,6 +349,9 @@ class SfTable extends TableElement {
             // The create button and its menu of kinds, inside actions: a data view
             // turns it off for a host on port 1.10.0 that does not announce
             // create-record, so nothing is offered that nobody would answer.
+            // creatable="empty" (view round 32, Larena msg-6e0c60b93f794a5cb975):
+            // the empty list's button alone, for a screen whose head already
+            // carries the create action (createPlace()).
             creatable: {type: Boolean, default: true},
             // The button that saves the filter as a template. A data view turns it
             // off when the host keeps no saved views: a template saved there went
@@ -8797,7 +8800,7 @@ class SfTable extends TableElement {
             return {kind, size, headingLevel, title: "", text: "", icon: context.reset === "filters" ? "filter_alt_off" : "",
                 actions: [{id: "reset-query", text: this.text(key), appearance: "outline"}]};
         }
-        const creatable = this.getBooleanAttr("actions", true) && this.getBooleanAttr("creatable", true);
+        const creatable = this.createPlace() !== "none";
         return {kind, size, headingLevel, title: this.getAttribute("empty-text") || "", text: this.getAttribute("empty-description") || "",
             actions: creatable ? [{id: "create", text: this.text("createText", "create-text")}] : []};
     }
@@ -8899,6 +8902,16 @@ class SfTable extends TableElement {
         return (attribute && this.getAttribute(attribute)) || pageText(TABLE_TEXT, key, this);
     }
 
+    // Where the create action stands (view round 32): "both" -- the toolbar's
+    // button and the empty list's (the default, creatable on); "empty" -- the
+    // empty list's alone (creatable="empty"); "none" -- neither (creatable
+    // off, or actions off).
+    createPlace() {
+        if (!this.getBooleanAttr("actions", true)) return "none";
+        if (String(this.getAttribute("creatable") ?? "").trim().toLowerCase() === "empty") return "empty";
+        return this.getBooleanAttr("creatable", true) ? "both" : "none";
+    }
+
     templateContext() {
         this._readResponsiveWidthNow();
         this._renderedCramped = this.columnsAreCramped;
@@ -8906,6 +8919,8 @@ class SfTable extends TableElement {
 
         return this.createTemplateContext({
             ...props,
+            // The toolbar's create button: not with creatable="empty".
+            creatable: this.createPlace() === "both",
             component: this,
             list: this._renderedList = this.isList,
             // The list's toolbar is the compact one, unless the person chose

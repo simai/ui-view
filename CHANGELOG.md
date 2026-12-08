@@ -18,6 +18,59 @@ up). Each component.json says the same under `x-decisions`
 
 ## Unreleased
 
+View round 32 on round/view-r32-larena (from `main` bf630f3 = view 1.25.0),
+over the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
+Two new setting values, nothing changes without them, hence a minor.
+Evidence: ui-control `control/evidence/2026-12-07-view-r32-larena`.
+
+- `sf-view-properties` 1.37.0: `modal="false"` (Larena «Страницы»,
+  msg-f515673090f542239edd): a panel that never blocks the page beside it.
+  Where it does not dock it floats at the inline end without a scrim; presses
+  reach the page (an object menu, a tree), Tab goes on to the page, the page
+  scrolls. The cross and Escape close it as before; its title takes the focus
+  when it opens and the focus goes back to what opened it. A full-screen panel
+  (`panel-size="full"`, a phone) stays a window. Fixed on the way: a panel a
+  page opens after its first render (`open="false"`, then open) gives its
+  title the focus as one open from the start does (the watch saw the first
+  render only). Probe `property-view-modeless`.
+- `sf-view-table` 1.43.0: `creatable="empty"` (Larena «Файлы», UX acceptance
+  F6, msg-6e0c60b93f794a5cb975): the create action in the empty list alone, no
+  button in the table's toolbar, for a screen whose head already carries it;
+  the press raises the same create intent. `true` (the default) and `false`
+  are unchanged. Probe `table-create-empty-only`.
+- Right to left on a phone (DEV study 2026-12-05 §7, the record's group card
+  past the right edge at 390, ar): the study's short values were fixed in view
+  1.24.1 (round 28). A value with no break in it (a URL, a path) still ran past
+  its field (acceptance D1: 609 px in 326, the panel's hidden scroller 638 in
+  352) and, right to left in a desktop browser, scrolled that scroller 14 px
+  sideways, every card 2 px past the right edge: `sf-view-properties` 1.37.0
+  wraps a field's value anywhere (its cell's own rule; the Framework renderers
+  set nothing against it). Probe `property-view-rtl-phone` (390 touch and
+  desktop browser, 1440; a long value; the panel's scrollers, overflow hidden
+  included, hold nothing sideways; right to left mirrors left to right).
+- `sf-view-properties` 1.37.0, another group's «Изменить» over unsaved
+  entries (Larena save-placement study 2026-12-07 §3: the typed text was
+  dropped, no question, no cancel event): the edited group asks in place of
+  its «Сохранить», «Сохранить изменения в «Доставка»?» — «Сохранить» saves and
+  then opens the other group, «Не сохранять» sends the group's
+  `sf-view-properties-cancel` and opens it, «Отмена» (and Esc) keeps editing.
+  Nothing typed, the group switches as before. Three answers, so the card's
+  own markup in the inline question's look (`sf-confirm` answers yes or no
+  only). Probe `property-view-switch-dirty` (1440, 768, 390 touch, light and
+  dark; real presses, Tab and Enter, Esc).
+- `sf-view-properties` 1.37.0, acceptance returns D2 and D3 of that question
+  (ui-control `control/evidence/2026-12-07-view-r32-reaccept`). D2: in a group
+  edited in the card's own form (a field `sf-form` does not draw, or «Изменить»
+  pressed before `sf-form` is defined) the question sat in the label column,
+  160 px of a 452 px group at 1440 and of 396 px at 768, «Не сохранять» on two
+  lines 64 px high beside 40 px answers; it spans the group now, as after an
+  `sf-form`. D3: after «Сохранить» of the question that did not apply (a
+  conflict, the host unavailable, its confirmation declined) the focus fell to
+  the page body; it goes to the «Сохранить» of the group still edited. The
+  probe gains the own form (1440, 768, 390; left to right and right to left)
+  and the answers that do not apply. Evidence: ui-control
+  `control/evidence/2026-12-08-view-r32-item4-returns`.
+
 View round 34 on round/view-r34 (from `main` 9050c1c = view 1.25.0), over
 the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`). A
 new attribute, nothing changes without it, hence a minor; no port change.
@@ -107,6 +160,23 @@ still lacked under `head="list"`. Evidence: ui-control
 - Contract test `view-round-35`; probes `view-head-host-actions` and
   `view-tree-list-head` (1440, 768, 390; ltr, rtl; light, dark; real presses
   and keys).
+
+Rounds 32 and 34 to 35 joined on round/view-r32-r35-joined: round 32
+(round/view-r32-larena e3a7a54) merged into rounds 34, 34-D1 and 35
+(round/view-r35-rebased b787fc4); both were cut from view 1.25.0 and neither
+held the other. No code beyond the two lines. Evidence: ui-control
+`control/evidence/2026-12-08-view-r32-r35-joined`.
+
+- `sf-view-table` 1.45.0: the one number above the two round branches.
+  1.43.0 (round 32, `creatable="empty"`) and 1.44.0 (round 35, the create
+  button) were both cut from 1.42.1, each on a line without the other; both
+  stay journalled, 1.45.0 is the first version that holds both. Where they
+  meet: with `creatable="empty"` the empty list's «Создать» is the only one
+  the table draws, and it asks, as every «Создать» since 1.44.0, for the
+  first create item, `null` without items.
+- `sf-view-properties` stays 1.37.0, as round 32 set it (rounds 34 and 35
+  did not touch the card); `sf-view` stays 1.50.0, as round 35 set it (round
+  32 did not touch the view).
 
 ## 1.25.0 — 2026-12-07
 

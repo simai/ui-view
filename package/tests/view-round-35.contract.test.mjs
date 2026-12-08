@@ -254,17 +254,29 @@ test('4: «Создать» creates the first item, the arrow lists the rest', (
 });
 
 test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described and probed', () => {
-  for (const [folder, version] of [['view', '1.50.0'], ['view-table', '1.44.0']]) {
+  // sf-view-table moved on: 1.45.0 is the one number above this round's 1.44.0 and
+  // view round 32's 1.43.0, both cut from 1.42.1 and joined on
+  // round/view-r32-r35-joined; 1.44.0 stays journalled with its migration.
+  for (const [folder, version, current] of [['view', '1.50.0', '1.50.0'], ['view-table', '1.44.0', '1.45.0']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
-    assert.equal(component.version, version);
-    assert.equal(manifest.version, version);
-    const entry = component['x-history'][0];
+    assert.equal(component.version, current);
+    assert.equal(manifest.version, current);
+    assert.equal(component['x-history'][0].version, current);
+    const entry = component['x-history'].find((one) => one.version === version);
     assert.deepEqual([entry.version, entry.kind], [version, 'minor']);
     assert.match(entry.evidence, /2026-12-08-view-r35-list-head-host/u);
-    assert.equal(component['x-registry'].compatibility.migrations.at(-1).to, version);
-    assert.equal(manifest.compatibility.migrations.at(-1).to, version);
+    assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.to === version));
+    assert.ok(manifest.compatibility.migrations.some((one) => one.to === version));
+    assert.equal(component['x-registry'].compatibility.migrations.at(-1).to, current);
+    assert.equal(manifest.compatibility.migrations.at(-1).to, current);
   }
+  // The joined number: above both round branches, the two entries under it in order.
+  const table = json('src/smart/view-table/component.json');
+  assert.deepEqual(table['x-history'].slice(0, 4).map((one) => one.version), ['1.45.0', '1.44.0', '1.43.0', '1.42.1']);
+  const joined = table['x-registry'].compatibility.migrations.at(-1);
+  assert.deepEqual([joined.from, joined.to], ['1.44.0', '1.45.0']);
+  for (const branch of ['round/view-r32-larena', 'round/view-r35-rebased']) assert.ok(joined.changes.some((change) => change.includes(branch)), branch);
   const docs = read('src/smart/view/docs.md');
   assert.match(docs, /\*\*Действия страницы в «⋯»\*\* \(с версии 1\.50\.0\)/u);
   assert.match(docs, /отправляется\s+всегда и первым, и его можно отменить \(с версии 1\.50\.0\)/u);
