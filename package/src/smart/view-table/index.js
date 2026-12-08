@@ -469,11 +469,13 @@ class SfTable extends TableElement {
         this._windowed = false;
         this._rowHeight = 0;
         // The empty state's actions: retry and create are the table's own;
-        // anything else (the data view's query reset) goes on up.
+        // anything else (the data view's query reset) goes on up. Its
+        // «Создать» asks what the toolbar's does (_createFirst): the first
+        // create item, null without items; it has no arrow.
         this.addEventListener("sf-empty-state-action", (event) => {
             const id = event.detail?.id;
             if (id === "retry") { event.stopPropagation(); this.requestRetry(); }
-            else if (id === "create") { event.stopPropagation(); this.requestCreateIntent(); }
+            else if (id === "create") { event.stopPropagation(); this._createFirst(); }
             else if (id === "reset-query") { event.stopPropagation(); this.resetQuery(this._emptyContext?.reset ?? "both"); }
         });
         this._portalContainer = null;
@@ -1115,6 +1117,13 @@ class SfTable extends TableElement {
         }
         this.emitTableEvent('create', Object.freeze({item: itemId}));
         return {outcome: "applied"};
+    }
+
+    // Every «Создать» of the table that is one press -- the toolbar's button,
+    // the compact list's «+» with a single item, the empty state's button --
+    // asks for the same thing: the first create item, null without items.
+    _createFirst() {
+        return this.requestCreateIntent(this.state.createItems?.[0]?.id ?? null);
     }
 
     // The actions of the view itself, set by the host: the toolbar's control is

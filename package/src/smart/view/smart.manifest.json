@@ -2179,7 +2179,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "1ed13fa4a991454247b9f8f0ef2537bbc5536d08e94341a9c972a4af8702d0e1"
+        "sha256": "f424c2ebb1885f160e4308e10ef9cdcabd8ac9e913529bdf21d413a41a2404e9"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

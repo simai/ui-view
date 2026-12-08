@@ -1495,7 +1495,7 @@
       "canonical": true
     },
     "sf-view-table-create": {
-      "summary": "The create button or one of its kinds, vocabulary §5 create {item}: the button sends the first create item (null without items), its arrow the others (since 1.44.0; before, the button sent null and the arrow listed them all). The old name sf-table-create-intent follows once with its old detail until 2027-01-01 (aliases.json).",
+      "summary": "The create button or one of its kinds, vocabulary §5 create {item}: the button sends the first create item (null without items), its arrow the others; the empty state's «Создать» sends what the button does (since 1.44.0; before, both sent null and the arrow listed them all). The old name sf-table-create-intent follows once with its old detail until 2027-01-01 (aliases.json).",
       "payload": {
         "type": "object",
         "required": [],
@@ -3163,7 +3163,7 @@
         "from": "1.42.1",
         "to": "1.44.0",
         "changes": [
-          "view round 35: js/templates/default.js the toolbar's create button calls requestCreateIntent(createItems[0]?.id ?? null), the arrow is drawn from two items and opens the menu create (actionMenu lists createItems.slice(1)); the compact list's «+» sends the only item or opens create-all (every item); setToolbarActions and setCreateItems call _listHeadChanged, the list head's hook (sf-view js/head.js _watchTable); the row key handler reads the direction for a tree row's arrows. component.json: the create event's and requestCreateIntent's words. Contract test view-round-35; browser probe view-head-host-actions (the bare table's create button too). 1.43.0 is taken by view rounds 32 and 33 (round/view-r32-larena, round/view-r33, not on this branch), hence 1.44.0 from 1.42.1."
+          "view round 35: js/templates/default.js the toolbar's create button calls _createFirst(), the arrow is drawn from two items and opens the menu create (actionMenu lists createItems.slice(1)); the compact list's «+» sends the only item or opens create-all (every item); index.js _createFirst is that one rule (the first create item, null without items) for the toolbar's button, the compact «+» and the empty state's create action (sf-empty-state-action create called requestCreateIntent() and sent null whatever the host gave: acceptance return R1); setToolbarActions and setCreateItems call _listHeadChanged, the list head's hook (sf-view js/head.js _watchTable); the row key handler reads the direction for a tree row's arrows. component.json: the create event's and requestCreateIntent's words. Contract test view-round-35; browser probe view-head-host-actions (the bare table's create button and the empty state's, under the list head and bare, too). 1.43.0 is taken by view rounds 32 and 33 (round/view-r32-larena, round/view-r33, not on this branch), hence 1.44.0 from 1.42.1."
         ]
       }
     ]
@@ -3174,11 +3174,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "d46eaaddc91d113ff46b1bdfcac4b2a43a3c3b94e5397b84b74bc763cfd3869d"
+        "sha256": "b32e34a688390090ba6ef6d3a3826002960041833f4dd5d43c970cb84314a011"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "6c9e4ad3614c025c0af796c48027cbfefaaa7895e7d88b4c76dab7a24392c6e9"
+        "sha256": "d697224018237e0111a61ead0b82175df75d8f655563e882a0e59d203b2b4f7a"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
@@ -3194,7 +3194,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "91404b4cf82197c36539392f32c291fb00949a1fc66b5b421763658e6dd0d09e"
+        "sha256": "46e930d140326158fc4cd1c09c3d171e64128e5fe9151d8eb15c3b1bc17eb025"
       },
       {
         "path": "src/smart/pagination/index.js",

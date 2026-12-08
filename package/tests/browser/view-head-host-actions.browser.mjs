@@ -38,6 +38,10 @@
 //    item null and listed them all): none -- null, no arrow; one -- that
 //    item, no arrow; two -- the first, the arrow lists the second; the
 //    compact list's «+» sends the only item or lists them all.
+//    Pages E (an empty list, 0 records, under the list head and on a bare
+//    table): the «Создать» of the table's empty state asks for the same: no
+//    items -- null; one -- that item; two -- the first (acceptance return R1:
+//    it sent item null whatever the host gave). It has no arrow.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -62,7 +66,7 @@ const HREF = '/removed?from=menu';
 const OWN = ['Настройки полей записи', 'Права доступа', 'Экспорт'];
 const HOST = [{id: 'import', label: 'Загрузить из файла', icon: 'upload'}, {id: 'removed', label: 'Удалённые', icon: 'delete', href: HREF}, {id: 'export', label: 'Выгрузка хоста'}];
 const KINDS = [{id: 'order', name: 'Создать заказ'}, {id: 'section', name: 'Создать раздел'}];
-const PAGE = ({theme, dir, perms, card, head, key}) => `<!doctype html>
+const PAGE = ({theme, dir, perms, card, head, key, rows = 16}) => `<!doctype html>
 <html lang="ru" dir="${dir}" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
@@ -83,7 +87,7 @@ ${card ? '<sf-view-properties id="c" aria-label="Заказ" size="1/2" mode="au
 <script>
 (function(){
   var COLS=[{key:'title',label:'Заказ',role:'title'},{key:'client',label:'Клиент'},{key:'amount',label:'Сумма'}];
-  var ROWS=[];for(var i=0;i<16;i++)ROWS.push({id:'h'+i,revision:'1',actions:['view'],title:'Заказ №'+(3001+i),client:['ООО «Ромашка»','ИП Сидоров','АО «Вектор»'][i%3],amount:(1000+i*70)+' ₽'});
+  var ROWS=[];for(var i=0;i<${rows};i++)ROWS.push({id:'h'+i,revision:'1',actions:['view'],title:'Заказ №'+(3001+i),client:['ООО «Ромашка»','ИП Сидоров','АО «Вектор»'][i%3],amount:(1000+i*70)+' ₽'});
   var view=document.getElementById('v'),table=view.querySelector('sf-view-table'),card=document.getElementById('c');
   // What the page heard, kept across a navigation; what the host refuses.
   window.heard=JSON.parse(sessionStorage.getItem('heard')||'[]');window.refuse={};window.raised=[];
@@ -137,6 +141,7 @@ const row = (page, label) => page.locator(`${MENU} .sf-context-menu--open .sf-co
 const labels = (menu) => (menu?.rows ?? []).map((one) => (one.divider ? '—' : one.label));
 const heard = (page) => page.evaluate(() => window.heard.map((one) => ({...one})));
 const raised = (page) => page.evaluate(() => window.raised.splice(0));
+const kindsOpenOn = (page) => page.evaluate(() => [...document.querySelectorAll('sf-menu-context .sf-context-menu--open .sf-context-menu-item-label')].filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()));
 const shown = (page, selector) => page.evaluate((query) => {
   const node = document.querySelector(query);
   return Boolean(node && node.getClientRects().length && node.getBoundingClientRect().width > 0);
@@ -172,8 +177,9 @@ try {
         page.on('console', (message) => { if (message.type() === 'error') errors.push(`${name} error: ${message.text()}`); });
         page.on('response', (response) => { if (response.status() >= 400) errors.push(`${name} ${response.status()} ${response.url()}`); });
         await page.goto(`${ORIGIN}/`);
-        await page.waitForFunction((bare) => document.querySelectorAll('#v sf-view-table :is(tr, li)[data-row-id], #v sf-view-table [data-record-id]').length > 0
-          && (bare || document.querySelector('#v .sf-view-head-search input')?.getClientRects().length), options.head === false, {timeout: 45000}).catch(() => errors.push(`${name}: the list did not come`));
+        await page.waitForFunction(([bare, empty]) => (empty ? document.querySelector('#v sf-view-table [class*="sf-placeholder__actions"] button')?.getClientRects().length > 0
+          : document.querySelectorAll('#v sf-view-table :is(tr, li)[data-row-id], #v sf-view-table [data-record-id]').length > 0)
+          && (bare || document.querySelector('#v .sf-view-head-search input')?.getClientRects().length), [options.head === false, options.rows === 0], {timeout: 45000}).catch(() => errors.push(`${name}: the list did not come`));
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(400);
         await settle(page);
@@ -450,6 +456,30 @@ try {
       summary.bare = {none: bare.none?.[0]?.item, one: bare.one?.[0]?.item, two: bare.two?.[0]?.item, listed: bare.listed};
       await d.keyboard.press('Escape');
       await d.close();
+
+      // ---------- E: the empty state's «Создать» (0 records), under the list head and on a bare table ----------
+      summary.empty = {};
+      for (const withHead of [true, false]) {
+        const e = await open(withHead ? 'E-head' : 'E-bare', {perms: {}, head: withHead, rows: 0});
+        const own = e.locator('#v sf-view-table [class*="sf-placeholder__actions"] button');
+        const sent = [];
+        for (const count of [0, 1, 2]) {
+          await e.evaluate((items) => document.querySelector('#v sf-view-table').setCreateItems(items), KINDS.slice(0, count));
+          await settle(e);
+          await raised(e);
+          if (await own.count() !== 1) { fail('E', 'the empty state does not hold one «Создать»', {head: withHead, count, buttons: await own.count()}); sent.push('(no button)'); continue; }
+          await own.first().click({timeout: 8000}).catch(() => fail('press', 'a control could not be pressed'));
+          await e.waitForTimeout(300);
+          const asked = await raised(e);
+          const wanted = count ? KINDS[0].id : null;
+          sent.push(asked.length === 1 ? asked[0].item : asked);
+          if (!(asked.length === 1 && asked[0].intent === 'view.create_record' && asked[0].item === wanted)) fail('E', 'the empty state\'s «Создать» does not ask for the first create item', {head: withHead, count, wanted, asked});
+          if ((await kindsOpenOn(e)).length) fail('E', 'the empty state\'s «Создать» opened a menu', {head: withHead, count});
+          await e.keyboard.press('Escape');
+        }
+        summary.empty[withHead ? 'head' : 'bare'] = sent;
+        await e.close();
+      }
 
       if (errors.length) failures.push({...label, errors});
       if (load === 1) results.push(summary);

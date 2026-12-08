@@ -96,6 +96,14 @@ still lacked under `head="list"`. Evidence: ui-control
   the only item or lists them all. **A host that gives create items to a
   table with its own toolbar and reads `null` from the button now reads the
   first item.** (1.43.0 is view rounds 32 and 33's.)
+- `sf-view-table` 1.44.0, acceptance return R1: the «Создать» of the table's
+  empty state (no records) asks for the same as the toolbar's button and the
+  list head's: the first create item, `null` without items. It called
+  `requestCreateIntent()` and sent `null` whatever the host gave, so an empty
+  list under the list head held two «Создать» asking for different things.
+  One rule now (`_createFirst`) for the toolbar's button, the compact «+»
+  with one item and the empty state's button; that button has no arrow (the
+  other kinds are in the toolbar's or the list head's arrow).
 - Contract test `view-round-35`; probes `view-head-host-actions` and
   `view-tree-list-head` (1440, 768, 390; ltr, rtl; light, dark; real presses
   and keys).

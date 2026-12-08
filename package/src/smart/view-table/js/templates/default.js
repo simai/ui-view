@@ -113,7 +113,7 @@ function renderListToolbar(context) {
                             aria-label=${context.createText}
                             @click=${(e) => (state.createItems?.length > 1
                                 ? context.component.openContextMenu(e, {type: 'bottom', menu: 'create-all'})
-                                : context.component.requestCreateIntent(state.createItems?.[0]?.id ?? null))}
+                                : context.component._createFirst())}
                     ></sf-button-icon>` : nothing}
             </div>
             ${active.length ? html`
@@ -300,7 +300,7 @@ function renderToolbar(context) {
                                         scheme="primary"
                                         text=${context.createText}
                                         segment=${state.createItems?.length > 1 ? 'start' : nothing}
-                                        @click=${() => context.component.requestCreateIntent(state.createItems?.[0]?.id ?? null)}
+                                        @click=${() => context.component._createFirst()}
                                 ></sf-button>
                                 ${state.createItems?.length > 1 ? html`
                                     <sf-button-icon

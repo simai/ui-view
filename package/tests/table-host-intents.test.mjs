@@ -13,7 +13,8 @@ function method(text, signature, next) {
 }
 
 const setCreateItems = new Function('items', method(source, 'setCreateItems(items = [])', 'requestCreateIntent('));
-const requestCreateIntent = new Function('itemId = null', method(source, 'requestCreateIntent(itemId = null)', '// The actions of the view itself'));
+const requestCreateIntent = new Function('itemId = null', method(source, 'requestCreateIntent(itemId = null)', '// Every «Создать» of the table'));
+const createFirst = new Function(method(source, '_createFirst()', '// The actions of the view itself'));
 const setToolbarActions = new Function('items = []', method(source, 'setToolbarActions(items = [])', 'getToolbarActions('));
 const getToolbarActions = new Function(method(source, 'getToolbarActions()', '// A link out of the table'));
 const isSameSiteHref = new Function('href = ""', method(source, 'isSameSiteHref(href = "")', '// The event carries the id'));
@@ -28,7 +29,7 @@ function table() {
         state: {createItems: [], toolbarActions: [], sort: {key: null, direction: null}},
         set(patch) { Object.assign(this.state, patch); return this; },
         emitTableEvent(name, detail) { this.events.push({name: `sf-view-table-${name}`, detail}); return true; },
-        setCreateItems, requestCreateIntent, getSort, setSort, toggleSort,
+        setCreateItems, requestCreateIntent, _createFirst: createFirst, getSort, setSort, toggleSort,
         setToolbarActions, getToolbarActions, isSameSiteHref,
     };
 }
@@ -53,9 +54,30 @@ test('create button and menu items emit a create intent with the chosen item', (
 test('toolbar wires the create button and renders the arrow only with more items than the first', () => {
     // View round 35 (sf-view-table 1.44.0, C119): the button creates the first
     // item (null without items), the arrow lists the rest.
-    assert.match(template, /@click=\$\{\(\) => context\.component\.requestCreateIntent\(state\.createItems\?\.\[0\]\?\.id \?\? null\)\}/);
+    assert.match(template, /@click=\$\{\(\) => context\.component\._createFirst\(\)\}/);
     assert.match(template, /state\.createItems\?\.length > 1 \? html`\s*<sf-button-icon/);
     assert.match(template, /menu: 'create'/);
+});
+
+test('every one-press create of the table asks for the first create item, null without items', () => {
+    // View round 35, acceptance return R1: the empty state's «Создать» sent
+    // item null whatever the host gave; the toolbar's button, the compact
+    // list's «+» with one item and the empty state's button share one rule.
+    for (const [items, wanted] of [
+        [[], null],
+        [[{id: 'order', name: 'Заказ'}], 'order'],
+        [[{id: 'order', name: 'Заказ'}, {id: 'section', name: 'Раздел'}], 'order'],
+    ]) {
+        const owner = table();
+        owner.setCreateItems(items);
+        assert.deepEqual(owner._createFirst(), {outcome: 'applied'});
+        assert.deepEqual(owner.events, [{name: 'sf-view-table-create', detail: {item: wanted}}], `${items.length} create items`);
+    }
+    // The three places call it and nothing else decides the item.
+    assert.match(source, /else if \(id === "create"\) \{ event\.stopPropagation\(\); this\._createFirst\(\); \}/);
+    assert.equal(template.split('context.component._createFirst()').length - 1, 2);
+    assert.doesNotMatch(template, /requestCreateIntent\(/);
+    assert.equal(source.split('createItems?.[0]?.id ?? null').length - 1, 1, 'the rule is written once');
 });
 
 test('header sort cycles asc, desc, none and reports intent only', () => {

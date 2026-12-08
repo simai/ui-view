@@ -10,7 +10,8 @@
 //    move window's top level undrawn (fixed here).
 // 4. «Создать»: the button creates the first create item and the arrow lists
 //    the rest (owner decision C119, register VL-05), in the list head and,
-//    since sf-view-table 1.44.0, in the table's own toolbar.
+//    since sf-view-table 1.44.0, in the table's own toolbar and in the
+//    table's empty state (acceptance return R1: one rule, _createFirst).
 // The behaviour is held in a browser by
 // tests/browser/view-head-host-actions.browser.mjs; the tree under the list
 // head (item 3) by tests/browser/view-tree-list-head.browser.mjs.
@@ -222,11 +223,21 @@ test('4: «Создать» creates the first item, the arrow lists the rest', (
   assert.match(head, /this\._create\(this\.createItems\[0\]\?\.id \?\? null\);/u);
   assert.match(head, /set\(create, "menu", menu\.length > 1 \? JSON\.stringify\(menu\.slice\(1\)\) : null\);/u);
   // The table's own toolbar, aligned in 1.44.0.
-  assert.match(template, /segment=\$\{state\.createItems\?\.length > 1 \? 'start' : nothing\}\s+@click=\$\{\(\) => context\.component\.requestCreateIntent\(state\.createItems\?\.\[0\]\?\.id \?\? null\)\}/u);
+  assert.match(template, /segment=\$\{state\.createItems\?\.length > 1 \? 'start' : nothing\}\s+@click=\$\{\(\) => context\.component\._createFirst\(\)\}/u);
   assert.match(template, /\$\{state\.createItems\?\.length > 1 \? html`\s*<sf-button-icon/u);
-  assert.doesNotMatch(template, /requestCreateIntent\(null\)/u, 'no button sends null while the host gave kinds');
+  assert.doesNotMatch(template, /requestCreateIntent\(/u, 'no button of the template decides the item itself');
   // The compact list's «+»: the only item, or the menu of them all.
-  assert.match(template, /state\.createItems\?\.length > 1\s+\? context\.component\.openContextMenu\(e, \{type: 'bottom', menu: 'create-all'\}\)\s+: context\.component\.requestCreateIntent\(state\.createItems\?\.\[0\]\?\.id \?\? null\)/u);
+  assert.match(template, /state\.createItems\?\.length > 1\s+\? context\.component\.openContextMenu\(e, \{type: 'bottom', menu: 'create-all'\}\)\s+: context\.component\._createFirst\(\)/u);
+  // One rule for every one-press «Создать» of the table, the empty state's
+  // too (acceptance return R1: it sent item null whatever the host gave).
+  const createFirst = new Function(body(table, '_createFirst()'));
+  for (const [items, wanted] of [[[], null], [[{id: 'order'}], 'order'], [[{id: 'order'}, {id: 'section'}], 'order']]) {
+    const sent = [];
+    createFirst.call({state: {createItems: items}, requestCreateIntent(id) { sent.push(id); }});
+    assert.deepEqual(sent, [wanted], `${items.length} create items`);
+  }
+  assert.match(table, /else if \(id === "create"\) \{ event\.stopPropagation\(\); this\._createFirst\(\); \}/u);
+  assert.doesNotMatch(table, /this\.requestCreateIntent\(\);/u, 'no «Создать» sends null while the host gave kinds');
   const actionMenu = new Function('menu', table.split('    actionMenu(menu) {')[1].split('\n    // Opens one of the action menus')[0].trim().replace(/\}\s*$/u, ''));
   const asked = [];
   const owner = {state: {createItems: [{id: 'order', name: 'Заказ'}, {id: 'section', name: 'Раздел'}, {id: 'file', name: 'Из файла'}]},
