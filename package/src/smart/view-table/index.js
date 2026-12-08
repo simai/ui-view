@@ -1088,8 +1088,13 @@ class SfTable extends TableElement {
             @sf-bulk-actions-clear=${() => { this._bulkAll = false; this.clearSelection(); }}></sf-bulk-actions>`;
     }
 
-    // Items for the create split button menu. Choosing one (or the main
-    // button, with item null) emits sf-table-create-intent; the host opens its form.
+    // The kinds of creation the host offers. The create button creates the
+    // first of them and its arrow lists the rest (owner decision C119: the
+    // main action is not repeated in the menu; register VL-05; the port:
+    // "the chosen kind, or null when there is only one"), as the list head
+    // of sf-view does -- until view round 35 the button sent item null and
+    // the arrow listed them all. Without items the button sends item null;
+    // with one there is no arrow. The compact list's «+» lists them all.
     setCreateItems(items = []) {
         if (!Array.isArray(items) || Array.from(items).some((item) =>
             !item || typeof item !== 'object'
@@ -1098,7 +1103,9 @@ class SfTable extends TableElement {
             || Object.keys(item).some((key) => key !== 'id' && key !== 'name'))) {
             throw new TypeError('Create items require opaque id and name only');
         }
-        return this.set({createItems: items.map(({id, name}) => ({id, name}))});
+        const result = this.set({createItems: items.map(({id, name}) => ({id, name}))});
+        this._listHeadChanged?.();
+        return result;
     }
 
     requestCreateIntent(itemId = null) {
@@ -1124,11 +1131,15 @@ class SfTable extends TableElement {
             || Object.keys(item).some((key) => !['id', 'label', 'icon', 'href'].includes(key)))) {
             throw new TypeError('Toolbar actions require id and label, and an optional icon and same-site href');
         }
-        return this.set({
+        const result = this.set({
             toolbarActions: items.map(({id, label, icon, href}) => ({
                 id, label, ...(icon ? {icon} : {}), ...(href ? {href} : {}),
             })),
         });
+        // Under sf-view head="list" the list head draws these in its «⋯»
+        // (view round 35): it is told when they change after it was drawn.
+        this._listHeadChanged?.();
+        return result;
     }
 
     getToolbarActions() {
@@ -1219,10 +1230,12 @@ class SfTable extends TableElement {
                 },
             };
         }
-        if (menu === 'create') {
+        if (menu === 'create' || menu === 'create-all') {
             const createItems = this.state.createItems || [];
+            // The arrow of the split button: the main button is the first.
+            const listed = menu === 'create' ? createItems.slice(1) : createItems;
             return {
-                entries: createItems.map((item) => ({id: String(item.id), text: item.name})),
+                entries: listed.map((item) => ({id: String(item.id), text: item.name})),
                 choose: (id) => {
                     const item = createItems.find((entry) => String(entry.id) === id);
                     if (item) this.requestCreateIntent(item.id);
@@ -1902,11 +1915,14 @@ class SfTable extends TableElement {
             && event?.target?.matches?.(".sf-table-title-link")
             && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event?.key);
         if (event?.target !== event?.currentTarget && !fromTitle) return this;
-        // A treegrid row: the right arrow opens a closed node, the left arrow
-        // closes an open one.
+        // A treegrid row: the arrow towards the end opens a closed node, the
+        // arrow towards the start closes an open one -- the right and the left
+        // arrow, mirrored right to left as the node's own arrow is (view
+        // round 35: the right arrow opened in both directions).
         if (row?.__tree?.hasChildren && (event.key === "ArrowRight" || event.key === "ArrowLeft")) {
             const open = row.__tree.expanded === true;
-            if ((event.key === "ArrowRight") !== open) {
+            const forward = globalThis.getComputedStyle?.(this)?.direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+            if ((event.key === forward) !== open) {
                 event.preventDefault?.();
                 return this.toggleTreeRow(row);
             }
@@ -4020,6 +4036,7 @@ class SfTable extends TableElement {
             case 'row-settings':
                 return this.text('contextRowActionsLabel');
             case 'create':
+            case 'create-all':
                 return this.text('contextCreateOptionsLabel');
             case 'list-sort':
                 return this.text('sortLabel');
@@ -7532,7 +7549,7 @@ class SfTable extends TableElement {
             });
         }
         // The action menus are SF.menu.open's: no window of the table's own.
-        if (["create", "list-sort", "toolbar-actions"].includes(opts.menu)) {
+        if (["create", "create-all", "list-sort", "toolbar-actions"].includes(opts.menu)) {
             this.closeContextMenu(false);
             const opener = event.currentTarget instanceof Element ? event.currentTarget
                 : event.target instanceof Element ? event.target : null;

@@ -68,7 +68,8 @@ test('component versions of round 26', () => {
   // 1.35.4 since view round 30 (docs: the record's action in the head, C459);
   // 1.36.0 since view round 31 (the reason of a change C460, the head at 1/2 C461).
   assert.equal(json('src/smart/view-properties/component.json').version, '1.36.0');
-  assert.equal(json('src/smart/view-table/component.json').version, '1.42.1');
+  // sf-view-table moved on in view round 35 (1.44.0, the create button); 1.42.1 stays journalled.
+  assert.ok(json('src/smart/view-table/component.json')['x-history'].some((one) => one.version === '1.42.1'));
 });
 
 test('R1: the keyboard stays in the history, Enter says the head search at once', () => {

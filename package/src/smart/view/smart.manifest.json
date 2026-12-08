@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.49.0",
+  "version": "1.50.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -1475,7 +1475,7 @@
       }
     },
     "sf-view-settings-open": {
-      "summary": "The person asked in the list head for a list setting the host keeps on its own pages: access rights or export from «⋯», or «Добавить поле» in the record field settings. The view opens nothing of its own.",
+      "summary": "The person asked in the list head for a list setting: «Настройки полей записи», access rights or export from «⋯», or «Добавить поле» in the record field settings. Rights, export and a new field are the host's own pages: the view opens nothing of its own. record-fields is raised first and can be refused (since 1.50.0): not refused, the view opens the first record in the card beside the list in its arranging mode (nothing without a card); a host that keeps the fields on a page of its own calls preventDefault and navigates.",
       "payload": {
         "type": "object",
         "required": [
@@ -1484,11 +1484,12 @@
         "properties": {
           "id": {
             "enum": [
+              "record-fields",
               "rights",
               "export",
               "record-field-add"
             ],
-            "description": "What was asked: the list's access rights, its export, or a new record field."
+            "description": "What was asked: the record's field settings, the list's access rights, its export, or a new record field."
           }
         },
         "additionalProperties": true
@@ -2154,6 +2155,13 @@
         "changes": [
           "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). Return D1 of the acceptance (owner remark R13, VL-112): the stuck head without its title row keeps the head's row gap above the head row -- index.js --sf-view--head-inset (--sf-space-1/2 with no-heading, 0 otherwise) added to the head's sticky line and, in js/head.js, to --sf-view--stuck-head; the layout's ::before, a strip of the head's surface in the head's own cell, sticks at the line and fills the gap (the head covers it at rest). The accessible name falls back to heading before the stock word: the region (index.js), the search field (js/head.js), the board; accessibility.name.from aria-label, heading. component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
         ]
+      },
+      {
+        "from": "1.49.0",
+        "to": "1.50.0",
+        "changes": [
+          "view round 35 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: js/head.js hostActions (table.toolbarActions of the drawn or parked table), listEntries (host rows with the id prefix host:, a separator, listMenu), render() shows «⋯» by listEntries, _watchTable gives the table _listHeadChanged so setToolbarActions and setCreateItems after the first paint draw the head again; _listMenu opens listEntries, holds a plain press on a link row back (capture click on the document while the menu is open) and calls table.requestToolbarAction(id), leaves a press with a modifier or another button to the browser. index.js openRecordSettings raises settings-open {id: \"record-fields\"} first, cancelable, and returns null when refused; the second emit without a card is gone (one event either way); _firstPaintMarkup createSplit from two items; _dialog names a move place by its number in the list (the top level was the value \"\", which sf-input-choice does not draw); applyProjection asks again for the children of a node that was open inside a level as that level arrives. component.json events.settings-open: id record-fields declared, cancelable true. docs.md; contract test view-round-35; browser probes view-head-host-actions and view-tree-list-head."
+        ]
       }
     ]
   },
@@ -2163,7 +2171,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "6c2304a64cab359a48165d310ce845d3f70b74797cb2e95ed08317ae61207611"
+        "sha256": "6732656e25a03f1dc5f1fa2d5c387e9f3434526f5f19953266472c0f670550cc"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2171,7 +2179,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "262dbee3bce48d604f8c9c0f6c110e9f221630007e1cdec1d3488e7110da7623"
+        "sha256": "1ed13fa4a991454247b9f8f0ef2537bbc5536d08e94341a9c972a4af8702d0e1"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
