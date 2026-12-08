@@ -13,10 +13,11 @@
 // Docara the final height at once; Docara's own share (the frame's 192 px
 // reserve before the styles arrive) is Docara's.
 //
-// This script opens every page of a built site (served on --base) at 1440,
-// 1024, 768 and 390 px, scrolls it through so every example frame loads,
-// waits until the examples have drawn, and reads each example's height (the
-// frame's body without the preview's inset) with the frame's width. It writes
+// This script opens every page of a built site (served on --base) at 1920
+// px, scrolls it through so every example frame loads, waits until the
+// examples have drawn, then narrows the page step by step down to 360 px
+// (WIDTHS below) and at each step reads each example's height (the frame's
+// body without the preview's inset) with the frame's width. It writes
 // config/example-heights.json: {"<examples folder>": [{"width": px,
 // "height": px}, ...]}, a reading per frame width the example was seen at,
 // narrowest first (an example on two pages is read on both; the same width
@@ -29,7 +30,7 @@
 //   - --apply writes the reserve of every other example into its own
 //     index.css, between the markers below (the file is made if missing).
 //
-// Usage: node site/scripts/record-example-heights.mjs --base http://127.0.0.1:PORT [--apply] [--pages /ru/a/,/ru/b/] [--built <folder served>]
+// Usage: node site/scripts/record-example-heights.mjs --base http://127.0.0.1:PORT [--apply] [--pages /ru/a/,/ru/b/] [--fresh] [--built <folder served>]
 //        (--pages reads the named pages only and keeps the recorded heights of examples on other pages)
 //        node site/scripts/record-example-heights.mjs --apply   (writes the CSS from the JSON only)
 // Needs playwright-core (or playwright) resolvable from the working folder or NODE_PATH, and Chrome.
@@ -44,12 +45,23 @@ const argv = process.argv.slice(2);
 const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null);
 const base = option('--base');
 const apply = argv.includes('--apply');
+// --fresh opens the page anew at every width instead of narrowing one loaded
+// page. It takes thirteen loads a page instead of one and is the truth for
+// an example that decides something once, as it loads, from its width:
+// guide/density writes its status line then (a long sentence under 960 px, a
+// short one from it), so narrowed from 1920 px it kept the short line and
+// read 20-40 px less than a reader gets. Of the 62 examples it is the only
+// one whose narrowed reading differed from a fresh one at 1440, 1024, 768 and
+// 390 px (248 of 252 readings equal); its page is read with --fresh.
+const fresh = argv.includes('--fresh');
 const store = join(site, 'config/example-heights.json');
 const START = '/* reserve: written by scripts/record-example-heights.mjs */';
 const END = '/* reserve: end */';
-// The page widths read: a desktop, a laptop with the side columns, a tablet
-// and a phone. A frame's width follows from the page's.
-const WIDTHS = [1440, 1024, 768, 390];
+// The page widths read, widest first. A frame's width follows the page's all
+// the way (a documentation page: 998 px from 1728, 760 at 1440, 600 at 1280,
+// 568 at 1024, 606 at 768, 414 at 640, 286 at 390), so the common screens
+// are each read: desktops and laptops, a tablet, a narrow window, phones.
+const WIDTHS = [1920, 1536, 1440, 1366, 1280, 1024, 768, 640, 430, 414, 390, 375, 360];
 // The set's own parts an example waits for before it shows.
 const PARTS = 'sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow';
 // A view that has drawn: defined and past its first answer.
@@ -221,31 +233,9 @@ async function record() {
   })();
   const browser = await chromium.launch({headless: true, channel: 'chrome', ignoreDefaultArgs: ['--hide-scrollbars']});
   const heights = {};
-  for (const path of pages) for (const width of WIDTHS) {
-    const context = await browser.newContext({viewport: {width, height: 900}});
-    const page = await context.newPage();
-    await page.goto(base + path, {waitUntil: 'load'}).catch(() => {});
-    for (let step = 0; step < 16; step += 1) { await page.mouse.wheel(0, 900); await page.waitForTimeout(250); }
-    // Docara loads a frame's document when the frame comes near the screen
-    // and marks the frame data-docara-example-styled once the page's styles
-    // and the Framework scripts are in it. A fixed wait read a frame that
-    // had not loaded (it was skipped: a small example of the home page lost
-    // its 1440 px reading in one run and kept it in the next) or had not
-    // settled. Each frame is brought to the screen and waited for.
-    const shown = 'iframe[data-docara-example-frame]:not([data-docara-example-responsive-frame])';
-    const count = await page.locator(shown).count();
-    for (let index = 0; index < count; index += 1) {
-      const frame = page.locator(shown).nth(index);
-      if (!(await frame.isVisible().catch(() => false))) continue;
-      await frame.scrollIntoViewIfNeeded().catch(() => {});
-      await frame.evaluate((element) => new Promise((done) => {
-        const limit = Date.now() + 20000;
-        const look = () => (element.hasAttribute('data-docara-example-styled') || Date.now() > limit ? done() : setTimeout(look, 100));
-        look();
-      })).catch(() => {});
-      await page.waitForTimeout(1500);
-    }
-    await page.waitForTimeout(4000);
+  // An example's readings on the page as it is now: [{folder, height, width}].
+  const readAll = async (page) => {
+    const readings = [];
     for (const frame of page.frames()) {
       if (frame === page.mainFrame()) continue;
       const read = await frame.evaluate(() => {
@@ -263,12 +253,71 @@ async function record() {
         if (before[0]) body.style.setProperty('min-block-size', before[0], before[1]); else body.style.removeProperty('min-block-size');
         return {folder: at[1], height, width: document.documentElement.clientWidth};
       }).catch(() => null);
-      if (!read || !(read.height > 0)) continue;
+      if (read && read.height > 0 && read.width > 0) readings.push(read);
+    }
+    return readings;
+  };
+  // The page opened at a width, with every example frame loaded and drawn.
+  const open = async (path, width) => {
+    const context = await browser.newContext({viewport: {width, height: 900}});
+    const page = await context.newPage();
+    await page.goto(base + path, {waitUntil: 'load'}).catch(() => {});
+    for (let step = 0; step < 16; step += 1) { await page.mouse.wheel(0, 900); await page.waitForTimeout(250); }
+    // Docara loads a frame's document when the frame comes near the screen
+    // and marks the frame data-docara-example-styled once the page's styles
+    // and the Framework scripts are in it. A fixed wait read a frame that
+    // had not loaded (it was skipped: a small example of the home page lost
+    // a reading in one run and kept it in the next) or had not settled. Each
+    // frame is brought to the screen and waited for.
+    const shown = 'iframe[data-docara-example-frame]:not([data-docara-example-responsive-frame])';
+    const count = await page.locator(shown).count();
+    for (let index = 0; index < count; index += 1) {
+      const frame = page.locator(shown).nth(index);
+      if (!(await frame.isVisible().catch(() => false))) continue;
+      await frame.scrollIntoViewIfNeeded().catch(() => {});
+      await frame.evaluate((element) => new Promise((done) => {
+        const limit = Date.now() + 20000;
+        const look = () => (element.hasAttribute('data-docara-example-styled') || Date.now() > limit ? done() : setTimeout(look, 100));
+        look();
+      })).catch(() => {});
+      await page.waitForTimeout(1500);
+    }
+    await page.waitForTimeout(4000);
+    return {context, page};
+  };
+  // The reading is taken when two in a row agree.
+  const settled = async (page) => {
+    let readings = [];
+    let last = '';
+    for (let round = 0; round < 12; round += 1) {
+      await page.waitForTimeout(700);
+      readings = await readAll(page);
+      const now = JSON.stringify(readings);
+      if (now === last) break;
+      last = now;
+    }
+    for (const read of readings) {
       heights[read.folder] ??= {};
       heights[read.folder][read.width] = Math.max(heights[read.folder][read.width] ?? 0, read.height);
     }
-    await context.close();
-    console.log(path, width);
+  };
+  for (const path of pages) {
+    if (fresh) {
+      for (const width of WIDTHS) {
+        const {context, page} = await open(path, width);
+        await settled(page);
+        await context.close();
+      }
+    } else {
+      const {context, page} = await open(path, WIDTHS[0]);
+      for (const width of WIDTHS) {
+        // The examples lay themselves out again at the new width.
+        await page.setViewportSize({width, height: 900});
+        await settled(page);
+      }
+      await context.close();
+    }
+    console.log(path);
   }
   await browser.close();
   // A run over named pages replaces the readings it has made (an example's

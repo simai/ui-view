@@ -4,13 +4,15 @@
 body:has(:is(sf-tabs, sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow):not(:defined):not([data-sf-tab-panel] *):not(:is(sf-view, sf-data-view):defined:not([data-sf-awaiting]) *)) { visibility: hidden; }
 [data-sf-tab-panel]:not([hidden]):has(:is(sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow):not(:defined):not(:is(sf-view, sf-data-view):defined:not([data-sf-awaiting]) *)) { visibility: hidden; }
 body { box-sizing: border-box; margin: 0; }
-body { min-block-size: calc(700px + 2 * var(--docara-example-inset, 0px)) !important; }
-@media (max-width: 1286px) { body { min-block-size: calc(600px + 2 * var(--docara-example-inset, 0px)) !important; } }
-@media (max-width: 761px) { body { min-block-size: calc(636px + 2 * var(--docara-example-inset, 0px)) !important; } }
+body { min-block-size: calc(676px + 2 * var(--docara-example-inset, 0px)) !important; }
+@media (max-width: 1385px) { body { min-block-size: calc(700px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 996px) { body { min-block-size: calc(600px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 857px) { body { min-block-size: calc(636px + 2 * var(--docara-example-inset, 0px)) !important; } }
 @media (max-width: 639px) { body { min-block-size: calc(656px + 2 * var(--docara-example-inset, 0px)) !important; } }
-@media (max-width: 569px) { body { min-block-size: calc(1499px + 2 * var(--docara-example-inset, 0px)) !important; } }
-@media (max-width: 319px) { body { min-block-size: calc(1539px + 2 * var(--docara-example-inset, 0px)) !important; } }
-@media (max-width: 287px) { body { min-block-size: calc(1559px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 601px) { body { min-block-size: calc(1499px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 447px) { body { min-block-size: calc(1519px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 327px) { body { min-block-size: calc(1539px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 289px) { body { min-block-size: calc(1559px + 2 * var(--docara-example-inset, 0px)) !important; } }
 /* reserve: end */
 /* The record on the list's place (the card's «⋯ → Открыть на всю страницу»): the page draws the record's title, the
    card draws no title of its own there. */
