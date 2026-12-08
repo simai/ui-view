@@ -2179,7 +2179,7 @@
         "from": "1.36.0",
         "to": "1.37.0",
         "changes": [
-          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text."
+          "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text. Acceptance returns: default.css .sf-property-view-group > .sf-property-view-switch grid-column 1 / -1 (D2: the question was a cell of the own form's label column); index.js _focusSaveOfEdit from _openSwitchTarget and cancelConfirmation, _focusSwitchAfterRender {save} gives the focus to the edited group's Save (the bar's or its sf-form's) when nothing else took it (D3)."
         ]
       }
     ]
@@ -2190,7 +2190,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "b6a123dda7233a307584561d909f8c55a2c140f7d9755a46271bccf4066df505"
+        "sha256": "b9813ef5b3f48a4a67363611648b2d1a9827b6c324ed29504f47fb8cf909c0a1"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2198,7 +2198,7 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "e46092639986ae86e015ac216f8f4cbbf0bbf8303862d90b53309555ae0cb59e"
+        "sha256": "031e316607ccccd494f0cbb0eb01a339bf67ef7a0b4bfca8e4c83638b469c572"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
@@ -2254,7 +2254,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "f9f102599015879593824d7ad838e895f94de249d13d6ca9abe6bdc3514914c3"
+        "sha256": "43a300b22cf56e6902232fc9edc84e97bba07d46f735acaa02c8cd766ac8cbe9"
       }
     ],
     "generated_runtime": []

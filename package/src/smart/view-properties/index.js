@@ -574,7 +574,8 @@ class SfPropertyView extends PropertyViewElement {
         // host's confirmation may stand between).
         this._switchAfterSave = null;
         // Where the focus goes after the question is drawn or answered:
-        // "ask" (its Save) or {group} (that group's «Изменить»).
+        // "ask" (its Save), {group} (that group's «Изменить») or {save} (the
+        // Save of that group, still edited after a save that did not apply).
         this._focusSwitchAfterRender = null;
         // The record's history (C305 (2)): open as a level of the panel, or in
         // the full screen's side column; its events as the port answered them.
@@ -2442,12 +2443,24 @@ class SfPropertyView extends PropertyViewElement {
                 let frames = 0;
                 const give = () => {
                     const root = this.panel ? this.panelContent() : this;
+                    // {save}: the Save of the group that stays edited after a
+                    // save asked from the question did not apply -- the bar's
+                    // own, or its sf-form's.
                     const selector = target === "ask"
                         ? "[data-switching] [data-action='switch-save']"
-                        : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
+                        : target.save !== undefined
+                            ? `[data-group="${CSS.escape(String(target.save))}"] :is(.sf-property-view-actions--group [data-action='save'], .sf-form-submit)`
+                            : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
                     const host = root?.querySelector?.(selector);
                     const button = host?.localName === "button" ? host : host?.querySelector?.("button");
-                    if (!button && frames++ < 30) return requestAnimationFrame(give);
+                    if ((!button || button.disabled) && frames++ < 30) return requestAnimationFrame(give);
+                    if (target.save !== undefined) {
+                        // Only a focus nothing else took: a refused field or
+                        // the error summary keeps it.
+                        let active = document.activeElement;
+                        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+                        if (active && active !== document.body && active !== document.documentElement && active.isConnected) return;
+                    }
                     button?.focus?.({preventScroll: false});
                     if (target === "ask") host?.closest?.("[data-switching]")?.scrollIntoView?.({block: "nearest"});
                 };
@@ -4485,7 +4498,22 @@ class SfPropertyView extends PropertyViewElement {
         // A host's confirmation stands between: the group opens when it applies.
         if (this.editing && this.confirmation) return;
         this._switchAfterSave = null;
-        if (!this.editing) this.editGroup(target.section, target.group, {focus: target.focus});
+        if (!this.editing) {
+            this.editGroup(target.section, target.group, {focus: target.focus});
+            return;
+        }
+        this._focusSaveOfEdit();
+    }
+
+    // The save asked from the question did not apply (a conflict, the host
+    // unavailable, its confirmation refused): the question's Save is gone
+    // with the question, so the focus goes to the Save of the group that
+    // stays edited, the nearest control to the one pressed (round 32
+    // acceptance D3: it fell to the page body).
+    _focusSaveOfEdit() {
+        if (!this.editing || this.switchAsk) return;
+        this._focusSwitchAfterRender = {save: this.editing.group};
+        this.requestComponentUpdate("switch");
     }
 
     async saveGroup({confirm = null} = {}) {
@@ -4863,9 +4891,11 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     cancelConfirmation() {
+        const switching = Boolean(this._switchAfterSave);
         this._switchAfterSave = null;
         this.confirmation = null;
         this.requestComponentUpdate("confirmation");
+        if (switching) this._focusSaveOfEdit();
         return this;
     }
 

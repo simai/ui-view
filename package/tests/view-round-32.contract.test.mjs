@@ -85,3 +85,13 @@ test('4: another group\'s Edit over unsaved entries asks Save, Don\'t save, Canc
   }
   assert.match(read('src/smart/view-properties/docs.md'), /\*\*Another group's «Изменить» over unsaved entries\*\* \(since 1\.37\.0\)/u);
 });
+
+test('4b: the question spans a group of the card\'s own form; a save that did not apply gives the focus to the group\'s Save (acceptance D2, D3)', () => {
+  const css = read('src/smart/view-properties/js/templates/default.css');
+  assert.match(css, /\.sf-property-view-group > \.sf-property-view-switch \{\n\s+grid-column: 1 \/ -1;\n  \}/u);
+  const card = read('src/smart/view-properties/index.js');
+  assert.match(card, /_openSwitchTarget\(\) \{[\s\S]{0,500}?if \(!this\.editing\) \{\n\s+this\.editGroup\(target\.section, target\.group, \{focus: target\.focus\}\);\n\s+return;\n\s+\}\n\s+this\._focusSaveOfEdit\(\);/u);
+  assert.match(card, /cancelConfirmation\(\) \{\n\s+const switching = Boolean\(this\._switchAfterSave\);[\s\S]{0,250}?if \(switching\) this\._focusSaveOfEdit\(\);/u);
+  assert.match(card, /_focusSaveOfEdit\(\) \{\n\s+if \(!this\.editing \|\| this\.switchAsk\) return;\n\s+this\._focusSwitchAfterRender = \{save: this\.editing\.group\};/u);
+  assert.match(card, /\.sf-property-view-actions--group \[data-action='save'\], \.sf-form-submit/u);
+});

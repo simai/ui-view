@@ -370,7 +370,10 @@ receives.
   confirmation keeps the edit where it is); «Не сохранять» drops the entries
   with the group's `cancel` event (`scope: "group"`) and opens the other
   group; «Отмена» (or Esc) keeps editing and gives the focus back to the
-  pressed «Изменить». The question takes the focus on «Сохранить». Nothing
+  pressed «Изменить». The question takes the focus on «Сохранить»; after a
+  save that did not apply (a conflict, the host unavailable, its confirmation
+  declined) the focus is on the «Сохранить» of the group still edited. The
+  question spans its group in the card's own form as after an `sf-form`. Nothing
   typed, the other group opens at once, as before. `answerSwitch("save" |
   "discard" | "cancel")` answers it from a script. The SIMAI Framework
   `sf-confirm` answers yes or no only, so the three answers are the card's

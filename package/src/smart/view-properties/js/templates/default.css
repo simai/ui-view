@@ -981,6 +981,14 @@
     color: var(--sf-on-surface);
   }
 
+  /* A group edited in the card's own form is the record's list, a grid of a
+     label and a value column: the question spans both, as the bar it stands
+     for does (round 32 acceptance D2: it sat in the label column, 160 px of
+     a 452 px group, its answers wrapped inside themselves). */
+  .sf-property-view-group > .sf-property-view-switch {
+    grid-column: 1 / -1;
+  }
+
   .sf-property-view-switch-question {
     margin: 0;
     overflow-wrap: anywhere;

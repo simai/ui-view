@@ -58,6 +58,18 @@ Evidence: ui-control `control/evidence/2026-12-07-view-r32-larena`.
   own markup in the inline question's look (`sf-confirm` answers yes or no
   only). Probe `property-view-switch-dirty` (1440, 768, 390 touch, light and
   dark; real presses, Tab and Enter, Esc).
+- `sf-view-properties` 1.37.0, acceptance returns D2 and D3 of that question
+  (ui-control `control/evidence/2026-12-07-view-r32-reaccept`). D2: in a group
+  edited in the card's own form (a field `sf-form` does not draw, or «Изменить»
+  pressed before `sf-form` is defined) the question sat in the label column,
+  160 px of a 452 px group at 1440 and of 396 px at 768, «Не сохранять» on two
+  lines 64 px high beside 40 px answers; it spans the group now, as after an
+  `sf-form`. D3: after «Сохранить» of the question that did not apply (a
+  conflict, the host unavailable, its confirmation declined) the focus fell to
+  the page body; it goes to the «Сохранить» of the group still edited. The
+  probe gains the own form (1440, 768, 390; left to right and right to left)
+  and the answers that do not apply. Evidence: ui-control
+  `control/evidence/2026-12-08-view-r32-item4-returns`.
 
 ## 1.25.0 — 2026-12-07
 
