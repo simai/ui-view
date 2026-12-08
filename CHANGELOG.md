@@ -16,7 +16,16 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased
+## 1.26.0 — 2026-12-09
+
+View rounds 32, 34, 34-D1 and 35 in one head (round/view-r32-r35-joined
+22234be, over `main` 9050c1c = view 1.25.0 and the site), over the same
+SIMAI Framework pair `ui-1528362d8563` (group build 26; ui-source
+`b11f57eed`), no port change. New setting values, a new attribute and the
+host's actions in the list head, hence a minor: `sf-view` 1.50.0,
+`sf-view-table` 1.45.0, `sf-view-properties` 1.37.0. Release evidence:
+ui-control `control/evidence/2026-12-08-view-release-r35`. The rounds'
+entries follow as written.
 
 View round 32 on round/view-r32-larena (from `main` bf630f3 = view 1.25.0),
 over the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
