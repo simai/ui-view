@@ -27,6 +27,10 @@
     "wide": 510,
     "narrow": 662
   },
+  "components/view-properties-related": {
+    "wide": 671,
+    "narrow": 722
+  },
   "components/view-properties-settings": {
     "wide": 328,
     "narrow": 392

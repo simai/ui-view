@@ -44,6 +44,10 @@ const sites = [
 
 const log = document.querySelector('[data-log]');
 const say = (text) => { if (log) log.textContent = text; };
+// The list asks for its rows again after every answer it applied, list.open
+// included. The line about the rows is said once, so the line about list.open
+// stays on the page after «Показать все».
+let rowsAsked = false;
 
 // The list inside the group asks for its port. context says who asks: the
 // composite (owner), the record the card shows and the key of the group.
@@ -59,7 +63,10 @@ document.addEventListener('sf-host-port-request', (event) => {
         return {answer: 'applied'};
       }
       if (intent !== 'query.change') return {answer: 'applied'};
-      say(`Список спросил строки: owner ${context.owner}, record ${context.record}, group ${context.group}.`);
+      if (!rowsAsked) {
+        rowsAsked = true;
+        say(`Список спросил строки: owner ${context.owner}, record ${context.record}, group ${context.group}.`);
+      }
       return {answer: 'applied', sequence: payload.sequence, data: {
         records: sites,
         total: sites.length,
