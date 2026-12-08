@@ -127,15 +127,22 @@ function withReserve(css, entry) {
 // and below and the frame takes the recorded height; then the padding moves
 // into the frame (the panel is marked data-docara-example-inset) and the
 // frame takes the recorded height and that padding. Docara's own height,
-// written inline once the frame reports, wins over both rules.
+// written inline once the frame reports, wins over block-size; min-block-size
+// keeps the frame from going under the reserve when a report comes from a
+// frame the page's styles have not reached (Docara applies such a report
+// after three seconds on a slow network: the body still had the browser's
+// 8 px margins and no inset, and the frame dipped by 24 px and came back).
+// The responsive viewer sizes its frame itself and is left alone.
 export const HOST_RESERVE_STYLE = `<style data-view-example-reserve>
 .docara-example-preview__panel:has(> iframe[data-view-example-reserve]) { container-type: inline-size; }
-.docara-example-preview .docara-example-preview__panel > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: var(--view-example-wide); }
-.docara-example-preview .docara-example-preview__panel[data-docara-example-inset] > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: calc(var(--view-example-wide) + 2 * var(--sf-space-2)); }
-@container (max-width: ${NARROW}px) {
-  .docara-example-preview .docara-example-preview__panel > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: var(--view-example-narrow); }
-  .docara-example-preview .docara-example-preview__panel[data-docara-example-inset] > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: calc(var(--view-example-narrow) + 2 * var(--sf-space-2)); }
-}
+${[['wide', ''], ['narrow', `@container (max-width: ${NARROW}px)`]].map(([kind, query]) => {
+  const frame = (panel) => `.docara-example-preview:not([data-docara-example-viewer-active="true"]) .docara-example-preview__panel${panel} > iframe[data-docara-example-frame][data-view-example-reserve]`;
+  const rules = [
+    `${frame('')} { block-size: var(--view-example-${kind}); min-block-size: var(--view-example-${kind}); }`,
+    `${frame('[data-docara-example-inset]')} { block-size: calc(var(--view-example-${kind}) + 2 * var(--sf-space-2)); min-block-size: calc(var(--view-example-${kind}) + 2 * var(--sf-space-2)); }`,
+  ];
+  return query ? `${query} {\n  ${rules.join('\n  ')}\n}` : rules.join('\n');
+}).join('\n')}
 </style>
 `;
 

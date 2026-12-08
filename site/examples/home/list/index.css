@@ -5,7 +5,7 @@ body:has(:is(sf-tabs, sf-view, sf-view-table, sf-table, sf-view-properties, sf-v
 [data-sf-tab-panel]:not([hidden]):has(:is(sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow):not(:defined):not(:is(sf-view, sf-data-view):defined:not([data-sf-awaiting]) *)) { visibility: hidden; }
 body { box-sizing: border-box; }
 body { min-block-size: calc(700px + 2 * var(--docara-example-inset, 0px)) !important; }
-@media (max-width: 640px) { body { min-block-size: calc(1559px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 640px) { body { min-block-size: calc(1539px + 2 * var(--docara-example-inset, 0px)) !important; } }
 /* reserve: end */
 /* The record on the list's place (the card's «⋯ → Открыть на всю страницу»): the page draws the record's title, the
    card draws no title of its own there. */
