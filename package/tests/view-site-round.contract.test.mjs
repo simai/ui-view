@@ -40,7 +40,9 @@ test('the view opened last opens from the person layer and is saved there', () =
   // Since view round 33 the head's query opens it where the host has no view.open.
   assert.match(kept, /else if \(offered\) this\.openView\(key\)/u);
   const accept = view.slice(view.indexOf('    _acceptPersonal(layer) {'), view.indexOf('    refresh(reason = "refresh") {'));
-  assert.match(accept, /const opened = first && this\._openKeptView\(layer\);/u);
+  // Since the round 33 returns the layer's view opens once a connected port has answered (_openLastView).
+  assert.match(accept, /const opened = first && this\._openLastView\(\);/u);
+  assert.match(view, /layer = this\._personalLayer;[\s\S]{0,400}return layer \? this\._openKeptView\(layer\) : false;/u);
   assert.match(accept, /if \(first && !opened && Number\.isInteger\(size\)/u, 'the size is not asked twice');
   const open = view.slice(view.indexOf('    openView(key) {'), view.indexOf('    // The view the person opened last'));
   assert.match(open, /this\._savePersonal\(\{view: String\(key\)\}\)/u);

@@ -21,20 +21,29 @@ up). Each component.json says the same under `x-decisions`
 View round 33 on round/view-r33 (from round/view-r32-larena 228598a), over
 the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
 New behaviour, hence a minor. Evidence: ui-control
-`control/evidence/2026-12-08-view-r33`.
+`control/evidence/2026-12-08-view-r33-last-view`; acceptance returns R1-R5
+(`control/evidence/2026-12-08-view-r33-accept`, owner decision C464) on
+round/view-r33-returns.
 
 - `sf-view` 1.48.0: a list reopens the view the person opened last after a
   reload (owner 2026-12-04, msg-7af31fe006de40a08ed4 item 1; register
   VL-128). Since 1.27.0 that held only for a host that keeps the person's
   layer (`personal-preferences`, port 1.16.0). Now a list with
-  `preferences-key` keeps the view under that key, beside the sort and the
-  page size (SF.Preferences: this browser, and the person's own store where
-  the host plugs one in), and opens it when the host's views first arrive:
-  per list and per person, with no new port call. With a layer the layer is
-  read as before. A view the host no longer lists is not opened and nothing
-  is said; a view the page names itself (its printed or declared first
-  query) wins over the kept one, with a layer too; the first paint ends on
-  the kept view, not on the default one for a frame. Probe `view-last-view`.
+  `preferences-key` keeps the view under that key in a field of its own,
+  `lastView`, beside the sort and the page size (the field `view` stays the
+  table's look), and opens it when a connected port first answers the
+  host's views, with no new port call. Per list; per browser where the host
+  keeps no store of its own (two people on one browser profile share it),
+  and a host store wins when there is one: the layer is read as before, a
+  store plugged into SF.Preferences holds the field per person (C464). The
+  person's last view wins over a view the page names in its first query,
+  as since 1.27.0 (C464). A view the host no longer lists is not opened and
+  nothing is said; a view it lists but refuses to open, or whose opening
+  fails, ends the same way and is no longer kept. Without a printed first
+  answer the first paint ends on the kept view, not on the default one for
+  a frame; a page that prints its first answer shows it and the kept view
+  opens when the port answers, also when its answer is the printed one.
+  Probes `view-last-view`, `view-last-view-returns`.
 
 View round 32 on round/view-r32-larena (from `main` bf630f3 = view 1.25.0),
 over the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).

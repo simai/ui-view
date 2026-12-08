@@ -2146,7 +2146,7 @@
         "from": "1.47.0",
         "to": "1.48.0",
         "changes": [
-          "view round 33 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): index.js _keepView (openView, the table's template-select, the list head's pick on a host without saved-views) writes {view} beside the sort and the page size under preferences-key (SF.Preferences sf-table/<key>); _forgetView (deleteView, template-delete); _openBrowserView opens it once when saved_views first arrive from a connected port that offers no personal-preferences; _openKeptView takes the layer's or the browser's view, opens by view.open or (no saved-views) by the head's query, skips a view not listed and a view the page named (_viewNamed: _seedPrintedQuery, changeQuery before the first answer), and holds the first paint (_keptViewWait, read by _endFirstPaint) until the view's answer; js/head.js _openSavedView keeps the view where there is no view.open; settings preferences-key summary; docs.md (The view opened last)."
+          "view round 33 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), with the acceptance returns R1-R5 (owner decision C464): index.js _keepView (openView, the table's template-select, the list head's pick on a host without saved-views) writes {lastView} beside the sort and the page size under preferences-key (SF.Preferences sf-table/<key>; the field view is the table's look and is not touched, R1); _forgetView (deleteView, template-delete); _storedPreferences reads what is kept as an object only; _openLastView opens the kept view once, when a connected port has answered saved_views: the person's layer where the host offers personal-preferences, else the browser's lastView; applyProjection calls it after the layer is read and also when the port's answer is the printed one (sameAnswer), where saved_views and preferences are now read too (R2, R3); _acceptPersonal acts (the view, another page size) on the first layer a connected port answers, a layer printed with the first answer is only read (R2); _openKeptView opens by view.open or (no saved-views) by the head's query, skips a view not listed, opens over a view the page named as since 1.27.0 (R4, C464), and holds the first paint (_keptViewWait, read by _endFirstPaint) until the view's answer; a kept view whose view.open is refused or fails is asked quietly (_raise and _showAnswer quiet) and dropped (_dropKeptView: the query and the kind as they stood, lastView forgotten, preferences.save {view: null} with a layer; R5); js/head.js _openSavedView keeps the view where there is no view.open; settings preferences-key summary; docs.md (The view opened last)."
         ]
       }
     ]
@@ -2157,7 +2157,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "3027b943b17a2efb8ca3ae85d1f709592efd1fda1b1d887eef6f85f271c2ed3e"
+        "sha256": "3f51d997b3dce924654a6ad8f065f1dd9ea98de20d3fc1567f844dff65382076"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2165,7 +2165,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "660a5b2c3440489be54273d703af83fd16d2ba7ddd3bf510a6752ee248e57bb8"
+        "sha256": "2b6b9896f0c811babb42dc3b33b8982a14e1ebe01a73908752a7cb3e5f2c51dd"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

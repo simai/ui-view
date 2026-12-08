@@ -8,7 +8,8 @@
 // not the default one; per person and per list. By real presses, served
 // through the Loader, 1440 and 390, light and dark. The host keeps no layer
 // of the person (port 1.15.0, no personal-preferences): the list keeps the
-// view under its preferences-key (SF.Preferences), where it keeps the sort.
+// view under its preferences-key (SF.Preferences, the field lastView), where
+// it keeps the sort.
 // Two lists stand on one page, each with its own key and its own views.
 // - open: a host with saved-views (view.open). «Срочные» picked in the first
 //   list and «По состоянию» (a board) in the second; three reloads, each
@@ -18,8 +19,9 @@
 // - gone: the host no longer lists «Срочные» (deleted, or no longer
 //   permitted); the reload shows the default view, nothing is said and
 //   nothing asked for the view gone; the second list keeps its own;
-// - named: the page names a view itself (the declared port's first query,
-//   its address); it wins over the kept one, and the kept one is not lost;
+// - named: the page names a view itself (the declared port's first query);
+//   the person's last view opens over it (owner decision C464, as since
+//   1.27.0 with a layer), with no frame of the page's view;
 // - query: a host that lists its views without saved-views (no view.open):
 //   the view picked is kept as well and opens by the query alone.
 // The console is clean on every load. R33_LOADS=3 runs each look three times.
@@ -141,8 +143,8 @@ const look = (page) => page.evaluate(() => {
       toasts: document.querySelectorAll('sf-toast, .sf-toast').length,
     };
   };
-  return {a: of('a'), b: of('b'), kept: {a: JSON.parse(localStorage.getItem('sf-pref:sf-table/r33-orders') || 'null')?.view ?? null,
-    b: JSON.parse(localStorage.getItem('sf-pref:sf-table/r33-clients') || 'null')?.view ?? null}};
+  return {a: of('a'), b: of('b'), kept: {a: JSON.parse(localStorage.getItem('sf-pref:sf-table/r33-orders') || 'null')?.lastView ?? null,
+    b: JSON.parse(localStorage.getItem('sf-pref:sf-table/r33-clients') || 'null')?.lastView ?? null}};
 });
 const settled = async (page) => {
   await page.waitForFunction(() => ['a', 'b'].every((id) => {
@@ -256,8 +258,9 @@ try {
       await page.goto('http://probe.test/?named=all');
       await settled(page);
       const named = entry.steps.named = await look(page);
-      want(names(named.a, 'Все заказы') && named.a.opens.length === 0, `a view the page names wins over the kept one: ${named.a.label}, opens ${named.a.opens}`);
-      want(named.kept.a === 'urgent', `the kept view is not lost by it: ${named.kept.a}`);
+      want(names(named.a, 'Срочные') && named.a.id === 'urgent' && named.a.opens.join() === 'urgent', `the person's last view opens over a view the page names (C464): ${named.a.label}, opens ${named.a.opens}`);
+      want(!named.a.seen.some((label) => /Все заказы/u.test(label)), `no frame of the view the page named: ${JSON.stringify(named.a.seen)}`);
+      want(named.kept.a === 'urgent', `the kept view stays kept: ${named.kept.a}`);
       want(names(named.b, 'По состоянию'), `the other list, which names none, reopens its own: ${named.b.label}`);
       await page.goto('http://probe.test/');
       await settled(page);
