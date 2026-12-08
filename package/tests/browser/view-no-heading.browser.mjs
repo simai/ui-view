@@ -5,7 +5,7 @@
 //
 // View round 34 (Larena's list step, 20 admin screens): a page whose name is
 // drawn by sf-header-page showed it twice, because the list head
-// (head="list") always drew its title row. sf-view 1.48.0 takes the row away
+// (head="list") always drew its title row. sf-view 1.49.0 takes the row away
 // with the boolean attribute no-heading. The page is the one Larena writes,
 // without a shell: sf-header-page with the heading, sf-view with the same
 // name. The set is loaded through the SIMAI Framework loader, as a site does.
@@ -28,6 +28,21 @@
 // - real presses: «Фильтр» opens its window, the search asks the host, the
 //   list menu opens;
 // - no-heading="false" reads as absent.
+// C, the page scrolled (return D1 of the acceptance; owner remark R13,
+// register row VL-112): 60 records, a real wheel down and back up, with and
+// without the attribute, on the bare page and under a fixed bar of the page
+// (--sf-admin-shell-stick, as the Admin set's shell writes it); at 1440 also
+// in compact density:
+// - stuck, the head row stands one row gap of the head under the line (the
+//   bar's bottom, or the window's top), with the attribute as without it;
+// - with the attribute that gap is the view's own surface (the strip in the
+//   head's cell), not a record showing through, in the head's colour;
+// - at rest nothing is added: the head starts at the view's top and is as
+//   tall as on page B; on the way the head never jumps (it stands at
+//   max(line + gap, its place in the page)); the table's head sticks right
+//   under the list head; scrolled back, the head is where it was;
+// - a view with heading and no aria-label (the bare page with the
+//   attribute) is named by heading: its region and the search field.
 // The console stays clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, mkdirSync, readFileSync, statSync} from 'node:fs';
@@ -52,8 +67,10 @@ const file = (path) => {
   return null;
 };
 const NAME = 'Заказы';
-const PAGE = (theme, dir, bare) => `<!doctype html>
-<html lang="ru" dir="${dir}" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+// o (page C): rows, per, bar (a fixed bar of the page, px), density, unnamed
+// (heading without aria-label), key.
+const PAGE = (theme, dir, bare, o = {}) => `<!doctype html>
+<html lang="ru" dir="${dir}" class="theme-${theme}"${o.density ? ` data-sf-density="${o.density}"` : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
 window.sfPath = '/distr/'; window.sfSmartPath = '/distr/';
@@ -61,19 +78,20 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'r34', pluginListVersion: 'r34', preloade
 </script>
 <script src="/distr/core/lang/ru.js"></script>
 <script src="/distr/core/js/core.js"></script>
-<style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
-</head><body><main id="root">
-<sf-header-page heading="${NAME}" count="16"></sf-header-page>
-<sf-view id="v" aria-label="${NAME}" heading="${NAME}" head="list"${bare ? ' no-heading' : ''} collection="orders" size="1/2" preferences-key="r34-no-heading-${bare ? 'b' : 'a'}">
+<style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}
+#bar{position:fixed;inset-block-start:0;inset-inline:0;z-index:50;background:var(--sf-surface-container)}</style>
+</head><body${o.bar ? ` style="--sf-admin-shell-stick:${o.bar}px;padding-block-start:${o.bar + 16}px"` : ''}>${o.bar ? `<div id="bar" style="block-size:${o.bar}px"></div>` : ''}<main id="root">
+<sf-header-page heading="${NAME}" count="${o.rows ?? 16}"></sf-header-page>
+<sf-view id="v"${o.unnamed ? '' : ` aria-label="${NAME}"`} heading="${NAME}" head="list"${bare ? ' no-heading' : ''} collection="orders" size="1/2" preferences-key="r34-no-heading-${o.key ?? (bare ? 'b' : 'a')}">
   <sf-view-table slot="content" aria-label="${NAME}"></sf-view-table>
-  <sf-pagination slot="pagination" top="false" page-size="8" page-sizes="8,16"></sf-pagination>
-</sf-view></main>
+  <sf-pagination slot="pagination" top="false" page-size="${o.per ?? 8}" page-sizes="8,16,50"></sf-pagination>
+</sf-view>${o.rows ? '<div style="block-size:900px"></div>' : ''}</main>
 <script>
 (function(){
   var ST=[{value:'new',label:'Новый'},{value:'paid',label:'Оплачен'},{value:'sent',label:'Отправлен'}];
   var FIELDS=[{key:'status',label:'Состояние',propertyType:'choice',filter:{options:ST}}];
   var COLS=[{key:'title',label:'Заказ',role:'title'},{key:'status',label:'Состояние',property_type:'choice',options:ST},{key:'client',label:'Клиент'},{key:'amount',label:'Сумма'}];
-  var ROWS=[];for(var i=0;i<16;i++)ROWS.push({id:'h'+i,revision:'1',actions:['view'],title:'Заказ №'+(3001+i),status:ST[i%3].value,client:['ООО «Ромашка»','ИП Сидоров','АО «Вектор»'][i%3],amount:(1000+i*70)+' ₽'});
+  var ROWS=[];for(var i=0;i<${o.rows ?? 16};i++)ROWS.push({id:'h'+i,revision:'1',actions:['view'],title:'Заказ №'+(3001+i),status:ST[i%3].value,client:['ООО «Ромашка»','ИП Сидоров','АО «Вектор»'][i%3],amount:(1000+i*70)+' ₽'});
   var VIEWS=[{key:'all',label:'Все заказы',level:'system',revision:'1',query:{filters:{}}},{key:'paid',label:'Оплаченные',level:'system',revision:'1',query:{filters:{}}}];
   var view=document.getElementById('v'),table=view.querySelector('sf-view-table');
   window.asked=[];
@@ -150,6 +168,31 @@ const skeletonRows = (page) => page.evaluate(() => {
   const node = document.querySelector('#v .sf-view-head-skeleton');
   return node ? node.children.length : null;
 });
+// Page C: where the head stands against the line it sticks at.
+const place = (page) => page.evaluate(() => {
+  const view = document.getElementById('v');
+  const head = view.querySelector(':scope > .sf-view-head');
+  const row = head.querySelector(':scope > .sf-view-head-row');
+  const part = view.shadowRoot.querySelector('[part="head"]');
+  const layout = view.shadowRoot.querySelector('[part="layout"]');
+  const bar = document.getElementById('bar');
+  const round = (value) => Math.round(value * 10) / 10;
+  const line = bar ? bar.getBoundingClientRect().bottom : 0;
+  const box = head.getBoundingClientRect();
+  const rowBox = row.getBoundingClientRect();
+  const gap = parseFloat(getComputedStyle(head).rowGap) || 0;
+  // What is painted in the middle of the room above the head row.
+  const above = document.elementFromPoint(box.left + box.width / 2, rowBox.top - Math.max(1, (rowBox.top - line) / 2));
+  const column = [...view.querySelectorAll('sf-view-table thead th, sf-view-table [role="columnheader"]')].find((node) => node.getClientRects().length > 0);
+  const strip = getComputedStyle(layout, '::before');
+  return {y: Math.round(window.scrollY), line: round(line), gap, headTop: round(box.top), headBottom: round(box.bottom), headHeight: round(box.height),
+    viewTop: round(view.getBoundingClientRect().top), rowTop: round(rowBox.top), inset: round(rowBox.top - line),
+    above: !above ? 'nothing' : above === view ? 'view' : above.closest('.sf-view-head') ? 'head' : above.closest('#bar') ? 'bar' : above.closest('#v') ? 'record' : 'page',
+    strip: strip.content === 'none' || strip.display === 'none' ? null : {height: round(parseFloat(strip.height) || 0), color: strip.backgroundColor},
+    color: getComputedStyle(part).backgroundColor,
+    columnTop: column ? round(column.getBoundingClientRect().top) : null,
+    label: layout.getAttribute('aria-label'), search: head.querySelector('.sf-view-head-search input')?.getAttribute('aria-label') ?? null};
+});
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Two loads of a page: the same parts in the same order and height, each
 // within a pixel or two of where it stood (a word's width differs by a
@@ -164,11 +207,11 @@ try {
       const label = {width, dir, theme, load};
       const context = await browser.newContext({viewport: {width, height: 900}, colorScheme: theme});
       const errors = [];
-      const open = async (bare) => {
+      const open = async (bare, o) => {
         const page = await context.newPage();
         await page.route('http://probe.test/**', (route) => {
           const path = decodeURIComponent(new URL(route.request().url()).pathname);
-          if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(theme, dir, bare)});
+          if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(theme, dir, bare, o)});
           const target = file(path);
           if (!target) return route.fulfill({status: 404, body: ''});
           const type = TYPES[extname(target)] ?? 'application/octet-stream';
@@ -255,9 +298,51 @@ try {
       const said = await snap(b.page);
       if (said?.titleRows !== 1 || !said.titleFirst || said.titleText !== NAME) failures.push({...label, page: 'B', got: 'no-heading="false" did not bring the title row back', titleRows: said?.titleRows, titleText: said?.titleText});
 
+      // C: the page scrolled by a real wheel. Every case at ltr light; one
+      // (the attribute under the bar) elsewhere.
+      const plain = dir === 'ltr' && theme === 'light';
+      const cases = plain ? [{bare: true, bar: 36}, {bare: false, bar: 36}, {bare: true, bar: 0, unnamed: true}, {bare: false, bar: 0}] : [{bare: true, bar: 36}];
+      if (plain && width === 1440) cases.push({bare: true, bar: 36, density: 'compact'}, {bare: false, bar: 36, density: 'compact'});
+      const stuckAt = {};
+      for (const one of cases) {
+        const at = {...label, page: 'C', attribute: one.bare, bar: one.bar, density: one.density ?? 'default'};
+        const c = await open(one.bare, {rows: 60, per: 50, bar: one.bar, density: one.density, unnamed: one.unnamed, key: `c-${one.bare ? 'b' : 'a'}-${one.bar}-${one.density ?? 'd'}`});
+        const rest = await place(c.page);
+        await c.page.mouse.move(width / 2, 500);
+        const trail = [rest];
+        for (let step = 0; step < 14; step += 1) { await c.page.mouse.wheel(0, 60); await c.page.waitForTimeout(120); trail.push(await place(c.page)); }
+        const stuck = trail.at(-1);
+        for (let step = 0; step < 16; step += 1) { await c.page.mouse.wheel(0, -60); await c.page.waitForTimeout(60); }
+        await c.page.waitForTimeout(200);
+        const back = await place(c.page);
+        const gap = rest.gap;
+        if (!(gap > 0) || stuck.y < 600) failures.push({...at, got: 'the page did not scroll or the head has no row gap', gap, y: stuck.y});
+        if (Math.abs(stuck.inset - gap) > 0.5) failures.push({...at, got: 'stuck, the head row is not one row gap under the line', inset: stuck.inset, gap, line: stuck.line});
+        if (stuck.above !== (one.bare ? 'view' : 'head')) failures.push({...at, got: 'the room above the stuck head row is not the head\'s own surface', above: stuck.above});
+        if (one.bare) {
+          if (!stuck.strip || Math.abs(stuck.strip.height - gap) > 0.5 || stuck.strip.color !== stuck.color) failures.push({...at, got: 'the strip is not one row gap of the head\'s colour', strip: stuck.strip, gap, color: stuck.color});
+          if (rest.headTop !== rest.viewTop || rest.rowTop !== rest.headTop) failures.push({...at, got: 'something is added above the head at rest', viewTop: rest.viewTop, headTop: rest.headTop, rowTop: rest.rowTop});
+          if (!one.density && rest.headHeight !== bare.headHeight) failures.push({...at, got: 'the head at rest is not as tall as on page B', rest: rest.headHeight, b: bare.headHeight});
+        } else if (rest.strip) failures.push({...at, got: 'a strip without the attribute', strip: rest.strip});
+        // No jump on the way: the head row stands at its place in the page until the line, then at the line.
+        const start = rest.rowTop;
+        const jumps = trail.filter((point) => Math.abs(point.rowTop - Math.max(point.line + gap, start - point.y)) > 1).map((point) => ({y: point.y, rowTop: point.rowTop}));
+        if (jumps.length) failures.push({...at, got: 'the head row left its line on the way', jumps});
+        if (stuck.columnTop !== null && Math.abs(stuck.columnTop - stuck.headBottom) > 1) failures.push({...at, got: 'the table\'s head is not right under the stuck list head', columnTop: stuck.columnTop, headBottom: stuck.headBottom});
+        if (back.y !== 0 || back.rowTop !== rest.rowTop || back.headHeight !== rest.headHeight) failures.push({...at, got: 'scrolled back, the head is not where it was', rest: rest.rowTop, back: back.rowTop, y: back.y});
+        if (one.unnamed && (rest.label !== NAME || rest.search !== `Поиск: ${NAME}`)) failures.push({...at, got: 'heading without aria-label does not name the list', label: rest.label, search: rest.search});
+        stuckAt[`${one.bare ? 'attribute' : 'default'}-${one.bar ? 'bar' : 'bare'}-${one.density ?? 'default'}`] = {gap, rest: Math.round((rest.rowTop - rest.headTop) * 10) / 10, stuck: stuck.inset, restHead: rest.headHeight};
+        await c.page.close();
+      }
+      // With the attribute as without it.
+      for (const key of Object.keys(stuckAt).filter((name) => name.startsWith('attribute-'))) {
+        const other = stuckAt[key.replace('attribute-', 'default-')];
+        if (other && other.stuck !== stuckAt[key].stuck) failures.push({...label, page: 'C', got: 'the stuck inset differs with the attribute', case: key, attribute: stuckAt[key].stuck, default: other.stuck});
+      }
+
       if (errors.length) failures.push({...label, errors});
       if (load === 1) results.push({...label, phone: before.phone, named: [before.named, on.named, bare.named], head: [before.headHeight, on.headHeight, bare.headHeight],
-        titleRow: before.titleHeight, gap: before.gap, rowTop: [before.rowTop, on.rowTop, bare.rowTop], firstPaintRows: [a.held, b.held], controls: on.controls.length});
+        titleRow: before.titleHeight, gap: before.gap, rowTop: [before.rowTop, on.rowTop, bare.rowTop], firstPaintRows: [a.held, b.held], controls: on.controls.length, scrolled: stuckAt});
       await context.close();
     }
   }

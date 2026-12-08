@@ -36,6 +36,18 @@ Evidence: ui-control `control/evidence/2026-12-08-view-r34-list-title`.
   word would have taken the title off every page whose `chrome` already
   names parts. Probe `view-no-heading`. (1.48.0 is view round 33's, on
   round/view-r33.)
+- Return D1 of the acceptance (owner remark R13, register row VL-112): with
+  `no-heading` the stuck head stood flush under the bar. It now keeps the
+  head's row gap above the head row (12 at 1440, 8 in compact density, at
+  768 and at 390), the same inset a head with its title row has, painted by
+  the head's own surface; at rest nothing is added (the head stays 32 / 64 /
+  68 high) and the table's head still sticks right under the list head. The
+  probe `view-no-heading` scrolls the page for it, with and without the
+  attribute, on a bare page and under a fixed bar.
+- The accessible name falls back to `heading` before the stock word, for the
+  view's region, the search field and the board: a page that kept `heading`,
+  wrote no `aria-label` and took the title row away was left with
+  «Представление данных». `aria-label` still comes first.
 
 ## 1.25.0 — 2026-12-07
 

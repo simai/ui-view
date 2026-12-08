@@ -96,8 +96,31 @@ test('5: sf-view 1.49.0 declared, journalled, described and probed', () => {
   assert.match(entry.evidence, /2026-12-08-view-r34-list-title/u);
   assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.to === '1.49.0'));
   assert.ok(manifest.compatibility.migrations.some((one) => one.to === '1.49.0'));
-  // The name of the list is still the view's aria-label alone.
-  assert.deepEqual(component.accessibility.name.from, ['aria-label']);
+  // The name of the list: the view's aria-label, then its heading.
+  assert.deepEqual(component.accessibility.name.from, ['aria-label', 'heading']);
   assert.match(read('src/smart/view/docs.md'), /\*\*Без строки заголовка\*\* \(с версии 1\.49\.0\): `no-heading`/u);
   assert.ok(existsSync(resolve(root, 'tests/browser/view-no-heading.browser.mjs')));
+});
+
+// Return D1 of the acceptance (owner remark R13, register row VL-112): the
+// stuck head without its title row keeps the head's row gap above the head
+// row. Held in a browser by the scrolled page of view-no-heading.
+test('6: the stuck head without its title row stands one row gap under the line', () => {
+  // The inset is the head's own row gap, a system value, and 0 without the attribute.
+  assert.match(read('src/smart/view/js/head.css'), /> \.sf-view-head \{[^}]*\n  gap: var\(--sf-space-1\\\/2\);/u);
+  assert.match(view, /:host \{ --sf-view--stuck-head: 0px; --sf-view--head-inset: 0px; \}/u);
+  assert.ok(view.includes(String.raw`:host([head="list"][no-heading]:not([no-heading="false"])) { --sf-view--head-inset: var(--sf-space-1\\/2); }`));
+  // Both sticky lines count it: the list head's and the table head's under it.
+  assert.match(view, /inset-block-start: calc\(var\(--sf-admin-shell-stick, 0px\) \+ var\(--sf-view--head-offset, 0px\) \+ var\(--sf-view--head-inset, 0px\)\);/u);
+  assert.match(head, /set\("--sf-view--stuck-head", `calc\(var\(--sf-admin-shell-stick, 0px\) \+ var\(--sf-view--head-inset, 0px\) \+ \$\{stays\}px\)`\);/u);
+  // The strip: in the head's cell, at the line itself, in the head's colour, only while the head is drawn.
+  const strip = view.split(':host([head="list"][no-heading]:not([no-heading="false"])) [part="layout"]:has(> [part="head"]:not([hidden]))::before {')[1]?.split('}')[0] ?? '';
+  for (const line of ['grid-row: 1;', 'position: sticky;', 'inset-block-start: var(--sf-admin-shell-stick, 0px);', 'block-size: var(--sf-view--head-inset, 0px);',
+    'background-color: var(--sf-view-head--background-color, var(--sf-surface-page));']) assert.ok(strip.includes(line), line);
+});
+
+test('7: heading names the list where aria-label is not written', () => {
+  assert.match(view, /layout\.setAttribute\("aria-label", this\.getAttribute\("aria-label"\) \|\| this\.getAttribute\("heading"\) \|\| pageText\(DATA_VIEW_TEXT, "layoutLabel", this\)\)/u);
+  assert.match(view, /board\.setAttribute\("aria-label", this\.getAttribute\("aria-label"\) \|\| this\.getAttribute\("heading"\) \|\| pageText\(DATA_VIEW_TEXT, "recordsLabel", this\)\)/u);
+  assert.match(head, /const listName = this\.view\.getAttribute\("aria-label"\) \|\| this\.view\.getAttribute\("heading"\);/u);
 });

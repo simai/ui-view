@@ -8,7 +8,7 @@
       "version": "1.49.0",
       "kind": "minor",
       "recorded_on": "2026-12-08",
-      "consumer": "Nothing changes for a page that does not write the attribute: the list head is drawn as before, node for node. A page whose own head already says the name (sf-header-page above the list) showed it twice, because head=\"list\" always drew its title row; no-heading on sf-view takes that row away (Larena's list screens). The row held the name alone (the count is the footer's since 1.25.0, the views, the display kind and the list menu are in the head row and the view zone), so nothing moves: the head row starts where the title row started and the head is shorter by the row and one row gap; the first paint holds one row less; the part of the head that sticks is the whole head. Keep aria-label on the view: it is the list's name for a screen reader, and no heading element is left behind. The attribute can be set and taken off at any time; no-heading=\"false\" reads as absent. The version 1.48.0 is view round 33's (round/view-r33, the view opened last), which is not on this branch.",
+      "consumer": "Nothing changes for a page that does not write the attribute: the list head is drawn as before, node for node. A page whose own head already says the name (sf-header-page above the list) showed it twice, because head=\"list\" always drew its title row; no-heading on sf-view takes that row away (Larena's list screens). The row held the name alone (the count is the footer's since 1.25.0, the views, the display kind and the list menu are in the head row and the view zone), so nothing moves: the head row starts where the title row started and the head is shorter by the row and one row gap; the first paint holds one row less; the part of the head that sticks is the whole head, and stuck it keeps the same inset above the head row as a head with its title row (the head's row gap, in the head's own surface; nothing is added at rest). Keep aria-label on the view: it is the list's name for a screen reader, and no heading element is left behind; a view that has heading and no aria-label is named by heading (its region, the search field, the board) instead of the stock word. The attribute can be set and taken off at any time; no-heading=\"false\" reads as absent. The version 1.48.0 is view round 33's (round/view-r33, the view opened last), which is not on this branch.",
       "evidence": "control/evidence/2026-12-08-view-r34-list-title/README.md"
     },
     {
@@ -368,12 +368,12 @@
     "heading": {
       "type": "string",
       "default": "",
-      "summary": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label. Not drawn with no-heading."
+      "summary": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label. Not drawn with no-heading. Without aria-label it is the view's accessible name."
     },
     "no-heading": {
       "type": "boolean",
       "default": false,
-      "summary": "The list head (head=\"list\") without its title row, for a page whose own head (sf-header-page) already says the name. The row leaves the tree: no heading element stays for a screen reader, no gap stays where it stood, and the head row, the filter fields and the view zone are what they were. The view's aria-label stays the list's name. Can be set and taken off at any time; \"false\" reads as absent. Without head=\"list\" it does nothing."
+      "summary": "The list head (head=\"list\") without its title row, for a page whose own head (sf-header-page) already says the name. The row leaves the tree: no heading element stays for a screen reader, no gap stays where it stood, and the head row, the filter fields and the view zone are what they were. The view's aria-label stays the list's name. While the page scrolls the stuck head keeps the head's row gap above the head row, as a head with its title row does. Can be set and taken off at any time; \"false\" reads as absent. Without head=\"list\" it does nothing."
     },
     "row-cap": {
       "type": "number",
@@ -1440,7 +1440,8 @@
     "role": "region",
     "name": {
       "from": [
-        "aria-label"
+        "aria-label",
+        "heading"
       ]
     },
     "keys": {
@@ -2427,7 +2428,7 @@
           "from": "1.47.0",
           "to": "1.49.0",
           "changes": [
-            "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
+            "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). Return D1 of the acceptance (owner remark R13, VL-112): the stuck head without its title row keeps the head's row gap above the head row -- index.js --sf-view--head-inset (--sf-space-1/2 with no-heading, 0 otherwise) added to the head's sticky line and, in js/head.js, to --sf-view--stuck-head; the layout's ::before, a strip of the head's surface in the head's own cell, sticks at the line and fills the gap (the head covers it at rest). The accessible name falls back to heading before the stock word: the region (index.js), the search field (js/head.js), the board; accessibility.name.from aria-label, heading. component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
           ]
         }
       ]

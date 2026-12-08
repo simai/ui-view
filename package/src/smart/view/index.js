@@ -404,11 +404,35 @@ class SfDataView extends DataViewElement {
                Under a fixed bar of the page (AN-3, view round 15) both go
                down by --sf-admin-shell-stick, which the Admin set's
                sf-admin-shell writes (its bar and the phone top line); absent,
-               it is 0 and nothing moves. */
-            :host { --sf-view--stuck-head: 0px; }
+               it is 0 and nothing moves.
+               Without the title row (no-heading, view round 34 D1; owner
+               remark R13, VL-112) no row gap stays above the head row, so
+               the stuck head holds the top one row gap lower
+               (--sf-view--head-inset, the head's own row gap; 0 on a view
+               with the title row and on a view inside another), and a strip
+               of the head's surface fills that gap. The strip (the layout's
+               ::before, drawn only while the head is) stands in the head's
+               own cell, under the head, and sticks at the line itself: at
+               rest the head covers it and nothing is added above the head;
+               scrolled, the head stops first and the strip comes out above
+               it. */
+            :host { --sf-view--stuck-head: 0px; --sf-view--head-inset: 0px; }
+            :host([head="list"][no-heading]:not([no-heading="false"])) { --sf-view--head-inset: var(--sf-space-1\\/2); }
             :host([head="list"]) [part="head"] {
               position: sticky;
-              inset-block-start: calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-offset, 0px));
+              inset-block-start: calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-offset, 0px) + var(--sf-view--head-inset, 0px));
+              z-index: var(--sf-z-index-2, 20);
+              background-color: var(--sf-view-head--background-color, var(--sf-surface-page));
+            }
+            :host([head="list"][no-heading]:not([no-heading="false"])) [part="head"] { grid-column: 1; grid-row: 1; }
+            :host([head="list"][no-heading]:not([no-heading="false"])) [part="layout"]:has(> [part="head"]:not([hidden]))::before {
+              content: "";
+              grid-column: 1;
+              grid-row: 1;
+              position: sticky;
+              inset-block-start: var(--sf-admin-shell-stick, 0px);
+              align-self: start;
+              block-size: var(--sf-view--head-inset, 0px);
               z-index: var(--sf-z-index-2, 20);
               background-color: var(--sf-view-head--background-color, var(--sf-surface-page));
             }
@@ -2934,7 +2958,7 @@ class SfDataView extends DataViewElement {
     // it the table draws its own toolbar, as before.
     get listHead() { return this.getAttribute("head") === "list"; }
 
-    // no-heading (1.48.0): the list head without its title row, for a page
+    // no-heading (1.49.0): the list head without its title row, for a page
     // whose own head (sf-header-page) already says the name. A boolean
     // attribute, not a chrome word: a chrome that names parts would lose the
     // title on every page written before. "false" reads as absent. The
@@ -4703,7 +4727,9 @@ class SfDataView extends DataViewElement {
         const layout = this.shadowRoot.querySelector('[part="layout"]');
         // The author's name for the view, when it has one: the generic «Представление
         // данных» replaced it (docs trial 4).
-        if (layout) layout.setAttribute("aria-label", this.getAttribute("aria-label") || pageText(DATA_VIEW_TEXT, "layoutLabel", this));
+        // Then the list head's name (heading): a page that kept it and took
+        // the title row away (no-heading) wrote the name, and nothing said it.
+        if (layout) layout.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("heading") || pageText(DATA_VIEW_TEXT, "layoutLabel", this));
         const fallbackTable = this.querySelector(`:scope > ${tagSelector("sf-view-table")}[data-sf-view-default]`);
         if (fallbackTable && !fallbackTable.getAttribute("aria-label")) {
             fallbackTable.setAttribute("aria-label", pageText(DATA_VIEW_TEXT, "recordsLabel", this));
@@ -5208,7 +5234,7 @@ class SfDataView extends DataViewElement {
         // A move is a change of the lane field: the host's record.set (BD-5).
         board.setAttribute("movable", this.hostOffers("inline-edit") && !refused ? "true" : "false");
         if (this.controlSize) board.setAttribute("size", this.controlSize);
-        if (!board.hasAttribute("aria-label")) board.setAttribute("aria-label", this.getAttribute("aria-label") || pageText(DATA_VIEW_TEXT, "recordsLabel", this));
+        if (!board.hasAttribute("aria-label")) board.setAttribute("aria-label", this.getAttribute("aria-label") || this.getAttribute("heading") || pageText(DATA_VIEW_TEXT, "recordsLabel", this));
     }
 
     async _onBoardEvent(event) {

@@ -277,7 +277,9 @@ export class ListHead {
         set("--sf-view--head-offset", `${-away}px`);
         // Under the page's fixed bar, where the Admin set's shell has one
         // (AN-3): the table's head sticks below it as the list head does.
-        set("--sf-view--stuck-head", `calc(var(--sf-admin-shell-stick, 0px) + ${stays}px)`);
+        // Without the title row (no-heading) the stuck head stands one row
+        // gap lower (--sf-view--head-inset, the view's sheet; 0 otherwise).
+        set("--sf-view--stuck-head", `calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-inset, 0px) + ${stays}px)`);
     }
 
     detach() {
@@ -859,7 +861,7 @@ export class ListHead {
         };
 
         // The title row: the name only (the count is the footer's, C388).
-        // no-heading (sf-view 1.48.0): a page that already draws the name
+        // no-heading (sf-view 1.49.0): a page that already draws the name
         // (sf-header-page) takes the row away. Its node leaves the tree (no
         // heading left for a screen reader to read twice, no gap where it
         // stood) and is kept, so the attribute taken off puts the same row
@@ -921,7 +923,8 @@ export class ListHead {
         for (const node of root.querySelectorAll(".sf-view-head-filter, .sf-view-head-save, .sf-view-head-filter-icon, .sf-view-head-filter-update, .sf-view-head-filter-revert")) set(node, "disabled", refused ? "" : null);
         const search = one("[data-search]");
         set(search, "placeholder", this.text("headSearch"));
-        set(search, "aria-label", this.view.getAttribute("aria-label") ? `${this.text("headSearch")}: ${this.view.getAttribute("aria-label")}` : this.text("headSearch"));
+        const listName = this.view.getAttribute("aria-label") || this.view.getAttribute("heading");
+        set(search, "aria-label", listName ? `${this.text("headSearch")}: ${listName}` : this.text("headSearch"));
         set(search, "disabled", refused ? "" : null);
         const typed = String(this.query.search ?? "");
         if (search && !search.contains(document.activeElement) && (search.value ?? "") !== typed) search.value = typed;

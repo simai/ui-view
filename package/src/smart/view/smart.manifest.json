@@ -232,12 +232,12 @@
       "heading": {
         "type": "string",
         "default": "",
-        "description": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label. Not drawn with no-heading."
+        "description": "The list's name in the list head's title row (head=\"list\"); empty: the view's aria-label. Not drawn with no-heading. Without aria-label it is the view's accessible name."
       },
       "no-heading": {
         "type": "boolean",
         "default": false,
-        "description": "The list head (head=\"list\") without its title row, for a page whose own head (sf-header-page) already says the name. The row leaves the tree: no heading element stays for a screen reader, no gap stays where it stood, and the head row, the filter fields and the view zone are what they were. The view's aria-label stays the list's name. Can be set and taken off at any time; \"false\" reads as absent. Without head=\"list\" it does nothing."
+        "description": "The list head (head=\"list\") without its title row, for a page whose own head (sf-header-page) already says the name. The row leaves the tree: no heading element stays for a screen reader, no gap stays where it stood, and the head row, the filter fields and the view zone are what they were. The view's aria-label stays the list's name. While the page scrolls the stuck head keeps the head's row gap above the head row, as a head with its title row does. Can be set and taken off at any time; \"false\" reads as absent. Without head=\"list\" it does nothing."
       },
       "row-cap": {
         "type": "integer",
@@ -2152,7 +2152,7 @@
         "from": "1.47.0",
         "to": "1.49.0",
         "changes": [
-          "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
+          "view round 34 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: index.js noHeading (the boolean attribute no-heading, \"false\" as absent), observed, so a change draws the head again; _firstPaintMarkup holds no title row with it; js/head.js render() takes the title row's node out of the head and keeps it, and puts the same node back first when the attribute goes (the template of _build is unchanged, so the default head is byte for byte what it was); _layStick then counts no title row (offset 0). Return D1 of the acceptance (owner remark R13, VL-112): the stuck head without its title row keeps the head's row gap above the head row -- index.js --sf-view--head-inset (--sf-space-1/2 with no-heading, 0 otherwise) added to the head's sticky line and, in js/head.js, to --sf-view--stuck-head; the layout's ::before, a strip of the head's surface in the head's own cell, sticks at the line and fills the gap (the head covers it at rest). The accessible name falls back to heading before the stock word: the region (index.js), the search field (js/head.js), the board; accessibility.name.from aria-label, heading. component.json settings no-heading; docs.md (Шапка списка); contract test view-round-34; browser probe view-no-heading (sf-header-page above the list; 1440, 768, 390; ltr, rtl; light, dark; real presses). 1.48.0 is taken by view round 33 on round/view-r33 (not on this branch), hence 1.49.0 from 1.47.0."
         ]
       }
     ]
@@ -2163,7 +2163,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "6214c8ff461e58e7d2f4c7bb17fd3672206187e312996ecfc37c233d9fdbe959"
+        "sha256": "6c2304a64cab359a48165d310ce845d3f70b74797cb2e95ed08317ae61207611"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2171,7 +2171,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "6a433b8e920ba026137d5f5b57c9b3533be435e070f9046c13c07cd01c4afb5b"
+        "sha256": "262dbee3bce48d604f8c9c0f6c110e9f221630007e1cdec1d3488e7110da7623"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
