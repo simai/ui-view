@@ -152,12 +152,16 @@ try {
       const fail = (page, got, more = {}) => failures.push({...label, page, got, ...more});
       const context = await browser.newContext({viewport: {width, height: 900}, colorScheme: theme});
       const errors = [];
+      let current = '';
       const open = async (name, options) => {
+        // Routed for the whole context: a tab the browser opens itself is served too.
+        current = PAGE({theme, dir, key: `${name}-${width}-${dir}-${theme}-${load}`, ...options});
         const page = await context.newPage();
-        await page.route(`${ORIGIN}/**`, (route) => {
+        await context.unroute(`${ORIGIN}/**`);
+        await context.route(`${ORIGIN}/**`, (route) => {
           const url = new URL(route.request().url());
           const path = decodeURIComponent(url.pathname);
-          if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE({theme, dir, key: `${name}-${width}-${dir}-${theme}-${load}`, ...options})});
+          if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: current});
           if (path === '/removed') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Удалённые</title></head><body>Удалённые</body></html>'});
           const target = file(path);
           if (!target) return route.fulfill({status: 404, body: ''});
@@ -303,7 +307,8 @@ try {
           if (!(asked.length === 1 && asked[0].intent === 'view.create_record' && asked[0].item === 'section')) fail('A', 'the phone «+» menu did not ask for the kind', {asked});
         }
       } else {
-        const buttons = a.locator('#v .sf-view-head-create button');
+        // The split button's two parts (its own menu rows are buttons too, not drawn until it opens).
+        const buttons = a.locator('#v .sf-view-head-create :is(button.sf-button, button.sf-icon-button)');
         if (await buttons.count() !== 2) fail('A', 'the head\'s «Создать» is not a split button after late create items', {buttons: await buttons.count()});
         else {
           await buttons.first().click({timeout: 8000}).catch(() => fail('press', 'a control could not be pressed'));
