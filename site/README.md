@@ -65,6 +65,12 @@ Each generator takes `--check` (fails on drift).
   live example. It runs on the local review copy (`publish-local.sh`), not
   in the verified build: Docara requests 14 and 15. A public deployment needs those requests or the
   same step in its pipeline, with verify-static run before it.
+  The same step gives every example frame of every page its recorded height
+  (`config/example-heights.json`, written by
+  `scripts/record-example-heights.mjs --base <served build>`; `--apply`,
+  `build-properties.mjs` and `build-pages.mjs` write it into the examples'
+  sheets), so a frame has its drawn height before its document loads. Record
+  again after a change that moves an example's height.
 - `config/reference.ru.json` — Russian for every manifest string the
   reference shows (`css:<variable>` keys for CSS variables). The generator
   reads the manifests at the commit the set receipt names (the released one,

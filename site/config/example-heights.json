@@ -1,203 +1,243 @@
 {
   "components/view-application": {
-    "wide": 515,
-    "narrow": 1255
+    "wide": 450,
+    "narrow": 1121
   },
   "components/view-board": {
-    "wide": 498,
-    "narrow": 566
+    "wide": 466,
+    "narrow": 542
   },
   "components/view-calendar": {
-    "wide": 725,
-    "narrow": 557
+    "wide": 685,
+    "narrow": 525
   },
   "components/view-cards": {
-    "wide": 2254,
-    "narrow": 7094
+    "wide": 5145,
+    "narrow": 8554
   },
   "components/view-flow": {
-    "wide": 562,
-    "narrow": 730
+    "wide": 522,
+    "narrow": 702
   },
   "components/view-head": {
-    "wide": 519,
-    "narrow": 1238
+    "wide": 562,
+    "narrow": 1396
   },
   "components/view-properties-card": {
-    "wide": 510,
-    "narrow": 662
+    "wide": 710,
+    "narrow": 718
   },
   "components/view-properties-related": {
-    "wide": 671,
-    "narrow": 722
+    "wide": 631,
+    "narrow": 690
   },
   "components/view-properties-settings": {
-    "wide": 328,
-    "narrow": 392
+    "wide": 1049,
+    "narrow": 1137
   },
   "components/view-table-former-tag": {
-    "wide": 234,
-    "narrow": 366
+    "wide": 194,
+    "narrow": 334
   },
   "components/view-table-list": {
-    "wide": 363,
-    "narrow": 451
+    "wide": 419,
+    "narrow": 479
   },
   "components/view-table-overview": {
-    "wide": 320,
-    "narrow": 656
+    "wide": 280,
+    "narrow": 604
+  },
+  "guide/bulk-orders": {
+    "wide": 546,
+    "narrow": 1505
+  },
+  "guide/density": {
+    "wide": 748,
+    "narrow": 1558
   },
   "guide/flow-chat": {
-    "wide": 526,
-    "narrow": 518
+    "wide": 486,
+    "narrow": 486
+  },
+  "guide/list-footer": {
+    "wide": 860,
+    "narrow": 2520
   },
   "guide/quick-start": {
-    "wide": 306,
-    "narrow": 656
+    "wide": 266,
+    "narrow": 624
+  },
+  "guide/record-card": {
+    "wide": 546,
+    "narrow": 1440
+  },
+  "guide/relative-dates": {
+    "wide": 322,
+    "narrow": 780
+  },
+  "guide/search": {
+    "wide": 826,
+    "narrow": 2546
   },
   "guide/sizes": {
-    "wide": 622,
-    "narrow": 1078
+    "wide": 582,
+    "narrow": 1026
   },
   "guide/states": {
-    "wide": 294,
-    "narrow": 598
+    "wide": 254,
+    "narrow": 506
   },
   "guide/static-table": {
-    "wide": 226,
-    "narrow": 232
+    "wide": 186,
+    "narrow": 200
+  },
+  "guide/views": {
+    "wide": 640,
+    "narrow": 1610
   },
   "home/list": {
-    "wide": 693,
-    "narrow": 1550
+    "wide": 700,
+    "narrow": 1559
   },
   "home/set-board": {
-    "narrow": 302
+    "narrow": 262
   },
   "home/set-calendar": {
-    "narrow": 302
+    "narrow": 262
   },
   "home/set-card": {
-    "narrow": 294
+    "narrow": 262
   },
   "home/set-cards": {
-    "narrow": 302
+    "narrow": 262
   },
   "home/set-flow": {
-    "narrow": 302
+    "narrow": 262
   },
   "home/set-head": {
-    "narrow": 302
+    "narrow": 262
   },
   "home/set-table": {
-    "narrow": 302
+    "narrow": 262
   },
   "home/showcase": {
-    "wide": 840,
-    "narrow": 1940
+    "wide": 820,
+    "narrow": 2111
   },
   "properties/all": {
-    "wide": 4740,
-    "narrow": 6620
+    "wide": 5877,
+    "narrow": 6995
   },
   "properties/boolean": {
-    "wide": 876,
-    "narrow": 1092
+    "wide": 800,
+    "narrow": 1044
   },
   "properties/choice": {
-    "wide": 995,
-    "narrow": 1283
+    "wide": 952,
+    "narrow": 1248
   },
   "properties/choices": {
-    "wide": 1024,
-    "narrow": 1376
+    "wide": 984,
+    "narrow": 1340
   },
   "properties/color": {
-    "wide": 1036,
-    "narrow": 1304
+    "wide": 996,
+    "narrow": 1272
   },
   "properties/complex": {
-    "wide": 1473,
-    "narrow": 1889
+    "wide": 1565,
+    "narrow": 1925
   },
   "properties/date": {
-    "wide": 896,
+    "wide": 888,
     "narrow": 1144
   },
   "properties/datetime": {
-    "wide": 896,
-    "narrow": 1176
+    "wide": 908,
+    "narrow": 1212
   },
   "properties/email": {
-    "wide": 868,
-    "narrow": 1120
+    "wide": 828,
+    "narrow": 1088
   },
   "properties/file": {
-    "wide": 1088,
-    "narrow": 1376
+    "wide": 1080,
+    "narrow": 1382
   },
   "properties/html": {
-    "wide": 1234,
-    "narrow": 1623
+    "wide": 1194,
+    "narrow": 1591
   },
   "properties/include": {
-    "wide": 1300,
-    "narrow": 1716
+    "wide": 1260,
+    "narrow": 1684
   },
   "properties/items": {
-    "wide": 2949,
-    "narrow": 3666
+    "wide": 3011,
+    "narrow": 3702
+  },
+  "properties/link": {
+    "wide": 980,
+    "narrow": 1344
   },
   "properties/lookup": {
-    "wide": 956,
-    "narrow": 1252
+    "wide": 916,
+    "narrow": 1220
   },
   "properties/money": {
-    "wide": 1265,
-    "narrow": 1417
+    "wide": 976,
+    "narrow": 1232
   },
   "properties/number": {
-    "wide": 956,
-    "narrow": 1244
+    "wide": 936,
+    "narrow": 1232
   },
   "properties/password": {
-    "wide": 852,
-    "narrow": 1100
+    "wide": 832,
+    "narrow": 1088
   },
   "properties/percent": {
-    "wide": 1249,
-    "narrow": 1385
+    "wide": 872,
+    "narrow": 1128
   },
   "properties/phone": {
-    "wide": 852,
-    "narrow": 1100
+    "wide": 812,
+    "narrow": 1068
   },
   "properties/record": {
-    "wide": 1161,
-    "narrow": 1321
+    "wide": 1131,
+    "narrow": 1299
   },
   "properties/relation": {
-    "wide": 1161,
-    "narrow": 1305
+    "wide": 1131,
+    "narrow": 1283
+  },
+  "properties/ru-inn": {
+    "wide": 812,
+    "narrow": 1068
   },
   "properties/ru-requisites": {
-    "wide": 2153,
-    "narrow": 2913
+    "wide": 2229,
+    "narrow": 2969
   },
   "properties/string": {
-    "wide": 888,
-    "narrow": 1140
+    "wide": 848,
+    "narrow": 1108
   },
   "properties/text": {
-    "wide": 960,
-    "narrow": 1280
+    "wide": 920,
+    "narrow": 1248
   },
   "properties/time": {
-    "wide": 836,
-    "narrow": 1084
+    "wide": 872,
+    "narrow": 1128
+  },
+  "properties/url": {
+    "wide": 828,
+    "narrow": 1088
   },
   "properties/user": {
-    "wide": 1236,
-    "narrow": 1400
+    "wide": 1206,
+    "narrow": 1378
   }
 }

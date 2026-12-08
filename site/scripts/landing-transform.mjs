@@ -15,9 +15,17 @@
 // No class is added or removed. Every edit asserts that its anchor was found,
 // so a change in Docara's markup stops the copy instead of passing unchanged.
 //
+// Every page with live examples also gets each example frame's recorded
+// height (config/example-heights.json), so the frame has its drawn height
+// before its document loads and the page below it does not move
+// (hostReserve in scripts/record-example-heights.mjs). It is here for the
+// same reason: it changes the page body, and this script is the one step both
+// the local copy and the Pages release run after verify-static.
+//
 // Usage: node scripts/landing-transform.mjs <site folder>
-import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {hostReserve, readHeights} from './record-example-heights.mjs';
 
 const site = process.argv.at(-1);
 if (!site || !existsSync(site)) throw new Error('landing-transform: the built site folder is the last argument');
@@ -99,4 +107,25 @@ for (const entry of readdirSync(site, {withFileTypes: true})) {
   changed += result.count;
 }
 if (changed === 0) throw new Error('landing-transform: no home page with a hero and an example found');
-console.log(`landing-transform: ${changed} home example(s)`);
+
+// The recorded height of every example frame, on every page of the copy.
+const heights = readHeights();
+let frames = 0;
+let pages = 0;
+const walk = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) { if (name !== '_docara') walk(path); continue; }
+    if (!name.endsWith('.html')) continue;
+    const html = readFileSync(path, 'utf8');
+    if (!html.includes('data-docara-example-frame')) continue;
+    const result = hostReserve(html, heights);
+    if (result.count === 0) continue;
+    writeFileSync(path, result.html);
+    frames += result.count;
+    pages += 1;
+  }
+};
+walk(site);
+if (Object.keys(heights).length > 0 && frames === 0) throw new Error('landing-transform: no example frame took its recorded height');
+console.log(`landing-transform: ${changed} home example(s), ${frames} example frame(s) on ${pages} page(s) hold their recorded height`);

@@ -15,8 +15,8 @@
 //
 // This script opens every page of a built site (served on --base) at 1440
 // and 390 px, scrolls it through so every example frame loads, waits until
-// the examples have drawn, and reads each example's height (the frame's body)
-// with the frame's width. It writes config/example-heights.json:
+// the examples have drawn, and reads each example's height (the frame's body
+// without the preview's inset) with the frame's width. It writes config/example-heights.json:
 // {"<examples folder>": {"wide": px, "narrow": px}}, wide being frames from
 // 641 px, narrow below (the largest of every page the example is on). Then:
 //
@@ -28,6 +28,7 @@
 //     index.css, between the markers below (the file is made if missing).
 //
 // Usage: node site/scripts/record-example-heights.mjs --base http://127.0.0.1:PORT [--apply] [--pages /ru/a/,/ru/b/] [--built <folder served>]
+//        (--pages reads the named pages only and keeps the recorded heights of examples on other pages)
 //        node site/scripts/record-example-heights.mjs --apply   (writes the CSS from the JSON only)
 // Needs playwright-core (or playwright) resolvable from the working folder or NODE_PATH, and Chrome.
 
@@ -70,8 +71,22 @@ export function reserveCss(entry) {
   // example no longer goes blank while it loads (VSA-5).
   lines.push(`body:has(:is(sf-tabs, ${PARTS}):not(:defined):not([data-sf-tab-panel] *):not(${DRAWN} *)) { visibility: hidden; }`);
   lines.push(`[data-sf-tab-panel]:not([hidden]):has(:is(${PARTS}):not(:defined):not(${DRAWN} *)) { visibility: hidden; }`);
-  if (entry.wide > 0) lines.push(`body { min-block-size: ${Math.ceil(entry.wide)}px; }`);
-  if (entry.narrow > 0) lines.push(`@media (max-width: ${NARROW}px) { body { min-block-size: ${Math.ceil(entry.narrow)}px; } }`);
+  // !important, and the box named: Docara's frame runtime writes
+  // min-height: 0 on the frame's body, inline, each time the page sends the
+  // frame its environment (vendor/simai/docara PortableMarkdownRenderer.php,
+  // applyEnvironment). An inline declaration beats a sheet's, so the reserve
+  // was never applied: the body's computed min-block-size was 0px in every
+  // frame. Only an important declaration of a sheet stands over an inline one.
+  // The height recorded is the body's border box without the preview's
+  // inset: Docara moves the preview panel's padding into the frame's body
+  // (--docara-example-inset, above and below), and that padding follows the
+  // page's width (20 px on a desktop, 16 px on a phone), not the frame's. A
+  // small frame of the home page is narrow on both and drew 302 and 294 px;
+  // without the inset it is one height.
+  const inset = '2 * var(--docara-example-inset, 0px)';
+  lines.push('body { box-sizing: border-box; }');
+  if (entry.wide > 0) lines.push(`body { min-block-size: calc(${Math.ceil(entry.wide)}px + ${inset}) !important; }`);
+  if (entry.narrow > 0) lines.push(`@media (max-width: ${NARROW}px) { body { min-block-size: calc(${Math.ceil(entry.narrow)}px + ${inset}) !important; } }`);
   lines.push(END);
   return lines.join('\n') + '\n';
 }
@@ -80,11 +95,69 @@ export function readHeights() {
   return existsSync(store) ? JSON.parse(readFileSync(store, 'utf8')) : {};
 }
 
+// The reserve block stays where the file has it: rules written after it by
+// hand stay after it (the block used to move to the file's end on every
+// --apply, which rewrote examples/home/list/index.css for no change of its
+// rules). A file without the block gets it at its end.
 function withReserve(css, entry) {
-  const at = css.indexOf(START);
-  const kept = at < 0 ? css : css.slice(0, at) + css.slice(css.indexOf(END, at) + END.length).replace(/^\n/u, '');
   const block = reserveCss(entry);
-  return block ? `${kept.replace(/\n*$/u, kept ? '\n' : '')}${kept ? '\n' : ''}${block}` : kept;
+  const at = css.indexOf(START);
+  if (at >= 0) {
+    const end = css.indexOf(END, at);
+    if (end < 0) throw new Error('record-example-heights: a reserve block without its end marker');
+    const after = css.slice(end + END.length).replace(/^\n/u, '');
+    return css.slice(0, at) + block + after;
+  }
+  return block ? `${css.replace(/\n*$/u, css ? '\n' : '')}${css ? '\n' : ''}${block}` : css;
+}
+
+// The same reserve on the page that holds the frame. Docara gives every
+// example frame 192 px (--sf-f2) until the frame's document has loaded, has
+// taken the page's styles and has reported its height, so a frame held its
+// 192 px for the first second and then took its real height, moving the page
+// below it. Docara has no setting for a frame's first height, and a page
+// transform cannot add one (docs/DOCARA-REQUESTS.md, 15), so this is written
+// into the built pages after verify-static, by scripts/landing-transform.mjs
+// (run by publish-local.sh and by deploy/site/build-site.sh).
+//
+// Each frame gets its two heights as custom properties; one rule per page
+// reads them. The frame's width decides wide or narrow, as inside the frame,
+// so the panel is the query container (its content box is the frame's width).
+// Until the frame's document is in, the panel still has its own padding above
+// and below and the frame takes the recorded height; then the padding moves
+// into the frame (the panel is marked data-docara-example-inset) and the
+// frame takes the recorded height and that padding. Docara's own height,
+// written inline once the frame reports, wins over both rules.
+export const HOST_RESERVE_STYLE = `<style data-view-example-reserve>
+.docara-example-preview__panel:has(> iframe[data-view-example-reserve]) { container-type: inline-size; }
+.docara-example-preview .docara-example-preview__panel > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: var(--view-example-wide); }
+.docara-example-preview .docara-example-preview__panel[data-docara-example-inset] > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: calc(var(--view-example-wide) + 2 * var(--sf-space-2)); }
+@container (max-width: ${NARROW}px) {
+  .docara-example-preview .docara-example-preview__panel > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: var(--view-example-narrow); }
+  .docara-example-preview .docara-example-preview__panel[data-docara-example-inset] > iframe[data-docara-example-frame][data-view-example-reserve] { block-size: calc(var(--view-example-narrow) + 2 * var(--sf-space-2)); }
+}
+</style>
+`;
+
+// A built page with the reserve on each of its example frames: {html, count}.
+// A frame whose example has no recorded height is left as Docara made it.
+export function hostReserve(html, heights) {
+  let count = 0;
+  const next = html.replace(/<iframe\b(?=[^>]*\bdata-docara-example-frame\b)(?![^>]*\bdata-view-example-reserve\b)[^>]*>/gu, (tag) => {
+    const folder = tag.match(/&lt;base href=&quot;[^&]*?\/_docara\/examples\/([^&]+?)\/&quot;/u)?.[1];
+    const entry = folder ? heights[folder] : null;
+    if (!entry || !(entry.wide > 0 || entry.narrow > 0)) return tag;
+    count += 1;
+    // An example seen at one kind of width only (a small frame in a card of
+    // the home page is narrow on every screen) holds that height at both.
+    const wide = Math.ceil(entry.wide > 0 ? entry.wide : entry.narrow);
+    const narrow = Math.ceil(entry.narrow > 0 ? entry.narrow : entry.wide);
+    return `<iframe data-view-example-reserve style="--view-example-wide:${wide}px;--view-example-narrow:${narrow}px"${tag.slice('<iframe'.length)}`;
+  });
+  if (count === 0) return {html, count};
+  const head = next.indexOf('</head>');
+  if (head < 0) throw new Error('record-example-heights: a page with example frames has no </head>');
+  return {html: `${next.slice(0, head)}${HOST_RESERVE_STYLE}${next.slice(head)}`, count};
 }
 
 async function record() {
@@ -111,6 +184,25 @@ async function record() {
     const page = await context.newPage();
     await page.goto(base + path, {waitUntil: 'load'}).catch(() => {});
     for (let step = 0; step < 16; step += 1) { await page.mouse.wheel(0, 900); await page.waitForTimeout(250); }
+    // Docara loads a frame's document when the frame comes near the screen
+    // and marks the frame data-docara-example-styled once the page's styles
+    // and the Framework scripts are in it. A fixed wait read a frame that
+    // had not loaded (it was skipped: a small example of the home page lost
+    // its 1440 px reading in one run and kept it in the next) or had not
+    // settled. Each frame is brought to the screen and waited for.
+    const shown = 'iframe[data-docara-example-frame]:not([data-docara-example-responsive-frame])';
+    const count = await page.locator(shown).count();
+    for (let index = 0; index < count; index += 1) {
+      const frame = page.locator(shown).nth(index);
+      if (!(await frame.isVisible().catch(() => false))) continue;
+      await frame.scrollIntoViewIfNeeded().catch(() => {});
+      await frame.evaluate((element) => new Promise((done) => {
+        const limit = Date.now() + 20000;
+        const look = () => (element.hasAttribute('data-docara-example-styled') || Date.now() > limit ? done() : setTimeout(look, 100));
+        look();
+      })).catch(() => {});
+      await page.waitForTimeout(1500);
+    }
     await page.waitForTimeout(4000);
     for (const frame of page.frames()) {
       if (frame === page.mainFrame()) continue;
@@ -118,10 +210,13 @@ async function record() {
         const at = String(document.baseURI).match(/\/_docara\/examples\/(.+?)\/?(?:index\.html)?(?:[?#].*)?$/u);
         if (!at) return null;
         const body = document.body;
-        const before = body.style.minBlockSize;
-        body.style.minBlockSize = '0px';
-        const height = Math.ceil(body.getBoundingClientRect().height);
-        body.style.minBlockSize = before;
+        // The reserve is !important in the example's sheet; only an
+        // important inline value takes it off for the reading.
+        const before = [body.style.getPropertyValue('min-block-size'), body.style.getPropertyPriority('min-block-size')];
+        body.style.setProperty('min-block-size', '0px', 'important');
+        const inset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--docara-example-inset')) || 0;
+        const height = Math.ceil(body.getBoundingClientRect().height - 2 * inset);
+        if (before[0]) body.style.setProperty('min-block-size', before[0], before[1]); else body.style.removeProperty('min-block-size');
         return {folder: at[1], height, width: document.documentElement.clientWidth};
       }).catch(() => null);
       if (!read || !(read.height > 0)) continue;
@@ -133,7 +228,10 @@ async function record() {
     console.log(path, width);
   }
   await browser.close();
-  const sorted = Object.fromEntries(Object.keys(heights).sort().map((key) => [key, heights[key]]));
+  // A run over named pages replaces the examples it has seen and keeps the
+  // rest of the record; a run over every page writes the record whole.
+  const all = option('--pages') ? {...readHeights(), ...heights} : heights;
+  const sorted = Object.fromEntries(Object.keys(all).sort().map((key) => [key, all[key]]));
   writeFileSync(store, JSON.stringify(sorted, null, 2) + '\n');
   return sorted;
 }
