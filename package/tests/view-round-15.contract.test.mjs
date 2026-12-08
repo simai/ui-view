@@ -73,10 +73,11 @@ test('VL-65: «не заполнено» in the not-set ink, the label\'s ink as
 });
 
 test('AN-3: the list head and the table head stick under --sf-admin-shell-stick, 0 when absent', () => {
-  assert.match(view, /inset-block-start: calc\(var\(--sf-admin-shell-stick, 0px\) \+ var\(--sf-view--head-offset, 0px\)\);/u);
-  assert.match(head, /set\("--sf-view--stuck-head", `calc\(var\(--sf-admin-shell-stick, 0px\) \+ \$\{stays\}px\)`\);/u);
+  // view round 34 D1: both lines also count --sf-view--head-inset (the head's row gap with no-heading, 0 otherwise).
+  assert.match(view, /inset-block-start: calc\(var\(--sf-admin-shell-stick, 0px\) \+ var\(--sf-view--head-offset, 0px\) \+ var\(--sf-view--head-inset, 0px\)\);/u);
+  assert.match(head, /set\("--sf-view--stuck-head", `calc\(var\(--sf-admin-shell-stick, 0px\) \+ var\(--sf-view--head-inset, 0px\) \+ \$\{stays\}px\)`\);/u);
   // a view without the list head keeps 0 (a list in a record card is not pushed down)
-  assert.match(view, /:host \{ --sf-view--stuck-head: 0px; \}/u);
+  assert.match(view, /:host \{ --sf-view--stuck-head: 0px; --sf-view--head-inset: 0px; \}/u);
 });
 
 test('VM-1: a segmented that folds itself is read by its buttons\' line', () => {
