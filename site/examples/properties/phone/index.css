@@ -50,6 +50,13 @@
    SIMAI Framework parts inside have drawn, and the page below moved when they did. */
 body:has(:is(sf-tabs, sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow):not(:defined):not([data-sf-tab-panel] *):not(:is(sf-view, sf-data-view):defined:not([data-sf-awaiting]) *)) { visibility: hidden; }
 [data-sf-tab-panel]:not([hidden]):has(:is(sf-view, sf-view-table, sf-table, sf-view-properties, sf-view-board, sf-view-cards, sf-view-calendar, sf-view-flow):not(:defined):not(:is(sf-view, sf-data-view):defined:not([data-sf-awaiting]) *)) { visibility: hidden; }
-body { min-block-size: 852px; }
-@media (max-width: 640px) { body { min-block-size: 1100px; } }
+body { box-sizing: border-box; margin: 0; }
+body { min-block-size: calc(940px + 2 * var(--docara-example-inset, 0px)) !important; }
+@media (max-width: 996px) { body { min-block-size: calc(796px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 761px) { body { min-block-size: calc(812px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 607px) { body { min-block-size: calc(972px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 415px) { body { min-block-size: calc(1020px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 327px) { body { min-block-size: calc(1036px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 287px) { body { min-block-size: calc(1068px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 257px) { body { min-block-size: calc(1100px + 2 * var(--docara-example-inset, 0px)) !important; } }
 /* reserve: end */

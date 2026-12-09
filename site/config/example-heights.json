@@ -1,199 +1,64 @@
 {
-  "components/view-application": {
-    "wide": 515,
-    "narrow": 1255
-  },
-  "components/view-board": {
-    "wide": 498,
-    "narrow": 566
-  },
-  "components/view-calendar": {
-    "wide": 725,
-    "narrow": 557
-  },
-  "components/view-cards": {
-    "wide": 2254,
-    "narrow": 7094
-  },
-  "components/view-flow": {
-    "wide": 562,
-    "narrow": 730
-  },
-  "components/view-head": {
-    "wide": 519,
-    "narrow": 1238
-  },
-  "components/view-properties-card": {
-    "wide": 510,
-    "narrow": 662
-  },
-  "components/view-properties-settings": {
-    "wide": 328,
-    "narrow": 392
-  },
-  "components/view-table-former-tag": {
-    "wide": 234,
-    "narrow": 366
-  },
-  "components/view-table-list": {
-    "wide": 363,
-    "narrow": 451
-  },
-  "components/view-table-overview": {
-    "wide": 320,
-    "narrow": 656
-  },
-  "guide/flow-chat": {
-    "wide": 526,
-    "narrow": 518
-  },
-  "guide/quick-start": {
-    "wide": 306,
-    "narrow": 656
-  },
-  "guide/sizes": {
-    "wide": 622,
-    "narrow": 1078
-  },
-  "guide/states": {
-    "wide": 294,
-    "narrow": 598
-  },
-  "guide/static-table": {
-    "wide": 226,
-    "narrow": 232
-  },
-  "home/list": {
-    "wide": 693,
-    "narrow": 1550
-  },
-  "home/set-board": {
-    "narrow": 302
-  },
-  "home/set-calendar": {
-    "narrow": 302
-  },
-  "home/set-card": {
-    "narrow": 294
-  },
-  "home/set-cards": {
-    "narrow": 302
-  },
-  "home/set-flow": {
-    "narrow": 302
-  },
-  "home/set-head": {
-    "narrow": 302
-  },
-  "home/set-table": {
-    "narrow": 302
-  },
-  "home/showcase": {
-    "wide": 840,
-    "narrow": 1940
-  },
-  "properties/all": {
-    "wide": 4740,
-    "narrow": 6620
-  },
-  "properties/boolean": {
-    "wide": 876,
-    "narrow": 1092
-  },
-  "properties/choice": {
-    "wide": 995,
-    "narrow": 1283
-  },
-  "properties/choices": {
-    "wide": 1024,
-    "narrow": 1376
-  },
-  "properties/color": {
-    "wide": 1036,
-    "narrow": 1304
-  },
-  "properties/complex": {
-    "wide": 1473,
-    "narrow": 1889
-  },
-  "properties/date": {
-    "wide": 896,
-    "narrow": 1144
-  },
-  "properties/datetime": {
-    "wide": 896,
-    "narrow": 1176
-  },
-  "properties/email": {
-    "wide": 868,
-    "narrow": 1120
-  },
-  "properties/file": {
-    "wide": 1088,
-    "narrow": 1376
-  },
-  "properties/html": {
-    "wide": 1234,
-    "narrow": 1623
-  },
-  "properties/include": {
-    "wide": 1300,
-    "narrow": 1716
-  },
-  "properties/items": {
-    "wide": 2949,
-    "narrow": 3666
-  },
-  "properties/lookup": {
-    "wide": 956,
-    "narrow": 1252
-  },
-  "properties/money": {
-    "wide": 1265,
-    "narrow": 1417
-  },
-  "properties/number": {
-    "wide": 956,
-    "narrow": 1244
-  },
-  "properties/password": {
-    "wide": 852,
-    "narrow": 1100
-  },
-  "properties/percent": {
-    "wide": 1249,
-    "narrow": 1385
-  },
-  "properties/phone": {
-    "wide": 852,
-    "narrow": 1100
-  },
-  "properties/record": {
-    "wide": 1161,
-    "narrow": 1321
-  },
-  "properties/relation": {
-    "wide": 1161,
-    "narrow": 1305
-  },
-  "properties/ru-requisites": {
-    "wide": 2153,
-    "narrow": 2913
-  },
-  "properties/string": {
-    "wide": 888,
-    "narrow": 1140
-  },
-  "properties/text": {
-    "wide": 960,
-    "narrow": 1280
-  },
-  "properties/time": {
-    "wide": 836,
-    "narrow": 1084
-  },
-  "properties/user": {
-    "wide": 1236,
-    "narrow": 1400
-  }
+  "components/view-application": [{"width":256,"height":1121},{"width":271,"height":1121},{"width":286,"height":1121},{"width":310,"height":1021},{"width":326,"height":925},{"width":414,"height":925},{"width":568,"height":925},{"width":600,"height":925},{"width":606,"height":465},{"width":686,"height":450},{"width":760,"height":450},{"width":856,"height":450},{"width":998,"height":510}],
+  "components/view-board": [{"width":256,"height":542},{"width":271,"height":542},{"width":286,"height":542},{"width":310,"height":542},{"width":326,"height":522},{"width":414,"height":522},{"width":568,"height":502},{"width":600,"height":488},{"width":606,"height":466},{"width":686,"height":466},{"width":760,"height":466},{"width":856,"height":466},{"width":998,"height":538}],
+  "components/view-calendar": [{"width":256,"height":525},{"width":271,"height":525},{"width":286,"height":525},{"width":310,"height":525},{"width":326,"height":525},{"width":414,"height":489},{"width":568,"height":489},{"width":600,"height":489},{"width":606,"height":721},{"width":686,"height":721},{"width":760,"height":685},{"width":856,"height":685},{"width":998,"height":797}],
+  "components/view-cards": [{"width":256,"height":8034},{"width":271,"height":8284},{"width":286,"height":8554},{"width":310,"height":8986},{"width":326,"height":9274},{"width":414,"height":10838},{"width":568,"height":13590},{"width":600,"height":14166},{"width":606,"height":4472},{"width":686,"height":4812},{"width":760,"height":5145},{"width":856,"height":2910},{"width":998,"height":3426}],
+  "components/view-flow": [{"width":256,"height":702},{"width":271,"height":702},{"width":286,"height":702},{"width":310,"height":702},{"width":326,"height":682},{"width":414,"height":682},{"width":568,"height":522},{"width":600,"height":522},{"width":606,"height":522},{"width":686,"height":522},{"width":760,"height":522},{"width":856,"height":522},{"width":998,"height":602}],
+  "components/view-head": [{"width":256,"height":1396},{"width":271,"height":1396},{"width":286,"height":1396},{"width":310,"height":1376},{"width":326,"height":1376},{"width":414,"height":1376},{"width":568,"height":1376},{"width":600,"height":1376},{"width":606,"height":562},{"width":686,"height":562},{"width":760,"height":562},{"width":856,"height":526},{"width":998,"height":614}],
+  "components/view-properties-card": [{"width":256,"height":718},{"width":271,"height":718},{"width":286,"height":718},{"width":310,"height":718},{"width":326,"height":718},{"width":414,"height":718},{"width":568,"height":710},{"width":600,"height":710},{"width":606,"height":710},{"width":686,"height":710},{"width":760,"height":710},{"width":856,"height":530},{"width":998,"height":626}],
+  "components/view-properties-related": [{"width":256,"height":710},{"width":271,"height":710},{"width":286,"height":690},{"width":310,"height":690},{"width":326,"height":690},{"width":414,"height":690},{"width":568,"height":670},{"width":600,"height":670},{"width":606,"height":670},{"width":686,"height":631},{"width":760,"height":631},{"width":856,"height":577},{"width":998,"height":638}],
+  "components/view-properties-settings": [{"width":256,"height":1141},{"width":271,"height":1137},{"width":286,"height":1137},{"width":310,"height":1093},{"width":326,"height":1093},{"width":414,"height":1085},{"width":568,"height":1049},{"width":600,"height":1049},{"width":606,"height":1049},{"width":686,"height":1049},{"width":760,"height":1049},{"width":856,"height":816},{"width":998,"height":946}],
+  "components/view-table-former-tag": [{"width":256,"height":394},{"width":271,"height":334},{"width":286,"height":334},{"width":310,"height":334},{"width":326,"height":334},{"width":414,"height":334},{"width":568,"height":334},{"width":600,"height":334},{"width":606,"height":194},{"width":686,"height":194},{"width":760,"height":194},{"width":856,"height":194},{"width":998,"height":214}],
+  "components/view-table-list": [{"width":256,"height":499},{"width":271,"height":499},{"width":286,"height":479},{"width":310,"height":419},{"width":326,"height":419},{"width":414,"height":419},{"width":568,"height":419},{"width":600,"height":419},{"width":606,"height":419},{"width":686,"height":419},{"width":760,"height":419},{"width":856,"height":419},{"width":998,"height":475}],
+  "components/view-table-overview": [{"width":256,"height":604},{"width":271,"height":604},{"width":286,"height":604},{"width":310,"height":604},{"width":326,"height":604},{"width":414,"height":604},{"width":568,"height":604},{"width":600,"height":604},{"width":606,"height":280},{"width":686,"height":280},{"width":760,"height":280},{"width":856,"height":280},{"width":998,"height":308}],
+  "guide/bulk-orders": [{"width":256,"height":1505},{"width":271,"height":1505},{"width":286,"height":1505},{"width":310,"height":1485},{"width":326,"height":1485},{"width":414,"height":1465},{"width":568,"height":1445},{"width":600,"height":1445},{"width":606,"height":602},{"width":686,"height":602},{"width":760,"height":546},{"width":856,"height":546},{"width":998,"height":638}],
+  "guide/density": [{"width":256,"height":1558},{"width":271,"height":1558},{"width":286,"height":1558},{"width":310,"height":1558},{"width":326,"height":1558},{"width":414,"height":1538},{"width":568,"height":1518},{"width":600,"height":1518},{"width":606,"height":784},{"width":686,"height":784},{"width":760,"height":748},{"width":856,"height":748},{"width":998,"height":832}],
+  "guide/flow-chat": [{"width":256,"height":486},{"width":271,"height":486},{"width":286,"height":486},{"width":310,"height":486},{"width":326,"height":486},{"width":414,"height":486},{"width":568,"height":486},{"width":600,"height":486},{"width":606,"height":486},{"width":686,"height":486},{"width":760,"height":486},{"width":856,"height":486},{"width":998,"height":486}],
+  "guide/list-footer": [{"width":256,"height":2520},{"width":271,"height":2520},{"width":286,"height":2520},{"width":310,"height":2520},{"width":326,"height":2520},{"width":414,"height":2520},{"width":568,"height":2520},{"width":600,"height":2520},{"width":606,"height":896},{"width":686,"height":896},{"width":760,"height":860},{"width":856,"height":860},{"width":998,"height":996}],
+  "guide/quick-start": [{"width":256,"height":724},{"width":271,"height":644},{"width":286,"height":624},{"width":310,"height":624},{"width":326,"height":624},{"width":414,"height":624},{"width":568,"height":624},{"width":600,"height":624},{"width":606,"height":274},{"width":686,"height":266},{"width":760,"height":266},{"width":856,"height":266},{"width":998,"height":294}],
+  "guide/record-card": [{"width":256,"height":1460},{"width":271,"height":1440},{"width":286,"height":1440},{"width":310,"height":1440},{"width":326,"height":1440},{"width":414,"height":1420},{"width":568,"height":1356},{"width":600,"height":1356},{"width":606,"height":546},{"width":686,"height":546},{"width":760,"height":546},{"width":856,"height":546},{"width":998,"height":630}],
+  "guide/relative-dates": [{"width":256,"height":880},{"width":271,"height":780},{"width":286,"height":780},{"width":310,"height":720},{"width":326,"height":700},{"width":414,"height":700},{"width":568,"height":680},{"width":600,"height":680},{"width":606,"height":336},{"width":686,"height":322},{"width":760,"height":322},{"width":856,"height":322},{"width":998,"height":362}],
+  "guide/search": [{"width":256,"height":2566},{"width":271,"height":2566},{"width":286,"height":2546},{"width":310,"height":2546},{"width":326,"height":2546},{"width":414,"height":2526},{"width":568,"height":2506},{"width":600,"height":2506},{"width":606,"height":882},{"width":686,"height":862},{"width":760,"height":826},{"width":856,"height":826},{"width":998,"height":958}],
+  "guide/sizes": [{"width":256,"height":1026},{"width":271,"height":1026},{"width":286,"height":1026},{"width":310,"height":1026},{"width":326,"height":1026},{"width":414,"height":986},{"width":568,"height":986},{"width":600,"height":986},{"width":606,"height":582},{"width":686,"height":582},{"width":760,"height":582},{"width":856,"height":582},{"width":998,"height":690}],
+  "guide/states": [{"width":256,"height":566},{"width":271,"height":506},{"width":286,"height":506},{"width":310,"height":506},{"width":326,"height":506},{"width":414,"height":466},{"width":568,"height":466},{"width":600,"height":466},{"width":606,"height":254},{"width":686,"height":254},{"width":760,"height":254},{"width":856,"height":254},{"width":998,"height":286}],
+  "guide/static-table": [{"width":256,"height":200},{"width":271,"height":200},{"width":286,"height":200},{"width":310,"height":200},{"width":326,"height":200},{"width":414,"height":200},{"width":568,"height":186},{"width":600,"height":186},{"width":606,"height":186},{"width":686,"height":186},{"width":760,"height":186},{"width":856,"height":186},{"width":998,"height":206}],
+  "guide/views": [{"width":256,"height":1630},{"width":271,"height":1630},{"width":286,"height":1610},{"width":310,"height":1610},{"width":326,"height":1590},{"width":414,"height":1550},{"width":568,"height":1510},{"width":600,"height":1510},{"width":606,"height":696},{"width":686,"height":676},{"width":760,"height":640},{"width":856,"height":640},{"width":998,"height":748}],
+  "home/list": [{"width":256,"height":1559},{"width":271,"height":1559},{"width":286,"height":1559},{"width":288,"height":1559},{"width":303,"height":1539},{"width":310,"height":1539},{"width":318,"height":1539},{"width":326,"height":1539},{"width":342,"height":1519},{"width":358,"height":1519},{"width":414,"height":1519},{"width":446,"height":1519},{"width":568,"height":1499},{"width":600,"height":1499},{"width":606,"height":656},{"width":638,"height":656},{"width":686,"height":636},{"width":760,"height":636},{"width":856,"height":636},{"width":904,"height":600},{"width":998,"height":700},{"width":1128,"height":700},{"width":1214,"height":700},{"width":1288,"height":700},{"width":1384,"height":700},{"width":1526,"height":676}],
+  "home/set-board": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/set-calendar": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/set-card": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/set-cards": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/set-flow": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/set-head": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/set-table": [{"width":288,"height":262},{"width":290,"height":262},{"width":303,"height":262},{"width":318,"height":262},{"width":342,"height":262},{"width":358,"height":262},{"width":415,"height":262},{"width":446,"height":262},{"width":527,"height":262},{"width":570,"height":262},{"width":607,"height":262},{"width":655,"height":262},{"width":726,"height":262}],
+  "home/showcase": [{"width":256,"height":2271},{"width":271,"height":2111},{"width":286,"height":2111},{"width":310,"height":1851},{"width":326,"height":1851},{"width":414,"height":1679},{"width":568,"height":1639},{"width":600,"height":1619},{"width":606,"height":1619},{"width":686,"height":820},{"width":760,"height":820},{"width":856,"height":820},{"width":998,"height":948}],
+  "properties/all": [{"width":256,"height":7115},{"width":271,"height":7035},{"width":286,"height":6995},{"width":310,"height":6995},{"width":326,"height":6981},{"width":414,"height":6921},{"width":568,"height":6605},{"width":600,"height":6585},{"width":606,"height":6533},{"width":686,"height":5901},{"width":760,"height":5877},{"width":856,"height":4379},{"width":998,"height":5007}],
+  "properties/boolean": [{"width":256,"height":1044},{"width":271,"height":1044},{"width":286,"height":1044},{"width":310,"height":1012},{"width":326,"height":996},{"width":414,"height":964},{"width":568,"height":932},{"width":600,"height":932},{"width":606,"height":932},{"width":686,"height":800},{"width":760,"height":800},{"width":856,"height":784},{"width":998,"height":936}],
+  "properties/choice": [{"width":256,"height":1248},{"width":271,"height":1248},{"width":286,"height":1248},{"width":310,"height":1176},{"width":326,"height":1176},{"width":414,"height":1144},{"width":568,"height":1096},{"width":600,"height":1096},{"width":606,"height":1096},{"width":686,"height":952},{"width":760,"height":952},{"width":856,"height":936},{"width":998,"height":1116}],
+  "properties/choices": [{"width":256,"height":1340},{"width":271,"height":1340},{"width":286,"height":1340},{"width":310,"height":1308},{"width":326,"height":1308},{"width":414,"height":1228},{"width":568,"height":1160},{"width":600,"height":1140},{"width":606,"height":1140},{"width":686,"height":984},{"width":760,"height":984},{"width":856,"height":968},{"width":998,"height":1179}],
+  "properties/color": [{"width":256,"height":1272},{"width":271,"height":1272},{"width":286,"height":1272},{"width":310,"height":1240},{"width":326,"height":1240},{"width":414,"height":1204},{"width":568,"height":1172},{"width":600,"height":1172},{"width":606,"height":1172},{"width":686,"height":996},{"width":760,"height":996},{"width":856,"height":980},{"width":998,"height":1180}],
+  "properties/complex": [{"width":256,"height":1965},{"width":271,"height":1925},{"width":286,"height":1925},{"width":310,"height":1893},{"width":326,"height":1873},{"width":414,"height":1825},{"width":568,"height":1565},{"width":600,"height":1565},{"width":606,"height":1565},{"width":686,"height":1565},{"width":760,"height":1565},{"width":856,"height":1461},{"width":998,"height":1717}],
+  "properties/date": [{"width":256,"height":1144},{"width":271,"height":1144},{"width":286,"height":1144},{"width":310,"height":1112},{"width":326,"height":1112},{"width":414,"height":1064},{"width":568,"height":1048},{"width":600,"height":1048},{"width":606,"height":1048},{"width":686,"height":888},{"width":760,"height":888},{"width":856,"height":872},{"width":998,"height":1020}],
+  "properties/datetime": [{"width":256,"height":1212},{"width":271,"height":1212},{"width":286,"height":1212},{"width":310,"height":1148},{"width":326,"height":1132},{"width":414,"height":1100},{"width":568,"height":1068},{"width":600,"height":1068},{"width":606,"height":1068},{"width":686,"height":924},{"width":760,"height":908},{"width":856,"height":892},{"width":998,"height":1040}],
+  "properties/email": [{"width":256,"height":1120},{"width":271,"height":1104},{"width":286,"height":1088},{"width":310,"height":1056},{"width":326,"height":1056},{"width":414,"height":1020},{"width":568,"height":988},{"width":600,"height":988},{"width":606,"height":988},{"width":686,"height":844},{"width":760,"height":828},{"width":856,"height":812},{"width":998,"height":960}],
+  "properties/file": [{"width":256,"height":1398},{"width":271,"height":1398},{"width":286,"height":1382},{"width":310,"height":1350},{"width":326,"height":1350},{"width":414,"height":1318},{"width":568,"height":1270},{"width":600,"height":1270},{"width":606,"height":1270},{"width":686,"height":1080},{"width":760,"height":1080},{"width":856,"height":1064},{"width":998,"height":1252}],
+  "properties/html": [{"width":256,"height":1607},{"width":271,"height":1591},{"width":286,"height":1591},{"width":310,"height":1543},{"width":326,"height":1527},{"width":414,"height":1511},{"width":568,"height":1479},{"width":600,"height":1479},{"width":606,"height":1479},{"width":686,"height":1194},{"width":760,"height":1194},{"width":856,"height":1178},{"width":998,"height":1402}],
+  "properties/include": [{"width":256,"height":1732},{"width":271,"height":1716},{"width":286,"height":1684},{"width":310,"height":1652},{"width":326,"height":1652},{"width":414,"height":1620},{"width":568,"height":1574},{"width":600,"height":1574},{"width":606,"height":1574},{"width":686,"height":1260},{"width":760,"height":1260},{"width":856,"height":1228},{"width":998,"height":1468}],
+  "properties/items": [{"width":256,"height":3718},{"width":271,"height":3702},{"width":286,"height":3702},{"width":310,"height":3670},{"width":326,"height":3670},{"width":414,"height":3618},{"width":568,"height":3586},{"width":600,"height":3586},{"width":606,"height":3586},{"width":686,"height":3011},{"width":760,"height":3011},{"width":856,"height":2921},{"width":998,"height":3454}],
+  "properties/link": [{"width":256,"height":1360},{"width":271,"height":1360},{"width":286,"height":1344},{"width":310,"height":1296},{"width":326,"height":1296},{"width":414,"height":1264},{"width":568,"height":1216},{"width":600,"height":1216},{"width":606,"height":1216},{"width":686,"height":996},{"width":760,"height":980},{"width":856,"height":964},{"width":998,"height":1136}],
+  "properties/lookup": [{"width":256,"height":1256},{"width":271,"height":1236},{"width":286,"height":1220},{"width":310,"height":1172},{"width":326,"height":1156},{"width":414,"height":1124},{"width":568,"height":1092},{"width":600,"height":1092},{"width":606,"height":1092},{"width":686,"height":932},{"width":760,"height":916},{"width":856,"height":900},{"width":998,"height":1076}],
+  "properties/money": [{"width":256,"height":1248},{"width":271,"height":1232},{"width":286,"height":1232},{"width":310,"height":1200},{"width":326,"height":1200},{"width":414,"height":1120},{"width":568,"height":1104},{"width":600,"height":1104},{"width":606,"height":1104},{"width":686,"height":976},{"width":760,"height":976},{"width":856,"height":944},{"width":998,"height":1116}],
+  "properties/number": [{"width":256,"height":1232},{"width":271,"height":1232},{"width":286,"height":1232},{"width":310,"height":1200},{"width":326,"height":1200},{"width":414,"height":1168},{"width":568,"height":1096},{"width":600,"height":1096},{"width":606,"height":1096},{"width":686,"height":936},{"width":760,"height":936},{"width":856,"height":920},{"width":998,"height":1096}],
+  "properties/password": [{"width":256,"height":1088},{"width":271,"height":1088},{"width":286,"height":1088},{"width":310,"height":1040},{"width":326,"height":1040},{"width":414,"height":1024},{"width":568,"height":1008},{"width":600,"height":992},{"width":606,"height":992},{"width":686,"height":832},{"width":760,"height":832},{"width":856,"height":816},{"width":998,"height":960}],
+  "properties/percent": [{"width":256,"height":1128},{"width":271,"height":1128},{"width":286,"height":1128},{"width":310,"height":1096},{"width":326,"height":1096},{"width":414,"height":1064},{"width":568,"height":1032},{"width":600,"height":1032},{"width":606,"height":1032},{"width":686,"height":872},{"width":760,"height":872},{"width":856,"height":856},{"width":998,"height":1020}],
+  "properties/phone": [{"width":256,"height":1100},{"width":271,"height":1068},{"width":286,"height":1068},{"width":310,"height":1036},{"width":326,"height":1036},{"width":414,"height":1020},{"width":568,"height":972},{"width":600,"height":972},{"width":606,"height":972},{"width":686,"height":812},{"width":760,"height":812},{"width":856,"height":796},{"width":998,"height":940}],
+  "properties/record": [{"width":256,"height":1329},{"width":271,"height":1299},{"width":286,"height":1299},{"width":310,"height":1267},{"width":326,"height":1267},{"width":414,"height":1235},{"width":568,"height":1187},{"width":600,"height":1187},{"width":606,"height":1187},{"width":686,"height":1131},{"width":760,"height":1131},{"width":856,"height":1087},{"width":998,"height":1335}],
+  "properties/relation": [{"width":256,"height":1299},{"width":271,"height":1283},{"width":286,"height":1283},{"width":310,"height":1251},{"width":326,"height":1251},{"width":414,"height":1219},{"width":568,"height":1187},{"width":600,"height":1187},{"width":606,"height":1187},{"width":686,"height":1131},{"width":760,"height":1131},{"width":856,"height":1087},{"width":998,"height":1315}],
+  "properties/ru-inn": [{"width":256,"height":1068},{"width":271,"height":1068},{"width":286,"height":1068},{"width":310,"height":1036},{"width":326,"height":1036},{"width":414,"height":1004},{"width":568,"height":972},{"width":600,"height":972},{"width":606,"height":972},{"width":686,"height":828},{"width":760,"height":812},{"width":856,"height":796},{"width":998,"height":940}],
+  "properties/ru-requisites": [{"width":256,"height":3085},{"width":271,"height":3045},{"width":286,"height":2969},{"width":310,"height":2901},{"width":326,"height":2901},{"width":414,"height":2809},{"width":568,"height":2249},{"width":600,"height":2229},{"width":606,"height":2229},{"width":686,"height":2229},{"width":760,"height":2229},{"width":856,"height":2125},{"width":998,"height":2229}],
+  "properties/string": [{"width":256,"height":1160},{"width":271,"height":1124},{"width":286,"height":1108},{"width":310,"height":1076},{"width":326,"height":1076},{"width":414,"height":1040},{"width":568,"height":1008},{"width":600,"height":1008},{"width":606,"height":1008},{"width":686,"height":848},{"width":760,"height":848},{"width":856,"height":832},{"width":998,"height":960}],
+  "properties/text": [{"width":256,"height":1284},{"width":271,"height":1264},{"width":286,"height":1248},{"width":310,"height":1200},{"width":326,"height":1200},{"width":414,"height":1164},{"width":568,"height":1112},{"width":600,"height":1112},{"width":606,"height":1112},{"width":686,"height":920},{"width":760,"height":920},{"width":856,"height":904},{"width":998,"height":1072}],
+  "properties/time": [{"width":256,"height":1128},{"width":271,"height":1128},{"width":286,"height":1128},{"width":310,"height":1096},{"width":326,"height":1096},{"width":414,"height":1064},{"width":568,"height":1032},{"width":600,"height":1032},{"width":606,"height":1032},{"width":686,"height":872},{"width":760,"height":872},{"width":856,"height":856},{"width":998,"height":1020}],
+  "properties/url": [{"width":256,"height":1104},{"width":271,"height":1104},{"width":286,"height":1088},{"width":310,"height":1056},{"width":326,"height":1056},{"width":414,"height":1040},{"width":568,"height":988},{"width":600,"height":988},{"width":606,"height":988},{"width":686,"height":828},{"width":760,"height":828},{"width":856,"height":812},{"width":998,"height":960}],
+  "properties/user": [{"width":256,"height":1410},{"width":271,"height":1394},{"width":286,"height":1378},{"width":310,"height":1326},{"width":326,"height":1326},{"width":414,"height":1294},{"width":568,"height":1262},{"width":600,"height":1262},{"width":606,"height":1262},{"width":686,"height":1206},{"width":760,"height":1206},{"width":856,"height":1146},{"width":998,"height":1390}]
 }
