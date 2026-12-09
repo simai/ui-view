@@ -22,7 +22,7 @@ profile: how_to
 
    <!-- release:cdn-pinned -->
    ```html
-   <script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.25.0"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.26.0"></script>
    ```
    <!-- /release:cdn-pinned -->
 

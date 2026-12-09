@@ -5,7 +5,7 @@ profile: reference
 
 # Шапка списка
 
-:badge[sf-view]{variant=main scheme=on-surface size=1} :badge[head="list"]{variant=tonal scheme=on-surface size=1} :badge[Версия 1.47.0]{variant=tonal scheme=neutral size=1}
+:badge[sf-view]{variant=main scheme=on-surface size=1} :badge[head="list"]{variant=tonal scheme=on-surface size=1} :badge[Версия 1.50.0]{variant=tonal scheme=neutral size=1}
 
 Шапка списка стоит над записями. В строке заголовка — название списка. Строка действий отвечает, **что показать**: значок представления, «Фильтр» с закладкой, поля фильтра, «Очистить», поиск, «Создать» и меню «⋯». Значок представления открывает под ней полосу представления — **как показать**: открытое представление и его меню по уровням, способ показа («Таблица», «Канбан», «Карточки», «Календарь»), «Колонки» и «Вид». Число записей — внизу, в подвале списка.
 
