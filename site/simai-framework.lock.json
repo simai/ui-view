@@ -4493,15 +4493,15 @@
             "schema_version": 2,
             "package": "view",
             "requires": "ui-1528362d8563",
-            "mount": "_docara/framework-packages/view/ace1f218e26f5aaa1b68f7e5e6c762bbbcc7ff89",
+            "mount": "_docara/framework-packages/view/7b688d35606976d2860619e65e99cda3c36cf76d",
             "receipt": {
                 "schema": "simai.framework.product-package-receipt",
                 "schema_version": 1,
                 "package_source": {
                     "repository": "simai/ui-view",
-                    "revision": "ace1f218e26f5aaa1b68f7e5e6c762bbbcc7ff89",
+                    "revision": "7b688d35606976d2860619e65e99cda3c36cf76d",
                     "path": "package",
-                    "tree": "b938ddf5ba726775195ce0976e87f907b421a518"
+                    "tree": "b9154acc3e015e61d942442647606dcd5c689740"
                 },
                 "framework_source": {
                     "repository": "simai/ui-source",
@@ -4511,8 +4511,8 @@
                     "repository": "simai/ui-builder",
                     "revision": "58fc73027f3b40a9f6fcc82f67e89542e4f1fb05"
                 },
-                "manifest_sha256": "1b3146b1a2248e327536fb63a6659a86eeeb7388b3b87957d543319ac86d6e36",
-                "archive_sha256": "00822a636f885832250a937a8a295e34633c7b7e133b394e059934776636dace"
+                "manifest_sha256": "4f1c94ef64ad12ece8461087c669db16367c0d7ce00f217fd4d69012a1c228ef",
+                "archive_sha256": "971f976e9b40a3abf23e21218a9420f3f69cb501f8266e8491fd1004dadc50ba"
             },
             "files": {
                 "set.json": {
@@ -4576,16 +4576,16 @@
                     "sha256": "d75cd565a0d59d37229246d859715f969d3c0e8f2ac1539f4ad9927d7934c4bc"
                 },
                 "smart/view-properties/css/view-properties.css": {
-                    "sha256": "bd8f7e9a4402dc393cba3e33d68158bc640884fe45ee18d972679cb6403f5e62"
+                    "sha256": "baf3ad8cc7c497c03b9e3aa1fa77ed5649b6e6285479493674c2e7d705f28d3f"
                 },
                 "smart/view-properties/css/view-properties.min.css": {
-                    "sha256": "c72db7626bc813c0cb820d8386dccdea9bae47d344381b5f7a8b2c6466ca55a0"
+                    "sha256": "715be3aa7f55f06440f258daa6d58fe262b10e1dd9f1c6b14082a45dab0d348f"
                 },
                 "smart/view-properties/js/view-properties.js": {
-                    "sha256": "2e632da0c1ba31d0501d139b4cd74ed4b78550b71ffc168243cd202bbe7bb599"
+                    "sha256": "e5eae588cd8f6c631c14161c3de0c8ba471faf8a107d1e66eb0ad342a1a029cf"
                 },
                 "smart/view-properties/js/view-properties.min.js": {
-                    "sha256": "eb8e5fc6b6adcaf006144bc4844502d0fd169b25f0169ed91ace7c77d9ee568d"
+                    "sha256": "c4cbfd273fb77ac930164463e5f53c1f23fc60b86bec5387a52e97cf3efcc657"
                 },
                 "smart/view-table/css/view-table.css": {
                     "sha256": "ee017ed24f5401a7bd51abda7ffb150dd53b19b840e6a42222e7777aa6308096"
@@ -4594,10 +4594,10 @@
                     "sha256": "67074b940a91d31aeb62ab7b40a57202db5ee531780e67fb65bcfd074b846fe6"
                 },
                 "smart/view-table/js/view-table.js": {
-                    "sha256": "2d55a09823908124dbbf6c8a8f0cfde33b15224e03b7d4c2dccb49d5199a8adf"
+                    "sha256": "841414c1da745cffb7e02a59a0ccdce7e8d0e3bdcaeee9de8f25c9f21740c04d"
                 },
                 "smart/view-table/js/view-table.min.js": {
-                    "sha256": "ed41d0d2dd1cfc60bf27ea780912549aa1282de6656b52793bf75f58a5a4bac2"
+                    "sha256": "fd8503d69575edc1fdbc5cbb2eef2ccd81c1d7e57eff2fe6dc3a7249af777aec"
                 },
                 "smart/view/css/view.css": {
                     "sha256": "c0da05d081b45c66b701b179f6a6569a35807600d94bfc7a213fe1f29f955fcc"
@@ -4606,10 +4606,10 @@
                     "sha256": "6dc4274a53d96de5696f7342228d16085671cc923eca2bee4b53bad93279268a"
                 },
                 "smart/view/js/view.js": {
-                    "sha256": "4a6f1842dead726c41d2fb74c588d992cde9bc3a02cc66000f133901b1d9bdf9"
+                    "sha256": "2508446ff99ce0f32b9b73912861fbb53fee29f50681a2fdbfbfc1ffc93292fa"
                 },
                 "smart/view/js/view.min.js": {
-                    "sha256": "b21a79c0d5fe1b91485879ffe6c536b62524d921819cfcf6948ddb49feb57a83"
+                    "sha256": "96daf618c38fa12aff1fbebf28e52e436a4a9591ea93be1d2ac96bf2d3b6e4ec"
                 }
             }
         }
