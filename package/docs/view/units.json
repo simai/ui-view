@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.51.0",
+      "recorded_on": "2026-12-10",
+      "change": "minor",
+      "consumer": "Nothing to change for a host. (1) Back and Forward bring the list back as it was left (Larena msg-1334f95e, test.stand.larena.dev 1.7.66): the query the view asks -- page, page size, search, sort, filters, the chosen filter fields, the saved filter and the view, the port's own keys -- is kept in the current browser history entry (history.state.sfView[<preferences-key, else collection, else id>]), replaced at every query, never pushed, and the address is not touched. Coming back to the entry (Back from a record the host opened by a new address, Back from another address, a reload of the entry, or a host that draws its screen again on popstate) the list asks that query, so the page number, the page field and the rows agree; inside one document a popstate to an entry that holds another state asks it. A new visit (a link, a new entry) starts from the host's defaults. The entry's state wins over the printed first query and the person's kept preferences; a printed first answer that does not answer it is not drawn. A host that keeps its own history.state keeps its keys: the view adds sfView beside them. (2) A list with preferences-key reopens the view the person opened last after a reload (owner 2026-12-04, register VL-128; owner decision C464; view round 33, never released as 1.48.0): per list, in the field lastView beside the sort and the page size (the field view stays the table's look); per browser where the host keeps no store, the person's layer (personal-preferences, port 1.16.0) or a store plugged into SF.Preferences wins. The person's last view wins over a view the page names in its first query, as since 1.27.0; a view no longer listed, refused or failing to open is not opened, nothing is said, and it is no longer kept. A history entry that names a view wins over the last view (Back is not a new visit).",
+      "summary": "view 1.26.1 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change, no new public name: (1) index.js HISTORY_KEYS; historyKey (preferences-key, collection, id, else the list's place among the document's lists); _readHistoryQuery (history.state.sfView[key], known keys only, page and per_page checked) read in connectedCallback before the printed query is seeded, _applyHistoryQuery over it and in _seedPrintedQuery; _printedAnswerFits refuses a printed answer that does not answer the entry's query; refresh writes the asked query by history.replaceState (_writeHistory, not for show more; the other keys of history.state kept; a refused write ignored); a popstate listener under the view's controller, _followHistory, asks an entry's state that differs from the query; _openLastView skips the browser's last view when the entry names a view. (2) round/view-r33-returns f4f700c merged (the view opened last, acceptance returns R1-R5, C464): _keepView, _forgetView, _storedPreferences, _openLastView, _openKeptView, _dropKeptView, _keptViewWait; js/head.js _openSavedView; settings preferences-key summary; docs.md. Probes view-history-state (new), view-last-view, view-last-view-returns; contract tests view-history-state (new), view-round-33.",
+      "evidence": "control/evidence/2026-12-10-view-1261/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.50.0",
       "recorded_on": "2026-12-08",
       "change": "minor",
@@ -446,6 +455,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.45.1",
+      "recorded_on": "2026-12-10",
+      "change": "patch",
+      "consumer": "Nothing to change. A multi-choice filter field of the table (filter.control multi-select, the tag's menu) keeps every value ticked: the table handed the option rows of the SIMAI Framework filter renderer no selection, so each tick started from none and the query carried the last value alone (\"in\" [\"service\"] after «Модуль» and «Сервис»). Found by the backend data standard probe (2026-12-10); present since the table's own option rows.",
+      "summary": "view 1.26.1: index.js renderFilterControl passes the renderer's third argument, selected, to renderFilterOption (it was (item, option) => renderFilterOption(item, option), so the selection was a new empty Set at every row). Probe view-history-state scenario filter (real ticks in the tag's menu); contract test view-history-state.",
+      "evidence": "control/evidence/2026-12-10-view-1261/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.45.0",
       "recorded_on": "2026-12-08",
       "change": "minor",
@@ -839,6 +857,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.38.0",
+      "recorded_on": "2026-12-10",
+      "change": "minor",
+      "consumer": "The question over unsaved entries follows owner decision C462 (2026-12-08; detail in C464): «Сохранить изменения?» without the block's name, two answers only, never a third, and both go on. Another group's «Изменить»: «Сохранить» saves and opens the other group once the save applies; «Отмена» drops the entries (the group's cancel event, as before for «Не сохранять») and opens it; Esc stays and gives the focus back to the pressed «Изменить». The three answers of 1.37.0 («Сохранить», «Не сохранять», «Отмена») are gone, and «Отмена» no longer stays. A close or a step to the next record over unsaved entries asks the same question in the foot (it was «Есть несохранённые изменения» with «Закрыть без сохранения» / «Вернуться к правке», so nothing could be saved from it): «Сохранить» saves and then raises the close (or the step) with asked: true, a save that does not apply keeps everything; «Отмена» drops the entries and raises it; Esc stays. Nothing typed, nothing is asked. answerLeave(\"save\" | \"discard\" | \"stay\") answers it from a script (true and false still read as discard and stay). The words switch-unsaved-text, switch-discard-text, close-unsaved-text, close-unsaved-accept-text and leave-unsaved-text are gone; a page that wrote its own words for them writes switch-unsaved-plain-text, save-text and cancel-text.",
+      "summary": "view 1.26.1: js/templates/default.js renderSwitchAsk draws two answers (switch-save, switch-cancel answering discard), renderLeaveAsk draws the same question with leave-save and leave-cancel in place of the sf-confirm, Esc on either is stay; index.js switchQuestion is switchUnsavedPlainText alone; answerLeave(answer) async with save (saveGroup, then on through _emitStep or closePanel(asked) when nothing is left unsaved, no confirmation and no conflict), discard (_dropEntries, then on) and stay; step and closePanel give the focus to leave-save (_focusSwitchAfterRender \"leave\"); lang ru and en lose five words. Probes property-view-switch-dirty (C462) and property-view-leave-dirty (new); contract tests view-round-32 (test 4), property-view-c305, view-history-state.",
+      "evidence": "control/evidence/2026-12-10-view-1261/README.md"
     },
     {
       "unit": "smart.view-properties",

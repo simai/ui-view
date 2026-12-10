@@ -363,21 +363,25 @@ receives.
   person whose choices come with the field (`options`) is chosen from that
   list where the port has no `field-options`. «Изменить всё» is in «⋯»; a press
   on a long value opens its group with the focus on that field.
-- **Another group's «Изменить» over unsaved entries** (since 1.37.0): the
-  edited group asks in place of its «Сохранить» — «Сохранить изменения в
-  «Доставка»?» with three answers. «Сохранить» saves the group and opens the
-  other one once the save applies (a refusal, a conflict or the host's
-  confirmation keeps the edit where it is); «Не сохранять» drops the entries
-  with the group's `cancel` event (`scope: "group"`) and opens the other
-  group; «Отмена» (or Esc) keeps editing and gives the focus back to the
-  pressed «Изменить». The question takes the focus on «Сохранить»; after a
-  save that did not apply (a conflict, the host unavailable, its confirmation
-  declined) the focus is on the «Сохранить» of the group still edited. The
-  question spans its group in the card's own form as after an `sf-form`. Nothing
-  typed, the other group opens at once, as before. `answerSwitch("save" |
-  "discard" | "cancel")` answers it from a script. The SIMAI Framework
-  `sf-confirm` answers yes or no only, so the three answers are the card's
-  own markup in the inline question's look (C166).
+- **Another group's «Изменить» over unsaved entries** (since 1.37.0; since
+  1.38.0 owner decision C462, detail in C464): the edited group asks in place
+  of its «Сохранить» — «Сохранить изменения?», without the block's name, and
+  two answers only, never a third; both go on to the group asked for.
+  «Сохранить» saves the group and opens the other one once the save applies
+  (a refusal, a conflict or the host's confirmation keeps the edit where it
+  is); «Отмена» drops the entries with the group's `cancel` event (`scope:
+  "group"`) and opens the other group. To stay is Esc: it keeps editing and
+  gives the focus back to the pressed «Изменить». The question takes the
+  focus on «Сохранить»; after a save that did not apply (a conflict, the host
+  unavailable, its confirmation declined) the focus is on the «Сохранить» of
+  the group still edited. The question spans its group in the card's own
+  form as after an `sf-form`. Nothing typed, nothing is asked: the other
+  group opens at once. `answerSwitch("save" | "discard" | "cancel")` answers
+  it from a script («Отмена» is `discard`; `cancel` is Esc). The SIMAI
+  Framework `sf-confirm`'s «no» stays put, so the two answers are the card's
+  own markup in the inline question's look (C166). 1.37.0 asked «Сохранить
+  изменения в «Доставка»?» with «Сохранить», «Не сохранять» and «Отмена»
+  (which stayed).
 - **Ground**: in a panel the groups are white areas on the panel's grey; a
   record that is the page draws the same grey ground itself
   (`--sf-surface-area`, since 1.33.0, VL-85). Placed inside another component
@@ -691,11 +695,18 @@ While the view is arranged every field is listed, whatever its condition.
 A panel never closes itself: the cross, Esc, a press on the dimmed page and
 «Отменить» each raise `sf-view-properties-close` (`reason` `close`, `escape`,
 `outside` or `cancelled`) with `unsaved_fields`. Since 1.18.0 (C159 (6)) the
-card asks first over unsaved entries — «Есть несохранённые изменения» with
-«Закрыть без сохранения» and «Вернуться к правке» in the panel — and raises the
-event only after «Закрыть без сохранения», with `asked: true`: a host that
+card asks first over unsaved entries, in the panel's foot, and since 1.38.0
+with the family's one question (owner decision C462, detail in C464):
+«Сохранить изменения?», no block name, «Сохранить» and «Отмена» only.
+«Сохранить» saves and then raises the event with `asked: true` (a save that
+does not apply — a refusal, a conflict, the host's confirmation — keeps the
+panel and the entries); «Отмена» drops the entries and raises it, with
+`asked: true` and nothing unsaved. Esc on the question stays. A host that
 asked itself before does not ask again. Stepping to another record asks the
-same way. Esc reaches the panel
+same way and steps after either answer. `answerLeave("save" | "discard" |
+"stay")` answers it from a script. Until 1.37.0 the question was «Есть
+несохранённые изменения» with «Закрыть без сохранения» and «Вернуться к
+правке», and nothing could be saved from it. Esc reaches the panel
 through SIMAI Framework's layer stack, which hands it to the top layer only: a
 menu, a list or an sf-modal opened over the panel takes it first, and of two
 stacked panels only the upper one asks to close. The count is the same on every way out: the changed

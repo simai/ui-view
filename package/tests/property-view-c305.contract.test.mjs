@@ -43,8 +43,7 @@ test('RC-6: seven public variables, the old names kept until 2027-01-01', () => 
 
 test('C282: every new word in both language files', () => {
   for (const key of ['edit-all-text', 'history-text', 'history-fields-text', 'history-all-text', 'history-empty-text',
-    'history-failed-text', 'history-changed-one-text', 'history-changed-many-text', 'close-unsaved-text',
-    'close-unsaved-accept-text', 'leave-unsaved-text']) {
+    'history-failed-text', 'history-changed-one-text', 'history-changed-many-text']) {
     assert.ok(ru[key], `ru ${key}`);
     assert.ok(en[key], `en ${key}`);
   }

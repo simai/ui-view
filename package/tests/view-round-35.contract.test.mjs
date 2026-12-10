@@ -257,7 +257,8 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // sf-view-table moved on: 1.45.0 is the one number above this round's 1.44.0 and
   // view round 32's 1.43.0, both cut from 1.42.1 and joined on
   // round/view-r32-r35-joined; 1.44.0 stays journalled with its migration.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.50.0'], ['view-table', '1.44.0', '1.45.0']]) {
+  // view 1.26.1 moved both on: sf-view 1.51.0 (Back, the view opened last), sf-view-table 1.45.1 (the multi-choice filter).
+  for (const [folder, version, current] of [['view', '1.50.0', '1.51.0'], ['view-table', '1.44.0', '1.45.1']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);
@@ -273,8 +274,8 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   }
   // The joined number: above both round branches, the two entries under it in order.
   const table = json('src/smart/view-table/component.json');
-  assert.deepEqual(table['x-history'].slice(0, 4).map((one) => one.version), ['1.45.0', '1.44.0', '1.43.0', '1.42.1']);
-  const joined = table['x-registry'].compatibility.migrations.at(-1);
+  assert.deepEqual(table['x-history'].slice(1, 5).map((one) => one.version), ['1.45.0', '1.44.0', '1.43.0', '1.42.1']);
+  const joined = table['x-registry'].compatibility.migrations.find((one) => one.to === '1.45.0');
   assert.deepEqual([joined.from, joined.to], ['1.44.0', '1.45.0']);
   for (const branch of ['round/view-r32-larena', 'round/view-r35-rebased']) assert.ok(joined.changes.some((change) => change.includes(branch)), branch);
   const docs = read('src/smart/view/docs.md');

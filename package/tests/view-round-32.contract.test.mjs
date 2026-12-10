@@ -58,9 +58,9 @@ test('2b: a field value with no break in it wraps inside its field (acceptance D
 test('3: versions journalled; the three probes are in the suite', () => {
   const properties = json('src/smart/view-properties/component.json');
   const table = json('src/smart/view-table/component.json');
-  assert.equal(properties.version, '1.37.0');
-  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.37.0');
-  assert.equal(properties['x-history'][0].version, '1.37.0');
+  // sf-view-properties moved on in view 1.26.1 (1.38.0, C462); 1.37.0 stays journalled.
+  assert.ok(properties['x-history'].some((one) => one.version === '1.37.0'));
+  assert.ok(json('src/smart/view-properties/smart.manifest.json').compatibility.migrations.some((one) => one.to === '1.37.0'));
   // sf-view-table moved on: 1.45.0 holds this round and view round 35 (1.44.0),
   // joined on round/view-r32-r35-joined; 1.43.0 stays journalled with its migration.
   const entry = table['x-history'].find((one) => one.version === '1.43.0');
@@ -73,7 +73,8 @@ test('3: versions journalled; the three probes are in the suite', () => {
   }
 });
 
-test('4: another group\'s Edit over unsaved entries asks Save, Don\'t save, Cancel', () => {
+// Since view 1.26.1 (owner decision C462) the question has two answers and no block name: test 4 reads that.
+test('4: another group\'s Edit over unsaved entries asks Save or Cancel (C462)', () => {
   const card = read('src/smart/view-properties/index.js');
   assert.match(card, /editGroup\(section, group, \{focus = null\} = \{\}\) \{[\s\S]{0,900}?this\._commitFocusedEntry\(\);\n\s+if \(this\.unsavedFields\) \{\n\s+this\.switchAsk = \{/u);
   assert.match(card, /async answerSwitch\(answer\) \{[\s\S]{0,400}?if \(answer === "save"\)[\s\S]{0,300}?if \(answer === "discard"\) \{\n\s+this\.cancelEdit\(\);\n\s+this\.editGroup\(ask\.section, ask\.group/u);
@@ -81,13 +82,15 @@ test('4: another group\'s Edit over unsaved entries asks Save, Don\'t save, Canc
   const template = read('src/smart/view-properties/js/templates/default.js');
   assert.match(template, /function renderGroupEditBar\(context\) \{\n\s+if \(context\.confirmation\) return[^\n]*\n\s+if \(context\.switchAsk\) return/u);
   assert.match(template, /<\/sf-form>\n\s+\$\{context\.switchAsk \? renderSwitchAsk\(context\) : nothing\}/u);
-  for (const action of ['switch-save', 'switch-discard', 'switch-cancel']) assert.match(template, new RegExp(`data-action="${action}"`, 'u'));
+  for (const action of ['switch-save', 'switch-cancel']) assert.match(template, new RegExp(`data-action="${action}"`, 'u'));
+  assert.doesNotMatch(template, /switch-discard/u);
+  assert.match(template, /data-action="switch-cancel"\n\s+@click=\$\{\(\) => context\.component\.answerSwitch\('discard'\)\}/u);
   for (const lang of ['ru', 'en']) {
     const words = json(`src/smart/view-properties/lang/${lang}.json`).runtime;
-    for (const key of ['switch-unsaved-text', 'switch-unsaved-plain-text', 'switch-discard-text']) assert.ok(words[key], `${lang} ${key}`);
-    assert.match(words['switch-unsaved-text'], /\{group\}/u);
+    assert.ok(words['switch-unsaved-plain-text'], `${lang} switch-unsaved-plain-text`);
+    for (const key of ['switch-unsaved-text', 'switch-discard-text']) assert.equal(words[key], undefined, `${lang} ${key} is gone (C462)`);
   }
-  assert.match(read('src/smart/view-properties/docs.md'), /\*\*Another group's «Изменить» over unsaved entries\*\* \(since 1\.37\.0\)/u);
+  assert.match(read('src/smart/view-properties/docs.md'), /\*\*Another group's «Изменить» over unsaved entries\*\* \(since 1\.37\.0; since\n\s+1\.38\.0 owner decision C462/u);
 });
 
 test('4b: the question spans a group of the card\'s own form; a save that did not apply gives the focus to the group\'s Save (acceptance D2, D3)', () => {

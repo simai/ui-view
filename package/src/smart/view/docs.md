@@ -709,7 +709,7 @@ current stays 1.15.0 until the pinned pair carries 1.16.0. Two things, both addi
   view the page names in its first query), and that query carries the layer's page
   size. Opening another view raises `preferences.save {view}`, so the next visit
   opens it.
-- **The view opened last, without a layer** (from sf-view 1.48.0; owner 2026-12-04).
+- **The view opened last, without a layer** (from sf-view 1.51.0, view 1.26.1; owner 2026-12-04; built as view round 33's 1.48.0, which was never released).
   A host that keeps no layer of the person (a guest, a port before 1.16.0) changes
   nothing: a list with `preferences-key` keeps the view opened last under that key,
   in the field `lastView`, beside the sort and the page size (SF.Preferences: this
@@ -786,6 +786,46 @@ answer. A view that keeps none starts with the fields its conditions name, never
 the fields the person had on the view they left. Adding or removing a field of a
 view that keeps its fields (a system or shared one; a personal view saves at
 once) marks it changed («Изменено»), as a changed condition does.
+
+## Back and Forward: the list as it was left (from 1.51.0)
+
+View 1.26.1, Larena order msg-1334f95e (a table of 450 rows on test.stand.larena.dev
+1.7.66): page 2, a record opened (the address gets `?record_id=…&record_mode=view`),
+Back — the table showed page 1; a search, a record, Back — the search was empty; page
+2, another address, Back — the page field said 2 over the rows of page 1.
+
+The view now keeps the query it asks in the **current browser history entry**, beside
+whatever the host keeps there: `history.state.sfView[<key>]`, where `<key>` is the
+list's `preferences-key`, else its `collection`, else its `id`, else `#<n>` (its place
+among the page's lists). It is written with `history.replaceState` at every query (not
+for «Показать ещё»), never pushed: no history entry is added and **the address is not
+touched**, so a server that prints its first query from its own address parameters is
+not contradicted. When the list starts (a document loaded by Back or Forward, a reload
+of the entry, a host that draws its screen again on popstate) the entry's query is
+asked, so the page, the page field and the rows agree; it wins over the printed first
+query, a declared port's first query and the person's kept sort and page size, and a
+printed first answer that does not answer it is not drawn. Inside one document a
+popstate to an entry whose query differs from the list's is asked too; an entry
+without the list's state (one the host pushed for a record) changes nothing. A new
+visit (a link, a typed address: a new entry) starts from the host's defaults. An entry
+that names a view opens it, not the browser's last view (Back is not a new visit).
+
+The keys are the port's own names in `query.change`, copied as they are asked:
+
+| `history.state.sfView[<key>]` | `query.change` query | an address form, if the data standard takes one |
+|---|---|---|
+| `page` (1…) | `page` | `page=2` |
+| `per_page` | `per_page` | `per_page=50` |
+| `search` | `search` | `search=Биллинг` |
+| `sort` (`[{key, direction}]`) | `sort` | `sort=` JSON, or `kind,-title` |
+| `filters` (`{field: {values, operator}}`) | `filters` | `filters=` JSON, or `filter[kind]=module,service` |
+| `filters_chosen`, `saved_filter` | the same | the same |
+| `view` (`{id, type}`) | `view` | `view=<id>` |
+
+Nothing here is a new port call or a new public name; a host that wants the query in
+its address reads `history.state.sfView` (or the `query.change` it answers) and writes
+its own parameters. The backend data standard is expected to name the address form;
+the table above is the mapping to align with.
 
 ## Nothing found, and what went wrong
 

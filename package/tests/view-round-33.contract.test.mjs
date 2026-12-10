@@ -125,15 +125,18 @@ test('4: no new port call and no new store', () => {
   assert.doesNotMatch(between('    _keepView(key) {', '    // R19 (VL-115, view round 24)'), /hostPort\.raise|localStorage|sessionStorage|"preferences\.save"/u);
 });
 
-test('5: sf-view 1.48.0 journalled, described and probed', () => {
+// The round was built as sf-view 1.48.0 on round/view-r33 and never released; the
+// release line went 1.49.0 and 1.50.0 meanwhile, so it ships in 1.51.0 (view 1.26.1).
+test('5: the round ships as sf-view 1.51.0, journalled, described and probed', () => {
   const component = json('src/smart/view/component.json');
-  assert.equal(component.version, '1.48.0');
-  assert.equal(json('src/smart/view/smart.manifest.json').version, '1.48.0');
-  assert.equal(component['x-history'][0].version, '1.48.0');
-  assert.equal(component['x-history'][0].kind, 'minor');
-  assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.47.0' && one.to === '1.48.0'));
+  const entry = component['x-history'].find((one) => one.version === '1.51.0');
+  assert.equal(entry.kind, 'minor');
+  assert.match(entry.consumer, /view round 33, never released as 1\.48\.0/u);
+  assert.ok(!component['x-history'].some((one) => one.version === '1.48.0'), '1.48.0 was never released');
+  assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.50.0' && one.to === '1.51.0'
+    && one.changes.some((change) => change.includes('round/view-r33-returns'))));
   assert.match(component.settings['preferences-key'].summary, /the saved view opened last/u);
-  assert.match(read('src/smart/view/docs.md'), /\*\*The view opened last, without a layer\*\* \(from sf-view 1\.48\.0/u);
+  assert.match(read('src/smart/view/docs.md'), /\*\*The view opened last, without a layer\*\* \(from sf-view 1\.51\.0/u);
   assert.match(read('src/smart/view/docs.md'), /the last view is kept\n\s+per browser, not per person/u, 'said plainly (C464)');
   assert.ok(existsSync(resolve(root, 'tests/browser/view-last-view.browser.mjs')));
   assert.ok(existsSync(resolve(root, 'tests/browser/view-last-view-returns.browser.mjs')));

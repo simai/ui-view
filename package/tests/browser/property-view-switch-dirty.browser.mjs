@@ -6,23 +6,25 @@
 // View round 32, item 4 (Larena save-placement study 2026-12-07 §3): a
 // group is edited and something typed in it; «Изменить» of another group is
 // pressed. View 1.25.0 opened the other group and dropped what was typed --
-// no question, no sf-view-properties-cancel. What has to hold, real presses,
-// 1440, 768 and 390 (touch), light and dark:
-// - the edited group asks in place of its Save: «Сохранить изменения в
-//   «Доставка»?» with «Сохранить», «Не сохранять», «Отмена»; the typed text
-//   stays; the other group is not opened; the focus is on «Сохранить»; the
-//   question lies inside its group and the window;
-// - «Отмена» keeps the edit and the text, sends nothing, no cancel event, and
+// no question, no sf-view-properties-cancel. Since view 1.26.1 the question
+// is owner decision C462 (2026-12-08, detail in C464): no block name, two
+// answers, never a third, both go on. What has to hold, real presses, 1440,
+// 768 and 390 (touch), light and dark:
+// - the edited group asks in place of its Save: «Сохранить изменения?» with
+//   «Сохранить» and «Отмена» only; the typed text stays; the other group is
+//   not opened; the focus is on «Сохранить»; the question lies inside its
+//   group and the window;
+// - Esc keeps the edit and the text, sends nothing, no cancel event, and
 //   gives the focus back to the pressed «Изменить»;
-// - Esc is «Отмена»;
-// - Tab to «Не сохранять» and Enter: one cancel event {scope: group, group:
-//   delivery}, nothing saved, the other group opens, the old value reads;
+// - Tab to «Отмена» and Enter (or a press on it): one cancel event {scope:
+//   group, group: delivery}, nothing saved, the other group opens, the old
+//   value reads;
 // - «Сохранить»: group.save with the typed value, then the other group opens;
 // - nothing typed: «Изменить» of another group switches as before, no question.
 // Round 32 acceptance returns (228598a):
 // - D2, a group edited in the card's own form (here «Заметки», a field with
 //   `when`): the question spans the group as it does after an sf-form, not
-//   the label column (it stood 160 px wide in a 452 px group); the three
+//   the label column (it stood 160 px wide in a 452 px group); the two
 //   answers keep the height of the bar's «Сохранить», none wraps inside
 //   itself, none leaves its row, 8 px between them; the question is one
 //   line. 1440, 768 and 390, left to right and right to left.
@@ -183,8 +185,8 @@ try {
       const asked = entry.asked;
       want(asked.ask?.group === 'delivery', `the edited group asks: ${JSON.stringify(asked)}`);
       want(asked.editing.join() === 'delivery', `the other group is not opened while asked: ${JSON.stringify(asked.editing)}`);
-      want(asked.ask?.question === 'Сохранить изменения в «Доставка»?', `the question names the group: ${JSON.stringify(asked.ask?.question)}`);
-      want(asked.ask?.buttons.map((one) => one.text).join('|') === 'Сохранить|Не сохранять|Отмена', `three answers: ${JSON.stringify(asked.ask?.buttons)}`);
+      want(asked.ask?.question === 'Сохранить изменения?', `the question names no block (C462): ${JSON.stringify(asked.ask?.question)}`);
+      want(asked.ask?.buttons.map((one) => one.text).join('|') === 'Сохранить|Отмена', `two answers, no third (C462): ${JSON.stringify(asked.ask?.buttons)}`);
       want(asked.address === 'Москва, Тверская 1 ЧЕРНОВИК', `the typed text stays: ${JSON.stringify(asked.address)}`);
       want(asked.focus.action === 'switch-save', `the focus is on Save: ${JSON.stringify(asked.focus)}`);
       want(asked.cancel.length === 0 && asked.saves.length === 0, `nothing sent while asked: ${JSON.stringify({cancel: asked.cancel, saves: asked.saves})}`);
@@ -195,41 +197,30 @@ try {
         want(asked.ask.buttons.every((one) => inside(one.box, asked.ask.box)), `every answer inside the question: ${JSON.stringify(asked.ask.buttons)}`);
       }
 
-      // «Отмена»: stays, nothing sent, focus back to the pressed «Изменить».
-      await press(page, visible(page, '[data-switching] [data-action="switch-cancel"]'), phone);
-      await until(page, () => !document.querySelector('[data-switching]'));
-      await page.waitForTimeout(300);
-      entry.cancelled = {editing: await editing(page), ...(await state(page))};
-      want(!entry.cancelled.ask && entry.cancelled.editing.join() === 'delivery' && entry.cancelled.address === 'Москва, Тверская 1 ЧЕРНОВИК',
-        `Cancel keeps the edit and the text: ${JSON.stringify(entry.cancelled)}`);
-      want(entry.cancelled.cancel.length === 0 && entry.cancelled.saves.length === 0, `Cancel sends nothing: ${JSON.stringify(entry.cancelled)}`);
-      want(entry.cancelled.focus.action === 'edit' && entry.cancelled.focus.group === 'payment', `the focus back on the pressed Edit: ${JSON.stringify(entry.cancelled.focus)}`);
-
-      // Esc is «Отмена».
-      await press(page, edit('payment'), phone);
-      await until(page, () => document.querySelector('[data-switching]'));
-      await page.waitForTimeout(200);
+      // Esc: stays, nothing sent, focus back to the pressed «Изменить» (C464:
+      // to stay is Esc; no button stays).
       await page.keyboard.press('Escape');
       await until(page, () => !document.querySelector('[data-switching]'));
       await page.waitForTimeout(300);
       entry.escaped = {editing: await editing(page), ...(await state(page)), panelOpen: await page.evaluate(() => Boolean(document.getElementById('c')?.panelOpen))};
       want(!entry.escaped.ask && entry.escaped.editing.join() === 'delivery' && entry.escaped.address === 'Москва, Тверская 1 ЧЕРНОВИК'
-        && entry.escaped.panelOpen && entry.escaped.cancel.length === 0, `Esc is Cancel: ${JSON.stringify(entry.escaped)}`);
+        && entry.escaped.panelOpen && entry.escaped.cancel.length === 0 && entry.escaped.saves.length === 0, `Esc keeps the edit and the text, sends nothing: ${JSON.stringify(entry.escaped)}`);
+      want(entry.escaped.focus.action === 'edit' && entry.escaped.focus.group === 'payment', `the focus back on the pressed Edit: ${JSON.stringify(entry.escaped.focus)}`);
 
-      // Keyboard: Tab to «Не сохранять», Enter.
+      // Keyboard: Tab to «Отмена», Enter.
       await press(page, edit('payment'), phone);
       await until(page, () => document.querySelector('[data-switching]'));
       await page.waitForTimeout(300);
       await page.keyboard.press('Tab');
       entry.tabbed = (await state(page)).focus;
-      want(entry.tabbed.action === 'switch-discard', `Tab from Save reaches Don't save: ${JSON.stringify(entry.tabbed)}`);
+      want(entry.tabbed.action === 'switch-cancel', `Tab from Save reaches Cancel: ${JSON.stringify(entry.tabbed)}`);
       await page.keyboard.press('Enter');
       await until(page, () => document.querySelector('[data-group="payment"].sf-property-view-group--editing'));
       await page.waitForTimeout(300);
       entry.discarded = {editing: await editing(page), ...(await state(page))};
-      want(entry.discarded.editing.join() === 'payment' && !entry.discarded.ask, `Don't save opens the other group: ${JSON.stringify(entry.discarded)}`);
+      want(entry.discarded.editing.join() === 'payment' && !entry.discarded.ask, `Cancel drops the entries and opens the other group: ${JSON.stringify(entry.discarded)}`);
       want(entry.discarded.cancel.length === 1 && entry.discarded.cancel[0].scope === 'group' && entry.discarded.cancel[0].group === 'delivery'
-        && entry.discarded.cancel[0].section === 'main', `Don't save sends the cancel event once: ${JSON.stringify(entry.discarded.cancel)}`);
+        && entry.discarded.cancel[0].section === 'main', `Cancel sends the cancel event once: ${JSON.stringify(entry.discarded.cancel)}`);
       want(entry.discarded.saves.length === 0 && /Тверская 1(?! ЧЕРНОВИК)/u.test(entry.discarded.deliveryRead), `nothing saved, the old value reads: ${JSON.stringify(entry.discarded)}`);
 
       // «Сохранить»: saves the edited group, then opens the other.
@@ -240,7 +231,7 @@ try {
       await press(page, edit('delivery'), phone);
       await until(page, () => document.querySelector('[data-switching]'));
       entry.askedPayment = (await state(page)).ask;
-      want(entry.askedPayment?.group === 'payment' && entry.askedPayment?.question === 'Сохранить изменения в «Оплата»?', `the payment group asks: ${JSON.stringify(entry.askedPayment)}`);
+      want(entry.askedPayment?.group === 'payment' && entry.askedPayment?.question === 'Сохранить изменения?', `the payment group asks: ${JSON.stringify(entry.askedPayment)}`);
       await press(page, visible(page, '[data-switching] [data-action="switch-save"]'), phone);
       await until(page, () => document.querySelector('[data-group="delivery"].sf-property-view-group--editing'));
       await page.waitForTimeout(300);
@@ -385,7 +376,7 @@ try {
         if (!ask) continue;
         want(Math.abs(ask.box.width - ask.inner) <= 1, `${kind}: the question spans its group (${ask.box.width} of ${ask.inner})`);
         want(ask.questionLines === 1, `${kind}: the question is one line (${ask.questionLines})`);
-        want(ask.buttons.length === 3 && ask.buttons.every((one) => Math.abs(one.height - bar.save) <= 0.5),
+        want(ask.buttons.length === 2 && ask.buttons.every((one) => Math.abs(one.height - bar.save) <= 0.5),
           `${kind}: every answer as high as the bar's Save (${bar.save}): ${JSON.stringify(ask.buttons.map((one) => one.height))}`);
         want(ask.buttons.every((one) => one.lines === 1), `${kind}: no answer wraps inside itself: ${JSON.stringify(ask.buttons.map((one) => one.lines))}`);
         want(ask.buttons.every((one) => one.left >= ask.actions.left - 0.5 && one.right <= ask.actions.right + 0.5),
@@ -400,8 +391,8 @@ try {
         const tops = [...rows.keys()].sort((a, b) => a - b);
         for (let at = 1; at < tops.length; at += 1) want(Math.abs(tops[at] - tops[at - 1] - bar.save - 8) <= 0.5, `${kind}: 8 px between rows of answers: ${JSON.stringify(tops)}`);
         want(ask.scroll[0] === ask.scroll[1], `${kind}: nothing sideways: ${JSON.stringify(ask.scroll)}`);
-        // «Не сохранять»: the next group of the pair starts from a clean card.
-        await press(page, visible(page, '[data-switching] [data-action="switch-discard"]'), phone);
+        // «Отмена» drops the entries: the next group of the pair starts from a clean card.
+        await press(page, visible(page, '[data-switching] [data-action="switch-cancel"]'), phone);
         await until(page, () => document.querySelector('[data-group="payment"].sf-property-view-group--editing'));
         await page.waitForTimeout(200);
       }

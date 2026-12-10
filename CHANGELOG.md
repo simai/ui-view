@@ -16,16 +16,42 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## 1.26.0 — 2026-12-09
+## 1.26.1 — 2026-12-10
 
-View rounds 32, 34, 34-D1 and 35 in one head (round/view-r32-r35-joined
-22234be, over `main` 9050c1c = view 1.25.0 and the site), over the same
-SIMAI Framework pair `ui-1528362d8563` (group build 26; ui-source
-`b11f57eed`), no port change. New setting values, a new attribute and the
-host's actions in the list head, hence a minor: `sf-view` 1.50.0,
-`sf-view-table` 1.45.0, `sf-view-properties` 1.37.0. Release evidence:
-ui-control `control/evidence/2026-12-08-view-release-r35`. The rounds'
-entries follow as written.
+Over `main` 35a876d = view 1.26.0, the same SIMAI Framework pair
+`ui-1528362d8563` (ui-source `b11f57eed`), no port change, no new public
+name. Larena order msg-1334f95e, owner decision C462 (detail in C464), the
+owner's 2026-12-04 last view (view round 33, merged from
+round/view-r33-returns f4f700c) and a filter defect the backend data
+standard probe found. `sf-view` 1.51.0, `sf-view-properties` 1.38.0,
+`sf-view-table` 1.45.1. Evidence: ui-control
+`control/evidence/2026-12-10-view-1261`.
+
+- `sf-view` 1.51.0: Back and Forward bring the list back as it was left
+  (Larena msg-1334f95e, test.stand.larena.dev 1.7.66, 450 rows: page 2, a
+  record, Back showed page 1; a search, a record, Back emptied it; page 2,
+  another address, Back showed the field 2 over the rows of page 1). The
+  query the view asks (page, page size, search, sort, filters, the chosen
+  filter fields, the saved filter, the view: the port's own keys) is kept in
+  the current history entry, `history.state.sfView[<preferences-key, else
+  collection, else id>]`, by `replaceState` at every query; nothing is
+  pushed and the address is not touched. A list starting on that entry, or
+  a popstate to an entry that holds another state, asks it, so the page
+  field and the rows agree. A new visit starts from the host's defaults.
+  The key mapping for the backend data standard is in the component's
+  docs, «Back and Forward». Probe `view-history-state`.
+- `sf-view-properties` 1.38.0: one question over unsaved entries (owner
+  decision C462): «Сохранить изменения?», no block name, «Сохранить» and
+  «Отмена» only, both go on; Esc stays. Another group's «Изменить» lost
+  «Не сохранять» («Отмена» now drops and opens, it used to stay); the close
+  and the step to another record ask the same in the foot, in place of
+  «Есть несохранённые изменения» with «Закрыть без сохранения» / «Вернуться
+  к правке», so the entries can now be saved from it. `answerLeave("save" |
+  "discard" | "stay")`. Five words gone from the lang files. Probes
+  `property-view-switch-dirty`, `property-view-leave-dirty`.
+- `sf-view-table` 1.45.1: a multi-choice filter keeps every tick; the
+  table handed its option rows no selection, so the query carried the last
+  value alone. Found by the backend data standard probe 2026-12-10.
 
 View round 33 on round/view-r33 (from round/view-r32-larena 228598a), over
 the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
@@ -34,7 +60,7 @@ New behaviour, hence a minor. Evidence: ui-control
 (`control/evidence/2026-12-08-view-r33-accept`, owner decision C464) on
 round/view-r33-returns.
 
-- `sf-view` 1.48.0: a list reopens the view the person opened last after a
+- `sf-view` 1.51.0 (built as 1.48.0 on the round branch, never released): a list reopens the view the person opened last after a
   reload (owner 2026-12-04, msg-7af31fe006de40a08ed4 item 1; register
   VL-128). Since 1.27.0 that held only for a host that keeps the person's
   layer (`personal-preferences`, port 1.16.0). Now a list with
@@ -53,6 +79,17 @@ round/view-r33-returns.
   a frame; a page that prints its first answer shows it and the kept view
   opens when the port answers, also when its answer is the printed one.
   Probes `view-last-view`, `view-last-view-returns`.
+
+## 1.26.0 — 2026-12-09
+
+View rounds 32, 34, 34-D1 and 35 in one head (round/view-r32-r35-joined
+22234be, over `main` 9050c1c = view 1.25.0 and the site), over the same
+SIMAI Framework pair `ui-1528362d8563` (group build 26; ui-source
+`b11f57eed`), no port change. New setting values, a new attribute and the
+host's actions in the list head, hence a minor: `sf-view` 1.50.0,
+`sf-view-table` 1.45.0, `sf-view-properties` 1.37.0. Release evidence:
+ui-control `control/evidence/2026-12-08-view-release-r35`. The rounds'
+entries follow as written.
 
 View round 32 on round/view-r32-larena (from `main` bf630f3 = view 1.25.0),
 over the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
