@@ -807,8 +807,11 @@ query, a declared port's first query and the person's kept sort and page size, a
 printed first answer that does not answer it is not drawn. Inside one document a
 popstate to an entry whose query differs from the list's is asked too; an entry
 without the list's state (one the host pushed for a record) changes nothing. A new
-visit (a link, a typed address: a new entry) starts from the host's defaults. An entry
-that names a view opens it, not the browser's last view (Back is not a new visit).
+visit (a link, a typed address: a new entry) starts from the host's defaults. The
+saved view is not kept in the entry: it is the person's choice, kept per list and
+opened by `view.open` (the view opened last, below), which applies the view's own
+layout; when that view opens over an entry, the entry's page, search, sort and filters
+are asked again inside it, once.
 
 The keys are the port's own names in `query.change`, copied as they are asked:
 
@@ -820,7 +823,6 @@ The keys are the port's own names in `query.change`, copied as they are asked:
 | `sort` (`[{key, direction}]`) | `sort` | `sort=` JSON, or `kind,-title` |
 | `filters` (`{field: {values, operator}}`) | `filters` | `filters=` JSON, or `filter[kind]=module,service` |
 | `filters_chosen`, `saved_filter` | the same | the same |
-| `view` (`{id, type}`) | `view` | `view=<id>` |
 
 Nothing here is a new port call or a new public name; a host that wants the query in
 its address reads `history.state.sfView` (or the `query.change` it answers) and writes

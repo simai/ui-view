@@ -32,7 +32,7 @@ standard probe found. `sf-view` 1.51.0, `sf-view-properties` 1.38.0,
   record, Back showed page 1; a search, a record, Back emptied it; page 2,
   another address, Back showed the field 2 over the rows of page 1). The
   query the view asks (page, page size, search, sort, filters, the chosen
-  filter fields, the saved filter, the view: the port's own keys) is kept in
+  filter fields, the saved filter: the port's own keys) is kept in
   the current history entry, `history.state.sfView[<preferences-key, else
   collection, else id>]`, by `replaceState` at every query; nothing is
   pushed and the address is not touched. A list starting on that entry, or

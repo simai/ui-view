@@ -33,7 +33,7 @@ const body = (source, head) => {
 };
 
 test('1: the query is kept in the history entry with the port\'s own keys, never in the address', () => {
-  assert.match(view, /const HISTORY_KEYS = \["page", "per_page", "search", "sort", "filters", "filters_chosen", "saved_filter", "view"\];/u);
+  assert.match(view, /const HISTORY_KEYS = \["page", "per_page", "search", "sort", "filters", "filters_chosen", "saved_filter"\];/u);
   const write = body(view, '    _writeHistory() {');
   assert.match(write, /history\.replaceState\(\{\.\.\.state, sfView: \{\.\.\.lists, \[key\]: query\}\}, ""\)/u);
   assert.doesNotMatch(write, /pushState|location|URLSearchParams/u);
@@ -47,8 +47,11 @@ test('1: the query is kept in the history entry with the port\'s own keys, never
   assert.match(view, /\.\.\.copy\(this\._keptState \?\? \{\}\), \.\.\.copy\(this\._historyQuery \?\? \{\}\)\};/u);
   // A printed answer that does not answer the entry's query is not drawn.
   assert.match(body(view, '    _printedAnswerFits(data) {'), /if \(HISTORY_KEYS\.some\(differs\)\) return false;/u);
-  // The entry's view wins over the browser's last view.
-  assert.match(body(view, '    _openLastView() {'), /if \(this\._historyQuery\?\.view\?\.id\) \{\n\s+this\._lastViewDone = true;\n\s+return false;/u);
+  // The view is not the entry's: the person's kept view (C464) opens by view.open, then the
+  // entry's own keys are asked again inside it.
+  assert.doesNotMatch(body(view, '    _openLastView() {'), /_historyQuery/u);
+  assert.match(view, /else if \(this\.isConnected\) this\._askHistoryAgain\(\);/u);
+  assert.match(body(view, '    _askHistoryAgain() {'), /this\._historyQuery = null;[\s\S]*this\.refresh\("history"\);/u);
 });
 
 test('1b: reading and writing the entry, driven', () => {
@@ -58,7 +61,7 @@ test('1b: reading and writing the entry, driven', () => {
   const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
   const canonical = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
     ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]])) : item));
-  const HISTORY_KEYS = ['page', 'per_page', 'search', 'sort', 'filters', 'filters_chosen', 'saved_filter', 'view'];
+  const HISTORY_KEYS = ['page', 'per_page', 'search', 'sort', 'filters', 'filters_chosen', 'saved_filter'];
   const Fake = new Function('copy', 'canonical', 'HISTORY_KEYS', `return class {\n${source}\n}`)(copy, canonical, HISTORY_KEYS);
   const writes = [];
   const history = {state: {sfRegion: true, scroll: 10},

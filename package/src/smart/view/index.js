@@ -278,7 +278,10 @@ const NO_REFRESH_AFTER = new Set([
 const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
 // The query keys a history entry keeps for a list (view 1.26.1): the port's
 // own names in query.change, so a later address form maps one to one.
-const HISTORY_KEYS = ["page", "per_page", "search", "sort", "filters", "filters_chosen", "saved_filter", "view"];
+// The view is not among them: it is the person's choice, kept per list (C464,
+// _openLastView) and opened by view.open, which applies its own layout; the
+// entry keeps the query asked inside it.
+const HISTORY_KEYS = ["page", "per_page", "search", "sort", "filters", "filters_chosen", "saved_filter"];
 const HISTORY_EMPTY = {page: 1, search: "", sort: [], filters: {}};
 
 // Whether a filter value holds anything: an empty string, list or object is
@@ -3338,6 +3341,20 @@ class SfDataView extends DataViewElement {
     // entry for a record): the entry's state comes back and is asked for,
     // when it differs from what the list shows. An entry without the list's
     // state (one the host pushed) changes nothing.
+    // The kept view opened over a history entry answers with the view's own
+    // query; the entry's page, search, sort and filters, asked inside that
+    // view when it was left, are asked again once.
+    _askHistoryAgain() {
+        const entry = this._historyQuery;
+        this._historyQuery = null;
+        if (!entry) return;
+        const differs = Object.keys(entry).some((key) => canonical(entry[key]) !== canonical(this.query[key]));
+        if (!differs) return;
+        this.query = {...this.query, ...copy(entry)};
+        this._syncSearchBoxes?.(this.query.search ?? "");
+        this.refresh("history");
+    }
+
     _followHistory() {
         if (!this.isConnected) return;
         const entry = this._readHistoryQuery();
@@ -4999,12 +5016,6 @@ class SfDataView extends DataViewElement {
     // (R2, R3). Answers whether a view was opened.
     _openLastView() {
         if (this._lastViewDone || !this.hostPort || !this._viewsArrived) return false;
-        // The entry names the view it was left on: that one, not the last
-        // view of the browser (Back to an entry is not a new visit).
-        if (this._historyQuery?.view?.id) {
-            this._lastViewDone = true;
-            return false;
-        }
         let layer = null;
         if (this._personalOffered()) {
             // The layer is still to come (a later answer).
@@ -5144,6 +5155,7 @@ class SfDataView extends DataViewElement {
             // host has no view.open puts the list in loading by itself).
             return this._viewOpening?.then((answer) => {
                 if (answer && answer.answer !== "applied" && this.isConnected) this._dropKeptView(key, before);
+                else if (this.isConnected) this._askHistoryAgain();
                 return answer;
             });
         });
