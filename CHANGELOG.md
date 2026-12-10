@@ -25,7 +25,12 @@ owner's 2026-12-04 last view (view round 33, merged from
 round/view-r33-returns f4f700c) and a filter defect the backend data
 standard probe found. `sf-view` 1.51.0, `sf-view-properties` 1.38.0,
 `sf-view-table` 1.45.1. Evidence: ui-control
-`control/evidence/2026-12-10-view-1261`.
+`control/evidence/2026-12-10-view-1261`; acceptance
+`control/evidence/2026-12-10-view-1261-accept`; release
+`control/evidence/2026-12-10-view-1.26.1-release`.
+A patch of the set: each item mends what 1.26.0 did wrong (Back lost the
+page, search, sort and filters; the unsaved question; the last view lost
+after a reload, VL-128; a multi-choice filter sent one value).
 
 - `sf-view` 1.51.0: Back and Forward bring the list back as it was left
   (Larena msg-1334f95e, test.stand.larena.dev 1.7.66, 450 rows: page 2, a
@@ -55,7 +60,8 @@ standard probe found. `sf-view` 1.51.0, `sf-view-properties` 1.38.0,
 
 View round 33 on round/view-r33 (from round/view-r32-larena 228598a), over
 the same SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`).
-New behaviour, hence a minor. Evidence: ui-control
+A minor of `sf-view` on the round branch; the set ships it in the patch
+1.26.1 as the fix of VL-128. Evidence: ui-control
 `control/evidence/2026-12-08-view-r33-last-view`; acceptance returns R1-R5
 (`control/evidence/2026-12-08-view-r33-accept`, owner decision C464) on
 round/view-r33-returns.
