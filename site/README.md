@@ -69,7 +69,11 @@ Each generator takes `--check` (fails on drift).
   (`config/example-heights.json`: a reading per frame width, taken at thirteen
   page widths from 1920 to 360 px by
   `scripts/record-example-heights.mjs --base <served local copy>`, with
-  `--fresh` for an example that decides its text as it loads; `--apply`,
+  `--fresh` for an example that decides its text as it loads; the copy must
+  keep the frames' `sandbox="allow-scripts"` as GitHub Pages serves them (no
+  storage in a frame: an example that keeps its view strip open in
+  localStorage draws it closed there), and the script refuses one that does
+  not; `publish-local.sh` and `serve.mjs` keep it; `--apply`,
   `build-properties.mjs` and `build-pages.mjs` write it into the examples'
   sheets), so a frame has its drawn height before its document loads. Record
   again after a change that moves an example's height (`--pages` for the

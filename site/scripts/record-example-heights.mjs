@@ -13,6 +13,10 @@
 // Docara the final height at once; Docara's own share (the frame's 192 px
 // reserve before the styles arrive) is Docara's.
 //
+// The copy served on --base must keep the frames' sandbox as Docara writes it
+// and GitHub Pages serves it (allow-scripts, no allow-same-origin): an example
+// that keeps something in storage draws without it there.
+//
 // This script opens every page of a built site (served on --base) at 1920
 // px, scrolls it through so every example frame loads, waits until the
 // examples have drawn, then narrows the page step by step down to 360 px
@@ -238,9 +242,13 @@ async function record() {
     const readings = [];
     for (const frame of page.frames()) {
       if (frame === page.mainFrame()) continue;
+      // A frame Docara has not styled yet has not drawn: it is not read. The
+      // mark is on the frame element, read from the page: inside a frame
+      // sandboxed as on GitHub Pages (allow-scripts alone, an opaque origin)
+      // frameElement is null, and every frame read as not styled.
+      const element = await frame.frameElement().catch(() => null);
+      if (!element || (await element.getAttribute('data-docara-example-styled').catch(() => null)) === null) continue;
       const read = await frame.evaluate(() => {
-        // A frame Docara has not styled yet has not drawn: it is not read.
-        if (!frameElement?.hasAttribute('data-docara-example-styled')) return null;
         const at = String(document.baseURI).match(/\/_docara\/examples\/(.+?)\/?(?:index\.html)?(?:[?#].*)?$/u);
         if (!at) return null;
         const body = document.body;
@@ -262,6 +270,15 @@ async function record() {
     const context = await browser.newContext({viewport: {width, height: 900}});
     const page = await context.newPage();
     await page.goto(base + path, {waitUntil: 'load'}).catch(() => {});
+    // The heights are those of the frames as GitHub Pages serves them:
+    // sandbox="allow-scripts" alone, so an example has no storage there. The
+    // examples that open their list head's view strip the first time keep
+    // that in localStorage; in a frame that also has allow-same-origin (the
+    // local copy before 2026-12-10) the strip showed and was recorded, and on
+    // view.simai.io the frames held 54-62 px under four examples that nothing
+    // drew. A copy that opens its frames to the site's origin is refused.
+    const opened = await page.locator('iframe[data-docara-example-frame][sandbox*="allow-same-origin"]').count();
+    if (opened > 0) throw new Error(`record-example-heights: ${path} has ${opened} example frame(s) with allow-same-origin; serve the frames as GitHub Pages does (sandbox="allow-scripts")`);
     for (let step = 0; step < 16; step += 1) { await page.mouse.wheel(0, 900); await page.waitForTimeout(250); }
     // Docara loads a frame's document when the frame comes near the screen
     // and marks the frame data-docara-example-styled once the page's styles

@@ -3,17 +3,18 @@
 #
 # Copies the built site (build_production) to the local review host, by default
 # ~/Sites/ui-view.test, served as https://ui-view.test by ServBay. The
-# copy is exact (rsync --delete) except for one change in the copy only:
+# copy is exact (rsync --delete) except for the landing transform below.
 #
 # The live examples run in sandboxed srcdoc frames (sandbox="allow-scripts"),
-# whose origin is opaque. Chromium's Local Network Access blocks every request
-# from an opaque-origin frame to a loopback or private address: scripts,
-# stylesheets and fetches fail even with Access-Control-Allow-Origin, so on a
-# local host the frame never loads the SIMAI Framework runtime or the set and
-# only its static markup shows. A public host is not affected. For the local
-# copy the frames also get allow-same-origin: they then run as the site's own
-# origin, which the local host serves. The examples are this repository's own
-# code. The build itself, and anything deployed from it, keeps Docara's sandbox.
+# whose origin is opaque, and the copy keeps them so, as GitHub Pages serves
+# them: an example has no storage there. Until 2026-12-10 the copy also gave
+# the frames allow-same-origin, because Chromium's Local Network Access then
+# blocked an opaque-origin frame's requests to a loopback address; Chrome 158
+# loads the runtime into such a frame on https://ui-view.test (127.0.0.1) and
+# on 127.0.0.1 itself. With the site's origin the frames had localStorage, the
+# examples that open their list head's view strip the first time opened it,
+# their heights were recorded with it, and on view.simai.io four examples held
+# 54-62 px that nothing drew. The copy now shows what the public site shows.
 #
 # The copy's home page also gets the connection line in its hero and its live
 # example without code tabs (scripts/landing-transform.mjs, Docara requests 9,
@@ -28,16 +29,11 @@ TARGET="${1:-$HOME/Sites/ui-view.test}"
 mkdir -p "$TARGET"
 rsync -a --delete "$SOURCE/" "$TARGET/"
 
-expected=$(grep -rho 'sandbox="allow-scripts"' "$SOURCE" --include='*.html' | wc -l | tr -d ' ' || true)
-{ grep -rl 'sandbox="allow-scripts"' "$TARGET" --include='*.html' || true; } | while read -r page; do
-  perl -pi -e 's/sandbox="allow-scripts"/sandbox="allow-scripts allow-same-origin"/g' "$page"
-done
-changed=$(grep -rho 'sandbox="allow-scripts allow-same-origin"' "$TARGET" --include='*.html' | wc -l | tr -d ' ' || true)
-left=$(grep -rho 'sandbox="allow-scripts"' "$TARGET" --include='*.html' | wc -l | tr -d ' ' || true)
-if [ "$changed" != "$expected" ] || [ "$left" != "0" ]; then
-  echo "frame rewrite mismatch: expected $expected, changed $changed, left $left" >&2
+frames=$(grep -rho 'sandbox="allow-scripts"' "$TARGET" --include='*.html' | wc -l | tr -d ' ' || true)
+if grep -rq 'allow-same-origin' "$TARGET" --include='*.html'; then
+  echo "an example frame of the copy has allow-same-origin: the copy must keep the build's sandbox" >&2
   exit 1
 fi
 # The home page's hero line and clean example (see scripts/landing-transform.mjs).
 node "$SITE/scripts/landing-transform.mjs" "$TARGET"
-echo "published $(find "$TARGET" -type f | wc -l | tr -d ' ' || true) files to $TARGET ($changed example frames opened for the local host)"
+echo "published $(find "$TARGET" -type f | wc -l | tr -d ' ' || true) files to $TARGET ($frames example frames sandboxed as on GitHub Pages)"
