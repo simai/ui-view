@@ -2167,7 +2167,7 @@
         "from": "1.50.0",
         "to": "1.51.0",
         "changes": [
-          "view 1.26.1 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change, no new public name: (1) index.js HISTORY_KEYS; historyKey (preferences-key, collection, id, else the list's place among the document's lists); _readHistoryQuery (history.state.sfView[key], known keys only, page and per_page checked) read in connectedCallback before the printed query is seeded, _applyHistoryQuery over it and in _seedPrintedQuery; _printedAnswerFits refuses a printed answer that does not answer the entry's query; refresh writes the asked query by history.replaceState (_writeHistory, not for show more; the other keys of history.state kept; a refused write ignored); a popstate listener under the view's controller, _followHistory, asks an entry's state that differs from the query; _openLastView skips the browser's last view when the entry names a view. (2) round/view-r33-returns f4f700c merged (the view opened last, acceptance returns R1-R5, C464): _keepView, _forgetView, _storedPreferences, _openLastView, _openKeptView, _dropKeptView, _keptViewWait; js/head.js _openSavedView; settings preferences-key summary; docs.md. Probes view-history-state (new), view-last-view, view-last-view-returns; contract tests view-history-state (new), view-round-33."
+          "view 1.26.1 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change, no new public name: (1) index.js HISTORY_KEYS; historyKey (preferences-key, collection, id, else the list's place among the document's lists); _readHistoryQuery (history.state.sfView[key], known keys only, page and per_page checked) read in connectedCallback before the printed query is seeded, _applyHistoryQuery over it and in _seedPrintedQuery; _printedAnswerFits refuses a printed answer that does not answer the entry's query; refresh writes the asked query by history.replaceState (_writeHistory, not for show more; the other keys of history.state kept; a refused write ignored), and an answer's echo writes it again, so a view opened after the first answer (the kept one) is the entry's; a popstate listener under the view's controller, _followHistory, asks an entry's state that differs from the query; _openLastView skips the browser's last view when the entry names a view. (2) round/view-r33-returns f4f700c merged (the view opened last, acceptance returns R1-R5, C464): _keepView, _forgetView, _storedPreferences, _openLastView, _openKeptView, _dropKeptView, _keptViewWait; js/head.js _openSavedView; settings preferences-key summary; docs.md. Probes view-history-state (new), view-last-view, view-last-view-returns; contract tests view-history-state (new), view-round-33."
         ]
       }
     ]
@@ -2178,7 +2178,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "d561c49aa3508369b0d118f340432ab8f6d1069c4560c98ca10c5906636e828d"
+        "sha256": "9988a2648158fcc93922f6075022ac5d8b032dc60bf7eaa3a47a9f72dc8fbf2e"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

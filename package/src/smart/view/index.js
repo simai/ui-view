@@ -3681,6 +3681,10 @@ class SfDataView extends DataViewElement {
                 ...(echo.saved_filter !== undefined ? {saved_filter: echo.saved_filter} : {}),
                 ...(echo.view && typeof echo.view === "object" ? {view: copy(echo.view)} : {}),
             };
+            // The entry keeps the query as the host answered it: a view opened
+            // after the first answer (the kept one, C464) is what Back or a
+            // reload of this entry brings back, not the one asked first.
+            if (!this.continuing) this._writeHistory();
         }
         // The search box says what the list is searched for, whoever set it: a
         // changeQuery({search}) from page code filtered the rows and left the

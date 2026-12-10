@@ -40,6 +40,8 @@ test('1: the query is kept in the history entry with the port\'s own keys, never
   assert.doesNotMatch(view, /history\.pushState|location\.search|new URLSearchParams/u, 'the view writes no address');
   // Written at every query but show more, before it is asked.
   assert.match(view, /if \(!this\.continuing\) this\._runStart = Number\(this\.query\.page\) \|\| 1;\n\s+if \(!this\.continuing\) this\._writeHistory\(\);/u);
+  // And again from the answer's echo: a view opened after the first answer (the kept one, C464) is the entry's.
+  assert.match(view, /\.\.\.\(echo\.view && typeof echo\.view === "object" \? \{view: copy\(echo\.view\)\} : \{\}\),\n\s+\};\n(\s+\/\/.*\n)+\s+if \(!this\.continuing\) this\._writeHistory\(\);/u);
   // Read before the printed query is seeded, applied over it, and Back inside the document followed.
   assert.match(view, /this\._historyQuery = this\._readHistoryQuery\(\);\n\s+this\._seedPageSize\(\);\n\s+this\._seedPrintedQuery\(\);\n\s+this\._applyHistoryQuery\(\);\n\s+globalThis\.addEventListener\?\.\("popstate", \(\) => this\._followHistory\(\), \{signal: this\._controller\.signal\}\);/u);
   assert.match(view, /\.\.\.copy\(this\._keptState \?\? \{\}\), \.\.\.copy\(this\._historyQuery \?\? \{\}\)\};/u);

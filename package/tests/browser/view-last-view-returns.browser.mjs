@@ -399,7 +399,12 @@ try {
           await settled(page, {wait: 3000});
           const seen = await step(page, `load-${load}`);
           want(names(seen, 'Срочные') && seen.id === 'urgent' && seen.rows === 5, `load ${load}: the kept view opens after the port connects: ${shown(seen)}`);
-          want(seen.opens.join() === 'urgent', `load ${load}: one view.open: [${seen.opens}]`);
+          // The first load is a new history entry: the kept view opens by
+          // view.open. Loads 2 and 3 go to the same address, which the
+          // browser treats as a reload of that entry (view 1.26.1): the
+          // entry's own state already names «Срочные», so the list asks it
+          // in its query and no view.open is needed; never another view.
+          want(load === 1 ? seen.opens.join() === 'urgent' : ['urgent', ''].includes(seen.opens.join()), `load ${load}: one view.open, or none on the same entry: [${seen.opens}]`);
           want(!erred(seen), `load ${load}: the list never stands in its error state: ${seen.frames.filter((frame) => frame.includes('|error|')).join(' ; ')}`);
           want(seen.drawnSeq.length <= 2, `load ${load}: at most one visible switch, from the printed view to the kept one: ${seen.drawnSeq.join('>')}`);
           want(seen.toasts === 0, `load ${load}: nothing is said: ${seen.toasts} toasts`);
