@@ -2175,6 +2175,8 @@ export class ListHead {
         delete query.filters_chosen;
         const fields = this.viewFilterFields(view);
         this.view.query = {...query, ...(fields ? {filters_chosen: fields} : {}), view: {id: key, type}};
+        // No view.open to keep it by: kept here for the next visit (round 33).
+        if (!opens) this.view._keepView?.(key);
         if (opens) this.view.openView?.(key);
         else this.view.refresh?.("view-switch");
         this.render();

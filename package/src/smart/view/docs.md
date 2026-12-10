@@ -705,9 +705,44 @@ current stays 1.15.0 until the pinned pair carries 1.16.0. Two things, both addi
   The browser keeps a copy either way for the first paint.
 - **The view opened last** (from sf-view 1.27.0). `data.preferences.view` names the
   saved view the person opened last. On the layer's first answer the view opens it
-  by itself, as the views menu does, unless the list already shows it (the page's
-  own query or the default view), and that query carries the layer's page size.
-  Opening another view raises `preferences.save {view}`, so the next visit opens it.
+  by itself, as the views menu does, unless the list already shows it (also over a
+  view the page names in its first query), and that query carries the layer's page
+  size. Opening another view raises `preferences.save {view}`, so the next visit
+  opens it.
+- **The view opened last, without a layer** (from sf-view 1.48.0; owner 2026-12-04).
+  A host that keeps no layer of the person (a guest, a port before 1.16.0) changes
+  nothing: a list with `preferences-key` keeps the view opened last under that key,
+  in the field `lastView`, beside the sort and the page size (SF.Preferences: this
+  browser, and the person's own store where the host plugs one in with
+  `SF.Preferences.useHost`), and opens it again when the connected port first answers
+  the host's `saved_views`. The field `view` under the same key is the table's own
+  look (density, lines) and is not touched. So it is kept per list (two lists on a
+  page, two keys). **Where the host keeps no store of its own, the last view is kept
+  per browser, not per person: two people who share one browser profile share it.**
+  A host store, when there is one (the person's layer, or `SF.Preferences.useHost`,
+  as Larena has), wins: with a layer the layer is read and the browser's copy is not
+  (owner decision C464). Four rules hold for both:
+  - a view the host no longer lists (deleted, no longer permitted) is not opened and
+    nothing is said, the default view shows; a view the host still lists but refuses
+    to open (or whose opening fails) ends the same way: the list stays on the view
+    it showed, named as such, no notice, and the view is no longer kept (the
+    browser's field is dropped, the layer gets `preferences.save {view: null}`), so
+    the next load does not try it again;
+  - the person's last view wins over a view the page names itself (the printed
+    query, the declared port's first query, a query asked before the first answer),
+    as since 1.27.0 (owner decision C464); only a view the list already shows is not
+    opened again;
+  - without a printed first answer the first paint ends on the kept view, never on
+    the default one for a frame;
+  - a page that prints its first answer draws it at once, and the kept view opens
+    when the port connects and answers, whether its answer is the printed one or
+    not: one visible switch, from the printed view to the kept one. A page that
+    knows the person's last view avoids it by printing that view (its rows, and
+    `first-answer.query.view.id`): the list already shows it and nothing is opened.
+    A layer printed inside the first answer is read (the view zone) but nothing is
+    asked by it before the port is there.
+
+  No `preferences-key`, nothing is kept.
 
 Port [1.5.0](../../core/contracts/ports/simai.dataview-port/1.5.0/port.json) adds two things, both additive. The 24 cases
 of the [1.4.0 kit](../../core/contracts/ports/simai.dataview-port/1.4.0/kit/manifest.json) are byte for byte the first 24
