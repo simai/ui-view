@@ -124,7 +124,9 @@ const press = async (page, locator, phone) => {
   // A node a lit host draws again keeps failing Playwright's stability wait:
   // brought into view by the page, then pressed where it stands.
   const handle = await locator.elementHandle({timeout: 5000});
-  await handle.evaluate((node) => node.scrollIntoView({block: 'nearest'}));
+  // Centred: a row brought to the top edge stands under the sticky list and
+  // table heads, and the press lands on them.
+  await handle.evaluate((node) => node.scrollIntoView({block: 'center'}));
   const box = await handle.boundingBox();
   if (!box) throw new Error('nothing to press');
   if (phone) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
