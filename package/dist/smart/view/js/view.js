@@ -390,11 +390,23 @@ const NO_REFRESH_AFTER = new Set(["record.open", "tree.expand", "node.targets", 
 // page («41–48 из 48») when the person changed «Подгрузка».
 "settings.save"]);
 
-const copy = value => value == null ? value : JSON.parse(JSON.stringify(value)); // Whether a filter value holds anything: an empty string, list or object is
+const copy = value => value == null ? value : JSON.parse(JSON.stringify(value)); // The query keys a history entry keeps for a list (view 1.26.1): the port's
+// own names in query.change, so a later address form maps one to one.
+// The view is not among them: it is the person's choice, kept per list (C464,
+// _openLastView) and opened by view.open, which applies its own layout; the
+// entry keeps the query asked inside it.
+
+
+const HISTORY_KEYS = ["page", "per_page", "search", "sort", "filters", "filters_chosen", "saved_filter"];
+const HISTORY_EMPTY = {
+  page: 1,
+  search: "",
+  sort: [],
+  filters: {}
+}; // Whether a filter value holds anything: an empty string, list or object is
 // no filter.
 // SF.Preferences: the view's sort and page size are the person's (owner,
 // 2026-10-14), kept under the same key as the table's arrangement.
-
 
 const VIEW_PAGE_SIZES = "10,20,50,100"; // The page size of a view whose page sets none (owner decision 2026-11-20,
 // view round 5 R5-3): 20, one of the sizes offered; it was 25, a size the
@@ -2392,11 +2404,23 @@ class SfDataView extends DataViewElement {
 
     for (const name of events) this.addEventListener(name, this._bound);
 
-    this._readDeclaredPort();
+    this._readDeclaredPort(); // The list's state kept in this history entry (Back, Forward, a
+    // reload of the entry): it wins over the printed defaults and the
+    // person's kept preferences, as it is where the person left this
+    // very entry (Larena msg-1334f95e).
+
+
+    this._historyQuery = this._readHistoryQuery();
 
     this._seedPageSize();
 
     this._seedPrintedQuery();
+
+    this._applyHistoryQuery();
+
+    globalThis.addEventListener?.("popstate", () => this._followHistory(), {
+      signal: this._controller.signal
+    });
 
     this._renderProjection();
 
@@ -2664,7 +2688,8 @@ class SfDataView extends DataViewElement {
 
     this.query = { ...this.query,
       ...copy(printed),
-      ...copy(this._keptState ?? {})
+      ...copy(this._keptState ?? {}),
+      ...copy(this._historyQuery ?? {})
     }; // A kind the page printed (its address) or the person kept is chosen.
 
     if (this.query.view?.type) this._kindChosen = true;
@@ -2677,6 +2702,16 @@ class SfDataView extends DataViewElement {
 
 
   _printedAnswerFits(data) {
+    const entry = this._historyQuery;
+
+    if (entry) {
+      const printed = data?.query && typeof data.query === "object" ? data.query : data?.echo ?? {};
+
+      const differs = key => entry[key] !== undefined && canonical(entry[key] ?? null) !== canonical(printed[key] ?? HISTORY_EMPTY[key] ?? null);
+
+      if (HISTORY_KEYS.some(differs)) return false;
+    }
+
     const kept = this._keptState ?? {};
     if (!Object.keys(kept).length) return true;
     const printed = data?.query && typeof data.query === "object" ? data.query : data?.echo ?? {};
@@ -2979,7 +3014,9 @@ class SfDataView extends DataViewElement {
   _endFirstPaint() {
     if (this.getAttribute("data-sf-awaiting") === null) return; // The stored kind is still to open (_openStoredLayout).
 
-    if (this._storedLayoutWait) return;
+    if (this._storedLayoutWait) return; // So is the kept view, the one the person opened last (_openKeptView).
+
+    if (this._keptViewWait) return;
 
     this._dropFirstPaint();
 
@@ -3646,7 +3683,8 @@ class SfDataView extends DataViewElement {
   }
 
   async _raise(intent, payload, {
-    query = false
+    query = false,
+    quiet = false
   } = {}) {
     if (!this.hostPort) {
       if (query) this._queryMessage = "";
@@ -3813,7 +3851,9 @@ class SfDataView extends DataViewElement {
         });
       }
 
-      this._showAnswer(intent, answer);
+      this._showAnswer(intent, answer, {
+        quiet
+      });
 
       return answer;
     } catch (error) {
@@ -3833,14 +3873,19 @@ class SfDataView extends DataViewElement {
         });
       }
 
-      this._showAnswer(intent, answer);
+      this._showAnswer(intent, answer, {
+        quiet
+      });
 
       return answer;
     }
-  }
+  } // quiet: nothing is said to the person (the kept view a host will not
+  // open on load, R5); the page still gets sf-view-answer.
+
 
   _showAnswer(intent, answer, {
-    stated = false
+    stated = false,
+    quiet = false
   } = {}) {
     // A refused batch raised from the group actions bar is said in the
     // bar's result line, next to the rows it names: a notice in the
@@ -3852,7 +3897,7 @@ class SfDataView extends DataViewElement {
 
     const inWindow = this._reasonWindowRaising === true && answer.answer === "refused" && (REASON_REFUSALS.has(String(answer.reason ?? "")) || answer.reason === "confirm_required");
 
-    if (!inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer) || answer.answer === "unavailable" && intent !== "query.change")) {
+    if (!quiet && !inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer) || answer.answer === "unavailable" && intent !== "query.change")) {
       const text = this._noticeText(answer);
 
       this._setState(this.records.length ? "populated" : "empty", text);
@@ -3893,6 +3938,112 @@ class SfDataView extends DataViewElement {
     }
 
     if (!table.getAttribute("data-sf-host-vertical-scroll")) table.setAttribute("vertical-scroll", "page");
+  } // ---------- the list's state in the history entry (view 1.26.1) ----------
+  // Larena msg-1334f95e: Back from a record, or from another address,
+  // showed page 1 and no search, and the page field could say 2 over the
+  // rows of page 1. The query the view asks -- the port's own keys, as
+  // they go in query.change -- is kept in the current history entry
+  // (history.state.sfView[<list key>]), replaced at every query, never
+  // pushed: the address is the host's and is not touched, so a server
+  // that prints its first query from its own parameters is not contradicted.
+  // A new visit (a link, a new entry) starts from the host's defaults.
+
+
+  get historyKey() {
+    const own = this.getAttribute("preferences-key") || this.getAttribute("collection") || this.id || "";
+    if (own) return own;
+    const all = Array.from(globalThis.document?.querySelectorAll?.(this.localName) ?? []);
+    return `#${Math.max(0, all.indexOf(this))}`;
+  }
+
+  _readHistoryQuery() {
+    let kept = null;
+
+    try {
+      kept = globalThis.history?.state?.sfView?.[this.historyKey] ?? null;
+    } catch {
+      kept = null;
+    }
+
+    if (!kept || typeof kept !== "object" || Array.isArray(kept)) return null;
+    const out = {};
+
+    for (const key of HISTORY_KEYS) if (kept[key] !== undefined) out[key] = copy(kept[key]);
+
+    if (out.page !== undefined && !(Number.isInteger(out.page) && out.page >= 1)) delete out.page;
+    if (out.per_page !== undefined && !(Number.isInteger(out.per_page) && out.per_page > 0)) delete out.per_page;
+    return Object.keys(out).length ? out : null;
+  }
+
+  _applyHistoryQuery() {
+    const entry = this._historyQuery;
+    if (!entry) return;
+    this.query = { ...this.query,
+      ...copy(entry)
+    };
+    if (entry.view?.type) this._kindChosen = true;
+    if (entry.per_page) this._pageSizeDeclared = true;
+  }
+
+  _writeHistory() {
+    const history = globalThis.history;
+    if (!history?.replaceState || !this.isConnected) return;
+    const query = {};
+
+    for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this.query[key]);
+
+    try {
+      const state = history.state && typeof history.state === "object" ? history.state : {};
+      const lists = state.sfView && typeof state.sfView === "object" ? state.sfView : {};
+      const key = this.historyKey;
+      if (canonical(lists[key] ?? null) === canonical(query)) return;
+      history.replaceState({ ...state,
+        sfView: { ...lists,
+          [key]: query
+        }
+      }, "");
+    } catch {// A browser that limits history writes keeps the list as it is.
+    }
+  } // Back or Forward inside the same document (a host that pushed its own
+  // entry for a record): the entry's state comes back and is asked for,
+  // when it differs from what the list shows. An entry without the list's
+  // state (one the host pushed) changes nothing.
+  // The kept view opened over a history entry answers with the view's own
+  // query; the entry's page, search, sort and filters, asked inside that
+  // view when it was left, are asked again once.
+
+
+  _askHistoryAgain() {
+    const entry = this._historyQuery;
+    this._historyQuery = null;
+    if (!entry) return;
+    const differs = Object.keys(entry).some(key => canonical(entry[key]) !== canonical(this.query[key]));
+    if (!differs) return;
+    this.query = { ...this.query,
+      ...copy(entry)
+    };
+    this._syncSearchBoxes?.(this.query.search ?? "");
+    this.refresh("history");
+  }
+
+  _followHistory() {
+    if (!this.isConnected) return;
+
+    const entry = this._readHistoryQuery();
+
+    if (!entry) return;
+    const now = {};
+
+    for (const key of Object.keys(entry)) now[key] = this.query[key];
+
+    if (canonical(now) === canonical(entry)) return;
+    this._historyQuery = entry;
+
+    this._applyHistoryQuery();
+
+    this._syncSearchBoxes(this.query.search ?? "");
+
+    this.refresh("history");
   }
 
   _applyPreferences() {
@@ -3957,11 +4108,25 @@ class SfDataView extends DataViewElement {
 
   get personalLayer() {
     return this._personalLayer && this._personalOffered() ? this._personalLayer : null;
+  } // What the list keeps under its key, as the object it is: a stored value
+  // of another type (a string, a list) is never spread into the next write.
+
+
+  _storedPreferences(key) {
+    let stored = null;
+
+    try {
+      stored = key ? preferences()?.read(key) : null;
+    } catch {
+      stored = null;
+    }
+
+    return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
   }
 
   _keepPreference(patch) {
     const key = this.preferencesKey;
-    if (key) preferences()?.write(key, { ...(preferences()?.read(key) ?? {}),
+    if (key) preferences()?.write(key, { ...this._storedPreferences(key),
       v: 1,
       ...patch
     }); // The page size and the zone go to the person's layer too, where the
@@ -4019,17 +4184,23 @@ class SfDataView extends DataViewElement {
 
 
   _acceptPersonal(layer) {
-    if (!layer || typeof layer !== "object" || !this._personalOffered()) return;
-    const first = !this._personalLayer;
+    if (!layer || typeof layer !== "object" || !this._personalOffered()) return; // The first layer the connected port answers is the one acted on. A
+    // layer the page printed with its first answer is read (the zone,
+    // the browser's copy), but nothing can be asked by it yet: the view
+    // opened last and another page size wait for the port (R2).
+
+    const first = Boolean(this.hostPort) && !this._layerActed;
+    if (first) this._layerActed = true;
     this._personalLayer = copy(layer);
 
-    const opened = first && this._openKeptView(layer);
+    const opened = first && this._openLastView();
 
     const key = this.preferencesKey;
     const kept = this.keptPreferences;
 
     if (key) {
-      const stored = preferences()?.read(key) ?? {};
+      const stored = this._storedPreferences(key);
+
       preferences()?.write(key, { ...stored,
         v: 1,
         ...(Number.isInteger(kept.pageSize) ? {
@@ -4068,7 +4239,8 @@ class SfDataView extends DataViewElement {
     this.continuing = reason === "show-more"; // The page the rows on screen start from: «1–40 из 48» after two
     // pages, «41–48» after a jump to page 3 (D1).
 
-    if (!this.continuing) this._runStart = Number(this.query.page) || 1; // The port's first answer over a first answer the page printed is a
+    if (!this.continuing) this._runStart = Number(this.query.page) || 1;
+    if (!this.continuing) this._writeHistory(); // The port's first answer over a first answer the page printed is a
     // revalidation: the rows stay as they are, usable, until it comes.
 
     const revalidating = this._revalidate === true && ["connected", "host-connected"].includes(reason);
@@ -4146,7 +4318,20 @@ class SfDataView extends DataViewElement {
         // Only what the port itself brings is drawn: its capabilities
         // (row actions, settings), when they differ from the ones the
         // printed answer was drawn without.
-        if (this._capabilitiesKey !== capabilitiesKey(this.knownPort)) this._renderProjection();
+        if (this._capabilitiesKey !== capabilitiesKey(this.knownPort)) this._renderProjection(); // The rows are the printed ones, but the view the person
+        // opened last is still to open: the port's views and the
+        // person's layer are read whatever the rows say (round 33
+        // returns R2, R3).
+
+        if (Array.isArray(data.saved_views)) {
+          this.savedViews = copy(data.saved_views);
+          this._viewsArrived = true;
+        }
+
+        if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
+
+        this._openLastView();
+
         return;
       }
 
@@ -4250,9 +4435,15 @@ class SfDataView extends DataViewElement {
       this.savedViews = copy(data.saved_views);
 
       this._openStoredLayout();
+
+      this._viewsArrived = true;
     }
 
-    if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
+    if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences); // Once the port, the host's views and (where the host keeps one) the
+    // person's layer are all here, the view they opened last opens.
+
+    this._openLastView();
+
     if (Array.isArray(data.saved_filters)) this.savedFilters = copy(data.saved_filters);
     if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);
     if (Array.isArray(data.locked)) this.lockedSettings = copy(data.locked);
@@ -4279,7 +4470,11 @@ class SfDataView extends DataViewElement {
         ...(echo.view && typeof echo.view === "object" ? {
           view: copy(echo.view)
         } : {})
-      };
+      }; // The entry keeps the query as the host answered it: a view opened
+      // after the first answer (the kept one, C464) is what Back or a
+      // reload of this entry brings back, not the one asked first.
+
+      if (!this.continuing) this._writeHistory();
     } // The search box says what the list is searched for, whoever set it: a
     // changeQuery({search}) from page code filtered the rows and left the
     // box empty (docs trial 5). Written silently -- it is not a new search.
@@ -5875,27 +6070,134 @@ class SfDataView extends DataViewElement {
   }
 
   deleteView(key) {
+    this._forgetView(key);
+
     return this._raise("view.delete", {
       key
     });
   } // Which view was opened, so its own settings can be put back when the
   // answer arrives: the fields the filter was showing are saved with it.
   // Where the host keeps the person's layer (port 1.16.0) the view opened
-  // goes to it (preferences.save {view}), so the next visit opens it again.
+  // goes to it (preferences.save {view}), so the next visit opens it again;
+  // the browser keeps it too (_keepView), for a host with no such layer.
 
 
   openView(key) {
     this._openedView = key;
 
+    this._keepView(key);
+
     if (this.personalLayer && key != null && String(this._personalLayer.view ?? "") !== String(key)) {
       this._savePersonal({
         view: String(key)
       });
+    } // The kept view opened on load is not the person's press: a host
+    // that will not open it is not reported to them (_openKeptView, R5).
+
+
+    const quiet = this._keptOpening != null && String(this._keptOpening) === String(key);
+    this._keptOpening = null;
+    this._viewOpening = this._raise("view.open", {
+      key
+    }, {
+      quiet
+    });
+    return this._viewOpening;
+  } // The view the person opened last, kept for this list (view round 33,
+  // owner 2026-12-04: after a reload the list opens the view the person
+  // worked with, not the default one; per person and per list). It is one
+  // more field, lastView, of what the list already keeps under
+  // preferences-key (SF.Preferences: this browser, and the person's own
+  // store where the host plugs one in), beside the sort and the page size;
+  // no key, nothing kept. The field `view` there is the table's own look
+  // (sf-view-table tableView: density, lines), an object, and is not
+  // touched (R1). A host with the person's layer (port 1.16.0) keeps the
+  // view there as well and its answer is the one read on load.
+
+
+  _keepView(key) {
+    const kept = this.preferencesKey;
+    if (!kept || key == null || key === "") return;
+
+    const stored = this._storedPreferences(kept);
+
+    if (stored.lastView === String(key)) return;
+    preferences()?.write(kept, { ...stored,
+      v: 1,
+      lastView: String(key)
+    });
+  } // A view deleted is no longer the one to open next time.
+
+
+  _forgetView(key) {
+    const kept = this.preferencesKey;
+    if (!kept || key == null) return;
+
+    const stored = this._storedPreferences(kept);
+
+    if (stored.lastView !== String(key)) return;
+    const {
+      lastView: gone,
+      ...rest
+    } = stored;
+    preferences()?.write(kept, rest);
+  } // On load: the view the person opened last opens, once, when a connected
+  // port has answered the host's views. Where the host keeps the person's
+  // layer (port 1.16.0) the layer says which, never the browser (the
+  // browser may be another person's); any other host, the browser's own
+  // copy (lastView). Before the port is connected nothing can be opened: a
+  // page that prints its first answer draws it, and the kept view opens
+  // when the port answers, whether its rows are the printed ones or not
+  // (R2, R3). Answers whether a view was opened.
+
+
+  _openLastView() {
+    if (this._lastViewDone || !this.hostPort || !this._viewsArrived) return false;
+    let layer = null;
+
+    if (this._personalOffered()) {
+      // The layer is still to come (a later answer).
+      if (!this._personalLayer) return false;
+      layer = this._personalLayer;
+    } else {
+      const kept = this._storedPreferences(this.preferencesKey).lastView;
+
+      if (typeof kept === "string" && kept !== "") layer = {
+        view: kept
+      };
     }
 
-    return this._raise("view.open", {
-      key
+    this._lastViewDone = true;
+    return layer ? this._openKeptView(layer) : false;
+  } // The kept view the host lists but will not open (refused, or the call
+  // failed) ends like a view no longer listed (R5): the list stays on the
+  // view it showed, named as such, nothing is said, and the view is no
+  // longer kept, so the next load does not try it again.
+
+
+  _dropKeptView(key, before) {
+    this._openedView = null;
+
+    this._forgetView(key);
+
+    if (this.personalLayer && String(this._personalLayer.view ?? "") === String(key)) this._savePersonal({
+      view: null
     });
+    const {
+      filters_chosen: chosen,
+      view: named,
+      ...rest
+    } = this.query;
+    this.query = { ...rest,
+      ...(before.query.filters_chosen !== undefined ? {
+        filters_chosen: copy(before.query.filters_chosen)
+      } : {}),
+      ...(before.query.view !== undefined ? {
+        view: copy(before.query.view)
+      } : {})
+    };
+    if (before.kind !== this.layoutKind) this.switchLayout?.(before.kind);
+    this._head?.render?.();
   } // R19 (VL-115, view round 24): the open view's own display kind. A view
   // the host hands with a stored layout («Канбан» saved) opens in it the
   // first time the saved views arrive -- the list opened as a table and
@@ -5966,23 +6268,33 @@ class SfDataView extends DataViewElement {
     const skeleton = this.querySelector?.(':scope > .sf-data-view-skeleton[slot="first-paint"]');
     if (skeleton) skeleton.innerHTML = this._firstPaintMarkup(skeleton);
   } // The view the person opened last, from their layer (port 1.16.0
-  // data.preferences.view): opened on load as if they had chosen it in the
-  // views menu, when the host offers saved views and lists it and the list
-  // is not already showing it (the page's own query or the default view).
-  // The layer's page size rides with it. Answers whether a view was opened.
+  // data.preferences.view) or, where the host keeps none, from the browser
+  // (_openLastView): opened on load as if they had chosen it in the
+  // views menu, when the host lists it and the list is not already showing
+  // it. A view the host no longer lists (deleted, no longer permitted) is
+  // not opened and nothing is said: the default view stays; the same for a
+  // view it lists but will not open (_dropKeptView). The person's view
+  // wins over a view the page names itself (the printed query, the
+  // declared port's first query, a query asked before the first answer):
+  // owner decision C464, as since 1.27.0. The layer's page size rides with
+  // it. Answers whether a view was opened.
 
 
   _openKeptView(layer) {
     const key = typeof layer.view === "string" && layer.view !== "" ? layer.view : null;
-    if (key === null || !this.hostOffers("saved-views")) return false;
+    if (key === null) return false; // Opened by view.open where the host offers saved-views, else by the
+    // query alone, which the list head asks (round 26, O1).
+
+    const offered = this.hostOffers("saved-views");
+    if (!offered && typeof this._head?._openSavedView !== "function") return false;
     const views = Array.isArray(this.savedViews) ? this.savedViews : [];
     if (!views.some(view => String(view?.key) === key)) return false;
     const size = layer.page_size;
     const sized = Number.isInteger(size) && size > 0; // After the rest of this answer (its echo writes the query) is read,
     // and after the host's description (the layouts the view may open in).
 
-    Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
-      if (!this.isConnected) return;
+    const opening = Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
+      if (!this.isConnected || !this.hostPort) return;
       const shown = this.query.view?.id;
       const fallback = views.find(view => view?.default === true || view?.is_default === true) ?? views[0];
       const showing = shown != null && shown !== "" ? String(shown) === key : String(fallback?.key) === key;
@@ -6001,8 +6313,31 @@ class SfDataView extends DataViewElement {
       }
 
       if (showing) return;
-      if (typeof this._head?._openSavedView === "function") this._head._openSavedView(key);else this.openView(key);
+      this._viewOpening = null;
+      const before = {
+        query: copy(this.query),
+        kind: this.layoutKind
+      }; // view.open for this key is asked quietly (openView).
+
+      this._keptOpening = offered ? key : null;
+      if (typeof this._head?._openSavedView === "function") this._head._openSavedView(key);else if (offered) this.openView(key);
+      this._keptOpening = null; // The view's own answer (view.open; the head's query where the
+      // host has no view.open puts the list in loading by itself).
+
+      return this._viewOpening?.then(answer => {
+        if (answer && answer.answer !== "applied" && this.isConnected) this._dropKeptView(key, before);else if (this.isConnected) this._askHistoryAgain();
+        return answer;
+      });
+    }); // The first paint waits for the kept view, as it does for a stored
+    // kind (_openStoredLayout): the skeleton goes once, on the view the
+    // person opened last, never on the default one for a frame first.
+
+    if (this.getAttribute("data-sf-awaiting") === null) return true;
+    const held = opening.catch(() => {}).then(() => {
+      if (this._keptViewWait === held) this._keptViewWait = null;
+      if (this.isConnected && this._dataState && this._dataState !== "loading") this._endFirstPaint();
     });
+    this._keptViewWait = held;
     return true;
   } // The part of a saved view that belongs to the table rather than to the
   // query: which filter fields it was showing.
@@ -6755,8 +7090,11 @@ class SfDataView extends DataViewElement {
       const detail = event.detail ?? {};
       const templates = Array.isArray(detail.templates) ? detail.templates : detail;
       return Array.isArray(templates) ? Promise.all(templates.filter(view => view?.key).map(save)) : save(templates);
-    }
+    } // The table's own views picker: the view opened is kept, a deleted one forgotten.
 
+
+    if (intent === "view.open") this._keepView(event.detail?.key);
+    if (intent === "view.delete") this._forgetView(event.detail?.key);
     if (intent) return this._raise(intent, copy(event.detail ?? {}));
   }
 
@@ -10067,7 +10405,9 @@ class ListHead {
         id: key,
         type
       }
-    };
+    }; // No view.open to keep it by: kept here for the next visit (round 33).
+
+    if (!opens) this.view._keepView?.(key);
     if (opens) this.view.openView?.(key);else this.view.refresh?.("view-switch");
     this.render();
   } // «Сохранить» of a changed view (R6 / C440, VL-105; VL-80 and VL-99
@@ -11081,7 +11421,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view 
 /***/ "7086146c00cc"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.50.0","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.51.0","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 

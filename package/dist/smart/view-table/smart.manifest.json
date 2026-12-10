@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.45.0",
+  "version": "1.45.1",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3184,6 +3184,13 @@
         "changes": [
           "view rounds 32 and 35 joined (round/view-r32-r35-joined: round/view-r32-larena e3a7a54 merged into round/view-r35-rebased b787fc4): 1.43.0 and 1.44.0 were both cut from 1.42.1, on two lines; 1.45.0 holds both and no code beyond them. index.js: createPlace() of round 32 decides where the create action stands (emptyBrick, the template's creatable), _createFirst() of round 35 decides what its press asks; the two edits touch no common line. Contract tests view-round-32 and view-round-35 hold their own entries as journalled and 1.45.0 as current."
         ]
+      },
+      {
+        "from": "1.45.0",
+        "to": "1.45.1",
+        "changes": [
+          "view 1.26.1: index.js renderFilterControl passes the renderer's third argument, selected, to renderFilterOption (it was (item, option) => renderFilterOption(item, option), so the selection was a new empty Set at every row). Probe view-history-state scenario filter (real ticks in the tag's menu); contract test view-history-state."
+        ]
       }
     ]
   },
@@ -3193,7 +3200,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "8546c54cbf235e9a241f3147da850b7c2a9be4aab5c8d7de9fb5600c9b430a47"
+        "sha256": "5974d2704d0939d484ce614656acd7aadedf1b15e5c25bc0ea1bcbbf3ec56584"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

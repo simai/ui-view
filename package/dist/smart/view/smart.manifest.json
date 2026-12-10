@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.50.0",
+  "version": "1.51.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -436,7 +436,7 @@
       "preferences-key": {
         "type": "string",
         "default": "",
-        "description": "The key the person's view of this list is kept under (SF.Preferences, sf-table/<key>): the table's arrangement, the sort and the page size, applied before the first paint and the first query. Usually the collection."
+        "description": "The key the person's view of this list is kept under (SF.Preferences, sf-table/<key>): the table's arrangement, the sort and the page size, applied before the first paint and the first query, and the saved view opened last (the field lastView), opened again on the next visit (since 1.51.0). Usually the collection."
       },
       "accept-files": {
         "type": "boolean",
@@ -2162,6 +2162,13 @@
         "changes": [
           "view round 35 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change: js/head.js hostActions (table.toolbarActions of the drawn or parked table), listEntries (host rows with the id prefix host:, a separator, listMenu), render() shows «⋯» by listEntries, _watchTable gives the table _listHeadChanged so setToolbarActions and setCreateItems after the first paint draw the head again; _listMenu opens listEntries, holds a plain press on a link row back (capture click on the document while the menu is open) and calls table.requestToolbarAction(id), leaves a press with a modifier or another button to the browser. index.js openRecordSettings raises settings-open {id: \"record-fields\"} first, cancelable, and returns null when refused; the second emit without a card is gone (one event either way); _firstPaintMarkup createSplit from two items; _dialog names a move place by its number in the list (the top level was the value \"\", which sf-input-choice does not draw); applyProjection asks again for the children of a node that was open inside a level as that level arrives. component.json events.settings-open: id record-fields declared, cancelable true. docs.md; contract test view-round-35; browser probes view-head-host-actions and view-tree-list-head."
         ]
+      },
+      {
+        "from": "1.50.0",
+        "to": "1.51.0",
+        "changes": [
+          "view 1.26.1 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change, no new public name: (1) index.js HISTORY_KEYS; historyKey (preferences-key, collection, id, else the list's place among the document's lists); _readHistoryQuery (history.state.sfView[key], known keys only, page and per_page checked) read in connectedCallback before the printed query is seeded, _applyHistoryQuery over it and in _seedPrintedQuery; _printedAnswerFits refuses a printed answer that does not answer the entry's query; refresh writes the asked query by history.replaceState (_writeHistory, not for show more; the other keys of history.state kept; a refused write ignored), and an answer's echo writes it again, so a view opened after the first answer (the kept one) is the entry's; a popstate listener under the view's controller, _followHistory, asks an entry's state that differs from the query; HISTORY_KEYS hold no view (the view stays with the person's kept view, C464); _askHistoryAgain asks the entry's keys again once the kept view opened over an entry has answered. (2) round/view-r33-returns f4f700c merged (the view opened last, acceptance returns R1-R5, C464): _keepView, _forgetView, _storedPreferences, _openLastView, _openKeptView, _dropKeptView, _keptViewWait; js/head.js _openSavedView; settings preferences-key summary; docs.md. Probes view-history-state (new), view-last-view, view-last-view-returns; contract tests view-history-state (new), view-round-33."
+        ]
       }
     ]
   },
@@ -2171,7 +2178,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "6732656e25a03f1dc5f1fa2d5c387e9f3434526f5f19953266472c0f670550cc"
+        "sha256": "021fef6f44107380baa9b6b87ba5d1992151b841227325cea94c3c56c8a82abe"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2179,7 +2186,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "f424c2ebb1885f160e4308e10ef9cdcabd8ac9e913529bdf21d413a41a2404e9"
+        "sha256": "bf21f3972f2f498415bdb9d2eb7b786a08fd170f2c2339fa1698274d3cdaa1e3"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

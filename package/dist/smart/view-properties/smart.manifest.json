@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.37.0",
+  "version": "1.38.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2181,6 +2181,13 @@
         "changes": [
           "view round 32 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed): settings modal values auto, true, false; index.js modeless (modal=\"false\", wide, not full) in the template context, _focusTitleFirst gives a modeless panel's title the focus as a docked column's, and the title-focus watch runs after every render (onAfterRender once: false; it saw the first render only, so a panel opened later never focused its title); default.js sf-drawer modal=\"false\" for a modeless panel; docs.md «No scrim». default.css: .sf-property-view-field-value overflow-wrap anywhere and its children min-inline-size 0 (acceptance D1: a long unbroken value 609 px in a 326 px field, the hidden scroller 638/352 and scrollLeft -14 right to left). Item 4: index.js switchAsk, switchQuestion, answerSwitch(save|discard|cancel), _openSwitchTarget (after a save that applies, also after a host's confirmation), editGroup asks when another group is edited with unsaved entries; default.js renderSwitchAsk in the group bar and after an sf-form (its footer hidden while asked), Esc cancels, the focus to Save and back to the pressed «Изменить»; default.css .sf-property-view-switch; lang ru/en switch-unsaved-text, switch-unsaved-plain-text, switch-discard-text. Acceptance returns: default.css .sf-property-view-group > .sf-property-view-switch grid-column 1 / -1 (D2: the question was a cell of the own form's label column); index.js _focusSaveOfEdit from _openSwitchTarget and cancelConfirmation, _focusSwitchAfterRender {save} gives the focus to the edited group's Save (the bar's or its sf-form's) when nothing else took it (D3)."
         ]
+      },
+      {
+        "from": "1.37.0",
+        "to": "1.38.0",
+        "changes": [
+          "view 1.26.1: js/templates/default.js renderSwitchAsk draws two answers (switch-save, switch-cancel answering discard), renderLeaveAsk draws the same question with leave-save and leave-cancel in place of the sf-confirm, Esc on either is stay; index.js switchQuestion is switchUnsavedPlainText alone; answerLeave(answer) async with save (saveGroup, then on through _emitStep or closePanel(asked) when nothing is left unsaved, no confirmation and no conflict), discard (_dropEntries, then on) and stay; step and closePanel give the focus to leave-save (_focusSwitchAfterRender \"leave\"); lang ru and en lose five words. Probes property-view-switch-dirty (C462) and property-view-leave-dirty (new); contract tests view-round-32 (test 4), property-view-c305, view-history-state."
+        ]
       }
     ]
   },
@@ -2190,11 +2197,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "b9813ef5b3f48a4a67363611648b2d1a9827b6c324ed29504f47fb8cf909c0a1"
+        "sha256": "f22b1eaffdb96f30b9f331ebf088eff072688378c81d2d49dc0131fdce3e5a23"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "7e38c088024f3713f56c03854b685a36d62be4b94625435372de28cf8b666c2a"
+        "sha256": "a8f2229c3fc835c7d7a72e87cf8206b171af7a55ef11480b3b58001151d52b8d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2254,7 +2261,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "43a300b22cf56e6902232fc9edc84e97bba07d46f735acaa02c8cd766ac8cbe9"
+        "sha256": "ec7437d7daa8d1c7e8eae5a5ac0a67c625a003c48c3ab69e8c6983b7c92f3bae"
       }
     ],
     "generated_runtime": []
