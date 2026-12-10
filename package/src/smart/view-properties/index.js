@@ -2448,6 +2448,8 @@ class SfPropertyView extends PropertyViewElement {
                     // own, or its sf-form's.
                     const selector = target === "ask"
                         ? "[data-switching] [data-action='switch-save']"
+                        : target === "leave"
+                            ? "[data-leaving] [data-action='leave-save']"
                         : target.save !== undefined
                             ? `[data-group="${CSS.escape(String(target.save))}"] :is(.sf-property-view-actions--group [data-action='save'], .sf-form-submit)`
                             : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
@@ -2463,6 +2465,7 @@ class SfPropertyView extends PropertyViewElement {
                     }
                     button?.focus?.({preventScroll: false});
                     if (target === "ask") host?.closest?.("[data-switching]")?.scrollIntoView?.({block: "nearest"});
+                    if (target === "leave") host?.closest?.("[data-leaving]")?.scrollIntoView?.({block: "nearest"});
                 };
                 requestAnimationFrame(give);
             }
@@ -2949,17 +2952,31 @@ class SfPropertyView extends PropertyViewElement {
         return root?.querySelector?.(`[data-group="${CSS.escape(String(groupKey))}"] sf-form`) ?? null;
     }
 
-    // The way out of unsaved entries asks first (C159 (6)): a close, or a step
-    // to the next record, waits for «Закрыть без сохранения».
-    answerLeave(accepted) {
+    // The way out of unsaved entries asks first (C159 (6)); since C462 with
+    // two answers: "save" saves and goes on once the save applies (a
+    // refusal, a conflict or the host's confirmation keeps the entries
+    // where they are), "discard" drops them and goes on; "stay" (Esc) keeps
+    // editing. true and false are read as "discard" and "stay", the answers
+    // of the sf-confirm this question was before.
+    async answerLeave(answer) {
         const ask = this.leaveAsk;
         this.leaveAsk = null;
         if (!ask) return null;
-        if (!accepted) {
+        const said = answer === true ? "discard" : answer === false ? "stay" : String(answer ?? "stay");
+        if (said === "save") {
+            const result = await this.saveGroup();
+            this._commitFocusedEntry();
+            if (this.unsavedFields || this.confirmation || this.conflict) {
+                this.requestComponentUpdate("leave");
+                return result;
+            }
+            this._dropEntries();
+        } else if (said === "discard") {
+            this._dropEntries();
+        } else {
             this.requestComponentUpdate("leave");
             return null;
         }
-        this._dropEntries();
         if (ask.kind === "step") return this._emitStep(ask.direction);
         return this.closePanel(ask.reason, {asked: true});
     }
@@ -2989,6 +3006,7 @@ class SfPropertyView extends PropertyViewElement {
         this._commitFocusedEntry();
         if (this.unsavedFields) {
             this.leaveAsk = {kind: "step", direction: dir};
+            this._focusSwitchAfterRender = "leave";
             this.requestComponentUpdate("leave");
             return {outcome: "refused", reason: "unsaved"};
         }
@@ -3874,6 +3892,7 @@ class SfPropertyView extends PropertyViewElement {
         // cancel of a create surface are the host's to decide.
         if (unsaved && !asked && reason !== "deleted" && !(this.openAll && !this.editAll)) {
             this.leaveAsk = {kind: "close", reason};
+            this._focusSwitchAfterRender = "leave";
             this.requestComponentUpdate("leave");
             return {outcome: "refused", reason: "unsaved"};
         }
@@ -3883,22 +3902,16 @@ class SfPropertyView extends PropertyViewElement {
         return allowed ? {outcome: "applied"} : {outcome: "refused", reason: "prevented"};
     }
 
+    // «Сохранить изменения?» -- no block's name (owner decision C462).
+    get switchQuestion() {
+        if (!this.switchAsk || !this.editing) return "";
+        return pageText(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
+    }
+
     // What would be lost by closing: every changed field, and every entry that
     // is not a value yet -- a masked text not filled in is work the person did,
     // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
     // an entry closed without asking).
-    // «Сохранить изменения в «Доставка»?»: the edited group's own name, the
-    // section's where the group has none, a bare question where neither does.
-    get switchQuestion() {
-        if (!this.switchAsk || !this.editing) return "";
-        const section = this.sections.find((entry) => String(entry.key) === this.editing.section);
-        const group = (section?.groups ?? []).find((entry) => String(entry.key) === this.editing.group);
-        const name = String(group?.label ?? "").trim() || String(section?.label ?? "").trim();
-        return name
-            ? pageText(PROPERTY_VIEW_TEXT, "switchUnsavedText", this).replace("{group}", name)
-            : pageText(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
-    }
-
     get unsavedFields() {
         return new Set([...this.changed.keys(), ...this.inputErrors.keys()]).size;
     }
@@ -4467,11 +4480,12 @@ class SfPropertyView extends PropertyViewElement {
         scope?.querySelector?.(".sf-property-view-error-summary")?.focus?.({preventScroll: false});
     }
 
-    // The answer to «Сохранить изменения в «…»?» (view round 32, item 4):
-    // "save" saves the edited group and opens the asked one once the save
-    // applies (a refusal, a conflict or a host's confirmation keeps the edit
-    // where it is); "discard" drops the entries as Cancel does -- the same
-    // sf-view-properties-cancel event -- and opens it; "cancel" keeps editing.
+    // The answer to «Сохранить изменения?» (owner decision C462, detail in
+    // C464): "save" («Сохранить») saves the edited group and opens the asked
+    // one once the save applies (a refusal, a conflict or a host's
+    // confirmation keeps the edit where it is); "discard" («Отмена») drops
+    // the entries as Cancel does -- the same sf-view-properties-cancel event
+    // -- and opens it; "cancel" (Esc only, no button) keeps editing.
     async answerSwitch(answer) {
         const ask = this.switchAsk;
         this.switchAsk = null;

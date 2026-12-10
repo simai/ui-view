@@ -276,6 +276,10 @@ const NO_REFRESH_AFTER = new Set([
     "settings.save",
 ]);
 const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
+// The query keys a history entry keeps for a list (view 1.26.1): the port's
+// own names in query.change, so a later address form maps one to one.
+const HISTORY_KEYS = ["page", "per_page", "search", "sort", "filters", "filters_chosen", "saved_filter", "view"];
+const HISTORY_EMPTY = {page: 1, search: "", sort: [], filters: {}};
 
 // Whether a filter value holds anything: an empty string, list or object is
 // no filter.
@@ -1985,8 +1989,15 @@ class SfDataView extends DataViewElement {
         for (const name of events) this.shadowRoot.addEventListener(name, this._bound);
         for (const name of events) this.addEventListener(name, this._bound);
         this._readDeclaredPort();
+        // The list's state kept in this history entry (Back, Forward, a
+        // reload of the entry): it wins over the printed defaults and the
+        // person's kept preferences, as it is where the person left this
+        // very entry (Larena msg-1334f95e).
+        this._historyQuery = this._readHistoryQuery();
         this._seedPageSize();
         this._seedPrintedQuery();
+        this._applyHistoryQuery();
+        globalThis.addEventListener?.("popstate", () => this._followHistory(), {signal: this._controller.signal});
         this._renderProjection();
         this._firstPaintReady = true;
         this._drawFirstAnswer();
@@ -2231,7 +2242,7 @@ class SfDataView extends DataViewElement {
         // browser goes over it. The view asks its real state: an early call
         // started with the printed query is then taken only when it matches
         // (the adapter compares), otherwise the view's own query is asked.
-        this.query = {...this.query, ...copy(printed), ...copy(this._keptState ?? {})};
+        this.query = {...this.query, ...copy(printed), ...copy(this._keptState ?? {}), ...copy(this._historyQuery ?? {})};
         // A kind the page printed (its address) or the person kept is chosen.
         if (this.query.view?.type) this._kindChosen = true;
         if (Number.isInteger(this.query.per_page) && this.query.per_page > 0) this._pageSizeDeclared = true;
@@ -2243,6 +2254,12 @@ class SfDataView extends DataViewElement {
     // query (or the answer's echo) does not have. Drawn anyway, its rows
     // would show and then be replaced by the real query's (25 rows, then 50).
     _printedAnswerFits(data) {
+        const entry = this._historyQuery;
+        if (entry) {
+            const printed = data?.query && typeof data.query === "object" ? data.query : data?.echo ?? {};
+            const differs = (key) => entry[key] !== undefined && canonical(entry[key] ?? null) !== canonical(printed[key] ?? HISTORY_EMPTY[key] ?? null);
+            if (HISTORY_KEYS.some(differs)) return false;
+        }
         const kept = this._keptState ?? {};
         if (!Object.keys(kept).length) return true;
         const printed = data?.query && typeof data.query === "object" ? data.query : data?.echo ?? {};
@@ -3266,6 +3283,74 @@ class SfDataView extends DataViewElement {
         if (!table.getAttribute("data-sf-host-vertical-scroll")) table.setAttribute("vertical-scroll", "page");
     }
 
+    // ---------- the list's state in the history entry (view 1.26.1) ----------
+    // Larena msg-1334f95e: Back from a record, or from another address,
+    // showed page 1 and no search, and the page field could say 2 over the
+    // rows of page 1. The query the view asks -- the port's own keys, as
+    // they go in query.change -- is kept in the current history entry
+    // (history.state.sfView[<list key>]), replaced at every query, never
+    // pushed: the address is the host's and is not touched, so a server
+    // that prints its first query from its own parameters is not contradicted.
+    // A new visit (a link, a new entry) starts from the host's defaults.
+    get historyKey() {
+        const own = this.getAttribute("preferences-key") || this.getAttribute("collection") || this.id || "";
+        if (own) return own;
+        const all = Array.from(globalThis.document?.querySelectorAll?.(this.localName) ?? []);
+        return `#${Math.max(0, all.indexOf(this))}`;
+    }
+
+    _readHistoryQuery() {
+        let kept = null;
+        try { kept = globalThis.history?.state?.sfView?.[this.historyKey] ?? null; } catch { kept = null; }
+        if (!kept || typeof kept !== "object" || Array.isArray(kept)) return null;
+        const out = {};
+        for (const key of HISTORY_KEYS) if (kept[key] !== undefined) out[key] = copy(kept[key]);
+        if (out.page !== undefined && !(Number.isInteger(out.page) && out.page >= 1)) delete out.page;
+        if (out.per_page !== undefined && !(Number.isInteger(out.per_page) && out.per_page > 0)) delete out.per_page;
+        return Object.keys(out).length ? out : null;
+    }
+
+    _applyHistoryQuery() {
+        const entry = this._historyQuery;
+        if (!entry) return;
+        this.query = {...this.query, ...copy(entry)};
+        if (entry.view?.type) this._kindChosen = true;
+        if (entry.per_page) this._pageSizeDeclared = true;
+    }
+
+    _writeHistory() {
+        const history = globalThis.history;
+        if (!history?.replaceState || !this.isConnected) return;
+        const query = {};
+        for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this.query[key]);
+        try {
+            const state = history.state && typeof history.state === "object" ? history.state : {};
+            const lists = state.sfView && typeof state.sfView === "object" ? state.sfView : {};
+            const key = this.historyKey;
+            if (canonical(lists[key] ?? null) === canonical(query)) return;
+            history.replaceState({...state, sfView: {...lists, [key]: query}}, "");
+        } catch {
+            // A browser that limits history writes keeps the list as it is.
+        }
+    }
+
+    // Back or Forward inside the same document (a host that pushed its own
+    // entry for a record): the entry's state comes back and is asked for,
+    // when it differs from what the list shows. An entry without the list's
+    // state (one the host pushed) changes nothing.
+    _followHistory() {
+        if (!this.isConnected) return;
+        const entry = this._readHistoryQuery();
+        if (!entry) return;
+        const now = {};
+        for (const key of Object.keys(entry)) now[key] = this.query[key];
+        if (canonical(now) === canonical(entry)) return;
+        this._historyQuery = entry;
+        this._applyHistoryQuery();
+        this._syncSearchBoxes(this.query.search ?? "");
+        this.refresh("history");
+    }
+
     _applyPreferences() {
         this._tableScrollMode(this.table);
         const key = this.preferencesKey;
@@ -3414,6 +3499,7 @@ class SfDataView extends DataViewElement {
         // The page the rows on screen start from: «1–40 из 48» after two
         // pages, «41–48» after a jump to page 3 (D1).
         if (!this.continuing) this._runStart = Number(this.query.page) || 1;
+        if (!this.continuing) this._writeHistory();
         // The port's first answer over a first answer the page printed is a
         // revalidation: the rows stay as they are, usable, until it comes.
         const revalidating = this._revalidate === true && ["connected", "host-connected"].includes(reason);
@@ -4909,6 +4995,12 @@ class SfDataView extends DataViewElement {
     // (R2, R3). Answers whether a view was opened.
     _openLastView() {
         if (this._lastViewDone || !this.hostPort || !this._viewsArrived) return false;
+        // The entry names the view it was left on: that one, not the last
+        // view of the browser (Back to an entry is not a new visit).
+        if (this._historyQuery?.view?.id) {
+            this._lastViewDone = true;
+            return false;
+        }
         let layer = null;
         if (this._personalOffered()) {
             // The layer is still to come (a later answer).

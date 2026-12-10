@@ -22,8 +22,6 @@
     "cancel-text": "Cancel",
     "changed-text": "Fields changed",
     "close-label": "Close",
-    "close-unsaved-accept-text": "Close without saving",
-    "close-unsaved-text": "There are unsaved changes",
     "configure-hint-narrow-text": "Drag fields between groups. Applied at once.",
     "configure-hint-text": "Drag fields between groups and onto a section on the left. Applied at once.",
     "configure-text": "Arrange the view",
@@ -66,7 +64,6 @@
     "inherited-text": "by default",
     "keep-editing-text": "Keep editing",
     "last-shared-view-text": "The only view everyone has",
-    "leave-unsaved-text": "Go on without saving",
     "link-copied-label": "Link copied",
     "menu-label": "More",
     "move-down-text": "Move down",
@@ -166,8 +163,6 @@
     "reason-invalid-text": "The reason was not accepted: put it another way",
     "history-reason-sealed-text": "Reason hidden",
     "delete-question-text": "Delete the record «{record}»?",
-    "switch-unsaved-text": "Save the changes to «{group}»?",
-    "switch-unsaved-plain-text": "Save the changes?",
-    "switch-discard-text": "Don't save"
+    "switch-unsaved-plain-text": "Save the changes?"
   }
 }

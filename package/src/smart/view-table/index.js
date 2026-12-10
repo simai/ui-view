@@ -5206,7 +5206,10 @@ class SfTable extends TableElement {
             getFilterOptionSearch: (key) => this.getFilterOptionSearch(key),
             patchTempFilterOptionSearch: (key, search) => this.patchTempFilterOptionSearch(key, search),
             getVisibleFilterOptions: (item) => this.getVisibleFilterOptions(item),
-            renderFilterOption: (item, option) => this.renderFilterOption(item, option),
+            // The renderer hands the values already ticked: without them each
+            // tick drew the list from none and sent the last value alone (the
+            // data standard probe, 2026-12-10; view 1.26.1).
+            renderFilterOption: (item, option, selected) => this.renderFilterOption(item, option, selected),
             getEndpointFilterPage: (item) => this.getEndpointFilterPage(item),
             loadEndpointFilterPage: (item, cursor, search) => this.loadEndpointFilterPage(item, cursor, search),
         });

@@ -22,8 +22,6 @@
     "cancel-text": "Отмена",
     "changed-text": "Изменено полей",
     "close-label": "Закрыть",
-    "close-unsaved-accept-text": "Закрыть без сохранения",
-    "close-unsaved-text": "Есть несохранённые изменения",
     "configure-hint-narrow-text": "Перетаскивайте поля между группами. Применяется сразу.",
     "configure-hint-text": "Перетаскивайте поля между группами и на разделы слева. Применяется сразу.",
     "configure-text": "Настроить вид",
@@ -66,7 +64,6 @@
     "inherited-text": "по умолчанию",
     "keep-editing-text": "Вернуться к правке",
     "last-shared-view-text": "Единственный общий вид",
-    "leave-unsaved-text": "Перейти без сохранения",
     "link-copied-label": "Ссылка скопирована",
     "menu-label": "Ещё",
     "move-down-text": "Ниже",
@@ -166,8 +163,6 @@
     "reason-invalid-text": "Причину не приняли: опишите её иначе",
     "history-reason-sealed-text": "Причина скрыта",
     "delete-question-text": "Удалить запись «{record}»?",
-    "switch-unsaved-text": "Сохранить изменения в «{group}»?",
-    "switch-unsaved-plain-text": "Сохранить изменения?",
-    "switch-discard-text": "Не сохранять"
+    "switch-unsaved-plain-text": "Сохранить изменения?"
   }
 }
