@@ -16,6 +16,38 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## 1.27.0 — 2026-12-14
+
+Over view 1.26.1 (`release/view-1.26.1` Bind d0abf6f), the same SIMAI
+Framework pair `ui-1528362d8563` (ui-source `b11f57eed`), no port change.
+Larena (update-server cabinet, record card tabs): after «Лицензии» ->
+«Сайты» the tab listed the licences, «Показать все» opened them, and Back
+opened the card on «Обзор». `sf-view` 1.51.1, `sf-view-properties` 1.39.0.
+Evidence: ui-control `control/evidence/2026-12-14-view-properties-tabs`;
+acceptance `control/evidence/2026-12-14-view-properties-tabs-accept`;
+release `control/evidence/2026-12-14-view-1.27.0-release`. A minor of the
+set: `sf-view-properties` gains the event `sf-view-properties-section` and
+the attribute `section`.
+
+- `sf-view-properties` 1.39.0: a related group drawn in a section is one
+  `sf-view` per record and group (lit `keyed`, exported by
+  `view-common/lit-directives.js`), so each group asks for its own port and
+  «Показать все» opens the group shown. `sf-view-properties-section
+  {section, record_id}` is raised when the person turns to another section
+  (not for the section the card opens on, nor for one the host wrote). The
+  attribute `section` opens the card on that section, before the section
+  `group.load` answers and before the page's `#address`; written later, the
+  card turns to it. `group.load` `answer_data.section` is honoured. A host
+  keeps the section from the event and writes it back, so Back and a return
+  from «Показать все» open the tab the person left. Probe
+  `property-view-tabs-related`, contract test `property-view-tabs`.
+- `sf-view` 1.51.1: `port-owner`, `port-record` and `port-group` are
+  observed; written again on a connected list, it drops its port, ignores
+  the answers still on the way, starts its query again and asks for the
+  port again. The history entry of an embedded list with `port-group` (and
+  no `preferences-key`, `collection` or `id`) is kept under
+  `port:<owner>:<record>:<group>`.
+
 ## 1.26.1 — 2026-12-10
 
 Over `main` 35a876d = view 1.26.0, the same SIMAI Framework pair
