@@ -27,7 +27,8 @@
 //    scrolls to another section (a real wheel) and the event says it; Back
 //    from another page opens the card on the section left, again without an
 //    event nobody asked for (WebKit restores its scroll late; a panel at 768
-//    raised «overview»).
+//    raised «overview»); a list above it that answers 3 s late does not push
+//    it off the line.
 // 6. A named composer list (desk R2, sf-view 1.51.2): an sf-view with id,
 //    preferences-key or collection whose port-group is written again opens
 //    the new group on page 1 with no search (the old group's page and search
@@ -115,7 +116,9 @@ const listPort = (group, record) => ({
       return {answer: 'applied'};
     }
     if (intent !== 'query.change') return {answer: 'applied'};
-    await new Promise((done) => setTimeout(done, ${SLOW}));
+    // ?slow_sites=<ms>: the sites list (above «Лицензии» in the feed) answers that late.
+    const late = group === 'sites' && new URLSearchParams(location.search).get('slow_sites');
+    await new Promise((done) => setTimeout(done, late ? Number(late) : ${SLOW}));
     const page = Number(payload.query?.page) || 1;
     const per = Number(payload.query?.per_page) || 10;
     const all = Array.from({length: 8}, (_, index) => ({id: group + '-' + index, name: NAMES[group] + ' ' + (index + 1), revision: 'r1', actions: []}));
@@ -136,7 +139,8 @@ document.addEventListener('sf-host-port-request', (event) => {
 // sections-as: one scroll) or panel (a side panel without sections-as: one
 // scroll in the panel).
 const CARD_ATTRIBUTES = {tabs: 'full sections-as="tabs"', feed: '', panel: 'panel panel-size="2" hidden'};
-const CARD = (mode = 'tabs', theme = 'light') => `${head(theme)}<body style="margin:0">
+const CARD = (mode = 'tabs', theme = 'light', anchorless = false) => `${head(theme)}<body style="margin:0">
+${anchorless ? '<style>html, body { overflow-anchor: none; }</style>' : ''}
 <script>${HOST}
 const SECTIONS = [
   {key: 'overview', label: 'Обзор', groups: [{key: 'about', label: 'Сервер', fields: [{key: 'title', label: 'Название', propertyType: 'string', value: 'Сервер обновлений'}]}]},
@@ -208,7 +212,7 @@ const server = createServer(async (request, response) => {
     response.end(body);
   };
   const theme = url.searchParams.get('theme') === 'dark' ? 'dark' : 'light';
-  if (url.pathname === '/card.html') return send(CARD(url.searchParams.get('mode') || 'tabs', theme));
+  if (url.pathname === '/card.html') return send(CARD(url.searchParams.get('mode') || 'tabs', theme, url.searchParams.get('anchor') === 'none'));
   if (url.pathname === '/composer.html') return send(COMPOSER(theme));
   if (url.pathname === '/named.html') return send(NAMED(url.searchParams.get('name') || 'id', theme));
   if (url.pathname === '/list.html') return send(PLAIN(`list:${url.searchParams.get('group')}`, 'list'));
@@ -391,7 +395,9 @@ const settle = async (page) => {
   await page.waitForFunction(() => {
     const view = document.getElementById('v');
     const root = view?.panel ? view.panelContent?.() : view;
-    return root && [...root.querySelectorAll('sf-view.sf-property-view-related')].every((list) => list.querySelector('tbody tr, .sf-table-list-item'));
+    const lists = root ? [...root.querySelectorAll('sf-view.sf-property-view-related')] : [];
+    return lists.length > 0 && lists.every((list) => list.getAttribute('data-state') && list.getAttribute('data-state') !== 'loading'
+      && list.querySelector('tbody tr, .sf-table-list-item'));
   }, null, {timeout: 15000}).catch(() => {});
   await page.waitForTimeout(2500);
 };
@@ -463,6 +469,19 @@ const feedRun = async (browserName, browser, width, theme, load, mode) => {
     if (steps.back.restored) note(run, {case: 'Back drew the card anew (not from the back-forward cache)', got: steps.back});
     if (steps.back.section !== 'licences' || !steps.back.landed || !steps.back.licenceRows) note(run, {case: 'Back lands the feed on «Лицензии» with the licences', got: steps.back});
     if (steps.back.events.length) note(run, {case: 'Back raises no section event (no «overview» nobody asked for)', got: steps.back});
+    // The sites list above «Лицензии» answers 3 s late, on a page without
+    // scroll anchoring (overflow-anchor: none, as a browser without it): the
+    // card keeps landing until the list has answered, so its rows do not push
+    // the section down.
+    if (mode === 'feed') {
+      await page.goto(`${origin}/card.html?mode=${mode}&theme=${theme}&record_section=licences&slow_sites=3000&anchor=none`, NAV);
+      await ready(page);
+      await settle(page);
+      steps.lateList = await feedPlace(page);
+      if (steps.lateList.section !== 'licences' || !steps.lateList.landed || steps.lateList.events.length) {
+        note(run, {case: 'a list above that answers late does not push «Лицензии» off the line', got: steps.lateList});
+      }
+    }
   } catch (error) {
     note(run, {case: 'the feed run did not finish', message: String(error.message).split('\n')[0], steps});
   }
