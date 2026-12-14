@@ -513,10 +513,15 @@ const namedRun = async (browserName, browser, width, theme, name) => {
     await nextPage(page);
     await page.waitForFunction((selector) => [...document.querySelectorAll(selector)].some((row) => row.innerText.includes('Сайт 4')), NAMED_ROWS, {timeout: 10000});
     steps.sites = await namedState(page);
-    await page.evaluate(() => {
+    // While the new group's rows are on their way, the box already holds
+    // the new group's search (none), not the old one's.
+    steps.loadingBox = await page.evaluate(async (selector) => {
       window.__log.length = 0;
       document.querySelector('.named').setAttribute('port-group', 'licences');
-    });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return document.querySelector(selector)?.value ?? null;
+    }, '.named sf-view-table input[type="search"], .named sf-view-table .sf-table-search input');
+    if ((steps.loadingBox ?? '') !== '') note(run, {case: 'while the new group loads, the search box holds no old search', got: steps.loadingBox});
     const moved = await namedRows(page, 'Лицензия');
     await page.waitForTimeout(300);
     steps.licences = await namedState(page);
