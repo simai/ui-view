@@ -141,14 +141,16 @@ test('3: the multi-choice filter hands its selection to the option rows', () => 
 
 test('4: versions journalled for view 1.26.1', () => {
   for (const [folder, from, to, kind] of [['view', '1.50.0', '1.51.0', 'minor'], ['view-table', '1.45.0', '1.45.1', 'patch'], ['view-properties', '1.37.0', '1.38.0', 'minor']]) {
+    // The record card's tabs (2026-12-14) moved sf-view and sf-view-properties on
+    // (1.51.1, 1.39.0): the 1.26.1 entries stay journalled.
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
-    assert.equal(component.version, to, folder);
-    assert.equal(manifest.version, to, folder);
-    assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], [to, kind], folder);
-    assert.match(component['x-history'][0].evidence, /2026-12-10-view-1261/u);
-    assert.deepEqual([component['x-registry'].compatibility.migrations.at(-1).from, component['x-registry'].compatibility.migrations.at(-1).to], [from, to]);
-    assert.equal(manifest.compatibility.migrations.at(-1).to, to);
+    const entry = component['x-history'].find((one) => one.version === to);
+    assert.deepEqual([entry?.version, entry?.kind], [to, kind], folder);
+    assert.match(entry.evidence, /2026-12-10-view-1261/u);
+    const migration = component['x-registry'].compatibility.migrations.find((one) => one.to === to);
+    assert.deepEqual([migration?.from, migration?.to], [from, to]);
+    assert.ok(manifest.compatibility.migrations.some((one) => one.to === to), folder);
   }
   const docs = read('src/smart/view/docs.md');
   assert.match(docs, /## Back and Forward: the list as it was left \(from 1\.51\.0\)/u);

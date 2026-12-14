@@ -100,10 +100,11 @@ test('R4 (C464): a view the page names does not stop the person\'s last view', (
   assert.doesNotMatch(view, /_viewNamed/u);
   const kept = between('    _openKeptView(layer) {', '    // The part of a saved view that belongs to the table rather than to the');
   assert.match(kept, /const showing = shown != null && shown !== "" \? String\(shown\) === key : String\(fallback\?\.key\) === key;/u, 'only a view already shown is not opened again');
-  const component = json('src/smart/view/component.json');
-  assert.match(component['x-history'][0].consumer, /^Nothing to change for a host\./u);
-  assert.match(component['x-history'][0].consumer, /The person's last view wins over a view the page names in its first query/u);
-  assert.doesNotMatch(component['x-history'][0].consumer, /should stop naming it/u);
+  // sf-view 1.51.0 (view 1.26.1) carries the round; 1.51.1 (the record card's tabs) came after it.
+  const entry = json('src/smart/view/component.json')['x-history'].find((one) => one.version === '1.51.0');
+  assert.match(entry.consumer, /^Nothing to change for a host\./u);
+  assert.match(entry.consumer, /The person's last view wins over a view the page names in its first query/u);
+  assert.doesNotMatch(entry.consumer, /should stop naming it/u);
 });
 
 test('R5: a kept view the host will not open is asked quietly and dropped', () => {

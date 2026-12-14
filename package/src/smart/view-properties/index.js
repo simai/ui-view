@@ -4146,8 +4146,8 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     selectSection(key, {quiet = false} = {}) {
-        const previous = this.selectedSection;
         this._bringTabIntoView(String(key));
+        const previous = this.selectedSection;
         this.selectedSection = String(key);
         this._keepFormEntries();
         this.requestComponentUpdate("section");

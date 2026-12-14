@@ -12,7 +12,7 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 
 test('1: a section chosen without a press brings its phone tab into view', () => {
   const card = read('src/smart/view-properties/index.js');
-  assert.match(card, /selectSection\(key\) \{\n\s+this\._bringTabIntoView\(String\(key\)\);/u);
+  assert.match(card, /selectSection\(key(, \{quiet = false\} = \{\})?\) \{\n\s+this\._bringTabIntoView\(String\(key\)\);/u);
   assert.match(card, /_bringTabIntoView\(key\) \{[\s\S]{0,600}?if \(at >= 0\) tabs\.goTo\(at\);/u);
 });
 
