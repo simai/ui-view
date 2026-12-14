@@ -68,9 +68,14 @@ const modules = [
   'smart/smart/button-copy/js/button-copy.js', 'smart/smart/empty-state/js/empty-state.js',
   'smart/smart/view-properties/js/view-properties.js',
 ];
+// Served as a distr (/d/<product>/...), so the Loader finds what it fetches
+// beside core.js: the probe output holds <product>/<product>/... (the free
+// output's layout, scripts/probe-layout.mjs), the rule product in core/rule.
+const PRODUCTS = {core: ['core', 'core'], rule: ['core', 'rule'], component: ['component', 'component'], smart: ['smart', 'smart'], utility: ['utility', 'utility']};
+const served = (path) => `/d/${path.split('/').slice(1).join('/')}`;
 const head = () => `<!doctype html><html class="theme-light" lang="ru"><head><meta charset="utf-8">
-${styles.map((path) => `<link rel="stylesheet" href="/out/${path}">`).join('\n')}</head>`;
-const scripts = () => modules.map((path) => `<script type="module" src="/out/${path}"></script>`).join('\n');
+${styles.map((path) => `<link rel="stylesheet" href="${served(path)}">`).join('\n')}</head>`;
+const scripts = () => modules.map((path) => `<script type="module" src="${served(path)}"></script>`).join('\n');
 
 // The model host, shared by the card and the composer page: a list port per
 // group (8 rows, so a cap of 5 offers «Показать все»), answered after SLOW ms.
@@ -164,8 +169,10 @@ const server = createServer(async (request, response) => {
   if (url.pathname === '/composer.html') return send(COMPOSER());
   if (url.pathname === '/list.html') return send(PLAIN(`list:${url.searchParams.get('group')}`, 'list'));
   if (url.pathname === '/other.html') return send(PLAIN('other', 'other'));
-  if (url.pathname.startsWith('/out/')) {
-    const file = join(out, decodeURIComponent(url.pathname.slice(5)));
+  if (url.pathname.startsWith('/d/')) {
+    const [product, ...rest] = decodeURIComponent(url.pathname.slice(3)).split('/');
+    if (!PRODUCTS[product]) { response.writeHead(404); return response.end(); }
+    const file = join(out, ...PRODUCTS[product], ...rest);
     if (!file.startsWith(out)) { response.writeHead(403); return response.end(); }
     try {
       const body = await readFile(file);
@@ -186,22 +193,24 @@ const failures = [];
 const runs = [];
 const note = (run, detail) => { failures.push({...run, ...detail}); };
 
+// The related rows on screen: table rows wide, list rows on a phone.
+const ROWS = 'sf-view.sf-property-view-related tbody tr, sf-view.sf-property-view-related .sf-table-list-item';
 // What the card shows: the chosen section, the selected tab's text and the
 // related rows on screen.
-const card = (page) => page.evaluate(() => {
+const card = (page) => page.evaluate((ROWS) => {
   const view = document.getElementById('v');
-  const rows = [...document.querySelectorAll('sf-view.sf-property-view-related tbody tr')]
+  const rows = [...document.querySelectorAll(ROWS)]
     .map((row) => row.innerText.trim()).filter(Boolean);
   const tab = [...document.querySelectorAll('[role="tab"][aria-selected="true"]')]
     .map((node) => node.textContent.trim()).filter(Boolean);
   return {section: view?.selectedSection ?? null, tab, rows, restored: window.__restored, url: location.pathname + location.search};
-});
+}, ROWS);
 const ready = (page) => page.waitForFunction(() => customElements.get('sf-view-properties')
   && document.getElementById('v')?.getAttribute('data-state') === 'ready', null, {timeout: 15000});
-const rowsOf = (page, word) => page.waitForFunction((word) => {
-  const rows = [...document.querySelectorAll('sf-view.sf-property-view-related tbody tr')].map((row) => row.innerText);
+const rowsOf = (page, word) => page.waitForFunction(([word, ROWS]) => {
+  const rows = [...document.querySelectorAll(ROWS)].map((row) => row.innerText);
   return rows.length > 0 && rows.every((text) => text.includes(word));
-}, word, {timeout: 10000}).then(() => true, () => false);
+}, [word, ROWS], {timeout: 10000}).then(() => true, () => false);
 // A real press on the tab named so: the first visible element with that name
 // and role tab (sf-tabs draws buttons with role tab).
 const pressTab = async (page, name) => {
@@ -285,10 +294,10 @@ const composer = async (browserName, browser) => {
   const steps = {};
   try {
     await page.goto(`${origin}/composer.html`);
-    await page.waitForFunction(() => customElements.get('sf-view') && document.querySelectorAll('#list tbody tr').length > 0, null, {timeout: 15000});
+    await page.waitForFunction(() => customElements.get('sf-view') && document.querySelectorAll('#list tbody tr, #list .sf-table-list-item').length > 0, null, {timeout: 15000});
     await page.evaluate(() => document.getElementById('list').setAttribute('port-group', 'licences'));
     const moved = await page.waitForFunction(() => {
-      const rows = [...document.querySelectorAll('#list tbody tr')].map((row) => row.innerText);
+      const rows = [...document.querySelectorAll('#list tbody tr, #list .sf-table-list-item')].map((row) => row.innerText);
       return rows.length > 0 && rows.every((text) => text.includes('Лицензия'));
     }, null, {timeout: 6000}).then(() => true, () => false);
     steps.asked = await page.evaluate(() => window.__log.filter((entry) => entry.intent === 'port-request').map((entry) => entry.group));

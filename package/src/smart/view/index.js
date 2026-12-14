@@ -2915,7 +2915,9 @@ class SfDataView extends DataViewElement {
         // Another record or group of the composite this list stands in: the
         // port answered for the last one is not this one's (Larena, record
         // card tabs: «Сайты» kept the licences and «Показать все» opened them).
-        if (PORT_CONTEXT.includes(name)) this._askPortAgain();
+        // Not while the element upgrades: its attributes are read before
+        // connectedCallback, which asks once for all of them.
+        if (PORT_CONTEXT.includes(name) && this._controller) this._askPortAgain();
         if (name === "preferences-key") this._applyPreferences();
         if (name === "chrome") this._lightDefaults();
         if (name === "bulk-actions") this._readBulkActionsAttribute();

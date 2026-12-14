@@ -35,7 +35,7 @@ test('sf-view asks for its port again when its owner, record or group is written
   assert.match(list, /const PORT_CONTEXT = \["port-owner", "port-record", "port-group"\];/u);
   assert.match(body(list, '    static get observedAttributes() {'), /\.\.\.PORT_CONTEXT/u);
   assert.match(body(list, '    attributeChangedCallback(name, previous, next) {'),
-    /if \(PORT_CONTEXT\.includes\(name\)\) this\._askPortAgain\(\);/u);
+    /if \(PORT_CONTEXT\.includes\(name\) && this\._controller\) this\._askPortAgain\(\);/u);
   const again = body(list, '    _askPortAgain() {');
   for (const step of [/this\.epoch \+= 1;/u, /this\.hostPort = null;/u, /this\._portRequested = false;/u,
     /\.\.\.copy\(HISTORY_EMPTY\)/u, /this\._historyQuery = this\._readHistoryQuery\(\);/u, /this\._requestHostPort\(\);/u]) {
