@@ -2224,7 +2224,7 @@
         "from": "1.39.0",
         "to": "1.39.1",
         "changes": [
-          "view-properties tabs follow-ups (desk R1): index.js LANDING_QUIET 1000, LANDING_MOST 10000, LANDING_ACTS; _landFeed(key) (a ResizeObserver on .sf-property-view-feed, the person's acts on the window ending it, the page's load), _holdFeedLanding (the requested heading back to the line by one instant scrollTo, clamped to what the scroller can reach, not the press's settling; else the spy's section taken quietly; the quiet wait restarted), _endFeedLanding (the place held as _feedHeld), _feedCurrent (the spy's reading, shared); _spyFeed holds the landing instead of raising the event; load() holds a provisional landing at once and lands after the render, in place of the one scroll; selectSection quiet (a host write) lands, a person's choice ends the landing; disconnectedCallback ends it. Probe property-view-tabs-related (feed in place and in a panel: section at load, a person's wheel, Back; themes); probe property-view-set-fields presses its row controls without force and waits for the move; contract test property-view-tabs."
+          "view-properties tabs follow-ups (desk R1): index.js LANDING_QUIET 1000, LANDING_MOST 10000, LANDING_ACTS; _landFeed(key) (a ResizeObserver on .sf-property-view-feed, the person's acts on the window ending it, the page's load), _holdFeedLanding (the requested heading back to the line by one instant scrollTo, clamped to what the scroller can reach, not the press's settling; else the spy's section taken quietly; the quiet wait restarted), _endFeedLanding (the place held as _feedHeld), _feedListsAnswered (no related sf-view of the feed still loading or not upgraded: WebKit has no scroll anchoring, so a list that grew after the landing pushed the section down), _feedCurrent (the spy's reading, shared); _spyFeed holds the landing instead of raising the event; load() holds a provisional landing at once and lands after the render, in place of the one scroll; selectSection quiet (a host write) lands, a person's choice ends the landing; disconnectedCallback ends it. Probe property-view-tabs-related (feed in place and in a panel: section at load, a person's wheel, Back; themes); probe property-view-set-fields presses its row controls without force and waits for the move; contract test property-view-tabs."
         ]
       }
     ]
@@ -2235,7 +2235,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "dc4b178873fb8d670bf0a15adaea7b99b204f74f75024af0f51ca6576766a28e"
+        "sha256": "6f5acc0798ab4ab9fd272a0595f1c0b9c482b3362225e8888e001806d1e77c7f"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2299,7 +2299,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "7b466a78ae1d3b5280c9b436939c31866e5eeae21e0f59f9538091ea65858cc0"
+        "sha256": "9952f8cfa01514de316811ecdc5d0be85c1833b97f5add5381ba7f7f3b782d13"
       }
     ],
     "generated_runtime": []

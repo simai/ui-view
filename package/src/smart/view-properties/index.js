@@ -1355,7 +1355,7 @@ class SfPropertyView extends PropertyViewElement {
     // the person's turn: no sf-view-properties-section is raised for them.
     // The landing ends when the person acts (a wheel, a touch, a key, a
     // press), once the feed has stood still LANDING_QUIET after the page
-    // loaded, or at LANDING_MOST.
+    // loaded and its related lists answered, or at LANDING_MOST.
     _landFeed(key) {
         this._endFeedLanding();
         if (!this.sectionsFeed) return;
@@ -1422,12 +1422,25 @@ class SfPropertyView extends PropertyViewElement {
             }
         }
         landing.timer = setTimeout(() => {
-            if (globalThis.document?.readyState !== "complete" || this._feedJumping) {
+            if (globalThis.document?.readyState !== "complete" || this._feedJumping || !this._feedListsAnswered()) {
                 this._holdFeedLanding();
                 return;
             }
             this._endFeedLanding();
         }, LANDING_QUIET);
+    }
+
+    // Whether every related list the feed draws has its answer (an sf-view
+    // still loading, or not yet upgraded, grows the feed when its rows and
+    // its foot come). WebKit has no scroll anchoring: a list above the
+    // section that grows after the landing ended pushed the section down.
+    _feedListsAnswered() {
+        const root = this.panel ? this.panelContent?.() : this;
+        const lists = [...(root?.querySelectorAll?.(".sf-property-view-feed sf-view") ?? [])];
+        return lists.every((list) => {
+            const state = list.getAttribute("data-state");
+            return Boolean(state) && state !== "loading";
+        });
     }
 
     _endFeedLanding() {

@@ -742,7 +742,8 @@ left (Larena, the update-server cabinet).
   own scroll position (WebKit does so late on Back). None of those scrolls
   raises the event. The landing ends when the person acts (a wheel, a touch,
   a key, a press), once the feed has stood still for a second after the page
-  loaded, or after ten seconds; a scroll after that is the person's turn
+  loaded and its related lists answered, or after ten seconds; a scroll after
+  that is the person's turn
   (since 1.39.1).
 
 A related group a section draws is one `sf-view` per record and group: each

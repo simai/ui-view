@@ -56,6 +56,9 @@ const LOADS = Number(process.env.PROBE_LOADS || 1);
 const THEMES = (process.env.PROBE_THEMES || 'light').split(',').filter(Boolean);
 const CASES = (process.env.PROBE_CASES || 'tabs,feed,composer').split(',').filter(Boolean);
 const SLOW = 600;
+// A busy machine (load 100 to 200) takes more than Playwright's 30 s to load a
+// page now and then; the card's own readiness is awaited after it.
+const NAV = {timeout: 90000};
 
 const styles = [
   'core/core/css/core.css', 'core/core/css/utility.full.css',
@@ -268,7 +271,7 @@ const one = async (browserName, browser, width, theme, load) => {
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   const steps = {};
   try {
-    await page.goto(`${origin}/card.html?record=r1&theme=${theme}`);
+    await page.goto(`${origin}/card.html?record=r1&theme=${theme}`, NAV);
     await ready(page);
     steps.opened = await card(page);
     if (steps.opened.section !== 'overview') note(run, {case: 'the card opens on «Обзор»', got: steps.opened});
@@ -297,7 +300,7 @@ const one = async (browserName, browser, width, theme, load) => {
     if (steps.list !== 'sites') note(run, {case: '«Показать все» under «Сайты» opens the sites', got: steps.list});
 
     // Bug 2: Back from the list opens the card on «Сайты».
-    await page.goBack();
+    await page.goBack(NAV);
     await ready(page);
     await rowsOf(page, 'Сайт');
     steps.backFromList = await card(page);
@@ -311,7 +314,7 @@ const one = async (browserName, browser, width, theme, load) => {
     await pressTab(page, 'Лицензии');
     await rowsOf(page, 'Лицензия');
     await Promise.all([page.waitForURL(/\/other\.html/u, {timeout: 10000}), page.locator('#away').click()]);
-    await page.goBack();
+    await page.goBack(NAV);
     await ready(page);
     await rowsOf(page, 'Лицензия');
     steps.backFromOther = await card(page);
@@ -334,7 +337,7 @@ const composer = async (browserName, browser, width, theme) => {
   const page = await context.newPage();
   const steps = {};
   try {
-    await page.goto(`${origin}/composer.html?theme=${theme}`);
+    await page.goto(`${origin}/composer.html?theme=${theme}`, NAV);
     await page.waitForFunction(() => customElements.get('sf-view') && document.querySelectorAll('#list tbody tr, #list .sf-table-list-item').length > 0, null, {timeout: 15000});
     await page.evaluate(() => document.getElementById('list').setAttribute('port-group', 'licences'));
     const moved = await page.waitForFunction(() => {
@@ -426,7 +429,7 @@ const feedRun = async (browserName, browser, width, theme, load, mode) => {
   const known = /^ResizeObserver loop completed with undelivered notifications/u;
   try {
     // A fresh load asking for «Лицензии».
-    await page.goto(`${origin}/card.html?mode=${mode}&theme=${theme}&record_section=licences`);
+    await page.goto(`${origin}/card.html?mode=${mode}&theme=${theme}&record_section=licences`, NAV);
     await ready(page);
     await settle(page);
     steps.fresh = await feedPlace(page);
@@ -452,8 +455,8 @@ const feedRun = async (browserName, browser, width, theme, load, mode) => {
       steps.fits = true;
     }
     // Away and Back: the card lands on «Лицензии» again, no event.
-    await page.goto(`${origin}/other.html`);
-    await page.goBack();
+    await page.goto(`${origin}/other.html`, NAV);
+    await page.goBack(NAV);
     await ready(page);
     await settle(page);
     steps.back = await feedPlace(page);
@@ -497,7 +500,7 @@ const namedRun = async (browserName, browser, width, theme, name) => {
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   const steps = {};
   try {
-    await page.goto(`${origin}/named.html?name=${name}&theme=${theme}&group=sites`);
+    await page.goto(`${origin}/named.html?name=${name}&theme=${theme}&group=sites`, NAV);
     if (!await namedRows(page, 'Сайт')) throw new Error('the sites never drew');
     // A search typed, then page 2 of the sites, then the group written again.
     const search = page.locator('.named sf-view-table input[type="search"], .named sf-view-table .sf-table-search input').filter({visible: true}).first();
@@ -534,8 +537,8 @@ const namedRun = async (browserName, browser, width, theme, name) => {
     // Page 2 of the licences; away and Back: the sites come back on their page 2.
     await nextPage(page);
     await page.waitForFunction((selector) => [...document.querySelectorAll(selector)].some((row) => row.innerText.includes('Лицензия 4')), NAMED_ROWS, {timeout: 10000});
-    await page.goto(`${origin}/other.html`);
-    await page.goBack();
+    await page.goto(`${origin}/other.html`, NAV);
+    await page.goBack(NAV);
     if (!await namedRows(page, 'Сайт')) throw new Error('the sites never drew after Back');
     await page.waitForTimeout(300);
     steps.back = await namedState(page);

@@ -56,6 +56,9 @@ test('the feed lands on the section it opens on; no scroll before the person act
   assert.ok(spy.indexOf('this._feedLanding') < spy.indexOf('this._sectionChanged(previous)'));
   const land = body(properties, '    _landFeed(key) {');
   assert.match(land, /new ResizeObserver\(\(\) => this\._holdFeedLanding\(\)\)/u);
+  // WebKit has no scroll anchoring: the quiet end waits for the related lists' answers.
+  assert.match(body(properties, '    _holdFeedLanding({spied = false} = {}) {'), /\|\| !this\._feedListsAnswered\(\)\) \{/u);
+  assert.match(body(properties, '    _feedListsAnswered() {'), /state !== "loading"/u);
   assert.match(land, /for \(const type of LANDING_ACTS\) globalThis\.addEventListener\?\.\(type, end, options\);/u);
   assert.match(properties, /const LANDING_ACTS = \["wheel", "touchstart", "keydown", "pointerdown", "mousedown"\];/u);
   assert.match(body(properties, '    _holdFeedLanding({spied = false} = {}) {'), /\(page \? globalThis : scroller\)\.scrollTo\?\.\(\{top, behavior: "instant"\}\)/u);
