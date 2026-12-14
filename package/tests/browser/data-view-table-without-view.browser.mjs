@@ -14,6 +14,14 @@
 //     over (the view's toolbar is drawn, no error);
 //   - the view's script comes in time: no warning, the table is the view's.
 // Light, 1440 and 390, three loads.
+//
+// The bounds are the table's own: measured in the page from the moment
+// sf-view-table is defined (its wait cannot start before), not from the
+// navigation. Measured from the navigation, the page's own boot under load
+// (1 to 5 s on a busy machine, the same on 1.26.1 and 1.27.0) and Playwright's
+// goto, which waits for the load event the 5 s late view.js can hold, were
+// counted as the table's lateness (desk 2026-12-14, red 2/15 on 1.26.1 and
+// 6/15 on 1.27.0 by those, not by the table).
 import {createServer} from 'node:http';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {extname, join, resolve, sep} from 'node:path';
@@ -94,6 +102,15 @@ try {
     pages.set(path, {view, html: html()});
     const context = await browser.newContext({viewport: {width, height: 800}});
     const tab = await context.newPage();
+    await tab.addInitScript(() => {
+      window.__marks = {};
+      const mark = (name) => { if (window.__marks[name] === undefined) window.__marks[name] = performance.now(); };
+      customElements.whenDefined('sf-view-table').then(() => mark('defined'));
+      const poll = () => { if (document.querySelector('#stage sf-view-table .sf-table')) mark('drawn'); else requestAnimationFrame(poll); };
+      requestAnimationFrame(poll);
+      const warn = console.warn.bind(console);
+      console.warn = (...args) => { if (/sf-view-table: the sf-view around this table/u.test(String(args[0]))) mark('warned'); return warn(...args); };
+    });
     const messages = [];
     tab.on('console', (message) => {
       if (message.type() !== 'error' && message.type() !== 'warning') return;
@@ -110,6 +127,10 @@ try {
     } catch {}
     if (view === 'late') await tab.waitForFunction(() => customElements.get('sf-view'), null, {timeout: 10000}).catch(() => {});
     await tab.waitForTimeout(800);
+    // In the page: from the table's definition to its first drawing, and to its warning.
+    const marks = await tab.evaluate(() => window.__marks);
+    const ownDraw = marks.defined !== undefined && marks.drawn !== undefined ? Math.round(marks.drawn - marks.defined) : null;
+    const ownWarn = marks.defined !== undefined && marks.warned !== undefined ? Math.round(marks.warned - marks.defined) : null;
     const state = await tab.evaluate(() => ({
       defined: Boolean(customElements.get('sf-view')),
       table: Boolean(document.querySelector('#stage sf-view-table .sf-table')),
@@ -118,10 +139,13 @@ try {
     await context.close();
     const tableWarnings = messages.filter((m) => /sf-view-table: the sf-view around this table/u.test(m));
     const other = messages.filter((m) => !tableWarnings.includes(m) && !/Failed to load script: .*\/view\/js\/view/u.test(m) && !/404/u.test(m));
-    rows.push({where, drawnAt, ...state, tableWarnings: tableWarnings.length, other});
+    rows.push({where, drawnAt, ownDraw, ownWarn, ...state, tableWarnings: tableWarnings.length, other});
     if (!state.table) failures.push(`${where}: the table never drew`);
-    if (view === 'missing' && (drawnAt === null || drawnAt > 2500)) failures.push(`${where}: drew after ${drawnAt} ms, not within the failure grace`);
-    if (view === 'late' && (drawnAt === null || drawnAt < 2500 || drawnAt > 4500)) failures.push(`${where}: drew after ${drawnAt} ms, not at the 3 s bound`);
+    if (view === 'missing' && (ownDraw === null || ownDraw > 2500)) failures.push(`${where}: drew ${ownDraw} ms after the table was defined, not within the failure grace`);
+    // Late: the table's own bound (3 s) says it and draws, and draws on its
+    // own before the view comes (the warning and the drawing within a second).
+    if (view === 'late' && (ownWarn === null || ownWarn < 2500 || ownWarn > 4500)) failures.push(`${where}: said it after ${ownWarn} ms of its wait, not at the 3 s bound`);
+    if (view === 'late' && (ownDraw === null || ownWarn === null || ownDraw - ownWarn > 1000)) failures.push(`${where}: drew ${ownDraw} ms after it was defined, not on its own after its warning (${ownWarn} ms)`);
     if (view === 'late' && !state.defined) failures.push(`${where}: the view never came`);
     if (view === 'in-time' ? tableWarnings.length !== 0 : tableWarnings.length !== 1) failures.push(`${where}: ${tableWarnings.length} warnings of the table`);
     if (other.length) failures.push(`${where}: console ${other.slice(0, 3).join(' | ')}`);

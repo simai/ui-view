@@ -2486,7 +2486,7 @@
           "from": "1.51.1",
           "to": "1.51.2",
           "changes": [
-            "view-properties tabs follow-ups (desk R2): index.js historyKey joins the list's own name (preferences-key, collection, id) and port:<owner>:<record>:<group> when port-group is set, instead of taking the name alone; _askPortAgain syncs the search box to the new query. Probe property-view-tabs-related (composer with id, preferences-key and collection; search carried); contract test property-view-tabs."
+            "view-properties tabs follow-ups (desk R2): index.js historyKey joins the list's own name (preferences-key, collection, id) and port:<owner>:<record>:<group> when port-group is set, instead of taking the name alone; _askPortAgain syncs the search box to the new query. Probe property-view-tabs-related (a named composer list by id, preferences-key and collection: page and search not carried, Back per group); probe data-view-table-without-view measures the late view's table from the table's own wait; contract test property-view-tabs."
           ]
         }
       ]

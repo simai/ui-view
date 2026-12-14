@@ -58,7 +58,7 @@ test('the feed lands on the section it opens on; no scroll before the person act
   assert.match(land, /new ResizeObserver\(\(\) => this\._holdFeedLanding\(\)\)/u);
   assert.match(land, /for \(const type of LANDING_ACTS\) globalThis\.addEventListener\?\.\(type, end, options\);/u);
   assert.match(properties, /const LANDING_ACTS = \["wheel", "touchstart", "keydown", "pointerdown", "mousedown"\];/u);
-  assert.match(body(properties, '    _holdFeedLanding({spied = false} = {}) {'), /this\._scrollToSection\(landing\.key, \{smooth: false\}\)/u);
+  assert.match(body(properties, '    _holdFeedLanding({spied = false} = {}) {'), /\(page \? globalThis : scroller\)\.scrollTo\?\.\(\{top, behavior: "instant"\}\)/u);
   const load = body(properties, '    async load(reason = "requested") {');
   assert.match(load, /this\._feedLanding = \{key: shown \? String\(shown\) : null\};/u);
   assert.match(load, /requestAnimationFrame\(\(\) => this\._landFeed\(shown\)\)/u);

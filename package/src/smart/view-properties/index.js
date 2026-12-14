@@ -1400,12 +1400,18 @@ class SfPropertyView extends PropertyViewElement {
                 this.selectedSection = landing.key;
                 this.requestComponentUpdate("section-landing");
             }
+            // Straight there, without the press's settling (_scrollToSection
+            // waits up to 3 s for a scroll that cannot happen yet, while the
+            // feed is still too short to reach the section).
             if (scroller && heading && !this._feedJumping) {
                 const first = heading === this._feedHeadings()[0];
                 const page = scroller === globalThis.document?.scrollingElement;
                 const at = page ? globalThis.scrollY : scroller.scrollTop;
-                const off = first ? at : heading.getBoundingClientRect().top - this._feedLine(scroller);
-                if (Math.abs(off) > 2) this._scrollToSection(landing.key, {smooth: false});
+                const most = page
+                    ? globalThis.document.documentElement.scrollHeight - globalThis.innerHeight
+                    : scroller.scrollHeight - scroller.clientHeight;
+                const top = Math.min(Math.max(0, most), first ? 0 : Math.max(0, at + heading.getBoundingClientRect().top - this._feedLine(scroller)));
+                if (Math.abs(top - at) > 2) (page ? globalThis : scroller).scrollTo?.({top, behavior: "instant"});
             }
         } else if (spied) {
             const key = this._feedCurrent();
