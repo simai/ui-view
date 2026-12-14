@@ -2706,6 +2706,8 @@ class SfDataView extends DataViewElement {
         this.query = query;
         this._historyQuery = this._readHistoryQuery();
         this._applyHistoryQuery();
+        // The search box shows the new group's search, not the old one's.
+        this._syncSearchBoxes(this.query.search ?? "");
         this._setState("loading", pageText(DATA_VIEW_TEXT, "stateLoading", this));
         this._requestHostPort();
     }
@@ -3329,11 +3331,15 @@ class SfDataView extends DataViewElement {
     // A new visit (a link, a new entry) starts from the host's defaults.
     get historyKey() {
         const own = this.getAttribute("preferences-key") || this.getAttribute("collection") || this.id || "";
-        if (own) return own;
         // A list embedded in a composite is that composite's group: two groups
         // drawn in turn in one place (a record card's tabs) are two lists, and
-        // one's page or search is not the other's.
-        if (this.portGroup) return `port:${this.portOwner ?? ""}:${this.portRecord ?? ""}:${this.portGroup}`;
+        // one's page or search is not the other's. The group wins over the
+        // list's own name (1.51.2): a composer whose sf-view carries an id,
+        // a preferences-key or a collection and is given another group kept
+        // one entry for both, and the new group opened on the old one's page.
+        const port = this.portGroup ? `port:${this.portOwner ?? ""}:${this.portRecord ?? ""}:${this.portGroup}` : "";
+        if (own) return port ? `${own}|${port}` : own;
+        if (port) return port;
         const all = Array.from(globalThis.document?.querySelectorAll?.(this.localName) ?? []);
         return `#${Math.max(0, all.indexOf(this))}`;
     }

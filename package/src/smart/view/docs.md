@@ -797,7 +797,11 @@ Back — the table showed page 1; a search, a record, Back — the search was em
 The view now keeps the query it asks in the **current browser history entry**, beside
 whatever the host keeps there: `history.state.sfView[<key>]`, where `<key>` is the
 list's `preferences-key`, else its `collection`, else its `id`, else `#<n>` (its place
-among the page's lists). It is written with `history.replaceState` at every query (not
+among the page's lists). A list embedded in a composite (`port-group` set) is that
+composite's group: its key is `port:<owner>:<record>:<group>`, after its own name and
+`|` when it has one (`list|port:dashboard:r1:sites`, since 1.51.2), so a group written
+again on the same element opens on its own page, search, sort and filters, never on
+the previous group's. It is written with `history.replaceState` at every query (not
 for «Показать ещё»), never pushed: no history entry is added and **the address is not
 touched**, so a server that prints its first query from its own address parameters is
 not contradicted. When the list starts (a document loaded by Back or Forward, a reload

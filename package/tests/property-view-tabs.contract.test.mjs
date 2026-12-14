@@ -5,7 +5,8 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 // The record card's tabs (Larena, the update-server cabinet, 2026-12-14):
-// sf-view-properties 1.39.0 and sf-view 1.51.1. The behaviour is measured on
+// sf-view-properties 1.39.0 and sf-view 1.51.1; the follow-ups (the feed lands
+// on its section, a named list's history per group) 1.39.1 and 1.51.2. The behaviour is measured on
 // the built bytes by tests/browser/property-view-tabs-related (real clicks,
 // a model host, Back); this holds the declarations and the places each fix
 // lives, so a fix taken away is named here too.
@@ -41,7 +42,27 @@ test('sf-view asks for its port again when its owner, record or group is written
     /\.\.\.copy\(HISTORY_EMPTY\)/u, /this\._historyQuery = this\._readHistoryQuery\(\);/u, /this\._requestHostPort\(\);/u]) {
     assert.match(again, step);
   }
-  assert.match(body(list, '    get historyKey() {'), /if \(this\.portGroup\) return `port:/u);
+  const key = body(list, '    get historyKey() {');
+  assert.match(key, /const port = this\.portGroup \? `port:\$\{this\.portOwner \?\? ""\}:\$\{this\.portRecord \?\? ""\}:\$\{this\.portGroup\}` : "";/u);
+  // 1.51.2 (desk R2): the group joins the list's own name, so a named list
+  // given another group does not open it on the old group's page.
+  assert.match(key, /if \(own\) return port \? `\$\{own\}\|\$\{port\}` : own;/u);
+  assert.match(again, /this\._syncSearchBoxes\(this\.query\.search \?\? ""\);/u);
+});
+
+test('the feed lands on the section it opens on; no scroll before the person acts is a turn (1.39.1)', () => {
+  const spy = body(properties, '    _spyFeed() {');
+  assert.match(spy, /if \(this\._feedLanding\) \{\n\s+this\._holdFeedLanding\(\{spied: true\}\);\n\s+return;/u);
+  assert.ok(spy.indexOf('this._feedLanding') < spy.indexOf('this._sectionChanged(previous)'));
+  const land = body(properties, '    _landFeed(key) {');
+  assert.match(land, /new ResizeObserver\(\(\) => this\._holdFeedLanding\(\)\)/u);
+  assert.match(land, /for \(const type of LANDING_ACTS\) globalThis\.addEventListener\?\.\(type, end, options\);/u);
+  assert.match(properties, /const LANDING_ACTS = \["wheel", "touchstart", "keydown", "pointerdown", "mousedown"\];/u);
+  assert.match(body(properties, '    _holdFeedLanding({spied = false} = {}) {'), /this\._scrollToSection\(landing\.key, \{smooth: false\}\)/u);
+  const load = body(properties, '    async load(reason = "requested") {');
+  assert.match(load, /this\._feedLanding = \{key: shown \? String\(shown\) : null\};/u);
+  assert.match(load, /requestAnimationFrame\(\(\) => this\._landFeed\(shown\)\)/u);
+  assert.match(body(properties, '    selectSection(key, {quiet = false} = {}) {'), /if \(quiet\) this\.whenRendered\?\.\(\(\) => this\._landFeed\(key\), \{next: true\}\);/u);
 });
 
 test('the card raises sf-view-properties-section when the person turns to another section', () => {
@@ -73,8 +94,13 @@ test('the attribute section opens the card on that section, before the answered 
 });
 
 test('the versions say it', () => {
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.39.0');
-  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.39.0');
-  assert.equal(json('src/smart/view/component.json').version, '1.51.1');
-  assert.equal(json('src/smart/view/smart.manifest.json').version, '1.51.1');
+  assert.equal(json('src/smart/view-properties/component.json').version, '1.39.1');
+  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.39.1');
+  assert.equal(json('src/smart/view/component.json').version, '1.51.2');
+  assert.equal(json('src/smart/view/smart.manifest.json').version, '1.51.2');
+  for (const [folder, version] of [['view-properties', '1.39.1'], ['view', '1.51.2']]) {
+    const component = json(`src/smart/${folder}/component.json`);
+    assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], [version, 'patch']);
+    assert.equal(component['x-registry'].compatibility.migrations.at(-1).to, version);
+  }
 });

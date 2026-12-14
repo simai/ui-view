@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.51.2",
+      "recorded_on": "2026-12-14",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. A list embedded in a composite (port-group) keeps its history entry under its own name and the group, <preferences-key|collection|id>|port:<owner>:<record>:<group>, so a composer whose sf-view carries an id, a preferences-key or a collection and is given another group opens the new group on its own page, search, sort and filters, not on the old group's (1.51.1 kept one entry for both when the list had a name: after page 2 of the sites, the licences asked page 2). A list without port-group keeps the key it had.",
+      "summary": "view-properties tabs follow-ups (desk R2): index.js historyKey joins the list's own name (preferences-key, collection, id) and port:<owner>:<record>:<group> when port-group is set, instead of taking the name alone; _askPortAgain syncs the search box to the new query. Probe property-view-tabs-related (composer with id, preferences-key and collection; search carried); contract test property-view-tabs.",
+      "evidence": "control/evidence/2026-12-14-view-tabs-followups/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.51.1",
       "recorded_on": "2026-12-14",
       "change": "patch",
@@ -866,6 +875,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.39.1",
+      "recorded_on": "2026-12-14",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. Read as the feed (sections one after another: a page card or a panel without sections-as), the card lands on the section it opens on (attribute section, else the page's #address) and keeps it at the line while the feed grows under it (the related lists draw their rows after the card is ready, so the first scroll could not reach the section) and while the browser restores its own scroll position (WebKit does so late on Back). None of those scrolls raises sf-view-properties-section: before, a fresh load with section=licences stayed on «Обзор», and Back in WebKit (and in a panel at 768) raised {section: \"overview\"}, which nobody asked for, so a host that keeps the section lost the one the person left. The landing ends when the person acts (a wheel, a touch, a key, a press), once the feed has stood still for a second after the page loaded, or after ten seconds; a scroll after that is the person's turn, as before.",
+      "summary": "view-properties tabs follow-ups (desk R1): index.js LANDING_QUIET 1000, LANDING_MOST 10000, LANDING_ACTS; _landFeed(key) (a ResizeObserver on .sf-property-view-feed, the person's acts on the window ending it, the page's load), _holdFeedLanding (the requested heading back to the line by _scrollToSection instant, else the spy's section taken quietly; the quiet wait restarted), _endFeedLanding (the place held as _feedHeld), _feedCurrent (the spy's reading, shared); _spyFeed holds the landing instead of raising the event; load() holds a provisional landing at once and lands after the render, in place of the one scroll; selectSection quiet (a host write) lands, a person's choice ends the landing; disconnectedCallback ends it. Probe property-view-tabs-related (feed and panel feed cases, themes); contract test property-view-tabs.",
+      "evidence": "control/evidence/2026-12-14-view-tabs-followups/README.md"
     },
     {
       "unit": "smart.view-properties",

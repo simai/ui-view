@@ -141,6 +141,13 @@ const WIDE_MEDIA_QUERY = "(min-width: 48rem)";
 // width class (wide, phone) in the browser.
 const SECTIONS_VIEWS = ["auto", "feed", "single"];
 const FEED_MOST = 8;
+// Landing on a section in the feed (1.39.1): the card keeps the section it
+// opened on at the line until the feed has stood still this long after the
+// page loaded, the person acts, or LANDING_MOST passes.
+const LANDING_QUIET = 1000;
+const LANDING_MOST = 10000;
+// What a person does that ends the landing: after it, a scroll is theirs.
+const LANDING_ACTS = ["wheel", "touchstart", "keydown", "pointerdown", "mousedown"];
 // The Framework's preferences store (SF.Preferences, the bundled copy where a
 // page has none): one way to keep what a person chooses about a look.
 const preferences = () => globalThis.SF?.Preferences || BundledPreferences;
@@ -1293,6 +1300,14 @@ class SfPropertyView extends PropertyViewElement {
     // the line; at the scroller's end, the last one.
     _spyFeed() {
         if (!this.sectionsFeed || this._feedJumping) return;
+        // While the card lands on the section it opened on, a scroll is the
+        // browser's (its scroll restored late, WebKit) or the card's own (the
+        // related lists drawing their rows): the section is brought back to
+        // the line and no turn is said (1.39.1, desk R1).
+        if (this._feedLanding) {
+            this._holdFeedLanding({spied: true});
+            return;
+        }
         const scroller = this._feedScroller();
         const headings = this._feedHeadings();
         if (!scroller || !headings.length) return;
@@ -1303,16 +1318,7 @@ class SfPropertyView extends PropertyViewElement {
         // a late heading to the line -- and the spy takes over once it moves.
         if (this._feedHeld && Math.abs(at - this._feedHeld.at) <= 2) return;
         this._feedHeld = null;
-        const line = this._feedLine(scroller) + 2;
-        let current = headings[0];
-        for (const heading of headings) {
-            if (heading.getBoundingClientRect().top <= line) current = heading;
-        }
-        const end = page
-            ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2
-            : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-        if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
-        const key = current?.getAttribute("data-feed-section");
+        const key = this._feedCurrent();
         if (!key || key === this.selectedSection) return;
         const previous = this.selectedSection;
         this.selectedSection = key;
@@ -1337,6 +1343,121 @@ class SfPropertyView extends PropertyViewElement {
             });
         };
         target.addEventListener("scroll", this._onFeedScroll, {passive: true});
+    }
+
+    // The feed opens on a section: the one the host asked for (attribute
+    // section), the one the address names, else none (the first, or where
+    // the browser restores the page). The heading is brought to the line and
+    // kept there while the feed grows under it (the related lists draw their
+    // rows after the card is ready, so the first scroll could not reach it)
+    // and while the browser restores its own scroll position (WebKit does so
+    // about half a second after the card is ready). None of those scrolls is
+    // the person's turn: no sf-view-properties-section is raised for them.
+    // The landing ends when the person acts (a wheel, a touch, a key, a
+    // press), once the feed has stood still LANDING_QUIET after the page
+    // loaded, or at LANDING_MOST.
+    _landFeed(key) {
+        this._endFeedLanding();
+        if (!this.sectionsFeed) return;
+        const landing = {key: key ? String(key) : null, timer: 0, observer: null, acts: null};
+        this._feedLanding = landing;
+        const end = () => this._endFeedLanding();
+        const options = {capture: true, passive: true};
+        for (const type of LANDING_ACTS) globalThis.addEventListener?.(type, end, options);
+        landing.acts = () => {
+            for (const type of LANDING_ACTS) globalThis.removeEventListener?.(type, end, options);
+        };
+        landing.most = setTimeout(end, LANDING_MOST);
+        const root = this.panel ? this.panelContent?.() : this;
+        const feed = root?.querySelector?.(".sf-property-view-feed");
+        if (feed && globalThis.ResizeObserver) {
+            landing.observer = new ResizeObserver(() => this._holdFeedLanding());
+            landing.observer.observe(feed);
+        }
+        if (globalThis.document?.readyState !== "complete") {
+            landing.loaded = () => this._holdFeedLanding();
+            globalThis.addEventListener?.("load", landing.loaded, {once: true});
+        }
+        this._holdFeedLanding();
+    }
+
+    // The feed moved or grew while landing: the section goes back to the
+    // line (when one was asked for), or the spy's section is taken quietly
+    // (when none was: the browser restored the place the person left), and
+    // the quiet wait starts again.
+    _holdFeedLanding({spied = false} = {}) {
+        const landing = this._feedLanding;
+        if (!landing) return;
+        if (!this.isConnected || !this.sectionsFeed) {
+            this._endFeedLanding();
+            return;
+        }
+        clearTimeout(landing.timer);
+        if (landing.key) {
+            const scroller = this._feedScroller();
+            const heading = this._feedHeadings().find((node) => node.getAttribute("data-feed-section") === landing.key);
+            if (this.selectedSection !== landing.key) {
+                this.selectedSection = landing.key;
+                this.requestComponentUpdate("section-landing");
+            }
+            if (scroller && heading && !this._feedJumping) {
+                const first = heading === this._feedHeadings()[0];
+                const page = scroller === globalThis.document?.scrollingElement;
+                const at = page ? globalThis.scrollY : scroller.scrollTop;
+                const off = first ? at : heading.getBoundingClientRect().top - this._feedLine(scroller);
+                if (Math.abs(off) > 2) this._scrollToSection(landing.key, {smooth: false});
+            }
+        } else if (spied) {
+            const key = this._feedCurrent();
+            if (key && key !== this.selectedSection) {
+                this.selectedSection = key;
+                this._writeSectionAddress(key);
+                this.requestComponentUpdate("section-spy");
+            }
+        }
+        landing.timer = setTimeout(() => {
+            if (globalThis.document?.readyState !== "complete" || this._feedJumping) {
+                this._holdFeedLanding();
+                return;
+            }
+            this._endFeedLanding();
+        }, LANDING_QUIET);
+    }
+
+    _endFeedLanding() {
+        const landing = this._feedLanding;
+        if (!landing) return;
+        this._feedLanding = null;
+        clearTimeout(landing.timer);
+        clearTimeout(landing.most);
+        landing.observer?.disconnect();
+        landing.acts?.();
+        if (landing.loaded) globalThis.removeEventListener?.("load", landing.loaded);
+        // Where the landing left the feed is where it rests: the spy takes
+        // over once it moves from there.
+        const scroller = landing.key ? this._feedScroller() : null;
+        if (scroller) {
+            const page = scroller === globalThis.document?.scrollingElement;
+            this._feedHeld = {key: landing.key, at: page ? globalThis.scrollY : scroller.scrollTop};
+        }
+    }
+
+    // The section whose heading has reached the line (the spy's reading).
+    _feedCurrent() {
+        const scroller = this._feedScroller();
+        const headings = this._feedHeadings();
+        if (!scroller || !headings.length) return null;
+        const page = scroller === globalThis.document?.scrollingElement;
+        const line = this._feedLine(scroller) + 2;
+        let current = headings[0];
+        for (const heading of headings) {
+            if (heading.getBoundingClientRect().top <= line) current = heading;
+        }
+        const end = page
+            ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2
+            : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+        if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
+        return current?.getAttribute("data-feed-section") ?? null;
     }
 
     // A press in the column or the jump list: the section's heading comes to
@@ -2687,6 +2808,7 @@ class SfPropertyView extends PropertyViewElement {
         this._feedWatched?.removeEventListener?.("scroll", this._onFeedScroll);
         this._feedWatched = null;
         clearTimeout(this._feedJumpTimer);
+        this._endFeedLanding();
         this._offEveryRender = null;
         this._panelWasOpen = false;
         // The settings surface listens on the document, so a panel that goes away
@@ -3612,9 +3734,14 @@ class SfPropertyView extends PropertyViewElement {
             this.selectedSection = requested ?? (answered ? String(answered.key)
                 : addressed ?? (this.sections.length ? String(this.sections[0].key) : null));
             const shown = requested ?? addressed;
-            if (shown && this.sectionsFeed) {
-                this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(shown, {smooth: false})), {next: true});
+            // Read as the feed, the card lands on that section (or, with
+            // none, takes the browser's restored place quietly): 1.39.1.
+            // Held from now: a scroll before the feed is drawn is not a turn.
+            if (this.sectionsFeed) {
+                this._endFeedLanding();
+                this._feedLanding = {key: shown ? String(shown) : null};
             }
+            this.whenRendered?.(() => requestAnimationFrame(() => this._landFeed(shown)), {next: true});
             // A card of levels (a narrow side panel) opens the requested
             // section itself, not the list of sections above it.
             if (requested && this.sectionsLayout === "level") this.phoneSection = requested;
@@ -4155,7 +4282,14 @@ class SfPropertyView extends PropertyViewElement {
         // scrolls its heading to the line under the head.
         if (this.sectionsFeed) {
             this._writeSectionAddress(this.selectedSection);
-            this.whenRendered?.(() => this._scrollToSection(this.selectedSection), {next: true});
+            // The host wrote it (quiet): the card lands on it as at opening;
+            // the person chose it: it scrolls there, and the spy follows.
+            const key = this.selectedSection;
+            if (quiet) this.whenRendered?.(() => this._landFeed(key), {next: true});
+            else {
+                this._endFeedLanding();
+                this.whenRendered?.(() => this._scrollToSection(key), {next: true});
+            }
         }
         // A section that starts reads the groups it has not read at this
         // revision (port 1.15.0, group-load).

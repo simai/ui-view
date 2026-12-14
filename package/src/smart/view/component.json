@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.51.1",
+  "version": "1.51.2",
   "x-history": [
+    {
+      "version": "1.51.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-14",
+      "consumer": "Nothing to change for a host. A list embedded in a composite (port-group) keeps its history entry under its own name and the group, <preferences-key|collection|id>|port:<owner>:<record>:<group>, so a composer whose sf-view carries an id, a preferences-key or a collection and is given another group opens the new group on its own page, search, sort and filters, not on the old group's (1.51.1 kept one entry for both when the list had a name: after page 2 of the sites, the licences asked page 2). A list without port-group keeps the key it had.",
+      "evidence": "control/evidence/2026-12-14-view-tabs-followups/README.md"
+    },
     {
       "version": "1.51.1",
       "kind": "patch",
@@ -2473,6 +2480,13 @@
           "to": "1.51.1",
           "changes": [
             "view-properties tabs (Larena, record card): index.js PORT_CONTEXT (port-owner, port-record, port-group) observed; attributeChangedCallback calls _askPortAgain on a connected list (not while it upgrades: _controller is set in connectedCallback) (epoch + 1, hostPort null, _portRequested false, the query back to HISTORY_EMPTY without filters_chosen and saved_filter, the new group's history entry over it, loading, _requestHostPort) when one changes on a connected list; historyKey port:<owner>:<record>:<group> for a list with port-group and no preferences-key, collection or id. Probe property-view-tabs-related (new); contract test property-view-tabs (new)."
+          ]
+        },
+        {
+          "from": "1.51.1",
+          "to": "1.51.2",
+          "changes": [
+            "view-properties tabs follow-ups (desk R2): index.js historyKey joins the list's own name (preferences-key, collection, id) and port:<owner>:<record>:<group> when port-group is set, instead of taking the name alone; _askPortAgain syncs the search box to the new query. Probe property-view-tabs-related (composer with id, preferences-key and collection; search carried); contract test property-view-tabs."
           ]
         }
       ]
