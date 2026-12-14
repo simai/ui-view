@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.51.0",
+  "version": "1.51.1",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -264,12 +264,12 @@
       "port-record": {
         "type": "string",
         "default": "",
-        "description": "The record the embedding composite is showing, sent with the host-port request."
+        "description": "The record the embedding composite is showing, sent with the host-port request; written again on a connected list, the list drops its port and asks for one again (1.51.1)."
       },
       "port-group": {
         "type": "string",
         "default": "",
-        "description": "The group inside that composite this list stands in, sent with the host-port request."
+        "description": "The group inside that composite this list stands in, sent with the host-port request; written again on a connected list, the list drops its port and asks for one again (1.51.1)."
       },
       "size": {
         "type": "string",
@@ -2169,6 +2169,13 @@
         "changes": [
           "view 1.26.1 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change, no new public name: (1) index.js HISTORY_KEYS; historyKey (preferences-key, collection, id, else the list's place among the document's lists); _readHistoryQuery (history.state.sfView[key], known keys only, page and per_page checked) read in connectedCallback before the printed query is seeded, _applyHistoryQuery over it and in _seedPrintedQuery; _printedAnswerFits refuses a printed answer that does not answer the entry's query; refresh writes the asked query by history.replaceState (_writeHistory, not for show more; the other keys of history.state kept; a refused write ignored), and an answer's echo writes it again, so a view opened after the first answer (the kept one) is the entry's; a popstate listener under the view's controller, _followHistory, asks an entry's state that differs from the query; HISTORY_KEYS hold no view (the view stays with the person's kept view, C464); _askHistoryAgain asks the entry's keys again once the kept view opened over an entry has answered. (2) round/view-r33-returns f4f700c merged (the view opened last, acceptance returns R1-R5, C464): _keepView, _forgetView, _storedPreferences, _openLastView, _openKeptView, _dropKeptView, _keptViewWait; js/head.js _openSavedView; settings preferences-key summary; docs.md. Probes view-history-state (new), view-last-view, view-last-view-returns; contract tests view-history-state (new), view-round-33."
         ]
+      },
+      {
+        "from": "1.51.0",
+        "to": "1.51.1",
+        "changes": [
+          "view-properties tabs (Larena, record card): index.js PORT_CONTEXT (port-owner, port-record, port-group) observed; attributeChangedCallback calls _askPortAgain on a connected list (not while it upgrades: _controller is set in connectedCallback) (epoch + 1, hostPort null, _portRequested false, the query back to HISTORY_EMPTY without filters_chosen and saved_filter, the new group's history entry over it, loading, _requestHostPort) when one changes on a connected list; historyKey port:<owner>:<record>:<group> for a list with port-group and no preferences-key, collection or id. Probe property-view-tabs-related (new); contract test property-view-tabs (new)."
+        ]
       }
     ]
   },
@@ -2178,7 +2185,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "021fef6f44107380baa9b6b87ba5d1992151b841227325cea94c3c56c8a82abe"
+        "sha256": "7e8c8c3a85d80e85d6ddcae562cfcf5264db86983e0783b11699907b570c1f7f"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

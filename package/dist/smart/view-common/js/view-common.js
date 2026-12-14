@@ -12106,8 +12106,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _option_badge_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("65c64e2e5964");
 /* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("43d0a1c2a69a");
 /* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("9c730c77f65d");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__]);
-([_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_4__]);
+([_field_decimal_js__WEBPACK_IMPORTED_MODULE_1__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 // Package view: its shared core, smart/view-common, built once.
 // Registers its modules with the page's runtime; the package's components
 // ask for them as SF.runtimeModule("view/<module>", 1).
@@ -12157,13 +12157,20 @@ __webpack_async_result__();
 /***/ },
 
 /***/ "3a6f8a4d52c2"
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+(module, __webpack_exports__, __webpack_require__) {
 
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   guard: () => (/* reexport safe */ lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__.guard)
+/* harmony export */   guard: () => (/* reexport safe */ lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__.guard),
+/* harmony export */   keyed: () => (/* reexport safe */ lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__.keyed)
 /* harmony export */ });
 /* harmony import */ var lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("fc5ce1a4b1d8");
+/* harmony import */ var lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("9d9903b87148");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__]);
+var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_async_dependencies_result__[0];
+/* harmony import */ var lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__);
 // SIMAI View package core (package.json simai.core, ui-builder libs/packageCore.js):
 // built once as smart/view-common and taken by the other View bundles as
 // SF.runtimeModule("view/lit-directives", 1) instead of a copy in each bundle.
@@ -12171,6 +12178,9 @@ __webpack_require__.r(__webpack_exports__);
 // carry lit's core in this bundle since the GB23 source (their async directives):
 // a bundle that imported a directive itself carried a second copy of that core.
 
+
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -12465,6 +12475,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 (module) {
 
 module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("lit/directive.js", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("lit/directive.js", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
+/***/ "9d9903b87148"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("lit/directives/keyed.js", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("lit/directives/keyed.js", 1).then(resolve, reject), { once: true })));
 
 /***/ },
 
