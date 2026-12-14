@@ -5,3 +5,4 @@
 // carry lit's core in this bundle since the GB23 source (their async directives):
 // a bundle that imported a directive itself carried a second copy of that core.
 export {guard} from 'lit/directives/guard.js';
+export {keyed} from 'lit/directives/keyed.js';

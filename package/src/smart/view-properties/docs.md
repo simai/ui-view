@@ -716,11 +716,38 @@ typed and not yet left is counted. «Отменить» keeps what was entered
 until the host removes the panel, so a «no» to the host's question loses
 nothing.
 
+## Coming back to the same section (since 1.39.0)
+
+The card says which section the person is on, and opens on the one the host
+names, so Back and a return from «Показать все» land on the tab the person
+left (Larena, the update-server cabinet).
+
+- `sf-view-properties-section {section, record_id}` is raised when the person
+  turns to another section: a tab, a swipe, the phone's list, the feed, the
+  jump list, or a field opened in another section. It is not raised for the
+  section the card opens on, nor for one the host wrote.
+- `section="<key>"` opens the card on that section when the record has it. It
+  wins over the section the first `group.load` answers (the first read asks
+  `group: null`, so a host answers its default group) and over the page's
+  `#address`; a key the record does not have is ignored. Written after the
+  card drew, the card turns to it without raising the event.
+- A host keeps the key in its own address (for example `?record_section=`)
+  from the event and writes it back on the card it draws on return.
+- The section a first `group.load` answers (`answer_data.section`) is honoured
+  too, before the section of the group it carries.
+
+A related group a section draws is one `sf-view` per record and group: each
+asks for its own port (`sf-host-port-request` with `{owner: "property-view",
+record, group}`). Until 1.39.0 the card kept one `sf-view` for every section
+and wrote only `port-group` on it, so a second tab listed the first tab's
+group and «Показать все» opened it.
+
 ## Inputs
 
 | input | what it does |
 |:---|:---|
 | `record-id` | which object to read; changing it re-reads and keeps nothing from the previous one |
+| `section` | the section to open on, by key (since 1.39.0) |
 | `collection` | what kind of object, in the host's vocabulary; passed back, never interpreted |
 | `show-rare` | show what the host marked rare |
 | `empty-text` | what an empty value reads as; the host translates it |

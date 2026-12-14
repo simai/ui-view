@@ -299,6 +299,8 @@ const preferences = () => globalThis.SF?.Preferences || BundledPreferences;
 const viewPreferenceKey = (key) => `sf-table/${String(key).replace(/[^\w.:-]+/gu, "-")}`;
 // The list of resources (owner decision C31): what the view passes to its
 // table, and the columns' places in a list row.
+// What the host-port request names besides the element (owner, record, group).
+const PORT_CONTEXT = ["port-owner", "port-record", "port-group"];
 const LIST_ATTRIBUTES = ["layout", "layout-switch", "list-below", "quick-actions", "row-open", "list-roles"];
 
 function hasValue(value) {
@@ -2684,6 +2686,30 @@ class SfDataView extends DataViewElement {
         return true;
     }
 
+    // The port this list was given answers for the owner, record and group it
+    // was asked with. A composite that keeps the element and writes another
+    // record or group on it (lit reuses an element in the same template spot)
+    // would go on listing the old group through the old port, and «Показать
+    // все» would open the old group. So the port goes, every answer still on
+    // the way is stale, and the list asks for its port again with the new
+    // context, as a list connected with it would.
+    // The old group's page, search, sort and filters are not the new one's:
+    // the query starts from the empty one with the new group's own history
+    // entry over it, as at connection.
+    _askPortAgain() {
+        this.epoch += 1;
+        this.hostPort = null;
+        this._portRequested = false;
+        const query = {...this.query, ...copy(HISTORY_EMPTY)};
+        delete query.filters_chosen;
+        delete query.saved_filter;
+        this.query = query;
+        this._historyQuery = this._readHistoryQuery();
+        this._applyHistoryQuery();
+        this._setState("loading", pageText(DATA_VIEW_TEXT, "stateLoading", this));
+        this._requestHostPort();
+    }
+
     // What a host needs to know to answer: which composite is asking and about
     // what. Set by whatever embedded this element; absent on a page list, which is
     // asking about nothing but itself.
@@ -2858,7 +2884,7 @@ class SfDataView extends DataViewElement {
     }
 
     static get observedAttributes() {
-        return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "no-heading", "paging", "bulk-actions", "page-sizes", ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
+        return ["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "no-heading", "paging", "bulk-actions", "page-sizes", ...PORT_CONTEXT, ...LIST_ATTRIBUTES, ...LABEL_ATTRIBUTES];
     }
 
     // The words of the table and the pagination the view draws itself, written
@@ -2886,6 +2912,10 @@ class SfDataView extends DataViewElement {
 
     attributeChangedCallback(name, previous, next) {
         if (previous === next || !this.isConnected) return;
+        // Another record or group of the composite this list stands in: the
+        // port answered for the last one is not this one's (Larena, record
+        // card tabs: «Сайты» kept the licences and «Показать все» opened them).
+        if (PORT_CONTEXT.includes(name)) this._askPortAgain();
         if (name === "preferences-key") this._applyPreferences();
         if (name === "chrome") this._lightDefaults();
         if (name === "bulk-actions") this._readBulkActionsAttribute();
@@ -3298,6 +3328,10 @@ class SfDataView extends DataViewElement {
     get historyKey() {
         const own = this.getAttribute("preferences-key") || this.getAttribute("collection") || this.id || "";
         if (own) return own;
+        // A list embedded in a composite is that composite's group: two groups
+        // drawn in turn in one place (a record card's tabs) are two lists, and
+        // one's page or search is not the other's.
+        if (this.portGroup) return `port:${this.portOwner ?? ""}:${this.portRecord ?? ""}:${this.portGroup}`;
         const all = Array.from(globalThis.document?.querySelectorAll?.(this.localName) ?? []);
         return `#${Math.max(0, all.indexOf(this))}`;
     }

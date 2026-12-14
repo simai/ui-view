@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.38.0",
+  "version": "1.39.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -138,6 +138,7 @@
         "personal-layer-text",
         "rare-text",
         "record-id",
+        "section",
         "remove-field-text",
         "remove-group-text",
         "remove-section-text",
@@ -202,7 +203,8 @@
         "sf-view-properties-favourite",
         "sf-view-properties-step",
         "sf-view-properties-history",
-        "sf-view-properties-structure"
+        "sf-view-properties-structure",
+        "sf-view-properties-section"
       ],
       "persistence": {
         "settings_key_prop": null,
@@ -482,6 +484,11 @@
         "type": "string",
         "default": "",
         "description": "Which object to read. Changing it re-reads through the port; the component keeps nothing from the previous one."
+      },
+      "section": {
+        "type": "string",
+        "default": "",
+        "description": "The section the card opens on, by its key: the one the person was on when they left the record (the host keeps it from sf-view-properties-section), so Back and a return from «Показать все» land on the same tab. Read when the record is read, before the section a group.load answers and the page's #address; written later, the card turns to it. A key the record does not have is ignored."
       },
       "remove-field-text": {
         "type": "string",
@@ -1426,6 +1433,23 @@
         "additionalProperties": true
       }
     },
+    "sf-view-properties-section": {
+      "summary": "The person turned to another section (a tab, a swipe, the phone's list, the feed, the jump list, a field opened in another section): {section, record_id}. A host keeps it to open the card on it again (attribute section). Not raised for the section the card opens on, nor for one the host wrote.",
+      "payload": {
+        "type": "object",
+        "required": [
+          "section",
+          "record_id"
+        ],
+        "properties": {
+          "section": {
+            "type": "string"
+          },
+          "record_id": {}
+        },
+        "additionalProperties": true
+      }
+    },
     "sf-property-view-delete-record": {
       "summary": "The person asked for the record to be deleted; the host decides whether to ask first and whether to delete at all.",
       "payload": {
@@ -2188,6 +2212,13 @@
         "changes": [
           "view 1.26.1: js/templates/default.js renderSwitchAsk draws two answers (switch-save, switch-cancel answering discard), renderLeaveAsk draws the same question with leave-save and leave-cancel in place of the sf-confirm, Esc on either is stay; index.js switchQuestion is switchUnsavedPlainText alone; answerLeave(answer) async with save (saveGroup, then on through _emitStep or closePanel(asked) when nothing is left unsaved, no confirmation and no conflict), discard (_dropEntries, then on) and stay; step and closePanel give the focus to leave-save (_focusSwitchAfterRender \"leave\"); lang ru and en lose five words. Probes property-view-switch-dirty (C462) and property-view-leave-dirty (new); contract tests view-round-32 (test 4), property-view-c305, view-history-state."
         ]
+      },
+      {
+        "from": "1.38.0",
+        "to": "1.39.0",
+        "changes": [
+          "view-properties tabs (Larena, record card): js/templates/default.js renderRelatedList wraps the related group's sf-view in keyed(`${recordId}:${groupKey}`) (lit keyed, exported by view-common/lit-directives.js beside guard), so each record and group is its own element and asks for its own port. index.js: setting section (observed; requestedSection) chooses the section in load() before the answered one and the address, a later write turns to it (selectSection quiet); load() reads group.load answer_data.section before the section of the answered group; a card of levels opens the requested section's level; _sectionChanged emits sf-view-properties-section {section, record_id} from selectSection (not quiet) and the feed's spy. Probe property-view-tabs-related (new); contract test property-view-tabs (new)."
+        ]
       }
     ]
   },
@@ -2197,11 +2228,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "f22b1eaffdb96f30b9f331ebf088eff072688378c81d2d49dc0131fdce3e5a23"
+        "sha256": "c11dd9e32e5edd7ccb9f4a9ca10c599544a423c26e586cd10ce990d2c8aad193"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "a8f2229c3fc835c7d7a72e87cf8206b171af7a55ef11480b3b58001151d52b8d"
+        "sha256": "627a2c2eb98063f601241576ce75662708f2672905b646fe2c02d06b7b1ef9d7"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2261,7 +2292,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "ec7437d7daa8d1c7e8eae5a5ac0a67c625a003c48c3ab69e8c6983b7c92f3bae"
+        "sha256": "a81e3693e5160fc4ad764ae2b2b5222a3b54a643f8c00f572995042f8d46e195"
       }
     ],
     "generated_runtime": []

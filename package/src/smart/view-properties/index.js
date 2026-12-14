@@ -1314,9 +1314,11 @@ class SfPropertyView extends PropertyViewElement {
         if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
         const key = current?.getAttribute("data-feed-section");
         if (!key || key === this.selectedSection) return;
+        const previous = this.selectedSection;
         this.selectedSection = key;
         this._writeSectionAddress(key);
         this.requestComponentUpdate("section-spy");
+        this._sectionChanged(previous);
     }
 
     // The scroller is watched while the feed is drawn (after every render).
@@ -2266,7 +2268,7 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     static get observedAttributes() {
-        return [...(super.observedAttributes ?? []), "record-id", "hidden", "open", "full"];
+        return [...(super.observedAttributes ?? []), "record-id", "hidden", "open", "full", "section"];
     }
 
     attributeChangedCallback(name, previous, next) {
@@ -2278,6 +2280,30 @@ class SfPropertyView extends PropertyViewElement {
         // connected» while the element upgraded, before it asked for a port.
         if (name === "record-id" && this.hostPort) this.load("record-id-changed");
         if (name === "hidden" || name === "open" || name === "full") this.syncPanelOpen();
+        // The section a host opens the card on, written after it drew: the
+        // card turns to it when the record has it (and says nothing back:
+        // the host chose it).
+        if (name === "section" && next && next !== this.selectedSection && this.sections?.some?.((part) => String(part.key) === next)) {
+            this.selectSection(next, {quiet: true});
+        }
+    }
+
+    // The section the host asks the card to open on (attribute section):
+    // the one the person was on when they left the record, so Back and a
+    // return from «Показать все» land on the same tab (Larena, record card
+    // tabs; the host keeps it from sf-view-properties-section).
+    get requestedSection() {
+        const key = this.getAttribute("section");
+        return key && this.sections.some((section) => String(section.key) === key) ? key : null;
+    }
+
+    // The person turned to another section (a tab, a swipe, the phone's list,
+    // the feed, the jump list or a field opened elsewhere): the host may keep
+    // it, to open the card on it again (attribute section). Not said for the
+    // section the card opens on, nor for one the host chose.
+    _sectionChanged(previous) {
+        if (this.selectedSection === previous || this.selectedSection === null) return;
+        this.sfEmit("section", {section: this.selectedSection, record_id: this.recordId || null});
     }
 
     // Every tag the card draws, asked of the Loader once per connection
@@ -3566,19 +3592,32 @@ class SfPropertyView extends PropertyViewElement {
         this.layerDraft = this.configuring ? this._layerCopy(this.viewTarget) : null;
         this.entryErrors = new Map();
         const known = this.sections.some((section) => String(section.key) === this.selectedSection);
-        // The section the answered group is in, when the panel had none chosen.
-        const answered = byGroup && answer.group !== undefined && answer.group !== null
-            ? this.sections.find((section) => (section.groups ?? []).some((group) => String(group.key) === String(answer.group)))
-            : null;
+        // The section the answered group is in, when the panel had none
+        // chosen: the answer's section (port group.load answer_data.section),
+        // else the one holding the group it carries.
+        const answered = !byGroup ? null
+            : (answer.section !== undefined && answer.section !== null
+                ? this.sections.find((section) => String(section.key) === String(answer.section)) : null)
+            ?? (answer.group !== undefined && answer.group !== null
+                ? this.sections.find((section) => (section.groups ?? []).some((group) => String(group.key) === String(answer.group)))
+                : null);
+        // The section the host asks to open on (attribute section) wins over
+        // the answered one: the first group.load asks group null, so the host
+        // answers its default group and not the tab the person left.
+        const requested = known ? null : this.requestedSection;
         if (!known) {
             // The section the page's address names (C456, #section), when
             // the record is the page.
-            const addressed = answered ? null : this._sectionFromAddress();
-            this.selectedSection = answered ? String(answered.key)
-                : addressed ?? (this.sections.length ? String(this.sections[0].key) : null);
-            if (addressed && this.sectionsFeed) {
-                this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(addressed, {smooth: false})), {next: true});
+            const addressed = requested || answered ? null : this._sectionFromAddress();
+            this.selectedSection = requested ?? (answered ? String(answered.key)
+                : addressed ?? (this.sections.length ? String(this.sections[0].key) : null));
+            const shown = requested ?? addressed;
+            if (shown && this.sectionsFeed) {
+                this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(shown, {smooth: false})), {next: true});
             }
+            // A card of levels (a narrow side panel) opens the requested
+            // section itself, not the list of sections above it.
+            if (requested && this.sectionsLayout === "level") this.phoneSection = requested;
         }
         this._setState("ready");
         if (byGroup) this._readShownGroups("started");
@@ -4106,7 +4145,8 @@ class SfPropertyView extends PropertyViewElement {
         if (next && String(next.key) !== this.selectedSection) this.selectSection(String(next.key));
     }
 
-    selectSection(key) {
+    selectSection(key, {quiet = false} = {}) {
+        const previous = this.selectedSection;
         this._bringTabIntoView(String(key));
         this.selectedSection = String(key);
         this._keepFormEntries();
@@ -4120,6 +4160,7 @@ class SfPropertyView extends PropertyViewElement {
         // A section that starts reads the groups it has not read at this
         // revision (port 1.15.0, group-load).
         this._readShownGroups("started");
+        if (!quiet) this._sectionChanged(previous);
         return this;
     }
 

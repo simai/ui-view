@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.51.0",
+  "version": "1.51.1",
   "x-history": [
+    {
+      "version": "1.51.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-14",
+      "consumer": "Nothing to change for a host. A list whose port-owner, port-record or port-group is written again while it stands in the page (a composite that keeps the element and gives it another record or group) drops the port it was given, ignores the answers still on the way, starts its query again (first page, no search, sort or filters, the new group's own history entry over it) and raises sf-host-port-request again with the new context, as a list connected with it does; before, it went on listing the old group through the old port, and «Показать все» (list.open) went to the old group (Larena, record card tabs). The history entry of an embedded list with port-group is kept under port:<owner>:<record>:<group>, so one group's page or search is not another's in the same place.",
+      "evidence": "control/evidence/2026-12-14-view-properties-tabs/README.md"
+    },
     {
       "version": "1.51.0",
       "kind": "minor",
@@ -416,12 +423,12 @@
     "port-record": {
       "type": "string",
       "default": "",
-      "summary": "The record the embedding composite is showing, sent with the host-port request."
+      "summary": "The record the embedding composite is showing, sent with the host-port request; written again on a connected list, the list drops its port and asks for one again (1.51.1)."
     },
     "port-group": {
       "type": "string",
       "default": "",
-      "summary": "The group inside that composite this list stands in, sent with the host-port request."
+      "summary": "The group inside that composite this list stands in, sent with the host-port request; written again on a connected list, the list drops its port and asks for one again (1.51.1)."
     },
     "size": {
       "type": "enum",
@@ -2459,6 +2466,13 @@
           "to": "1.51.0",
           "changes": [
             "view 1.26.1 over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed), no port change, no new public name: (1) index.js HISTORY_KEYS; historyKey (preferences-key, collection, id, else the list's place among the document's lists); _readHistoryQuery (history.state.sfView[key], known keys only, page and per_page checked) read in connectedCallback before the printed query is seeded, _applyHistoryQuery over it and in _seedPrintedQuery; _printedAnswerFits refuses a printed answer that does not answer the entry's query; refresh writes the asked query by history.replaceState (_writeHistory, not for show more; the other keys of history.state kept; a refused write ignored), and an answer's echo writes it again, so a view opened after the first answer (the kept one) is the entry's; a popstate listener under the view's controller, _followHistory, asks an entry's state that differs from the query; HISTORY_KEYS hold no view (the view stays with the person's kept view, C464); _askHistoryAgain asks the entry's keys again once the kept view opened over an entry has answered. (2) round/view-r33-returns f4f700c merged (the view opened last, acceptance returns R1-R5, C464): _keepView, _forgetView, _storedPreferences, _openLastView, _openKeptView, _dropKeptView, _keptViewWait; js/head.js _openSavedView; settings preferences-key summary; docs.md. Probes view-history-state (new), view-last-view, view-last-view-returns; contract tests view-history-state (new), view-round-33."
+          ]
+        },
+        {
+          "from": "1.51.0",
+          "to": "1.51.1",
+          "changes": [
+            "view-properties tabs (Larena, record card): index.js PORT_CONTEXT (port-owner, port-record, port-group) observed; attributeChangedCallback calls _askPortAgain (epoch + 1, hostPort null, _portRequested false, the query back to HISTORY_EMPTY without filters_chosen and saved_filter, the new group's history entry over it, loading, _requestHostPort) when one changes on a connected list; historyKey port:<owner>:<record>:<group> for a list with port-group and no preferences-key, collection or id. Probe property-view-tabs-related (new); contract test property-view-tabs (new)."
           ]
         }
       ]

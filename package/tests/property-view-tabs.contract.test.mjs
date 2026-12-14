@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+
+// The record card's tabs (Larena, the update-server cabinet, 2026-12-14):
+// sf-view-properties 1.39.0 and sf-view 1.51.1. The behaviour is measured on
+// the built bytes by tests/browser/property-view-tabs-related (real clicks,
+// a model host, Back); this holds the declarations and the places each fix
+// lives, so a fix taken away is named here too.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(resolve(root, path), 'utf8');
+const json = (path) => JSON.parse(read(path));
+const properties = read('src/smart/view-properties/index.js');
+const template = read('src/smart/view-properties/js/templates/default.js');
+const list = read('src/smart/view/index.js');
+const body = (source, start) => {
+  const at = source.indexOf(start);
+  assert.ok(at >= 0, start);
+  return source.slice(at, source.indexOf('\n    }\n', at));
+};
+
+test('a related group is one sf-view per record and group (keyed)', () => {
+  assert.match(read('src/smart/view-common/lit-directives.js'), /export \{keyed\} from 'lit\/directives\/keyed\.js';/u);
+  assert.match(template, /import \{guard, keyed\} from '\.\.\/\.\.\/\.\.\/view-common\/lit-directives\.js';/u);
+  const at = template.indexOf('function renderRelatedList(context, group, groupKey) {');
+  assert.ok(at >= 0);
+  const related = template.slice(at, template.indexOf('\n}\n', at));
+  assert.match(related, /return keyed\(`\$\{context\.recordId \|\| ''\}:\$\{groupKey\}`, html`/u);
+  assert.match(related, /port-group=\$\{groupKey\}/u);
+});
+
+test('sf-view asks for its port again when its owner, record or group is written again', () => {
+  assert.match(list, /const PORT_CONTEXT = \["port-owner", "port-record", "port-group"\];/u);
+  assert.match(body(list, '    static get observedAttributes() {'), /\.\.\.PORT_CONTEXT/u);
+  assert.match(body(list, '    attributeChangedCallback(name, previous, next) {'),
+    /if \(PORT_CONTEXT\.includes\(name\)\) this\._askPortAgain\(\);/u);
+  const again = body(list, '    _askPortAgain() {');
+  for (const step of [/this\.epoch \+= 1;/u, /this\.hostPort = null;/u, /this\._portRequested = false;/u,
+    /\.\.\.copy\(HISTORY_EMPTY\)/u, /this\._historyQuery = this\._readHistoryQuery\(\);/u, /this\._requestHostPort\(\);/u]) {
+    assert.match(again, step);
+  }
+  assert.match(body(list, '    get historyKey() {'), /if \(this\.portGroup\) return `port:/u);
+});
+
+test('the card raises sf-view-properties-section when the person turns to another section', () => {
+  const declared = json('src/smart/view-properties/component.json').events.section;
+  assert.deepEqual(Object.keys(declared.carries), ['section', 'record_id']);
+  assert.equal(declared['own-verb'], true);
+  const manifest = json('src/smart/view-properties/smart.manifest.json');
+  assert.ok(manifest.events['sf-view-properties-section']);
+  assert.ok(manifest.composition.declarative.events.includes('sf-view-properties-section'));
+  assert.match(body(properties, '    _sectionChanged(previous) {'),
+    /this\.sfEmit\("section", \{section: this\.selectedSection, record_id: this\.recordId \|\| null\}\);/u);
+  assert.match(body(properties, '    selectSection(key, {quiet = false} = {}) {'), /if \(!quiet\) this\._sectionChanged\(previous\);/u);
+  assert.match(body(properties, '    _spyFeed() {'), /this\._sectionChanged\(previous\);/u);
+});
+
+test('the attribute section opens the card on that section, before the answered one and the address', () => {
+  const component = json('src/smart/view-properties/component.json');
+  assert.equal(component.settings.section.type, 'string');
+  const manifest = json('src/smart/view-properties/smart.manifest.json');
+  assert.ok(manifest.inputs.properties.section);
+  assert.ok(manifest.composition.declarative.props.includes('section'));
+  assert.match(body(properties, '    static get observedAttributes() {'), /"section"\]/u);
+  const load = body(properties, '    async load(reason = "requested") {');
+  assert.match(load, /const requested = known \? null : this\.requestedSection;/u);
+  assert.match(load, /this\.selectedSection = requested \?\? \(answered \?/u);
+  assert.match(load, /answer\.section !== undefined && answer\.section !== null/u);
+  assert.match(body(properties, '    attributeChangedCallback(name, previous, next) {'),
+    /name === "section"[\s\S]*?this\.selectSection\(next, \{quiet: true\}\)/u);
+});
+
+test('the versions say it', () => {
+  assert.equal(json('src/smart/view-properties/component.json').version, '1.39.0');
+  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.39.0');
+  assert.equal(json('src/smart/view/component.json').version, '1.51.1');
+  assert.equal(json('src/smart/view/smart.manifest.json').version, '1.51.1');
+});
