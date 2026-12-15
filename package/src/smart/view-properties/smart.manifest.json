@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.39.0",
+  "version": "1.39.1",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2219,6 +2219,13 @@
         "changes": [
           "view-properties tabs (Larena, record card): js/templates/default.js renderRelatedList wraps the related group's sf-view in keyed(`${recordId}:${groupKey}`) (lit keyed, exported by view-common/lit-directives.js beside guard), so each record and group is its own element and asks for its own port. index.js: setting section (observed; requestedSection) chooses the section in load() before the answered one and the address, a later write turns to it (selectSection quiet); load() reads group.load answer_data.section before the section of the answered group; a card of levels opens the requested section's level; _sectionChanged emits sf-view-properties-section {section, record_id} from selectSection (not quiet) and the feed's spy. Probe property-view-tabs-related (new); contract test property-view-tabs (new)."
         ]
+      },
+      {
+        "from": "1.39.0",
+        "to": "1.39.1",
+        "changes": [
+          "view-properties tabs follow-ups (desk R1): index.js LANDING_QUIET 1000, LANDING_MOST 10000, LANDING_ACTS; _landFeed(key) (a ResizeObserver on .sf-property-view-feed, the person's acts on the window ending it, the page's load), _holdFeedLanding (the requested heading back to the line by one instant scrollTo, clamped to what the scroller can reach, not the press's settling; else the spy's section taken quietly; the quiet wait restarted), _endFeedLanding (the place held as _feedHeld), _feedListsAnswered (no related sf-view of the feed still loading or not upgraded: WebKit has no scroll anchoring, so a list that grew after the landing pushed the section down), _feedCurrent (the spy's reading, shared); _spyFeed holds the landing instead of raising the event; load() holds a provisional landing at once and lands after the render, in place of the one scroll; selectSection quiet (a host write) lands, a person's choice ends the landing; disconnectedCallback ends it. Probe property-view-tabs-related (feed in place and in a panel: section at load, a person's wheel, Back; themes); probe property-view-set-fields presses its row controls without force and waits for the move; contract test property-view-tabs."
+        ]
       }
     ]
   },
@@ -2228,7 +2235,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "dc6fb83b29d5c5b31cbe372e27878a1718b103c755056e514baa8d12891c6f7d"
+        "sha256": "6f5acc0798ab4ab9fd272a0595f1c0b9c482b3362225e8888e001806d1e77c7f"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2292,7 +2299,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "a81e3693e5160fc4ad764ae2b2b5222a3b54a643f8c00f572995042f8d46e195"
+        "sha256": "9952f8cfa01514de316811ecdc5d0be85c1833b97f5add5381ba7f7f3b782d13"
       }
     ],
     "generated_runtime": []

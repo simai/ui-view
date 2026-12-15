@@ -127,6 +127,20 @@ try {
     await page.waitForTimeout(80);
   };
   const leave = async () => { await page.keyboard.press('Tab'); await page.waitForTimeout(200); };
+  // The rows' names as the inputs hold them, in order.
+  const rowNames = () => page.evaluate(() => [...document.querySelectorAll('#view [data-items="items"] .sf-view-items-row:not([data-totals])')]
+    .map((row) => row.querySelector('[data-column="name"] input')?.value ?? null));
+  // A row control pressed as a person does (no force: Playwright waits until
+  // the button stands still and is the one the press reaches), then the rows
+  // awaited until they show what the press does. Under load a forced press
+  // landed while the group drew again after the cell left before it, and was
+  // lost (property-view-set-fields red on 1.26.1 and 1.27.0 alike, desk
+  // 2026-12-14: «row-down» never moved the row, 3 s later); the next press
+  // then removed the wrong row.
+  const pressRow = async (selector, done) => {
+    await page.locator(selector).click();
+    return page.waitForFunction(done, null, {timeout: 5000, polling: 50}).then(() => true, () => false);
+  };
   const look = () => page.evaluate(() => {
     const view = document.getElementById('view');
     const save = view.querySelector('[data-action="save"]');
@@ -240,17 +254,20 @@ try {
       const recalculated = await look();
       check(at('rows: the computed cell and the total follow the typing'), recalculated.sums[0] === '133,32 ₽'
         && recalculated.total === '2 533,32 ₽', recalculated);
-      await page.locator(`${field('items')} [data-action="row-add"]`).click({force: true});
-      await page.waitForTimeout(200);
+      await pressRow(`${field('items')} [data-action="row-add"]`,
+        () => document.querySelectorAll('#view [data-items="items"] .sf-view-items-row:not([data-totals])').length === 3);
       const added = await look();
       check(at('rows: one added, and none past max_rows'), added.rows === 3 && added.add === true, added);
       await retype(`${field('items')} [data-row="2"] [data-column="name"] sf-input input`, 'Клей');
       await retype(`${field('items')} [data-row="2"] [data-column="qty"] sf-input input`, '1');
       await retype(`${field('items')} [data-row="2"] [data-column="price"] sf-input input`, '0,01');
       await leave();
-      await page.locator(`${field('items')} [data-row="0"] [data-action="row-down"]`).click({force: true});
-      await page.waitForTimeout(200);
-      await page.locator(`${field('items')} [data-row="0"] [data-action="row-remove"]`).click({force: true});
+      const before = await rowNames();
+      const down = await pressRow(`${field('items')} [data-row="0"] [data-action="row-down"]`,
+        () => document.querySelector('#view [data-items="items"] [data-row="0"] [data-column="name"] input')?.value === 'Тетрадь');
+      check(at('rows: «row-down» moves the first row down'), down, {before, after: await rowNames()});
+      await pressRow(`${field('items')} [data-row="0"] [data-action="row-remove"]`,
+        () => document.querySelectorAll('#view [data-items="items"] .sf-view-items-row:not([data-totals])').length === 2);
       await page.waitForTimeout(200);
       const moved = await look();
       check(at('rows: moved and removed'), moved.rows === 2 && moved.add === false && moved.sums[0] === '133,32 ₽', moved);

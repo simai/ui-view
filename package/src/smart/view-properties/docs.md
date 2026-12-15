@@ -735,6 +735,16 @@ left (Larena, the update-server cabinet).
   from the event and writes it back on the card it draws on return.
 - The section a first `group.load` answers (`answer_data.section`) is honoured
   too, before the section of the group it carries.
+- Read as the feed (the sections one after another: a page card or a panel
+  without `sections-as`), the card lands on the section it opens on and keeps
+  its heading at the line while the feed grows under it (the related lists
+  draw their rows after the card is ready) and while the browser restores its
+  own scroll position (WebKit does so late on Back). None of those scrolls
+  raises the event. The landing ends when the person acts (a wheel, a touch,
+  a key, a press), once the feed has stood still for a second after the page
+  loaded and its related lists answered, or after ten seconds; a scroll after
+  that is the person's turn
+  (since 1.39.1).
 
 A related group a section draws is one `sf-view` per record and group: each
 asks for its own port (`sf-host-port-request` with `{owner: "property-view",
