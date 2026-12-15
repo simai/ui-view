@@ -16,6 +16,39 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## 1.27.1 — 2026-12-15
+
+Over view 1.27.0 (`release/view-1.27.0` Bind 252d62c), the same SIMAI
+Framework pair `ui-1528362d8563` (ui-source `b11f57eed`), no port change,
+no new public name. The 1.27.0 acceptance's remarks R1 (the feed) and R2
+(a named composer list). `sf-view` 1.51.2, `sf-view-properties` 1.39.1.
+Evidence: ui-control `control/evidence/2026-12-14-view-tabs-followups`;
+acceptance `control/evidence/2026-12-14-view-tabs-followups-accept`;
+release `control/evidence/2026-12-15-view-1.27.1-release`. A patch of the
+set: both items make 1.27.0 keep what it already promised.
+
+- `sf-view-properties` 1.39.1: read as the feed (a page card or a panel
+  without `sections-as`), the card lands on the section it opens on
+  (attribute `section`, else the page's `#address`) and keeps it at the
+  line while the related lists grow under it and while the browser restores
+  its own scroll (WebKit, late on Back). None of those scrolls raises
+  `sf-view-properties-section`: before, a fresh load with
+  `section=licences` stayed on «Обзор», and Back in WebKit (and in a panel
+  at 768) raised `{section: "overview"}`. The landing ends when the person
+  acts (wheel, touch, key, press), once the feed has stood still for a
+  second after the page loaded and its related lists answered, or after
+  ten seconds.
+- `sf-view` 1.51.2: a list embedded in a composite (`port-group`) keeps its
+  history entry under its own name and the group,
+  `<preferences-key|collection|id>|port:<owner>:<record>:<group>`, so a
+  named list given another group opens it on its own page, search, sort
+  and filters (1.51.1 carried the old group's page to a list with a name).
+  A list without `port-group` keeps the key it had. Entries 1.51.1 wrote
+  for a named list with `port-group` are not read back after the upgrade.
+- Probes: `property-view-tabs-related` extended (R1, R2);
+  `property-view-set-fields` and `data-view-table-without-view` hardened
+  (the flaky waits of the 1.27.0 acceptance).
+
 ## 1.27.0 — 2026-12-14
 
 Over view 1.26.1 (`release/view-1.26.1` Bind d0abf6f), the same SIMAI
