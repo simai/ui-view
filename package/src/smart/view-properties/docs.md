@@ -664,47 +664,55 @@ real presses and typing).
 
 ## A save pressed again (since 1.40.0, port 1.24.0)
 
-A press of «Сохранить» or «Создать» is one attempt. With a host that
-declares `simai.property-view-port` 1.24.0 (accepted here before a pair
+A press of «Сохранить» or «Создать» is named by one client key. With a host
+that declares `simai.property-view-port` 1.24.0 (accepted here before a pair
 carries the edition, as 1.23.0 was: the declared contract stays the pair's),
-record.create, record.save and group.save carry `attempt`: 32 lowercase hex
+record.create, record.save and group.save carry `client_key`: 32 lowercase hex
 digits from `crypto.getRandomValues`, made by the component
-(`js/attempt.js`). It answers Larena T-039: a create retried after a lost
-answer made a second record, and a save retried after a lost answer was
-refused by the revision the first save had already moved.
+(`js/client-key.js`). The name is the one every SIMAI port gives the client's
+idempotency key (backend data standard D15; sf.data SPEC 8.3 calls it `key`).
+It answers Larena T-039: a create retried after a lost answer made a second
+record, and a save retried after a lost answer was refused by the revision the
+first save had already moved.
 
 - The same values sent again to the same place while the outcome is not
   known -- the host threw (a network error), answered `unavailable`, or the
-  answer never reached the card -- go as the same attempt.
+  answer never reached the card -- go with the same client key.
 - An answer that says what happened (`applied`, `conflict`, `refused`,
-  `confirm_required` included) ends the attempt; the next press is a new one,
-  even with the same values. A confirmed save raised again with the digest is
-  a new attempt, and a press again after its answer was lost reuses that one.
+  `confirm_required` included) ends the client key; the next press is a new
+  one, even with the same values. A confirmed save raised again with the digest
+  has a new client key, and a press again after its answer was lost reuses
+  that one.
 - Any change of a value, of the place (record, collection, section, group) or
-  of the reason is a new attempt, even a value put back to what it was.
+  of the reason is a new client key, even a value put back to what it was.
 - The revision and the confirmation digest are not part of what identifies
-  an attempt, and nothing about the revision check changes: a real conflict
+  a client key, and nothing about the revision check changes: a real conflict
   is still the owner's answer.
+- A press while the same save is still on its way sends nothing: a double
+  click or Enter twice is one request, on every host edition. A host that has
+  not answered within 10 seconds no longer holds the button: a press then goes
+  again, with the same client key.
 
-`attempt` is optional. A host that ignores it behaves as before; a host on an
-earlier edition gets no `attempt` at all (its payloads are closed). A host
-that answers a repeated attempt with what the first one did declares the
-capability `attempt-replay`: the component behaves the same with or without
-it, and the capability tells a reader of the host (and a test kit) that a
-press again after a lost answer is safe. What a backend does with it:
+`client_key` is optional. A host that ignores it behaves as before; a host on
+an earlier edition gets no `client_key` at all (its payloads are closed). A
+host that answers a repeated client key with what the first request did
+declares the capability `client-key-replay`: the component behaves the same
+with or without it, and the capability tells a reader of the host (and a test
+kit) that a press again after a lost answer is safe. What a backend does with
+it:
 
-1. Accept `payload.attempt` only as 32 lowercase hex digits
+1. Accept `payload.client_key` only as 32 lowercase hex digits
    (`^[0-9a-f]{32}$`); anything else is `refused` with reason
    `record_invalid` (or the host's own validation reason), nothing written.
-2. Key the replay by the person, the intent and the attempt; keep the first
-   applied answer (record_id, revision, record) for a time at least as long
-   as a person might press again (minutes, not seconds).
-3. A repeated attempt answers the stored answer, without writing and without
-   comparing the revision again: the save came with the revision the person
-   saw, which the first save already moved.
-4. A repeated attempt with other values than the first is `refused` (reason
-   `attempt_reused`): the component never sends one, so it is a broken
-   client.
+2. Key the replay by the person, the intent and the client key; keep the
+   first applied answer (record_id, revision, record). The host keeps a key at
+   least 24 hours (sf.data SPEC 8.3).
+3. A repeated client key answers the stored answer, without writing and
+   without comparing the revision again: the save came with the revision the
+   person saw, which the first save already moved.
+4. A repeated client key with other values than the first is `refused`
+   (reason `client_key_reused`, sf.data's `key-reused`): the component never
+   sends one, so it is a broken client.
 5. Without replay handling a host treats every request as new, as before.
 
 ## Conditional fields

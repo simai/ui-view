@@ -38,7 +38,7 @@ import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
-import {SaveAttempts} from "./js/attempt.js";
+import {SaveKeys} from "./js/client-key.js";
 
 // Whether the page's sheets hold SIMAI Framework's own ground for the sticky
 // tab strip (component.tabs 1.5.4, group build 15: the strip reads
@@ -480,9 +480,10 @@ class SfPropertyView extends PropertyViewElement {
         this.arrangementEntered = null;
         this.resetAsked = false;
         this.epoch = 0;
-        // The attempt of the save being made (port 1.24.0, js/attempt.js): the
-        // same values pressed again after a lost answer go as the same attempt.
-        this.saveAttempts = new SaveAttempts();
+        // The client key of the save being made (port 1.24.0, js/client-key.js):
+        // the same values pressed again after a lost answer go with the same key,
+        // and a press while the same save is on its way sends nothing.
+        this.saveKeys = new SaveKeys();
         // Reading by group (port 1.15.0, capability group-load): the revision of
         // the record each group's fields were read at. A group read at another
         // revision than the record's now is read again the next time it is shown;
@@ -4416,8 +4417,8 @@ class SfPropertyView extends PropertyViewElement {
         const held = this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined;
         if (value === undefined || stored) this.changed.delete(key);
         else this.changed.set(key, value);
-        // Any change of a value is a new attempt, even one put back later.
-        if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveAttempts.forget();
+        // Any change of a value is a new client key, even one put back later.
+        if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
         this.errors.delete(key);
         // A confirmation described the save as it stood; an entry changed after
         // it is a different save, and the question goes until save is pressed again.
@@ -4731,17 +4732,30 @@ class SfPropertyView extends PropertyViewElement {
         this.requestComponentUpdate("switch");
     }
 
-    // The attempt of a save (port 1.24.0; Larena T-039): record.create,
-    // record.save and group.save carry `attempt`, 32 lowercase hex digits, so a
-    // host can answer a press again after a lost answer with what the first
-    // press did. The same values sent again while the outcome is unknown go as
-    // the same attempt; an answer that says what happened, or any change of
-    // what is sent, makes the next one new (js/attempt.js). A host on an
-    // earlier edition gets no attempt: its payloads are closed.
-    _withAttempt(intent, payload) {
-        if (!versionAtLeast(this.hostPort?.version, "1.24.0")) return {payload, attempt: null};
-        const attempt = this.saveAttempts.take(intent, payload);
-        return {payload: {...payload, attempt}, attempt};
+    // The client key of a save (port 1.24.0; Larena T-039; data standard
+    // D15): record.create, record.save and group.save carry `client_key`, 32
+    // lowercase hex digits, so a host can answer a press again after a lost
+    // answer with what the first press did. The same values sent again while
+    // the outcome is unknown go with the same key; an answer that says what
+    // happened, or any change of what is sent, makes the next one new
+    // (js/client-key.js). A host on an earlier edition gets no key: its
+    // payloads are closed.
+    _withClientKey(intent, payload) {
+        if (!versionAtLeast(this.hostPort?.version, "1.24.0")) return {payload, clientKey: null};
+        const clientKey = this.saveKeys.take(intent, payload);
+        return {payload: {...payload, client_key: clientKey}, clientKey};
+    }
+
+    // A save raised and marked as on its way until its answer (or none) is
+    // back: a press of the same save meanwhile sends nothing (the busy guard,
+    // js/client-key.js).
+    async _raiseSave(intent, payload, options) {
+        const done = this.saveKeys.begin(intent, payload);
+        try {
+            return await this._raise(intent, payload, options);
+        } finally {
+            done();
+        }
     }
 
     async saveGroup({confirm = null} = {}) {
@@ -4766,9 +4780,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!Object.keys(values).length) return null;
         if (!this._checkReason()) return null;
         const reasonPayload = this._reasonPayload();
-        this.confirmation = null;
-        const epoch = ++this.epoch;
-        const {payload, attempt} = this._withAttempt("group.save", {
+        const request = {
             record_id: this.recordId || null,
             collection: this.collection || null,
             section: target.section,
@@ -4777,9 +4789,15 @@ class SfPropertyView extends PropertyViewElement {
             revision: this.record?.revision ?? null,
             ...reasonPayload,
             ...(confirm ? {confirm} : {}),
-        });
-        const answer = await this._raise("group.save", payload, {stale: () => epoch !== this.epoch});
-        if (attempt) this.saveAttempts.settle(attempt, answer);
+        };
+        // A press while this same save is on its way sends nothing: a double
+        // click or Enter twice is one request, and the first answer is kept.
+        if (this.saveKeys.pending("group.save", request)) return null;
+        this.confirmation = null;
+        const epoch = ++this.epoch;
+        const {payload, clientKey} = this._withClientKey("group.save", request);
+        const answer = await this._raiseSave("group.save", payload, {stale: () => epoch !== this.epoch});
+        if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
         if (this._askedToConfirm(answer)) return answer;
         if (this._refusedForReason(answer)) return answer;
@@ -4845,10 +4863,8 @@ class SfPropertyView extends PropertyViewElement {
         if (!creating && !Object.keys(values).length) return null;
         if (!creating && !this._checkReason()) return null;
         const reasonPayload = creating ? {} : this._reasonPayload();
-        this.confirmation = null;
-        const epoch = ++this.epoch;
         const intent = creating ? "record.create" : "record.save";
-        const {payload, attempt} = this._withAttempt(intent, creating
+        const request = creating
             ? {
                 collection: this.collection || null,
                 values,
@@ -4860,9 +4876,14 @@ class SfPropertyView extends PropertyViewElement {
                 revision: this.record?.revision ?? null,
                 ...reasonPayload,
                 ...(confirm ? {confirm} : {}),
-            });
-        const answer = await this._raise(intent, payload, {stale: () => epoch !== this.epoch});
-        if (attempt) this.saveAttempts.settle(attempt, answer);
+            };
+        // A press while this same save is on its way sends nothing (as above).
+        if (this.saveKeys.pending(intent, request)) return null;
+        this.confirmation = null;
+        const epoch = ++this.epoch;
+        const {payload, clientKey} = this._withClientKey(intent, request);
+        const answer = await this._raiseSave(intent, payload, {stale: () => epoch !== this.epoch});
+        if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
         // A create is not confirmed: record.create carries no digest.
         if (!creating && this._askedToConfirm(answer)) return answer;

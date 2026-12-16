@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Usage: node this-file /absolute/path/to/output
 // simai.property-view-port 1.24.0 (Larena T-039), measured on the built bytes by
-// real clicks and typing: a press of Save or Create is one attempt, 32
-// lowercase hex digits, sent on group.save, record.save and record.create. The
-// host writes and then loses its answer (it throws a network error once); the
-// person presses again and the same attempt reaches the host, which answers it
-// with what the first press did -- one write, one record, no conflict with
-// itself. A value changed after an error goes as a new attempt; the next save
-// after an applied one is a new attempt; a 1.23.0 host gets no attempt at all.
+// real clicks and typing: a press of Save or Create is named by one client
+// key, 32 lowercase hex digits, sent as client_key on group.save, record.save
+// and record.create. The host writes and then loses its answer (it throws a
+// network error once); the person presses again and the same client key
+// reaches the host, which answers it with what the first press did -- one
+// write, one record, no conflict with itself. A value changed after an error
+// goes with a new client key; the next save after an applied one has a new
+// one; a double click while the save is on its way sends one request; a
+// 1.23.0 host gets no client_key at all.
 // Each case at 1440 light, 768 light and 390 dark; PROBE_LOADS (default 1)
 // repeats every case on a fresh page.
 import {resolve, join} from 'node:path';
@@ -61,28 +63,30 @@ const open = async ({mode, version, viewport}) => {
   await page.waitForFunction(() => customElements.get('sf-view-properties'), null, {timeout: 8000});
   await page.evaluate(({mode, version}) => {
     // The data's owner: one record, its revision, and the answers it gave per
-    // attempt (attempt-replay). `lose` makes the next save write and then throw,
-    // as an answer lost on the network; `fail` throws before writing.
-    window.db = {revision: '8', title: 'Альфа', records: 0, writes: 0, replays: {}, lose: false, fail: false};
+    // client key (client-key-replay). `lose` makes the next save write and then
+    // throw, as an answer lost on the network; `fail` throws before writing;
+    // `delay` answers after that many ms.
+    window.db = {revision: '8', title: 'Альфа', records: 0, writes: 0, replays: {}, lose: false, fail: false, delay: 0};
     window.asked = [];
     const record = (empty) => ({record_id: empty ? null : 'client-1', collection: 'clients', revision: empty ? null : window.db.revision,
       label: 'Клиент', actions: empty ? [] : ['record.edit'],
       sections: [{key: 'main', label: 'Основное', groups: [{key: 'about', label: 'О клиенте', fields: [
         {key: 'title', label: 'Название', propertyType: 'string', value: empty ? null : window.db.title}]}]}]});
     window.host = {
-      version, capabilities: ['attempt-replay'],
+      version, capabilities: ['client-key-replay'],
       async raise(intent, payload) {
         if (intent === 'record.load') return {answer: 'applied', record: record(payload?.mode === 'create')};
         if (!['group.save', 'record.save', 'record.create'].includes(intent)) return {answer: 'unavailable', reason: 'unknown-intent'};
-        window.asked.push({intent, attempt: Object.hasOwn(payload, 'attempt') ? payload.attempt : '(none)',
+        window.asked.push({intent, key: Object.hasOwn(payload, 'client_key') ? payload.client_key : '(none)',
           revision: payload.revision ?? null, title: payload.values?.title ?? null});
         const db = window.db;
+        if (db.delay) await new Promise((done) => setTimeout(done, db.delay));
         if (db.fail) {
           db.fail = false;
           throw new TypeError('Failed to fetch');
         }
-        // attempt-replay: a repeated attempt answers what the first one did.
-        if (payload.attempt && db.replays[payload.attempt]) return db.replays[payload.attempt];
+        // client-key-replay: a repeated client key answers what the first one did.
+        if (payload.client_key && db.replays[payload.client_key]) return db.replays[payload.client_key];
         let answer;
         if (intent === 'record.create') {
           db.records += 1;
@@ -97,7 +101,7 @@ const open = async ({mode, version, viewport}) => {
           answer = {answer: 'applied', record: record(false), revision: db.revision};
         }
         db.writes += 1;
-        if (payload.attempt) db.replays[payload.attempt] = answer;
+        if (payload.client_key) db.replays[payload.client_key] = answer;
         if (db.lose) {
           db.lose = false;
           throw new TypeError('Failed to fetch');
@@ -161,17 +165,17 @@ const run = async ({mode, viewport, load}) => {
   await press(page);
   const lost = await look(page);
   result.lost = lost;
-  const first = lost.asked[0]?.attempt;
+  const first = lost.asked[0]?.key;
   if (lost.asked.length !== 1 || lost.asked[0].intent !== intentOf[mode] || !HEX.test(first ?? '') || lost.db.writes !== 1) {
-    note({case: `${label}: the first press carries a 32-hex attempt and the host writes once`, got: lost});
+    note({case: `${label}: the first press carries a 32-hex client_key and the host writes once`, got: lost});
   }
-  // 2. Pressed again with the same values: the same attempt, answered by the replay.
+  // 2. Pressed again with the same values: the same client key, answered by the replay.
   await press(page);
   const again = await look(page);
   result.again = again;
-  if (again.asked.length !== 1 || again.asked[0].attempt !== first || again.db.writes !== 1
+  if (again.asked.length !== 1 || again.asked[0].key !== first || again.db.writes !== 1
       || (mode === 'create' ? again.db.records !== 1 : again.db.revision !== '9') || again.alert.length) {
-    note({case: `${label}: pressed again after a lost answer, the same attempt reaches the host and nothing is written twice`, got: again, first});
+    note({case: `${label}: pressed again after a lost answer, the same client key reaches the host and nothing is written twice`, got: again, first});
   }
   if (mode === 'create') {
     // The created record is shown as any record: read in auto, with its edit
@@ -180,8 +184,8 @@ const run = async ({mode, viewport, load}) => {
     const held = await page.evaluate(() => ({mode: document.getElementById('v').getAttribute('mode'), id: document.getElementById('v').record?.record_id ?? null}));
     if (!shown || held.mode !== 'auto' || held.id !== 'client-1') note({case: `${label}: the created record is shown with its edit`, got: {again, held, shown}});
   }
-  // 3. After the applied answer the next save is a new attempt; a network error
-  //    before the write keeps it; a changed value makes a new one.
+  // 3. After the applied answer the next save has a new client key; a network
+  //    error before the write keeps it; a changed value makes a new one.
   if (mode === 'create') await page.evaluate(() => { window.asked.length = 0; });
   if (!await startEdit(page, mode === 'create' ? 'auto' : mode)) {
     note({case: `${label}: the record offers its edit after the save`, got: await look(page)});
@@ -194,32 +198,47 @@ const run = async ({mode, viewport, load}) => {
   await press(page);
   const failed = await look(page);
   result.failed = failed;
-  const third = failed.asked[0]?.attempt;
+  const third = failed.asked[0]?.key;
   if (failed.asked.length !== 1 || !HEX.test(third ?? '') || third === first) {
-    note({case: `${label}: the save after an applied one is a new attempt`, got: failed, first});
+    note({case: `${label}: the save after an applied one has a new client key`, got: failed, first});
   }
   await type(page, 'Дельта');
   await press(page);
   const changed = await look(page);
   result.changed = changed;
-  const fourth = changed.asked[0]?.attempt;
+  const fourth = changed.asked[0]?.key;
   if (changed.asked.length !== 1 || !HEX.test(fourth ?? '') || fourth === third || changed.db.title !== 'Дельта') {
-    note({case: `${label}: a value changed after an error is a new attempt, and it is applied`, got: changed, third});
+    note({case: `${label}: a value changed after an error has a new client key, and it is applied`, got: changed, third});
+  }
+  // 4. A double click while the save is on its way: one request (the busy guard).
+  if (await startEdit(page, mode === 'create' ? 'auto' : mode)) {
+    await type(page, 'Эпсилон');
+    await page.evaluate(() => { window.db.delay = 1200; });
+    await page.locator('#v [data-action="save"], #v [data-action="create"]').first().dblclick();
+    await page.waitForTimeout(1900);
+    await page.evaluate(() => { window.db.delay = 0; });
+    const twice = await look(page);
+    result.twice = twice;
+    if (twice.asked.length !== 1 || !HEX.test(twice.asked[0]?.key ?? '') || twice.asked[0].key === fourth || twice.db.title !== 'Эпсилон') {
+      note({case: `${label}: a double click while the save is on its way sends one request`, got: twice, fourth});
+    }
+  } else {
+    note({case: `${label}: the record offers its edit before the double click`, got: await look(page)});
   }
   if (errors.length) note({case: `${label}: console clean`, got: errors});
   await page.close();
   return result;
 };
 
-// A host on 1.23.0 gets no attempt: its payloads are closed.
+// A host on 1.23.0 gets no client_key: its payloads are closed.
 const legacy = async ({mode, viewport}) => {
   const {page, errors} = await open({mode, version: '1.23.0', viewport});
   if (!await startEdit(page, mode)) note({case: `${intentOf[mode]} on a 1.23.0 host: the record offers its edit`});
   await type(page, 'Бета');
   await press(page);
   const got = await look(page);
-  if (got.asked.length !== 1 || got.asked[0].attempt !== '(none)' || got.db.writes !== 1) {
-    note({case: `${intentOf[mode]} on a 1.23.0 host carries no attempt`, got});
+  if (got.asked.length !== 1 || got.asked[0].key !== '(none)' || got.db.writes !== 1) {
+    note({case: `${intentOf[mode]} on a 1.23.0 host carries no client_key`, got});
   }
   if (errors.length) note({case: `${intentOf[mode]} on a 1.23.0 host: console clean`, got: errors});
   await page.close();
@@ -243,4 +262,4 @@ if (failures.length) {
   console.error(JSON.stringify(failures, null, 2));
   process.exit(1);
 }
-console.log(`PROPERTY_VIEW_SAVE_ATTEMPT_OK ${results.length} runs, ${LOADS} load(s)`);
+console.log(`PROPERTY_VIEW_SAVE_CLIENT_KEY_OK ${results.length} runs, ${LOADS} load(s)`);

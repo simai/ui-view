@@ -136,7 +136,7 @@ test('9: versions journalled; ports 1.23.0 and 1.17.0 accepted', () => {
   // manifest's host_port.supported_versions (a 1.23.0 / 1.17.0 host was refused).
   const propertiesCode = read('src/smart/view-properties/index.js');
   const viewCode = read('src/smart/view/index.js');
-  // 1.24.0 joined after it (the attempt of a save, Larena T-039).
+  // 1.24.0 joined after it (the client key of a save, Larena T-039).
   assert.match(propertiesCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.22\.1", "1\.23\.0"(, "1\.24\.0")?\];/u);
   assert.match(viewCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.16\.0", "1\.17\.0"\];/u);
   assert.ok(properties['x-port'].supports.includes('1.23.0'));
