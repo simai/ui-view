@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.45.1",
+  "version": "1.45.4",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3191,6 +3191,13 @@
         "changes": [
           "view 1.26.1: index.js renderFilterControl passes the renderer's third argument, selected, to renderFilterOption (it was (item, option) => renderFilterOption(item, option), so the selection was a new empty Set at every row). Probe view-history-state scenario filter (real ticks in the tag's menu); contract test view-history-state."
         ]
+      },
+      {
+        "from": "1.45.1",
+        "to": "1.45.4",
+        "changes": [
+          "js/templates/default.css: in the forced-colors block, :is(sf-view-table, sf-table) .sf-table-scroll tbody tr[data-selected] > [data-sf-pinned] takes background-color Highlight and color HighlightText (the pinned rule's background-color: inherit outranked tbody tr[data-selected] > td). Numbered above ui-pro's copy sf-view-table 1.45.3 (fix/sf-view-table-focus-ring, the same rule byte for byte), the highest of simai/ui-view and simai/ui-pro. Probe table-row-focus-ring (forced colours, selected and focused row, pinned cells; Chromium and Firefox)."
+        ]
       }
     ]
   },
@@ -3208,7 +3215,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "1962f8f66c717d4603949bda12e31db98ffca197afeb3b54972bf2a3dec7239d"
+        "sha256": "5efe63e8ab4063cf2a09c875003d5897cbfc27083b322098a83c608bc8c3ca0b"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

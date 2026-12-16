@@ -473,6 +473,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.45.4",
+      "recorded_on": "2026-12-16",
+      "change": "patch",
+      "consumer": "Nothing to change. In forced colours (Windows high contrast) a row that is both selected and keyboard-focused shows its focus ring along the whole row again: each cell draws its share of the ring in the cell's colour, HighlightText on a selected row, and the row's pinned cells (the box, the settings column, the pinned title, a column pinned at the end) kept the Canvas background, so the ring there was white on white (black on black in a dark scheme) and the row's start edge had none. The pinned cells of a selected row now take Highlight and HighlightText as its other cells do, which also shows the selection on them. Present since the ring was drawn by the cells (2026-11-14); found by the desk acceptance of ui-pro's copy (2026-12-16).",
+      "summary": "js/templates/default.css: in the forced-colors block, :is(sf-view-table, sf-table) .sf-table-scroll tbody tr[data-selected] > [data-sf-pinned] takes background-color Highlight and color HighlightText (the pinned rule's background-color: inherit outranked tbody tr[data-selected] > td). Numbered above ui-pro's copy sf-view-table 1.45.3 (fix/sf-view-table-focus-ring, the same rule byte for byte), the highest of simai/ui-view and simai/ui-pro. Probe table-row-focus-ring (forced colours, selected and focused row, pinned cells; Chromium and Firefox).",
+      "evidence": "control/evidence/2026-12-16-sf-view-table-focus-ring/round2/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.45.1",
       "recorded_on": "2026-12-10",
       "change": "patch",
