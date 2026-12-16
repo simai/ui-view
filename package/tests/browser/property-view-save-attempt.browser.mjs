@@ -137,11 +137,15 @@ const press = async (page) => {
   await page.locator('#v [data-action="save"], #v [data-action="create"]').first().click();
   await page.waitForTimeout(500);
 };
+// False when the record offers no edit (a mutant, a created record not shown):
+// the case is noted rather than the probe stopped by a timeout.
 const startEdit = async (page, mode) => {
-  if (mode === 'auto') {
-    await page.locator('#v [data-action="edit"]').first().click();
-    await page.waitForTimeout(200);
-  }
+  if (mode !== 'auto') return true;
+  const edit = page.locator('#v [data-action="edit"]').first();
+  if (!await edit.waitFor({timeout: 4000}).then(() => true, () => false)) return false;
+  await edit.click();
+  await page.waitForTimeout(200);
+  return true;
 };
 
 const intentOf = {auto: 'group.save', edit: 'record.save', create: 'record.create'};
@@ -151,7 +155,7 @@ const run = async ({mode, viewport, load}) => {
   const {page, errors} = await open({mode, version: '1.24.0', viewport});
   const result = {label};
   // 1. A press whose answer is lost: the host wrote, then threw.
-  await startEdit(page, mode);
+  if (!await startEdit(page, mode)) note({case: `${label}: the record offers its edit`});
   await type(page, 'Бета');
   await page.evaluate(() => { window.db.lose = true; });
   await press(page);
@@ -179,7 +183,12 @@ const run = async ({mode, viewport, load}) => {
   // 3. After the applied answer the next save is a new attempt; a network error
   //    before the write keeps it; a changed value makes a new one.
   if (mode === 'create') await page.evaluate(() => { window.asked.length = 0; });
-  await startEdit(page, mode === 'create' ? 'auto' : mode);
+  if (!await startEdit(page, mode === 'create' ? 'auto' : mode)) {
+    note({case: `${label}: the record offers its edit after the save`, got: await look(page)});
+    if (errors.length) note({case: `${label}: console clean`, got: errors});
+    await page.close();
+    return result;
+  }
   await type(page, 'Гамма');
   await page.evaluate(() => { window.db.fail = true; });
   await press(page);
@@ -205,7 +214,7 @@ const run = async ({mode, viewport, load}) => {
 // A host on 1.23.0 gets no attempt: its payloads are closed.
 const legacy = async ({mode, viewport}) => {
   const {page, errors} = await open({mode, version: '1.23.0', viewport});
-  await startEdit(page, mode);
+  if (!await startEdit(page, mode)) note({case: `${intentOf[mode]} on a 1.23.0 host: the record offers its edit`});
   await type(page, 'Бета');
   await press(page);
   const got = await look(page);
