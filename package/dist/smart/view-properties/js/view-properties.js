@@ -361,7 +361,14 @@ const WIDE_MEDIA_QUERY = "(min-width: 48rem)"; // How a record's sections are re
 // width class (wide, phone) in the browser.
 
 const SECTIONS_VIEWS = ["auto", "feed", "single"];
-const FEED_MOST = 8; // The Framework's preferences store (SF.Preferences, the bundled copy where a
+const FEED_MOST = 8; // Landing on a section in the feed (1.39.1): the card keeps the section it
+// opened on at the line until the feed has stood still this long after the
+// page loaded, the person acts, or LANDING_MOST passes.
+
+const LANDING_QUIET = 1000;
+const LANDING_MOST = 10000; // What a person does that ends the landing: after it, a scroll is theirs.
+
+const LANDING_ACTS = ["wheel", "touchstart", "keydown", "pointerdown", "mousedown"]; // The Framework's preferences store (SF.Preferences, the bundled copy where a
 // page has none): one way to keep what a person chooses about a look.
 
 const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default()); // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
@@ -1870,7 +1877,18 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _spyFeed() {
-    if (!this.sectionsFeed || this._feedJumping) return;
+    if (!this.sectionsFeed || this._feedJumping) return; // While the card lands on the section it opened on, a scroll is the
+    // browser's (its scroll restored late, WebKit) or the card's own (the
+    // related lists drawing their rows): the section is brought back to
+    // the line and no turn is said (1.39.1, desk R1).
+
+    if (this._feedLanding) {
+      this._holdFeedLanding({
+        spied: true
+      });
+
+      return;
+    }
 
     const scroller = this._feedScroller();
 
@@ -1884,16 +1902,9 @@ class SfPropertyView extends PropertyViewElement {
 
     if (this._feedHeld && Math.abs(at - this._feedHeld.at) <= 2) return;
     this._feedHeld = null;
-    const line = this._feedLine(scroller) + 2;
-    let current = headings[0];
 
-    for (const heading of headings) {
-      if (heading.getBoundingClientRect().top <= line) current = heading;
-    }
+    const key = this._feedCurrent();
 
-    const end = page ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2 : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-    if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
-    const key = current?.getAttribute("data-feed-section");
     if (!key || key === this.selectedSection) return;
     const previous = this.selectedSection;
     this.selectedSection = key;
@@ -1926,6 +1937,183 @@ class SfPropertyView extends PropertyViewElement {
     target.addEventListener("scroll", this._onFeedScroll, {
       passive: true
     });
+  } // The feed opens on a section: the one the host asked for (attribute
+  // section), the one the address names, else none (the first, or where
+  // the browser restores the page). The heading is brought to the line and
+  // kept there while the feed grows under it (the related lists draw their
+  // rows after the card is ready, so the first scroll could not reach it)
+  // and while the browser restores its own scroll position (WebKit does so
+  // about half a second after the card is ready). None of those scrolls is
+  // the person's turn: no sf-view-properties-section is raised for them.
+  // The landing ends when the person acts (a wheel, a touch, a key, a
+  // press), once the feed has stood still LANDING_QUIET after the page
+  // loaded and its related lists answered, or at LANDING_MOST.
+
+
+  _landFeed(key) {
+    this._endFeedLanding();
+
+    if (!this.sectionsFeed) return;
+    const landing = {
+      key: key ? String(key) : null,
+      timer: 0,
+      observer: null,
+      acts: null
+    };
+    this._feedLanding = landing;
+
+    const end = () => this._endFeedLanding();
+
+    const options = {
+      capture: true,
+      passive: true
+    };
+
+    for (const type of LANDING_ACTS) globalThis.addEventListener?.(type, end, options);
+
+    landing.acts = () => {
+      for (const type of LANDING_ACTS) globalThis.removeEventListener?.(type, end, options);
+    };
+
+    landing.most = setTimeout(end, LANDING_MOST);
+    const root = this.panel ? this.panelContent?.() : this;
+    const feed = root?.querySelector?.(".sf-property-view-feed");
+
+    if (feed && globalThis.ResizeObserver) {
+      landing.observer = new ResizeObserver(() => this._holdFeedLanding());
+      landing.observer.observe(feed);
+    }
+
+    if (globalThis.document?.readyState !== "complete") {
+      landing.loaded = () => this._holdFeedLanding();
+
+      globalThis.addEventListener?.("load", landing.loaded, {
+        once: true
+      });
+    }
+
+    this._holdFeedLanding();
+  } // The feed moved or grew while landing: the section goes back to the
+  // line (when one was asked for), or the spy's section is taken quietly
+  // (when none was: the browser restored the place the person left), and
+  // the quiet wait starts again.
+
+
+  _holdFeedLanding({
+    spied = false
+  } = {}) {
+    const landing = this._feedLanding;
+    if (!landing) return;
+
+    if (!this.isConnected || !this.sectionsFeed) {
+      this._endFeedLanding();
+
+      return;
+    }
+
+    clearTimeout(landing.timer);
+
+    if (landing.key) {
+      const scroller = this._feedScroller();
+
+      const heading = this._feedHeadings().find(node => node.getAttribute("data-feed-section") === landing.key);
+
+      if (this.selectedSection !== landing.key) {
+        this.selectedSection = landing.key;
+        this.requestComponentUpdate("section-landing");
+      } // Straight there, without the press's settling (_scrollToSection
+      // waits up to 3 s for a scroll that cannot happen yet, while the
+      // feed is still too short to reach the section).
+
+
+      if (scroller && heading && !this._feedJumping) {
+        const first = heading === this._feedHeadings()[0];
+
+        const page = scroller === globalThis.document?.scrollingElement;
+        const at = page ? globalThis.scrollY : scroller.scrollTop;
+        const most = page ? globalThis.document.documentElement.scrollHeight - globalThis.innerHeight : scroller.scrollHeight - scroller.clientHeight;
+        const top = Math.min(Math.max(0, most), first ? 0 : Math.max(0, at + heading.getBoundingClientRect().top - this._feedLine(scroller)));
+        if (Math.abs(top - at) > 2) (page ? globalThis : scroller).scrollTo?.({
+          top,
+          behavior: "instant"
+        });
+      }
+    } else if (spied) {
+      const key = this._feedCurrent();
+
+      if (key && key !== this.selectedSection) {
+        this.selectedSection = key;
+
+        this._writeSectionAddress(key);
+
+        this.requestComponentUpdate("section-spy");
+      }
+    }
+
+    landing.timer = setTimeout(() => {
+      if (globalThis.document?.readyState !== "complete" || this._feedJumping || !this._feedListsAnswered()) {
+        this._holdFeedLanding();
+
+        return;
+      }
+
+      this._endFeedLanding();
+    }, LANDING_QUIET);
+  } // Whether every related list the feed draws has its answer (an sf-view
+  // still loading, or not yet upgraded, grows the feed when its rows and
+  // its foot come). WebKit has no scroll anchoring: a list above the
+  // section that grows after the landing ended pushed the section down.
+
+
+  _feedListsAnswered() {
+    const root = this.panel ? this.panelContent?.() : this;
+    const lists = [...(root?.querySelectorAll?.(".sf-property-view-feed sf-view") ?? [])];
+    return lists.every(list => {
+      const state = list.getAttribute("data-state");
+      return Boolean(state) && state !== "loading";
+    });
+  }
+
+  _endFeedLanding() {
+    const landing = this._feedLanding;
+    if (!landing) return;
+    this._feedLanding = null;
+    clearTimeout(landing.timer);
+    clearTimeout(landing.most);
+    landing.observer?.disconnect();
+    landing.acts?.();
+    if (landing.loaded) globalThis.removeEventListener?.("load", landing.loaded); // Where the landing left the feed is where it rests: the spy takes
+    // over once it moves from there.
+
+    const scroller = landing.key ? this._feedScroller() : null;
+
+    if (scroller) {
+      const page = scroller === globalThis.document?.scrollingElement;
+      this._feedHeld = {
+        key: landing.key,
+        at: page ? globalThis.scrollY : scroller.scrollTop
+      };
+    }
+  } // The section whose heading has reached the line (the spy's reading).
+
+
+  _feedCurrent() {
+    const scroller = this._feedScroller();
+
+    const headings = this._feedHeadings();
+
+    if (!scroller || !headings.length) return null;
+    const page = scroller === globalThis.document?.scrollingElement;
+    const line = this._feedLine(scroller) + 2;
+    let current = headings[0];
+
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= line) current = heading;
+    }
+
+    const end = page ? globalThis.innerHeight + globalThis.scrollY >= scroller.scrollHeight - 2 : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+    if (end && scroller.scrollTop > 0) current = headings[headings.length - 1];
+    return current?.getAttribute("data-feed-section") ?? null;
   } // A press in the column or the jump list: the section's heading comes to
   // the line; the spy waits until the scroll ends.
 
@@ -3509,6 +3697,9 @@ class SfPropertyView extends PropertyViewElement {
     this._feedWatched?.removeEventListener?.("scroll", this._onFeedScroll);
     this._feedWatched = null;
     clearTimeout(this._feedJumpTimer);
+
+    this._endFeedLanding();
+
     this._offEveryRender = null;
     this._panelWasOpen = false; // The settings surface listens on the document, so a panel that goes away
     // while it is open takes that listener with it.
@@ -4627,17 +4818,22 @@ class SfPropertyView extends PropertyViewElement {
       // the record is the page.
       const addressed = requested || answered ? null : this._sectionFromAddress();
       this.selectedSection = requested ?? (answered ? String(answered.key) : addressed ?? (this.sections.length ? String(this.sections[0].key) : null));
-      const shown = requested ?? addressed;
+      const shown = requested ?? addressed; // Read as the feed, the card lands on that section (or, with
+      // none, takes the browser's restored place quietly): 1.39.1.
+      // Held from now: a scroll before the feed is drawn is not a turn.
 
-      if (shown && this.sectionsFeed) {
-        this.whenRendered?.(() => requestAnimationFrame(() => this._scrollToSection(shown, {
-          smooth: false
-        })), {
-          next: true
-        });
-      } // A card of levels (a narrow side panel) opens the requested
+      if (this.sectionsFeed) {
+        this._endFeedLanding();
+
+        this._feedLanding = {
+          key: shown ? String(shown) : null
+        };
+      }
+
+      this.whenRendered?.(() => requestAnimationFrame(() => this._landFeed(shown)), {
+        next: true
+      }); // A card of levels (a narrow side panel) opens the requested
       // section itself, not the list of sections above it.
-
 
       if (requested && this.sectionsLayout === "level") this.phoneSection = requested;
     }
@@ -5297,11 +5493,20 @@ class SfPropertyView extends PropertyViewElement {
     // scrolls its heading to the line under the head.
 
     if (this.sectionsFeed) {
-      this._writeSectionAddress(this.selectedSection);
+      this._writeSectionAddress(this.selectedSection); // The host wrote it (quiet): the card lands on it as at opening;
+      // the person chose it: it scrolls there, and the spy follows.
 
-      this.whenRendered?.(() => this._scrollToSection(this.selectedSection), {
+
+      const key = this.selectedSection;
+      if (quiet) this.whenRendered?.(() => this._landFeed(key), {
         next: true
-      });
+      });else {
+        this._endFeedLanding();
+
+        this.whenRendered?.(() => this._scrollToSection(key), {
+          next: true
+        });
+      }
     } // A section that starts reads the groups it has not read at this
     // revision (port 1.15.0, group-load).
 
@@ -12596,7 +12801,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.39.0","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.39.1","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
