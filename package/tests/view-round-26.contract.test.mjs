@@ -69,8 +69,9 @@ test('component versions of round 26', () => {
   // 1.36.0 since view round 31 (the reason of a change C460, the head at 1/2 C461);
   // 1.37.0 since view round 32 (modal="false"); 1.38.0 since view 1.26.1 (C462);
   // 1.39.0 since the record card's tabs (Larena, 2026-12-14: keyed related groups, section);
-  // 1.39.1 since their follow-ups (the feed lands on its section).
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.39.1');
+  // 1.39.1 since their follow-ups (the feed lands on its section);
+  // 1.40.0 since the attempt of a save (port 1.24.0, Larena T-039).
+  assert.equal(json('src/smart/view-properties/component.json').version, '1.40.0');
   // sf-view-table moved on in view round 32 (1.43.0, creatable="empty") and in view
   // round 35 (1.44.0, the create button), joined as 1.45.0; 1.42.1 stays journalled.
   assert.ok(json('src/smart/view-table/component.json')['x-history'].some((one) => one.version === '1.42.1'));

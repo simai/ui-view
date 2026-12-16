@@ -878,6 +878,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.40.0",
+      "recorded_on": "2026-12-16",
+      "change": "minor",
+      "consumer": "Nothing to change for a host on simai.property-view-port 1.23.0 or earlier: it gets no new key. A host that declares 1.24.0 (accepted ahead of the pair that carries the edition; Larena T-039) receives attempt on record.create, record.save and group.save: 32 lowercase hex digits from crypto.getRandomValues, one per press of «Сохранить» or «Создать». The same values pressed again while the outcome is unknown (the host threw, answered unavailable, or the answer was lost) go as the same attempt; an answer that says what happened (applied, conflict, refused, confirm_required included) or any change of a value, the place or the reason makes the next one new. A host that answers a repeated attempt with what the first one did declares attempt-replay and keys the replay by person, intent and attempt; the component sends the same either way, and the revision check is not relaxed: a real conflict is still the host's answer. A host validates attempt as ^[0-9a-f]{32}$ and refuses anything else (record_invalid). Fixed on the way: after a create the card now shows the created record with its edit; it read the record while still in mode create, so a host answering that read with the empty object replaced the created record.",
+      "summary": "property-view attempt (Larena T-039, port simai.property-view-port 1.24.0 accepted ahead of the pair; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.24.0): js/attempt.js (new: ATTEMPT_PATTERN, ATTEMPT_INTENTS, newAttemptId from crypto.getRandomValues, attemptFingerprint without revision, confirm and attempt, SaveAttempts take/settle/forget); index.js saveAttempts, _withAttempt(intent, payload) adds attempt from port 1.24.0 on group.save, record.save and record.create, settle after the answer (applied, conflict, refused end it; unavailable, a thrown host or a late answer keep it), changeField forgets it on any change of a value; saveAll after a create sets mode auto before record-id (the read record-id starts asked for the empty object, mode create, and its late answer replaced the created record); docs.md section «A save pressed again»; ui-view contracts/ports/simai.property-view-port-1.24.0.md (the edition's draft text). Probe property-view-save-attempt (new); contract test property-view-save-attempt (new).",
+      "evidence": "control/evidence/2026-12-16-property-view-attempt/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.39.1",
       "recorded_on": "2026-12-14",
       "change": "patch",
