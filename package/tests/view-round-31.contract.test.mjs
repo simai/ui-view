@@ -36,7 +36,9 @@ test('1: the reason is offered only with change-reason, and required by the reco
 
 test('2: group.save and record.save carry the reason, held and refused as the port says', () => {
   const group = body(card, '    async saveGroup(');
-  assert.match(group, /if \(!this\._checkReason\(\)\) return null;\n\s+const reasonPayload = this\._reasonPayload\(\);\n\s+this\.confirmation = null;/u);
+  // Since 1.40.0 the request is built and held back while the same save is on
+  // its way between the reason and the confirmation (port 1.24.0, client key).
+  assert.match(group, /if \(!this\._checkReason\(\)\) return null;\n\s+const reasonPayload = this\._reasonPayload\(\);\n\s+const request = \{[\s\S]*?\};\n[\s\S]*?this\.confirmation = null;/u);
   assert.match(group, /\.\.\.reasonPayload,\n\s+\.\.\.\(confirm \? \{confirm\} : \{\}\),/u);
   assert.match(group, /if \(this\._refusedForReason\(answer\)\) return answer;/u);
   const all = card.slice(card.indexOf('    async saveAll('), card.indexOf('    _askedToConfirm('));
