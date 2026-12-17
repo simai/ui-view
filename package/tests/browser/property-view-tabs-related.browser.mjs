@@ -33,7 +33,21 @@
 //    preferences-key or collection whose port-group is written again opens
 //    the new group on page 1 with no search (the old group's page and search
 //    are not carried), the search box empty; Back restores each group's own
-//    page.
+//    page. Also when the group is written while the person's focus is still
+//    in the search box: the box shows the new group's search (none), not the
+//    old text (desk R2-a, sf-view 1.51.3).
+// 7. The feed with no section kept (desk R1-a, sf-view-properties 1.39.2): a
+//    panel feed whose host keeps no section, with two more sections («Ключи»,
+//    a tall «Журнал») and «Сайты» answering late; the person wheels to
+//    «Лицензии», leaves, and comes back with Back. Firefox restores the
+//    panel's scroll while the feed is short (at its end): the card marks the
+//    section at the line once the lists drew, not the last one, and raises
+//    no event.
+// 8. Another record in the same card, with a scroll on the frame its answer
+//    comes in (desk R5): the card holds a landing from the moment the record
+//    answers (load()'s provisional landing), so the spy, run on that frame
+//    after the answer, takes the section quietly and raises no event; the
+//    landing that starts after the render alone came a frame late.
 //
 // The page refuses the back-forward cache (Cache-Control: no-store and an
 // unload listener), so Back draws the card anew; a page restored from the
@@ -42,8 +56,8 @@
 // Environment (the package gate runs the defaults): PROBE_BROWSERS
 // (chromium,firefox,webkit; default chromium), PROBE_WIDTHS (default
 // 1440,390), PROBE_THEMES (light,dark; default light), PROBE_LOADS (default
-// 1), PROBE_CASES (tabs,feed,composer; default all), PROBE_JSON (a file for
-// the full report).
+// 1), PROBE_CASES (tabs,feed,composer,kept-none,switch; default all),
+// PROBE_JSON (a file for the full report).
 import {createServer} from 'node:http';
 import {readFile, writeFile} from 'node:fs/promises';
 import {extname, join, resolve} from 'node:path';
@@ -55,7 +69,7 @@ const BROWSERS = (process.env.PROBE_BROWSERS || 'chromium').split(',').filter(Bo
 const WIDTHS = (process.env.PROBE_WIDTHS || '1440,390').split(',').map(Number).filter(Boolean);
 const LOADS = Number(process.env.PROBE_LOADS || 1);
 const THEMES = (process.env.PROBE_THEMES || 'light').split(',').filter(Boolean);
-const CASES = (process.env.PROBE_CASES || 'tabs,feed,composer').split(',').filter(Boolean);
+const CASES = (process.env.PROBE_CASES || 'tabs,feed,composer,kept-none,switch').split(',').filter(Boolean);
 const SLOW = 600;
 // A busy machine (load 100 to 200) takes more than Playwright's 30 s to load a
 // page now and then; the card's own readiness is awaited after it.
@@ -106,7 +120,7 @@ window.__log = [];
 window.__restored = false;
 addEventListener('pageshow', (event) => { if (event.persisted) window.__restored = true; });
 addEventListener('unload', () => {});
-const NAMES = {sites: 'Сайт', licences: 'Лицензия'};
+const NAMES = {sites: 'Сайт', licences: 'Лицензия', keys: 'Ключ'};
 const listPort = (group, record) => ({
   version: '1.6.0', capabilities: [],
   async raise(intent, payload) {
@@ -139,31 +153,48 @@ document.addEventListener('sf-host-port-request', (event) => {
 // sections-as: one scroll) or panel (a side panel without sections-as: one
 // scroll in the panel).
 const CARD_ATTRIBUTES = {tabs: 'full sections-as="tabs"', feed: '', panel: 'panel panel-size="2" hidden'};
-const CARD = (mode = 'tabs', theme = 'light', anchorless = false) => `${head(theme)}<body style="margin:0">
+const CARD = (mode = 'tabs', theme = 'light', anchorless = false, switching = false) => `${head(theme)}<body style="margin:0">
 ${anchorless ? '<style>html, body { overflow-anchor: none; }</style>' : ''}
 <script>${HOST}
+const params = new URLSearchParams(location.search);
+// ?tall=1: two more sections under «Лицензии» -- «Ключи» (related) and a tall
+// «Журнал» (fields) -- so the feed can bring «Лицензии» to the line.
 const SECTIONS = [
   {key: 'overview', label: 'Обзор', groups: [{key: 'about', label: 'Сервер', fields: [{key: 'title', label: 'Название', propertyType: 'string', value: 'Сервер обновлений'}]}]},
   {key: 'sites', label: 'Сайты', groups: [{key: 'sites', label: 'Сайты', kind: 'related', fields: []}]},
   {key: 'licences', label: 'Лицензии', groups: [{key: 'licences', label: 'Лицензии', kind: 'related', fields: []}]},
+  ...(params.get('tall') === '1' ? [
+    {key: 'keys', label: 'Ключи', groups: [{key: 'keys', label: 'Ключи', kind: 'related', fields: []}]},
+    {key: 'log', label: 'Журнал', groups: [{key: 'log', label: 'Журнал', fields: Array.from({length: 24}, (_, index) => ({key: 'e' + index, label: 'Запись ' + (index + 1), propertyType: 'string', value: 'Событие ' + (index + 1)}))}]},
+  ] : []),
 ];
-const SECTION_OF = {about: 'overview', sites: 'sites', licences: 'licences'};
-const record = (only) => ({record_id: 'r1', collection: 'servers', revision: '1', label: 'Сервер обновлений', actions: [],
-  sections: SECTIONS.map((section) => ({...section, groups: section.groups.map((group) => (group.key === only || group.kind === 'related'
+const SECTION_OF = {about: 'overview', sites: 'sites', licences: 'licences', keys: 'keys', log: 'log'};
+// Record r2 has no «Обзор»: the section chosen on r1 is not one of its own.
+const record = (id, only) => ({record_id: id, collection: 'servers', revision: '1', label: id === 'r2' ? 'Сервер зеркала' : 'Сервер обновлений', actions: [],
+  sections: SECTIONS.filter((section) => id !== 'r2' || section.key !== 'overview').map((section) => ({...section, groups: section.groups.map((group) => (group.key === only || group.kind === 'related' || group.key === 'log'
     ? group : {...group, fields: [], field_count: group.fields.length}))}))});
 window.cardPort = {version: '1.15.0', capabilities: ['group-load'],
   async raise(intent, payload) {
-    window.__log.push({intent, group: payload?.group ?? null});
+    window.__log.push({intent, group: payload?.group ?? null, record: payload?.record_id ?? null});
     if (intent === 'group.load') {
-      const group = payload.group ?? 'about';
-      return {answer: 'applied', record: record(group), group, section: SECTION_OF[group], revision: '1'};
+      const id = payload.record_id || 'r1';
+      const group = payload.group ?? (id === 'r2' ? 'sites' : 'about');
+      // r2 answers on the next frame, and the page scrolls to its end in the
+      // same frame (as a browser restoring its place does): the scroll's
+      // spy runs on that frame after the answer, before the render's landing.
+      if (id === 'r2' && payload.group == null) {
+        scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'});
+        await new Promise((done) => requestAnimationFrame(done));
+      }
+      return {answer: 'applied', record: record(id, group), group, section: SECTION_OF[group], revision: '1'};
     }
     return {answer: 'unavailable', reason: 'unknown-intent'};
   }};
-// The host part Larena builds: the section is kept in the address and written back.
-const params = new URLSearchParams(location.search);
+// The host part Larena builds: the section is kept in the address and written
+// back (?keep=0: a host that keeps nothing; the browser restores its place).
 document.addEventListener('sf-view-properties-section', (event) => {
   window.__log.push({intent: 'section-event', section: event.detail?.section, at: Math.round(performance.now())});
+  if (params.get('keep') === '0') return;
   const next = new URLSearchParams(location.search);
   next.set('record_section', event.detail.section);
   history.replaceState(history.state, '', location.pathname + '?' + next);
@@ -172,6 +203,7 @@ document.addEventListener('sf-host-port-request', (event) => {
   if (event.target.id === 'v') event.detail.component.setHostPort(window.cardPort);
 });
 </script>
+${switching ? '<button id="next-record" type="button" onclick="document.getElementById(\'v\').setAttribute(\'record-id\', \'r2\')">Следующий сервер</button>' : ''}
 <sf-view-properties id="v" collection="servers" aria-label="Сервер" mode="view" ${CARD_ATTRIBUTES[mode]}></sf-view-properties>
 <script>
 const view = document.getElementById('v');
@@ -212,7 +244,7 @@ const server = createServer(async (request, response) => {
     response.end(body);
   };
   const theme = url.searchParams.get('theme') === 'dark' ? 'dark' : 'light';
-  if (url.pathname === '/card.html') return send(CARD(url.searchParams.get('mode') || 'tabs', theme, url.searchParams.get('anchor') === 'none'));
+  if (url.pathname === '/card.html') return send(CARD(url.searchParams.get('mode') || 'tabs', theme, url.searchParams.get('anchor') === 'none', url.searchParams.get('switch') === '1'));
   if (url.pathname === '/composer.html') return send(COMPOSER(theme));
   if (url.pathname === '/named.html') return send(NAMED(url.searchParams.get('name') || 'id', theme));
   if (url.pathname === '/list.html') return send(PLAIN(`list:${url.searchParams.get('group')}`, 'list'));
@@ -582,6 +614,156 @@ const namedRun = async (browserName, browser, width, theme, name) => {
   await context.close();
 };
 
+// R2-a: the group written while the person's focus is still in the search
+// box (a composer that changes the group by itself, not by a press elsewhere).
+const namedFocusedRun = async (browserName, browser, width, theme) => {
+  const run = {browser: browserName, width, theme, load: 'focused', scenario: 'named-focused'};
+  const context = await browser.newContext({viewport: {width, height: 900}});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  const steps = {};
+  try {
+    await page.goto(`${origin}/named.html?name=id&theme=${theme}&group=sites`, NAV);
+    if (!await namedRows(page, 'Сайт')) throw new Error('the sites never drew');
+    const search = page.locator('.named sf-view-table input[type="search"], .named sf-view-table .sf-table-search input').filter({visible: true}).first();
+    await search.click();
+    await search.pressSequentially('Сайт', {delay: 20});
+    await page.waitForFunction(() => window.__log.some((entry) => entry.intent === 'query.change' && entry.search === 'Сайт'), null, {timeout: 10000});
+    await page.waitForTimeout(SLOW + 200);
+    steps.typed = await namedState(page);
+    steps.written = await page.evaluate(() => {
+      const list = document.querySelector('.named');
+      const focused = list.contains(document.activeElement);
+      window.__log.length = 0;
+      list.setAttribute('port-group', 'licences');
+      return {focused};
+    });
+    if (!steps.written.focused) note(run, {case: 'the focus is in the search box when the group is written', got: steps});
+    const moved = await namedRows(page, 'Лицензия');
+    await page.waitForTimeout(300);
+    steps.licences = await namedState(page);
+    if (!moved || !steps.licences.asked.length || steps.licences.asked.some((asked) => asked !== 'licences:p1:')) {
+      note(run, {case: 'the new group asks page 1 and no search', got: steps.licences});
+    }
+    if ((steps.licences.box ?? '') !== '') note(run, {case: 'the focused search box shows the new group\'s search (none), not the old text', got: steps.licences});
+  } catch (error) {
+    note(run, {case: 'the focused named run did not finish', message: String(error.message).split('\n')[0], steps});
+  }
+  if (errors.length) note(run, {case: 'console errors', errors: errors.slice(0, 5)});
+  runs.push({...run, steps});
+  await context.close();
+};
+
+// ---------- 7. the feed with no section kept (R1-a) ----------
+
+// The section the spy reads where the feed stands: the last heading at the
+// line, the last section at the scroller's end.
+const spyReading = (page) => page.evaluate(() => {
+  const view = document.getElementById('v');
+  const scroller = view._feedScroller();
+  const line = view._feedLine(scroller) + 2;
+  const headings = [...(view.panel ? view.panelContent() : view).querySelectorAll('[data-feed-section]')];
+  let current = headings[0]?.getAttribute('data-feed-section') ?? null;
+  for (const heading of headings) if (heading.getBoundingClientRect().top <= line) current = heading.getAttribute('data-feed-section');
+  const page = scroller === document.scrollingElement;
+  const end = page ? innerHeight + scrollY >= scroller.scrollHeight - 2 : scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+  if (end && scroller.scrollTop > 0) current = headings.at(-1)?.getAttribute('data-feed-section') ?? current;
+  return current;
+});
+
+const keptNoneRun = async (browserName, browser, width, theme, load) => {
+  const run = {browser: browserName, width, theme, load, scenario: 'kept-none-panel'};
+  const context = await browser.newContext({viewport: {width, height: 900}});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  const steps = {};
+  try {
+    await page.goto(`${origin}/card.html?mode=panel&theme=${theme}&keep=0&tall=1&slow_sites=1500`, NAV);
+    await ready(page);
+    await settle(page);
+    // The person wheels down until «Лицензии» is at the line.
+    const box = await page.evaluate(() => {
+      const view = document.getElementById('v');
+      const rect = view._feedScroller().getBoundingClientRect();
+      return {x: rect.left + rect.width / 2, y: Math.min(innerHeight - 40, rect.top + rect.height / 2)};
+    });
+    await page.mouse.move(box.x, box.y);
+    for (let turn = 0; turn < 40; turn += 1) {
+      const place = await feedPlace(page);
+      if (place.section === 'licences' && place.at !== null && place.at <= 40) break;
+      await page.mouse.wheel(0, place.at !== null && place.at < 300 ? 60 : 200);
+      await page.waitForTimeout(250);
+    }
+    await page.waitForTimeout(700);
+    steps.left = await feedPlace(page);
+    if (steps.left.section !== 'licences' || steps.left.events.at(-1) !== 'licences') note(run, {case: 'the person\'s wheel reaches «Лицензии» and the event says it', got: steps.left});
+    // Away by the link when it is not under the panel, else by the address;
+    // Back by the browser's own Back.
+    const covered = await page.evaluate(() => {
+      const link = document.getElementById('away');
+      const rect = link.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, Math.min(rect.top + rect.height / 2, innerHeight - 1));
+      return !(hit === link || link.contains(hit));
+    });
+    steps.away = covered ? 'address' : 'link';
+    if (covered) await page.goto(`${origin}/other.html`, NAV);
+    else await Promise.all([page.waitForURL(/\/other\.html/u, {timeout: 10000}), page.locator('#away').click()]);
+    await page.goBack(NAV);
+    await ready(page);
+    await settle(page);
+    steps.back = await feedPlace(page);
+    steps.back.spy = await spyReading(page);
+    if (steps.back.restored) note(run, {case: 'Back drew the card anew (not from the back-forward cache)', got: steps.back});
+    if (steps.back.events.length) note(run, {case: 'Back raises no section event', got: steps.back});
+    if (steps.back.section !== steps.back.spy) note(run, {case: 'the section marked after Back is the one at the line (taken quietly)', got: steps.back});
+  } catch (error) {
+    note(run, {case: 'the kept-none run did not finish', message: String(error.message).split('\n')[0], steps});
+  }
+  if (errors.length) note(run, {case: 'console errors', errors: errors.slice(0, 5)});
+  runs.push({...run, steps});
+  await context.close();
+};
+
+// ---------- 8. another record, a scroll on its answer's frame (R5) ----------
+
+const switchRun = async (browserName, browser, width, theme, load) => {
+  const run = {browser: browserName, width, theme, load, scenario: 'switch-feed'};
+  const context = await browser.newContext({viewport: {width, height: 900}});
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  const known = /^ResizeObserver loop completed with undelivered notifications/u;
+  const steps = {};
+  try {
+    await page.goto(`${origin}/card.html?mode=feed&theme=${theme}&keep=0&switch=1`, NAV);
+    await ready(page);
+    await settle(page);
+    steps.opened = await feedPlace(page);
+    await page.locator('#next-record').click();
+    await page.waitForFunction(() => document.getElementById('v')?.record?.record_id === 'r2'
+      && document.getElementById('v').getAttribute('data-state') === 'ready', null, {timeout: 15000});
+    await settle(page);
+    steps.switched = await feedPlace(page);
+    steps.switched.spy = await spyReading(page);
+    steps.switched.record = await page.evaluate(() => document.getElementById('v').record?.record_id ?? null);
+    const raised = steps.switched.events.slice(steps.opened.events.length);
+    if (raised.length) note(run, {case: 'another record answered on a scrolled frame raises no section event', got: {raised, ...steps}});
+    if (steps.switched.section !== steps.switched.spy) note(run, {case: 'the section marked on the other record is the one at the line', got: steps.switched});
+  } catch (error) {
+    note(run, {case: 'the switch run did not finish', message: String(error.message).split('\n')[0], steps});
+  }
+  steps.knownConsole = errors.filter((text) => known.test(text));
+  const unknown = errors.filter((text) => !known.test(text));
+  if (unknown.length) note(run, {case: 'console errors', errors: unknown.slice(0, 5)});
+  runs.push({...run, steps});
+  await context.close();
+};
+
 try {
   for (const name of BROWSERS) {
     const browser = await playwright[name].launch(name === 'chromium' ? {ignoreDefaultArgs: ['--hide-scrollbars']} : {});
@@ -590,10 +772,13 @@ try {
         for (let load = 1; load <= LOADS; load += 1) {
           if (CASES.includes('tabs')) await one(name, browser, width, theme, load);
           if (CASES.includes('feed')) for (const mode of ['feed', 'panel']) await feedRun(name, browser, width, theme, load, mode);
+          if (CASES.includes('kept-none')) await keptNoneRun(name, browser, width, theme, load);
+          if (CASES.includes('switch')) await switchRun(name, browser, width, theme, load);
         }
         if (CASES.includes('composer')) {
           await composer(name, browser, width, theme);
           for (const named of ['id', 'preferences-key', 'collection']) await namedRun(name, browser, width, theme, named);
+          await namedFocusedRun(name, browser, width, theme);
         }
       }
     } finally {

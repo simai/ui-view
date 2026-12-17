@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.51.3",
+      "recorded_on": "2026-12-17",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. A list embedded in a composite (port-group) whose group is written while the person's focus is still in its search box shows the new group's search (none, or the one its history entry keeps) at once: 1.51.2 left the old group's text in the focused box while it asked the new group without it.",
+      "summary": "view feed follow-ups (desk R2-a): index.js _syncSearchBoxes(value, {focused}) writes a focused box too when asked; _askPortAgain asks it (the text there was typed for the old group). A box the person is typing in is still left alone on every other path. Probe property-view-tabs-related named-focused; contract test property-view-tabs.",
+      "evidence": "control/evidence/2026-12-17-view-feed-r1a/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.51.2",
       "recorded_on": "2026-12-14",
       "change": "patch",
@@ -875,6 +884,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.39.2",
+      "recorded_on": "2026-12-17",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. Read as the feed with no section asked for (no attribute section, no #address), the card takes the section at the line quietly, without sf-view-properties-section, and now reads it again each time the feed moves or grows while it lands and once more when the landing ends: Firefox restores a panel's scroll while the feed is still short, at its end, so 1.39.1 marked the last section («Журнал», once «Сайты») while the related lists grew under it and «Лицензии» was at the line; a second leave and Back opened on the wrong section. No event is raised for it, as before.",
+      "summary": "view-properties feed follow-ups (desk R1-a, R5): index.js _holdFeedLanding reads the spy on every hold when no section was asked for (the ResizeObserver path and the page's load too, not only a scroll), its quiet end reads it once more before the landing ends, both through _takeFeedSpyQuietly (selectedSection and the address, no event); the unused spied option is gone. load()'s provisional landing stays: it holds the spy when the record's answer lands on a frame that also carries a scroll (the landing after the render comes a frame late). Probe property-view-tabs-related: kept-none (a panel feed, a host that keeps no section, a late list, the person's wheel, Back) and switch (another record answered on a scrolled frame, no event); contract test property-view-tabs.",
+      "evidence": "control/evidence/2026-12-17-view-feed-r1a/README.md"
     },
     {
       "unit": "smart.view-properties",

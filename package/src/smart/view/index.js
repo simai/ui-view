@@ -2706,8 +2706,10 @@ class SfDataView extends DataViewElement {
         this.query = query;
         this._historyQuery = this._readHistoryQuery();
         this._applyHistoryQuery();
-        // The search box shows the new group's search, not the old one's.
-        this._syncSearchBoxes(this.query.search ?? "");
+        // The search box shows the new group's search, not the old one's,
+        // also while the person's focus is still in it (1.51.3, desk R2-a):
+        // the text there was typed for the old group.
+        this._syncSearchBoxes(this.query.search ?? "", {focused: true});
         this._setState("loading", pageText(DATA_VIEW_TEXT, "stateLoading", this));
         this._requestHostPort();
     }
@@ -3577,10 +3579,12 @@ class SfDataView extends DataViewElement {
         return this._raise("query.change", {sequence, query: this._layoutQuery(), reason}, {query: true});
     }
 
-    _syncSearchBoxes(value) {
+    // A box the person is typing in is left alone (the text is theirs), unless
+    // focused is asked: the group changed under it.
+    _syncSearchBoxes(value, {focused = false} = {}) {
         const text = String(value ?? "");
         const table = this.table;
-        if (table?.updateSearchState && (table.state?.search?.value ?? "") !== text && !table.contains(document.activeElement)) {
+        if (table?.updateSearchState && (table.state?.search?.value ?? "") !== text && (focused || !table.contains(document.activeElement))) {
             table.updateSearchState({value: text}, false);
         }
     }

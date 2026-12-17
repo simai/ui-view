@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.39.1",
+  "version": "1.39.2",
   "x-history": [
+    {
+      "version": "1.39.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-17",
+      "consumer": "Nothing to change for a host. Read as the feed with no section asked for (no attribute section, no #address), the card takes the section at the line quietly, without sf-view-properties-section, and now reads it again each time the feed moves or grows while it lands and once more when the landing ends: Firefox restores a panel's scroll while the feed is still short, at its end, so 1.39.1 marked the last section («Журнал», once «Сайты») while the related lists grew under it and «Лицензии» was at the line; a second leave and Back opened on the wrong section. No event is raised for it, as before.",
+      "evidence": "control/evidence/2026-12-17-view-feed-r1a/README.md"
+    },
     {
       "version": "1.39.1",
       "kind": "patch",
@@ -2836,6 +2843,13 @@
           "to": "1.39.1",
           "changes": [
             "view-properties tabs follow-ups (desk R1): index.js LANDING_QUIET 1000, LANDING_MOST 10000, LANDING_ACTS; _landFeed(key) (a ResizeObserver on .sf-property-view-feed, the person's acts on the window ending it, the page's load), _holdFeedLanding (the requested heading back to the line by one instant scrollTo, clamped to what the scroller can reach, not the press's settling; else the spy's section taken quietly; the quiet wait restarted), _endFeedLanding (the place held as _feedHeld), _feedListsAnswered (no related sf-view of the feed still loading or not upgraded: WebKit has no scroll anchoring, so a list that grew after the landing pushed the section down), _feedCurrent (the spy's reading, shared); _spyFeed holds the landing instead of raising the event; load() holds a provisional landing at once and lands after the render, in place of the one scroll; selectSection quiet (a host write) lands, a person's choice ends the landing; disconnectedCallback ends it. Probe property-view-tabs-related (feed in place and in a panel: section at load, a person's wheel, Back; themes); probe property-view-set-fields presses its row controls without force and waits for the move; contract test property-view-tabs."
+          ]
+        },
+        {
+          "from": "1.39.1",
+          "to": "1.39.2",
+          "changes": [
+            "view-properties feed follow-ups (desk R1-a, R5): index.js _holdFeedLanding reads the spy on every hold when no section was asked for (the ResizeObserver path and the page's load too, not only a scroll), its quiet end reads it once more before the landing ends, both through _takeFeedSpyQuietly (selectedSection and the address, no event); the unused spied option is gone. load()'s provisional landing stays: it holds the spy when the record's answer lands on a frame that also carries a scroll (the landing after the render comes a frame late). Probe property-view-tabs-related: kept-none (a panel feed, a host that keeps no section, a late list, the person's wheel, Back) and switch (another record answered on a scrolled frame, no event); contract test property-view-tabs."
           ]
         }
       ]

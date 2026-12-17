@@ -1305,7 +1305,7 @@ class SfPropertyView extends PropertyViewElement {
         // related lists drawing their rows): the section is brought back to
         // the line and no turn is said (1.39.1, desk R1).
         if (this._feedLanding) {
-            this._holdFeedLanding({spied: true});
+            this._holdFeedLanding();
             return;
         }
         const scroller = this._feedScroller();
@@ -1384,8 +1384,12 @@ class SfPropertyView extends PropertyViewElement {
     // The feed moved or grew while landing: the section goes back to the
     // line (when one was asked for), or the spy's section is taken quietly
     // (when none was: the browser restored the place the person left), and
-    // the quiet wait starts again.
-    _holdFeedLanding({spied = false} = {}) {
+    // the quiet wait starts again. With none asked for, the spy is read on
+    // every hold, not only on a scroll (1.39.2, desk R1-a): Firefox restores
+    // a panel's scroll while the feed is still short, at its end, so the
+    // spy said the last section; the related lists then grow under it
+    // without a scroll, and the section at the line is another one.
+    _holdFeedLanding() {
         const landing = this._feedLanding;
         if (!landing) return;
         if (!this.isConnected || !this.sectionsFeed) {
@@ -1413,21 +1417,28 @@ class SfPropertyView extends PropertyViewElement {
                 const top = Math.min(Math.max(0, most), first ? 0 : Math.max(0, at + heading.getBoundingClientRect().top - this._feedLine(scroller)));
                 if (Math.abs(top - at) > 2) (page ? globalThis : scroller).scrollTo?.({top, behavior: "instant"});
             }
-        } else if (spied) {
-            const key = this._feedCurrent();
-            if (key && key !== this.selectedSection) {
-                this.selectedSection = key;
-                this._writeSectionAddress(key);
-                this.requestComponentUpdate("section-spy");
-            }
+        } else {
+            this._takeFeedSpyQuietly();
         }
         landing.timer = setTimeout(() => {
             if (globalThis.document?.readyState !== "complete" || this._feedJumping || !this._feedListsAnswered()) {
                 this._holdFeedLanding();
                 return;
             }
+            // The feed stood still: with none asked for, the section at the
+            // line is read once more before the spy takes over (quietly).
+            if (!landing.key) this._takeFeedSpyQuietly();
             this._endFeedLanding();
         }, LANDING_QUIET);
+    }
+
+    // The spy's section, taken without the event: nobody turned to it.
+    _takeFeedSpyQuietly() {
+        const key = this._feedCurrent();
+        if (!key || key === this.selectedSection) return;
+        this.selectedSection = key;
+        this._writeSectionAddress(key);
+        this.requestComponentUpdate("section-spy");
     }
 
     // Whether every related list the feed draws has its answer (an sf-view
