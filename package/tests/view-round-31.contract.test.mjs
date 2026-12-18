@@ -36,7 +36,9 @@ test('1: the reason is offered only with change-reason, and required by the reco
 
 test('2: group.save and record.save carry the reason, held and refused as the port says', () => {
   const group = body(card, '    async saveGroup(');
-  assert.match(group, /if \(!this\._checkReason\(\)\) return null;\n\s+const reasonPayload = this\._reasonPayload\(\);\n\s+this\.confirmation = null;/u);
+  // Since 1.40.0 the request is built and held back while the same save is on
+  // its way between the reason and the confirmation (port 1.24.0, client key).
+  assert.match(group, /if \(!this\._checkReason\(\)\) return null;\n\s+const reasonPayload = this\._reasonPayload\(\);\n\s+const request = \{[\s\S]*?\};\n[\s\S]*?this\.confirmation = null;/u);
   assert.match(group, /\.\.\.reasonPayload,\n\s+\.\.\.\(confirm \? \{confirm\} : \{\}\),/u);
   assert.match(group, /if \(this\._refusedForReason\(answer\)\) return answer;/u);
   const all = card.slice(card.indexOf('    async saveAll('), card.indexOf('    _askedToConfirm('));
@@ -136,7 +138,8 @@ test('9: versions journalled; ports 1.23.0 and 1.17.0 accepted', () => {
   // manifest's host_port.supported_versions (a 1.23.0 / 1.17.0 host was refused).
   const propertiesCode = read('src/smart/view-properties/index.js');
   const viewCode = read('src/smart/view/index.js');
-  assert.match(propertiesCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.22\.1", "1\.23\.0"\];/u);
+  // 1.24.0 joined after it (the client key of a save, Larena T-039).
+  assert.match(propertiesCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.22\.1", "1\.23\.0"(, "1\.24\.0")?\];/u);
   assert.match(viewCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.16\.0", "1\.17\.0"\];/u);
   assert.ok(properties['x-port'].supports.includes('1.23.0'));
   assert.ok(view['x-port'].supports.includes('1.17.0'));

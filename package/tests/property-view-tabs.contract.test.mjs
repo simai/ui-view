@@ -97,13 +97,14 @@ test('the attribute section opens the card on that section, before the answered 
 });
 
 test('the versions say it', () => {
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.39.1');
-  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.39.1');
+  // sf-view-properties moved on to 1.40.0 (the client key of a save); 1.39.1 stays journalled.
+  assert.equal(json('src/smart/view-properties/component.json').version, '1.40.0');
+  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.40.0');
   assert.equal(json('src/smart/view/component.json').version, '1.51.2');
   assert.equal(json('src/smart/view/smart.manifest.json').version, '1.51.2');
   for (const [folder, version] of [['view-properties', '1.39.1'], ['view', '1.51.2']]) {
     const component = json(`src/smart/${folder}/component.json`);
-    assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], [version, 'patch']);
-    assert.equal(component['x-registry'].compatibility.migrations.at(-1).to, version);
+    assert.equal(component['x-history'].find((one) => one.version === version)?.kind, 'patch');
+    assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.to === version));
   }
 });
