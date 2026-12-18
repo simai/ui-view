@@ -201,6 +201,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("15cc710b6cd3");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("06a40de06677");
 /* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("f8f76dff9bfe");
+/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("89f7b40aa6e9");
 var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_history_js__WEBPACK_IMPORTED_MODULE_19__]);
 ([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_history_js__WEBPACK_IMPORTED_MODULE_19__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
@@ -251,6 +252,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
+
  // Whether the page's sheets hold SIMAI Framework's own ground for the sticky
 // tab strip (component.tabs 1.5.4, group build 15: the strip reads
 // --sf-surface-place-ground, the ground it stands on). Found once, it stays
@@ -295,7 +297,7 @@ function frameworkStripGround() {
 // file compares the list with the manifest.
 
 
-const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0", "1.21.0", "1.22.0", "1.22.1", "1.23.0"]; // The surface's mode (owner, 2026-10-14). view: show the object, never offer
+const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0", "1.21.0", "1.22.0", "1.22.1", "1.23.0", "1.24.0"]; // The surface's mode (owner, 2026-10-14). view: show the object, never offer
 // a change. auto: show it and offer what this person may do. edit: every group
 // open at once, one save. create: an empty object of the collection, every
 // field open, one create.
@@ -945,7 +947,11 @@ class SfPropertyView extends PropertyViewElement {
 
     this.arrangementEntered = null;
     this.resetAsked = false;
-    this.epoch = 0; // Reading by group (port 1.15.0, capability group-load): the revision of
+    this.epoch = 0; // The client key of the save being made (port 1.24.0, js/client-key.js):
+    // the same values pressed again after a lost answer go with the same key,
+    // and a press while the same save is on its way sends nothing.
+
+    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_20__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
     // the record each group's fields were read at. A group read at another
     // revision than the record's now is read again the next time it is shown;
     // the record has one revision, never one per group.
@@ -1883,9 +1889,7 @@ class SfPropertyView extends PropertyViewElement {
     // the line and no turn is said (1.39.1, desk R1).
 
     if (this._feedLanding) {
-      this._holdFeedLanding({
-        spied: true
-      });
+      this._holdFeedLanding();
 
       return;
     }
@@ -1996,12 +2000,14 @@ class SfPropertyView extends PropertyViewElement {
   } // The feed moved or grew while landing: the section goes back to the
   // line (when one was asked for), or the spy's section is taken quietly
   // (when none was: the browser restored the place the person left), and
-  // the quiet wait starts again.
+  // the quiet wait starts again. With none asked for, the spy is read on
+  // every hold, not only on a scroll (1.39.2, desk R1-a): Firefox restores
+  // a panel's scroll while the feed is still short, at its end, so the
+  // spy said the last section; the related lists then grow under it
+  // without a scroll, and the section at the line is another one.
 
 
-  _holdFeedLanding({
-    spied = false
-  } = {}) {
+  _holdFeedLanding() {
     const landing = this._feedLanding;
     if (!landing) return;
 
@@ -2038,16 +2044,8 @@ class SfPropertyView extends PropertyViewElement {
           behavior: "instant"
         });
       }
-    } else if (spied) {
-      const key = this._feedCurrent();
-
-      if (key && key !== this.selectedSection) {
-        this.selectedSection = key;
-
-        this._writeSectionAddress(key);
-
-        this.requestComponentUpdate("section-spy");
-      }
+    } else {
+      this._takeFeedSpyQuietly();
     }
 
     landing.timer = setTimeout(() => {
@@ -2055,10 +2053,26 @@ class SfPropertyView extends PropertyViewElement {
         this._holdFeedLanding();
 
         return;
-      }
+      } // The feed stood still: with none asked for, the section at the
+      // line is read once more before the spy takes over (quietly).
+
+
+      if (!landing.key) this._takeFeedSpyQuietly();
 
       this._endFeedLanding();
     }, LANDING_QUIET);
+  } // The spy's section, taken without the event: nobody turned to it.
+
+
+  _takeFeedSpyQuietly() {
+    const key = this._feedCurrent();
+
+    if (!key || key === this.selectedSection) return;
+    this.selectedSection = key;
+
+    this._writeSectionAddress(key);
+
+    this.requestComponentUpdate("section-spy");
   } // Whether every related list the feed draws has its answer (an sf-view
   // still loading, or not yet upgraded, grows the feed when its rows and
   // its foot come). WebKit has no scroll anchoring: a list above the
@@ -5622,7 +5636,10 @@ class SfPropertyView extends PropertyViewElement {
     // with the record: a time put back to the stored one was written.
 
     const stored = Object.hasOwn(field ?? {}, "value") && value !== undefined && JSON.stringify(value) === JSON.stringify(field.value ?? null);
-    if (value === undefined || stored) this.changed.delete(key);else this.changed.set(key, value);
+    const held = this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined;
+    if (value === undefined || stored) this.changed.delete(key);else this.changed.set(key, value); // Any change of a value is a new client key, even one put back later.
+
+    if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
     this.errors.delete(key); // A confirmation described the save as it stood; an entry changed after
     // it is a different save, and the question goes until save is pressed again.
 
@@ -6027,6 +6044,41 @@ class SfPropertyView extends PropertyViewElement {
       save: this.editing.group
     };
     this.requestComponentUpdate("switch");
+  } // The client key of a save (port 1.24.0; Larena T-039; data standard
+  // D15): record.create, record.save and group.save carry `client_key`, 32
+  // lowercase hex digits, so a host can answer a press again after a lost
+  // answer with what the first press did. The same values sent again while
+  // the outcome is unknown go with the same key; an answer that says what
+  // happened, or any change of what is sent, makes the next one new
+  // (js/client-key.js). A host on an earlier edition gets no key: its
+  // payloads are closed.
+
+
+  _withClientKey(intent, payload) {
+    if (!versionAtLeast(this.hostPort?.version, "1.24.0")) return {
+      payload,
+      clientKey: null
+    };
+    const clientKey = this.saveKeys.take(intent, payload);
+    return {
+      payload: { ...payload,
+        client_key: clientKey
+      },
+      clientKey
+    };
+  } // A save raised and marked as on its way until its answer (or none) is
+  // back: a press of the same save meanwhile sends nothing (the busy guard,
+  // js/client-key.js).
+
+
+  async _raiseSave(intent, payload, options) {
+    const done = this.saveKeys.begin(intent, payload);
+
+    try {
+      return await this._raise(intent, payload, options);
+    } finally {
+      done();
+    }
   }
 
   async saveGroup({
@@ -6059,9 +6111,7 @@ class SfPropertyView extends PropertyViewElement {
 
     const reasonPayload = this._reasonPayload();
 
-    this.confirmation = null;
-    const epoch = ++this.epoch;
-    const answer = await this._raise("group.save", {
+    const request = {
       record_id: this.recordId || null,
       collection: this.collection || null,
       section: target.section,
@@ -6072,9 +6122,22 @@ class SfPropertyView extends PropertyViewElement {
       ...(confirm ? {
         confirm
       } : {})
-    }, {
+    }; // A press while this same save is on its way sends nothing: a double
+    // click or Enter twice is one request, and the first answer is kept.
+
+    if (this.saveKeys.pending("group.save", request)) return null;
+    this.confirmation = null;
+    const epoch = ++this.epoch;
+
+    const {
+      payload,
+      clientKey
+    } = this._withClientKey("group.save", request);
+
+    const answer = await this._raiseSave("group.save", payload, {
       stale: () => epoch !== this.epoch
     });
+    if (clientKey) this.saveKeys.settle(clientKey, answer);
     if (!answer) return null;
     if (this._askedToConfirm(answer)) return answer;
     if (this._refusedForReason(answer)) return answer;
@@ -6164,14 +6227,11 @@ class SfPropertyView extends PropertyViewElement {
     if (!creating && !Object.keys(values).length) return null;
     if (!creating && !this._checkReason()) return null;
     const reasonPayload = creating ? {} : this._reasonPayload();
-    this.confirmation = null;
-    const epoch = ++this.epoch;
-    const answer = creating ? await this._raise("record.create", {
+    const intent = creating ? "record.create" : "record.save";
+    const request = creating ? {
       collection: this.collection || null,
       values
-    }, {
-      stale: () => epoch !== this.epoch
-    }) : await this._raise("record.save", {
+    } : {
       record_id: this.recordId || null,
       collection: this.collection || null,
       values,
@@ -6180,9 +6240,21 @@ class SfPropertyView extends PropertyViewElement {
       ...(confirm ? {
         confirm
       } : {})
-    }, {
+    }; // A press while this same save is on its way sends nothing (as above).
+
+    if (this.saveKeys.pending(intent, request)) return null;
+    this.confirmation = null;
+    const epoch = ++this.epoch;
+
+    const {
+      payload,
+      clientKey
+    } = this._withClientKey(intent, request);
+
+    const answer = await this._raiseSave(intent, payload, {
       stale: () => epoch !== this.epoch
     });
+    if (clientKey) this.saveKeys.settle(clientKey, answer);
     if (!answer) return null; // A create is not confirmed: record.create carries no digest.
 
     if (!creating && this._askedToConfirm(answer)) return answer;
@@ -6217,8 +6289,12 @@ class SfPropertyView extends PropertyViewElement {
         // this person may do with it.
 
         if (id !== null) {
-          this.setAttribute("record-id", String(id));
+          // The mode first: record-id reads the record at once
+          // (attributeChangedCallback), and read while the mode was
+          // still create it asked for the empty object again, whose
+          // late answer replaced the created record (no edit, no id).
           this.setAttribute("mode", "auto");
+          this.setAttribute("record-id", String(id));
 
           if (answer.record) {
             this.record = answer.record;
@@ -8325,6 +8401,149 @@ function renderChoiceRow(field, value, host, {
 }
 __webpack_async_result__();
 } catch(e) { __webpack_async_result__(e); } });
+
+/***/ },
+
+/***/ "89f7b40aa6e9"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   CLIENT_KEY_INTENTS: () => (/* binding */ CLIENT_KEY_INTENTS),
+/* harmony export */   CLIENT_KEY_PATTERN: () => (/* binding */ CLIENT_KEY_PATTERN),
+/* harmony export */   SAVE_PENDING_HOLD: () => (/* binding */ SAVE_PENDING_HOLD),
+/* harmony export */   SaveKeys: () => (/* binding */ SaveKeys),
+/* harmony export */   clientKeyFingerprint: () => (/* binding */ clientKeyFingerprint),
+/* harmony export */   newClientKey: () => (/* binding */ newClientKey)
+/* harmony export */ });
+// The client key of a save (simai.property-view-port 1.24.0; Larena T-039;
+// backend data standard D15): one press of «Сохранить» or «Создать» is named by
+// 32 lowercase hex digits from the browser's random source and sent as
+// `client_key` in the payload of record.create, record.save and group.save. The
+// host may use it to answer a repeated request with what the first one did (an
+// idempotency key, sf.data SPEC 8.3), so a press again after a lost answer
+// neither creates a second record nor is refused by the revision the first save
+// already moved.
+//
+// The rule is about what the person sent, not about time:
+//
+//   - the same values sent again to the same place while the outcome is not
+//     known (the host threw, answered unavailable, or the answer never came)
+//     reuse the client key;
+//   - an answer that says what happened (applied, conflict, refused) ends the
+//     client key: the next press is a new one, even with the same values;
+//   - any change of what is sent (a value, the place, the reason) is a new
+//     client key.
+//
+// The revision and a confirmation digest are not part of what identifies the
+// client key: a press again after a lost answer may come back through the
+// host's confirmation, and the owner of the data still checks the revision.
+//
+// A press while the same save is still on its way sends nothing (the busy
+// guard): a double click or Enter twice is one request. A host that never
+// answers does not hold the button for ever: after SAVE_PENDING_HOLD a press
+// goes again, with the same client key.
+//
+// Plain functions and one small class, no rendering, so the unit test runs them
+// without a DOM.
+const CLIENT_KEY_PATTERN = /^[0-9a-f]{32}$/u; // The intents that carry a client key.
+
+const CLIENT_KEY_INTENTS = Object.freeze(["record.create", "record.save", "group.save"]); // How long a save on its way holds a press of the same save back, in ms.
+
+const SAVE_PENDING_HOLD = 10000; // The answers that say what happened. `unavailable`, a thrown host and an
+// answer that never came leave the outcome unknown.
+
+const SETTLED = new Set(["applied", "conflict", "refused"]);
+function newClientKey(random = globalThis.crypto) {
+  if (!random || typeof random.getRandomValues !== "function") {
+    throw new TypeError("A save's client key needs crypto.getRandomValues");
+  }
+
+  const bytes = random.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+} // Keys in a stable order, so {a, b} and {b, a} are the same values.
+
+const stable = value => {
+  if (Array.isArray(value)) return value.map(stable);
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
+  }
+
+  return value;
+}; // What identifies a save: the intent and its payload without the revision, the
+// confirmation and the client key itself.
+
+
+function clientKeyFingerprint(intent, payload = {}) {
+  const {
+    revision: _revision,
+    confirm: _confirm,
+    client_key: _clientKey,
+    ...rest
+  } = payload ?? {};
+  return JSON.stringify([String(intent), stable(rest)]);
+}
+class SaveKeys {
+  constructor({
+    random = globalThis.crypto,
+    now = () => Date.now()
+  } = {}) {
+    this.random = random;
+    this.now = now;
+    this.current = null;
+    this.sending = null;
+  } // The client key for this save: the open one when the same save is sent
+  // again, else a new one.
+
+
+  take(intent, payload) {
+    const fingerprint = clientKeyFingerprint(intent, payload);
+    if (this.current?.fingerprint === fingerprint) return this.current.id;
+    this.current = {
+      fingerprint,
+      id: newClientKey(this.random)
+    };
+    return this.current.id;
+  } // The host's answer to the client key `id`. Null (a late answer dropped)
+  // and an answer that does not say what happened keep it open.
+
+
+  settle(id, answer) {
+    if (!this.current || this.current.id !== id) return;
+    if (answer && SETTLED.has(answer.answer)) this.current = null;
+  }
+
+  forget() {
+    this.current = null;
+  }
+
+  get open() {
+    return this.current ? this.current.id : null;
+  } // The busy guard, for every host edition (a 1.23.0 host gets no key, and
+  // a double click wrote twice there too). `begin` marks a save as on its
+  // way and returns the function that ends it; `pending` says whether this
+  // same save is on its way and younger than SAVE_PENDING_HOLD.
+
+
+  begin(intent, payload) {
+    const mark = {
+      fingerprint: clientKeyFingerprint(intent, payload),
+      since: this.now()
+    };
+    this.sending = mark;
+    return () => {
+      if (this.sending === mark) this.sending = null;
+    };
+  }
+
+  pending(intent, payload) {
+    if (!this.sending) return false;
+    if (this.now() - this.sending.since >= SAVE_PENDING_HOLD) return false;
+    return this.sending.fingerprint === clientKeyFingerprint(intent, payload);
+  }
+
+}
 
 /***/ },
 
@@ -12801,7 +13020,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.39.1","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.40.0","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
