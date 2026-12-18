@@ -258,8 +258,9 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // view round 32's 1.43.0, both cut from 1.42.1 and joined on
   // round/view-r32-r35-joined; 1.44.0 stays journalled with its migration.
   // view 1.26.1 moved both on: sf-view 1.51.0 (Back, the view opened last), sf-view-table 1.45.1 (the multi-choice filter);
-  // the record card's tabs moved sf-view to 1.51.1 (port asked again), their follow-ups to 1.51.2.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.51.2'], ['view-table', '1.44.0', '1.45.1']]) {
+  // the record card's tabs moved sf-view to 1.51.1 (port asked again), their follow-ups to 1.51.2;
+  // the forced-colour ring on a selected row's pinned cells moved sf-view-table to 1.45.4.
+  for (const [folder, version, current] of [['view', '1.50.0', '1.51.2'], ['view-table', '1.44.0', '1.45.4']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);
@@ -275,7 +276,8 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   }
   // The joined number: above both round branches, the two entries under it in order.
   const table = json('src/smart/view-table/component.json');
-  assert.deepEqual(table['x-history'].slice(1, 5).map((one) => one.version), ['1.45.0', '1.44.0', '1.43.0', '1.42.1']);
+  const joinedAt = table['x-history'].findIndex((one) => one.version === '1.45.0');
+  assert.deepEqual(table['x-history'].slice(joinedAt, joinedAt + 4).map((one) => one.version), ['1.45.0', '1.44.0', '1.43.0', '1.42.1']);
   const joined = table['x-registry'].compatibility.migrations.find((one) => one.to === '1.45.0');
   assert.deepEqual([joined.from, joined.to], ['1.44.0', '1.45.0']);
   for (const branch of ['round/view-r32-larena', 'round/view-r35-rebased']) assert.ok(joined.changes.some((change) => change.includes(branch)), branch);
