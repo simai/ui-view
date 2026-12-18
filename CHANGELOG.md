@@ -16,6 +16,63 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## 1.28.0 — 2026-12-18
+
+Over view 1.27.1 (`release/view-1.27.1` Bind cc0afcb), the same SIMAI
+Framework pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view-properties`
+1.40.0 also accepts `simai.property-view-port` 1.24.0, ahead of the pair that
+carries that edition (Larena T-039); a host on 1.23.0 or earlier sees no new
+key. `sf-view-properties` 1.40.0, `sf-view` 1.51.3, `sf-view-table` 1.45.4.
+Evidence: ui-control `control/evidence/2026-12-17-property-view-client-key`,
+`control/evidence/2026-12-16-sf-view-table-focus-ring/round2`,
+`control/evidence/2026-12-17-view-feed-r1a`; acceptance
+`control/evidence/2026-12-17-property-view-client-key-r2-accept`,
+`control/evidence/2026-12-17-sf-view-table-focus-ring-r2-accept`,
+`control/evidence/2026-12-17-view-feed-landing-r1a-accept`; release
+`control/evidence/2026-12-18-view-1.28.0-release`. A minor of the set: a
+save pressed while it is on its way now sends nothing, and a host on port
+1.24.0 receives a retry key. The feed follow-ups of 1.27.1 (written as
+`sf-view-properties` 1.39.2 on their branch) ship inside 1.40.0.
+
+- `sf-view-properties` 1.40.0: a host that declares
+  `simai.property-view-port` 1.24.0 receives `client_key` on
+  `record.create`, `record.save` and `group.save` (backend data standard
+  D15): 32 lowercase hex digits, one per press of «Сохранить» or «Создать».
+  The same values pressed again while the outcome is unknown (the host
+  threw, answered `unavailable`, or the answer was lost) go with the same
+  `client_key`; an answer that says what happened, or any change of a
+  value, the place or the reason, makes the next one new. A host that
+  replays a repeated key declares `client-key-replay` and keeps a key at
+  least 24 hours; the revision check is not relaxed. A host refuses a
+  malformed key (`record_invalid`) and a key seen with other values
+  (`client_key_reused`). On every host edition a press while the same save
+  is on its way sends nothing (a double click or Enter twice is one
+  request); after 10 seconds without an answer a press goes again with the
+  same key. Fixed on the way: after a create the card shows the created
+  record with its edit (a late read in mode `create` replaced it).
+- `sf-view-table` 1.45.4: in forced colours (Windows high contrast) a row
+  that is both selected and keyboard-focused shows its focus ring along the
+  whole row again; the row's pinned cells (the box, the settings column,
+  the pinned title, a column pinned at the end) now take `Highlight` and
+  `HighlightText` as its other cells do, which also shows the selection on
+  them.
+- `sf-view-properties` 1.40.0, the feed with no section asked for (no
+  `section` attribute, no `#address`): the card takes the section at the
+  line quietly (no `sf-view-properties-section`) and now reads it again
+  each time the feed moves or grows while it lands, and once more when the
+  landing ends. Firefox restores a panel's scroll while the feed is still
+  short, so 1.39.1 marked the last section while the related lists grew
+  under it, and a second leave and Back opened on the wrong section
+  (acceptance R1-a). `load()`'s provisional landing stays and is now probed
+  (R5: another record answered on a scrolled frame).
+- `sf-view` 1.51.3: a list embedded in a composite (`port-group`) whose
+  group is written while the person's focus is still in its search box
+  shows the new group's search at once; 1.51.2 left the old group's text in
+  the focused box (acceptance R2-a).
+- Port draft `contracts/ports/simai.property-view-port-1.24.0.md`. Probes
+  `property-view-save-client-key` and `table-row-focus-ring` (new),
+  `property-view-tabs-related` (kept-none, switch and named-focused cases).
+
 ## 1.27.1 — 2026-12-15
 
 Over view 1.27.0 (`release/view-1.27.0` Bind 252d62c), the same SIMAI
