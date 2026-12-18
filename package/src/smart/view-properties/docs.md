@@ -798,6 +798,12 @@ left (Larena, the update-server cabinet).
   loaded and its related lists answered, or after ten seconds; a scroll after
   that is the person's turn
   (since 1.39.1).
+- With no section asked for (no attribute `section`, no `#address`), the card
+  takes the section at the line quietly, without the event: where the browser
+  restored the feed, read again each time the feed moves or grows while it
+  lands and once more when the landing ends. Firefox restores a panel's scroll
+  while the feed is still short; the section marked is the one at the line
+  once the related lists drew, not the last one (since 1.39.2).
 
 A related group a section draws is one `sf-view` per record and group: each
 asks for its own port (`sf-host-port-request` with `{owner: "property-view",

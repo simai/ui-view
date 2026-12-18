@@ -2232,7 +2232,7 @@
         "from": "1.39.1",
         "to": "1.40.0",
         "changes": [
-          "property-view client key (Larena T-039, port simai.property-view-port 1.24.0 accepted ahead of the pair, key named by backend data standard D15; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.24.0): js/client-key.js (new: CLIENT_KEY_PATTERN, CLIENT_KEY_INTENTS, SAVE_PENDING_HOLD 10000, newClientKey from crypto.getRandomValues, clientKeyFingerprint without revision, confirm and client_key, SaveKeys take/settle/forget and the busy guard begin/pending); index.js saveKeys, _withClientKey(intent, payload) adds client_key from port 1.24.0 on group.save, record.save and record.create, settle after the answer (applied, conflict, refused end it; unavailable, a thrown host or a late answer keep it), changeField forgets it on any change of a value; _raiseSave marks the save as on its way, and saveGroup/saveAll send nothing for a press of the same save meanwhile (desk remark 2, 2026-12-16); saveAll after a create sets mode auto before record-id (the read record-id starts asked for the empty object, mode create, and its late answer replaced the created record); docs.md section «A save pressed again»; ui-view contracts/ports/simai.property-view-port-1.24.0.md (the edition's draft text). Probe property-view-save-client-key (new); contract test property-view-save-client-key (new)."
+          "property-view client key (Larena T-039, port simai.property-view-port 1.24.0 accepted ahead of the pair, key named by backend data standard D15; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.24.0): js/client-key.js (new: CLIENT_KEY_PATTERN, CLIENT_KEY_INTENTS, SAVE_PENDING_HOLD 10000, newClientKey from crypto.getRandomValues, clientKeyFingerprint without revision, confirm and client_key, SaveKeys take/settle/forget and the busy guard begin/pending); index.js saveKeys, _withClientKey(intent, payload) adds client_key from port 1.24.0 on group.save, record.save and record.create, settle after the answer (applied, conflict, refused end it; unavailable, a thrown host or a late answer keep it), changeField forgets it on any change of a value; _raiseSave marks the save as on its way, and saveGroup/saveAll send nothing for a press of the same save meanwhile (desk remark 2, 2026-12-16); saveAll after a create sets mode auto before record-id (the read record-id starts asked for the empty object, mode create, and its late answer replaced the created record); docs.md section «A save pressed again»; ui-view contracts/ports/simai.property-view-port-1.24.0.md (the edition's draft text). Probe property-view-save-client-key (new); contract test property-view-save-client-key (new). Also in 1.40.0, the feed follow-ups (desk R1-a, R5; fix/view-feed-landing-r1a ac94907a, written there as 1.39.2): view-properties feed follow-ups (desk R1-a, R5): index.js _holdFeedLanding reads the spy on every hold when no section was asked for (the ResizeObserver path and the page's load too, not only a scroll), its quiet end reads it once more before the landing ends, both through _takeFeedSpyQuietly (selectedSection and the address, no event); the unused spied option is gone. load()'s provisional landing stays: it holds the spy when the record's answer lands on a frame that also carries a scroll (the landing after the render comes a frame late). Probe property-view-tabs-related: kept-none (a panel feed, a host that keeps no section, a late list, the person's wheel, Back) and switch (another record answered on a scrolled frame, no event); contract test property-view-tabs."
         ]
       }
     ]
@@ -2243,7 +2243,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "d7f1bba57163fe28ea85e1389df528beb2185e95cc87b299ce12d701b932c996"
+        "sha256": "5a9120c073b483850e2194227c5ca482ae78d673b6b465fecad8fab7c35eb29d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2311,7 +2311,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "d158480f9dfb82d5ade66da57394e1061dd11511a9e7b3619ff9cf6ee0e074e0"
+        "sha256": "b88dfa2a2fb17ab2105d4ff1ae759b85c2ef08187b3f604ab71455682de95577"
       }
     ],
     "generated_runtime": []

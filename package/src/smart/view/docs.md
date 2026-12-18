@@ -801,7 +801,8 @@ among the page's lists). A list embedded in a composite (`port-group` set) is th
 composite's group: its key is `port:<owner>:<record>:<group>`, after its own name and
 `|` when it has one (`list|port:dashboard:r1:sites`, since 1.51.2), so a group written
 again on the same element opens on its own page, search, sort and filters, never on
-the previous group's. It is written with `history.replaceState` at every query (not
+the previous group's; its search box shows the new group's search at once, also when
+the person's focus is still in it (since 1.51.3). It is written with `history.replaceState` at every query (not
 for «Показать ещё»), never pushed: no history entry is added and **the address is not
 touched**, so a server that prints its first query from its own address parameters is
 not contradicted. When the list starts (a document loaded by Back or Forward, a reload

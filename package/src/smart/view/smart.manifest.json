@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.51.2",
+  "version": "1.51.3",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2183,6 +2183,13 @@
         "changes": [
           "view-properties tabs follow-ups (desk R2): index.js historyKey joins the list's own name (preferences-key, collection, id) and port:<owner>:<record>:<group> when port-group is set, instead of taking the name alone; _askPortAgain syncs the search box to the new query. Probe property-view-tabs-related (a named composer list by id, preferences-key and collection: page and search not carried, Back per group); probe data-view-table-without-view measures the late view's table from the table's own wait; contract test property-view-tabs."
         ]
+      },
+      {
+        "from": "1.51.2",
+        "to": "1.51.3",
+        "changes": [
+          "view feed follow-ups (desk R2-a): index.js _syncSearchBoxes(value, {focused}) writes a focused box too when asked; _askPortAgain asks it (the text there was typed for the old group). A box the person is typing in is still left alone on every other path. Probe property-view-tabs-related named-focused; contract test property-view-tabs."
+        ]
       }
     ]
   },
@@ -2192,7 +2199,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "ea4ac32b009eef2737acbb8320bf028b30e22c3434089c1a94b58fb9c98bf62e"
+        "sha256": "3b113e2c683acdfca64f8e674db50d5d8c3db6c1b1019b7d9500705bc7621ae5"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2200,7 +2207,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "eaeed0b84fdffb1278fad0ae52281d406073e1e206fbd08ef6caddea7f31dcdd"
+        "sha256": "34969a52bfca866fbec085ff88ca103aefce44adbee1f0d8bcb17ba61dcaf378"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
