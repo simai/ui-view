@@ -136,7 +136,8 @@ try {
     if (phone !== (scene.width < 600)) fail('the head is not the expected (phone or desktop) head', {phone});
 
     // 1. The save button: the desktop row's «Сохранить фильтр», or the phone strip's.
-    const saveSelector = phone ? '#v .sf-view-head-fields [data-head-open="save"] button' : '#v .sf-view-head-save button';
+    // sf-button hands its data-* attributes to its own <button> (the host is display: contents).
+    const saveSelector = phone ? '#v .sf-view-head-fields button[data-head-open="save"]' : '#v .sf-view-head-save button';
     const saveShown = await visible(page, saveSelector);
     const saveText = saveShown ? await page.locator(saveSelector).first().innerText() : null;
     if (saveShown !== keeps) fail(keeps ? '«Сохранить фильтр» is missing on a host that keeps filters' : '«Сохранить фильтр» is offered on a host with nowhere to keep it', {saveShown, saveText});
@@ -155,8 +156,8 @@ try {
         const shown = (node) => Boolean(node && node.getClientRects().length && node.getBoundingClientRect().height > 0);
         return {
           bar: shown(panel.querySelector('[data-tabs-bar]')),
-          tabs: shown(panel.querySelector('sf-tabs[data-tabs="filter"]')),
-          fields: [...panel.querySelectorAll('sf-checkbox[data-choose]')].filter(shown).length,
+          tabs: Boolean(panel.querySelector('[data-tabs-bar] sf-tabs')),
+          fields: new Set([...panel.querySelectorAll('[data-choose]')].filter((node) => shown(node) || shown(node.closest('sf-checkbox'))).map((node) => node.getAttribute('data-choose'))).size,
           saveNew: shown(panel.querySelector('[data-act="filter-new"]')),
         };
       });
@@ -179,12 +180,12 @@ try {
     //    фильтр», then on «Сохранить» in its window, reaches the host.
     if (keeps && saveShown) {
       await page.locator(saveSelector).first().click({timeout: 5000}).catch((error) => fail('«Сохранить фильтр» could not be pressed', String(error.message).slice(0, 160)));
-      const named = await page.waitForFunction(() => [...document.querySelectorAll('.sf-view-head-panel[data-kind="save"] [data-act="filter-save"]')]
-        .some((node) => node.getClientRects().length || node.querySelector('button')?.getClientRects().length), null, {timeout: 5000}).then(() => true, () => false);
+      const named = await page.waitForFunction(() => [...document.querySelectorAll('.sf-view-head-panel[data-kind="save"] button[data-act="filter-save"]')]
+        .some((node) => node.getClientRects().length && node.getBoundingClientRect().width > 0), null, {timeout: 5000}).then(() => true, () => false);
       if (!named) fail('the save window did not open', null);
       else {
         await page.waitForTimeout(300);
-        await page.locator('.sf-view-head-panel[data-kind="save"] [data-act="filter-save"] button').first().click({timeout: 5000})
+        await page.locator('.sf-view-head-panel[data-kind="save"] button[data-act="filter-save"]').filter({visible: true}).first().click({timeout: 5000})
           .catch((error) => fail('«Сохранить» in the save window could not be pressed', String(error.message).slice(0, 160)));
         const sent = await page.waitForFunction(() => window.__intents.some((one) => one.intent === 'filter.save' && one.payload?.filter?.name), null, {timeout: 5000})
           .then(() => true, () => false);
