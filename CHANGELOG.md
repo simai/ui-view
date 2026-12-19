@@ -16,13 +16,17 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — fix/view-z031-z032
+## 1.28.1 — 2026-12-19
 
 Over view 1.28.0 (`release/view-1.28.0` Bind 9a3cd67), the same SIMAI
 Framework pair `ui-1528362d8563` (ui-source `b11f57eed`); no port change.
-Larena's orders Z-031 and Z-032. Evidence: ui-control
-`control/evidence/2026-12-19-view-z031-z032`. The train sets the release
-number.
+Larena's orders Z-031 and Z-032. `sf-view-properties` 1.40.1, `sf-view`
+1.52.0, `sf-view-table` 1.45.4. Evidence: ui-control
+`control/evidence/2026-12-19-view-z031-z032`; acceptance
+`control/evidence/2026-12-19-view-1.28.1-z031-z032-accept`; release
+`control/evidence/2026-12-19-view-1.28.1-release`. A patch of the set: no
+new attribute, event, method or slot; the site's reference pages for
+1.28.0 and the example heights of `main` ride the same line.
 
 - `sf-view-properties` 1.40.1: the quick editor of one value (the window
   the pencil at a value opens, `edit="group+quick"`) has its inner padding
