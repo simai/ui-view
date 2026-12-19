@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.40.0",
+  "version": "1.40.1",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2234,6 +2234,13 @@
         "changes": [
           "property-view client key (Larena T-039, port simai.property-view-port 1.24.0 accepted ahead of the pair, key named by backend data standard D15; SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.24.0): js/client-key.js (new: CLIENT_KEY_PATTERN, CLIENT_KEY_INTENTS, SAVE_PENDING_HOLD 10000, newClientKey from crypto.getRandomValues, clientKeyFingerprint without revision, confirm and client_key, SaveKeys take/settle/forget and the busy guard begin/pending); index.js saveKeys, _withClientKey(intent, payload) adds client_key from port 1.24.0 on group.save, record.save and record.create, settle after the answer (applied, conflict, refused end it; unavailable, a thrown host or a late answer keep it), changeField forgets it on any change of a value; _raiseSave marks the save as on its way, and saveGroup/saveAll send nothing for a press of the same save meanwhile (desk remark 2, 2026-12-16); saveAll after a create sets mode auto before record-id (the read record-id starts asked for the empty object, mode create, and its late answer replaced the created record); docs.md section «A save pressed again»; ui-view contracts/ports/simai.property-view-port-1.24.0.md (the edition's draft text). Probe property-view-save-client-key (new); contract test property-view-save-client-key (new). Also in 1.40.0, the feed follow-ups (desk R1-a, R5; fix/view-feed-landing-r1a ac94907a, written there as 1.39.2): view-properties feed follow-ups (desk R1-a, R5): index.js _holdFeedLanding reads the spy on every hold when no section was asked for (the ResizeObserver path and the page's load too, not only a scroll), its quiet end reads it once more before the landing ends, both through _takeFeedSpyQuietly (selectedSection and the address, no event); the unused spied option is gone. load()'s provisional landing stays: it holds the spy when the record's answer lands on a frame that also carries a scroll (the landing after the render comes a frame late). Probe property-view-tabs-related: kept-none (a panel feed, a host that keeps no section, a late list, the person's wheel, Back) and switch (another record answered on a scrolled frame, no event); contract test property-view-tabs."
         ]
+      },
+      {
+        "from": "1.40.0",
+        "to": "1.40.1",
+        "changes": [
+          "view round Z-031/Z-032 over the SIMAI Framework pair of view 1.28.0, no port change: js/templates/default.css .sf-property-view-quick-editor takes padding: var(--sf-space-1) (in sf.components, so it replaces sf-popover's sf.base focus-ring room on the content, as the p-1 utility does on the field-settings popover); nothing else changes, no markup, no setting, no event. Larena's order Z-031 (port of round/view-r36 4b9c24c5, 1.37.1, never released). Contract test view-z031-z032; browser probe property-view-quick-padding (a real press on the pencil; 1440, 768, 390; ltr and rtl, light and dark, three loads)."
+        ]
       }
     ]
   },
@@ -2251,7 +2258,7 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "031e316607ccccd494f0cbb0eb01a339bf67ef7a0b4bfca8e4c83638b469c572"
+        "sha256": "9104af83137ff2e44763aa2c3d85ec53b4df419f2d39586ffcda038fb74c3ca5"
       },
       {
         "path": "src/smart/view-properties/js/client-key.js",

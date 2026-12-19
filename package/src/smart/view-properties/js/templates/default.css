@@ -1872,11 +1872,17 @@
   }
 
 
+  /* The quick editor's own inner padding (Larena Z-031): sf-popover gives
+     its content only the focus-ring room (sf.base) and leaves the rest to
+     the content, so the label, the field and the buttons stood at the
+     surface's edge. The same step as the field-settings popover beside it
+     (its p-1): --sf-space-1 on every side, so ltr and rtl are one rule. */
   .sf-property-view-quick-editor {
     display: flex;
     flex-direction: column;
     gap: var(--sf-space-1\/2);
     min-inline-size: 0;
+    padding: var(--sf-space-1);
   }
 
   .sf-property-view-quick-label {
