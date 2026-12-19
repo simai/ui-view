@@ -157,7 +157,8 @@ try {
         return {
           bar: shown(panel.querySelector('[data-tabs-bar]')),
           tabs: Boolean(panel.querySelector('[data-tabs-bar] sf-tabs')),
-          fields: new Set([...panel.querySelectorAll('[data-choose]')].filter((node) => shown(node) || shown(node.closest('sf-checkbox'))).map((node) => node.getAttribute('data-choose'))).size,
+          // sf-checkbox is display: contents: its own <label> is what is drawn.
+          fields: new Set([...panel.querySelectorAll('[data-choose]')].filter((node) => shown(node) || shown(node.querySelector('label'))).map((node) => node.getAttribute('data-choose'))).size,
           saveNew: shown(panel.querySelector('[data-act="filter-new"]')),
         };
       });
