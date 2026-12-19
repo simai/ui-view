@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.51.3",
+  "version": "1.52.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2190,6 +2190,13 @@
         "changes": [
           "view feed follow-ups (desk R2-a): index.js _syncSearchBoxes(value, {focused}) writes a focused box too when asked; _askPortAgain asks it (the text there was typed for the old group). A box the person is typing in is still left alone on every other path. Probe property-view-tabs-related named-focused; contract test property-view-tabs."
         ]
+      },
+      {
+        "from": "1.51.3",
+        "to": "1.52.0",
+        "changes": [
+          "view round Z-031/Z-032 over the SIMAI Framework pair of view 1.28.0, no port change: index.js SAVED_FILTER_INTENTS (the six filter.* intents), _savedFiltersListed (set when data.saved_filters is an array), offersSavedFilters() = hostOffers(\"saved-filters\") || the list was sent, _raise refuses filter.* without it (capability-not-provided, the host is not asked); js/head.js keepsFilters, the update/revert/save buttons of the desktop row and the phone strip only with it, _panel(\"filter\") without it is the fields panel alone (no tabs bar); docs.md «Сохранённые фильтры — только там, где хосту есть где их хранить». Larena's order Z-032. Contract test view-z031-z032; browser probe view-saved-filters-capability (real presses, both states)."
+        ]
       }
     ]
   },
@@ -2199,7 +2206,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "3b113e2c683acdfca64f8e674db50d5d8c3db6c1b1019b7d9500705bc7621ae5"
+        "sha256": "7f99ba2941b1b72487f4f8f4fb28787b681ed4e602bfe1ae047600f8dde2dc27"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2207,7 +2214,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "34969a52bfca866fbec085ff88ca103aefce44adbee1f0d8bcb17ba61dcaf378"
+        "sha256": "f6b353da18fc2a751255fc02a4236d4b679b9716130d81defe418fe8e6f38343"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
