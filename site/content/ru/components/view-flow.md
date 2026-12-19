@@ -64,7 +64,7 @@ block.addEventListener('sf-view-flow-answer', async (event) => {
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-7b688d356069` (версия 1.26.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-bd27b4d12d83` (версия 1.28.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
@@ -132,7 +132,7 @@ block.addEventListener('sf-view-flow-answer', async (event) => {
 
 ## Источник
 
-- `simai/ui-view@7b688d356069:package/src/smart/view-flow`
+- `simai/ui-view@bd27b4d12d83:package/src/smart/view-flow`
 
 ## См. также
 

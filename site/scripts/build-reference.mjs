@@ -63,13 +63,19 @@ const show = (path) => execFileSync('git', ['-C', repository, 'show', `${revisio
 const dictionary = JSON.parse(readFileSync(join(site, 'config/reference.ru.json'), 'utf8')).strings;
 
 const missing = new Set();
+// Docara reads a bare '<' in prose as the start of a tag and rejects the page
+// (sf-table/<key> in an untranslated 1.28.0 description stopped the site
+// build). Outside code spans '<' and '>' are written as entities.
+const prose = (text) => String(text).split(/(`[^`]*`)/u)
+  .map((part, i) => (i % 2 ? part : part.replace(/</gu, '&lt;').replace(/>/gu, '&gt;')))
+  .join('');
 const ru = (text) => {
   if (!text) return '';
   if (dictionary[text] === undefined) {
     missing.add(text);
-    return text;
+    return prose(text);
   }
-  return dictionary[text];
+  return prose(dictionary[text]);
 };
 const code = (text) => `\`${String(text).replace(/\|/gu, '\\|')}\``;
 const cell = (text) => String(text).replace(/\|/gu, '\\|').replace(/\s*\n\s*/gu, ' ');
