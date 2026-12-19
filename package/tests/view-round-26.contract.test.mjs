@@ -72,7 +72,8 @@ test('component versions of round 26', () => {
   // 1.39.1 since their follow-ups (the feed lands on its section);
   // 1.40.0 since the client key of a save (port 1.24.0, Larena T-039), which also carries
   // the feed's follow-ups (no section kept: the section at the line; written as 1.39.2 on its branch).
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.40.0');
+  // the card moved on in the Z-031/Z-032 round (1.40.1, the quick editor's padding); 1.40.0 stays journalled.
+  assert.ok(json('src/smart/view-properties/component.json')['x-history'].some((one) => one.version === '1.40.0'));
   // sf-view-table moved on in view round 32 (1.43.0, creatable="empty") and in view
   // round 35 (1.44.0, the create button), joined as 1.45.0; 1.42.1 stays journalled.
   assert.ok(json('src/smart/view-table/component.json')['x-history'].some((one) => one.version === '1.42.1'));

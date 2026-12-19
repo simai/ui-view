@@ -261,6 +261,10 @@ const CHROME_WITHIN = {search: "toolbar", filter: "toolbar", look: "toolbar", "p
 // is the person's own view of the same rows.
 const ANSWER_ONLY = new Set(["node.targets"]);
 const TREE_INTENTS = new Set(["tree.expand", "node.targets", "node.move"]);
+// The list head's saved filters (Larena Z-032): the six intents a saved
+// filter is written with. They reach the host only where it keeps saved
+// filters (offersSavedFilters); elsewhere nothing offers them.
+const SAVED_FILTER_INTENTS = new Set(["filter.save", "filter.update", "filter.rename", "filter.default", "filter.share", "filter.delete"]);
 
 const NO_REFRESH_AFTER = new Set([
     "record.open",
@@ -384,6 +388,9 @@ class SfDataView extends DataViewElement {
         // settings, as the host answers them (study section 7, draft
         // view-config/1); kept only while head="list" reads them.
         this.savedFilters = [];
+        // Whether the host sent its saved filters at all (data.saved_filters,
+        // an empty list too): the transition reading of offersSavedFilters.
+        this._savedFiltersListed = false;
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
@@ -3145,6 +3152,17 @@ class SfDataView extends DataViewElement {
         return BASELINE_UNTIL_1_10.has(capability) && !portAtLeast(port.version, "1.10.0");
     }
 
+    // Whether the host keeps saved filters (Larena Z-032): it announces
+    // saved-filters, or -- the transition until the port edition that names
+    // the capability, as saved-views is named -- it sends its list of saved
+    // filters (data.saved_filters, an empty list too). A host with neither
+    // has nowhere to keep a filter: the head offers no «Сохранить фильтр»,
+    // no «Сохранить» into a set and no tab of saved filters, and raises no
+    // filter.* (it answered «Хост не поддерживает это действие» before).
+    offersSavedFilters() {
+        return this.hostOffers("saved-filters") || this._savedFiltersListed === true;
+    }
+
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
         if (!this.hostPort) {
             if (query) this._queryMessage = "";
@@ -3161,6 +3179,12 @@ class SfDataView extends DataViewElement {
             "view.create_record": "create-record", "settings.save_personal": "personal-column-settings",
             "record.reorder": "row-reorder", "record.set": "inline-edit",
         }[intent];
+        // A saved filter's intents ask the host's filter store (Larena Z-032).
+        if (SAVED_FILTER_INTENTS.has(intent) && !this.offersSavedFilters()) {
+            const answer = {answer: "unavailable", reason: "capability-not-provided"};
+            this._showAnswer(intent, answer);
+            return answer;
+        }
         if (capability && !this.hostOffers(capability)) {
             const answer = {answer: "unavailable", reason: "capability-not-provided"};
             this._showAnswer(intent, answer);
@@ -3726,7 +3750,10 @@ class SfDataView extends DataViewElement {
         // Once the port, the host's views and (where the host keeps one) the
         // person's layer are all here, the view they opened last opens.
         this._openLastView();
-        if (Array.isArray(data.saved_filters)) this.savedFilters = copy(data.saved_filters);
+        if (Array.isArray(data.saved_filters)) {
+            this.savedFilters = copy(data.saved_filters);
+            this._savedFiltersListed = true;
+        }
         if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);
         if (Array.isArray(data.locked)) this.lockedSettings = copy(data.locked);
         if (data.column_settings) this.columnSettings = copy(data.column_settings);

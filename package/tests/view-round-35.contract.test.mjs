@@ -261,7 +261,8 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // the record card's tabs moved sf-view to 1.51.1 (port asked again), their follow-ups to 1.51.2,
   // the feed's follow-ups to 1.51.3 (a focused search box follows the group);
   // the forced-colour ring on a selected row's pinned cells moved sf-view-table to 1.45.4.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.51.3'], ['view-table', '1.44.0', '1.45.4']]) {
+  // the Z-031/Z-032 round moved sf-view to 1.52.0 (saved filters only where the host keeps them).
+  for (const [folder, version, current] of [['view', '1.50.0', '1.52.0'], ['view-table', '1.44.0', '1.45.4']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);

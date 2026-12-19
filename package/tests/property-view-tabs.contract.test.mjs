@@ -109,11 +109,14 @@ test('the attribute section opens the card on that section, before the answered 
 test('the versions say it', () => {
   // sf-view-properties moved on to 1.40.0 (the client key of a save, and the feed's follow-ups
   // of fix/view-feed-landing-r1a, written there as 1.39.2); sf-view to 1.51.3 (a focused search box
-  // follows the group). 1.39.1 and 1.51.2 stay journalled.
-  assert.equal(json('src/smart/view-properties/component.json').version, '1.40.0');
-  assert.equal(json('src/smart/view-properties/smart.manifest.json').version, '1.40.0');
-  assert.equal(json('src/smart/view/component.json').version, '1.51.3');
-  assert.equal(json('src/smart/view/smart.manifest.json').version, '1.51.3');
+  // follows the group). 1.39.1 and 1.51.2 stay journalled. The Z-031/Z-032 round moved them on
+  // (sf-view-properties 1.40.1, the quick editor's padding; sf-view 1.52.0, saved filters only
+  // where the host keeps them); 1.40.0 and 1.51.3 stay journalled.
+  for (const [folder, version] of [['view-properties', '1.40.1'], ['view', '1.52.0']]) {
+    assert.equal(json(`src/smart/${folder}/component.json`).version, version);
+    assert.equal(json(`src/smart/${folder}/smart.manifest.json`).version, version);
+  }
+  assert.ok(json('src/smart/view-properties/component.json')['x-history'].some((one) => one.version === '1.40.0'));
   for (const [folder, version] of [['view-properties', '1.39.1'], ['view', '1.51.2'], ['view', '1.51.3']]) {
     const component = json(`src/smart/${folder}/component.json`);
     assert.equal(component['x-history'].find((one) => one.version === version)?.kind, 'patch');

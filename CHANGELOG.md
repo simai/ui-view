@@ -16,6 +16,36 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — fix/view-z031-z032
+
+Over view 1.28.0 (`release/view-1.28.0` Bind 9a3cd67), the same SIMAI
+Framework pair `ui-1528362d8563` (ui-source `b11f57eed`); no port change.
+Larena's orders Z-031 and Z-032. Evidence: ui-control
+`control/evidence/2026-12-19-view-z031-z032`. The train sets the release
+number.
+
+- `sf-view-properties` 1.40.1: the quick editor of one value (the window
+  the pencil at a value opens, `edit="group+quick"`) has its inner padding
+  (Larena's order Z-031; written in view round 36 as 1.37.1 on
+  `round/view-r36` 4b9c24c and never released). `sf-popover` gives its
+  content only the focus-ring room; the card set none, so the label, the
+  field and «Сохранить» / «Отмена» stood at the window's edge. It is
+  `--sf-space-1` on every side (16 at a desktop, 12 dense and on a phone),
+  the step of the field-settings popover beside it, the same left to right
+  and right to left, light and dark; the buttons keep the group gap. Nothing
+  to change for a host. Contract test `view-z031-z032`; probe
+  `property-view-quick-padding`.
+- `sf-view` 1.52.0: the list head offers saved filters only where the host
+  keeps them (Larena's order Z-032, the «Сайты» table, where «Сохранить»
+  ended in «Хост не поддерживает это действие»). A host keeps them when it
+  announces `saved-filters` or sends `data.saved_filters` (an empty list
+  too: the transition until the port edition names the capability, as
+  `saved-views` is named; the train dates it). Without either there is no
+  «Сохранить фильтр», no «Сохранить» into a chosen set, and the filter window
+  shows the fields at once without the «Сохранённые / Поля» bar; no
+  `filter.*` reaches such a host. A host that keeps filters changes nothing.
+  Contract test `view-z031-z032`; probe `view-saved-filters-capability`.
+
 ## 1.28.0 — 2026-12-18
 
 Over view 1.27.1 (`release/view-1.27.1` Bind cc0afcb), the same SIMAI

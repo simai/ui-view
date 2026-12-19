@@ -586,6 +586,14 @@ export class ListHead {
 
     get savedFilters() { return Array.isArray(this.view.savedFilters) ? this.view.savedFilters : []; }
 
+    // Whether the host keeps saved filters (Larena Z-032, sf-view
+    // offersSavedFilters): without it there is no «Сохранить фильтр», no
+    // «Сохранить» into a set and no «Сохранённые» tab, so nothing is offered
+    // that could only end in «Хост не поддерживает это действие».
+    get keepsFilters() {
+        return typeof this.view.offersSavedFilters === "function" ? this.view.offersSavedFilters() : true;
+    }
+
     get savedViews() { return Array.isArray(this.view.savedViews) ? this.view.savedViews : []; }
 
     savedFilter(id) { return this.savedFilters.find((item) => String(item?.id) === String(id)) ?? null; }
@@ -941,8 +949,10 @@ export class ListHead {
         // into that set) and «Сбросить изменения»; no set and some conditions
         // -> «Сохранить фильтр» (its window asks the name); nothing else. On a
         // phone the same buttons stand in the fields strip (_renderFields).
-        const differs = Boolean(open) && this.changed;
-        const fresh = !open && this.anyCondition;
+        // Larena Z-032: only where the host keeps saved filters.
+        const keeps = this.keepsFilters;
+        const differs = keeps && Boolean(open) && this.changed;
+        const fresh = keeps && !open && this.anyCondition;
         const update = one(".sf-view-head-filter-update");
         set(update, "hidden", !phone && differs ? null : "");
         set(update, "text", this.text("headSave"));
@@ -1284,8 +1294,8 @@ export class ListHead {
         }
         if (this.anyCondition) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`);
         // R17 / C440 (VL-119): the phone's strip carries the same saves as the desktop row.
-        if (phone && open && this.changed) parts.push(`<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button><sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);
-        else if (phone && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
+        if (phone && this.keepsFilters && open && this.changed) parts.push(`<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button><sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);
+        else if (phone && this.keepsFilters && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
         box.innerHTML = parts.join("");
         for (const node of box.querySelectorAll(".sf-view-head-filter-name")) this._truncate(node, "14rem");
         box.hidden = phone ? parts.length === 0 : false;
@@ -1553,6 +1563,9 @@ export class ListHead {
     _panel(kind) {
         const size = esc(this.size);
         if (kind === "filter") {
+            // Larena Z-032: a host that keeps no saved filters gets the
+            // fields alone, without the «Сохранённые / Поля» bar.
+            if (!this.keepsFilters) return `<div class="sf-view-head-panel" data-tab-body>${this._panel("filter:fields")}</div>`;
             const items = [{id: "saved", label: this.text("headSavedTab")}, {id: "fields", label: this.text("headFieldsTab")}];
             // R40 (VL-123, owner decision C447): «Сохранённые / Поля» are the
             // window's header bar (core .sf-bar): one line across the window,
