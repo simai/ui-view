@@ -58,5 +58,5 @@ body { min-block-size: calc(1335px + 2 * var(--docara-example-inset, 0px)) !impo
 @media (max-width: 415px) { body { min-block-size: calc(1235px + 2 * var(--docara-example-inset, 0px)) !important; } }
 @media (max-width: 327px) { body { min-block-size: calc(1267px + 2 * var(--docara-example-inset, 0px)) !important; } }
 @media (max-width: 287px) { body { min-block-size: calc(1299px + 2 * var(--docara-example-inset, 0px)) !important; } }
-@media (max-width: 257px) { body { min-block-size: calc(1329px + 2 * var(--docara-example-inset, 0px)) !important; } }
+@media (max-width: 257px) { body { min-block-size: calc(1315px + 2 * var(--docara-example-inset, 0px)) !important; } }
 /* reserve: end */
