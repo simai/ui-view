@@ -109,6 +109,60 @@ test('N1: the browser probe fails on a missing conflict notice and drives the N3
   assert.match(probe, /'gone-bare': \{version: '1\.18\.0'/u);
 });
 
+// Round 2, desk B1: the view's own conflict notice closes when «Сохранить фильтр» opens.
+const closer = (() => {
+  const method = between('    _closeFilterConflictNotice() {', '    get pagination() {');
+  const context = vm.createContext({});
+  vm.runInContext(`class View { ${method} notify(text) { this.cleared = text === ''; this._notifyHandle = null; return this; } }\nthis.View = View;`, context);
+  return context.View;
+})();
+
+test('B1: the view remembers its own filter.update conflict notice, and only that one', () => {
+  const show = between('    _showAnswer(intent, answer, {stated = false, quiet = false} = {}) {', '    // The key the person');
+  assert.match(show, /if \(intent === "filter\.update" && answer\.answer === "conflict"\) this\._filterConflictNotice = this\._notifyHandle \?\? this\._notice\?\.firstElementChild \?\? null;/u);
+  // Recorded after the notice is shown, inside the branch that shows it.
+  assert.ok(show.indexOf('this.notify(text,') < show.indexOf('this._filterConflictNotice ='));
+});
+
+test('B1: closing it closes the remembered notice and leaves any other', () => {
+  // The current handle is the conflict notice: the view's clear closes it.
+  const one = new closer();
+  const handle = {close: () => { throw new Error('closed twice'); }};
+  one._notifyHandle = handle;
+  one._filterConflictNotice = handle;
+  one._closeFilterConflictNotice();
+  assert.equal(one.cleared, true);
+  assert.equal(one._filterConflictNotice, null);
+  // Another message of the view replaced it: only the conflict notice is closed, by its own handle.
+  const two = new closer();
+  let closed = 0;
+  const other = {close: () => { throw new Error('another notice closed'); }};
+  two._notifyHandle = other;
+  two._filterConflictNotice = {close: () => { closed += 1; }};
+  two._closeFilterConflictNotice();
+  assert.equal(closed, 1);
+  assert.equal(two.cleared, undefined);
+  assert.equal(two._notifyHandle, other);
+  // Nothing remembered: nothing closed, a second call is a no-op.
+  const three = new closer();
+  three._notifyHandle = other;
+  three._closeFilterConflictNotice();
+  assert.equal(three.cleared, undefined);
+  two._closeFilterConflictNotice();
+  assert.equal(closed, 1);
+});
+
+test('B1: the head closes it when the «Сохранить фильтр» window opens, every path', () => {
+  const head = read('src/smart/view/js/head.js');
+  const show = head.slice(head.indexOf('    _show(kind, host, body) {'), head.indexOf('    _closeOpen() {'));
+  assert.match(show, /if \(kind === "save"\) this\.view\?\._closeFilterConflictNotice\?\.\(\);/u);
+  // Every opening of the save window goes through _show.
+  assert.equal((head.match(/this\._show\("save"/gu) ?? []).length + (head.match(/this\._show\(kind,/gu) ?? []).length >= 3, true);
+  const probe = read('tests/browser/view-filter-update-conflict.browser.mjs');
+  assert.match(probe, /the window\\'s «Сохранить» could not be pressed \(covered\)/u);
+  assert.match(probe, /waitForFunction\(\(\) => document\.body\.innerText\.includes\('Данные изменились'\), null, \{timeout: 5000\}\)/u);
+});
+
 test('the version: sf-view 1.53.1 (patch), journalled', () => {
   const component = json('src/smart/view/component.json');
   const manifest = json('src/smart/view/smart.manifest.json');

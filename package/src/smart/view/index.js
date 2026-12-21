@@ -1421,6 +1421,20 @@ class SfDataView extends DataViewElement {
         return this;
     }
 
+    // Closes the view's own notice of a filter.update conflict, and only that
+    // one: the head calls it when «Сохранить фильтр» opens (desk B1 of sf-view
+    // 1.53.1). The notice has said its word by then -- the person chose the
+    // way on -- and a warning stays until closed, so on a phone it covered the
+    // sheet's «Сохранить». Another message of the view, or of anyone else, is
+    // left as it is.
+    _closeFilterConflictNotice() {
+        const notice = this._filterConflictNotice;
+        this._filterConflictNotice = null;
+        if (!notice) return;
+        if (notice === this._notifyHandle || (this._notice && notice.parentNode === this._notice)) this.notify("");
+        else notice.close?.();
+    }
+
     get pagination() {
         const slot = this.shadowRoot.querySelector('slot[name="pagination"]');
         return slot.assignedElements().find((element) => element.matches("sf-pagination"))
@@ -3358,6 +3372,11 @@ class SfDataView extends DataViewElement {
             const text = this._noticeText(answer);
             this._setState(this.records.length ? "populated" : "empty", text);
             this.notify(text, {kind: answer.answer === "conflict" ? "warning" : "error", code: answer.reason || ""});
+            // The notice of a conflict on a saved filter is remembered as the
+            // view's own, so «Сохранить фильтр» can close it (desk B1 of
+            // sf-view 1.53.1): a warning stays until it is closed, and on a
+            // phone it stood over the foot of the save sheet.
+            if (intent === "filter.update" && answer.answer === "conflict") this._filterConflictNotice = this._notifyHandle ?? this._notice?.firstElementChild ?? null;
         }
         this.dispatchEvent(new CustomEvent("sf-view-answer", {
             bubbles: true, composed: true, detail: {intent, ...copy(answer), instance_id: this.instanceId},

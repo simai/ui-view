@@ -1473,6 +1473,9 @@ export class ListHead {
         if (!body) return;
         if (this.open?.kind !== kind) this.temp = {};
         this.open = {kind, host, body};
+        // «Сохранить фильтр» opens: the view's own conflict notice goes (desk B1
+        // of sf-view 1.53.1), so it cannot stand over the sheet's foot.
+        if (kind === "save") this.view?._closeFilterConflictNotice?.();
         if (kind.startsWith("value:")) this.temp = copy(this.filters[kind.slice(6)] ?? {});
         this._renderOpen();
     }

@@ -38,6 +38,15 @@
 // host no longer lists, no stale revision is sent again), «Сохранить фильтр»
 // offers the conditions as a new set, the conditions stay on screen, the
 // notice stays. Before 1.53.1 «Сохранить» stayed and a press on it did nothing.
+//
+// Round 2 (desk RETURN B1, ui-control 22d2a256c): on every gone load (1440,
+// 768 and 390 x3) a real press on «Сохранить фильтр», the name typed, and a
+// real press on the sheet's «Сохранить» with the notice left as it is: the
+// view closes its own conflict notice when «Сохранить фильтр» opens (at 390
+// the warning, which stays until closed, stood over the sheet's foot and took
+// the press), filter.save goes out as a create (no id, no revision) with the
+// conditions on screen, and the head names the new set. Desk N1: the notice is
+// waited for with a timeout, not read once.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -121,6 +130,9 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'dv18', pluginListVersion: 'dv18', preloa
           return Promise.resolve(conflict)}
         held='r3';SAVED=Object.assign({},SAVED,{fields:p.fields,filters:p.filters});
         return Promise.resolve({answer:'applied',data:{saved_filters:list(held)}})}
+      // A new set from the conditions on screen (round 2): the host answers with its list.
+      if(intent==='filter.save'){var f=p.filter||{};var made={id:'f3',name:f.name,kind:'own',mine:true,fields:f.fields,filters:f.filters,revision:'n1',shared:!!f.shared,default:!!f.default};
+        return Promise.resolve({answer:'applied',data:{saved_filters:[OTHER,made]}})}
       if(intent==='view.open')return Promise.resolve({answer:'applied',data:{saved_views:VIEWS}});
       return Promise.resolve({answer:'applied'})}};
   customElements.whenDefined('sf-view').then(function(){table.setFilterFields&&table.setFilterFields(FIELDS);
@@ -132,7 +144,7 @@ const SCENES = {
   revision: [{width: 1440, theme: 'light', loads: 3}, {width: 1440, theme: 'dark', loads: 1}, {width: 768, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
   list: [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
   v117: [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
-  gone: [{width: 1440, theme: 'light', loads: 3}, {width: 1440, theme: 'dark', loads: 1}, {width: 768, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
+  gone: [{width: 1440, theme: 'light', loads: 3}, {width: 1440, theme: 'dark', loads: 1}, {width: 768, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 3}],
   'gone-bare': [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
 };
 
@@ -145,6 +157,10 @@ const shownUpdate = (page) => page.evaluate((css) => [...document.querySelectorA
 const shownSaveNew = (page) => page.evaluate(() => [...document.querySelectorAll('#v button')]
   .some((node) => !node.closest('[hidden]') && node.getClientRects().length && node.getBoundingClientRect().width > 0
     && /Сохранить фильтр/u.test(node.innerText || node.textContent || '')));
+// The «Сохранить фильтр» opener (desktop row or phone strip), the save window's own «Сохранить».
+const SAVE_NEW = '#v .sf-view-head-save button, #v button[data-head-open="save"], #v [data-head-open="save"] button';
+const SHEET_SAVE = 'button[data-act="filter-save"], [data-act="filter-save"] button';
+const NEW_NAME = 'Работающие сайты';
 const updates = (page) => page.evaluate(() => window.__intents.filter((one) => one.intent === 'filter.update').map((one) => one.payload));
 
 const failures = [];
@@ -192,7 +208,8 @@ try {
     await page.waitForTimeout(500);
     const afterFirst = await updates(page);
     if (afterFirst.length !== 1 || String(afterFirst[0]?.revision) !== 'r1') fail('the first press did not send the list\'s revision r1', afterFirst);
-    const conflictSaid = await page.evaluate(() => document.body.innerText.includes('Данные изменились'));
+    // Desk N1 (round 2): waited for with a timeout, not read once.
+    const conflictSaid = await page.waitForFunction(() => document.body.innerText.includes('Данные изменились'), null, {timeout: 5000}).then(() => true, () => false);
     // N1: the notice is asserted, not only recorded.
     if (!conflictSaid) fail('the conflict notice «Данные изменились» is not shown after the conflict', null);
 
@@ -217,10 +234,55 @@ try {
       if (sent.length !== 1) fail('filter.update was sent again after the set was gone', sent.map((one) => one.revision ?? null));
       const noticeStays = await page.evaluate(() => document.body.innerText.includes('Данные изменились'));
       if (!noticeStays) fail('the conflict notice went with the head\'s draw', null);
+
+      // Round 2 (desk B1): the way on, by real presses, the notice left as it is.
+      const saved = {};
+      if (saveNew) {
+        await page.locator(SAVE_NEW).filter({visible: true}).first().click({timeout: 5000}).catch((error) => fail('«Сохранить фильтр» could not be pressed', String(error.message).slice(0, 160)));
+        const input = page.locator('[data-name] input').filter({visible: true}).first();
+        const opened = await input.waitFor({state: 'visible', timeout: 5000}).then(() => true, () => false);
+        if (!opened) fail('the «Сохранить фильтр» window did not open', null);
+        else {
+          // The view's own conflict notice goes when the window opens.
+          saved.notice_closed = await page.waitForFunction(() => !document.body.innerText.includes('Данные изменились'), null, {timeout: 3000}).then(() => true, () => false);
+          if (!saved.notice_closed) fail('the conflict notice stays over the «Сохранить фильтр» window', null);
+          await input.click();
+          await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
+          await page.keyboard.type(NEW_NAME);
+          // A real press: Playwright refuses it when something else would take it.
+          saved.pressed = await page.locator(SHEET_SAVE).filter({visible: true}).first().click({timeout: 5000}).then(() => true, (error) => {
+            fail('the window\'s «Сохранить» could not be pressed (covered)', String(error.message).slice(0, 300));
+            return false;
+          });
+          if (saved.pressed) {
+            await page.waitForFunction(() => window.__intents.some((one) => one.intent === 'filter.save'), null, {timeout: 5000}).catch(() => {});
+            await page.waitForFunction(() => String(document.getElementById('v').query?.saved_filter ?? '') === 'f3', null, {timeout: 5000}).catch(() => {});
+            await page.waitForTimeout(600);
+          }
+          const filterIntents = await page.evaluate(() => window.__intents.filter((one) => one.intent.startsWith('filter.')));
+          const saves = filterIntents.filter((one) => one.intent === 'filter.save');
+          saved.intents = filterIntents.map((one) => `${one.intent}${one.payload?.id != null ? `(${one.payload.id}@${one.payload.revision ?? '-'})` : ''}`);
+          if (saves.length !== 1) fail('exactly one filter.save expected', saved.intents);
+          if (filterIntents.filter((one) => one.intent === 'filter.update').length !== 1) fail('filter.update sent again (into the gone set)', saved.intents);
+          const payload = saves[0]?.payload;
+          if (payload) {
+            if ('id' in payload || 'revision' in payload || 'id' in (payload.filter ?? {}) || 'revision' in (payload.filter ?? {})) fail('filter.save carries an id or a revision (not a create)', payload);
+            if (payload.filter?.name !== NEW_NAME) fail('filter.save does not carry the typed name', payload.filter?.name);
+            if (JSON.stringify(payload.filter?.filters?.status?.values ?? null) !== '["live"]') fail('filter.save does not carry the conditions on screen', payload.filter?.filters);
+          }
+          const after = await page.evaluate(() => ({open: document.getElementById('v').query?.saved_filter ?? null,
+            head: (document.querySelector('#v .sf-view-head')?.innerText ?? '').replace(/\s+/gu, ' ')}));
+          saved.open = after.open;
+          saved.head_names_new = after.head.includes(NEW_NAME);
+          if (String(after.open) !== 'f3') fail('the new set is not the open one', after.open);
+          if (!saved.head_names_new) fail('the head does not name the new set', after.head.slice(0, 200));
+          if (after.head.includes('Новые сайты')) fail('the head names the gone set after the save', after.head.slice(0, 200));
+        }
+      }
       if (errors.length) fail('console', errors);
       if (load === 1) results.push({host, version: HOSTS[host].version, width: scene.width, theme: scene.theme, phone,
         revisions: sent.map((one) => one.revision ?? null), conflict_said: conflictSaid, update_after_conflict: !went,
-        save_new_offered: saveNew, saved_filters: state.saved, conditions: state.status, notice_stays: noticeStays});
+        save_new_offered: saveNew, saved_filters: state.saved, conditions: state.status, notice_stays: noticeStays, save_new: saved});
       await context.close();
       continue;
     }

@@ -29,11 +29,16 @@ ui-control `control/evidence/2026-12-21-view-conflict-n1-n3`.
   offers the conditions on screen as a new set, the conditions and the
   conflict notice stay, nothing is written into the gone set. Before, the
   list was taken but «Сохранить» stayed and a press on it did nothing (desk
-  note N3 of view 1.28.2). Contract test `view-conflict-n1-n3`.
+  note N3 of view 1.28.2). The view's own conflict notice closes when
+  «Сохранить фильтр» opens (other notices stay): at 390 the warning, which
+  stays until closed, covered the sheet's «Сохранить» (desk B1). Contract
+  test `view-conflict-n1-n3`.
 - Probe `view-filter-update-conflict` fails when the conflict notice is
   missing (it only recorded it; desk note N1) and drives two hosts whose
   conflict list no longer holds the open set (with and without
-  `current_revision`).
+  `current_revision`); on those hosts it saves a new set by real presses at
+  1440, 768 and 390 with the notice left as it is, and it waits for the
+  notice with a timeout instead of reading it once.
 
 ## 1.28.2 — 2026-12-21
 
