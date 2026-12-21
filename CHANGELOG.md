@@ -16,14 +16,16 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — feat/view-dataview-1.18.0
+## 1.28.2 — 2026-12-21
 
 Over view 1.28.1 (`release/view-1.28.1`, tag view-48b890fab0ed), the same
 SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`). The set
 accepts `simai.dataview-port` 1.18.0 ahead of the pair that carries it
 (ui-source `feat/dataview-port-1.18.0` 995bf089c, GB37, desk-accepted).
-Evidence: ui-control `control/evidence/2026-12-21-view-dataview-1.18.0`.
-Target view 1.28.2; the train sets the release number.
+`sf-view` 1.53.0, `sf-view-properties` 1.40.1, `sf-view-table` 1.45.4.
+Evidence: ui-control `control/evidence/2026-12-21-view-dataview-1.18.0`;
+acceptance `control/evidence/2026-12-21-view-1.53.0-dataview-1.18.0-accept`;
+release `control/evidence/2026-12-21-view-1.28.2-release`.
 
 - `sf-view` 1.53.0: a host may declare `simai.dataview-port` 1.18.0 (before,
   `setHostPort` refused it). The edition names the capability
