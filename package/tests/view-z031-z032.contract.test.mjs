@@ -102,13 +102,15 @@ test('Z-032 3: the head offers no save and no saved tab without it', () => {
 });
 
 test('the versions: sf-view-properties 1.40.1 (patch), sf-view 1.52.0 (minor), journalled', () => {
-  for (const [folder, version, from, kind] of [['view-properties', '1.40.1', '1.40.0', 'patch'], ['view', '1.52.0', '1.51.3', 'minor']]) {
+  // Port 1.18.0 moved sf-view on to 1.53.0 (view-dataview-1-18); 1.52.0 stays journalled.
+  for (const [folder, version, from, kind, current] of [['view-properties', '1.40.1', '1.40.0', 'patch', '1.40.1'], ['view', '1.52.0', '1.51.3', 'minor', '1.53.0']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
-    assert.equal(component.version, version);
-    assert.equal(manifest.version, version);
-    assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], [version, kind]);
-    assert.match(component['x-history'][0].evidence, /2026-12-19-view-z031-z032/u);
+    assert.equal(component.version, current);
+    assert.equal(manifest.version, current);
+    const entry = component['x-history'].find((one) => one.version === version);
+    assert.deepEqual([entry.version, entry.kind], [version, kind]);
+    assert.match(entry.evidence, /2026-12-19-view-z031-z032/u);
     assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === from && one.to === version));
     assert.ok(manifest.compatibility.migrations.some((one) => one.from === from && one.to === version));
   }

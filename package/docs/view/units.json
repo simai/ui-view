@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.53.0",
+      "recorded_on": "2026-12-21",
+      "change": "minor",
+      "consumer": "Nothing to change for a host on simai.dataview-port 1.17.0 or earlier. A host may now declare 1.18.0 (accepted ahead of the pair that carries the edition; ui-source feat/dataview-port-1.18.0 995bf089c): before, setHostPort refused it. The edition names the capability saved-filters, the six filter.* intents and data.saved_filters; a host that keeps saved filters announces saved-filters. Reading a sent data.saved_filters list as the capability is a transition rule until 2027-02-01 (ui-source contracts/changes/journal.json, behaviour-dataview-saved-filters-list-as-capability): a host that sends the list without the capability loses the saved-filter controls on that day. A conflict on filter.update (current_revision, or the list in data.saved_filters) now gives the open saved filter the host's revision, so «Сохранить» pressed again sends it; before, it sent the stale revision of the list until the page was reloaded (desk note N4).",
+      "summary": "port simai.dataview-port 1.18.0 accepted ahead of the pair (ui-source feat/dataview-port-1.18.0 995bf089c, desk-accepted): SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.18.0; offersSavedFilters marked COMPAT until 2027-02-01 with the ui-source journal record behaviour-dataview-saved-filters-list-as-capability (the list-as-capability reading kept); desk note N4: _takeSavedFilterRevision(id, answer) after a filter.update conflict takes data.saved_filters when sent, else current_revision into that saved filter (ids compared as strings), so the next filter.update carries the host's revision; docs.md (saved filters, «Сохранить» after a conflict); ui-view contracts/ports/simai.dataview-port-1.18.0.md. Contract test view-dataview-1-18 (new); probe view-filter-update-conflict (new).",
+      "evidence": "control/evidence/2026-12-21-view-dataview-1.18.0/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.52.0",
       "recorded_on": "2026-12-19",
       "change": "minor",

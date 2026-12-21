@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// Build output root is required: the free output with the set laid into
+// smart/smart (scripts/run-browser-probes.mjs makes it).
+//
+// sf-view 1.53.0, simai.dataview-port 1.18.0 (desk notes N4 and N5 of the
+// edition's acceptance, ui-control 748cca49f).
+//
+// N5: a host that declares 1.18.0 is taken (sf-view 1.52.0 threw in
+// setHostPort): the list and its head come.
+// N4: a saved filter is open (echo.saved_filter f1) with other conditions on
+// screen, so the head offers «Сохранить» beside the set. The host holds the
+// filter at revision r2 while its list says r1 (someone wrote it meanwhile).
+// A real press on «Сохранить» sends filter.update with r1 and is answered
+// conflict (current_revision r2); «Сохранить» stays; a second real press must
+// send r2 -- the revision of the host's latest answer -- and is applied, after
+// which the button goes (the set holds what is on screen). Before 1.53.0 the
+// second press sent r1 again and got the same conflict until a reload.
+// Hosts:
+// - revision: 1.18.0, the conflict carries current_revision alone;
+// - list: 1.18.0, the conflict also carries data.saved_filters (r2);
+// - v117: a 1.17.0 host announcing saved-filters (the same fix on the edition
+//   hosts speak today).
+// Scenes: revision at 1440 light (three loads), 1440 dark, 768 light and 390
+// light (the phone strip); list and v117 at 1440 light and 390 light. Console
+// clean (errors and warnings) in every load.
+import {resolve, join, extname, sep} from 'node:path';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {chromium} from 'playwright';
+
+if (!process.argv[2]) throw new Error('Build output root is required');
+const out = resolve(process.argv[2]);
+const mounts = [['/distr/core/', join(out, 'core', 'core')], ['/distr/rule/', join(out, 'core', 'rule')],
+  ['/distr/component/', join(out, 'component', 'component')], ['/distr/utility/', join(out, 'utility', 'utility')],
+  ['/distr/smart/', join(out, 'smart', 'smart')]];
+const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.html': 'text/html', '.png': 'image/png'};
+const file = (path) => {
+  for (const [prefix, root] of mounts) {
+    if (!path.startsWith(prefix)) continue;
+    const target = resolve(root, path.slice(prefix.length));
+    if (target.startsWith(root + sep) && existsSync(target) && statSync(target).isFile()) return target;
+  }
+  return null;
+};
+
+const HOSTS = {
+  revision: {version: '1.18.0', listInConflict: false},
+  list: {version: '1.18.0', listInConflict: true},
+  v117: {version: '1.17.0', listInConflict: false},
+};
+
+const PAGE = (theme, host) => `<!doctype html>
+<html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/distr/core/css/core.css">
+<script>
+window.sfPath = '/distr/'; window.sfSmartPath = '/distr/';
+window.SF_BOOT_CONFIG = {cacheVersion: 'dv18', pluginListVersion: 'dv18', preloader: {enabled: false}, packages: {view: {base: '/distr/smart/'}}};
+</script>
+<script src="/distr/core/lang/ru.js"></script>
+<script src="/distr/core/js/core.js"></script>
+<style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
+</head><body><main id="root">
+<sf-view id="v" aria-label="Сайты" heading="Сайты" head="list" collection="sites" size="1/2" preferences-key="dv18-${host}">
+  <sf-view-table slot="content" aria-label="Сайты"></sf-view-table>
+  <sf-pagination slot="pagination" top="false" page-size="8" page-sizes="8,16"></sf-pagination>
+</sf-view></main>
+<script>
+(function(){
+  var HOST=${JSON.stringify(HOSTS[host])};
+  var ST=[{value:'new',label:'Новый'},{value:'live',label:'Работает'},{value:'off',label:'Выключен'}];
+  var FIELDS=[{key:'status',label:'Состояние',propertyType:'choice',filter:{options:ST}},{key:'domain',label:'Домен',propertyType:'string'}];
+  var COLS=[{key:'title',label:'Сайт',role:'title'},{key:'status',label:'Состояние',property_type:'choice',options:ST},{key:'domain',label:'Домен'}];
+  var ROWS=[];for(var i=0;i<12;i++)ROWS.push({id:'s'+i,revision:'1',actions:['view'],title:'Сайт '+(i+1),status:ST[i%3].value,domain:'site'+(i+1)+'.test'});
+  var VIEWS=[{key:'all',label:'Все сайты',level:'system',revision:'1',query:{filters:{}}}];
+  // The list says r1; the host holds r2 (written meanwhile by someone else).
+  var SAVED={id:'f1',name:'Новые сайты',kind:'own',mine:true,fields:['status'],filters:{status:{operator:'in',values:['new']}},revision:'r1'};
+  var held='r2';
+  var ON_SCREEN={status:{operator:'in',values:['live']}};
+  var first=true;
+  window.__intents=[];
+  var list=function(revision){return [Object.assign({},SAVED,{revision:revision})]};
+  var view=document.getElementById('v'),table=view.querySelector('sf-view-table');
+  var port={version:HOST.version,capabilities:['row-actions','saved-views','create-record','saved-filters'],
+    describe:function(){return {fields:FIELDS,layouts:['table'],permissions:{}}},
+    raise:function(intent,p){p=p||{};window.__intents.push({intent:intent,payload:JSON.parse(JSON.stringify(p))});
+      if(intent==='query.change'){var qy=p.query||{},per=+qy.per_page||8,page=+qy.page||1;
+        var opening=first;first=false;
+        var filters=opening?ON_SCREEN:(qy.filters||{});
+        var data={columns:COLS,records:ROWS.slice((page-1)*per,page*per),total:ROWS.length,saved_views:VIEWS,
+          echo:{filters_chosen:qy.filters_chosen||['status'],filters:filters,search:qy.search||'',sort:qy.sort||[],page:page,per_page:per,
+            saved_filter:opening?'f1':(qy.saved_filter===undefined?'f1':qy.saved_filter),view:qy.view||{id:'all',type:'table'}}};
+        if(opening)data.saved_filters=list('r1');
+        return Promise.resolve({answer:'applied',sequence:p.sequence,data:data})}
+      if(intent==='filter.update'){
+        if(String(p.revision)!==held){
+          var conflict={answer:'conflict',reason:'revision',current_revision:held};
+          if(HOST.listInConflict)conflict.data={saved_filters:list(held)};
+          return Promise.resolve(conflict)}
+        held='r3';SAVED=Object.assign({},SAVED,{fields:p.fields,filters:p.filters});
+        return Promise.resolve({answer:'applied',data:{saved_filters:list(held)}})}
+      if(intent==='view.open')return Promise.resolve({answer:'applied',data:{saved_views:VIEWS}});
+      return Promise.resolve({answer:'applied'})}};
+  customElements.whenDefined('sf-view').then(function(){table.setFilterFields&&table.setFilterFields(FIELDS);
+    try{view.setHostPort(port);window.__taken=true}catch(error){window.__taken=false;window.__refused=String(error&&error.message)}});
+})();
+</script></body></html>`;
+
+const SCENES = {
+  revision: [{width: 1440, theme: 'light', loads: 3}, {width: 1440, theme: 'dark', loads: 1}, {width: 768, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
+  list: [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
+  v117: [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
+};
+
+// The «Сохранить» beside the set: the desktop row's, or the phone strip's.
+// sf-button hands its data-* attributes to its own <button> (the host is display: contents).
+const UPDATE = '#v .sf-view-head-filter-update button, #v .sf-view-head-fields button[data-filter-update]';
+const shownUpdate = (page) => page.evaluate((css) => [...document.querySelectorAll(css)]
+  .some((node) => !node.closest('[hidden]') && node.getClientRects().length && node.getBoundingClientRect().width > 0), UPDATE);
+const updates = (page) => page.evaluate(() => window.__intents.filter((one) => one.intent === 'filter.update').map((one) => one.payload));
+
+const failures = [];
+const results = [];
+const browser = await chromium.launch(process.env.PROBE_CHANNEL
+  ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
+try {
+  for (const host of Object.keys(HOSTS)) for (const scene of SCENES[host]) for (let load = 1; load <= scene.loads; load += 1) {
+    const tag = `${host} ${scene.width} ${scene.theme} load ${load}`;
+    const fail = (check, got) => failures.push({scene: tag, check, got});
+    const height = scene.width < 768 ? 844 : 900;
+    const context = await browser.newContext({viewport: {width: scene.width, height}, colorScheme: scene.theme, hasTouch: scene.width < 768});
+    await context.route('http://probe.test/**', (route) => {
+      const path = decodeURIComponent(new URL(route.request().url()).pathname);
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(scene.theme, host)});
+      const target = file(path);
+      if (!target) return route.fulfill({status: 404, body: ''});
+      const type = TYPES[extname(target)] ?? 'application/octet-stream';
+      return route.fulfill({status: 200, contentType: /^(text|application\/json)/u.test(type) ? `${type}; charset=utf-8` : type, body: readFileSync(target)});
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+    page.on('console', (message) => {
+      const text = message.text();
+      if (message.type() === 'error' || (message.type() === 'warning' && !/preload/u.test(text))) errors.push(`${message.type()}: ${text.slice(0, 200)}`);
+    });
+    page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+    await page.goto('http://probe.test/');
+    const decided = await page.waitForFunction(() => window.__taken !== undefined, null, {timeout: 20000}).then(() => true, () => false);
+    const taken = decided ? await page.evaluate(() => ({taken: window.__taken, refused: window.__refused ?? null})) : null;
+    if (!taken?.taken) { fail(`the ${HOSTS[host].version} host was refused`, taken); await context.close(); continue; }
+    const came = await page.waitForFunction(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length > 0, null, {timeout: 20000}).then(() => true, () => false);
+    if (!came) { fail('the list did not come', null); await context.close(); continue; }
+    await page.evaluate(() => document.fonts.ready);
+    const offered = await page.waitForFunction((css) => [...document.querySelectorAll(css)]
+      .some((node) => !node.closest('[hidden]') && node.getClientRects().length && node.getBoundingClientRect().width > 0), UPDATE, {timeout: 8000}).then(() => true, () => false);
+    if (!offered) { fail('«Сохранить» beside the open set is not offered', await page.evaluate(() => window.__intents.map((one) => one.intent))); await context.close(); continue; }
+    await page.waitForTimeout(300);
+    const phone = await page.evaluate(() => document.querySelector('#v .sf-view-head')?.hasAttribute('data-phone') ?? false);
+
+    // 1. The first real press: the stale revision of the list, answered conflict.
+    await page.locator(UPDATE).filter({visible: true}).first().click({timeout: 5000}).catch((error) => fail('«Сохранить» could not be pressed', String(error.message).slice(0, 160)));
+    await page.waitForFunction(() => window.__intents.some((one) => one.intent === 'filter.update'), null, {timeout: 5000}).catch(() => {});
+    await page.waitForTimeout(500);
+    const afterFirst = await updates(page);
+    if (afterFirst.length !== 1 || String(afterFirst[0]?.revision) !== 'r1') fail('the first press did not send the list\'s revision r1', afterFirst);
+    const conflictSaid = await page.evaluate(() => document.body.innerText.includes('Данные изменились'));
+    const stays = await shownUpdate(page);
+    if (!stays) fail('«Сохранить» is gone after the conflict', null);
+
+    // 2. The second real press: the revision of the host's latest answer.
+    if (stays) {
+      await page.locator(UPDATE).filter({visible: true}).first().click({timeout: 5000}).catch((error) => fail('«Сохранить» could not be pressed again', String(error.message).slice(0, 160)));
+      await page.waitForFunction(() => window.__intents.filter((one) => one.intent === 'filter.update').length > 1, null, {timeout: 5000}).catch(() => {});
+      await page.waitForTimeout(600);
+    }
+    const all = await updates(page);
+    const second = all[1] ?? null;
+    if (String(second?.revision) !== 'r2') fail('the second press did not carry the host\'s revision r2', all.map((one) => one.revision ?? null));
+    if (second && (second.id !== 'f1' || !Array.isArray(second.fields) || typeof second.filters !== 'object')) fail('the second filter.update is not the 1.18.0 payload', second);
+    const goneAfter = !(await shownUpdate(page));
+    if (String(second?.revision) === 'r2' && !goneAfter) fail('«Сохранить» stays after the applied write', null);
+    if (errors.length) fail('console', errors);
+    if (load === 1) results.push({host, version: HOSTS[host].version, width: scene.width, theme: scene.theme, phone,
+      revisions: all.map((one) => one.revision ?? null), conflict_said: conflictSaid, button_after_applied: !goneAfter});
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+
+console.log(JSON.stringify({probe: 'view-filter-update-conflict', scenes: results.length, failures: failures.length, results, failed: failures}, null, 1));
+if (failures.length) {
+  console.error(`view-filter-update-conflict: ${failures.length} failure(s); first: ${JSON.stringify(failures[0])}`);
+  process.exit(1);
+}

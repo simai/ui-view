@@ -160,7 +160,7 @@ function projectColumn(column) {
     return projected;
 }
 
-const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0"];
+const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0"];
 
 // Creating a record and saving personal column settings became capabilities in
 // port 1.10.0. A host that declares an earlier version was offered both without
@@ -3153,14 +3153,39 @@ class SfDataView extends DataViewElement {
     }
 
     // Whether the host keeps saved filters (Larena Z-032): it announces
-    // saved-filters, or -- the transition until the port edition that names
-    // the capability, as saved-views is named -- it sends its list of saved
-    // filters (data.saved_filters, an empty list too). A host with neither
-    // has nowhere to keep a filter: the head offers no «Сохранить фильтр»,
-    // no «Сохранить» into a set and no tab of saved filters, and raises no
-    // filter.* (it answered «Хост не поддерживает это действие» before).
+    // saved-filters (simai.dataview-port 1.18.0 names the capability), or it
+    // sends its list of saved filters (data.saved_filters, an empty list too).
+    // A host with neither has nowhere to keep a filter: the head offers no
+    // «Сохранить фильтр», no «Сохранить» into a set and no tab of saved
+    // filters, and raises no filter.* (it answered «Хост не поддерживает это
+    // действие» before).
+    // COMPAT until 2027-02-01: the second reading -- a sent saved_filters list
+    // counts as the capability saved-filters -- is a transition rule, stage
+    // compat in ui-source contracts/changes/journal.json, record
+    // behaviour-dataview-saved-filters-list-as-capability (port 1.18.0
+    // compatibility.deprecated, read_until 2027-02-01). The sweep removes
+    // `|| this._savedFiltersListed === true` here, and the flag, on that day;
+    // a host announces saved-filters before it.
     offersSavedFilters() {
         return this.hostOffers("saved-filters") || this._savedFiltersListed === true;
+    }
+
+    // The host's latest word on one saved filter after a conflict on
+    // filter.update: the list it sent with the answer (data.saved_filters), or
+    // else the current_revision it named, written into that filter (ids
+    // compared as strings, port 1.18.0). Nothing else is redrawn: the notice
+    // of the conflict stays, and «Сохранить» beside the set stays, so a press
+    // again writes over the revision the host holds now.
+    _takeSavedFilterRevision(id, answer) {
+        if (Array.isArray(answer?.data?.saved_filters)) {
+            this.savedFilters = copy(answer.data.saved_filters);
+            return;
+        }
+        const current = answer?.current_revision ?? answer?.data?.current_revision;
+        if (id == null || current == null) return;
+        const list = Array.isArray(this.savedFilters) ? this.savedFilters : [];
+        if (!list.some((item) => String(item?.id) === String(id))) return;
+        this.savedFilters = list.map((item) => (String(item?.id) === String(id) ? {...item, revision: current} : item));
     }
 
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
@@ -3234,6 +3259,11 @@ class SfDataView extends DataViewElement {
                 if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
                 return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)});
             }
+            // A saved filter written over a revision the host has moved on
+            // (desk note N4 of simai.dataview-port 1.18.0): the conflict
+            // carries the host's current revision, so the next «Сохранить»
+            // sends that one and not the stale one of the list again.
+            if (intent === "filter.update" && answer.answer === "conflict") this._takeSavedFilterRevision(payload?.id, answer);
             if (answer.answer === "applied") {
                 // Where a node may go is an answer to a question, not a view of
                 // the list: it is read by the move dialog and changes no rows.

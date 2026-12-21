@@ -111,8 +111,10 @@ test('the versions say it', () => {
   // of fix/view-feed-landing-r1a, written there as 1.39.2); sf-view to 1.51.3 (a focused search box
   // follows the group). 1.39.1 and 1.51.2 stay journalled. The Z-031/Z-032 round moved them on
   // (sf-view-properties 1.40.1, the quick editor's padding; sf-view 1.52.0, saved filters only
-  // where the host keeps them); 1.40.0 and 1.51.3 stay journalled.
-  for (const [folder, version] of [['view-properties', '1.40.1'], ['view', '1.52.0']]) {
+  // where the host keeps them); 1.40.0 and 1.51.3 stay journalled. Port 1.18.0 moved sf-view
+  // to 1.53.0; 1.52.0 stays journalled.
+  assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.52.0'));
+  for (const [folder, version] of [['view-properties', '1.40.1'], ['view', '1.53.0']]) {
     assert.equal(json(`src/smart/${folder}/component.json`).version, version);
     assert.equal(json(`src/smart/${folder}/smart.manifest.json`).version, version);
   }

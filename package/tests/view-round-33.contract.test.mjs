@@ -121,8 +121,10 @@ test('R5: a kept view the host will not open is asked quietly and dropped', () =
 
 test('4: no new port call and no new store', () => {
   const component = json('src/smart/view/component.json');
-  // The port editions and the capabilities are those of round 32.
-  assert.equal(component['x-port'].supports.at(-1), '1.17.0');
+  // The port editions and the capabilities are those of round 32; 1.18.0 (saved
+  // filters named) joined later and is no call of this round.
+  assert.ok(component['x-port'].supports.includes('1.17.0'));
+  assert.ok(['1.17.0', '1.18.0'].includes(component['x-port'].supports.at(-1)));
   assert.doesNotMatch(between('    _keepView(key) {', '    // R19 (VL-115, view round 24)'), /hostPort\.raise|localStorage|sessionStorage|"preferences\.save"/u);
 });
 

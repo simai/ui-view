@@ -16,6 +16,27 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — feat/view-dataview-1.18.0
+
+Over view 1.28.1 (`release/view-1.28.1`, tag view-48b890fab0ed), the same
+SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`). The set
+accepts `simai.dataview-port` 1.18.0 ahead of the pair that carries it
+(ui-source `feat/dataview-port-1.18.0` 995bf089c, GB37, desk-accepted).
+Evidence: ui-control `control/evidence/2026-12-21-view-dataview-1.18.0`.
+Target view 1.28.2; the train sets the release number.
+
+- `sf-view` 1.53.0: a host may declare `simai.dataview-port` 1.18.0 (before,
+  `setHostPort` refused it). The edition names the capability
+  `saved-filters`; reading a sent `data.saved_filters` list as that
+  capability stays as a transition rule until 2027-02-01 (ui-source change
+  journal, record `behaviour-dataview-saved-filters-list-as-capability`), so
+  a host that keeps saved filters announces `saved-filters` before that day.
+  A conflict on `filter.update` now gives the open saved filter the host's
+  revision (`data.saved_filters` when sent, else `current_revision`), so
+  «Сохранить» pressed again writes over it instead of sending the stale
+  revision until the page was reloaded (desk note N4). Contract test
+  `view-dataview-1-18`; probe `view-filter-update-conflict`.
+
 ## 1.28.1 — 2026-12-19
 
 Over view 1.28.0 (`release/view-1.28.0` Bind 9a3cd67), the same SIMAI
