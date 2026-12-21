@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.52.0",
+  "version": "1.53.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -192,7 +192,8 @@
           "1.14.0",
           "1.15.0",
           "1.16.0",
-          "1.17.0"
+          "1.17.0",
+          "1.18.0"
         ]
       }
     }
@@ -2197,6 +2198,13 @@
         "changes": [
           "view round Z-031/Z-032 over the SIMAI Framework pair of view 1.28.0, no port change: index.js SAVED_FILTER_INTENTS (the six filter.* intents), _savedFiltersListed (set when data.saved_filters is an array), offersSavedFilters() = hostOffers(\"saved-filters\") || the list was sent, _raise refuses filter.* without it (capability-not-provided, the host is not asked); js/head.js keepsFilters, the update/revert/save buttons of the desktop row and the phone strip only with it, _panel(\"filter\") without it is the fields panel alone (no tabs bar); docs.md «Сохранённые фильтры — только там, где хосту есть где их хранить». Larena's order Z-032. Contract test view-z031-z032; browser probe view-saved-filters-capability (real presses, both states)."
         ]
+      },
+      {
+        "from": "1.52.0",
+        "to": "1.53.0",
+        "changes": [
+          "port simai.dataview-port 1.18.0 accepted ahead of the pair (ui-source feat/dataview-port-1.18.0 995bf089c, desk-accepted): SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.18.0; offersSavedFilters marked COMPAT until 2027-02-01 with the ui-source journal record behaviour-dataview-saved-filters-list-as-capability (the list-as-capability reading kept); desk note N4: _takeSavedFilterRevision(id, answer) after a filter.update conflict takes data.saved_filters when sent, else current_revision into that saved filter (ids compared as strings), so the next filter.update carries the host's revision; docs.md (saved filters, «Сохранить» after a conflict); ui-view contracts/ports/simai.dataview-port-1.18.0.md. Contract test view-dataview-1-18 (new); probe view-filter-update-conflict (new)."
+        ]
       }
     ]
   },
@@ -2206,7 +2214,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "7f99ba2941b1b72487f4f8f4fb28787b681ed4e602bfe1ae047600f8dde2dc27"
+        "sha256": "303b924059919ea3559232db7417676d4d9b8ddfd8e03d6d607e9c7bf2a4fe16"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2214,7 +2222,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "f6b353da18fc2a751255fc02a4236d4b679b9716130d81defe418fe8e6f38343"
+        "sha256": "85d54f18a068003f4b6d7dd8966c141296a15078829de8a1ba9c5eba2c493561"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
