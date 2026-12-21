@@ -110,10 +110,12 @@ test('N4: _raise takes it on a filter.update conflict only, before the notice', 
 test('the version: sf-view 1.53.0 (minor), journalled', () => {
   const component = json('src/smart/view/component.json');
   const manifest = json('src/smart/view/smart.manifest.json');
-  assert.equal(component.version, '1.53.0');
-  assert.equal(manifest.version, '1.53.0');
-  assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], ['1.53.0', 'minor']);
-  assert.match(component['x-history'][0].evidence, /2026-12-21-view-dataview-1\.18\.0/u);
+  // 1.53.1 (desk note N3, view-conflict-n1-n3) moved it on; 1.53.0 stays journalled.
+  assert.match(component.version, /^1\.53\.\d+$/u);
+  assert.equal(manifest.version, component.version);
+  const entry = component['x-history'].find((one) => one.version === '1.53.0');
+  assert.deepEqual([entry?.version, entry?.kind], ['1.53.0', 'minor']);
+  assert.match(entry.evidence, /2026-12-21-view-dataview-1\.18\.0/u);
   for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(migrations.some((one) => one.from === '1.52.0' && one.to === '1.53.0'));
   }

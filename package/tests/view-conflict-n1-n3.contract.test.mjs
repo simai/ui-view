@@ -1,0 +1,124 @@
+// sf-view 1.53.1: desk notes N1 and N3 of the view 1.53.0 acceptance
+// (ui-control control/evidence/2026-12-21-view-1.53.0-dataview-1.18.0-accept).
+//
+// N3: a filter.update conflict may carry data.saved_filters, the host's list
+// as it now is. When that list no longer holds the open saved filter (it was
+// deleted meanwhile), the list is taken as it is, no current_revision is
+// written into a set the host no longer lists, and the head is drawn again,
+// so «Сохранить» beside the set goes: nothing stale is sent again. Before
+// 1.53.1 the list was taken but the head was not drawn again, so «Сохранить»
+// stayed on screen and a press on it did nothing at all.
+//
+// N1: tests/browser/view-filter-update-conflict.browser.mjs now fails when the
+// conflict notice is missing (it only recorded it before); it also drives the
+// N3 hosts with real presses.
+//
+// Evidence: ui-control control/evidence/2026-12-21-view-conflict-n1-n3.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(resolve(root, path), 'utf8');
+const json = (path) => JSON.parse(read(path));
+const view = read('src/smart/view/index.js');
+const between = (from, to) => {
+  const at = view.indexOf(from);
+  assert.notEqual(at, -1, `no ${from.trim()}`);
+  return view.slice(at, view.indexOf(to, at));
+};
+
+// _takeSavedFilterRevision run on its own source, with a head that counts its draws.
+const take = (() => {
+  const method = between('    _takeSavedFilterRevision(id, answer) {', '    async _raise(');
+  const context = vm.createContext({copy: (value) => structuredClone(value)});
+  vm.runInContext(`class View { ${method} }\nthis.View = View;`, context);
+  return (savedFilters, id, answer, {head = true} = {}) => {
+    const one = new context.View();
+    let draws = 0;
+    if (head) one._head = {render: () => { draws += 1; }};
+    one.savedFilters = savedFilters;
+    one._takeSavedFilterRevision(id, answer);
+    return {list: one.savedFilters, draws};
+  };
+})();
+
+const LIST = [{id: 'f1', name: 'Новые сайты', revision: 'r1'}, {id: 'f2', name: 'Другой', revision: 'q1'}];
+
+test('N3: a conflict whose list no longer holds the open set takes the list and draws the head again', () => {
+  const sent = [{id: 'f2', name: 'Другой', revision: 'q1'}];
+  // With current_revision (the port requires it on a conflict): the list wins, the
+  // revision is not written into a set the host no longer lists.
+  const withRevision = take(LIST, 'f1', {answer: 'conflict', current_revision: 'r2', data: {saved_filters: sent}});
+  assert.deepEqual(withRevision.list, sent);
+  assert.equal(withRevision.list.some((item) => String(item.id) === 'f1'), false);
+  assert.equal(withRevision.draws, 1, 'the head is drawn again, so «Сохранить» beside the gone set goes');
+  // Without current_revision: the same.
+  const bare = take(LIST, 'f1', {answer: 'conflict', data: {saved_filters: sent}});
+  assert.deepEqual(bare.list, sent);
+  assert.equal(bare.draws, 1);
+  // An empty list: every set gone.
+  const empty = take(LIST, 'f1', {answer: 'conflict', current_revision: 'r2', data: {saved_filters: []}});
+  assert.deepEqual(empty.list, []);
+  assert.equal(empty.draws, 1);
+  // Ids compared as strings: a number id in the list still holds the open '7'.
+  const numbered = take([{id: 7, revision: 'r1'}], '7', {answer: 'conflict', data: {saved_filters: [{id: 7, revision: 'r3'}]}});
+  assert.equal(numbered.list[0].revision, 'r3');
+  assert.equal(numbered.draws, 0);
+  // The list is replaced, never written in place.
+  assert.equal(LIST.length, 2);
+  assert.equal(LIST[0].revision, 'r1');
+});
+
+test('N3: no head (a view without the list head) does not throw', () => {
+  const sent = [{id: 'f2', revision: 'q1'}];
+  assert.deepEqual(take(LIST, 'f1', {answer: 'conflict', data: {saved_filters: sent}}, {head: false}).list, sent);
+});
+
+test('N4 kept: a list that holds the open set, or current_revision alone, is not drawn again', () => {
+  const sent = [{id: 'f1', revision: 'r2'}, {id: 'f2', revision: 'q1'}];
+  const listed = take(LIST, 'f1', {answer: 'conflict', current_revision: 'r2', data: {saved_filters: sent}});
+  assert.deepEqual(listed.list, sent);
+  assert.equal(listed.draws, 0);
+  const revision = take(LIST, 'f1', {answer: 'conflict', current_revision: 'r2'});
+  assert.deepEqual(revision.list.map((item) => item.revision), ['r2', 'q1']);
+  assert.equal(revision.draws, 0);
+  // current_revision for a set the view does not list: nothing taken, nothing drawn.
+  const unknown = take(LIST, 'f9', {answer: 'conflict', current_revision: 'r2'});
+  assert.equal(unknown.list, LIST);
+  assert.equal(unknown.draws, 0);
+});
+
+test('N3: the head drops «Сохранить» beside a set it no longer finds, and offers «Сохранить фильтр»', () => {
+  const head = read('src/smart/view/js/head.js');
+  // The open set is looked up in the view's list at every draw and press.
+  assert.match(head, /get openFilter\(\) \{ return this\.query\.saved_filter \? this\.savedFilter\(this\.query\.saved_filter\) : null; \}/u);
+  assert.match(head, /const differs = keeps && Boolean\(open\) && this\.changed;/u);
+  assert.match(head, /const fresh = keeps && !open && this\.anyCondition;/u);
+  // A press with no open set sends nothing.
+  assert.match(head, /const open = this\.openFilter;\n\s+if \(open\) this\.raise\("filter\.update"/u);
+});
+
+test('N1: the browser probe fails on a missing conflict notice and drives the N3 hosts', () => {
+  const probe = read('tests/browser/view-filter-update-conflict.browser.mjs');
+  assert.match(probe, /if \(!conflictSaid\) fail\(/u);
+  assert.match(probe, /gone: \{version: '1\.18\.0'/u);
+  assert.match(probe, /'gone-bare': \{version: '1\.18\.0'/u);
+});
+
+test('the version: sf-view 1.53.1 (patch), journalled', () => {
+  const component = json('src/smart/view/component.json');
+  const manifest = json('src/smart/view/smart.manifest.json');
+  assert.equal(component.version, '1.53.1');
+  assert.equal(manifest.version, '1.53.1');
+  assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], ['1.53.1', 'patch']);
+  assert.match(component['x-history'][0].evidence, /2026-12-21-view-conflict-n1-n3/u);
+  for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+    assert.ok(migrations.some((one) => one.from === '1.53.0' && one.to === '1.53.1'));
+  }
+  // The port range is untouched.
+  assert.equal(component['x-port'].supports.at(-1), '1.18.0');
+});

@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.53.1",
+      "recorded_on": "2026-12-21",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. A conflict on filter.update whose data.saved_filters no longer holds the open saved filter (it was deleted meanwhile) now draws the list head again: «Сохранить» beside the gone set goes, «Сохранить фильтр» offers the conditions on screen as a new set, the conditions and the conflict notice stay, and nothing is written into the gone set. Before, the list was taken but «Сохранить» stayed on screen and a press on it did nothing (desk note N3 of view 1.28.2).",
+      "summary": "desk note N3 of view 1.28.2: _takeSavedFilterRevision(id, answer), when the conflict's data.saved_filters no longer holds the open saved filter, takes the list as it is (no current_revision written into a set the host no longer lists) and draws the head again (this._head?.render?.()), so «Сохранить» beside the gone set goes and «Сохранить фильтр» comes; the conflict notice and the conditions stay; docs.md. Desk note N1: the browser probe view-filter-update-conflict asserts the conflict notice (it recorded it before) and drives the gone hosts (1.18.0 with and without current_revision). Contract test view-conflict-n1-n3 (new).",
+      "evidence": "control/evidence/2026-12-21-view-conflict-n1-n3/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.53.0",
       "recorded_on": "2026-12-21",
       "change": "minor",

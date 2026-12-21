@@ -21,9 +21,23 @@
 // - list: 1.18.0, the conflict also carries data.saved_filters (r2);
 // - v117: a 1.17.0 host announcing saved-filters (the same fix on the edition
 //   hosts speak today).
+// - gone: 1.18.0, the conflict carries current_revision and data.saved_filters
+//   without f1 (the set was deleted meanwhile; desk note N3 of view 1.28.2);
+// - gone-bare: the same list, no current_revision.
 // Scenes: revision at 1440 light (three loads), 1440 dark, 768 light and 390
-// light (the phone strip); list and v117 at 1440 light and 390 light. Console
-// clean (errors and warnings) in every load.
+// light (the phone strip); list and v117 at 1440 light and 390 light; gone at
+// 1440 light (three loads), 1440 dark, 768 light and 390 light; gone-bare at
+// 1440 light and 390 light. Console clean (errors and warnings) in every load.
+//
+// sf-view 1.53.1 (desk notes N1 and N3, ui-control
+// control/evidence/2026-12-21-view-conflict-n1-n3):
+// N1: the conflict notice («Данные изменились…») must be on screen after the
+// conflict; the probe recorded it before and now fails without it.
+// N3: on the gone hosts the view takes the list as the host sent it (f1 gone,
+// f2 kept), «Сохранить» beside the set goes (nothing is written into a set the
+// host no longer lists, no stale revision is sent again), «Сохранить фильтр»
+// offers the conditions as a new set, the conditions stay on screen, the
+// notice stays. Before 1.53.1 «Сохранить» stayed and a press on it did nothing.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -48,7 +62,10 @@ const HOSTS = {
   revision: {version: '1.18.0', listInConflict: false},
   list: {version: '1.18.0', listInConflict: true},
   v117: {version: '1.17.0', listInConflict: false},
+  gone: {version: '1.18.0', listInConflict: 'gone', revisionInConflict: true},
+  'gone-bare': {version: '1.18.0', listInConflict: 'gone', revisionInConflict: false},
 };
+const GONE = (host) => HOSTS[host].listInConflict === 'gone';
 
 const PAGE = (theme, host) => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -76,10 +93,12 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'dv18', pluginListVersion: 'dv18', preloa
   // The list says r1; the host holds r2 (written meanwhile by someone else).
   var SAVED={id:'f1',name:'Новые сайты',kind:'own',mine:true,fields:['status'],filters:{status:{operator:'in',values:['new']}},revision:'r1'};
   var held='r2';
+  // Another own set, kept by the host when f1 is deleted (the gone hosts).
+  var OTHER={id:'f2',name:'Другой набор',kind:'own',mine:true,fields:['status'],filters:{status:{operator:'in',values:['off']}},revision:'q1'};
   var ON_SCREEN={status:{operator:'in',values:['live']}};
   var first=true;
   window.__intents=[];
-  var list=function(revision){return [Object.assign({},SAVED,{revision:revision})]};
+  var list=function(revision){return [Object.assign({},SAVED,{revision:revision}),OTHER]};
   var view=document.getElementById('v'),table=view.querySelector('sf-view-table');
   var port={version:HOST.version,capabilities:['row-actions','saved-views','create-record','saved-filters'],
     describe:function(){return {fields:FIELDS,layouts:['table'],permissions:{}}},
@@ -94,8 +113,11 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'dv18', pluginListVersion: 'dv18', preloa
         return Promise.resolve({answer:'applied',sequence:p.sequence,data:data})}
       if(intent==='filter.update'){
         if(String(p.revision)!==held){
-          var conflict={answer:'conflict',reason:'revision',current_revision:held};
-          if(HOST.listInConflict)conflict.data={saved_filters:list(held)};
+          var conflict={answer:'conflict',reason:'revision'};
+          if(HOST.revisionInConflict!==false)conflict.current_revision=held;
+          // gone: f1 was deleted meanwhile, the list the host sends holds f2 alone.
+          if(HOST.listInConflict==='gone')conflict.data={saved_filters:[OTHER]};
+          else if(HOST.listInConflict)conflict.data={saved_filters:list(held)};
           return Promise.resolve(conflict)}
         held='r3';SAVED=Object.assign({},SAVED,{fields:p.fields,filters:p.filters});
         return Promise.resolve({answer:'applied',data:{saved_filters:list(held)}})}
@@ -110,6 +132,8 @@ const SCENES = {
   revision: [{width: 1440, theme: 'light', loads: 3}, {width: 1440, theme: 'dark', loads: 1}, {width: 768, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
   list: [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
   v117: [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
+  gone: [{width: 1440, theme: 'light', loads: 3}, {width: 1440, theme: 'dark', loads: 1}, {width: 768, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
+  'gone-bare': [{width: 1440, theme: 'light', loads: 1}, {width: 390, theme: 'light', loads: 1}],
 };
 
 // The «Сохранить» beside the set: the desktop row's, or the phone strip's.
@@ -117,6 +141,10 @@ const SCENES = {
 const UPDATE = '#v .sf-view-head-filter-update button, #v .sf-view-head-fields button[data-filter-update]';
 const shownUpdate = (page) => page.evaluate((css) => [...document.querySelectorAll(css)]
   .some((node) => !node.closest('[hidden]') && node.getClientRects().length && node.getBoundingClientRect().width > 0), UPDATE);
+// «Сохранить фильтр» (a new set from the conditions on screen): the desktop row's, or the phone strip's.
+const shownSaveNew = (page) => page.evaluate(() => [...document.querySelectorAll('#v button')]
+  .some((node) => !node.closest('[hidden]') && node.getClientRects().length && node.getBoundingClientRect().width > 0
+    && /Сохранить фильтр/u.test(node.innerText || node.textContent || '')));
 const updates = (page) => page.evaluate(() => window.__intents.filter((one) => one.intent === 'filter.update').map((one) => one.payload));
 
 const failures = [];
@@ -165,6 +193,38 @@ try {
     const afterFirst = await updates(page);
     if (afterFirst.length !== 1 || String(afterFirst[0]?.revision) !== 'r1') fail('the first press did not send the list\'s revision r1', afterFirst);
     const conflictSaid = await page.evaluate(() => document.body.innerText.includes('Данные изменились'));
+    // N1: the notice is asserted, not only recorded.
+    if (!conflictSaid) fail('the conflict notice «Данные изменились» is not shown after the conflict', null);
+
+    if (GONE(host)) {
+      // N3: the set was deleted meanwhile. «Сохранить» beside it goes (the head is drawn again).
+      const went = await page.waitForFunction((css) => ![...document.querySelectorAll(css)]
+        .some((node) => !node.closest('[hidden]') && node.getClientRects().length && node.getBoundingClientRect().width > 0), UPDATE, {timeout: 3000}).then(() => true, () => false);
+      if (!went) fail('«Сохранить» beside a set the host no longer lists stays after the conflict', null);
+      const saveNew = await shownSaveNew(page);
+      if (!saveNew) fail('«Сохранить фильтр» is not offered for the conditions on screen', null);
+      const state = await page.evaluate(() => {
+        const view = document.getElementById('v');
+        return {saved: (view.savedFilters ?? []).map((one) => `${one.id}:${one.revision}`), status: view.query?.filters?.status ?? null,
+          named: (document.querySelector('#v .sf-view-head')?.innerText ?? '').includes('Новые сайты')};
+      });
+      if (state.saved.join(',') !== 'f2:q1') fail('the view did not take the host\'s list (f2 alone)', state.saved);
+      if (JSON.stringify(state.status?.values ?? null) !== '["live"]') fail('the conditions on screen did not stay', state.status);
+      if (state.named) fail('the head still names the deleted set', null);
+      // Nothing is written into the gone set: no press is possible, and nothing is sent by itself.
+      await page.waitForTimeout(600);
+      const sent = await updates(page);
+      if (sent.length !== 1) fail('filter.update was sent again after the set was gone', sent.map((one) => one.revision ?? null));
+      const noticeStays = await page.evaluate(() => document.body.innerText.includes('Данные изменились'));
+      if (!noticeStays) fail('the conflict notice went with the head\'s draw', null);
+      if (errors.length) fail('console', errors);
+      if (load === 1) results.push({host, version: HOSTS[host].version, width: scene.width, theme: scene.theme, phone,
+        revisions: sent.map((one) => one.revision ?? null), conflict_said: conflictSaid, update_after_conflict: !went,
+        save_new_offered: saveNew, saved_filters: state.saved, conditions: state.status, notice_stays: noticeStays});
+      await context.close();
+      continue;
+    }
+
     const stays = await shownUpdate(page);
     if (!stays) fail('«Сохранить» is gone after the conflict', null);
 

@@ -3176,9 +3176,16 @@ class SfDataView extends DataViewElement {
     // compared as strings, port 1.18.0). Nothing else is redrawn: the notice
     // of the conflict stays, and «Сохранить» beside the set stays, so a press
     // again writes over the revision the host holds now.
+    // A sent list without that filter (deleted meanwhile; desk note N3 of
+    // view 1.28.2) is the host's word that the set is gone: the list is taken
+    // as it is, current_revision is not written into a set the host no longer
+    // lists, and the head is drawn again, so «Сохранить» beside the set goes
+    // and nothing is written into it -- the conditions stay on screen and
+    // «Сохранить фильтр» offers them as a new set. The notice stays.
     _takeSavedFilterRevision(id, answer) {
         if (Array.isArray(answer?.data?.saved_filters)) {
             this.savedFilters = copy(answer.data.saved_filters);
+            if (id != null && !this.savedFilters.some((item) => String(item?.id) === String(id))) this._head?.render?.();
             return;
         }
         const current = answer?.current_revision ?? answer?.data?.current_revision;

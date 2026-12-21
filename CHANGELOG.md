@@ -16,6 +16,25 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — fix/view-conflict-n1-n3
+
+Over view 1.28.2 (`release/view-1.28.2`, tag view-56b41129e943), the same
+SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`); no port
+change. The train sets the release number. `sf-view` 1.53.1. Evidence:
+ui-control `control/evidence/2026-12-21-view-conflict-n1-n3`.
+
+- `sf-view` 1.53.1: a conflict on `filter.update` whose `data.saved_filters`
+  no longer holds the open saved filter (deleted meanwhile) draws the list
+  head again: «Сохранить» beside the gone set goes, «Сохранить фильтр»
+  offers the conditions on screen as a new set, the conditions and the
+  conflict notice stay, nothing is written into the gone set. Before, the
+  list was taken but «Сохранить» stayed and a press on it did nothing (desk
+  note N3 of view 1.28.2). Contract test `view-conflict-n1-n3`.
+- Probe `view-filter-update-conflict` fails when the conflict notice is
+  missing (it only recorded it; desk note N1) and drives two hosts whose
+  conflict list no longer holds the open set (with and without
+  `current_revision`).
+
 ## 1.28.2 — 2026-12-21
 
 Over view 1.28.1 (`release/view-1.28.1`, tag view-48b890fab0ed), the same
