@@ -16,12 +16,15 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased — fix/view-conflict-n1-n3
+## 1.28.3 — 2026-12-22
 
 Over view 1.28.2 (`release/view-1.28.2`, tag view-56b41129e943), the same
 SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`); no port
-change. The train sets the release number. `sf-view` 1.53.1. Evidence:
-ui-control `control/evidence/2026-12-21-view-conflict-n1-n3`.
+change. `sf-view` 1.53.1, `sf-view-properties` 1.40.1, `sf-view-table`
+1.45.4. Evidence: ui-control
+`control/evidence/2026-12-21-view-conflict-n1-n3`; acceptance
+`control/evidence/2026-12-22-view-1.53.1-conflict-n1-n3-accept-r2`; release
+`control/evidence/2026-12-22-view-1.28.3-release`.
 
 - `sf-view` 1.53.1: a conflict on `filter.update` whose `data.saved_filters`
   no longer holds the open saved filter (deleted meanwhile) draws the list
