@@ -968,6 +968,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.40.2",
+      "recorded_on": "2026-12-22",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. A field's error is said once: a required field typed in and cleared said «Заполните поле» twice, the control's line and the card's (Larena, card with mode=\"edit\"). The control says it where it can (every text, number, date, choice, record, image, colour and rich text control), the card's own line stands only where none can: a checklist, rows, a field without a control. That line now looks as the controls' do, 14 px (12 below 960) 4 under the field, and a screen reader hears it as the field's description. The focus of one wrong field goes to its control in the window of one value too, and to the text of a rich text field. A refusal no field can say (errors of a field the record does not show, or a group save refused with a message alone) stands beside Save; before, it was not shown.",
+      "summary": "a field's error is said once, no port change: js/field-error.js, a directive after the field's value, gives the error to the control that says errors (invalid, error-message, the host mark data-sf-form-invalid; sf-form's own list and rule) or draws .sf-property-view-field-error[data-field-message=error] linked by aria-describedby; it was drawn under every wrong field with role=alert. A page that reads .sf-property-view-field-error after a refusal reads the control's message instead ([data-field-message=error] covers most controls). focusField() goes to that control, in the window of one value too. A refused save's errors of fields the record does not hold, and a group save's message without errors, are the line beside Save. Contract test and browser probe property-view-one-error.",
+      "evidence": "control/evidence/2026-12-22-view-properties-one-error/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.40.1",
       "recorded_on": "2026-12-19",
       "change": "patch",

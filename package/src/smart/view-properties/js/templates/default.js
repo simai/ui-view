@@ -3,6 +3,7 @@ import {guard, keyed} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
 import {renderFieldValue} from '../field-value.js';
+import {fieldError} from '../field-error.js';
 
 // The arrangement, drawn in the component's own light DOM. Not in a shadow root:
 // the field controls are Smart elements whose stylesheets are document-level, and
@@ -427,7 +428,7 @@ function renderEditRow(context, field) {
                     : nothing}</div>
             <div class="sf-list-description-value">
                 <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, field, true, {disabled})}</div>
-                ${error ? html`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : nothing}
+                ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
             </div>
         </div>
     `;
@@ -440,7 +441,9 @@ function renderEditRow(context, field) {
 function renderQuickValue(context, field, sectionKey, groupKey) {
     const key = String(field.key ?? '');
     const open = context.quick?.key === key;
-    const error = open ? (context.errors.get(key) ?? context.conflict ?? null) : null;
+    const error = open && !context.controlErrors?.has(key) ? context.errors.get(key) : null;
+    // What the save as a whole met is not the field's: the card's line, said aloud.
+    const conflict = open && !error ? context.conflict : null;
     const label = String(field.label ?? key);
     return html`<sf-popover class="sf-property-view-quick" placement="bottom-start" width="18rem"
             label=${label}
@@ -470,7 +473,8 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
              }}>
             <span class="sf-property-view-quick-label">${label}</span>
             ${open ? renderFieldValue(context, field, true) : nothing}
-            ${error ? html`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : nothing}
+            ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
+            ${conflict ? html`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : nothing}
             ${open && context.confirmation ? html`<sf-confirm
                     appearance="inline"
                     size="1/2"
@@ -572,8 +576,9 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
-            ${error || arrangementError
-                    ? html`<div class="sf-property-view-field-error color-error" role="alert">${error || arrangementError}</div>`
+            ${fieldError(editing ? error : null, {missing: error === context.requiredErrorText, size: context.size})}
+            ${(!editing && error) || arrangementError
+                    ? html`<div class="sf-property-view-field-error color-error" role="alert">${(!editing && error) || arrangementError}</div>`
                     : nothing}
         </div>
     `;

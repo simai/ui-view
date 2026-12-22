@@ -113,10 +113,10 @@ test('the versions say it', () => {
   // (sf-view-properties 1.40.1, the quick editor's padding; sf-view 1.52.0, saved filters only
   // where the host keeps them); 1.40.0 and 1.51.3 stay journalled. Port 1.18.0 moved sf-view
   // to 1.53.0; 1.52.0 stays journalled. Desk note N3 (a conflict whose list no longer holds the
-  // open set) moved it to 1.53.1, the toolbar's two rows to 1.53.2, the column window's reset to 1.53.3; 1.53.0 stays journalled.
+  // open set) moved it to 1.53.1, the toolbar's two rows to 1.53.2, the column window's reset to 1.53.3; 1.53.0 stays journalled. One error at a field: sf-view-properties 1.40.2.
   assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.52.0'));
   assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.53.0'));
-  for (const [folder, version] of [['view-properties', '1.40.1'], ['view', '1.53.3']]) {
+  for (const [folder, version] of [['view-properties', '1.40.2'], ['view', '1.53.3']]) {
     assert.equal(json(`src/smart/${folder}/component.json`).version, version);
     assert.equal(json(`src/smart/${folder}/smart.manifest.json`).version, version);
   }

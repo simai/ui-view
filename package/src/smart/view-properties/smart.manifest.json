@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.40.1",
+  "version": "1.40.2",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2241,6 +2241,13 @@
         "changes": [
           "view round Z-031/Z-032 over the SIMAI Framework pair of view 1.28.0, no port change: js/templates/default.css .sf-property-view-quick-editor takes padding: var(--sf-space-1) (in sf.components, so it replaces sf-popover's sf.base focus-ring room on the content, as the p-1 utility does on the field-settings popover); nothing else changes, no markup, no setting, no event. Larena's order Z-031 (port of round/view-r36 4b9c24c5, 1.37.1, never released). Contract test view-z031-z032; browser probe property-view-quick-padding (a real press on the pencil; 1440, 768, 390; ltr and rtl, light and dark, three loads)."
         ]
+      },
+      {
+        "from": "1.40.1",
+        "to": "1.40.2",
+        "changes": [
+          "a field's error is said once, no port change: js/field-error.js, a directive after the field's value, gives the error to the control that says errors (invalid, error-message, the host mark data-sf-form-invalid; sf-form's own list and rule) or draws .sf-property-view-field-error[data-field-message=error] linked by aria-describedby; it was drawn under every wrong field with role=alert. A page that reads .sf-property-view-field-error after a refusal reads the control's message instead ([data-field-message=error] covers most controls). focusField() goes to that control, in the window of one value too. A refused save's errors of fields the record does not hold, and a group save's message without errors, are the line beside Save. Contract test and browser probe property-view-one-error."
+        ]
       }
     ]
   },
@@ -2250,15 +2257,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "5a9120c073b483850e2194227c5ca482ae78d673b6b465fecad8fab7c35eb29d"
+        "sha256": "0b0bbea86efef564313e9c9744027aa6e5ce6d52a14aac37af4b9f719ea3e9f3"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "627a2c2eb98063f601241576ce75662708f2672905b646fe2c02d06b7b1ef9d7"
+        "sha256": "8401821ae8de72d9219af4715e9c7989add515a744ee8dee3aa945e5bce0691f"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "9104af83137ff2e44763aa2c3d85ec53b4df419f2d39586ffcda038fb74c3ca5"
+        "sha256": "c668910c70ef6fdc089d8be24f4a6d9f3b7e15b8cae6ddff3de6fadd1c95f937"
       },
       {
         "path": "src/smart/view-properties/js/client-key.js",
@@ -2318,7 +2325,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "b88dfa2a2fb17ab2105d4ff1ae759b85c2ef08187b3f604ab71455682de95577"
+        "sha256": "51cac8f1889e53180961772c8ec0a5009857cf5d403a28bfe6abd3d279f4d96c"
       }
     ],
     "generated_runtime": []

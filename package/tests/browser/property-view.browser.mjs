@@ -1407,7 +1407,8 @@ try {
     const afterRefusal = {
       errorUnderField: (() => {
         const row = root.querySelector('[data-field="title"]');
-        const error = row?.querySelector('.sf-property-view-field-error');
+        // Said by the field's control since 1.40.2, once (property-view-one-error).
+        const error = row?.querySelector('.sf-property-view-field-error, [data-field-message="error"]');
         return error && !error.hidden ? error.textContent.trim() : null;
       })(),
       errorCount: root.querySelector('.sf-property-view-errors')?.textContent?.trim() ?? null,
