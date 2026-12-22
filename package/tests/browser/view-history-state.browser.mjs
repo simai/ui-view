@@ -303,8 +303,8 @@ try {
       entry.at = 'filter button';
       await press(page, page.locator('#a sf-view-table :is(sf-button[text="Фильтр"] button, button[aria-label="Фильтр"])').filter({visible: true}).first(), phone);
       const dialog = page.locator('[role=dialog][aria-label="Настройки фильтра"]').filter({visible: true}).last();
-      entry.at = 'fields tab';
-      await press(page, dialog.locator('button[role=tab]', {hasText: 'Поля'}).first(), phone);
+      // This host keeps no saved views: the window is the fields alone, no
+      // tabs (sf-view-table 1.45.6, table-filter-save-capability).
       entry.at = 'field box';
       await press(page, dialog.locator('sf-checkbox[label="Вид"] label').first(), phone);
       entry.at = 'apply fields';

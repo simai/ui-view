@@ -2572,8 +2572,27 @@ class SfTable extends TableElement {
         return changed;
     }
 
+    // Whether the host keeps what this toolbar saves: the filter as a template
+    // is a saved view (view.save), so sf-view turns filter-templates off for a
+    // host without the capability saved-views. The bookmark, «Сохранить» beside
+    // the conditions, the templates' own controls in the filter window and
+    // every save they raise ask here (Larena, 2026-12-22: «Сохранить» stood
+    // beside the conditions and ended in «Хост не поддерживает это действие»).
+    keepsFilterTemplates() {
+        return this.getBooleanAttr("filter-templates", true);
+    }
+
+    // Whether the filter window has its «Представления» tab: where templates are
+    // kept, and on a table standing alone whose page gave it templates to
+    // choose from (sf-view opens a view only where the host keeps them).
+    offersFilterTemplates() {
+        return this.keepsFilterTemplates()
+            || (this._templatesGiven === true && !this.closest?.("sf-view, sf-data-view"));
+    }
+
     hasUnsavedFilterDataChanges() {
         return Boolean(
+            this.keepsFilterTemplates() &&
             this.state?.filterDataDirty &&
             this.getSelectedFilterTemplate(this.state?.filter || {}),
         );
@@ -2731,6 +2750,7 @@ class SfTable extends TableElement {
     }
 
     dispatchFilterTemplateSave(key, filter, template = null) {
+        if (!this.keepsFilterTemplates()) return this;
         const detail = this.withFilterFieldSettings(
             template || this.getFilterTemplateByKey(key, filter),
             filter,
@@ -2763,7 +2783,7 @@ class SfTable extends TableElement {
     dispatchFilterTemplatesSave(templates = []) {
         const filteredTemplates = templates.filter((template) => template?.key);
 
-        if (!filteredTemplates.length) {
+        if (!filteredTemplates.length || !this.keepsFilterTemplates()) {
             return this;
         }
 
@@ -3911,6 +3931,7 @@ class SfTable extends TableElement {
         const nextTemplates = Object.values(data || {}).map((template, index) =>
             this.normalizeFilterTemplate(template, index),
         );
+        if (nextTemplates.length) this._templatesGiven = true;
 
         return this.set((prevState) => {
             const currentFilter = prevState.filter || {};
@@ -4143,7 +4164,7 @@ class SfTable extends TableElement {
 
     saveFilterTemplate() {
         const form = this.refs.templateForm.value;
-        if (!form) return false;
+        if (!form || !this.keepsFilterTemplates()) return false;
         const formData = Object.fromEntries(new FormData(form));
         const {templates} = this.state.filter;
         const prevTemplate = templates.filter((template) => {
@@ -5330,6 +5351,11 @@ class SfTable extends TableElement {
         const pendingConditions = this.countPendingFilterConditionChanges();
         const selectedTemplateKey = pendingFilter.selectedTemplateKey;
         const sortedTemplates = this.getSortedFilterTemplates(pendingFilter);
+        const keeps = this.keepsFilterTemplates();
+        // No templates to keep or to choose: the fields alone, without tabs,
+        // as the list head's filter window (Z-032).
+        const tabbed = this.offersFilterTemplates();
+        const fieldsTab = !tabbed || this._filterTab === 'fields';
         const sortTemplates = sortedTemplates.map((col) => {
             let component;
             const isActiveEdit = this.state.filter.rename === col.key;
@@ -5392,7 +5418,7 @@ class SfTable extends TableElement {
                         data-sf-sortable-item=${col.key}
                         data-pinned="${col.pinned ? "1" : "0"}"
                 >
-                    ${!isActiveEdit ? html`
+                    ${keeps && !isActiveEdit ? html`
                         <sf-button-icon size=${this.size}
                                 id="${this.getInstanceId()}--template-move--${col.key}"
                                 appearance="ghost"
@@ -5404,7 +5430,7 @@ class SfTable extends TableElement {
                                 root-class="cursor-move"
                         ></sf-button-icon>` : nothing}
                     ${component}
-                    ${!isActiveEdit ? html`
+                    ${keeps && !isActiveEdit ? html`
                         <div class="flex items-cross-center m-inline-start-auto gap-1/3">
                             <sf-button-icon
                                     appearance="ghost"
@@ -5460,8 +5486,8 @@ class SfTable extends TableElement {
                     root-class="sf-table-context-menu ${this.contextWindowClass('filter-settings', menuColumnCount)} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
                     position="${position || ""}"
                     role="dialog"
-                    tabs=${contextItems}
-                    active-tab=${this._filterTab === 'fields' ? '1' : '0'}
+                    tabs=${tabbed ? contextItems : nothing}
+                    active-tab=${tabbed ? (fieldsTab ? '1' : '0') : nothing}
                     closable
                     @sf-menu-context-tab=${(event) => {
                         event.stopPropagation();
@@ -5478,7 +5504,7 @@ class SfTable extends TableElement {
                      bottom, and the window keeps its width -- it grew under
                      the pointer when «Применить (2)» got longer. -->
                 <div class="sf-table-context-body flex flex-col flex-1" slot="content">
-                    ${this._filterTab !== 'fields' ? html`
+                    ${!fieldsTab ? html`
                             <div
                                     class="sf-context-menu-columns flex flex-col gap-1/4 overflow-auto flex-1"
                                     data-filter-template-list

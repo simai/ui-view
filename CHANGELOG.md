@@ -19,7 +19,7 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
-change. `sf-view` 1.53.2, `sf-view-table` 1.45.5. Evidence: ui-control
+change. `sf-view` 1.53.2, `sf-view-table` 1.45.6. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`.
 
 - `sf-view-table` 1.45.5: the table's own toolbar (a list without
@@ -29,6 +29,12 @@ change. `sf-view` 1.53.2, `sf-view-table` 1.45.5. Evidence: ui-control
   search and «Фильтр» stood centred between the two lines (Larena). Contract
   test and probe `table-toolbar-two-rows`.
 - `sf-view` 1.53.2: the first paint's toolbar holds the same rows.
+- `sf-view-table` 1.45.6: a host without the capability `saved-views` is not
+  offered «Сохранить» beside the conditions of the table's own toolbar, nor
+  the «Представления» tab of its filter window (the fields alone); a press ended in
+  «Хост не поддерживает это действие» (Larena). `saved-filters` belongs to the
+  list head and does not bring them here. Unchanged with `saved-views`.
+  Contract test and probe `table-filter-save-capability`.
 
 ## 1.28.3 — 2026-12-22
 

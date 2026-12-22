@@ -518,6 +518,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.45.6",
+      "recorded_on": "2026-12-22",
+      "change": "patch",
+      "consumer": "A host that keeps no saved views (it does not announce the capability saved-views) is no longer offered «Сохранить» beside the conditions of the table's own toolbar, nor the «Представления» tab of its filter window: the window is the fields alone. Before, a press on «Сохранить» ended in «Хост не поддерживает это действие» (Larena, 2026-12-22). Announce saved-views and answer view.save to have them; saved-filters is the list head's (head=\"list\") and does not bring them here. Nothing changes for a host with saved-views. A table standing alone keeps its templates; with filter-templates=\"false\" it raises no template-save, and shows the tab only to choose among the templates its page gave.",
+      "summary": "index.js keepsFilterTemplates() (the setting filter-templates, which sf-view writes from the capability saved-views) and offersFilterTemplates(): hasUnsavedFilterDataChanges, dispatchFilterTemplateSave, dispatchFilterTemplatesSave and saveFilterTemplate ask the first, the filter window draws its tabs by the second and the templates' move, pin and actions buttons by the first. Probe table-filter-save-capability and contract test table-filter-save-capability (new).",
+      "evidence": "control/evidence/2026-12-22-view-toolbar-narrow/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.45.5",
       "recorded_on": "2026-12-22",
       "change": "patch",

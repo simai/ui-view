@@ -40,10 +40,11 @@ test('the versions: sf-view-table 1.45.5 and sf-view 1.53.2 (patch), journalled'
   for (const [folder, version, from] of [['view-table', '1.45.5', '1.45.4'], ['view', '1.53.2', '1.53.1']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
-    assert.equal(component.version, version);
-    assert.equal(manifest.version, version);
-    assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], [version, 'patch']);
-    assert.match(component['x-history'][0].evidence, /2026-12-22-view-toolbar-narrow/u);
+    // sf-view-table moved on to 1.45.6 (table-filter-save-capability).
+    assert.equal(component.version, manifest.version);
+    const entry = component['x-history'].find((one) => one.version === version);
+    assert.equal(entry?.kind, 'patch');
+    assert.match(entry.evidence, /2026-12-22-view-toolbar-narrow/u);
     for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
       assert.ok(migrations.some((one) => one.from === from && one.to === version));
     }
