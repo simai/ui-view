@@ -40,7 +40,8 @@ test('the versions: sf-view-table 1.45.5 and sf-view 1.53.2 (patch), journalled'
   for (const [folder, version, from] of [['view-table', '1.45.5', '1.45.4'], ['view', '1.53.2', '1.53.1']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
-    // sf-view-table moved on to 1.45.6 (table-filter-save-capability).
+    // sf-view-table moved on to 1.45.6 (table-filter-save-capability), both
+    // to 1.45.7 and 1.53.3 (table-column-reset).
     assert.equal(component.version, manifest.version);
     const entry = component['x-history'].find((one) => one.version === version);
     assert.equal(entry?.kind, 'patch');

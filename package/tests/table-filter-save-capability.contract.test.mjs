@@ -28,9 +28,9 @@ test('one guard, from the capability the view already reads', () => {
 test('the version: sf-view-table 1.45.6 (patch), journalled', () => {
   const component = JSON.parse(read('src/smart/view-table/component.json'));
   const manifest = JSON.parse(read('src/smart/view-table/smart.manifest.json'));
-  assert.equal(component.version, '1.45.6');
-  assert.equal(manifest.version, '1.45.6');
-  assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], ['1.45.6', 'patch']);
+  // It moved on to 1.45.7 (table-column-reset).
+  assert.equal(component.version, manifest.version);
+  assert.equal(component['x-history'].find((one) => one.version === '1.45.6')?.kind, 'patch');
   for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(migrations.some((one) => one.from === '1.45.5' && one.to === '1.45.6'));
   }

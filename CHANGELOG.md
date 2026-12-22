@@ -19,7 +19,7 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
-change. `sf-view` 1.53.2, `sf-view-table` 1.45.6. Evidence: ui-control
+change. `sf-view` 1.53.3, `sf-view-table` 1.45.7. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`.
 
 - `sf-view-table` 1.45.5: the table's own toolbar (a list without
@@ -35,6 +35,14 @@ change. `sf-view` 1.53.2, `sf-view-table` 1.45.6. Evidence: ui-control
   «Хост не поддерживает это действие» (Larena). `saved-filters` belongs to the
   list head and does not bring them here. Unchanged with `saved-views`.
   Contract test and probe `table-filter-save-capability`.
+- `sf-view-table` 1.45.7, `sf-view` 1.53.3: «Сбросить» of the column window
+  brings back the default columns (C106) -- the host's, without the person's
+  layer -- at once, and they stay after a reload; it went back to the state
+  the window opened with (Larena). «Телефон» likewise. The person's columns
+  leave SF.Preferences too, `sf-view.resetColumnSettings()` included. A table
+  without a view says `save` with `columnSettings: {}`, reason
+  `column-settings-reset` (was `column-settings-restore`). Contract test and
+  probe `table-column-reset`.
 
 ## 1.28.3 — 2026-12-22
 

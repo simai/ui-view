@@ -3338,7 +3338,7 @@ class SfDataView extends DataViewElement {
                 this._setState("error", this._queryMessage || pageText(DATA_VIEW_TEXT, "stateUnavailable", this));
                 if (!this._queryMessage) this.notify(pageText(DATA_VIEW_TEXT, "noticeFetchFailed", this), {code: answer.reason || ""});
             }
-            this._showAnswer(intent, answer, {quiet});
+            this._showAnswer(intent, answer, {quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet});
             return answer;
         } catch (error) {
             if (!this.isConnected || epoch !== this.epoch) return null;
@@ -5363,7 +5363,7 @@ class SfDataView extends DataViewElement {
         }
         return this._listRolesColumns;
     }
-    saveColumnSettings(columnSettings, {shared = false, base_revision} = {}) {
+    saveColumnSettings(columnSettings, {shared = false, base_revision, quiet = false} = {}) {
         const layer = shared ? "shared" : "personal";
         // The port's target.revision is the base when the host sent no layer of
         // that kind yet: the first personal save had none, and a column drag
@@ -5386,7 +5386,7 @@ class SfDataView extends DataViewElement {
         }
         return this._raise(shared ? "settings.save_shared" : "settings.save_personal", {
             columnSettings: copy(columnSettings), base_revision: revision, ...(shared ? {target: "shared"} : {}),
-        }).then((answer) => {
+        }, {quiet}).then((answer) => {
             // A conflict means the layer moved on: the revision this view holds
             // is stale, and every later change conflicted with it until a reload
             // (docs trial 5). The view takes the layer's current revision when
@@ -5414,8 +5414,19 @@ class SfDataView extends DataViewElement {
     // revision, never a deletion". The empty object matters — the host owns the
     // defaults, and writing this component's idea of them (everything visible,
     // no widths, nothing pinned) would overwrite them.
-    resetColumnSettings() {
-        return this.saveColumnSettings({}, {});
+    // The table forgets what the person did to its columns first, here and in
+    // SF.Preferences: kept there, they came back over the host's on a reload
+    // (Larena, msg-e2cef5ce). The host's answer brings the columns without the
+    // person's layer; a host that answers without them is asked for the list.
+    async resetColumnSettings() {
+        this.table?.forgetColumnSettings?.();
+        // The layer may have moved on since the list was read (each change of
+        // a column does it): empty is empty whatever it held, so the current
+        // revision the conflict named is used once, without a word.
+        let answer = await this.saveColumnSettings({}, {quiet: "conflict"});
+        if (answer?.answer === "conflict") answer = await this.saveColumnSettings({}, {});
+        if (answer?.answer === "applied" && !Array.isArray(answer.data?.columns)) this.refresh("settings-reset");
+        return answer;
     }
 
     // An estimate reads «~N» wherever this element writes the number itself.
@@ -5726,7 +5737,11 @@ class SfDataView extends DataViewElement {
         }
         if (event.type === "sf-pagination-load-more") return this.changeQuery({page: this.query.page + 1}, "show-more");
         if (event.type === "sf-pagination-count") return this.count(event.detail?.reason ?? "total");
-        if (event.type === "sf-view-table-column-settings-reset") return this.resetColumnSettings();
+        if (event.type === "sf-view-table-column-settings-reset") {
+            // The filter window's «Сбросить» says it too, without a reason:
+            // the layer alone, as before.
+            return event.detail?.reason === "columns" ? this.resetColumnSettings() : this.saveColumnSettings({}, {});
+        }
         // The panel's cross says the selection is over. The rows hold it, so
         // the view passes the word on rather than tracking a copy of its own.
         if (event.type === "sf-pagination-selection-clear") return this.clearSelection();

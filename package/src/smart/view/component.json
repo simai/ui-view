@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.53.2",
+  "version": "1.53.3",
   "x-history": [
+    {
+      "version": "1.53.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-22",
+      "consumer": "resetColumnSettings() -- the column window's «Сбросить» and page code -- clears the person's columns in SF.Preferences as well as the host's personal layer, so they do not come back after a reload, and draws the default columns at once: from the save's answer when it carries data.columns, else by asking the list again. Nothing to change for a host: the reset is settings.save_personal with columnSettings {} as before, sent once more with the current revision when the first is answered conflict.",
+      "evidence": "control/evidence/2026-12-22-view-toolbar-narrow/README.md"
+    },
     {
       "version": "1.53.2",
       "kind": "patch",
@@ -917,7 +924,7 @@
       "carries": {
         "reason": {
           "type": "string",
-          "summary": "What changed: column-resize, column-resize-reset, column-drag, column-order, column-pin, column-visibility, column-settings-restore, column-settings."
+          "summary": "What changed: column-resize, column-resize-reset, column-drag, column-order, column-pin, column-visibility, column-settings-reset (a table without a view), column-settings."
         },
         "columnSettings": {
           "type": "object",
@@ -975,6 +982,14 @@
               "null"
             ]
           }
+        },
+        "reason": {
+          "type": "string",
+          "summary": "columns from the column window's «Сбросить»; not sent by the filter window's.",
+          "schema": {
+            "type": "string"
+          },
+          "optional": true
         }
       },
       "summary": "A table event the view listens to: the person asked for the default columns back. The view calls resetColumnSettings, an empty personal layer written against its revision; the host supplies the defaults."
@@ -2558,6 +2573,13 @@
           "to": "1.53.2",
           "changes": [
             "js/first-paint.css: the skeleton toolbar's field has inline-size var(--sf-measure-44) and flex 1 1 12rem, its end group wraps (flex-wrap: wrap), as sf-view-table 1.45.5's toolbar (C404, VL-09). Contract test and probe table-toolbar-two-rows (new)."
+          ]
+        },
+        {
+          "from": "1.53.2",
+          "to": "1.53.3",
+          "changes": [
+            "index.js resetColumnSettings: table.forgetColumnSettings(), the write of {} (a conflict taken once with the current revision, not said), refresh when the answer has no columns; a column-settings-reset without reason: columns (the filter window's) clears the layer alone, as before; saveColumnSettings takes quiet. Probe and contract test table-column-reset (new)."
           ]
         }
       ]

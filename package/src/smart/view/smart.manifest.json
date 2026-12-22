@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.2",
+  "version": "1.53.3",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -1144,7 +1144,7 @@
         "properties": {
           "reason": {
             "type": "string",
-            "description": "What changed: column-resize, column-resize-reset, column-drag, column-order, column-pin, column-visibility, column-settings-restore, column-settings."
+            "description": "What changed: column-resize, column-resize-reset, column-drag, column-order, column-pin, column-visibility, column-settings-reset (a table without a view), column-settings."
           },
           "columnSettings": {
             "type": "object",
@@ -1193,6 +1193,10 @@
               "null"
             ],
             "description": "The table's settings key, or null when it has none."
+          },
+          "reason": {
+            "type": "string",
+            "description": "columns from the column window's «Сбросить»; not sent by the filter window's."
           }
         },
         "additionalProperties": true
@@ -2219,6 +2223,13 @@
         "changes": [
           "js/first-paint.css: the skeleton toolbar's field has inline-size var(--sf-measure-44) and flex 1 1 12rem, its end group wraps (flex-wrap: wrap), as sf-view-table 1.45.5's toolbar (C404, VL-09). Contract test and probe table-toolbar-two-rows (new)."
         ]
+      },
+      {
+        "from": "1.53.2",
+        "to": "1.53.3",
+        "changes": [
+          "index.js resetColumnSettings: table.forgetColumnSettings(), the write of {} (a conflict taken once with the current revision, not said), refresh when the answer has no columns; a column-settings-reset without reason: columns (the filter window's) clears the layer alone, as before; saveColumnSettings takes quiet. Probe and contract test table-column-reset (new)."
+        ]
       }
     ]
   },
@@ -2228,7 +2239,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "a301a4dafd6a5f4e40f0e5f4e5f1522abae0d284b5301725897b285776383995"
+        "sha256": "5c1f34e647f5305be882d74778b277e1ada767f5cce6eb6e5a462c929163d622"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

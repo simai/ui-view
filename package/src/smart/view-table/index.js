@@ -2587,7 +2587,7 @@ class SfTable extends TableElement {
     // choose from (sf-view opens a view only where the host keeps them).
     offersFilterTemplates() {
         return this.keepsFilterTemplates()
-            || (this._templatesGiven === true && !this.closest?.("sf-view, sf-data-view"));
+            || (this._templatesGiven === true && !this.inView);
     }
 
     hasUnsavedFilterDataChanges() {
@@ -4361,8 +4361,43 @@ class SfTable extends TableElement {
         }));
     }
 
+    // Whether the table is a view's: the view answers the table's events.
+    get inView() {
+        const views = "sf-view, sf-data-view";
+        return Boolean(this.closest?.(views) || this.getRootNode?.()?.host?.matches?.(views));
+    }
+
+    // What the person did to the columns goes from the table and from this
+    // browser: the columns are the host's again (with its shared settings),
+    // drawn now. Says nothing to the host.
+    forgetColumnSettings() {
+        this.tempSettings = null;
+        const key = this.rememberedWidthsKey;
+        const kept = key ? preferences()?.read(key) : null;
+        if (kept && (kept.columnSettings || kept.widths)) {
+            const {columnSettings, widths, ...rest} = kept;
+            preferences()?.write(key, rest);
+        }
+        this._columnsKept = false;
+        return this.setColumnSettings({}, "column-settings-reset", false);
+    }
+
+    // «Сбросить» of the column window: the default columns (C106, question 4
+    // of its study: «одна «Сбросить» -- к настройкам по умолчанию»), not the
+    // state the window opened with. The view clears the person's layer on the
+    // host and reads the columns without it; a table standing alone says it
+    // as the save it has always said here too, with nothing in it.
+    resetColumnSettings() {
+        this.forgetColumnSettings();
+        const tableSettingsKey = this.getTableSettingsKey?.() ?? null;
+        this.emitTableEvent("column-settings-reset", Object.freeze({target: "personal", tableSettingsKey, reason: "columns"}));
+        if (!this.inView) this.emitTableEvent("save", {kind: "columns", reason: "column-settings-reset", columnSettings: {}, tableSettingsKey});
+        return this;
+    }
+
     emitColumnSettingsChange(reason = "column-settings") {
         if (reason !== "preferences" && this.viewPreferenceKey) {
+            this._columnsKept = true;
             this.writeTablePreference(this.viewPreferenceKey, {columnSettings: this.getColumnSettings()});
         }
         const detail = {
@@ -4626,21 +4661,6 @@ class SfTable extends TableElement {
             tags,
             values,
         });
-    }
-
-    // «Сбросить» in the column settings: the state the window opened with,
-    // applied at once and announced once -- not the host's defaults, which is
-    // what the filter window's own Reset asks for.
-    restoreColumnSettingsOnOpen(reason = 'column-settings-restore') {
-        const columnSettings = JSON.parse(JSON.stringify(this._columnSettingsOnOpen || {}));
-        this.tempSettings = null;
-        this.set(
-            (prevState) => ({...prevState, columnSettings}),
-            reason,
-            () => this.emitColumnSettingsChange(reason),
-        );
-
-        return this;
     }
 
     // What «Применить» did, as a method, so a control that applies on the spot
@@ -5742,8 +5762,7 @@ class SfTable extends TableElement {
     // pinned ones on top, with the panel's search -- and «Вид» -- the rows'
     // density, the lines, one line, the held head and whether a change is for
     // all the person's tables. Everything applies at once (2026-10-05);
-    // «Сбросить» puts back the fields as the window opened with them, or the
-    // view's defaults, by the tab it stands on. The panel takes its density
+    // «Сбросить» brings back the defaults of the tab it stands on. The panel takes its density
     // from the gear (C22); a size is passed only when the host wrote one.
     // The gear opens the column settings and closes them again: the gear in
     // the head of the row-menu column, and on a phone the list toolbar's own
@@ -5962,16 +5981,17 @@ class SfTable extends TableElement {
         return (this._settingsGroups ?? ["columns"])[Number(tabs?.getAttribute("active-index") ?? 0)] ?? "columns";
     }
 
-    // «Сбросить» on «Телефон» puts back the phone row the window opened with.
+    // «Сбросить» brings back the defaults of the tab it stands on (C106): the
+    // look, the phone row as the host gives it, or the columns.
     onTableSettingsReset(event) {
         event.stopPropagation();
         event.preventDefault();
         const tab = this.settingsTabOf(event.currentTarget);
         if (tab === "view") this.resetTableView();
         else if (tab === "phone") {
-            this.setTableView({phoneFields: this._phoneFieldsOnOpen ?? null}, {everywhere: false});
+            this.setTableView({phoneFields: null}, {everywhere: false});
             this.settleColumnsSetting(event.currentTarget, "phone-columns");
-        } else this.restoreColumnSettingsOnOpen();
+        } else this.resetColumnSettings();
     }
 
     // The window opens again on the tab it was closed on.
@@ -6444,6 +6464,7 @@ class SfTable extends TableElement {
         const host = this.getTableData().columnSettings;
         const base = host && typeof host === "object" && !Array.isArray(host) ? host : {};
         const next = this.mergeColumnSettings(base, kept);
+        this._columnsKept = true;
         if (render) this.setColumnSettings(next, "preferences", false);
         else this.state.columnSettings = next;
         return true;
@@ -6460,7 +6481,10 @@ class SfTable extends TableElement {
         this.applyTablePreference(preferences()?.read(key));
         // The host's value, when it differs from this browser's, arrives later.
         const own = preferences()?.subscribe(key, (value) => {
-            if (value) this.applyTablePreference(value, {render: true});
+            if (value) {
+                // Reset on another tab: the kept columns went, the look stays.
+                if (!this.applyTablePreference(value, {render: true}) && this._columnsKept) this.forgetColumnSettings();
+            }
             // SF.Preferences.remove() from page code: back to the columns as the
             // host gave them, drawn now (docs trial 4: the table kept the
             // removed arrangement until a reload).
@@ -7671,13 +7695,6 @@ class SfTable extends TableElement {
             ...tempData,
             anchor,
             anchorRef: this.describeContextAnchor(anchor),
-        }
-        // What «Сбросить» returns to in the column settings window: the settings
-        // as they stood when it was opened. Everything in that window applies on
-        // the spot now, so without this there is nothing to go back to.
-        if (data.menu === 'table-settings') {
-            this._columnSettingsOnOpen = JSON.parse(JSON.stringify(this.getColumnSettings() || {}));
-            this._phoneFieldsOnOpen = this.phoneFields;
         }
         this.set({
             contextMenu: {...data}
