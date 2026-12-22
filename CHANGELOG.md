@@ -31,6 +31,19 @@ ui-control `control/evidence/2026-12-22-view-properties-one-error`.
   stands beside Save instead of nowhere. Contract test and browser probe
   `property-view-one-error`.
 
+## Unreleased — fix/view-flow-one-error
+
+Over `fix/view-properties-one-error`, the same SIMAI Framework pair; no port
+change. `sf-view-flow` 1.4.2. Evidence: ui-control
+`control/evidence/2026-12-22-view-flow-one-error`.
+
+- `sf-view-flow` 1.4.2: a field's error is said once, by the record card's own
+  module (`view-properties/js/field-error.js`): the control says it where it
+  can, the block's line, in the controls' look, only where none can. The focus
+  of a refused Send goes to the text of a rich text. A refusal of a field that
+  is not on screen stands in the status line instead of nowhere. Browser probe
+  `view-flow-one-error`.
+
 ## 1.28.3 — 2026-12-22
 
 Over view 1.28.2 (`release/view-1.28.2`, tag view-56b41129e943), the same

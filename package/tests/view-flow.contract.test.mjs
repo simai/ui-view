@@ -101,3 +101,17 @@ test('the rule and the component agree', () => {
     for (const locale of ['en', 'ru']) assert.ok(json(`src/smart/view-flow/lang/${locale}.json`).runtime[word], `${locale} ${word}`);
   }
 });
+
+test('a field\'s error is said once, by the record component\'s module; the look is held in tests/browser/view-flow-one-error', () => {
+  const template = read('src/smart/view-flow/js/templates/default.js');
+  const block = read('src/smart/view-flow/index.js');
+  assert.match(template, /import \{fieldError\} from "\.\.\/\.\.\/\.\.\/view-properties\/js\/field-error\.js";/u);
+  assert.match(block, /import \{speakingControl\} from "\.\.\/view-properties\/js\/field-error\.js";/u);
+  assert.equal(template.match(/\$\{fieldError\(/gu)?.length, 1);
+  // No line of its own beside it, and no second list of the controls that say errors.
+  assert.doesNotMatch(template, /role="alert"|sf-view-flow__error/u);
+  assert.doesNotMatch(block, /'sf-input'|"sf-input"/u);
+  const component = json('src/smart/view-flow/component.json');
+  assert.equal(component.version, json('src/smart/view-flow/smart.manifest.json').version);
+  assert.ok(component['x-history'].some((one) => one.version === '1.4.2' && one.kind === 'patch'));
+});

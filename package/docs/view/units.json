@@ -1382,6 +1382,15 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.4.2",
+      "recorded_on": "2026-12-22",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. A field's error is said once: a required text, number, percent, e-mail or rich text field typed in and cleared said «Заполните поле» twice, the control's line and the block's. The control says it where it can, the block's line stands only where none can (a checklist, rows, a value read only) and looks as the controls' message does. The focus of a stopped or refused Send goes to the text of a rich text field, not to its toolbar, and to the first wrong field as drawn. A refusal of a field that is not on screen (hidden by its condition, or not in the block) stands in the status line; before, it was not shown.",
+      "summary": "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error.",
+      "evidence": "control/evidence/2026-12-22-view-flow-one-error/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.4.1",
       "recorded_on": "2026-12-03",
       "change": "patch",

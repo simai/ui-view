@@ -63,7 +63,9 @@ block.addEventListener('sf-view-flow-answer', async (event) => {
 
 Send checks the required fields (`required`, `when.required`) and the
 controls' own entries first; a block left incomplete sends nothing, marks the
-fields and moves focus to the first one. The answer carries every shown,
+fields and moves focus to the first one. A refusal's error of a field that is
+not on screen, hidden by its condition or not in the block, stands in the
+status line. The answer carries every shown,
 editable field — the whole answer, not the changes; a field hidden by its
 condition is left out.
 
@@ -102,6 +104,7 @@ formatting of a value shown, as a property-view host gives it.
 
 A region named by its heading, else «Данные». The status line is a polite live
 region always in the page; focus moves to it when the answers go, and to the
-first field in error when a Send is stopped or refused. Field errors are
-`role="alert"`. No implicit Enter-submits: a control in the flow owns its
+first field in error when a Send is stopped or refused. A field's error is
+said once (since 1.4.2): by its control as the control's description, or by a
+line after the value where no control says errors. No implicit Enter-submits: a control in the flow owns its
 Enter.

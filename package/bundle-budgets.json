@@ -8,7 +8,8 @@
     "2026-12-02, view round 24 integration (round/view-r24 fc9c4e2, pair ui-a2bff293ba2a): view-cards js 10380 -> 11706, part c (R10 «Поля» panel bindings, C443 the picture shown on open, picture marks variant E by the owner's decision); moved to its measured size by the same rule. The view-flow / view-properties allowed duplicates 22444 -> 25672 gzip, part d (C165 / FK-11 choice row in the shared field value, its sf-input-choice row; C456 feed words), max_gzip moved by the same rule.",
     "2026-12-07, view round 31 (round/view-r31 5d8bb36, pair ui-1528362d8563): view-properties js budget 63744 -> measured 66670, the reason of a change (C460: the reason field and «Указать причину», the reason on saves and its refusals, the C39 delete window, the history note); moved to its measured size by the same rule.",
     "2026-12-07, view round 31b (round/view-r31, pair ui-1528362d8563): view js budget 66048 -> measured 66474, the C39 question window of a confirmation that asks the reason (C460: _askConfirm, sf-confirm window, pending and refusals in the same window); moved to its measured size by the same rule.",
-    "2026-12-22, fix/view-properties-one-error (from view 1.28.3, pair ui-1528362d8563): view-properties js budget 70144 -> measured 70634, a field's error said once (js/field-error.js: whose line it is, sf-form's rule; the focus on that control; a refusal no field can say beside Save); view 1.28.3 stood close under the budget; moved to its measured size by the same rule."
+    "2026-12-22, fix/view-properties-one-error (from view 1.28.3, pair ui-1528362d8563): view-properties js budget 70144 -> measured 70634, a field's error said once (js/field-error.js: whose line it is, sf-form's rule; the focus on that control; a refusal no field can say beside Save); view 1.28.3 stood close under the budget; moved to its measured size by the same rule.",
+    "2026-12-22, fix/view-flow-one-error (over fix/view-properties-one-error, pair ui-1528362d8563): view-flow js 18291 -> measured 20175 and the view-flow / view-properties allowed duplicates 25672 -> 28557 gzip, the flow uses the card's js/field-error.js (a field's error said once); both moved to their measured size by the same rule."
   ],
   "bundles": {
     "view": {
@@ -52,10 +53,10 @@
       }
     },
     "view-flow": {
-      "js_gz": 19456,
+      "js_gz": 21248,
       "css_gz": 2816,
       "measured": {
-        "js_gz": 18291,
+        "js_gz": 20175,
         "css_gz": 1788
       }
     },
@@ -94,12 +95,12 @@
         "view-flow",
         "view-properties"
       ],
-      "max_gzip": 27136,
+      "max_gzip": 30208,
       "measured": {
-        "modules": 8,
-        "gzip": 25672
+        "modules": 9,
+        "gzip": 28557
       },
-      "reason": "sf-view-flow draws its fields with sf-view-properties' field value, set fields, money and conditions (the flow is the record's field drawing and the confirm surface put together, nothing copied). In the package core they would ride with every list (12 KB gzip more on a table-only list, measured on view modular step 1); bundled twice they cost only a page that shows a flow block and a record card together."
+      "reason": "sf-view-flow draws its fields with sf-view-properties' field value, set fields, field error, money and conditions (the flow is the record's field drawing and the confirm surface put together, nothing copied). In the package core they would ride with every list (12 KB gzip more on a table-only list, measured on view modular step 1); bundled twice they cost only a page that shows a flow block and a record card together."
     }
   ]
 }
