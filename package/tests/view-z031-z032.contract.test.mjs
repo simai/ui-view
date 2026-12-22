@@ -103,8 +103,8 @@ test('Z-032 3: the head offers no save and no saved tab without it', () => {
 
 test('the versions: sf-view-properties 1.40.1 (patch), sf-view 1.52.0 (minor), journalled', () => {
   // Port 1.18.0 moved sf-view on to 1.53.0 (view-dataview-1-18), desk note N3 to 1.53.1
-  // (view-conflict-n1-n3); 1.52.0 stays journalled.
-  for (const [folder, version, from, kind, current] of [['view-properties', '1.40.1', '1.40.0', 'patch', '1.40.1'], ['view', '1.52.0', '1.51.3', 'minor', '1.53.1']]) {
+  // (view-conflict-n1-n3); 1.52.0 stays journalled. sf-view-properties 1.40.2: one error at a field.
+  for (const [folder, version, from, kind, current] of [['view-properties', '1.40.1', '1.40.0', 'patch', '1.40.2'], ['view', '1.52.0', '1.51.3', 'minor', '1.53.1']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);

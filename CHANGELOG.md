@@ -16,6 +16,21 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased — fix/view-properties-one-error
+
+Over view 1.28.3 (tag view-6bbc07a96dd2), the same SIMAI Framework pair
+`ui-1528362d8563`; no port change. `sf-view-properties` 1.40.2. Evidence:
+ui-control `control/evidence/2026-12-22-view-properties-one-error`.
+
+- `sf-view-properties` 1.40.2: a field's error is said once. A required field
+  typed in and cleared said «Заполните поле» twice, the control's line and the
+  card's (Larena). The control says it where it can; the card's line, in the
+  controls' look, stands only where none can (a checklist, rows, a field
+  without a control). One wrong field takes the focus on its control, in the
+  window of one value and in a rich text too. A refusal no field can say
+  stands beside Save instead of nowhere. Contract test and browser probe
+  `property-view-one-error`.
+
 ## 1.28.3 — 2026-12-22
 
 Over view 1.28.2 (`release/view-1.28.2`, tag view-56b41129e943), the same

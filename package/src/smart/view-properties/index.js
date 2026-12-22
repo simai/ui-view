@@ -37,6 +37,7 @@ import {drawsSetField} from "./js/set-fields.js";
 import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
+import {speakingControl} from "./js/field-error.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 import {SaveKeys} from "./js/client-key.js";
 
@@ -4657,6 +4658,18 @@ class SfPropertyView extends PropertyViewElement {
             errors: Object.fromEntries(new Map([...this.inputErrors, ...errors]))};
     }
 
+    // The host refused a save: the error of a field the record holds stands at
+    // the field; what no field can say -- the save as a whole, a field the
+    // record does not show -- is the line beside Save, so no refusal is silent.
+    _takeRefusal(answer) {
+        const known = new Set((this.sections ?? []).flatMap((section) => (section?.groups ?? [])
+            .flatMap((group) => (group?.fields ?? []).map((field) => String(field.key ?? "")))));
+        const all = Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]);
+        this.errors = new Map(all.filter(([key]) => known.has(key)));
+        const rest = [...new Set(all.filter(([key]) => !known.has(key)).map(([, message]) => message))];
+        this.conflict = rest.join(" ") || (!this.errors.size && answer.message) || null;
+    }
+
     // The errors of the surface in the order their fields stand.
     get errorList() {
         const all = this.inputErrors.size ? new Map([...this.errors, ...this.inputErrors]) : this.errors;
@@ -4671,12 +4684,19 @@ class SfPropertyView extends PropertyViewElement {
             .map(([key, message]) => ({key, label: labels.get(key) ?? key, message}));
     }
 
-    // The field a summary link points to: its first control.
+    // The field a summary link points to: the control its error stands at, on
+    // the part a person types in (a text editor's text, not the first button of
+    // its toolbar), else its first control. A value edited in its window is in
+    // the window, not the value the window opened from.
     focusField(key) {
-        const root = this._ownDrawerRoot?.() ?? this;
-        const scope = (this.panel ? root : this) ?? this;
+        const scope = (this.panel ? this._ownDrawerRoot?.() : null) ?? this;
         const field = scope?.querySelector?.(`[data-field="${CSS.escape(String(key))}"]`);
-        const target = field?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
+        const opened = this.quick && String(this.quick.key) === String(key)
+            ? scope?.querySelector?.(`[data-quick-editor="${CSS.escape(String(key))}"]`) : null;
+        const root = opened ?? field?.querySelector?.(".sf-property-view-field-value") ?? field;
+        const speaking = speakingControl(root, {missing: this.errors.get(String(key)) === this.requiredErrorText});
+        const target = speaking?.focusDelegate?.()
+            ?? (speaking ?? root)?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
         (target ?? field)?.focus?.({preventScroll: false});
         field?.scrollIntoView?.({block: "nearest"});
         return Boolean(target ?? field);
@@ -4685,8 +4705,10 @@ class SfPropertyView extends PropertyViewElement {
     _focusErrors() {
         const list = this.errorList;
         if (!list.length) return;
-        if (list.length === 1) {
-            this.focusField(list[0].key);
+        // The window of one value has its one field and no summary.
+        const own = this.quick ? list.find(({key}) => key === String(this.quick.key)) : null;
+        if (own || list.length === 1) {
+            this.focusField((own ?? list[0]).key);
             return;
         }
         const scope = this.panel ? (this._ownDrawerRoot?.() ?? this) : this;
@@ -4849,7 +4871,7 @@ class SfPropertyView extends PropertyViewElement {
             return answer;
         }
         if (answer.answer === "refused") {
-            this.errors = new Map(Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]));
+            this._takeRefusal(answer);
             // An sf-form edit shows the host's errors at its fields and in its
             // summary (set-errors); the card's own form focuses them itself.
             const form = this.formEdit ? this._formOf(target.group) : null;
@@ -4951,9 +4973,8 @@ class SfPropertyView extends PropertyViewElement {
             return answer;
         }
         if (answer.answer === "refused") {
-            this.errors = new Map(Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]));
+            this._takeRefusal(answer);
             this._focusErrorsAfterRender = this.errors.size > 0;
-            if (!this.errors.size && answer.message) this.conflict = answer.message;
             this.requestComponentUpdate("errors");
             return answer;
         }
