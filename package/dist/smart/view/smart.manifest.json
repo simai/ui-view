@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.0",
+  "version": "1.53.1",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2205,6 +2205,13 @@
         "changes": [
           "port simai.dataview-port 1.18.0 accepted ahead of the pair (ui-source feat/dataview-port-1.18.0 995bf089c, desk-accepted): SUPPORTED_PORT_VERSIONS, x-port.supports and host_port.supported_versions + 1.18.0; offersSavedFilters marked COMPAT until 2027-02-01 with the ui-source journal record behaviour-dataview-saved-filters-list-as-capability (the list-as-capability reading kept); desk note N4: _takeSavedFilterRevision(id, answer) after a filter.update conflict takes data.saved_filters when sent, else current_revision into that saved filter (ids compared as strings), so the next filter.update carries the host's revision; docs.md (saved filters, «Сохранить» after a conflict); ui-view contracts/ports/simai.dataview-port-1.18.0.md. Contract test view-dataview-1-18 (new); probe view-filter-update-conflict (new)."
         ]
+      },
+      {
+        "from": "1.53.0",
+        "to": "1.53.1",
+        "changes": [
+          "desk note N3 of view 1.28.2: _takeSavedFilterRevision(id, answer), when the conflict's data.saved_filters no longer holds the open saved filter, takes the list as it is (no current_revision written into a set the host no longer lists) and draws the head again (this._head?.render?.()), so «Сохранить» beside the gone set goes and «Сохранить фильтр» comes; the conflict notice and the conditions stay; docs.md. Desk note N1: the browser probe view-filter-update-conflict asserts the conflict notice (it recorded it before) and drives the gone hosts (1.18.0 with and without current_revision). Round 2 (desk B1): the view remembers its own notice of a filter.update conflict and closes it, and only it, when «Сохранить фильтр» opens (_closeFilterConflictNotice, called from the head's _show(\"save\")): a warning stays until closed, and at 390 it covered the save sheet's «Сохранить». The probe saves a new set by real presses at 1440, 768 and 390 with the notice left as it is, and waits for the notice with a timeout (desk N1). Contract test view-conflict-n1-n3 (new)."
+        ]
       }
     ]
   },
@@ -2214,7 +2221,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "303b924059919ea3559232db7417676d4d9b8ddfd8e03d6d607e9c7bf2a4fe16"
+        "sha256": "a301a4dafd6a5f4e40f0e5f4e5f1522abae0d284b5301725897b285776383995"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2222,7 +2229,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "85d54f18a068003f4b6d7dd8966c141296a15078829de8a1ba9c5eba2c493561"
+        "sha256": "4af631717e729052bffe8e9b16fe44eca699084c05559637d8da2ec39bf4c91c"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

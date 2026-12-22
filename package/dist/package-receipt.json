@@ -9,9 +9,9 @@
   },
   "package_source": {
     "repository": "simai/ui-view",
-    "revision": "56b41129e94363b31ed2833916f3d225e6660765",
+    "revision": "6bbc07a96dd2d499847459791ce6c7c11e3c0495",
     "path": "package",
-    "tree": "0c00f83822337fa31276ace9d1001091d77beb58"
+    "tree": "982d4381461fe62f8a470955957d2cafa428d77d"
   },
   "licence": {
     "ref": "PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial"
@@ -110,9 +110,9 @@
   "output": {
     "runtime_path": "smart",
     "files_count": 262,
-    "manifest_sha256": "d54b326d012d42794736cb3613c8725dace89074553f70c11c514b582d85f5cf",
+    "manifest_sha256": "69a429d5dfa238f4dcb1cd8c25f75710bb02dadb4d6b669d527bc47720665ac4",
     "archive": "package-view.tar",
-    "archive_sha256": "9ebfc0bcad573fb1fdf9a6d5e03b3f7aa124222388b0df54d1cd9e39d2939f31",
+    "archive_sha256": "9d4b0184db7d09f1413073ace9d9e764fcad279c0d9b8aa818b07853ae8154a1",
     "archive_format": "ustar; entries sorted; owner 0:0; mtime 0; modes 0755/0644"
   },
   "required_files": [
@@ -123,8 +123,8 @@
     },
     {
       "path": "smart/view/js/view.js",
-      "sha256": "f5cbed64f3183c06f2e9832353d13758a1ce1e1a9b41e87043687b269c5926b8",
-      "size": 550212
+      "sha256": "92a2aa3e5dc41d826584ed207dcdf7cfe608503f76764e7c8066672b4e3022ee",
+      "size": 552183
     },
     {
       "path": "smart/view/css/view.css",
@@ -861,13 +861,13 @@
     },
     {
       "path": "smart/view/component.json",
-      "sha256": "45b5c855a9fea6cbf3581ffa7801b7925f50f0b3f6a75c2dc8eac53026fc3362",
-      "size": 200744
+      "sha256": "c469fa9cb254868df840e62000cb334c906453dfdf4fca6aef075ac8c48b7935",
+      "size": 202905
     },
     {
       "path": "smart/view/component.json.gz",
-      "sha256": "b24af2482f9bff5fe59969c8b579e97a9d15efe96b1f15f6e9840e6dddcf5e8e",
-      "size": 56694
+      "sha256": "b98c527bf00f0b32688c7d5feb2dd54ccb492538b77aea904618df97a259bbb3",
+      "size": 57230
     },
     {
       "path": "smart/view/css/view.css",
@@ -901,23 +901,23 @@
     },
     {
       "path": "smart/view/js/view.js",
-      "sha256": "f5cbed64f3183c06f2e9832353d13758a1ce1e1a9b41e87043687b269c5926b8",
-      "size": 550212
+      "sha256": "92a2aa3e5dc41d826584ed207dcdf7cfe608503f76764e7c8066672b4e3022ee",
+      "size": 552183
     },
     {
       "path": "smart/view/js/view.js.gz",
-      "sha256": "884c3369e2d55457eaa821667b6e83c47f97e06f9db16ceeccdb4090f1631588",
-      "size": 153016
+      "sha256": "245c1d39e017359a2e77a45509026fd3430d15ed37b8106a1d15cdb959a8e90b",
+      "size": 153653
     },
     {
       "path": "smart/view/js/view.min.js",
-      "sha256": "1836af0a1ad501d829739711431e91f595518aaf87b1a85eac80f1082ad6259d",
-      "size": 255175
+      "sha256": "f31112f089e006217414bf8b27794fcec07d387bde69ec3c8c50e65b4bdc0c8b",
+      "size": 255641
     },
     {
       "path": "smart/view/js/view.min.js.gz",
-      "sha256": "2520bc46a6e803833533bf01df00eb9b493014f41f7db20544a47e39aa041389",
-      "size": 69158
+      "sha256": "ed065de19ef886395bee135c8c5848ab5a9faa9fdea53c43a0e0c0823d4c3b2c",
+      "size": 69306
     },
     {
       "path": "smart/view/lang/en.json",
@@ -951,13 +951,13 @@
     },
     {
       "path": "smart/view/smart.manifest.json",
-      "sha256": "1664314d926455c59805afaa288c4cbae9a9bc17557fe2aea6cbcce4a07c1082",
-      "size": 126012
+      "sha256": "1624a23d5887353afa111638bbe10305ef774d9e921eddff4ee5b2fca67410d6",
+      "size": 127247
     },
     {
       "path": "smart/view/smart.manifest.json.gz",
-      "sha256": "1e3a47db4dbe7e0355536364c2519ab9b67cb61cc44066805d44c8af721f6bd4",
-      "size": 34203
+      "sha256": "aaccb78390525c87400063c9e28f1e2c260e08982af8aa67924ec5e64d86e785",
+      "size": 34555
     },
     {
       "path": "smart/view/static/default/embedded.html",
