@@ -20,8 +20,10 @@ up). Each component.json says the same under `x-decisions`
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
 change. `sf-view` 1.53.3, `sf-view-table` 1.45.7, `sf-view-properties`
-1.40.2. Evidence: ui-control `control/evidence/2026-12-22-view-toolbar-narrow`
-and `control/evidence/2026-12-22-view-properties-one-error`.
+1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
+`control/evidence/2026-12-22-view-toolbar-narrow`,
+`control/evidence/2026-12-22-view-properties-one-error` and
+`control/evidence/2026-12-22-view-flow-one-error`.
 
 - `sf-view-table` 1.45.5: the table's own toolbar (a list without
   `head="list"`) is one row, or two whole rows: the search with the layout
@@ -52,6 +54,12 @@ and `control/evidence/2026-12-22-view-properties-one-error`.
   window of one value and in a rich text too. A refusal no field can say
   stands beside Save instead of nowhere. Contract test and browser probe
   `property-view-one-error`.
+- `sf-view-flow` 1.4.2: a field's error is said once, by the record card's own
+  module (`view-properties/js/field-error.js`): the control says it where it
+  can, the block's line, in the controls' look, only where none can. The focus
+  of a refused Send goes to the text of a rich text. A refusal of a field that
+  is not on screen stands in the status line instead of nowhere. Browser probe
+  `view-flow-one-error`.
 
 ## 1.28.3 — 2026-12-22
 

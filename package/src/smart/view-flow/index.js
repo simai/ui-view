@@ -25,7 +25,8 @@ import SfBaseElement from "../../core/js/smart-base";
 import {applied, elementFromManifest, refused} from "../../core/js/element-manifest";
 import {confirmSurface} from "../helpers/confirm-surface.js";
 import {renderViewFlowTemplate} from "./js/templates/default.js";
-import {answerValues, groupsOf, missingRequired, readSettle} from "./js/answer.js";
+import {speakingControl} from "../view-properties/js/field-error.js";
+import {answerValues, groupsOf, missingRequired, readSettle, shownFields, valuesOnScreen} from "./js/answer.js";
 import manifest from "./component.json";
 import en from "./lang/en.json";
 import ru from "./lang/ru.json";
@@ -219,7 +220,7 @@ class SfViewFlow extends Surface {
             const groups = this.blockGroups;
             const missing = missingRequired(groups, this._changed);
             if (missing.length || this._inputErrors.size) {
-                const word = this.getProp("requiredText") || this.sfWord("required-text");
+                const word = this.requiredErrorText;
                 for (const key of missing) this._errors.set(key, word);
                 this._message = this.getProp("invalidText") || this.sfWord("invalid-text");
                 this.requestComponentUpdate("errors");
@@ -231,6 +232,10 @@ class SfViewFlow extends Surface {
         }
         if (accepted !== null) this._answer = accepted;
         return super.answer(params);
+    }
+
+    get requiredErrorText() {
+        return this.getProp("requiredText") || this.sfWord("required-text");
     }
 
     // The answer event carries the values with a Send: the whole answer.
@@ -251,14 +256,21 @@ class SfViewFlow extends Surface {
         const read = readSettle(result, {accepted: this._answer !== false});
         const focusWasInside = this.contains(this.ownerDocument.activeElement);
         this._errors = new Map(Object.entries(read.errors));
-        this._message = read.message;
+        // An error of a field that is not on screen (its condition hides it, the
+        // block does not hold it) has no field to stand at: the status line says
+        // it, after the host's own sentence, so no refusal is silent.
+        const groups = this.blockGroups;
+        const values = valuesOnScreen(groups, this._changed);
+        const drawn = groups.flatMap((group) => shownFields(group.fields, values)).map((field) => String(field.key));
+        const rest = Object.entries(read.errors).filter(([key]) => !drawn.includes(key)).map(([, message]) => message);
+        this._message = [...new Set([read.message, ...rest])].filter(Boolean).join(" ");
         if (read.state === "accepted") this._answered = read.values ?? this._sent ?? null;
         this.requestComponentUpdate("settled");
         this.setAttribute("state", read.state);
-        const first = Object.keys(read.errors)[0];
-        if (read.state === "open" && first) this.whenRendered(() => this.focusField(first), {next: true});
+        const first = drawn.find((key) => this._errors.has(key));
+        if (read.state === "open" && first !== undefined) this.whenRendered(() => this.focusField(first), {next: true});
         else if (focusWasInside) this.whenRendered(() => this.focusStatus(), {next: true});
-        return read.state === "open" ? refused(read.errors && first ? "invalid" : "refused") : applied();
+        return read.state === "open" ? refused(this._errors.size ? "invalid" : "refused") : applied();
     }
 
     // While open the status line says the block's sentence (a stopped Send, the
@@ -272,7 +284,12 @@ class SfViewFlow extends Surface {
         if (key === undefined || key === null) return;
         const field = this.querySelector(`.sf-view-flow__field[data-field="${CSS.escape(String(key))}"]`);
         if (!field) return;
-        const control = field.querySelector(CONTROL);
+        // The control the error stands at, on the part a person types in (a rich
+        // text's text, not the first button of its toolbar), else the value's
+        // first control; never the help mark beside the label.
+        const value = field.querySelector(".sf-view-flow__value") ?? field;
+        const speaking = speakingControl(value, {missing: this._errors.get(String(key)) === this.requiredErrorText});
+        const control = speaking?.focusDelegate?.() ?? (speaking ?? value).querySelector(CONTROL);
         (control ?? field).focus?.({preventScroll: false});
     }
 
@@ -304,6 +321,7 @@ class SfViewFlow extends Surface {
             changed: this._changed,
             errors,
             controlErrors: this._controlErrors,
+            requiredErrorText: this.requiredErrorText,
             size: this.getProp("size") === "1" ? "1" : "1/2",
             viewHost: this.viewHost,
             emptyText: this.getProp("emptyText") || this.sfWord("empty-text"),

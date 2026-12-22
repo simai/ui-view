@@ -124,7 +124,7 @@ try {
         const returned = block.confirm();
         await new Promise((done) => setTimeout(done, 200));
         return {returned, answers: window.answers.length, state: block.state,
-          errors: [...block.querySelectorAll('.sf-view-flow__error')].map((node) => node.textContent.trim()),
+          errors: [...block.querySelectorAll('[data-field-message="error"]')].map((node) => node.textContent.trim()),
           status: block.querySelector('.sf-view-flow__status > span')?.textContent.trim(),
           focus: document.activeElement?.closest?.('[data-field]')?.dataset.field ?? null};
       });
@@ -152,13 +152,13 @@ try {
         const returned = block.settle({answer: 'refused', reason: 'record_invalid', errors: {city: 'В Казань командировок нет.'}, message: 'Проверьте поля'});
         await new Promise((done) => setTimeout(done, 200));
         return {returned, state: block.state,
-          error: block.querySelector('[data-field="city"] .sf-view-flow__error')?.textContent.trim(),
-          role: block.querySelector('[data-field="city"] .sf-view-flow__error')?.getAttribute('role'),
+          error: block.querySelector('[data-field="city"] [data-field-message="error"]')?.textContent.trim(),
+          described: [...block.querySelectorAll('[data-field="city"] input')].some((node) => (node.getAttribute('aria-describedby') ?? '').split(' ').some((id) => document.getElementById(id)?.textContent.includes('командировок нет'))),
           kept: block.querySelector('[data-field="city"] input')?.value,
           status: block.querySelector('.sf-view-flow__status > span')?.textContent.trim(),
           focus: document.activeElement?.closest?.('[data-field]')?.dataset.field ?? null};
       });
-      if (refusedAnswer.state !== 'open' || refusedAnswer.error !== 'В Казань командировок нет.' || refusedAnswer.role !== 'alert'
+      if (refusedAnswer.state !== 'open' || refusedAnswer.error !== 'В Казань командировок нет.' || !refusedAnswer.described
         || refusedAnswer.kept !== 'Казань' || refusedAnswer.status !== 'Проверьте поля' || refusedAnswer.focus !== 'city') {
         note({at, case: 'the host refuses with an error: open again, the message under the field, the entry kept, focus there', got: refusedAnswer});
       }
@@ -176,7 +176,7 @@ try {
           actionsHidden: block.querySelector('.sf-view-flow__actions')?.hidden,
           controls: block.querySelectorAll('input, textarea').length,
           city: block.querySelector('[data-field="city"] .sf-view-flow__value')?.textContent.trim(),
-          errors: block.querySelectorAll('.sf-view-flow__error').length};
+          errors: block.querySelectorAll('[data-field-message="error"]').length};
       });
       if (answered.state !== 'accepted' || answered.sentCity !== 'Самара' || answered.status !== 'Отправлено' || !answered.actionsHidden
         || answered.controls || answered.city !== 'Самара' || answered.errors) {

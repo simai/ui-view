@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -531,6 +531,13 @@
         "changes": [
           "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): provenance of src/smart/helpers/confirm-surface.js (ui-source 0d53b5074, the waiting state); nothing of the flow's own."
         ]
+      },
+      {
+        "from": "1.4.1",
+        "to": "1.4.2",
+        "changes": [
+          "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error."
+        ]
       }
     ]
   },
@@ -540,7 +547,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "f0adf66f71fc8f1d69379a9810d564ebf01b820e87d414a24281b6884607ef3a"
+        "sha256": "6272c799a9af861c30b7ff4e762790758b38259447b71c48ee617454c406246b"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
@@ -548,11 +555,11 @@
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "2b047f617c5213802084904bc97419e6d6cea20ac564f9a0e0ca9a302ba1235d"
+        "sha256": "8ac3023ad8c560f58b9ce31235e842ac9fdb8a865a4e6f9e112ddfc820890644"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",
-        "sha256": "abcfc89095d445723f28af9a02939f053d25130cedb68831a6ec8e74a8b3c7d3"
+        "sha256": "2ff310ff39219bfead1e529125dc52110194905a9f378672d3f313d4ae6e0606"
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
@@ -572,7 +579,7 @@
       },
       {
         "path": "src/smart/view-flow/docs.md",
-        "sha256": "6c9e6914dadee80e973c8e4171f7b1aac3895e5a8dc9dc75b8e8edf49b24c9bb"
+        "sha256": "ee5b5926f9a35b50437c6ae5dd8ca6b0dd2bd7efdfcd4ae0eeab1714e1d53ec8"
       }
     ],
     "generated_runtime": []
