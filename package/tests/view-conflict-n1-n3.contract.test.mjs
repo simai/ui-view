@@ -166,10 +166,11 @@ test('B1: the head closes it when the «Сохранить фильтр» window
 test('the version: sf-view 1.53.1 (patch), journalled', () => {
   const component = json('src/smart/view/component.json');
   const manifest = json('src/smart/view/smart.manifest.json');
-  assert.equal(component.version, '1.53.1');
-  assert.equal(manifest.version, '1.53.1');
-  assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], ['1.53.1', 'patch']);
-  assert.match(component['x-history'][0].evidence, /2026-12-21-view-conflict-n1-n3/u);
+  // The toolbar's two rows moved it on to 1.53.2 (table-toolbar-two-rows); 1.53.1 stays journalled.
+  assert.equal(component.version, manifest.version);
+  const entry = component['x-history'].find((one) => one.version === '1.53.1');
+  assert.equal(entry.kind, 'patch');
+  assert.match(entry.evidence, /2026-12-21-view-conflict-n1-n3/u);
   for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(migrations.some((one) => one.from === '1.53.0' && one.to === '1.53.1'));
   }

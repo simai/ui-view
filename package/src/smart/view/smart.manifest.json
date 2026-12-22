@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.1",
+  "version": "1.53.2",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2212,6 +2212,13 @@
         "changes": [
           "desk note N3 of view 1.28.2: _takeSavedFilterRevision(id, answer), when the conflict's data.saved_filters no longer holds the open saved filter, takes the list as it is (no current_revision written into a set the host no longer lists) and draws the head again (this._head?.render?.()), so «Сохранить» beside the gone set goes and «Сохранить фильтр» comes; the conflict notice and the conditions stay; docs.md. Desk note N1: the browser probe view-filter-update-conflict asserts the conflict notice (it recorded it before) and drives the gone hosts (1.18.0 with and without current_revision). Round 2 (desk B1): the view remembers its own notice of a filter.update conflict and closes it, and only it, when «Сохранить фильтр» opens (_closeFilterConflictNotice, called from the head's _show(\"save\")): a warning stays until closed, and at 390 it covered the save sheet's «Сохранить». The probe saves a new set by real presses at 1440, 768 and 390 with the notice left as it is, and waits for the notice with a timeout (desk N1). Contract test view-conflict-n1-n3 (new)."
         ]
+      },
+      {
+        "from": "1.53.1",
+        "to": "1.53.2",
+        "changes": [
+          "js/first-paint.css: the skeleton toolbar's field has inline-size var(--sf-measure-44) and flex 1 1 12rem, its end group wraps (flex-wrap: wrap), as sf-view-table 1.45.5's toolbar (C404, VL-09). Contract test and probe table-toolbar-two-rows (new)."
+        ]
       }
     ]
   },
@@ -2241,7 +2248,7 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "4eb4d406090bccec7626c0bfda6983c1e34ee3abf2dd67a19af26f639e6cdba9"
+        "sha256": "74104786d01dbba1013533ce44cd164d3fb386359041a5b9008b2e67ec2855c1"
       },
       {
         "path": "src/smart/view/js/cards.js",

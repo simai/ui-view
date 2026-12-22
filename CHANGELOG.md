@@ -16,6 +16,20 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased
+
+Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
+change. `sf-view` 1.53.2, `sf-view-table` 1.45.5. Evidence: ui-control
+`control/evidence/2026-12-22-view-toolbar-narrow`.
+
+- `sf-view-table` 1.45.5: the table's own toolbar (a list without
+  `head="list"`) is one row, or two whole rows: the search with the layout
+  switch and «Создать» on top, «Фильтр» with its chips below, by the width
+  the list has. At 610 px beside a docked record «Создать» wrapped under the
+  search and «Фильтр» stood centred between the two lines (Larena). Contract
+  test and probe `table-toolbar-two-rows`.
+- `sf-view` 1.53.2: the first paint's toolbar holds the same rows.
+
 ## 1.28.3 — 2026-12-22
 
 Over view 1.28.2 (`release/view-1.28.2`, tag view-56b41129e943), the same

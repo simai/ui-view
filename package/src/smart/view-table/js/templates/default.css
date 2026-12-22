@@ -73,8 +73,18 @@
     min-inline-size: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
   }
 
+  /* Two states only (C404, VL-09), by the width the list has: the search asks
+     for its measure as its own width, so the end group's natural width is the
+     measure, the layout switch, «Create» and the menu together, and the group
+     goes to the line above whole as soon as they do not fit beside the filter.
+     With the measure as the flex basis alone the group asked for no more than
+     the measure: at 610 px beside an open record "Create" wrapped under the
+     search inside the group, and the filter stood centred between the two
+     lines (Larena, 2026-12-22). On its own line the search takes what the
+     others leave, down to the list head's floor of 12rem. */
   :is(sf-view-table, sf-table) .sf-table-toolbar .sf-search-input {
-    flex: 1 1 var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
+    inline-size: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
+    flex: 1 1 12rem;
   }
 
   /* The field animates when it collapses and jumps when it expands, on
@@ -106,6 +116,7 @@
   }
 
   :is(sf-view-table, sf-table) .sf-table-toolbar--list .sf-search-input {
+    inline-size: auto;
     flex: 1 1 0;
     min-inline-size: 0;
   }

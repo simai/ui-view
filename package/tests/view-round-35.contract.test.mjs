@@ -263,7 +263,8 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // the forced-colour ring on a selected row's pinned cells moved sf-view-table to 1.45.4.
   // the Z-031/Z-032 round moved sf-view to 1.52.0 (saved filters only where the host keeps them),
   // port 1.18.0 to 1.53.0, desk note N3 (a conflict's list without the open set) to 1.53.1.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.53.1'], ['view-table', '1.44.0', '1.45.4']]) {
+  // The toolbar's two rows moved them on to 1.53.2 and 1.45.5 (table-toolbar-two-rows).
+  for (const [folder, version, current] of [['view', '1.50.0', '1.53.2'], ['view-table', '1.44.0', '1.45.5']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);
