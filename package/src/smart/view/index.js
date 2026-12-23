@@ -265,6 +265,8 @@ const TREE_INTENTS = new Set(["tree.expand", "node.targets", "node.move"]);
 // filter is written with. They reach the host only where it keeps saved
 // filters (offersSavedFilters); elsewhere nothing offers them.
 const SAVED_FILTER_INTENTS = new Set(["filter.save", "filter.update", "filter.rename", "filter.default", "filter.share", "filter.delete"]);
+// The saved filter a query names, as text, or null.
+const filterId = (query) => (query?.saved_filter === undefined || query.saved_filter === null || query.saved_filter === "" ? null : String(query.saved_filter));
 
 const NO_REFRESH_AFTER = new Set([
     "record.open",
@@ -391,6 +393,11 @@ class SfDataView extends DataViewElement {
         // Whether the host sent its saved filters at all (data.saved_filters,
         // an empty list too): the transition reading of offersSavedFilters.
         this._savedFiltersListed = false;
+        // The saved filter whose contents the host has given, and the one it
+        // would not open (_noteFilterAnswer): «Сохранить» writes over the
+        // first alone.
+        this._loadedFilter = null;
+        this._unopenedFilter = null;
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
@@ -2006,6 +2013,7 @@ class SfDataView extends DataViewElement {
         }
         this._bindFileDrop();
         this.epoch += 1;
+        this._loadedFilter = null;
         // The key reaches the table before its first paint.
         this._applyPreferences();
         this._controller = new AbortController();
@@ -2719,6 +2727,7 @@ class SfDataView extends DataViewElement {
     // entry over it, as at connection.
     _askPortAgain() {
         this.epoch += 1;
+        this._loadedFilter = null;
         this.hostPort = null;
         this._portRequested = false;
         const query = {...this.query, ...copy(HISTORY_EMPTY)};
@@ -2754,6 +2763,7 @@ class SfDataView extends DataViewElement {
         this._footerWidth?.disconnect();
         this._footerWidth = null;
         this.epoch += 1;
+        this._loadedFilter = null;
         this._endlessWatched = null;
         globalThis.cancelAnimationFrame?.(this._endlessFrame ?? 0);
         this._endlessFrame = 0;
@@ -3219,6 +3229,35 @@ class SfDataView extends DataViewElement {
         this.savedFilters = list.map((item) => (String(item?.id) === String(id) ? {...item, revision: current} : item));
     }
 
+    // Which saved filter the host has really given (owner's rule by the
+    // coordinator, 2026-12-23: a filter that was refused could be written over
+    // with an empty set). An applied answer to a query that names it gives
+    // it, unless the host left out a condition of the filter itself
+    // (echo.filters_rejected). One it would not open stays unopened while the
+    // person changes the conditions, until its own contents are answered.
+    _noteFilterAnswer(asked, answer) {
+        const applied = answer?.answer === "applied";
+        const echo = answer?.data?.echo;
+        const id = applied && echo?.saved_filter !== undefined ? filterId(echo) : filterId(asked);
+        if (id === null) { this._loadedFilter = null; return; }
+        if (!applied) {
+            if (id !== this._loadedFilter) this._unopenedFilter = id;
+            return;
+        }
+        const list = Array.isArray(answer.data?.saved_filters) ? answer.data.saved_filters : this.savedFilters;
+        const item = (Array.isArray(list) ? list : []).find((one) => String(one?.id) === id);
+        const own = item?.filters ?? {};
+        const rejected = Array.isArray(echo?.filters_rejected) ? echo.filters_rejected.map(String) : [];
+        const whole = canonical(own) === canonical(asked?.filters ?? {});
+        if (Object.keys(own).some((key) => rejected.includes(key)) || (id === this._unopenedFilter && !whole)) {
+            this._loadedFilter = null;
+            this._unopenedFilter = id;
+            return;
+        }
+        this._loadedFilter = id;
+        this._unopenedFilter = null;
+    }
+
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
         if (!this.hostPort) {
             if (query) this._queryMessage = "";
@@ -3255,6 +3294,8 @@ class SfDataView extends DataViewElement {
         }
         const epoch = this.epoch;
         const sequence = query ? payload.sequence : null;
+        // Another saved filter is asked for: the one before is left.
+        if (query && filterId(payload.query) !== this._loadedFilter) this._loadedFilter = null;
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
             if (!this.isConnected || epoch !== this.epoch || (query && sequence !== this.sequence)) return null;
@@ -3263,6 +3304,7 @@ class SfDataView extends DataViewElement {
             }
             if (query && answer.sequence != null && answer.sequence !== sequence) return null;
             if (query) this.pending = null;
+            if (query) this._noteFilterAnswer(payload.query, answer);
             // Refused for access: «no access», without the toolbar. Refused for
             // the query: the query stays on screen to be corrected (isAccessRefusal).
             if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
@@ -3356,6 +3398,8 @@ class SfDataView extends DataViewElement {
             if (!this.isConnected || epoch !== this.epoch) return null;
             const answer = {answer: "unavailable", reason: error?.message || "port-error"};
             if (query) {
+                // A broken call of a query already left says nothing of this one.
+                if (sequence === this.sequence) this._noteFilterAnswer(payload.query, answer);
                 this._queryMessage = "";
                 this._queryDeclined = false;
                 this._setState("error", pageText(DATA_VIEW_TEXT, "stateLoadFailed", this));

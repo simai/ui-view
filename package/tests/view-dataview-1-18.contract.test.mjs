@@ -103,7 +103,7 @@ test('N4: _raise takes it on a filter.update conflict only, before the notice', 
   // The head reads the revision from the view's list at the press.
   const head = read('src/smart/view/js/head.js');
   assert.match(head, /get savedFilters\(\) \{ return Array\.isArray\(this\.view\.savedFilters\) \? this\.view\.savedFilters : \[\]; \}/u);
-  assert.match(head, /this\.raise\("filter\.update", \{id: open\.id, fields: this\.chosen, filters: this\._activeFilters\(\), \.\.\.\(open\.revision != null \? \{revision: open\.revision\} : \{\}\)\}\);/u);
+  assert.match(head, /const item = this\.savedFilter\(id\);[\s\S]{0,300}?this\.raise\("filter\.update", \{id: item\.id, fields: this\.allChosen, filters: \{[^}]*\}, \.\.\.\(item\.revision != null \? \{revision: item\.revision\} : \{\}\)\}\);/u);
   assert.ok(existsSync(resolve(root, 'tests/browser/view-filter-update-conflict.browser.mjs')));
 });
 

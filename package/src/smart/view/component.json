@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.53.5",
+  "version": "1.53.6",
   "x-history": [
+    {
+      "version": "1.53.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-23",
+      "consumer": "«Сохранить» and «Обновить» write over a saved filter only when the host gave its contents (query.change with saved_filter answered applied, none of its conditions in echo.filters_rejected) and the person changed them; after a refusal, unavailable or a broken call, and while the answer is on its way, there is nothing to write with. filter.update and the filter fields window keep the filter's conditions on fields the list does not describe; they were dropped. Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
     {
       "version": "1.53.5",
       "kind": "patch",
@@ -2608,6 +2615,13 @@
           "to": "1.53.5",
           "changes": [
             "index.js _queryDeclined, _errorContext (emptyContext refused, hint, for the table and js/cards.js); words state-refused-change and state-refused-ask (en, ru). Contract test and probe view-refusal-no-retry (new)."
+          ]
+        },
+        {
+          "from": "1.53.5",
+          "to": "1.53.6",
+          "changes": [
+            "index.js _loadedFilter, _unopenedFilter, _noteFilterAnswer; js/head.js savable, _writeFilter (the only raise of filter.update), allChosen; the phone's sheet honours a disabled action. Contract test and probe view-saved-filter-overwrite (new)."
           ]
         }
       ]

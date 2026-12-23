@@ -609,12 +609,15 @@ export class ListHead {
     // person's choice), else the open view's own set (VS-8: a view keeps its
     // filter fields, settings.filter_fields; views study head.filter_fields)
     // with every field a condition is set on, else the fields with a condition.
-    get chosen() {
+    get chosen() { return this.allChosen.filter((key) => this.field(key)); }
+
+    // The same with the fields the list does not describe: a saved filter's
+    // own, which must not be lost where the query or the filter is written.
+    get allChosen() {
         const asked = Array.isArray(this.query.filters_chosen) ? this.query.filters_chosen.map(String) : null;
         const set = Object.keys(this.query.filters ?? {});
         const saved = this.viewFilterFields(this.openView);
-        const keys = asked ?? (saved ? [...saved, ...set.filter((key) => !saved.includes(key))] : set);
-        return keys.filter((key) => this.field(key));
+        return asked ?? (saved ? [...saved, ...set.filter((key) => !saved.includes(key))] : set);
     }
 
     // The view on screen: the query's, else the default one.
@@ -692,7 +695,30 @@ export class ListHead {
         // Sorted by field: a set written back by «Сохранить» comes back from
         // the host in another key order and read as changed (VL-119).
         const active = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-        return !same(active(open.filters), active(this.filters)) || !same(open.fields ?? [], this.chosen);
+        return !same(active(open.filters), active(this.filters)) || !same(open.fields ?? Object.keys(open.filters ?? {}), this.allChosen);
+    }
+
+    // Whether «Сохранить» may write over a saved filter: it is the open one,
+    // the host gave its contents (sf-view _loadedFilter; a filter it refused
+    // is not), the list is not refused now, the person changed it, and its
+    // conditions on fields the list does not describe, which they cannot see,
+    // are still in the query.
+    savable(item) {
+        const open = this.openFilter;
+        if (!item || !open || String(item.id) !== String(open.id)) return false;
+        if (this.view._loadedFilter !== String(open.id) || this.view._queryRefused === true) return false;
+        const own = open.filters ?? {};
+        if (Object.keys(own).some((key) => !this.field(key) && !same(own[key], this.filters[key]))) return false;
+        return this.changed;
+    }
+
+    // The only way over a saved filter: «Сохранить» of the row and of the
+    // phone's strip, «Обновить» of its menu and of the phone's sheet.
+    _writeFilter(id) {
+        const item = this.savedFilter(id);
+        if (!this.savable(item)) return undefined;
+        const strays = Object.fromEntries(this.strayConditions.map((key) => [key, copy(this.filters[key])]));
+        return this.raise("filter.update", {id: item.id, fields: this.allChosen, filters: {...strays, ...this._activeFilters()}, ...(item.revision != null ? {revision: item.revision} : {})});
     }
 
     get currentView() {
@@ -965,10 +991,11 @@ export class ListHead {
         // phone the same buttons stand in the fields strip (_renderFields).
         // Larena Z-032: only where the host keeps saved filters.
         const keeps = this.keepsFilters;
+        const writes = keeps && this.savable(open);
         const differs = keeps && Boolean(open) && this.changed;
         const fresh = keeps && !open && this.anyCondition;
         const update = one(".sf-view-head-filter-update");
-        set(update, "hidden", !phone && differs ? null : "");
+        set(update, "hidden", !phone && writes ? null : "");
         set(update, "text", this.text("headSave"));
         set(update, "title", open ? this.text("headUpdateFilter").replace("{name}", open.name ?? open.id) : null);
         const revert = one(".sf-view-head-filter-revert");
@@ -1282,7 +1309,7 @@ export class ListHead {
                 if (this.filterWindow && this.root?.isConnected) this._renderFields();
             }).catch(() => {});
         }
-        const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.mode, this.clearable, this.text("headClear")]);
+        const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.savable(open), this.mode, this.clearable, this.text("headClear")]);
         if (key === this._fieldsKey) return;
         // A field's window that is open stays open: it is redrawn when it closes.
         if (this.open?.kind?.startsWith("value:") && !phone) {
@@ -1310,7 +1337,8 @@ export class ListHead {
         }
         if (this.clearable) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`);
         // R17 / C440 (VL-119): the phone's strip carries the same saves as the desktop row.
-        if (phone && this.keepsFilters && open && this.changed) parts.push(`<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button><sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);
+        const writes = this.savable(open) ? `<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button>` : "";
+        if (phone && this.keepsFilters && open && this.changed) parts.push(`${writes}<sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);
         else if (phone && this.keepsFilters && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
         box.innerHTML = parts.join("");
         for (const node of box.querySelectorAll(".sf-view-head-filter-name")) this._truncate(node, "14rem");
@@ -1633,7 +1661,7 @@ export class ListHead {
         }
         if (kind.startsWith("saved:")) {
             const item = this.savedFilter(kind.slice(6));
-            return `<div class="sf-view-head-actions">${this._savedMenu(item).filter((entry) => !entry.kind).map((entry) => `<sf-button data-saved-act="${esc(entry.id)}" data-saved-id="${esc(item.id)}" size="${size}" appearance="ghost" scheme="${entry.status === "danger" ? "primary" : "on-surface"}"${entry.status === "danger" ? ' status="danger"' : ""} icon-start="${esc(entry.icon)}" text="${esc(entry.text)}"></sf-button>`).join("")}</div>`;
+            return `<div class="sf-view-head-actions">${this._savedMenu(item).filter((entry) => !entry.kind).map((entry) => `<sf-button data-saved-act="${esc(entry.id)}" data-saved-id="${esc(item.id)}" size="${size}"${entry.disabled ? " disabled" : ""} appearance="ghost" scheme="${entry.status === "danger" ? "primary" : "on-surface"}"${entry.status === "danger" ? ' status="danger"' : ""} icon-start="${esc(entry.icon)}" text="${esc(entry.text)}"></sf-button>`).join("")}</div>`;
         }
         if (kind === "view-new") {
             // «Для всех» only where the host can write a shared view (view round 25).
@@ -2009,11 +2037,10 @@ export class ListHead {
         if (!item) return [];
         const id = String(item.id);
         const mine = item.kind === "own" || item.mine === true;
-        const open = String(this.query.saved_filter ?? "") === id;
         const entries = [];
         if (mine) {
             entries.push({id: "rename", text: this.text("headRename"), icon: "edit"});
-            entries.push({id: "update", text: this.text("headUpdate"), icon: "sync", disabled: !(open && this.changed)});
+            entries.push({id: "update", text: this.text("headUpdate"), icon: "sync", disabled: !this.savable(item)});
         }
         entries.push({id: "default", text: id === this.defaultFilterId ? this.text("headDefaultMark") : this.text("headMakeDefault"), icon: "push_pin", disabled: id === this.defaultFilterId});
         if (mine && (item.may_share || this.permissions.share_filters)) entries.push({id: "share", text: item.shared ? this.text("headUnshare") : this.text("headShare"), icon: item.shared ? "lock" : "group"});
@@ -2040,8 +2067,7 @@ export class ListHead {
         // «Сбросить изменения» puts it back on screen; «Вернуть» brings back
         // the conditions a set replaced.
         if (target.closest("[data-filter-update]")) {
-            const open = this.openFilter;
-            if (open) this.raise("filter.update", {id: open.id, fields: this.chosen, filters: this._activeFilters(), ...(open.revision != null ? {revision: open.revision} : {})});
+            this._writeFilter(this.query.saved_filter);
             return;
         }
         if (target.closest("[data-filter-revert]")) {
@@ -2065,7 +2091,7 @@ export class ListHead {
             const key = unchoose.getAttribute("data-unchoose");
             const filters = {...this.filters};
             delete filters[key];
-            this._query({filters_chosen: this.chosen.filter((name) => name !== key), filters});
+            this._query({filters_chosen: this.allChosen.filter((name) => name !== key), filters});
             return;
         }
         if (target.closest("[data-clear]")) {
@@ -2531,7 +2557,9 @@ export class ListHead {
         }
         case "fields-apply": {
             const keys = [...body.querySelectorAll("sf-checkbox[data-choose]")].filter((box) => this._checked(box)).map((box) => box.getAttribute("data-choose"));
-            const filters = Object.fromEntries(Object.entries(this.filters).filter(([key]) => keys.includes(key)));
+            // What the window does not list is not taken off by it.
+            keys.push(...this.allChosen.filter((key) => !this.field(key)));
+            const filters = Object.fromEntries(Object.entries(this.filters).filter(([key]) => keys.includes(key) || !this.field(key)));
             this._closeOpen();
             this._query({filters_chosen: keys, filters});
             return;
@@ -2564,17 +2592,21 @@ export class ListHead {
             this._closeOpen();
             // C440: the new set is the chosen one at once (its conditions are
             // the ones on screen), so its «Сохранить» writes into it next.
+            // Not when the person has gone on meanwhile: another filter opened
+            // or conditions changed would become the new set's, and the next
+            // «Сохранить» would write them over it.
+            const at = JSON.stringify([this.query.saved_filter ?? null, this.chosen, this._activeFilters()]);
             Promise.resolve(this.raise("filter.save", {filter})).then((answer) => {
                 if (answer?.answer !== "applied") return;
+                if (at !== JSON.stringify([this.query.saved_filter ?? null, this.chosen, this._activeFilters()])) return;
                 const made = [...this.savedFilters].reverse().find((item) => item?.name === name);
                 if (made) this._query({saved_filter: String(made.id)});
             });
             return;
         }
         case "filter-update": {
-            const open = this.openFilter;
             this._closeOpen();
-            if (open) this.raise("filter.update", {id: open.id, fields: this.chosen, filters: this._activeFilters(), ...(open.revision != null ? {revision: open.revision} : {})});
+            this._writeFilter(this.query.saved_filter);
             return;
         }
         case "filter-rename": {
@@ -2695,7 +2727,7 @@ export class ListHead {
         const open = this.openFilter;
         const unsaved = open ? this.changed : this.anyCondition;
         if (!quiet && unsaved && String(open?.id ?? "") !== String(item.id)) {
-            this._showUndo({saved_filter: open ? String(open.id) : null, filters_chosen: [...this.chosen], filters: copy(this.filters)});
+            this._showUndo({saved_filter: open ? String(open.id) : null, filters_chosen: [...this.allChosen], filters: copy(this.filters)});
         }
         this._query({saved_filter: String(item.id), filters_chosen: Array.isArray(item.fields) ? item.fields.map(String) : Object.keys(item.filters ?? {}), filters: copy(item.filters ?? {})});
         if (this.open?.kind === "filter") this._renderOpen();
@@ -2705,7 +2737,7 @@ export class ListHead {
         if (!item) return;
         if (id === "rename") return this._openKind(`rename:${item.id}`);
         if (this.mode === "phone" && this.open?.kind?.startsWith("saved:")) this._closeOpen();
-        if (id === "update") return this.raise("filter.update", {id: item.id, fields: this.chosen, filters: this._activeFilters(), ...(item.revision != null ? {revision: item.revision} : {})});
+        if (id === "update") return this._writeFilter(item.id);
         if (id === "default") return this.raise("filter.default", {id: item.id});
         if (id === "share") return this.raise("filter.share", {id: item.id, shared: !item.shared});
         if (id === "copy") return this.raise("filter.save", {filter: {name: `${item.name ?? item.id} ${this.text("headCopySuffix")}`, fields: item.fields ?? [], filters: copy(item.filters ?? {}), shared: false, default: false}});

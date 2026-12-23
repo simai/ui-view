@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.5",
+  "version": "1.53.6",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2244,6 +2244,13 @@
         "changes": [
           "index.js _queryDeclined, _errorContext (emptyContext refused, hint, for the table and js/cards.js); words state-refused-change and state-refused-ask (en, ru). Contract test and probe view-refusal-no-retry (new)."
         ]
+      },
+      {
+        "from": "1.53.5",
+        "to": "1.53.6",
+        "changes": [
+          "index.js _loadedFilter, _unopenedFilter, _noteFilterAnswer; js/head.js savable, _writeFilter (the only raise of filter.update), allChosen; the phone's sheet honours a disabled action. Contract test and probe view-saved-filter-overwrite (new)."
+        ]
       }
     ]
   },
@@ -2253,7 +2260,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "8ba433b15e0576d54ac1073f865063493ac5329ffb9ed03e7d9d38651c44c534"
+        "sha256": "9525fd352f7fb84be926f319647e2a3457a3f95c8cae09c347efae817cf6ee1d"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2261,7 +2268,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "1852c0e553b69f86b4ad89c3eee6dbdba900f09b210edb169eafd0ff43474694"
+        "sha256": "a5111996f167ce45ac155635816d65a5aed96c118a5b3681a222dbd9d3a2d2e2"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

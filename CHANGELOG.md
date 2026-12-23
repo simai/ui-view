@@ -19,7 +19,7 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
-change. `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
+change. `sf-view` 1.53.6, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
 `sf-view-properties`
 1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`,
@@ -51,7 +51,9 @@ change. `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
 - `sf-view` 1.53.4: «Очистить» of the list head is there while a saved filter
   is open and while a condition stands on a field the list does not describe;
   it leaves the filter (C440) and takes those conditions too. A saved filter
-  the host refused for a field could not be left (Larena). Contract test and
+  the host refused for a field could not be left (Larena). A page that keeps a
+  condition of its own on an undescribed field in the query now shows
+  «Очистить», and a press takes it off. Contract test and
   probe `view-head-clear-refused-filter`.
 - `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2: a query the
   host refused offers no «Повторить» and does not say «Попробуйте ещё раз»;
@@ -59,6 +61,13 @@ change. `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   «Обратитесь к администратору» where nothing is set (Larena). `unavailable`
   and a broken call keep the retry. Contract test and probe
   `view-refusal-no-retry`.
+- `sf-view` 1.53.6: a saved filter is written over only when the host gave its
+  contents and the person changed them. After a refused, unavailable or broken
+  open «Сохранить» stood beside it and a press wrote an empty set over it; on a
+  phone «Обновить» of any filter did. Its conditions on fields the list does
+  not describe are kept in the write. A late answer to «Сохранить текущий как
+  новый» no longer chooses the new set over what was opened meanwhile. Contract test and probe
+  `view-saved-filter-overwrite`.
 - `sf-view-properties` 1.40.2: a field's error is said once. A required field
   typed in and cleared said «Заполните поле» twice, the control's line and the
   card's (Larena). The control says it where it can; the card's line, in the
