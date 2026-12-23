@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.53.11",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "«Сохранить» into a saved filter that was deleted meanwhile (a filter.update conflict whose data.saved_filters no longer holds it) says that the filter is deleted and its conditions can be saved as a new one; it asked to read the view again and repeat the action, which nothing was left to repeat on. The host's own message still wins. New word notice-filter-gone (ru, en). Nothing to change for a host.",
+      "summary": "index.js _raise, _showAnswer, _noticeText; lang/ru.json, lang/en.json. Contract test view-filter-gone-words (new); probe view-filter-update-conflict asserts the words on the gone hosts.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.53.10",
       "recorded_on": "2026-12-24",
       "change": "patch",

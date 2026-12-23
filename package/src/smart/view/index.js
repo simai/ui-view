@@ -1359,9 +1359,12 @@ class SfDataView extends DataViewElement {
     // is a plain sentence, with the code kept in the title for the people who
     // read codes. A code is never the message: the consumer saw
     // `minimal_cms_action_rejected` where a sentence belonged.
-    _noticeText(answer = {}) {
+    _noticeText(answer = {}, {filterGone = false} = {}) {
         const message = hostMessage(answer);
         if (message) return message;
+        // A saved filter deleted meanwhile: there is nothing to repeat the
+        // action on, whatever the reason code of the conflict says.
+        if (filterGone) return pageText(DATA_VIEW_TEXT, "noticeFilterGone", this);
         // The host's own sentence wins; these are what to say when it sent
         // none. They follow the page's language like every other word.
         const keys = {
@@ -3604,7 +3607,11 @@ class SfDataView extends DataViewElement {
                 this._setState("error", this._queryMessage || pageText(DATA_VIEW_TEXT, "stateUnavailable", this));
                 if (!this._queryMessage) this.notify(pageText(DATA_VIEW_TEXT, "noticeFetchFailed", this), {code: answer.reason || ""});
             }
-            this._showAnswer(intent, answer, {quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet});
+            // The list a conflict on filter.update carries no longer holds the
+            // filter written into (_takeSavedFilterRevision).
+            const listed = intent === "filter.update" && answer.answer === "conflict" ? answer.data?.saved_filters : null;
+            const filterGone = Array.isArray(listed) && !listed.some((one) => String(one?.id) === String(payload?.id));
+            this._showAnswer(intent, answer, {filterGone, quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet});
             return answer;
         } catch (error) {
             if (!this.isConnected || epoch !== this.epoch) return null;
@@ -3624,7 +3631,7 @@ class SfDataView extends DataViewElement {
 
     // quiet: nothing is said to the person (the kept view a host will not
     // open on load, R5); the page still gets sf-view-answer.
-    _showAnswer(intent, answer, {stated = false, quiet = false} = {}) {
+    _showAnswer(intent, answer, {stated = false, quiet = false, filterGone = false} = {}) {
         // A refused batch raised from the group actions bar is said in the
         // bar's result line, next to the rows it names: a notice in the
         // corner said it a second time and, on a phone, covered the bar's
@@ -3638,7 +3645,7 @@ class SfDataView extends DataViewElement {
             && (REASON_REFUSALS.has(String(answer.reason ?? "")) || answer.reason === "confirm_required");
         if (!quiet && !inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer)
             || (answer.answer === "unavailable" && intent !== "query.change"))) {
-            const text = this._noticeText(answer);
+            const text = this._noticeText(answer, {filterGone});
             this._setState(this.records.length ? "populated" : "empty", text);
             this.notify(text, {kind: answer.answer === "conflict" ? "warning" : "error", code: answer.reason || ""});
             // The notice of a conflict on a saved filter is remembered as the

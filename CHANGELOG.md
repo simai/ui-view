@@ -46,6 +46,10 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   not draw says the server's words beside Save; only «Ошибок: 1» stood there.
   The one error of a field in a tab not open is named there too. The design page of
   `sf-view-flow` tells how a field's error is said now.
+- `sf-view` 1.53.11: «Сохранить» into a saved filter deleted meanwhile says
+  that it is deleted and that its conditions can be saved as a new filter; it
+  asked to repeat the action. New word `notice-filter-gone` (ru, en). Contract
+  test `view-filter-gone-words`; probe `view-filter-update-conflict`.
 
 ## 1.28.4 — 2026-12-24
 

@@ -120,7 +120,7 @@ const closer = (() => {
 })();
 
 test('B1: the view remembers its own filter.update conflict notice, and only that one', () => {
-  const show = between('    _showAnswer(intent, answer, {stated = false, quiet = false} = {}) {', '    // The key the person');
+  const show = between('    _showAnswer(intent, answer, {stated = false, quiet = false, filterGone = false} = {}) {', '    // The key the person');
   assert.match(show, /if \(intent === "filter\.update" && answer\.answer === "conflict"\) this\._filterConflictNotice = this\._notifyHandle \?\? this\._notice\?\.firstElementChild \?\? null;/u);
   // Recorded after the notice is shown, inside the branch that shows it.
   assert.ok(show.indexOf('this.notify(text,') < show.indexOf('this._filterConflictNotice ='));
@@ -162,7 +162,7 @@ test('B1: the head closes it when the «Сохранить фильтр» window
   assert.equal((head.match(/this\._show\("save"/gu) ?? []).length + (head.match(/this\._show\(kind,/gu) ?? []).length >= 3, true);
   const probe = read('tests/browser/view-filter-update-conflict.browser.mjs');
   assert.match(probe, /the window\\'s «Сохранить» could not be pressed \(covered\)/u);
-  assert.match(probe, /waitForFunction\(\(\) => document\.body\.innerText\.includes\('Данные изменились'\), null, \{timeout: 5000\}\)/u);
+  assert.match(probe, /waitForFunction\(\(said\) => document\.body\.innerText\.includes\(said\), said, \{timeout: 5000\}\)/u);
 });
 
 test('the version: sf-view 1.53.1 (patch), journalled', () => {

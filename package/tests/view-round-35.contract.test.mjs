@@ -268,7 +268,7 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // «Сбросить» to the default columns to 1.53.3 and 1.45.7, «Очистить» after a refused filter to 1.53.4,
   // no retry under a refusal to 1.53.5 and 1.45.8, no write over
   // a filter that did not open to 1.53.6, nor over a view to 1.53.7, the set as opened to 1.53.8.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.53.10'], ['view-table', '1.44.0', '1.45.9']]) {
+  for (const [folder, version, current] of [['view', '1.50.0', '1.53.11'], ['view-table', '1.44.0', '1.45.9']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);

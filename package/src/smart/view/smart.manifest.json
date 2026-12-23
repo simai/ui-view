@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.10",
+  "version": "1.53.11",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2279,6 +2279,13 @@
         "changes": [
           "index.js: row-actions is not turned off when every action is of the row menu (there is no actions column since C146). Contract test and probe row-menu-button (new)."
         ]
+      },
+      {
+        "from": "1.53.10",
+        "to": "1.53.11",
+        "changes": [
+          "index.js _raise, _showAnswer, _noticeText; lang/ru.json, lang/en.json. Contract test view-filter-gone-words (new); probe view-filter-update-conflict asserts the words on the gone hosts."
+        ]
       }
     ]
   },
@@ -2288,7 +2295,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "6f10f35150dcc2a44c21beac8e1ba3cee8c810a0f04cf42639026a587f6c295c"
+        "sha256": "d1f7c9f69ea4662ed24f02486c2c3d7c8df3a55bc73342f19edf6084e7e9d501"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2296,7 +2303,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "48c94a588a7daf003e8fd310abb56dfa33287d0690809a14f5a5b604ea665f09"
+        "sha256": "612eeb5777dad6228affbb2b9bfb6249490611eceddbf3ef933aef4edee49a4b"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

@@ -209,9 +209,12 @@ try {
     const afterFirst = await updates(page);
     if (afterFirst.length !== 1 || String(afterFirst[0]?.revision) !== 'r1') fail('the first press did not send the list\'s revision r1', afterFirst);
     // Desk N1 (round 2): waited for with a timeout, not read once.
-    const conflictSaid = await page.waitForFunction(() => document.body.innerText.includes('Данные изменились'), null, {timeout: 5000}).then(() => true, () => false);
+    // A deleted set has its own words since 1.53.11: there is nothing to repeat.
+    const said = GONE(host) ? 'Этот фильтр уже удалён' : 'Данные изменились';
+    const conflictSaid = await page.waitForFunction((said) => document.body.innerText.includes(said), said, {timeout: 5000}).then(() => true, () => false);
     // N1: the notice is asserted, not only recorded.
-    if (!conflictSaid) fail('the conflict notice «Данные изменились» is not shown after the conflict', null);
+    if (!conflictSaid) fail(`the conflict notice «${said}» is not shown after the conflict`, null);
+    if (GONE(host) && await page.evaluate(() => document.body.innerText.includes('повторите действие'))) fail('a deleted set is asked to be written again', null);
 
     if (GONE(host)) {
       // N3: the set was deleted meanwhile. «Сохранить» beside it goes (the head is drawn again).
@@ -232,7 +235,7 @@ try {
       await page.waitForTimeout(600);
       const sent = await updates(page);
       if (sent.length !== 1) fail('filter.update was sent again after the set was gone', sent.map((one) => one.revision ?? null));
-      const noticeStays = await page.evaluate(() => document.body.innerText.includes('Данные изменились'));
+      const noticeStays = await page.evaluate((said) => document.body.innerText.includes(said), said);
       if (!noticeStays) fail('the conflict notice went with the head\'s draw', null);
 
       // Round 2 (desk B1): the way on, by real presses, the notice left as it is.
@@ -244,7 +247,7 @@ try {
         if (!opened) fail('the «Сохранить фильтр» window did not open', null);
         else {
           // The view's own conflict notice goes when the window opens.
-          saved.notice_closed = await page.waitForFunction(() => !document.body.innerText.includes('Данные изменились'), null, {timeout: 3000}).then(() => true, () => false);
+          saved.notice_closed = await page.waitForFunction((said) => !document.body.innerText.includes(said), said, {timeout: 3000}).then(() => true, () => false);
           if (!saved.notice_closed) fail('the conflict notice stays over the «Сохранить фильтр» window', null);
           await input.click();
           await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
