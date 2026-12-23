@@ -132,6 +132,18 @@ test('an empty filter is one like any other; one listed empty and answered whole
   assert.match(view, /if \(filterId\(this\.query\) === id\) this\._head\?\._useSaved\?\.\(id, \{quiet: true\}\);/u);
 });
 
+test('opened by the host with a condition already changed, it is the filter still', () => {
+  const changed = {...LIVE, ...PAY};
+  const live = {saved_filter: '7', filters: changed};
+  const answer = (over = {}) => ({answer: 'applied', data: {saved_filters: [SEVEN], echo: {saved_filter: '7', filters_chosen: ['status', 'salary'], filters: changed, ...over}}});
+  const opens = (asked, given, over) => { const self = Object.assign(selfOf({savedFilters: []}), over); self._noteFilterAnswer(asked, given); return self._openedFilter; };
+  assert.deepEqual(opens({}, answer())?.filters, SEVEN.filters, 'the host names its own, with what the person had changed');
+  assert.deepEqual(opens(live, answer())?.filters, SEVEN.filters, 'the page asks for it so');
+  assert.equal(opens({}, answer({filters: LIVE})), null, 'a condition left out is not a changed one');
+  assert.equal(opens({}, answer({filters_rejected: ['status']})), null, 'a condition the host rejected');
+  assert.equal(opens(live, answer(), {_unopenedFilter: '7'}), null, 'after a refusal the conditions may be of the person alone');
+});
+
 test('a write and a conflict move the copy on', () => {
   const self = selfOf({_openedFilter: openedSet(SEVEN)});
   self._takeSavedFilterRevision(7, {answer: 'conflict', current_revision: 'r5'});

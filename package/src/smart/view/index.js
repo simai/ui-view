@@ -3396,7 +3396,12 @@ class SfDataView extends DataViewElement {
         }
         const holds = (set) => set && sameFilters(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key))));
         // As it was picked, from the list the person had, else as answered.
-        let opened = kept ?? (holds(known) ? openedSet(known) : holds(item) ? openedSet(item) : null);
+        // Opened by the host or the page with a condition already changed, it
+        // is the filter still; not after a refusal, where the conditions on
+        // screen may be the person's alone.
+        const names = (set) => id !== this._unopenedFilter && set && Object.keys(set.filters ?? {}).every((key) => !conditionActive(set.filters[key]) || conditionActive(filters[key]));
+        const from = [known, item].find(holds) ?? [known, item].find(names);
+        let opened = kept ?? (from ? openedSet(from) : null);
         // What is asked is what the host holds now: nothing is changed.
         if (kept && item && sameSet(item, {fields: asked?.filters_chosen, filters})) opened = openedSet(item);
         const rejected = Array.isArray(echo?.filters_rejected) ? echo.filters_rejected.map(String) : [];
