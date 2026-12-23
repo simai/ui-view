@@ -758,8 +758,10 @@ class SfPropertyView extends PropertyViewElement {
             this._setState("ready");
             return false;
         }
-        this.message = answer.message || answer.reason || this.viewDeniedText;
-        this._setState("ready");
+        // Given with the state: _setState writes the line, and the words set
+        // before it were wiped at once, so no delete ever said why.
+        this._setState("ready", String(answer.message || (answer.answer === "unavailable"
+            ? pageText(PROPERTY_VIEW_TEXT, "deleteFailedText", this) : answer.reason || this.viewDeniedText)));
         this.requestComponentUpdate("delete-refused");
         return false;
     }
@@ -3619,7 +3621,8 @@ class SfPropertyView extends PropertyViewElement {
         return key ? pageText(PROPERTY_VIEW_TEXT, key, this) : fallback;
     }
 
-    _setState(state, message = "") {
+    // cause: the technical text of a raise that threw, for the page alone.
+    _setState(state, message = "", {cause = ""} = {}) {
         // Loading again while loading draws nothing new: the skeleton is already
         // on screen (one action, one render).
         const unchanged = state === "loading" && this.getAttribute("data-state") === "loading" && !this.record;
@@ -3628,7 +3631,7 @@ class SfPropertyView extends PropertyViewElement {
         this.message = message;
         if (!unchanged) this.requestComponentUpdate("state");
         this.dispatchEvent(new CustomEvent("sf-view-properties-state", {
-            bubbles: true, composed: true, detail: {state, message},
+            bubbles: true, composed: true, detail: {state, message, ...(cause ? {cause} : {})},
         }));
     }
 
@@ -3665,8 +3668,12 @@ class SfPropertyView extends PropertyViewElement {
             return answer;
         } catch (error) {
             if (!this.isConnected || stale()) return null;
-            this._setState("error", pageText(PROPERTY_VIEW_TEXT, "stateLoadFailed", this));
-            return {answer: "unavailable", reason: "host-threw", message: String(error?.message || error)};
+            // What a broken call throws («Failed to fetch») is no sentence for a
+            // person: it is the answer's cause, in the state event, and the
+            // caller says its own words.
+            const cause = String(error?.message || error);
+            this._setState("error", pageText(PROPERTY_VIEW_TEXT, "stateLoadFailed", this), {cause});
+            return {answer: "unavailable", reason: "host-threw", cause};
         }
     }
 
@@ -3725,10 +3732,10 @@ class SfPropertyView extends PropertyViewElement {
             // Said by the empty state, only once there is an answer: refused is
             // no access; anything else could not load, with «Повторить».
             this.loadFailure = {kind: answer.answer === "refused" ? "no-access" : "error", text: answer.message || ""};
-            this._setState("error", answer.message || pageText(PROPERTY_VIEW_TEXT, "stateUnavailable", this));
+            this._setState("error", answer.message || pageText(PROPERTY_VIEW_TEXT, answer.reason === "host-threw" ? "stateLoadFailed" : "stateUnavailable", this));
             // The fact a screen reads a missing record from (vocabulary §4):
             // sf-property-view-failed {reason, message}.
-            this.sfEmit("failed", {reason: String(answer.reason ?? ""), message: String(answer.message ?? "")});
+            this.sfEmit("failed", {reason: String(answer.reason ?? ""), message: String(answer.message ?? answer.cause ?? "")});
             return answer;
         }
         this.record = byGroup ? {...(answer.record ?? {}), revision: answer.revision ?? answer.record?.revision ?? null} : answer.record ?? null;
@@ -3945,7 +3952,7 @@ class SfPropertyView extends PropertyViewElement {
                 this.errors.delete(key);
             } else {
                 this.uploads.set(key, current.map((entry) => (entry === item
-                    ? {...entry, state: "error", errorMessage: answer.message || answer.reason || ""}
+                    ? {...entry, state: "error", errorMessage: answer.message || (answer.reason === "host-threw" ? "" : answer.reason) || ""}
                     : entry)));
                 if (answer.answer === "refused" && answer.reason) {
                     this.errors.set(key, String(answer.message || answer.reason));
@@ -5311,7 +5318,8 @@ class SfPropertyView extends PropertyViewElement {
         }, {stale: () => epoch !== this.epoch});
         if (!answer) return null;
         if (answer.answer !== "applied") {
-            this._setState("error", this.viewRefusalText(answer));
+            this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable"
+                ? pageText(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this) : undefined));
             return answer;
         }
         this.record = answer.record ?? this.record;
@@ -5340,7 +5348,8 @@ class SfPropertyView extends PropertyViewElement {
         }, {stale: () => epoch !== this.epoch});
         if (!answer) return null;
         if (answer.answer !== "applied") {
-            this._setState("error", this.viewRefusalText(answer));
+            this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable"
+                ? pageText(PROPERTY_VIEW_TEXT, "stateLoadFailed", this) : undefined));
             return answer;
         }
         this.record = answer.record ?? this.record;

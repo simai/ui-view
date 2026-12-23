@@ -18,15 +18,19 @@ const method = (head) => {
   assert.ok(at >= 0, head);
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 };
-const WORDS = {saveFailedText: 'The save failed'};
+const WORDS = {saveFailedText: 'The save failed', stateLoadFailed: 'The record could not be read', stateUnavailable: 'The record is unavailable',
+  deleteFailedText: 'The delete failed', viewSaveFailedText: 'The view could not be saved'};
+const setState = ['_setState(state, message = "", {cause = ""} = {})', '_setState(state, message = "")'].find((head) => source.includes(`\n    ${head} {\n`));
 // The card's own save, over a card without a page.
-const Card = new Function('pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', `return class {
-${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "")',
-    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)',
+const Card = new Function('pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', 'VIEW_REFUSALS', `return class {
+${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', setState,
+    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_deleteAnswered(answer)',
+    'async startFieldUpload(field, items)', 'getFieldUploads(field)', 'async _viewProfileIntent(intent, payload)', 'async selectViewProfile(id)',
+    'viewRefusalText(answer, fallback = this.viewDeniedText)',
     '_takeRefusal(answer)', 'visible(entries, {conditions = true} = {})', 'fieldValues()', 'get errorList()',
     ...(source.includes('_saveUnanswered(answer) {') ? ['_saveUnanswered(answer)'] : []),
     ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : [])].map(method).join('\n')}
-}`)((_pack, key) => WORDS[key] ?? key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, fieldConditions, {});
+}`)((_pack, key) => WORDS[key] ?? key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, fieldConditions, {}, {});
 
 const FIELDS = [{key: 'name', label: 'Name', value: 'a'}, {key: 'kind', label: 'Kind', value: 'x'},
   {key: 'hid', label: 'Hidden', when: {visible: {field: 'kind', op: 'eq', value: 'y'}}}, {key: 'away', label: 'Away', hidden: true}, {key: 'seldom', label: 'Seldom', rare: true}];
@@ -53,7 +57,7 @@ for (const group of [false, true]) {
   const what = group ? 'a group in place' : 'the whole form';
   test(`${what}: a save nobody answered is said beside Save, not over the record`, async () => {
     for (const [answer, words] of [[{answer: 'unavailable'}, 'The save failed'], [{answer: 'unavailable', message: 'The server did not answer'}, 'The server did not answer'],
-      [new Error('No connection'), 'No connection']]) {
+      [new TypeError('Failed to fetch'), 'The save failed']]) {
       const one = card(answer, {group});
       await save(one);
       assert.equal(one.conflict, words);
@@ -73,6 +77,45 @@ for (const group of [false, true]) {
     }
   });
 }
+
+// What a broken call throws is the page's to know and no sentence for a person.
+test('a host that throws: the card says its own words, the state event carries the cause', async () => {
+  const broken = new TypeError('Failed to fetch');
+  const words = (one) => [one.conflict, one.message, ...one.events.map((event) => event.detail.message)].join(' | ');
+  const cause = (one) => one.events.map((event) => event.detail.cause).filter(Boolean);
+  for (const group of [false, true]) {
+    const one = card(broken, {group});
+    const answer = await save(one);
+    assert.doesNotMatch(words(one), /fetch|host-threw/u);
+    assert.deepEqual(cause(one), ['Failed to fetch']);
+    assert.deepEqual([answer.answer, answer.reason, answer.cause], ['unavailable', 'host-threw', 'Failed to fetch']);
+  }
+  const own = {uploads: new Map(), viewProfile: 'a', viewProfiles: [{id: 'a'}, {id: 'b'}], viewDeniedText: 'No right to it'};
+  const cut = card(broken, own);
+  cut._deleteAnswered(await cut._raise('record.delete', {}));
+  assert.equal(cut.message, 'The delete failed');
+  const refused = card(null, own);
+  refused._deleteAnswered({answer: 'refused', message: 'Closed by the accountant'});
+  assert.equal(refused.message, 'Closed by the accountant');
+  for (const [act, said] of [[(one) => one.selectViewProfile('b'), 'The record could not be read'], [(one) => one._viewProfileIntent('view.rename', {}), 'The view could not be saved']]) {
+    const one = card(broken, own);
+    await act(one);
+    assert.equal(one.message, said);
+    const closed = card({answer: 'refused'}, own);
+    await act(closed);
+    assert.equal(closed.message, 'No right to it', 'a refusal says what it said');
+  }
+  const file = card(broken, {...own, uploads: new Map()});
+  await file.startFieldUpload({key: 'doc'}, [{name: 'a.pdf'}]);
+  assert.deepEqual(file.uploads.get('doc').map((one) => [one.state, one.errorMessage]), [['error', '']], '«Не загрузился», the list\'s own word');
+});
+
+test('a record that could not be read for a broken call: the card\'s words, the cause to the page', () => {
+  const load = method('async load(reason = "requested")');
+  assert.match(load, /answer\.reason === "host-threw" \? "stateLoadFailed" : "stateUnavailable"/u);
+  assert.match(load, /sfEmit\("failed", \{reason: String\(answer\.reason \?\? ""\), message: String\(answer\.message \?\? answer\.cause \?\? ""\)\}\)/u);
+  assert.match(load, /text: answer\.message \|\| ""/u, 'the error state says its own words');
+});
 
 const refusal = async (errors, {message, ...own} = {}) => {
   const one = card({answer: 'refused', errors, ...(message ? {message} : {})}, own);
@@ -122,5 +165,13 @@ test('the version: sf-view-properties 1.40.4 (patch), journalled', () => {
   assert.equal(component['x-history'].find((one) => one.version === '1.40.4')?.kind, 'patch');
   for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(list.some((one) => one.from === '1.40.3' && one.to === '1.40.4'));
+  }
+});
+
+test('the version: sf-view-properties 1.41.0 (minor), journalled', () => {
+  const [component, manifest] = ['component.json', 'smart.manifest.json'].map((name) => JSON.parse(read(name)));
+  assert.equal(component['x-history'].find((one) => one.version === '1.41.0')?.kind, 'minor');
+  for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+    assert.ok(list.some((one) => one.from === '1.40.4' && one.to === '1.41.0'));
   }
 });

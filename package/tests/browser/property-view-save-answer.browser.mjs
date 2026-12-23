@@ -10,6 +10,7 @@
 // A refusal of a field the form does not draw (its condition is false; hidden by
 // the arrangement) is said there too, after the host's own sentence, with no
 // «Ошибок: 1» beside it; of a field in a section not open, by the field's name.
+// A delete the host throws on is said over the record, in the card's words.
 // 1440 light, 768 dark and 390 light, each scene in a fresh page.
 import {createServer} from 'node:http';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -67,7 +68,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       const fields = Array.from({length: 40}, (_, n) => ({key: `f${n}`, label: `Поле ${n}`, propertyType: 'string', value: `значение ${n}`}));
       fields.push({key: 'hid', label: 'По условию', propertyType: 'string', when: {visible: {field: 'f0', op: 'eq', value: 'да'}}},
         {key: 'away', label: 'Убрано', propertyType: 'string', hidden: true});
-      const record = {record_id: 'r1', revision: '1', actions: ['record.edit'],
+      const record = {record_id: 'r1', revision: '1', actions: ['record.edit', 'record.delete'],
         sections: [{key: 'm', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields}]},
           ...(attributes['sections-as'] ? [{key: 'n', label: 'Вторая', groups: [{key: 'h', label: 'Далеко', columns: 1, fields: [{key: 'far', label: 'Дальнее поле', propertyType: 'string', value: 'а'}]}]}] : [])]};
       const card = document.createElement('sf-view-properties');
@@ -78,9 +79,9 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       window.saves = 0;
       card.setHostPort({version: '1.23.0', capabilities: [], async raise(intent) {
         if (intent === 'record.load') return {answer: 'applied', record};
-        if (!/save/u.test(intent)) return {answer: 'applied', items: []};
+        if (!/save|delete/u.test(intent)) return {answer: 'applied', items: []};
         window.saves += 1;
-        if (window.answer === 'throw') throw new Error('Нет связи');
+        if (window.answer === 'throw') throw new TypeError('Failed to fetch');
         return window.answer ?? {answer: 'applied', record: {...record, revision: '2'}};
       }});
     }, {attributes, answer});
@@ -110,7 +111,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   }, {words, action});
   const FORMS = {whole: {mode: 'edit'}, group: {edit: 'group'}, panel: {panel: '', open: '', mode: 'edit'}, window: {edit: 'group+quick'}};
   for (const [form, attributes] of Object.entries(FORMS)) {
-    for (const [answer, words] of [[{answer: 'unavailable'}, FAILED], [{answer: 'unavailable', message: SAID}, SAID], ['throw', 'Нет связи']]) {
+    for (const [answer, words] of [[{answer: 'unavailable'}, FAILED], [{answer: 'unavailable', message: SAID}, SAID], ['throw', FAILED]]) {
       const what = `${form}, ${answer === 'throw' ? 'the host throws' : answer.message ? 'unavailable with words' : 'unavailable'}`;
       const page = await open(attributes, answer);
       try {
@@ -128,6 +129,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
         check(`${what}: once, on screen, the line over the record empty`, got.times === 1 && got.onScreen && got.top === '', got);
         // sf-form draws its own Save, so only the card's own bars are measured to.
         if (form !== 'group') check(`${what}: beside Save, an alert`, got.fromSave !== null && got.fromSave <= 24 && got.role === 'alert', got);
+        if (answer === 'throw') check(`${what}: no technical text`, (await read(page, 'Failed to fetch', action)).times === 0);
         check(`${what}: the entry stays`, /слово/u.test(await input.inputValue()));
         if (process.env.PROBE_SHOTS) await page.screenshot({path: join(process.env.PROBE_SHOTS, `save-answer-${form}-${answer === 'throw' ? 'throws' : answer.message ? 'words' : 'plain'}-${view.width}.png`)});
         await page.evaluate(() => { window.answer = null; });
@@ -137,6 +139,19 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       } catch (error) { failures.push(`${at}: ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
       await page.close();
     }
+  }
+  // A delete nobody answered: the card stays and says so once, in words.
+  {
+    const page = await open({}, 'throw');
+    try {
+      await page.locator('.sf-property-view-head [data-action="menu"]:visible').first().click();
+      await page.locator('[role^=menuitem]', {hasText: 'Удалить'}).filter({visible: true}).first().click();
+      await page.waitForTimeout(600);
+      const got = await read(page, 'Не удалось удалить', 'save');
+      check('a delete the host throws on: said once, on screen', got.times === 1 && got.onScreen, got);
+      check('a delete the host throws on: no technical text', (await read(page, 'Failed to fetch', 'save')).times === 0);
+    } catch (error) { failures.push(`${at}: a delete: stopped: ${String(error.message).split('\n')[0]}`); }
+    await page.close();
   }
   // A refusal no field on screen can say.
   for (const [what, attributes, errors, words] of [['a field its condition hides', {mode: 'edit'}, {hid: 'Поле закрыто'}, 'Не принято. Поле закрыто'],

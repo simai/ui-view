@@ -1067,6 +1067,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.41.0",
+      "recorded_on": "2026-12-24",
+      "change": "minor",
+      "consumer": "A raise that throws (a broken connection) is said in the card's own words: «Не удалось сохранить», «Не удалось загрузить запись», «Не удалось удалить», where the technical text of the error stood. A delete that did not happen says why (the words were wiped as soon as they were set), «Не удалось удалить» when the host did not answer; a view that could not be switched no longer says «Нет права менять этот слой». The technical text goes to the page: new optional cause in sf-view-properties-state; sf-view-properties-failed keeps it in message with reason host-threw. The answer saveGroup() and the like return for a thrown raise carries cause in place of message. A host's own message is shown as before. New word delete-failed-text (ru, en).",
+      "summary": "A thrown raise says the card's own words; cause in the state event; word delete-failed-text.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.40.4",
       "recorded_on": "2026-12-24",
       "change": "patch",

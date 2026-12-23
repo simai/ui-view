@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.40.4",
+  "version": "1.41.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -1326,6 +1326,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "cause": {
+            "type": "string"
           }
         },
         "additionalProperties": true
@@ -2262,6 +2265,13 @@
         "changes": [
           "index.js _takeRefusal, _fieldsOnScreen. Contract test and probe property-view-save-answer (extended)."
         ]
+      },
+      {
+        "from": "1.40.4",
+        "to": "1.41.0",
+        "changes": [
+          "A thrown raise says the card's own words; cause in the state event; word delete-failed-text."
+        ]
       }
     ]
   },
@@ -2271,7 +2281,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "5b2414b3cd2fe3966ce28b8f89914ed2a5bb08f916ac075ba583ed78a8afe282"
+        "sha256": "766aa986f73eca75e9176e360db4d4b221d0dc4bfafc5d612a404937bb41310a"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2339,7 +2349,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "51cac8f1889e53180961772c8ec0a5009857cf5d403a28bfe6abd3d279f4d96c"
+        "sha256": "0a88eb7c09a2a88fdf6fc0846944dccd9091db2d5f1515c58daba560aac60a3b"
       }
     ],
     "generated_runtime": []

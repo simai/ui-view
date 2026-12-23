@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.40.4",
+  "version": "1.41.0",
   "x-history": [
+    {
+      "version": "1.41.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-24",
+      "consumer": "A raise that throws (a broken connection) is said in the card's own words: «Не удалось сохранить», «Не удалось загрузить запись», «Не удалось удалить», where the technical text of the error stood. A delete that did not happen says why (the words were wiped as soon as they were set), «Не удалось удалить» when the host did not answer; a view that could not be switched no longer says «Нет права менять этот слой». The technical text goes to the page: new optional cause in sf-view-properties-state; sf-view-properties-failed keeps it in message with reason host-threw. The answer saveGroup() and the like return for a thrown raise carries cause in place of message. A host's own message is shown as before. New word delete-failed-text (ru, en).",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.40.4",
       "kind": "patch",
@@ -969,7 +976,11 @@
     "state": {
       "carries": {
         "state": "string",
-        "message": "string"
+        "message": "string",
+        "cause": {
+          "type": "string",
+          "optional": true
+        }
       },
       "own-verb": true,
       "summary": "Runtime event sf-property-view-state."
@@ -2907,6 +2918,13 @@
           "to": "1.40.4",
           "changes": [
             "index.js _takeRefusal, _fieldsOnScreen. Contract test and probe property-view-save-answer (extended)."
+          ]
+        },
+        {
+          "from": "1.40.4",
+          "to": "1.41.0",
+          "changes": [
+            "A thrown raise says the card's own words; cause in the state event; word delete-failed-text."
           ]
         }
       ]

@@ -55,6 +55,16 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   and the server's own sentence was nowhere on screen. They do as the table does:
   the records are kept, not drawn, and are back while the list is asked again.
   Contract test and probe `view-refusal-drops-records`.
+- `sf-view-properties` 1.41.0: when the connection breaks the card says its own
+  words, «Не удалось сохранить», «Не удалось загрузить запись»; the technical
+  text of the error («Failed to fetch») stood there. A delete that did not
+  happen says why, «Не удалось удалить» when nobody answered (the words were
+  wiped as soon as they were set), and a view that could
+  not be switched no longer says that the person has no right to it. The
+  technical text is for the page: `cause` in `sf-view-properties-state`,
+  `message` in `sf-view-properties-failed` as before. New word
+  `delete-failed-text` (ru, en). Contract test and probe
+  `property-view-save-answer`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

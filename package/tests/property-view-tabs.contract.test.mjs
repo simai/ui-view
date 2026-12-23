@@ -116,7 +116,7 @@ test('the versions say it', () => {
   // open set) moved it to 1.53.1, the toolbar's two rows to 1.53.2, the column window's reset to 1.53.3, «Очистить» after a refused filter to 1.53.4, no retry under a refusal to 1.53.5, no write over a filter that did not open to 1.53.6, nor over a view to 1.53.7, the set as opened to 1.53.8; 1.53.0 stays journalled. One error at a field: sf-view-properties 1.40.2.
   assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.52.0'));
   assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.53.0'));
-  for (const [folder, version] of [['view-properties', '1.40.4'], ['view', '1.53.12']]) {
+  for (const [folder, version] of [['view-properties', '1.41.0'], ['view', '1.53.12']]) {
     assert.equal(json(`src/smart/${folder}/component.json`).version, version);
     assert.equal(json(`src/smart/${folder}/smart.manifest.json`).version, version);
   }

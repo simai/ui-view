@@ -29,6 +29,7 @@
     "conflict-text": "The record changed; read it again",
     "copy-link-label": "Copy link",
     "create-text": "Create",
+    "delete-failed-text": "The delete failed",
     "delete-text": "Delete",
     "delete-view-text": "Remove the view",
     "done-configuring-text": "Save",
