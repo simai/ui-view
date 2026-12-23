@@ -126,7 +126,12 @@ const press = async (page, locator, phone) => {
   const handle = await locator.elementHandle({timeout: 5000});
   // Centred: a row brought to the top edge stands under the sticky list and
   // table heads, and the press lands on them.
-  await handle.evaluate((node) => node.scrollIntoView({block: 'center'}));
+  // At once: the core scrolls the page smoothly, and a box read on the way is
+  // not where the node stands when the press comes. After the pager was pressed
+  // the page came up to the first row under a press meant for its title: it must have
+  // landed on the sticky head («Название» sorted, no record opened; 1
+  // of 84 cases, 2026-12-23).
+  await handle.evaluate((node) => node.scrollIntoView({block: 'center', behavior: 'instant'}));
   const box = await handle.boundingBox();
   if (!box) throw new Error('nothing to press');
   if (phone) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -147,7 +152,7 @@ const pressCss = async (page, css, phone, text = null) => {
   }, [css, text]);
   const node = handle.asElement();
   if (!node) throw new Error(`nothing to press: ${css} ${text ?? ''}`);
-  await node.evaluate((one) => one.scrollIntoView({block: 'nearest'}));
+  await node.evaluate((one) => one.scrollIntoView({block: 'nearest', behavior: 'instant'}));
   const box = await node.boundingBox();
   if (phone) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
