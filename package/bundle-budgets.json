@@ -9,14 +9,15 @@
     "2026-12-07, view round 31 (round/view-r31 5d8bb36, pair ui-1528362d8563): view-properties js budget 63744 -> measured 66670, the reason of a change (C460: the reason field and «Указать причину», the reason on saves and its refusals, the C39 delete window, the history note); moved to its measured size by the same rule.",
     "2026-12-07, view round 31b (round/view-r31, pair ui-1528362d8563): view js budget 66048 -> measured 66474, the C39 question window of a confirmation that asks the reason (C460: _askConfirm, sf-confirm window, pending and refusals in the same window); moved to its measured size by the same rule.",
     "2026-12-22, fix/view-properties-one-error (from view 1.28.3, pair ui-1528362d8563): view-properties js budget 70144 -> measured 70634, a field's error said once (js/field-error.js: whose line it is, sf-form's rule; the focus on that control; a refusal no field can say beside Save); view 1.28.3 stood close under the budget; moved to its measured size by the same rule.",
-    "2026-12-22, fix/view-flow-one-error (over fix/view-properties-one-error, pair ui-1528362d8563): view-flow js 18291 -> measured 20175 and the view-flow / view-properties allowed duplicates 25672 -> 28557 gzip, the flow uses the card's js/field-error.js (a field's error said once); both moved to their measured size by the same rule."
+    "2026-12-22, fix/view-flow-one-error (over fix/view-properties-one-error, pair ui-1528362d8563): view-flow js 18291 -> measured 20175 and the view-flow / view-properties allowed duplicates 25672 -> 28557 gzip, the flow uses the card's js/field-error.js (a field's error said once); both moved to their measured size by the same rule.",
+    "2026-12-23, round/view-1.28.4 (sf-view 1.53.4-1.53.7, pair ui-1528362d8563): view js 69392 -> measured 70637, a set that did not open is not written over (which filter and view the host gave, one guard for every write), «Очистить» after a refused filter and no retry under a refusal; budget 69888 moved to its measured size by the same rule."
   ],
   "bundles": {
     "view": {
-      "js_gz": 69888,
+      "js_gz": 74240,
       "css_gz": 5632,
       "measured": {
-        "js_gz": 66474,
+        "js_gz": 70637,
         "css_gz": 4557
       }
     },
