@@ -108,7 +108,7 @@ node "$here/scripts/check-registry.mjs" --registry "$workspace/names-main.json" 
 step manifest
 node "$here/scripts/run-manifest-probes.mjs" "$free" "$output" $sets > "$logs/manifest.log" 2>&1
 step browser
-node "$here/scripts/run-browser-probes.mjs" "$free" "$output" $sets > "$logs/browser.json" 2> "$logs/browser.err"
+node "$here/scripts/run-browser-probes.mjs" "$free" "$output" $sets --logs "$logs/probes" > "$logs/browser.json" 2> "$logs/browser.err"
 step "first paint"
 node "$here/scripts/run-first-paint.mjs" check "$free" "$output" > "$logs/first-paint-check.log" 2>&1
 node "$here/scripts/run-first-paint.mjs" gate "$free" "$output" > "$logs/first-paint-gate.log" 2>&1

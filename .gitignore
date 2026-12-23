@@ -10,6 +10,7 @@ work/
 .overlay/
 .overlay.package/
 .probe-output/
+package/.probe-logs/
 # The Docara site: installed Docara, its build and its working files
 site/vendor/
 site/build_*/

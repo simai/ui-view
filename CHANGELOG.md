@@ -50,6 +50,9 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   that it is deleted and that its conditions can be saved as a new filter; it
   asked to repeat the action. New word `notice-filter-gone` (ru, en). Contract
   test `view-filter-gone-words`; probe `view-filter-update-conflict`.
+- `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
+  `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
+  probes whose pages ask the live icon service (`live_icons`).
 
 ## 1.28.4 — 2026-12-24
 

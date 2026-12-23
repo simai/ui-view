@@ -34,7 +34,7 @@ The pin is `049a2ba3dc7d`, the source of the released pair
 node scripts/test.mjs                                   # unit and contract suite in the overlay
 node scripts/check-registry.mjs                         # passport against the name registry at ui-source main
 node scripts/run-manifest-probes.mjs <free> <set build> # every probe.json, real Loader, set declared
-node scripts/run-browser-probes.mjs <free> <set build>  # tests/browser/*.browser.mjs in a real browser
+node scripts/run-browser-probes.mjs <free> <set build>  # tests/browser/*.browser.mjs in a real browser; a failed one in full: .probe-logs/
 node scripts/run-first-paint.mjs check|gate <free> <set build>
 ```
 

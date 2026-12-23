@@ -30,6 +30,7 @@ package/                              the set (standard simai.component-set)
   scripts/test.mjs                    generic the CROSS_CUTTING list is the Framework's, not the set's
   scripts/run-manifest-probes.mjs     generic --set <id>=<output> per required set
   scripts/run-browser-probes.mjs      generic* the needsLab list names this set's lab probes; --set <id>=<output>
+  scripts/probe-run.mjs               generic one probe: its full log, whether it asks the live icon service
   scripts/run-first-paint.mjs         generic
   scripts/check-registry.mjs          generic
   scripts/gates.sh                    generic* the package id `view` in three lines; --set <id>=<dir>
