@@ -71,7 +71,7 @@ for (const group of [false, true]) {
   test(`${what}: the next answer takes the words away`, async () => {
     const digest = {answer: 'refused', reason: 'confirm_required', confirm: {digest: 'd', summary: 'Sure?'}};
     for (const answer of [digest, {answer: 'refused', reason: 'reason_required'}]) {
-      const one = card(answer, {group, conflict: 'The server did not answer'});
+      const one = card(answer, {group, conflict: 'The server did not answer', reasonOffered: true});
       await save(one);
       assert.equal(one.conflict, null, answer.reason);
     }
@@ -173,5 +173,31 @@ test('the version: sf-view-properties 1.41.0 (minor), journalled', () => {
   assert.equal(component['x-history'].find((one) => one.version === '1.41.0')?.kind, 'minor');
   for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(list.some((one) => one.from === '1.40.4' && one.to === '1.41.0'));
+  }
+});
+
+test('a refusal for the reason: under the reason\'s field, or beside Save where the host announces none', async () => {
+  for (const group of [false, true]) {
+    for (const [reason, own] of [['reason_required', 'reasonRequiredText'], ['reason_invalid', 'reasonInvalidText']]) {
+      for (const message of ['Say why', '']) {
+        const answer = {answer: 'refused', reason, ...(message ? {message} : {})};
+        const none = card(answer, {group, reasonOffered: false});
+        await save(none);
+        assert.equal(none.conflict, message || own, 'on screen beside Save');
+        assert.equal(none.reasonError, undefined, 'no field is opened that is not drawn');
+        assert.deepEqual([...none.changed], [['name', 'b']], 'the entry stays');
+        const asked = card(answer, {group, reasonOffered: true});
+        await save(asked);
+        assert.deepEqual([asked.conflict, asked.reasonError], [null, message || own]);
+      }
+    }
+  }
+});
+
+test('the version: sf-view-properties 1.41.2 (patch), journalled', () => {
+  const [component, manifest] = ['component.json', 'smart.manifest.json'].map((name) => JSON.parse(read(name)));
+  assert.equal(component['x-history'].find((one) => one.version === '1.41.2')?.kind, 'patch');
+  for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+    assert.ok(list.some((one) => one.from === '1.41.1' && one.to === '1.41.2'));
   }
 });

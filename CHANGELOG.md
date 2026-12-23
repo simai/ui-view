@@ -69,6 +69,10 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   group shows every group; some stayed grey bars until the card was opened again
   (Larena). The groups the answer of `record.create` carried stay, the others are
   read. Contract test and probe `property-view-create-groups`.
+- `sf-view-properties` 1.41.2: a save refused for its reason (`reason_required`,
+  `reason_invalid`) by a host that does not announce `change-reason` says the
+  host's words beside Save; nothing was shown, for the card has no field for a
+  reason then (Larena). What was typed stays. Probe `property-view-save-answer`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

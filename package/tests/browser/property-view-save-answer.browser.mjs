@@ -7,6 +7,8 @@
 // and a host that throws) stand beside Save, on screen, once on the page, and
 // the line over the record stays empty; what was typed stays; the same words
 // go with the next save that is applied.
+// So do the words of a refusal for the reason (reason_required) of a host that
+// announces no change-reason: the card has no field for one.
 // A refusal of a field the form does not draw (its condition is false; hidden by
 // the arrangement) is said there too, after the host's own sentence, with no
 // «Ошибок: 1» beside it; of a field in a section not open, by the field's name.
@@ -23,6 +25,7 @@ const MOUNT = {core: 'core/core', rule: 'core/rule', component: 'component/compo
 const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
 const FAILED = 'Не удалось сохранить';
 const SAID = 'Сервер не ответил, повторите позже';
+const WHY = 'Изменение закрытой сделки требует пояснения';
 const page$ = (theme) => `<!doctype html><html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><title>save answer</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
 <script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
@@ -111,8 +114,9 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   }, {words, action});
   const FORMS = {whole: {mode: 'edit'}, group: {edit: 'group'}, panel: {panel: '', open: '', mode: 'edit'}, window: {edit: 'group+quick'}};
   for (const [form, attributes] of Object.entries(FORMS)) {
-    for (const [answer, words] of [[{answer: 'unavailable'}, FAILED], [{answer: 'unavailable', message: SAID}, SAID], ['throw', FAILED]]) {
-      const what = `${form}, ${answer === 'throw' ? 'the host throws' : answer.message ? 'unavailable with words' : 'unavailable'}`;
+    for (const [answer, words] of [[{answer: 'unavailable'}, FAILED], [{answer: 'unavailable', message: SAID}, SAID], ['throw', FAILED],
+      [{answer: 'refused', reason: 'reason_required', message: WHY}, WHY]]) {
+      const what = `${form}, ${answer === 'throw' ? 'the host throws' : answer.answer === 'refused' ? `refused ${answer.reason}` : answer.message ? 'unavailable with words' : 'unavailable'}`;
       const page = await open(attributes, answer);
       try {
         if (form === 'group') await page.locator('sf-view-properties [data-action="edit"]:visible, sf-view-properties .sf-property-view-edit:visible').first().click();
@@ -131,7 +135,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
         if (form !== 'group') check(`${what}: beside Save, an alert`, got.fromSave !== null && got.fromSave <= 24 && got.role === 'alert', got);
         if (answer === 'throw') check(`${what}: no technical text`, (await read(page, 'Failed to fetch', action)).times === 0);
         check(`${what}: the entry stays`, /слово/u.test(await input.inputValue()));
-        if (process.env.PROBE_SHOTS) await page.screenshot({path: join(process.env.PROBE_SHOTS, `save-answer-${form}-${answer === 'throw' ? 'throws' : answer.message ? 'words' : 'plain'}-${view.width}.png`)});
+        if (process.env.PROBE_SHOTS) await page.screenshot({path: join(process.env.PROBE_SHOTS, `save-answer-${form}-${answer === 'throw' ? 'throws' : answer.answer === 'refused' ? answer.reason : answer.message ? 'words' : 'plain'}-${view.width}.png`)});
         await page.evaluate(() => { window.answer = null; });
         await save.click();
         await page.waitForTimeout(600);

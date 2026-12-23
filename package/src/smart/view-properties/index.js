@@ -5183,12 +5183,15 @@ class SfPropertyView extends PropertyViewElement {
 
     // The host refused for the reason (reason_required, reason_invalid):
     // nothing was written, the entries and the reason stay, its words stand
-    // under the field.
+    // under the field. A host that does not announce change-reason has no such
+    // field on screen: its words stand beside Save, as any refusal's.
     _refusedForReason(answer) {
         if (answer?.answer !== "refused" || !["reason_required", "reason_invalid"].includes(answer.reason)) return false;
-        this.conflict = null;
-        this._showReasonError(answer.message || pageText(PROPERTY_VIEW_TEXT,
+        const words = String(answer.message || pageText(PROPERTY_VIEW_TEXT,
             answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
+        this.conflict = this.reasonOffered ? null : words;
+        if (this.reasonOffered) this._showReasonError(words);
+        else this.requestComponentUpdate("conflict");
         return true;
     }
 
