@@ -4658,16 +4658,36 @@ class SfPropertyView extends PropertyViewElement {
             errors: Object.fromEntries(new Map([...this.inputErrors, ...errors]))};
     }
 
-    // The host refused a save: the error of a field the record holds stands at
-    // the field; what no field can say -- the save as a whole, a field the
-    // record does not show -- is the line beside Save, so no refusal is silent.
+    // The fields drawn now and those a press on their section draws: not
+    // hidden by the arrangement, by `rare`, or by their own condition.
+    _fieldsOnScreen() {
+        const here = [];
+        const elsewhere = [];
+        for (const section of this.visible(this.sections)) {
+            const open = this.sectionsFeed || String(section.key) === String(this.selectedSection);
+            for (const group of this.visible(section.groups)) (open ? here : elsewhere).push(...this.visible(group.fields));
+        }
+        return {here, elsewhere};
+    }
+
+    // The host refused a save: the error of a field on screen stands at the
+    // field. What no field on screen can say is the line beside Save, so no
+    // refusal is silent: the save as a whole; a field the record does not hold,
+    // or holds and does not draw (its condition or the arrangement hides it),
+    // after the host's own sentence, as sf-view-flow says it. The one error of
+    // a field in a section not open is said there too, by the field's name, and
+    // stands at the field when the section opens (two and more are listed by
+    // the summary).
     _takeRefusal(answer) {
-        const known = new Set((this.sections ?? []).flatMap((section) => (section?.groups ?? [])
-            .flatMap((group) => (group?.fields ?? []).map((field) => String(field.key ?? "")))));
+        const {here, elsewhere} = this._fieldsOnScreen();
+        const drawn = new Map([...here, ...elsewhere].map((field) => [String(field.key ?? ""), field]));
         const all = Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]);
-        this.errors = new Map(all.filter(([key]) => known.has(key)));
-        const rest = [...new Set(all.filter(([key]) => !known.has(key)).map(([, message]) => message))];
-        this.conflict = rest.join(" ") || (!this.errors.size && answer.message) || null;
+        this.errors = new Map(all.filter(([key]) => drawn.has(key)));
+        const rest = all.filter(([key]) => !drawn.has(key)).map(([, message]) => message);
+        const [only] = this.errors.size === 1 ? this.errors : [];
+        if (only && !here.some((field) => String(field.key ?? "") === only[0])) rest.push(`${drawn.get(only[0]).label ?? only[0]}: ${only[1]}`);
+        const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
+        this.conflict = [...new Set(said)].join(" ") || null;
     }
 
     // The errors of the surface in the order their fields stand.

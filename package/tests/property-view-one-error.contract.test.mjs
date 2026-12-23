@@ -37,14 +37,14 @@ test('every edited field draws its error through the one directive', () => {
 test('a refusal no field can say stands beside Save', () => {
   const card = read(`${CARD}/index.js`);
   assert.equal(card.match(/this\._takeRefusal\(answer\);/gu)?.length, 2, 'a group save and a record save');
-  assert.match(card, /this\.conflict = rest\.join\(" "\) \|\| \(!this\.errors\.size && answer\.message\) \|\| null;/u);
+  // What it says: tests/property-view-save-answer.contract.test.mjs.
 });
 
 test('the version: sf-view-properties 1.40.2 (patch), journalled', () => {
   const component = json(`${CARD}/component.json`);
   const manifest = json(`${CARD}/smart.manifest.json`);
-  assert.equal(component.version, '1.40.3');
-  assert.equal(manifest.version, '1.40.3');
+  assert.equal(component.version, '1.40.4');
+  assert.equal(manifest.version, '1.40.4');
   const entry = component['x-history'].find((one) => one.version === '1.40.2');
   assert.equal(entry?.kind, 'patch');
   assert.match(entry.evidence, /2026-12-22-view-properties-one-error/u);

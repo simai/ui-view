@@ -1049,6 +1049,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.40.4",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "A refused save that names a field the record holds and does not draw (its condition or the arrangement hides it) says the host's words beside Save, after the host's own message, as sf-view-flow does; before, only «Ошибок: 1» stood there. The one error of a field in a section not open is said there by the field's name. Nothing to change for a host.",
+      "summary": "index.js _takeRefusal, _fieldsOnScreen. Contract test and probe property-view-save-answer (extended).",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.40.3",
       "recorded_on": "2026-12-24",
       "change": "patch",

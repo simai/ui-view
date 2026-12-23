@@ -74,6 +74,36 @@ for (const group of [false, true]) {
   });
 }
 
+const refusal = async (errors, {message, ...own} = {}) => {
+  const one = card({answer: 'refused', errors, ...(message ? {message} : {})}, own);
+  await save(one);
+  return {at: [...one.errors.keys()], said: one.conflict};
+};
+
+test('a refusal of a field that is not drawn is said beside Save, after the host\'s own words', async () => {
+  for (const group of [false, true]) {
+    for (const key of ['hid', 'away', 'seldom', 'stranger']) {
+      assert.deepEqual(await refusal({[key]: 'Not this one'}, {group}), {at: [], said: 'Not this one'}, key);
+      assert.deepEqual(await refusal({[key]: 'Not this one'}, {group, message: 'Not saved.'}), {at: [], said: 'Not saved. Not this one'}, key);
+    }
+    assert.deepEqual(await refusal({name: 'Too short', hid: 'Not this one'}, {group}), {at: ['name'], said: 'Not this one'});
+  }
+});
+
+test('what a drawn field says is not said twice', async () => {
+  assert.deepEqual(await refusal({name: 'Too short'}, {message: 'Not saved.'}), {at: ['name'], said: null});
+  assert.deepEqual(await refusal({}, {message: 'Not saved.'}), {at: [], said: 'Not saved.'});
+  const shown = [{key: 's', groups: [{key: 'g', fields: FIELDS.map((field) => (field.key === 'kind' ? {...field, value: 'y'} : field))}]}];
+  assert.deepEqual(await refusal({hid: 'Not this one'}, {sections: shown}), {at: ['hid'], said: null}, 'its condition holds: drawn');
+});
+
+test('a field of a section that is not open: named beside Save, and at the field when the section opens', async () => {
+  const sections = [{key: 's', groups: [{key: 'g', fields: FIELDS}]}, {key: 't', groups: [{key: 'h', fields: [{key: 'far', label: 'Far'}, {key: 'farther', label: 'Farther'}]}]}];
+  assert.deepEqual(await refusal({far: 'Too long'}, {sections}), {at: ['far'], said: 'Far: Too long'});
+  assert.deepEqual(await refusal({far: 'Too long'}, {sections, sectionsFeed: true}), {at: ['far'], said: null}, 'every section drawn');
+  assert.deepEqual(await refusal({far: 'Too long', farther: 'Too far'}, {sections}), {at: ['far', 'farther'], said: null}, 'the summary lists them');
+});
+
 test('both bars and the one-value window draw that place, as an alert', () => {
   assert.equal(template.match(/sf-property-view-conflict color-error" role="alert">\$\{context\.conflict\}/gu)?.length, 3);
   assert.match(template, /const conflict = open && !error \? context\.conflict : null;/u);
@@ -84,5 +114,13 @@ test('the version: sf-view-properties 1.40.3 (patch), journalled', () => {
   assert.equal(component['x-history'].find((one) => one.version === '1.40.3')?.kind, 'patch');
   for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(list.some((one) => one.from === '1.40.2' && one.to === '1.40.3'));
+  }
+});
+
+test('the version: sf-view-properties 1.40.4 (patch), journalled', () => {
+  const [component, manifest] = ['component.json', 'smart.manifest.json'].map((name) => JSON.parse(read(name)));
+  assert.equal(component['x-history'].find((one) => one.version === '1.40.4')?.kind, 'patch');
+  for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+    assert.ok(list.some((one) => one.from === '1.40.3' && one.to === '1.40.4'));
   }
 });

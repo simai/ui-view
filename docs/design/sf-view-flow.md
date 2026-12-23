@@ -185,8 +185,10 @@ it moves down (the first-paint gate measured it at 390 px). The rarer ones
 - Each control is the field renderer's, named by the field's label.
 - Required fields carry the star beside the label (hidden from the reader:
   the control itself says required where the renderer supports it).
-- Field errors are `role="alert"` under their field; the status line is a
-  polite live region that is always in the page; focus moves to the status
+- A field's error is said once: by the control's own message where it has one,
+  else by a line after the value (`data-field-message="error"`) that describes
+  the control, and is `role="alert"` only where there is no control to
+  describe. The status line is a polite live region that is always in the page; focus moves to the status
   line when the buttons go (the confirm surface), and to the first field in
   error when a submit is stopped or refused.
 - A collapsible group's label is a button with `aria-expanded` and

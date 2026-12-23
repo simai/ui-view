@@ -42,6 +42,10 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   Save, where a conflict stands, not in the line over the record, which is out
   of sight under a long form. Contract test and probe
   `property-view-save-answer`.
+- `sf-view-properties` 1.40.4: a refused save that names a field the form does
+  not draw says the server's words beside Save; only «Ошибок: 1» stood there.
+  The one error of a field in a tab not open is named there too. The design page of
+  `sf-view-flow` tells how a field's error is said now.
 
 ## 1.28.4 — 2026-12-24
 

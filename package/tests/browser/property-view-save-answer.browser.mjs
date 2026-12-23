@@ -7,6 +7,9 @@
 // and a host that throws) stand beside Save, on screen, once on the page, and
 // the line over the record stays empty; what was typed stays; the same words
 // go with the next save that is applied.
+// A refusal of a field the form does not draw (its condition is false; hidden by
+// the arrangement) is said there too, after the host's own sentence, with no
+// «Ошибок: 1» beside it; of a field in a section not open, by the field's name.
 // 1440 light, 768 dark and 390 light, each scene in a fresh page.
 import {createServer} from 'node:http';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -62,8 +65,11 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       await window.SF?.Loader?.ensure?.(['sf-view-properties']);
       await customElements.whenDefined('sf-view-properties');
       const fields = Array.from({length: 40}, (_, n) => ({key: `f${n}`, label: `Поле ${n}`, propertyType: 'string', value: `значение ${n}`}));
+      fields.push({key: 'hid', label: 'По условию', propertyType: 'string', when: {visible: {field: 'f0', op: 'eq', value: 'да'}}},
+        {key: 'away', label: 'Убрано', propertyType: 'string', hidden: true});
       const record = {record_id: 'r1', revision: '1', actions: ['record.edit'],
-        sections: [{key: 'm', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields}]}]};
+        sections: [{key: 'm', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields}]},
+          ...(attributes['sections-as'] ? [{key: 'n', label: 'Вторая', groups: [{key: 'h', label: 'Далеко', columns: 1, fields: [{key: 'far', label: 'Дальнее поле', propertyType: 'string', value: 'а'}]}]}] : [])]};
       const card = document.createElement('sf-view-properties');
       for (const [name, value] of Object.entries({'record-id': 'r1', collection: 'c', ...attributes})) card.setAttribute(name, value);
       card.style.display = 'block';
@@ -131,6 +137,29 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       } catch (error) { failures.push(`${at}: ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
       await page.close();
     }
+  }
+  // A refusal no field on screen can say.
+  for (const [what, attributes, errors, words] of [['a field its condition hides', {mode: 'edit'}, {hid: 'Поле закрыто'}, 'Не принято. Поле закрыто'],
+    ['a field the arrangement hides', {mode: 'edit'}, {away: 'Поле закрыто'}, 'Не принято. Поле закрыто'],
+    ['a field of a section not open', {mode: 'edit', 'sections-as': 'tabs'}, {far: 'Слишком длинно'}, 'Дальнее поле: Слишком длинно']]) {
+    const page = await open(attributes, {answer: 'refused', message: 'Не принято.', errors});
+    try {
+      const input = page.locator('[data-field="f39"] input').last();
+      await input.click();
+      await page.keyboard.type(' слово');
+      await page.locator('[data-action="save"]:visible').last().click();
+      await page.waitForTimeout(600);
+      const got = await read(page, words, 'save');
+      check(`${what}: said once, beside Save, on screen`, got.times === 1 && got.onScreen && got.fromSave !== null && got.fromSave <= 24, got);
+      const count = await page.locator('.sf-property-view-errors:visible').count();
+      check(`${what}: counted only where it can be found`, count === (errors.far ? 1 : 0), count);
+      if (errors.far) {
+        await page.getByRole('tab', {name: 'Вторая'}).filter({visible: true}).first().click();
+        await page.waitForTimeout(500);
+        check(`${what}: it stands at the field when the section opens`, await page.locator('[data-field="far"]').getByText('Слишком длинно').filter({visible: true}).count() === 1);
+      }
+    } catch (error) { failures.push(`${at}: ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
+    await page.close();
   }
 }
 await browser.close();
