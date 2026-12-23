@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.45.8",
+  "version": "1.45.9",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3230,6 +3230,13 @@
         "changes": [
           "index.js emptyBrick. Contract test and probe view-refusal-no-retry (new)."
         ]
+      },
+      {
+        "from": "1.45.8",
+        "to": "1.45.9",
+        "changes": [
+          "index.js rowMenuHasUse(props, row), rowOffersActions, rowMarkupCell. Contract test and probe row-menu-button (new)."
+        ]
       }
     ]
   },
@@ -3239,7 +3246,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "7ee625745059104c57cb5463f9b52a6350e8dc2950f4e297adb51a2aa6e58f1e"
+        "sha256": "201235afe02e6e5c102d007ea98e3aef049f996fe8da94ffd486b85e001a1a9a"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

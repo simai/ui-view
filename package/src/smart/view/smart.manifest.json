@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.9",
+  "version": "1.53.10",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2272,6 +2272,13 @@
         "changes": [
           "index.js _dropRecords, _layoutBrick, _syncLayoutBrick; js/calendar.js dropCalendar. Contract test and probe view-refusal-drops-records (new)."
         ]
+      },
+      {
+        "from": "1.53.9",
+        "to": "1.53.10",
+        "changes": [
+          "index.js: row-actions is not turned off when every action is of the row menu (there is no actions column since C146). Contract test and probe row-menu-button (new)."
+        ]
       }
     ]
   },
@@ -2281,7 +2288,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "2e7eb5f6cf98886936f1e62f9029fe9cfb994b392693ed8f4d30bd921b27cf8b"
+        "sha256": "6f10f35150dcc2a44c21beac8e1ba3cee8c810a0f04cf42639026a587f6c295c"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

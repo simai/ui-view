@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.53.9",
+  "version": "1.53.10",
   "x-history": [
+    {
+      "version": "1.53.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-24",
+      "consumer": "A list without settings whose rows offer only the host's own actions (row_actions; no view, edit or delete) has its «≡» in the table, the phone list and the resource list: the actions opened by the right button and Shift+F10 only. The view no longer writes row-actions=\"false\" on the table for such a list; that word is the host's.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.53.9",
       "kind": "patch",
@@ -2664,6 +2671,13 @@
           "to": "1.53.9",
           "changes": [
             "index.js _dropRecords, _layoutBrick, _syncLayoutBrick; js/calendar.js dropCalendar. Contract test and probe view-refusal-drops-records (new)."
+          ]
+        },
+        {
+          "from": "1.53.9",
+          "to": "1.53.10",
+          "changes": [
+            "index.js: row-actions is not turned off when every action is of the row menu (there is no actions column since C146). Contract test and probe row-menu-button (new)."
           ]
         }
       ]

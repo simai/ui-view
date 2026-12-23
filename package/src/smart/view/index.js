@@ -5167,11 +5167,6 @@ class SfDataView extends DataViewElement {
             // Remembered by identity, so the capture never reads this narrowed
             // list back as the table's own catalogue.
             this._projectedRowActions = listed;
-            // A list whose every action lives in the row menu has no actions
-            // column to draw.
-            if (listed.length && listed.every((action) => action.inline === false)) {
-                table.setAttribute("row-actions", "false");
-            }
             // The port the list is holding, handed to the table for one thing:
             // the renderer set asks a host how to format a value, and a cell had
             // no host to ask. Only the formatting is read from it -- the table

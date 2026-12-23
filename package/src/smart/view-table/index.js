@@ -1776,7 +1776,7 @@ class SfTable extends TableElement {
         if (key === "settings") {
             // A row menu with nothing to open is not drawn (rows taken before
             // the host said it has no row actions keep their default cell).
-            if (!column.rowComponent && !this.rowMenuHasUse()) return {kind: "empty"};
+            if (!column.rowComponent && !this.rowMenuHasUse(undefined, row)) return {kind: "empty"};
             const cell = row.settings?.component;
             if (canonicalTag(`sf-${String(cell?.type ?? "").replace(/^sf-/u, "")}`) !== "sf-button-icon" || cell.props?.icon !== "menu" || typeof cell.props?.["@click"] !== "function") return null;
             return {kind: "menu", size, label: cell.props.ariaLabel ?? this.text("menuLabel"), click: cell.props["@click"]};
@@ -3878,11 +3878,21 @@ class SfTable extends TableElement {
 
     // Whether a row's «≡» opens anything: the row actions there are (the
     // gear column stays for the gear under C406; a row of a list without
-    // actions draws no «≡» in it, view round 14).
-    rowMenuHasUse(props = this.getPropsContext()) {
+    // actions draws no «≡» in it, view round 14). With a row, whether that
+    // row offers any: one that offers none has no button either.
+    rowMenuHasUse(props = this.getPropsContext(), row = null) {
         if (props.rowReorder === true) return true;
         if (!props.actions || (!props.rowActions && this.hasAttribute?.("data-sf-row-menu-off"))) return false;
-        return (this.ACTIONS_SETTINGS_ROW ?? []).length > 0;
+        return row ? this.rowOffersActions(row) : (this.ACTIONS_SETTINGS_ROW ?? []).length > 0;
+    }
+
+    // Whether getActionRowItems would name anything for the row, asked for
+    // every row drawn: a row that names its actions offers those of the list,
+    // one that names none offers them all.
+    rowOffersActions(row) {
+        const own = Array.isArray(row?.actions) && row.actions.every((id) => typeof id === "string") ? row.actions : null;
+        const offered = (action) => (Array.isArray(action.members) ? action.members.some(offered) : !own || own.includes(action.id));
+        return (this.ACTIONS_SETTINGS_ROW ?? []).some(offered);
     }
 
     // The settings column carries two things: the gear in its head, which

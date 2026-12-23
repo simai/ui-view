@@ -31,6 +31,13 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   «Повторить»; over records it leaves them, as before. New property
   `emptyContext` and event `refresh` of both. Contract test and probe
   `view-refusal-drops-records`.
+- `sf-view` 1.53.10, `sf-view-table` 1.45.9: the row's «≡» stands where the row
+  offers at least one action of any kind. A list without settings whose rows
+  had the host's own actions alone (no view, edit or delete) drew none, in the
+  table and on a phone; the actions opened by the right button and Shift+F10
+  only. A row that offers nothing no longer draws a «≡» that opens nothing.
+  Cards always offer «Открыть» and keep their «⋯». Contract test and probe
+  `row-menu-button`.
 
 ## 1.28.4 — 2026-12-24
 
