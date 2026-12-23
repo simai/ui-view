@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.53.4",
+      "recorded_on": "2026-12-23",
+      "change": "patch",
+      "consumer": "«Очистить» of the list head is there while a saved filter is open and while a condition stands on a field the list does not describe, also after the host refused the filter; it leaves the filter and takes such conditions and fields out of the query (Larena). Nothing to change for a host: query.change goes with saved_filter null and without them. A page that keeps a condition of its own on an undescribed field in query.filters now shows «Очистить» for it; keep such a condition on the host's side.",
+      "summary": "js/head.js strayConditions, clearable; _renderFields draws «Очистить» by clearable and, with a saved filter open, before any field is known; the press deletes the conditions on undescribed fields and sends filters_chosen without them. Contract test and probe view-head-clear-refused-filter (new).",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.53.3",
       "recorded_on": "2026-12-22",
       "change": "patch",

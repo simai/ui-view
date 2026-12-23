@@ -37,9 +37,9 @@ test('the versions: sf-view-table 1.45.7 and sf-view 1.53.3 (patch), journalled'
   for (const [folder, version, from] of [['view-table', '1.45.7', '1.45.6'], ['view', '1.53.3', '1.53.2']]) {
     const component = JSON.parse(read(`src/smart/${folder}/component.json`));
     const manifest = JSON.parse(read(`src/smart/${folder}/smart.manifest.json`));
-    assert.equal(component.version, version);
-    assert.equal(manifest.version, version);
-    assert.deepEqual([component['x-history'][0].version, component['x-history'][0].kind], [version, 'patch']);
+    // Both may move on; the step stays journalled.
+    assert.equal(component.version, manifest.version);
+    assert.equal(component['x-history'].find((one) => one.version === version)?.kind, 'patch');
     for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
       assert.ok(migrations.some((one) => one.from === from && one.to === version));
     }

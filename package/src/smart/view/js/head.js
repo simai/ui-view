@@ -632,6 +632,20 @@ export class ListHead {
 
     get anyCondition() { return this.chosen.some((key) => this._active(key, this.filters[key])); }
 
+    // The conditions the row has no field for: on a field the list does not
+    // describe or offer. A saved filter may bring one (Larena, 2026-12-23: the
+    // host refused it for the right to that field, and nothing was left to
+    // press). None before the list has said its fields.
+    get strayConditions() {
+        if (!this.fields.length) return [];
+        return Object.keys(this.filters).filter((key) => !this.field(key) && conditionActive(this.filters[key]));
+    }
+
+    // Whether «Очистить» has something to take off: a condition on screen, an
+    // open saved filter (it leaves the filter, C440, VL-119), or a condition
+    // that is not on screen.
+    get clearable() { return this.anyCondition || Boolean(this.query.saved_filter) || this.strayConditions.length > 0; }
+
     // The Framework's filter window (C310, FO-5): SF.fieldRenderers.filterWindow
     // {open, summary} where the pair carries it; without it the head's own
     // window (the filter template in a popover) as before.
@@ -1246,7 +1260,9 @@ export class ListHead {
     _renderFields() {
         const box = this.root?.querySelector("[data-fields]");
         if (!box) return;
-        if (!this.filterShown) {
+        // A list that named no fields (refused at its first answer) still
+        // lets the person out of the saved filter it was asked with.
+        if (!this.filterShown && !(this.view.renders("filter") && this.query.saved_filter)) {
             box.hidden = true;
             if (box.firstChild) box.replaceChildren();
             this._fieldsKey = null;
@@ -1266,7 +1282,7 @@ export class ListHead {
                 if (this.filterWindow && this.root?.isConnected) this._renderFields();
             }).catch(() => {});
         }
-        const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.mode, this.text("headClear")]);
+        const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.mode, this.clearable, this.text("headClear")]);
         if (key === this._fieldsKey) return;
         // A field's window that is open stays open: it is redrawn when it closes.
         if (this.open?.kind?.startsWith("value:") && !phone) {
@@ -1292,7 +1308,7 @@ export class ListHead {
             const remove = `<sf-button-icon data-unchoose="${esc(name)}" size="${size}" segment="end" icon="close" ${look} aria-label="${esc(this.text("headRemoveField").replace("{name}", field.label))}"></sf-button-icon>`;
             parts.push(`<div class="sf-view-head-join">${own ? button : `<sf-popover data-pop="value:${esc(name)}" placement="bottom-start" width="20rem" offset="var(--sf-space-1\\/4)">${button}<div slot="content" data-body></div></sf-popover>`}${remove}</div>`);
         }
-        if (this.anyCondition) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`);
+        if (this.clearable) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`);
         // R17 / C440 (VL-119): the phone's strip carries the same saves as the desktop row.
         if (phone && this.keepsFilters && open && this.changed) parts.push(`<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button><sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);
         else if (phone && this.keepsFilters && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
@@ -2054,10 +2070,14 @@ export class ListHead {
         }
         if (target.closest("[data-clear]")) {
             const filters = {...this.filters};
-            for (const key of this.chosen) delete filters[key];
+            for (const key of [...this.chosen, ...this.strayConditions]) delete filters[key];
+            // A field the list does not describe leaves the chosen ones as
+            // well: the host would be asked for it again.
+            const asked = this.query.filters_chosen;
+            const strays = Array.isArray(asked) && this.fields.length > 0 && asked.some((key) => !this.field(String(key)));
             // V-R54-2: one reset path -- clearing the conditions leaves the
             // saved filter too (the table's «Сбросить фильтры» does the same).
-            this._query({filters, saved_filter: null});
+            this._query({filters, saved_filter: null, ...(strays ? {filters_chosen: this.chosen} : {})});
             return;
         }
         const field = target.closest("[data-field]");

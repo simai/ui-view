@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.53.3",
+  "version": "1.53.4",
   "x-history": [
+    {
+      "version": "1.53.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-23",
+      "consumer": "«Очистить» of the list head is there while a saved filter is open and while a condition stands on a field the list does not describe, also after the host refused the filter; it leaves the filter and takes such conditions and fields out of the query (Larena). Nothing to change for a host: query.change goes with saved_filter null and without them. A page that keeps a condition of its own on an undescribed field in query.filters now shows «Очистить» for it; keep such a condition on the host's side.",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
     {
       "version": "1.53.3",
       "kind": "patch",
@@ -2580,6 +2587,13 @@
           "to": "1.53.3",
           "changes": [
             "index.js resetColumnSettings: table.forgetColumnSettings(), the write of {} (a conflict taken once with the current revision, not said), refresh when the answer has no columns; a column-settings-reset without reason: columns (the filter window's) clears the layer alone, as before; saveColumnSettings takes quiet. Probe and contract test table-column-reset (new)."
+          ]
+        },
+        {
+          "from": "1.53.3",
+          "to": "1.53.4",
+          "changes": [
+            "js/head.js strayConditions, clearable; _renderFields draws «Очистить» by clearable and, with a saved filter open, before any field is known; the press deletes the conditions on undescribed fields and sends filters_chosen without them. Contract test and probe view-head-clear-refused-filter (new)."
           ]
         }
       ]

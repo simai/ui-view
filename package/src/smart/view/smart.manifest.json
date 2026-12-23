@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.3",
+  "version": "1.53.4",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2230,6 +2230,13 @@
         "changes": [
           "index.js resetColumnSettings: table.forgetColumnSettings(), the write of {} (a conflict taken once with the current revision, not said), refresh when the answer has no columns; a column-settings-reset without reason: columns (the filter window's) clears the layer alone, as before; saveColumnSettings takes quiet. Probe and contract test table-column-reset (new)."
         ]
+      },
+      {
+        "from": "1.53.3",
+        "to": "1.53.4",
+        "changes": [
+          "js/head.js strayConditions, clearable; _renderFields draws «Очистить» by clearable and, with a saved filter open, before any field is known; the press deletes the conditions on undescribed fields and sends filters_chosen without them. Contract test and probe view-head-clear-refused-filter (new)."
+        ]
       }
     ]
   },
@@ -2247,7 +2254,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "4af631717e729052bffe8e9b16fe44eca699084c05559637d8da2ec39bf4c91c"
+        "sha256": "19f8e0ee24396f226d5023cb2473f5354795987047f5e018e281d48efaef1cc9"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
