@@ -268,6 +268,9 @@ const SAVED_FILTER_INTENTS = new Set(["filter.save", "filter.update", "filter.re
 // The saved filter a query names, as text, or null.
 const filterId = (query) => (query?.saved_filter === undefined || query.saved_filter === null || query.saved_filter === "" ? null : String(query.saved_filter));
 
+// The saved view a query names, as text; "" where it names none.
+const viewId = (query) => String(query?.view?.id ?? "");
+
 const NO_REFRESH_AFTER = new Set([
     "record.open",
     "tree.expand",
@@ -398,6 +401,11 @@ class SfDataView extends DataViewElement {
         // first alone.
         this._loadedFilter = null;
         this._unopenedFilter = null;
+        // The view whose contents are on screen ("" the first one, named by
+        // no query), and the one asked for that is not (_noteViewAsked).
+        this._givenView = undefined;
+        this._awaitedView = null;
+        this._awaitedOpening = false;
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
@@ -3229,6 +3237,38 @@ class SfDataView extends DataViewElement {
         this.savedFilters = list.map((item) => (String(item?.id) === String(id) ? {...item, revision: current} : item));
     }
 
+    // Which saved view is asked for and not on screen yet: until view.open is
+    // applied and a query that names the view is answered, the columns on
+    // screen are the ones of the view before, and saving would write them
+    // over this one. A host that will not open it leaves it so.
+    _noteViewAsked(intent, payload) {
+        if (intent === "view.open") {
+            this._awaitedView = String(payload?.key ?? "");
+            this._awaitedOpening = true;
+            return;
+        }
+        if (intent !== "query.change" || this._givenView === undefined) return;
+        const key = viewId(payload.query);
+        const first = String(this.savedViews?.[0]?.key ?? "");
+        if (key === "" || key === this._givenView || key === this._awaitedView || (this._givenView === "" && key === first)) return;
+        this._awaitedView = key;
+        this._awaitedOpening = false;
+    }
+
+    _noteViewGiven(intent, payload) {
+        if (intent === "view.open") {
+            if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = false;
+            return;
+        }
+        if (intent !== "query.change") return;
+        const key = viewId(payload.query);
+        if (key !== "" && key === this._awaitedView) {
+            if (this._awaitedOpening) return;
+            this._awaitedView = null;
+        }
+        this._givenView = key;
+    }
+
     // Which saved filter the host has really given (owner's rule by the
     // coordinator, 2026-12-23: a filter that was refused could be written over
     // with an empty set). An applied answer to a query that names it gives
@@ -3296,6 +3336,7 @@ class SfDataView extends DataViewElement {
         const sequence = query ? payload.sequence : null;
         // Another saved filter is asked for: the one before is left.
         if (query && filterId(payload.query) !== this._loadedFilter) this._loadedFilter = null;
+        this._noteViewAsked(intent, payload);
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
             if (!this.isConnected || epoch !== this.epoch || (query && sequence !== this.sequence)) return null;
@@ -3305,6 +3346,7 @@ class SfDataView extends DataViewElement {
             if (query && answer.sequence != null && answer.sequence !== sequence) return null;
             if (query) this.pending = null;
             if (query) this._noteFilterAnswer(payload.query, answer);
+            if (answer.answer === "applied") this._noteViewGiven(intent, payload);
             // Refused for access: «no access», without the toolbar. Refused for
             // the query: the query stays on screen to be corrected (isAccessRefusal).
             if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
@@ -5130,6 +5172,11 @@ class SfDataView extends DataViewElement {
         // no saved filter, no search and no page -- the order and the page
         // size stay. A saved filter is its own object (filter.save).
         const how = copy(this.query ?? {});
+        // A view that did not open is not on screen: the columns there are
+        // another view's, so it is written with its own, or with none.
+        if (layout === undefined && String(key) === this._awaitedView) {
+            layout = this.savedViews.find((view) => String(view?.key) === String(key))?.layout ?? {};
+        }
         for (const key of ["filters", "filters_chosen", "saved_filter", "search", "page"]) delete how[key];
         return this._raise(level === "shared" ? "view.save_shared" : "view.save", {
             key, label, revision, query: how,

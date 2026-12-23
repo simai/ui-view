@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.53.7",
+      "recorded_on": "2026-12-23",
+      "change": "patch",
+      "consumer": "«Сохранить» of a changed view is offered only for a view that is on screen: after view.open was refused, unavailable or broken, and while it is on its way, a press wrote the columns of the view before over it. The filter fields of a saved filter that did not open are no change of the view, and a view keeps its own filter fields the list does not describe. Nothing to change for a host.",
+      "summary": "index.js _noteViewAsked, _noteViewGiven, saveView; js/head.js viewSavable, _viewFields. Contract test and probe view-saved-view-overwrite (new).",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.53.6",
       "recorded_on": "2026-12-23",
       "change": "patch",

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.6",
+  "version": "1.53.7",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2251,6 +2251,13 @@
         "changes": [
           "index.js _loadedFilter, _unopenedFilter, _noteFilterAnswer; js/head.js savable, _writeFilter (the only raise of filter.update), allChosen; the phone's sheet honours a disabled action. Contract test and probe view-saved-filter-overwrite (new)."
         ]
+      },
+      {
+        "from": "1.53.6",
+        "to": "1.53.7",
+        "changes": [
+          "index.js _noteViewAsked, _noteViewGiven, saveView; js/head.js viewSavable, _viewFields. Contract test and probe view-saved-view-overwrite (new)."
+        ]
       }
     ]
   },
@@ -2260,7 +2267,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "9525fd352f7fb84be926f319647e2a3457a3f95c8cae09c347efae817cf6ee1d"
+        "sha256": "a2bf9804fcbaae07eb73a4e285f66ace46d95905d08139c40a5974d5d0ef38ab"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2268,7 +2275,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "a5111996f167ce45ac155635816d65a5aed96c118a5b3681a222dbd9d3a2d2e2"
+        "sha256": "8af9b335066ae579acc76971648ea2ff8905aa32d9eb6d7af028bcb8c9d74594"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

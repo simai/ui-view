@@ -1122,10 +1122,33 @@ export class ListHead {
         // saved filter or a condition leaves the view as it is (it showed
         // «Изменено», and saving then stored the view without them).
         // Its filter fields: a field added or taken away is a change (VS-8).
-        const fields = this.viewFilterFields(view);
+        // The fields of a saved filter that did not open are no change of it.
+        const fields = this._filterUnopened ? null : this.viewFilterFields(view);
         if (fields && !same(fields.filter((key) => this.field(key)).sort(), [...this.chosen].sort())) return true;
         const layout = this.viewKind(view);
         return typeof layout === "string" && this.kinds.includes(layout) && layout !== this.kind;
+    }
+
+    // Whether «Сохранить» may write the open view: changed, a level to write
+    // it at, and the view itself on screen (sf-view _noteViewAsked): one the
+    // host did not open would take the columns of the view before.
+    get viewSavable() {
+        const view = this.currentView;
+        return Boolean(view) && String(view.key) !== this.view._awaitedView && this.viewChanged && this.saveLevel !== null;
+    }
+
+    get _filterUnopened() {
+        const id = this.query.saved_filter;
+        return id != null && id !== "" && this.view._unopenedFilter === String(id);
+    }
+
+    // The filter fields a view is written with: the chosen ones, and its own
+    // that the list does not describe, which the person cannot see. Under a
+    // saved filter that did not open, its own as they are.
+    _viewFields(view) {
+        const own = this.viewFilterFields(view);
+        if (this._filterUnopened) return own ? {filter_fields: own} : {};
+        return {filter_fields: [...this.chosen, ...(own ?? []).filter((key) => !this.field(key))]};
     }
 
     // Whether the person may save a view for everyone here: the right to
@@ -1260,7 +1283,7 @@ export class ListHead {
         // «Сохранить» only where the host declares the write it would make
         // (view round 25, saveLevel); «Сбросить изменения» writes nothing and
         // stays with every change.
-        const saves = changed && this.saveLevel !== null;
+        const saves = this.viewSavable;
         for (const node of this.root.querySelectorAll(".sf-view-head-changed")) {
             const host = node.closest("sf-popover[data-pop]") ?? node;
             set(host, "hidden", saves ? null : "");
@@ -2256,9 +2279,10 @@ export class ListHead {
         const view = this.currentView;
         const level = this.saveLevel;
         if (!view || !level) return;
+        if (!this.viewSavable) return;
         if (level === "shared") return this._saveViewForAll();
         this._commitSettings();
-        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "personal", settings: {...(view.settings ?? {}), filter_fields: this.chosen, layout: this.kind}});
+        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "personal", settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}});
         this._settings = null;
         this.render();
     }
@@ -2640,12 +2664,12 @@ export class ListHead {
 
     _saveViewForAll() {
         const view = this.currentView;
-        if (!view) return;
+        if (!view || !this.viewSavable) return;
         if (this._settings?.[this.kind]) this._saveSettings("shared", this._kindSettings(this.kind));
         // R19: the table's pending look becomes the person's too.
         this.view.table?.commitPendingView?.();
         this._baseline = null;
-        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "shared", roles: view.roles, settings: {...(view.settings ?? {}), filter_fields: this.chosen, layout: this.kind}});
+        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "shared", roles: view.roles, settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}});
         this._settings = null;
     }
 

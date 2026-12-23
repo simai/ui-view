@@ -19,7 +19,7 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
-change. `sf-view` 1.53.6, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
+change. `sf-view` 1.53.7, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
 `sf-view-properties`
 1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`,
@@ -68,6 +68,11 @@ change. `sf-view` 1.53.6, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   not describe are kept in the write. A late answer to «Сохранить текущий как
   новый» no longer chooses the new set over what was opened meanwhile. Contract test and probe
   `view-saved-filter-overwrite`.
+- `sf-view` 1.53.7: the same for views. A view the host did not open could be
+  changed and saved, and took the columns of the view before. «Сохранить» is
+  offered once the view is on screen; a filter that did not open does not
+  change the view's filter fields, and its own undescribed ones are kept.
+  Contract test and probe `view-saved-view-overwrite`.
 - `sf-view-properties` 1.40.2: a field's error is said once. A required field
   typed in and cleared said «Заполните поле» twice, the control's line and the
   card's (Larena). The control says it where it can; the card's line, in the
