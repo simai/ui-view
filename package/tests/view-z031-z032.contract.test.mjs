@@ -79,7 +79,7 @@ test('Z-032 1: saved filters are offered where the host keeps them, and only the
   assert.equal(offer({capabilities: ['saved-filters']}), true, 'announced');
   assert.equal(offer({capabilities: [], listed: true}), true, 'the transition: the host sent its list');
   // The list marks the host as soon as it comes, an empty list too.
-  assert.match(view, /if \(Array\.isArray\(data\.saved_filters\)\) \{\n\s+this\.savedFilters = copy\(data\.saved_filters\);\n\s+this\._savedFiltersListed = true;/u);
+  assert.match(view, /if \(Array\.isArray\(data\.saved_filters\)\) \{\n\s+this\._takeSavedFilters\(data\.saved_filters\);\n\s+this\._savedFiltersListed = true;/u);
   assert.match(view, /this\._savedFiltersListed = false;/u);
 });
 
@@ -102,9 +102,9 @@ test('Z-032 3: the head offers no save and no saved tab without it', () => {
 });
 
 test('the versions: sf-view-properties 1.40.1 (patch), sf-view 1.52.0 (minor), journalled', () => {
-  // Port 1.18.0 moved sf-view on to 1.53.0 (view-dataview-1-18), desk note N3 to 1.53.1, the toolbar's two rows to 1.53.2, the column window's reset to 1.53.3, «Очистить» after a refused filter to 1.53.4, no retry under a refusal to 1.53.5, no write over a filter that did not open to 1.53.6, nor over a view to 1.53.7
+  // Port 1.18.0 moved sf-view on to 1.53.0 (view-dataview-1-18), desk note N3 to 1.53.1, the toolbar's two rows to 1.53.2, the column window's reset to 1.53.3, «Очистить» after a refused filter to 1.53.4, no retry under a refusal to 1.53.5, no write over a filter that did not open to 1.53.6, nor over a view to 1.53.7, the set as opened to 1.53.8
   // (view-conflict-n1-n3); 1.52.0 stays journalled. sf-view-properties 1.40.2: one error at a field.
-  for (const [folder, version, from, kind, current] of [['view-properties', '1.40.1', '1.40.0', 'patch', '1.40.2'], ['view', '1.52.0', '1.51.3', 'minor', '1.53.7']]) {
+  for (const [folder, version, from, kind, current] of [['view-properties', '1.40.1', '1.40.0', 'patch', '1.40.2'], ['view', '1.52.0', '1.51.3', 'minor', '1.53.8']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);

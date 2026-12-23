@@ -20,7 +20,7 @@ test('a shared view is saved for everyone only where the host declares shared-sa
   assert.match(head, /get sharesViews\(\) \{\n\s+return Boolean\(this\.permissions\.shared_settings \|\| this\.permissions\.share_views\)\n\s+&& this\.view\.hostOffers\("shared-saved-views"\);/u);
   assert.match(head, /get saveLevel\(\) \{[\s\S]{0,300}?if \(this\.viewLevel\(view\) === "shared" && this\.sharesViews\) return "shared";\n\s+return this\.view\.hostOffers\("saved-views"\) \? "personal" : null;/u);
   // «Сохранить» drawn only with a level; the press writes at that level.
-  assert.match(head, /return Boolean\(view\) && String\(view\.key\) !== this\.view\._awaitedView && this\.viewChanged && this\.saveLevel !== null;/u);
+  assert.match(head, /return Boolean\(view\) && this\._viewGiven\(String\(view\.key\)\) && this\.viewChanged && this\.saveLevel !== null;/u);
   assert.match(head, /const saves = this\.viewSavable;\n[\s\S]{0,200}?set\(host, "hidden", saves \? null : ""\);/u);
   assert.match(head, /_saveOpenView\(\) \{\n\s+if \(!this\.viewChanged\) return;\n\s+const view = this\.currentView;\n\s+const level = this\.saveLevel;\n\s+if \(!view \|\| !level\) return;/u);
   // «Для всех» in the new view's window only where the host writes shared views.

@@ -55,14 +55,15 @@ test('1: the query is kept in the history entry with the port\'s own keys, never
 });
 
 test('1b: reading and writing the entry, driven', () => {
-  // The four methods taken out of the class and run over a fake history.
-  const source = ['get historyKey() {', '_readHistoryQuery() {', '_applyHistoryQuery() {', '_writeHistory() {', '_followHistory() {']
+  // The five methods taken out of the class and run over a fake history.
+  const source = ['get historyKey() {', '_readHistoryQuery() {', '_applyHistoryQuery() {', '_openHistoryFilter() {', '_writeHistory() {', '_followHistory() {']
     .map((head) => body(view, `    ${head}`)).join('\n');
   const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
   const canonical = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
     ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]])) : item));
   const HISTORY_KEYS = ['page', 'per_page', 'search', 'sort', 'filters', 'filters_chosen', 'saved_filter'];
-  const Fake = new Function('copy', 'canonical', 'HISTORY_KEYS', `return class {\n${source}\n}`)(copy, canonical, HISTORY_KEYS);
+  const Fake = new Function('copy', 'canonical', 'HISTORY_KEYS', 'filterId', `return class {\n${source}\n}`)(copy, canonical, HISTORY_KEYS,
+    (query) => (query?.saved_filter == null ? null : String(query.saved_filter)));
   const writes = [];
   const history = {state: {sfRegion: true, scroll: 10},
     replaceState(state) { writes.push(state); this.state = state; }};
@@ -85,6 +86,22 @@ test('1b: reading and writing the entry, driven', () => {
     assert.deepEqual(again._readHistoryQuery(), {per_page: 20, search: 'Биллинг', sort: [{key: 'kind', direction: 'asc'}], filters: {}});
     history.state = null;
     assert.equal(again._readHistoryQuery(), null, 'a new entry holds nothing');
+    // The open saved filter goes beside the query as it was opened, and comes back with it.
+    const opened = {id: 'f1', fields: ['kind'], filters: {kind: {values: ['a']}}, revision: 4};
+    list.query = {page: 1, saved_filter: 'f1', filters: {}};
+    list._openedFilter = opened;
+    list._writeHistory();
+    assert.deepEqual(history.state.sfView.demo_solutions.opened_filter, opened);
+    const back = new Fake();
+    back.getAttribute = list.getAttribute;
+    back._historyQuery = back._readHistoryQuery();
+    assert.equal(back._historyQuery.opened_filter, undefined, 'it is no part of the query');
+    back._applyHistoryQuery();
+    assert.deepEqual(back._openedFilter, {...opened, returned: true});
+    list._openedFilter = {...opened, id: 'f2'};
+    list._writeHistory();
+    assert.equal(history.state.sfView.demo_solutions.opened_filter, undefined, 'another filter is not kept');
+    history.state = null;
     // Popstate inside the document: another state is asked, the same or none is not.
     const asked = [];
     again.isConnected = true;

@@ -13,10 +13,12 @@ const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(read(
 const view = read('src/smart/view/index.js');
 const method = (name) => { const at = view.indexOf(`    ${name}`); assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
 const viewId = (query) => String(query?.view?.id ?? '');
-const notes = new Function('viewId', `return ({${method('_noteViewAsked(intent, payload) {')},${method('_noteViewGiven(intent, payload) {')}})`)(viewId);
+const notes = new Function('viewId', `return ({${method('_noteViewAsked(intent, payload) {')},${method('_noteViewGiven(intent, payload, data) {')}})`)(viewId);
 
 const VIEWS = [{key: 'all', label: 'All', level: 'shared', settings: {filter_fields: ['status']}},
   {key: 'pay', label: 'Pay', level: 'shared', settings: {filter_fields: ['status', 'salary']}, layout: {columns: [{key: 'salary'}]}}];
+const given = (list, id, named) => { const self = {savedViews: VIEWS, _unnamedView: null, _awaitedView: null, _awaitedOpening: false};
+  for (const views of list) notes._noteViewGiven.call(self, 'query.change', {query: id ? {view: {id}} : {}}, {saved_views: views, echo: named ? {view: {id: named}} : {}}); return self._givenView; };
 const query = (id) => ['query.change', {query: id ? {view: {id}} : {}}];
 const open = (key) => ['view.open', {key}];
 const walk = (...steps) => {
@@ -54,6 +56,24 @@ test('a view that is not on screen is not written', () => {
   assert.equal(head.viewSavable, false);
   head._saveOpenView(); head._saveViewForAll();
   assert.deepEqual(saved, []);
+});
+
+test('the view the host gave', () => {
+  assert.equal(given([VIEWS]), 'all', 'the first one, named by no query');
+  assert.equal(given([VIEWS, VIEWS.slice(1)]), 'all', 'gone since: the next one was not given');
+  assert.equal(given([VIEWS], 'pay'), 'pay');
+  assert.equal(given([VIEWS], '', 'pay'), 'pay', 'named by the echo');
+  const self = {savedViews: VIEWS, _givenView: 'all', _unnamedView: 'all', _awaitedView: null, _awaitedOpening: false};
+  for (const step of [open('pay'), query()]) { notes._noteViewAsked.call(self, ...step); notes._noteViewGiven.call(self, ...step); }
+  assert.deepEqual([self._givenView, self._awaitedView], ['pay', null], 'openView() of a page');
+});
+
+test('the first view is not written in place of one that is gone', () => {
+  for (const [id, givenView, writes] of [['team', 'team', 0], ['team', 'all', 0], [undefined, 'team', 0], [undefined, 'all', 1], ['pay', 'pay', 1]]) {
+    const {head, saved} = headOf({view: id ? {id} : undefined}, {_givenView: givenView});
+    head._saveOpenView(); head._saveViewForAll();
+    assert.equal(saved.length > 0, writes > 0, `${id} ${givenView}`);
+  }
 });
 
 test('an open one is, with its own fields the list does not describe', () => {

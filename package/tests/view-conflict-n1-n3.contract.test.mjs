@@ -99,7 +99,8 @@ test('N3: the head drops «Сохранить» beside a set it no longer finds,
   assert.match(head, /const differs = keeps && Boolean\(open\) && this\.changed;/u);
   assert.match(head, /const fresh = keeps && !open && this\.anyCondition;/u);
   // A press with no open set sends nothing.
-  assert.match(head, /savable\(item\) \{\n\s+const open = this\.openFilter;\n\s+if \(!item \|\| !open/u);
+  assert.match(head, /return opened && this\.openFilter && opened\.id === String\(this\.openFilter\.id\) \? opened : null;/u);
+  assert.match(head, /savable\(item\) \{\n\s+const opened = this\.openedFilter;\n\s+if \(!item \|\| !opened/u);
   assert.match(head, /if \(!this\.savable\(item\)\) return undefined;/u);
 });
 

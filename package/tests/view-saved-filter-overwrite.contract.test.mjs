@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const headSource = read('src/smart/view/js/head.js');
-const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(headSource.replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
+const {ListHead, conditionActive, openedSet, sameFilters, sameSet} = await import(`data:text/javascript;base64,${Buffer.from(headSource.replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
 const view = read('src/smart/view/index.js');
 
 const PAY = {salary: {operator: 'gt', value: '100'}};
@@ -22,7 +22,7 @@ const SAVED = [{id: 'f-pay', name: 'Pay', kind: 'own', fields: ['salary'], filte
   {id: 'f-bare', name: 'No fields named', kind: 'own', filters: NEW}];
 const headOf = (query, loaded, refused = false) => {
   const sent = [];
-  const head = new ListHead({query, savedViews: [], savedFilters: SAVED, _loadedFilter: loaded, _queryRefused: refused, renders: () => true},
+  const head = new ListHead({query, savedViews: [], savedFilters: SAVED, _openedFilter: loaded === null ? null : openedSet(SAVED.find((one) => String(one.id) === loaded)), _queryRefused: refused, renders: () => true},
     {text: (key) => key, raise: (intent, payload) => { sent.push([intent, payload]); }});
   head.description = {fields: [{key: 'status', label: 'Status', propertyType: 'choice'}]};
   head.render = () => {};
@@ -72,11 +72,12 @@ test('a late answer to «Сохранить как новый» does not choose 
   }
 });
 
-const at = view.indexOf('    _noteFilterAnswer(asked, answer) {');
-const body = view.slice(at, view.indexOf('\n    }\n', at) + 6);
-const note = new Function('filterId', 'canonical', `return ({${body}})`)(
-  (query) => (query?.saved_filter == null ? null : String(query.saved_filter)), (value) => JSON.stringify(value))._noteFilterAnswer;
-const walk = (...steps) => { const self = {savedFilters: SAVED, _loadedFilter: null, _unopenedFilter: null}; for (const step of steps) note.call(self, ...step); return self._loadedFilter; };
+const method = (name) => { const at = view.indexOf(`\n    ${name}`) + 1; assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
+const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const notes = new Function('filterId', 'copy', 'conditionActive', 'openedSet', 'sameFilters', 'sameSet', `return ({${['_noteFilterAnswer(asked, answer) {', '_takeSavedFilters(list) {', '_noteFilterWritten(payload, answer) {', '_openHistoryFilter() {', '_takeSavedFilterRevision(id, answer) {'].map(method).join(',')}, _writeHistory() {}})`)(
+  (query) => (query?.saved_filter == null ? null : String(query.saved_filter)), copy, conditionActive, openedSet, sameFilters, sameSet);
+const selfOf = (over = {}) => Object.assign(Object.create(notes), {savedFilters: copy(SAVED), _openedFilter: null, _unopenedFilter: null, query: {}}, over);
+const walk = (...steps) => { const self = selfOf(); for (const step of steps) self._noteFilterAnswer(...step); return self._openedFilter?.id ?? null; };
 
 test('which answer gives a filter', () => {
   const ask = {saved_filter: 'f-pay', filters: PAY};
@@ -89,9 +90,91 @@ test('which answer gives a filter', () => {
     assert.equal(walk([ask, answer], [ask, applied]), 'f-pay', 'opened at last');
     assert.equal(walk([ask, applied], [{saved_filter: 'f-pay', filters: NEW}, answer]), 'f-pay', 'given before');
   }
-  assert.equal(walk([ask, {answer: 'applied', data: {echo: {filters_rejected: ['salary']}}}]), null, 'the host left its condition out');
+  assert.equal(walk([ask, {answer: 'applied', data: {echo: {filters: {}, filters_rejected: ['salary']}}}]), null, 'the host left its condition out');
+  assert.equal(walk([ask, {answer: 'applied', data: {echo: {filters: {}}}}]), null, 'and without saying so');
   assert.equal(walk([ask, applied], [{saved_filter: null}, applied]), null);
-  assert.equal(walk([{}, {answer: 'applied', data: {echo: {saved_filter: 7}}}]), '7', 'the host opens the list with it');
+  assert.equal(walk([{}, {answer: 'applied', data: {echo: {saved_filter: 7, filters: {...PAY, ...NEW}}}}]), '7', 'the host opens the list with it');
+  assert.equal(walk([{}, {answer: 'applied', data: {echo: {saved_filter: 7}}}]), null, 'and names no conditions');
+});
+
+const listed = (item) => ({answer: 'applied', data: {saved_filters: [item]}});
+const SEVEN = SAVED[1];
+
+test('the copy is the filter as it was opened, not what another tab wrote since', () => {
+  const ask = {saved_filter: '7', filters: SEVEN.filters};
+  const other = {...SEVEN, revision: 'r7', filters: LIVE};
+  const self = selfOf();
+  self._noteFilterAnswer(ask, listed(SEVEN));
+  self._noteFilterAnswer({...ask, search: 'a'}, listed(other));
+  self._takeSavedFilters([other]);
+  assert.deepEqual([self._openedFilter.revision, self._openedFilter.filters], ['r1', SEVEN.filters]);
+  const stale = selfOf();
+  stale._noteFilterAnswer(ask, listed(other));
+  assert.equal(stale._openedFilter.revision, 'r1', 'picked from a list already old');
+  // The same contents under a new revision: renamed, shared.
+  self._takeSavedFilters([{...SEVEN, name: 'Fresh', revision: 'r3'}]);
+  assert.equal(self._openedFilter.revision, 'r3');
+});
+
+test('one listed with neither fields nor conditions is not given', () => {
+  const blank = {...SEVEN, fields: [], filters: {}};
+  const self = selfOf({savedFilters: [blank]});
+  self._noteFilterAnswer({saved_filter: '7', filters: {}}, listed(SEVEN));
+  assert.equal(self._openedFilter, null);
+  assert.equal(self._unopenedFilter, '7');
+});
+
+test('a write and a conflict move the copy on', () => {
+  const self = selfOf({_openedFilter: openedSet(SEVEN)});
+  self._takeSavedFilterRevision(7, {answer: 'conflict', current_revision: 'r5'});
+  assert.deepEqual([self._openedFilter.revision, self._openedFilter.told], ['r5', true]);
+  self._noteFilterWritten({id: 7, fields: ['status'], filters: LIVE}, {answer: 'applied', data: {}});
+  assert.deepEqual([self._openedFilter.fields, self._openedFilter.filters, self.savedFilters[1].filters], [['status'], LIVE, LIVE]);
+  self._noteFilterWritten({id: 7, fields: ['status'], filters: LIVE}, listed({...SEVEN, fields: ['status'], filters: LIVE, revision: 'r6'}));
+  assert.equal(self._openedFilter.revision, 'r6');
+});
+
+test('a reload keeps the copy over a failed answer, not over a refusal', () => {
+  const changed = {saved_filter: '7', filters: PAY};
+  for (const [answer, id] of [['unavailable', '7'], ['refused', null]]) {
+    const self = selfOf({query: changed, _historyFilter: openedSet(SEVEN)});
+    self._openHistoryFilter();
+    self._noteFilterAnswer(changed, {answer});
+    self._noteFilterAnswer(changed, listed(SEVEN));
+    assert.equal(self._openedFilter?.id ?? null, id, answer);
+  }
+});
+
+test('only the conditions of the filter are written, and all that are still in the query', () => {
+  const site = {operator: 'eq', value: '5'};
+  const {head, sent} = headOf({saved_filter: '7', filters_chosen: ['status', 'salary', 'site_id'], filters: {...LIVE, ...PAY, site_id: site}}, '7');
+  head._writeFilter(7);
+  assert.deepEqual([sent[0][1].fields, sent[0][1].filters], [['status', 'salary'], {...LIVE, ...PAY}], 'not the condition of the page');
+  assert.equal(headOf({saved_filter: '7', filters_chosen: ['status', 'salary'], filters: {...NEW, ...PAY, site_id: site}}, '7').head.changed, false, 'which is no change either');
+  const over = headOf({saved_filter: 'f-bare', filters_chosen: ['owner'], filters: NEW}, 'f-bare');
+  over.head.description.fields.push({key: 'owner', label: 'Owner'});
+  over.head._writeFilter('f-bare');
+  assert.deepEqual([over.sent[0][1].fields, over.sent[0][1].filters], [['owner', 'status'], NEW], 'a view hides the chip, the condition stays');
+});
+
+test('changed elsewhere: written at the revision it was opened at, or not at all', () => {
+  const query = {saved_filter: '7', filters_chosen: ['status', 'salary'], filters: {...LIVE, ...PAY}};
+  const at = (revision, opened = {}) => {
+    const one = headOf(query, '7');
+    one.head.view.savedFilters = [{...SEVEN, filters: {}, fields: [], revision}];
+    Object.assign(one.head.view._openedFilter, opened);
+    one.head._writeFilter(7);
+    return one.sent[0]?.[1].revision ?? null;
+  };
+  assert.equal(at('r7'), 'r1', 'the host answers a conflict');
+  assert.equal(at('r1'), null, 'no revision tells them apart');
+  assert.equal(at('r7', {revision: null}), null);
+  assert.equal(at('r7', {revision: 'r7', told: true}), 'r7', 'after the conflict was said');
+});
+
+test('a condition reads the same however the host wrote it back', () => {
+  assert.equal(sameFilters({a: {operator: 'gt', value: '100'}, b: {values: ['x', 'y']}}, {b: {values: ['y', 'x']}, a: {value: 100, operator: 'gt'}}), true);
+  assert.equal(sameFilters({a: {value: ['1', '2']}}, {a: {value: ['2', '1']}}), false, 'a range keeps its order');
 });
 
 test('the version: sf-view 1.53.6 (patch), journalled', () => {

@@ -19,7 +19,7 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
-change. `sf-view` 1.53.7, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
+change. `sf-view` 1.53.8, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
 `sf-view-properties`
 1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`,
@@ -73,6 +73,14 @@ change. `sf-view` 1.53.7, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   offered once the view is on screen; a filter that did not open does not
   change the view's filter fields, and its own undescribed ones are kept.
   Contract test and probe `view-saved-view-overwrite`.
+- `sf-view` 1.53.8: the open saved filter is kept as it was opened. What
+  another tab wrote into it meanwhile was written over at the new revision with
+  no conflict; now the write carries the revision the filter was opened at. A
+  condition the page or the host added is not written into the filter, an own
+  one is not lost when a view hides its field, a changed filter can be saved
+  after one failed answer, and the first view is not written in place of an
+  open one that was deleted elsewhere. Contract tests as above; probe
+  `view-set-as-opened`.
 - `sf-view-properties` 1.40.2: a field's error is said once. A required field
   typed in and cleared said «Заполните поле» twice, the control's line and the
   card's (Larena). The control says it where it can; the card's line, in the

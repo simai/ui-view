@@ -28,7 +28,7 @@ import paginationEn from "../pagination/lang/en.json";
 import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
-import {ListHead} from "./js/head.js";
+import {ListHead, conditionActive, openedSet, sameFilters, sameSet} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
@@ -396,16 +396,17 @@ class SfDataView extends DataViewElement {
         // Whether the host sent its saved filters at all (data.saved_filters,
         // an empty list too): the transition reading of offersSavedFilters.
         this._savedFiltersListed = false;
-        // The saved filter whose contents the host has given, and the one it
-        // would not open (_noteFilterAnswer): «Сохранить» writes over the
-        // first alone.
-        this._loadedFilter = null;
+        // The saved filter the host has given, as it was opened -- {id, fields,
+        // filters, revision} -- and the one it would not open
+        // (_noteFilterAnswer): «Сохранить» writes over the first alone.
+        this._openedFilter = null;
         this._unopenedFilter = null;
-        // The view whose contents are on screen ("" the first one, named by
-        // no query), and the one asked for that is not (_noteViewAsked).
+        // The view whose contents are on screen ("" none named and no list of
+        // views known), and the one asked for that is not (_noteViewAsked).
         this._givenView = undefined;
         this._awaitedView = null;
         this._awaitedOpening = false;
+        this._unnamedView = null;
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
@@ -2021,7 +2022,8 @@ class SfDataView extends DataViewElement {
         }
         this._bindFileDrop();
         this.epoch += 1;
-        this._loadedFilter = null;
+        this._unnamedView = null;
+        this._openedFilter = null;
         // The key reaches the table before its first paint.
         this._applyPreferences();
         this._controller = new AbortController();
@@ -2735,7 +2737,8 @@ class SfDataView extends DataViewElement {
     // entry over it, as at connection.
     _askPortAgain() {
         this.epoch += 1;
-        this._loadedFilter = null;
+        this._unnamedView = null;
+        this._openedFilter = null;
         this.hostPort = null;
         this._portRequested = false;
         const query = {...this.query, ...copy(HISTORY_EMPTY)};
@@ -2771,7 +2774,7 @@ class SfDataView extends DataViewElement {
         this._footerWidth?.disconnect();
         this._footerWidth = null;
         this.epoch += 1;
-        this._loadedFilter = null;
+        this._openedFilter = null;
         this._endlessWatched = null;
         globalThis.cancelAnimationFrame?.(this._endlessFrame ?? 0);
         this._endlessFrame = 0;
@@ -3225,13 +3228,21 @@ class SfDataView extends DataViewElement {
     // and nothing is written into it -- the conditions stay on screen and
     // «Сохранить фильтр» offers them as a new set. The notice stays.
     _takeSavedFilterRevision(id, answer) {
+        // The open one goes on as it was opened, at the revision the host holds
+        // now: the person was told (told).
+        const told = (revision) => {
+            if (revision != null && this._openedFilter?.id === String(id)) this._openedFilter = {...this._openedFilter, revision, told: true};
+        };
         if (Array.isArray(answer?.data?.saved_filters)) {
-            this.savedFilters = copy(answer.data.saved_filters);
-            if (id != null && !this.savedFilters.some((item) => String(item?.id) === String(id))) this._head?.render?.();
+            this._takeSavedFilters(answer.data.saved_filters);
+            const item = this.savedFilters.find((one) => String(one?.id) === String(id));
+            if (item) told(item.revision);
+            else if (id != null) this._head?.render?.();
             return;
         }
         const current = answer?.current_revision ?? answer?.data?.current_revision;
         if (id == null || current == null) return;
+        told(current);
         const list = Array.isArray(this.savedFilters) ? this.savedFilters : [];
         if (!list.some((item) => String(item?.id) === String(id))) return;
         this.savedFilters = list.map((item) => (String(item?.id) === String(id) ? {...item, revision: current} : item));
@@ -3241,6 +3252,8 @@ class SfDataView extends DataViewElement {
     // applied and a query that names the view is answered, the columns on
     // screen are the ones of the view before, and saving would write them
     // over this one. A host that will not open it leaves it so.
+    // _awaitedOpening: true while view.open is not applied, "opened" once it
+    // is, false when the view is asked for by the query alone.
     _noteViewAsked(intent, payload) {
         if (intent === "view.open") {
             this._awaitedView = String(payload?.key ?? "");
@@ -3255,47 +3268,98 @@ class SfDataView extends DataViewElement {
         this._awaitedOpening = false;
     }
 
-    _noteViewGiven(intent, payload) {
+    // The view an answered query gave: the one the host names in its echo,
+    // the one asked for, the one view.open opened (a page's openView() names
+    // it in no query), else the first of the list the host sent then: when it
+    // is gone, the next one in its place was not given.
+    _noteViewGiven(intent, payload, data) {
         if (intent === "view.open") {
-            if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = false;
+            if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = "opened";
             return;
         }
         if (intent !== "query.change") return;
-        const key = viewId(payload.query);
+        const views = Array.isArray(data?.saved_views) ? data.saved_views : this.savedViews;
+        const named = viewId(data?.echo) || viewId(payload.query);
+        if (named !== "") this._unnamedView = null;
+        else if (this._awaitedOpening === "opened") this._unnamedView = this._awaitedView;
+        else this._unnamedView ||= String(views?.[0]?.key ?? "");
+        const key = named || this._unnamedView;
         if (key !== "" && key === this._awaitedView) {
-            if (this._awaitedOpening) return;
+            if (this._awaitedOpening === true) return;
             this._awaitedView = null;
+            this._awaitedOpening = false;
         }
         this._givenView = key;
     }
 
     // Which saved filter the host has really given (owner's rule by the
     // coordinator, 2026-12-23: a filter that was refused could be written over
-    // with an empty set). An applied answer to a query that names it gives
-    // it, unless the host left out a condition of the filter itself
-    // (echo.filters_rejected). One it would not open stays unopened while the
-    // person changes the conditions, until its own contents are answered.
+    // with an empty set). An applied answer to a query that holds the
+    // conditions of the filter gives it, and it is kept as it was opened
+    // (_openedFilter): its fields, conditions and revision, which «Сохранить»
+    // compares with and sends (desk, 2026-12-23: what another tab wrote was
+    // written over at the new revision). Not when the host left out a
+    // condition of the filter (echo.filters_rejected, or none in the echo),
+    // and not one listed with neither fields nor conditions: a host lists so
+    // a filter the person may not use. One not given stays unopened while the
+    // person changes the conditions; one given stays given over an answer
+    // that failed, a reload and a return in the history (_writeHistory).
     _noteFilterAnswer(asked, answer) {
         const applied = answer?.answer === "applied";
         const echo = answer?.data?.echo;
         const id = applied && echo?.saved_filter !== undefined ? filterId(echo) : filterId(asked);
-        if (id === null) { this._loadedFilter = null; return; }
+        if (id === null) { this._openedFilter = null; return; }
+        const kept = this._openedFilter?.id === id ? this._openedFilter : null;
         if (!applied) {
-            if (id !== this._loadedFilter) this._unopenedFilter = id;
-            return;
-        }
-        const list = Array.isArray(answer.data?.saved_filters) ? answer.data.saved_filters : this.savedFilters;
-        const item = (Array.isArray(list) ? list : []).find((one) => String(one?.id) === id);
-        const own = item?.filters ?? {};
-        const rejected = Array.isArray(echo?.filters_rejected) ? echo.filters_rejected.map(String) : [];
-        const whole = canonical(own) === canonical(asked?.filters ?? {});
-        if (Object.keys(own).some((key) => rejected.includes(key)) || (id === this._unopenedFilter && !whole)) {
-            this._loadedFilter = null;
+            // One brought back by the history is asked for anew: refused, the
+            // host no longer gives it.
+            if (kept && !(kept.returned && answer?.answer === "refused")) return;
+            this._openedFilter = null;
             this._unopenedFilter = id;
             return;
         }
-        this._loadedFilter = id;
-        this._unopenedFilter = null;
+        const find = (list) => (Array.isArray(list) ? list.find((one) => String(one?.id) === id) : undefined);
+        const known = find(this.savedFilters);
+        const item = Array.isArray(answer.data?.saved_filters) ? find(answer.data.saved_filters) : known;
+        const drawn = echo ? (Array.isArray(echo.filters_chosen) ? echo.filters : echo.filters_chosen ?? echo.filters) ?? {} : null;
+        // The host opened its own default: what it answered is what is asked.
+        const filters = (filterId(asked) === id ? asked.filters : drawn) ?? {};
+        const holds = (set) => set && (Object.keys(set.filters ?? {}).length > 0 || set.fields?.length > 0)
+            && sameFilters(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key))));
+        // As it was picked, from the list the person had, else as answered.
+        let opened = kept ?? (holds(known) ? openedSet(known) : holds(item) ? openedSet(item) : null);
+        // What is asked is what the host holds now: nothing is changed.
+        if (kept && item && sameSet(item, {fields: asked?.filters_chosen, filters})) opened = openedSet(item);
+        const rejected = Array.isArray(echo?.filters_rejected) ? echo.filters_rejected.map(String) : [];
+        if (opened && Object.keys(opened.filters).some((key) => rejected.includes(key)
+            || (drawn && conditionActive(filters[key]) && !conditionActive(drawn[key])))) opened = null;
+        this._openedFilter = opened ? {...opened, returned: false} : null;
+        this._unopenedFilter = opened ? null : id;
+        if (opened && !this.continuing) this._writeHistory();
+    }
+
+    // The host's list of saved filters. The open one with the same contents
+    // under another revision (renamed, shared, written by the person here) is
+    // the same set: its new revision is the one to write over.
+    _takeSavedFilters(list) {
+        this.savedFilters = copy(list);
+        const opened = this._openedFilter;
+        const item = opened ? this.savedFilters.find((one) => String(one?.id) === opened.id) : null;
+        if (item && sameSet(item, opened)) this._openedFilter = {...opened, revision: item.revision ?? null, told: false};
+    }
+
+    // «Сохранить» applied: the open saved filter is what was written, as the
+    // host's list has it, else as it was sent.
+    _noteFilterWritten(payload, answer) {
+        const id = String(payload?.id);
+        const written = {fields: copy(payload.fields), filters: copy(payload.filters)};
+        const listed = Array.isArray(answer.data?.saved_filters) ? answer.data.saved_filters.find((one) => String(one?.id) === id) : null;
+        if (!Array.isArray(answer.data?.saved_filters)) {
+            this.savedFilters = this.savedFilters.map((item) => (String(item?.id) === id ? {...item, ...written} : item));
+        }
+        if (this._openedFilter?.id !== id) return;
+        this._openedFilter = listed ? openedSet(listed) : {...this._openedFilter, ...written, told: false};
+        this._writeHistory();
     }
 
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
@@ -3335,7 +3399,7 @@ class SfDataView extends DataViewElement {
         const epoch = this.epoch;
         const sequence = query ? payload.sequence : null;
         // Another saved filter is asked for: the one before is left.
-        if (query && filterId(payload.query) !== this._loadedFilter) this._loadedFilter = null;
+        if (query && filterId(payload.query) !== this._openedFilter?.id) this._openedFilter = null;
         this._noteViewAsked(intent, payload);
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
@@ -3346,7 +3410,8 @@ class SfDataView extends DataViewElement {
             if (query && answer.sequence != null && answer.sequence !== sequence) return null;
             if (query) this.pending = null;
             if (query) this._noteFilterAnswer(payload.query, answer);
-            if (answer.answer === "applied") this._noteViewGiven(intent, payload);
+            if (answer.answer === "applied") this._noteViewGiven(intent, payload, answer.data);
+            if (intent === "filter.update" && answer.answer === "applied") this._noteFilterWritten(payload, answer);
             // Refused for access: «no access», without the toolbar. Refused for
             // the query: the query stays on screen to be corrected (isAccessRefusal).
             if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
@@ -3529,6 +3594,7 @@ class SfDataView extends DataViewElement {
         let kept = null;
         try { kept = globalThis.history?.state?.sfView?.[this.historyKey] ?? null; } catch { kept = null; }
         if (!kept || typeof kept !== "object" || Array.isArray(kept)) return null;
+        this._historyFilter = kept.opened_filter && typeof kept.opened_filter === "object" ? copy(kept.opened_filter) : null;
         const out = {};
         for (const key of HISTORY_KEYS) if (kept[key] !== undefined) out[key] = copy(kept[key]);
         if (out.page !== undefined && !(Number.isInteger(out.page) && out.page >= 1)) delete out.page;
@@ -3540,8 +3606,18 @@ class SfDataView extends DataViewElement {
         const entry = this._historyQuery;
         if (!entry) return;
         this.query = {...this.query, ...copy(entry)};
+        this._openHistoryFilter();
         if (entry.view?.type) this._kindChosen = true;
         if (entry.per_page) this._pageSizeDeclared = true;
+    }
+
+    // The saved filter of the entry as it was opened. The copy here is the
+    // newer one when it is of the same filter.
+    _openHistoryFilter() {
+        const id = filterId(this.query);
+        const kept = this._historyFilter;
+        if (this._openedFilter?.id === id) return;
+        this._openedFilter = id !== null && kept?.id === id && kept.filters && typeof kept.filters === "object" ? {...copy(kept), revision: kept.revision ?? null, returned: true} : null;
     }
 
     _writeHistory() {
@@ -3549,6 +3625,9 @@ class SfDataView extends DataViewElement {
         if (!history?.replaceState || !this.isConnected) return;
         const query = {};
         for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this.query[key]);
+        // Beside the query, what the open saved filter was opened with: after a
+        // reload it tells the person's change from the filter's own contents.
+        if (this._openedFilter && this._openedFilter.id === filterId(this.query)) query.opened_filter = copy(this._openedFilter);
         try {
             const state = history.state && typeof history.state === "object" ? history.state : {};
             const lists = state.sfView && typeof state.sfView === "object" ? state.sfView : {};
@@ -3574,6 +3653,7 @@ class SfDataView extends DataViewElement {
         const differs = Object.keys(entry).some((key) => canonical(entry[key]) !== canonical(this.query[key]));
         if (!differs) return;
         this.query = {...this.query, ...copy(entry)};
+        this._openHistoryFilter();
         this._syncSearchBoxes?.(this.query.search ?? "");
         this.refresh("history");
     }
@@ -3906,7 +3986,7 @@ class SfDataView extends DataViewElement {
         // person's layer are all here, the view they opened last opens.
         this._openLastView();
         if (Array.isArray(data.saved_filters)) {
-            this.savedFilters = copy(data.saved_filters);
+            this._takeSavedFilters(data.saved_filters);
             this._savedFiltersListed = true;
         }
         if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);

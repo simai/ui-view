@@ -192,6 +192,30 @@ export function conditionCount(entry) {
     return Array.isArray(entry.values) ? entry.values.length : 1;
 }
 
+// A condition as text that reads the same however a host wrote it back: the
+// order of its keys, a number for its digits, the order of a list's values.
+function conditionText(value, key = "") {
+    if (Array.isArray(value)) {
+        const parts = value.map((item) => conditionText(item));
+        return `[${(key === "values" ? parts.sort() : parts).join()}]`;
+    }
+    if (value && typeof value === "object") {
+        return `{${Object.keys(value).filter((name) => value[name] !== undefined).sort().map((name) => `${JSON.stringify(name)}:${conditionText(value[name], name)}`).join()}}`;
+    }
+    return JSON.stringify(typeof value === "number" ? String(value) : value ?? null);
+}
+export const sameCondition = (a, b) => conditionText(a) === conditionText(b);
+
+// A saved filter's fields, and whether two sets hold the same: the same
+// fields and the same conditions that pick anything.
+const setFields = (set) => (Array.isArray(set?.fields) ? set.fields.map(String) : Object.keys(set?.filters ?? {}));
+const activeOnly = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)));
+export const sameFilters = (a, b) => sameCondition(activeOnly(a), activeOnly(b));
+export const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(setFields(a).sort(), setFields(b).sort());
+
+// The copy of a saved filter as it was opened (sf-view _openedFilter).
+export const openedSet = (item) => ({id: String(item.id), fields: setFields(item), filters: copy(item.filters ?? {}), revision: item.revision ?? null});
+
 export class ListHead {
     // view: the sf-view; text(key): its words; raise(intent, payload): its port.
     constructor(view, {text, raise}) {
@@ -688,27 +712,49 @@ export class ListHead {
         return this.filterWindow ? this._summary(key, entry).active : conditionActive(entry);
     }
 
-    // The open saved filter's conditions differ from what is on screen.
+    // The open saved filter as it was opened (sf-view _openedFilter), or null
+    // when the host has not given it.
+    get openedFilter() {
+        const opened = this.view._openedFilter;
+        return opened && this.openFilter && opened.id === String(this.openFilter.id) ? opened : null;
+    }
+
+    // What of the query is the saved filter's: the fields and conditions the
+    // person sees and its own ones. A condition the page or the host added on
+    // a field the list does not describe is not. An own condition still in
+    // the query stays with its field: a view opened over the filter hides the
+    // chip, not the condition.
+    _setOnScreen(set) {
+        const own = new Set([...setFields(set), ...Object.keys(set?.filters ?? {})]);
+        const chosen = this.allChosen.filter((key) => own.has(key) || this.field(key));
+        const filters = Object.fromEntries(Object.entries(this.filters).filter(([key, entry]) => (own.has(key) || chosen.includes(key)) && conditionActive(entry)));
+        return {fields: [...chosen, ...Object.keys(filters).filter((key) => !chosen.includes(key))], filters};
+    }
+
+    // What is on screen differs from the open saved filter as it was opened:
+    // what another tab wrote into it meanwhile is not the person's change.
     get changed() {
-        const open = this.openFilter;
-        if (!open) return false;
-        // Sorted by field: a set written back by «Сохранить» comes back from
-        // the host in another key order and read as changed (VL-119).
-        const active = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
-        return !same(active(open.filters), active(this.filters)) || !same(open.fields ?? Object.keys(open.filters ?? {}), this.allChosen);
+        const set = this.openedFilter ?? this.openFilter;
+        if (!set) return false;
+        const shown = this._setOnScreen(set);
+        return !sameFilters(set.filters, shown.filters) || !same(setFields(set), shown.fields);
     }
 
     // Whether «Сохранить» may write over a saved filter: it is the open one,
-    // the host gave its contents (sf-view _loadedFilter; a filter it refused
-    // is not), the list is not refused now, the person changed it, and its
-    // conditions on fields the list does not describe, which they cannot see,
-    // are still in the query.
+    // the host gave its contents (openedFilter), the list is not refused now,
+    // the person changed it, and its conditions on fields the list does not
+    // describe, which they cannot see, are still in the query. Changed
+    // elsewhere since, it is written with the revision it was opened at, and
+    // the host answers a conflict; with no other revision to tell by there
+    // is no write, until the person was told (told, after the conflict).
     savable(item) {
-        const open = this.openFilter;
-        if (!item || !open || String(item.id) !== String(open.id)) return false;
-        if (this.view._loadedFilter !== String(open.id) || this.view._queryRefused === true) return false;
-        const own = open.filters ?? {};
-        if (Object.keys(own).some((key) => !this.field(key) && !same(own[key], this.filters[key]))) return false;
+        const opened = this.openedFilter;
+        if (!item || !opened || String(item.id) !== opened.id || this.view._queryRefused === true) return false;
+        if (!this.fields.length) return false;
+        if (!opened.told && !sameSet(item, opened) && (opened.revision === null || String(item.revision ?? "") === String(opened.revision))) return false;
+        for (const {filters} of opened.told ? [opened, item] : [opened]) {
+            if (Object.keys(filters ?? {}).some((key) => !this.field(key) && !sameCondition(filters[key], this.filters[key]))) return false;
+        }
         return this.changed;
     }
 
@@ -717,8 +763,10 @@ export class ListHead {
     _writeFilter(id) {
         const item = this.savedFilter(id);
         if (!this.savable(item)) return undefined;
-        const strays = Object.fromEntries(this.strayConditions.map((key) => [key, copy(this.filters[key])]));
-        return this.raise("filter.update", {id: item.id, fields: this.allChosen, filters: {...strays, ...this._activeFilters()}, ...(item.revision != null ? {revision: item.revision} : {})});
+        const opened = this.openedFilter;
+        const {fields, filters} = this._setOnScreen(opened);
+        const kept = Object.fromEntries(Object.entries(filters).filter(([key, entry]) => !this.field(key) || this._active(key, entry)));
+        return this.raise("filter.update", {id: item.id, fields, filters: copy(kept), ...(opened.revision !== null ? {revision: opened.revision} : {})});
     }
 
     get currentView() {
@@ -1131,10 +1179,18 @@ export class ListHead {
 
     // Whether «Сохранить» may write the open view: changed, a level to write
     // it at, and the view itself on screen (sf-view _noteViewAsked): one the
-    // host did not open would take the columns of the view before.
+    // host did not open would take the columns of the view before, and the
+    // first view, drawn in place of one that is gone, those of the gone one.
     get viewSavable() {
         const view = this.currentView;
-        return Boolean(view) && String(view.key) !== this.view._awaitedView && this.viewChanged && this.saveLevel !== null;
+        return Boolean(view) && this._viewGiven(String(view.key)) && this.viewChanged && this.saveLevel !== null;
+    }
+
+    _viewGiven(key) {
+        const named = this.query.view?.id;
+        const given = this.view._givenView;
+        return key !== this.view._awaitedView && (named == null || named === "" || String(named) === key)
+            && (!given || given === key);
     }
 
     get _filterUnopened() {
@@ -2101,7 +2157,12 @@ export class ListHead {
         if (target.closest("[data-filter-undo]")) {
             const kept = this._undoKept;
             this._hideUndo();
-            if (kept) this._query(kept);
+            if (kept) {
+                // The set comes back as it was opened, with its revision.
+                const {opened, ...patch} = kept;
+                this.view._openedFilter = opened;
+                this._query(patch);
+            }
             return;
         }
         // R6 / C440 (VL-105): the view's own reset, beside «Сохранить».
@@ -2333,7 +2394,9 @@ export class ListHead {
         const allowed = this.view.sfEmit?.("display-change", {kind, previous: this.kind}, {cancelable: true});
         if (allowed === false) return this.render();
         this.view.setAttribute("data-display", kind);
-        const view = {id: this.currentView?.key ?? null, type: kind};
+        // A view that is gone keeps its name in the query: the first one drawn
+        // in its place is not opened by a change of the kind.
+        const view = {id: this.query.view?.id || (this.currentView?.key ?? null), type: kind};
         if (typeof this.view.switchLayout !== "function") return this._query({view});
         // The query names the kind, then the view swaps its layout and asks
         // the host once, with the layout's own query (a board's lane window).
@@ -2751,8 +2814,10 @@ export class ListHead {
         const open = this.openFilter;
         const unsaved = open ? this.changed : this.anyCondition;
         if (!quiet && unsaved && String(open?.id ?? "") !== String(item.id)) {
-            this._showUndo({saved_filter: open ? String(open.id) : null, filters_chosen: [...this.allChosen], filters: copy(this.filters)});
+            this._showUndo({opened: this.openedFilter, saved_filter: open ? String(open.id) : null, filters_chosen: [...this.allChosen], filters: copy(this.filters)});
         }
+        // Chosen again, it is opened anew, with what the list holds now.
+        if (this.openedFilter && !sameSet(item, this.openedFilter)) this.view._openedFilter = null;
         this._query({saved_filter: String(item.id), filters_chosen: Array.isArray(item.fields) ? item.fields.map(String) : Object.keys(item.filters ?? {}), filters: copy(item.filters ?? {})});
         if (this.open?.kind === "filter") this._renderOpen();
     }

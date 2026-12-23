@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.53.8",
+      "recorded_on": "2026-12-23",
+      "change": "patch",
+      "consumer": "A saved filter is kept as it was opened (fields, conditions, revision): «Сохранить» compares with that copy and sends its revision, so a filter another tab changed meanwhile answers a conflict instead of being written over. A condition the page or the host added on a field the list does not describe is not written into the filter, and an own condition is not lost when a view hides its field. A changed filter can be saved after one failed answer. The first view is not written in place of an open one that is gone. A filter listed with neither fields nor conditions is never written over. The copy is kept beside the list's query in the history entry (sfView[<list key>].opened_filter). Nothing to change for a host.",
+      "summary": "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _noteViewGiven; js/head.js openedSet, sameSet, changed, savable, _writeFilter, _viewGiven. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new).",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.53.7",
       "recorded_on": "2026-12-23",
       "change": "patch",
