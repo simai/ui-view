@@ -139,9 +139,15 @@ try {
       const chip = page.locator('#t .sf-tag').first();
       await chip.waitFor({state: 'visible'});
       await chip.click();
-      await page.locator('.sf-table-context-menu').getByText('Новый', {exact: true}).first().click();
+      // The option's own box: a press on its words ticks nothing
+      // (desk, 2026-12-23); that it is ticked the chip says below.
+      const before = (await chip.innerText()).trim();
+      const option = page.locator('.sf-table-context-menu div').filter({has: page.locator('sf-checkbox')}).filter({hasText: /^\s*Новый\s*$/u}).last();
+      await option.locator('.sf-checkbox-box').click();
       await page.locator('.sf-table-context-menu').getByRole('button', {name: /^Применить/u}).click();
       await page.waitForTimeout(500);
+      const after = (await chip.innerText()).trim();
+      if (after === before) fail('the chip says the condition', after);
       const save = page.locator('#t .sf-table-toolbar').getByRole('button', {name: 'Сохранить', exact: true});
       const offered = await save.count();
       await shot('condition');
@@ -153,7 +159,7 @@ try {
       if (wanted && JSON.stringify(saves.slice(-1).map((one) => one.intent)) !== JSON.stringify(wanted)) fail('the save the host got', saves);
       if (!keeps && saves.length) fail('a save reached the host', saves);
       if (wanted && await save.count()) fail('«Сохранить» stays after the save');
-      results.push({tag, tabs, offered, saves: saves.map((one) => one.intent)});
+      results.push({tag, tabs, chip: [before, after], offered, saves: saves.map((one) => one.intent)});
     } catch (error) { fail('the walk stopped', String(error.message).split('\n').slice(0, 2).join(' ')); }
     if (errors.length) fail('console', errors.slice(0, 2));
     await context.close();

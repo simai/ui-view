@@ -23,6 +23,7 @@
 // - gone, gone-kind, gone-refused: the open view was deleted elsewhere, then a
 //   search, a change of the kind, a view that would not open;
 // - view-tab, view-tab-own, view-tab-density: another tab changed the open view;
+// - pages, pages-view: two real pages on one host, both by presses;
 // - page, scope: a condition the page, the host added;
 // - reload, undo: changed, then a reload or «Вернуть» with one failed answer;
 // - own, shared, menu, cards, twice, moved: a filter opened well is written;
@@ -72,8 +73,10 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   var COLS=[{key:'title',label:'Сотрудник',role:'title'},{key:'status',label:'Состояние',property_type:'choice',options:ST},{key:'city',label:'Город'},{key:'day',label:'День',property_type:'date'}];
   var ROWS=[1,2,3,4,5,6].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Сотрудник '+i,status:ST[i%2].value,city:'Город '+i,day:new Date().toISOString().slice(0,10)}});
   var NEW={operator:'in',values:['new']},UFA={operator:'contains',value:'Уфа'},PAY={operator:'gt',value:'100'};
-  var kept=JSON.parse(sessionStorage.getItem('host')||'null');
-  var S=window.S=kept||{mode:${JSON.stringify(mode)},log:[],opened:'all',filters:[
+  var MODE=${JSON.stringify(mode)},store=MODE.pages?localStorage:sessionStorage;
+  var kept=JSON.parse(store.getItem('host')||'null');
+  if(kept&&MODE.pages){kept.log=[];kept.opened='all'}
+  var S=window.S=kept||{mode:MODE,log:[],opened:'all',filters:[
     {id:'f-new',name:'Новые',kind:'own',mine:true,revision:1,fields:['status','city'],filters:{status:NEW}},
     {id:'f-ufa',name:'Новые из Уфы',kind:'own',mine:true,revision:1,fields:['status','city'],filters:{status:NEW,city:UFA}},
     {id:'f-empty',name:'Пустой',kind:'own',mine:true,revision:1,fields:[],filters:{}},
@@ -82,12 +85,14 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
    views:[{key:'all',label:'Все',level:'shared',revision:1,settings:{filter_fields:['status','city']},layout:{columns:COLS}},
     {key:'team',label:'Команда',level:'shared',revision:1,settings:{filter_fields:['status','owner']},layout:{columns:COLS.slice(0,3)}},
     {key:'mine',label:'Мой вид',level:'personal',revision:1,settings:{filter_fields:['status']},layout:{columns:COLS.slice(0,2)}}]};
-  var keep=window.keep=function(){sessionStorage.setItem('host',JSON.stringify(S))};
+  var keep=window.keep=function(){store.setItem('host',JSON.stringify(S))};
+  // Two pages, one host: what the other page wrote is there at every call.
+  var meet=function(){if(!MODE.pages)return;var now=JSON.parse(store.getItem('host')||'null');if(now){S.filters=now.filters;S.views=now.views}};
   var say=function(a){keep();return Promise.resolve(copy(a))};
   var listed=function(){return copy(S.filters).map(function(f){if(f.id===S.mode.blank){f.fields=[];f.filters={}}if(S.mode.norev)delete f.revision;return f})};
   var port={version:'1.18.0',capabilities:['row-actions','saved-filters','saved-views','shared-saved-views'],
     describe:function(){return {fields:FIELDS,layouts:['table','cards'],permissions:{share_views:true,share_filters:true}}},
-    raise:function(intent,p){p=copy(p||{});S.log.push({intent:intent,payload:p});
+    raise:function(intent,p){meet();p=copy(p||{});S.log.push({intent:intent,payload:p});
       if(intent==='query.change'){var q=p.query||{};
         if(S.mode.down>0){S.mode.down-=1;return say({answer:'unavailable'})}
         if(S.mode.blank&&q.saved_filter===S.mode.blank)return say({answer:'refused',reason:'filter_denied',message:'Фильтр использует поля, которые вам недоступны',sequence:p.sequence});
@@ -130,6 +135,13 @@ const SCENES = {
     views: [['view.save_shared', 'team', ['title'], ['status'], 1], ['view.save_shared', 'team', ['title'], ['status'], 7]]},
   'view-tab-density': {walk: async (u) => { await u.view('Команда'); await u.page.evaluate(otherView, 'team'); await u.density(); await u.viewSave('denser rows'); await u.said(null); await u.toasts(); await u.viewSave('again, after the conflict'); },
     views: [['view.save_shared', 'team', ['title', 'status', 'city'], ['status', 'owner'], 1], ['view.save_shared', 'team', ['title', 'status', 'city'], ['status', 'owner'], 7]]},
+  pages: {mode: {pages: true}, walk: async (u) => { await u.pick('Новые из Уфы'); const b = await u.second(); await b.pick('Новые из Уфы'); await b.drop('city'); await b.save('in the second page');
+    u.check('the second page wrote it', text(await b.writes()) === text([set('f-ufa', ['status'], {status: NEW})]), await b.writes());
+    await u.front(); await u.search(); await u.noSave('only the second page changed it'); await u.add('Владелец'); await u.save('its own change'); await u.said(null); await u.toasts(); await u.save('again, after the conflict'); },
+    updates: [1, 2].map((revision) => set('f-ufa', ['status', 'city', 'owner'], {status: NEW, city: UFA}, revision))},
+  'pages-view': {mode: {pages: true}, walk: async (u) => { await u.view('Команда'); const b = await u.second(); await b.view('Команда'); await b.drop('owner'); await b.viewSave('in the second page');
+    await u.front(); await u.search(); await u.noViewSave('only the second page changed the view'); await u.drop('status'); await u.viewSave('its own change'); await u.said(null); await u.toasts(); await u.viewSave('again, after the conflict'); },
+    views: [1, 2].map((revision) => ['view.save_shared', 'team', ['title', 'status', 'city'], ['owner'], revision])},
   'view-over': {walk: async (u) => { await u.pick('Новые из Уфы'); await u.view('Команда'); await u.save('under another view', false); },
     updates: [set('f-ufa', ['status', 'owner', 'city'], {status: NEW, city: UFA})], optional: true},
   gone: {walk: async (u) => { await u.view('Команда'); await u.page.evaluate(gone, 'team'); await u.search(); await u.noViewSave('the view is gone'); }},
@@ -172,6 +184,7 @@ const browser = await chromium.launch(process.env.PROBE_CHANNEL
 try {
   for (const [name, scene] of Object.entries(SCENES)) for (const stand of STANDS) for (let load = 1; load <= stand.loads; load += 1) {
     if (only && !only.includes(name)) continue;
+    if (process.env.STAND && process.env.STAND !== `${stand.width}-${stand.theme}-${load}`) continue;
     const at = `${name} ${stand.width} ${stand.theme} load ${load}`;
     const check = (what, ok, got = null) => { checks += 1; if (!ok) failures.push({scene: at, check: what, got}); };
     const phone = stand.width < 600;
@@ -184,9 +197,10 @@ try {
       const type = TYPES[extname(target)] ?? 'application/octet-stream';
       return route.fulfill({status: 200, contentType: /^(text|application\/json)/u.test(type) ? `${type}; charset=utf-8` : type, body: readFileSync(target)});
     });
+    const errors = [];
+    const uiOf = async (name) => {
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
-    const errors = [];
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
     page.on('console', (message) => {
       if (message.type() === 'error' || (message.type() === 'warning' && !/preload/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
@@ -206,8 +220,10 @@ try {
     const press = async (css) => { await seen(css).first().click(); await wait(600); };
     const pressed = async (button, what, must) => { const on = await button.count() > 0 && await button.first().isEnabled(); if (must !== false) check(`«Сохранить»: ${what}`, on); if (on) { await button.first().click(); await wait(500); } };
     const ui = {page, wait, press, check,
-      writes: () => page.evaluate(() => window.S.log.filter((one) => one.intent === 'filter.update')),
-      said: async (words) => { const toast = seen('.sf-toast'); check(`it is said: ${words ?? 'a conflict'}`, await toast.count() > 0 && (!words || (await page.locator('body').innerText()).includes(words)), await toast.allInnerTexts()); await shot('said'); },
+      writes: () => page.evaluate(() => window.S.log.filter((one) => one.intent === 'filter.update').map((one) => one.payload)),
+      front: () => page.bringToFront(), shot, ready,
+      second: async () => { const other = await uiOf(`${name}-second`); await other.page.goto('http://probe.test/'); await other.ready(); return other; },
+      said: async (words) => { const toast = seen('.sf-toast'); check(`it is said: ${words ?? 'a conflict'}`, words ? (await page.locator('body').innerText()).includes(words) : await toast.count() > 0, await toast.allInnerTexts()); await shot('said'); },
       condition: async (key, value) => { await press(`#v .sf-view-head-fields [data-field="${key}"] button, #v .sf-view-head-fields button[data-field="${key}"]`); await seen('.sf-view-head-panel input, .sf-filter-window input, [data-sf-filter-window] input').last().fill(value); await page.getByRole('button', {name: 'Применить'}).filter({visible: true}).last().click(); await wait(700); await close(); },
       mode: (patch) => page.evaluate((next) => { Object.assign(window.S.mode, next); window.keep(); }, patch),
       toasts: async () => { for (const one of await page.locator('.sf-toast .sf-button-close').all()) await one.click({timeout: 1000}).catch(() => {}); await wait(200); },
@@ -233,9 +249,13 @@ try {
       noViewSave: async (what) => { await zone(); check(`no «Сохранить» of a view: ${what}`, await viewButton.count() === 0); await shot('no-save'); await pressed(viewButton, what, false); },
       menuSave: async (id) => { await openWindow(); await press(`button[data-saved-menu="${id}"], [data-saved-menu="${id}"] button`); const item = page.getByRole(phone ? 'button' : 'menuitem', {name: 'Обновить'}).filter({visible: true}).last(); const on = await item.isEnabled(); check('«Обновить» of the open filter', on); await shot('menu'); if (on) { await item.click(); await wait(500); } await close(); },
     };
+    return ui;
+    };
+    const ui = await uiOf(name);
+    const {page, shot} = ui;
     try {
       await page.goto('http://probe.test/');
-      await ready();
+      await ui.ready();
       await scene.walk(ui);
       await shot('end');
       const log = await page.evaluate(() => window.S.log);
