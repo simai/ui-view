@@ -8,7 +8,8 @@
 // the line over the record stays empty; what was typed stays; the same words
 // go with the next save that is applied.
 // So do the words of a refusal for the reason (reason_required) of a host that
-// announces no change-reason: the card has no field for one.
+// announces no change-reason: the card has no field for one; and of a refusal
+// with a message and no field named, of a group save as of the whole one.
 // A refusal of a field the form does not draw (its condition is false; hidden by
 // the arrangement) is said there too, after the host's own sentence, with no
 // «Ошибок: 1» beside it; of a field in a section not open, by the field's name.
@@ -26,6 +27,7 @@ const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'tex
 const FAILED = 'Не удалось сохранить';
 const SAID = 'Сервер не ответил, повторите позже';
 const WHY = 'Изменение закрытой сделки требует пояснения';
+const CLOSED = 'Период закрыт';
 const page$ = (theme) => `<!doctype html><html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><title>save answer</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
 <script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
@@ -115,7 +117,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   const FORMS = {whole: {mode: 'edit'}, group: {edit: 'group'}, panel: {panel: '', open: '', mode: 'edit'}, window: {edit: 'group+quick'}};
   for (const [form, attributes] of Object.entries(FORMS)) {
     for (const [answer, words] of [[{answer: 'unavailable'}, FAILED], [{answer: 'unavailable', message: SAID}, SAID], ['throw', FAILED],
-      [{answer: 'refused', reason: 'reason_required', message: WHY}, WHY]]) {
+      [{answer: 'refused', reason: 'reason_required', message: WHY}, WHY], [{answer: 'refused', reason: 'locked', message: CLOSED}, CLOSED]]) {
       const what = `${form}, ${answer === 'throw' ? 'the host throws' : answer.answer === 'refused' ? `refused ${answer.reason}` : answer.message ? 'unavailable with words' : 'unavailable'}`;
       const page = await open(attributes, answer);
       try {

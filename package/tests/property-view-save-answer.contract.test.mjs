@@ -133,6 +133,21 @@ test('a refusal of a field that is not drawn is said beside Save, after the host
   }
 });
 
+test('a refusal with a message and no field: group.save says it beside Save as record.save does, the entry stays', async () => {
+  for (const more of [{}, {errors: {}}, {reason: 'locked'}]) {
+    const [whole, group] = [false, true].map((own) => card({answer: 'refused', message: 'The period is closed', ...more}, {group: own}));
+    for (const one of [whole, group]) {
+      await save(one);
+      assert.equal(one.conflict, 'The period is closed');
+      assert.equal(one.errors.size, 0);
+      assert.deepEqual([...one.changed], [['name', 'b']]);
+    }
+    assert.ok(group.editing, 'the group stays open');
+  }
+  // A group sf-form draws says it in the card's foot: the form has no place for it.
+  assert.match(template, /const conflict = context\.editing && context\.formEdit && context\.conflict;/u);
+});
+
 test('what a drawn field says is not said twice', async () => {
   assert.deepEqual(await refusal({name: 'Too short'}, {message: 'Not saved.'}), {at: ['name'], said: null});
   assert.deepEqual(await refusal({}, {message: 'Not saved.'}), {at: [], said: 'Not saved.'});
