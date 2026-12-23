@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// sf-view-properties: what a save is told is read where the person pressed it.
+// A long form (40 fields) open whole, one group of it in place, the same record
+// in a panel, and one value in its window; scrolled to Save, pressed for real.
+// The words of a save nobody answered (unavailable with and without a message,
+// and a host that throws) stand beside Save, on screen, once on the page, and
+// the line over the record stays empty; what was typed stays; the same words
+// go with the next save that is applied.
+// 1440 light, 768 dark and 390 light, each scene in a fresh page.
+import {createServer} from 'node:http';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {extname, join, resolve} from 'node:path';
+import {chromium} from 'playwright';
+
+if (!process.argv[2]) throw new Error('Build output root is required');
+const out = resolve(process.argv[2]);
+const MOUNT = {core: 'core/core', rule: 'core/rule', component: 'component/component', utility: 'utility/utility', smart: 'smart/smart'};
+const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
+const FAILED = 'Не удалось сохранить';
+const SAID = 'Сервер не ответил, повторите позже';
+const page$ = (theme) => `<!doctype html><html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><title>save answer</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
+<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
+<script src="/distr/core/lang/ru.js"></script><script src="/distr/core/js/core.js"></script></head>
+<body style="margin:0;padding:16px"></body></html>`;
+let theme = 'light';
+const server = createServer((request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+  if (path === '/') {
+    response.writeHead(200, {'content-type': 'text/html; charset=utf-8'});
+    return response.end(page$(theme));
+  }
+  const [, product, rest] = path.match(/^\/distr\/([^/]+)\/(.+)$/u) ?? [];
+  const file = MOUNT[product] ? join(out, MOUNT[product], rest) : '';
+  if (!file || !existsSync(file) || statSync(file).isDirectory()) {
+    response.writeHead(404);
+    return response.end();
+  }
+  response.writeHead(200, {'content-type': `${TYPES[extname(file)] ?? 'application/octet-stream'}; charset=utf-8`});
+  return response.end(readFileSync(file));
+}).listen(0, '127.0.0.1');
+await new Promise((done) => server.once('listening', done));
+
+const failures = [];
+let checks = 0;
+const browser = await chromium.launch({headless: true, channel: process.env.PROBE_CHANNEL || undefined, ignoreDefaultArgs: ['--hide-scrollbars']});
+
+for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, {width: 390, theme: 'light'}]) {
+  const at = `${view.width} ${view.theme}`;
+  const check = (what, ok, got = '') => {
+    checks += 1;
+    if (!ok) failures.push(`${at}: ${what}${got === '' ? '' : ` -- ${JSON.stringify(got)}`}`);
+  };
+  theme = view.theme;
+  const open = async (attributes, answer) => {
+    const page = await browser.newPage({viewport: {width: view.width, height: 800}});
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', (error) => failures.push(`${at}: page error ${error.message}`));
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.evaluate(async ({attributes, answer}) => {
+      await window.SF?.Loader?.ensure?.(['sf-view-properties']);
+      await customElements.whenDefined('sf-view-properties');
+      const fields = Array.from({length: 40}, (_, n) => ({key: `f${n}`, label: `Поле ${n}`, propertyType: 'string', value: `значение ${n}`}));
+      const record = {record_id: 'r1', revision: '1', actions: ['record.edit'],
+        sections: [{key: 'm', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields}]}]};
+      const card = document.createElement('sf-view-properties');
+      for (const [name, value] of Object.entries({'record-id': 'r1', collection: 'c', ...attributes})) card.setAttribute(name, value);
+      card.style.display = 'block';
+      document.body.append(card);
+      window.answer = answer;
+      window.saves = 0;
+      card.setHostPort({version: '1.23.0', capabilities: [], async raise(intent) {
+        if (intent === 'record.load') return {answer: 'applied', record};
+        if (!/save/u.test(intent)) return {answer: 'applied', items: []};
+        window.saves += 1;
+        if (window.answer === 'throw') throw new Error('Нет связи');
+        return window.answer ?? {answer: 'applied', record: {...record, revision: '2'}};
+      }});
+    }, {attributes, answer});
+    await page.locator('[data-field]:visible, [data-quick]:visible').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600);
+    return page;
+  };
+  // Where the words stand: on screen, beside the pressed Save, once on the page.
+  const read = (page, words, action) => page.evaluate(({words, action}) => {
+    const visible = (node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+    const all = [];
+    const walk = (from) => {
+      for (const node of from.querySelectorAll('*')) {
+        if (node.shadowRoot) walk(node.shadowRoot);
+        if (visible(node) && [...node.childNodes].some((one) => one.nodeType === 3 && one.data.includes(words))) all.push(node);
+      }
+    };
+    walk(document);
+    const line = all[0];
+    const box = line?.getBoundingClientRect();
+    const save = [...document.querySelectorAll(`[data-action="${action}"]`)].filter(visible).at(-1)?.getBoundingClientRect();
+    return {times: all.length, role: line?.closest('[role]')?.getAttribute('role') ?? null,
+      onScreen: Boolean(box) && box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth,
+      fromSave: box && save ? Math.round(Math.max(0, box.top - save.bottom, save.top - box.bottom)) : null,
+      top: [...document.querySelectorAll('.sf-property-view-status')].filter(visible).map((node) => node.textContent.trim()).join()};
+  }, {words, action});
+  const FORMS = {whole: {mode: 'edit'}, group: {edit: 'group'}, panel: {panel: '', open: '', mode: 'edit'}, window: {edit: 'group+quick'}};
+  for (const [form, attributes] of Object.entries(FORMS)) {
+    for (const [answer, words] of [[{answer: 'unavailable'}, FAILED], [{answer: 'unavailable', message: SAID}, SAID], ['throw', 'Нет связи']]) {
+      const what = `${form}, ${answer === 'throw' ? 'the host throws' : answer.message ? 'unavailable with words' : 'unavailable'}`;
+      const page = await open(attributes, answer);
+      try {
+        if (form === 'group') await page.locator('sf-view-properties [data-action="edit"]:visible, sf-view-properties .sf-property-view-edit:visible').first().click();
+        if (form === 'window') await page.locator('[data-quick="f39"]').click();
+        await page.waitForTimeout(700);
+        const input = page.locator(form === 'window' ? '[data-quick-editor="f39"] input' : form === 'group' ? '[data-group="g"] input' : '[data-field="f39"] input').last();
+        await input.click();
+        await page.keyboard.type(' слово');
+        const action = form === 'window' ? 'quick-save' : 'save';
+        const save = page.locator(form === 'group' ? '[data-group="g"]' : 'body').getByRole('button', {name: 'Сохранить'}).filter({visible: true}).last();
+        await save.click();
+        await page.waitForTimeout(600);
+        const got = await read(page, words, action);
+        check(`${what}: once, on screen, the line over the record empty`, got.times === 1 && got.onScreen && got.top === '', got);
+        // sf-form draws its own Save, so only the card's own bars are measured to.
+        if (form !== 'group') check(`${what}: beside Save, an alert`, got.fromSave !== null && got.fromSave <= 24 && got.role === 'alert', got);
+        check(`${what}: the entry stays`, /слово/u.test(await input.inputValue()));
+        if (process.env.PROBE_SHOTS) await page.screenshot({path: join(process.env.PROBE_SHOTS, `save-answer-${form}-${answer === 'throw' ? 'throws' : answer.message ? 'words' : 'plain'}-${view.width}.png`)});
+        await page.evaluate(() => { window.answer = null; });
+        await save.click();
+        await page.waitForTimeout(600);
+        check(`${what}: gone once the save is applied`, (await read(page, words, action)).times === 0 && await page.evaluate(() => window.saves) === 2);
+      } catch (error) { failures.push(`${at}: ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
+      await page.close();
+    }
+  }
+}
+await browser.close();
+server.close();
+console.log(JSON.stringify({checks, failed: failures.length}));
+if (failures.length) {
+  console.error(failures.join('\n'));
+  process.exit(1);
+}

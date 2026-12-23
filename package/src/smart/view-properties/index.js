@@ -4880,8 +4880,7 @@ class SfPropertyView extends PropertyViewElement {
             this.requestComponentUpdate("errors");
             return answer;
         }
-        this._setState("error", answer.message || pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this));
-        return answer;
+        return this._saveUnanswered(answer);
     }
 
     // A surface open all at once saves the whole object: a create makes it
@@ -4978,7 +4977,19 @@ class SfPropertyView extends PropertyViewElement {
             this.requestComponentUpdate("errors");
             return answer;
         }
-        this._setState("error", answer.message || pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this));
+        return this._saveUnanswered(answer);
+    }
+
+    // Nothing was saved and nobody said why: the host did not answer, or it
+    // said it cannot. The words stand where a conflict's do, beside Save, and
+    // not in the line over the record: under a long form that line is out of
+    // sight, and the save looked as if nothing had been pressed. The state
+    // event carries them as before.
+    _saveUnanswered(answer) {
+        const words = answer.message || pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+        this._setState("error", words);
+        this.message = "";
+        this.conflict = words;
         return answer;
     }
 
@@ -4996,6 +5007,7 @@ class SfPropertyView extends PropertyViewElement {
         const confirm = answer?.confirm;
         if (answer?.answer !== "refused" || answer.reason !== "confirm_required"
             || !confirm || typeof confirm.digest !== "string" || !confirm.digest) return false;
+        this.conflict = null;
         this.confirmation = {
             text: String(confirm.summary || answer.message || ""),
             digest: confirm.digest,
@@ -5134,6 +5146,7 @@ class SfPropertyView extends PropertyViewElement {
     // under the field.
     _refusedForReason(answer) {
         if (answer?.answer !== "refused" || !["reason_required", "reason_invalid"].includes(answer.reason)) return false;
+        this.conflict = null;
         this._showReasonError(answer.message || pageText(PROPERTY_VIEW_TEXT,
             answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
         return true;

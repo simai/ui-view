@@ -38,6 +38,10 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   only. A row that offers nothing no longer draws a «≡» that opens nothing.
   Cards always offer «Открыть» and keep their «⋯». Contract test and probe
   `row-menu-button`.
+- `sf-view-properties` 1.40.3: a save the server did not answer is said beside
+  Save, where a conflict stands, not in the line over the record, which is out
+  of sight under a long form. Contract test and probe
+  `property-view-save-answer`.
 
 ## 1.28.4 — 2026-12-24
 

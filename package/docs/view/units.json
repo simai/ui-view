@@ -1049,6 +1049,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.40.3",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "A save the host did not answer (unavailable, or a raise that throws) is said beside Save, where a conflict stands, and no longer in the line over the record, out of sight under a long form. The sf-view-properties-state event carries the same words. Nothing to change for a host.",
+      "summary": "index.js _saveUnanswered; _askedToConfirm and _refusedForReason take the last answer's words away. Contract test and probe property-view-save-answer (new).",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.40.2",
       "recorded_on": "2026-12-22",
       "change": "patch",

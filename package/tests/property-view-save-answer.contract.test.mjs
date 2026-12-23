@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
+import test from 'node:test';
+import {fileURLToPath} from 'node:url';
+import {fieldConditions} from '../src/smart/view-properties/js/conditions.js';
+
+// What a save of the record card is told, and where the card says it: beside
+// Save, where a conflict stands, never in the line over the record, which is
+// out of sight under a long form. Looked at in a browser:
+// tests/browser/property-view-save-answer.browser.mjs.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(resolve(root, 'src/smart/view-properties', path), 'utf8');
+const source = read('index.js');
+const template = read('js/templates/default.js');
+const method = (head) => {
+  const at = source.indexOf(`\n    ${head} {\n`);
+  assert.ok(at >= 0, head);
+  return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
+};
+const WORDS = {saveFailedText: 'The save failed'};
+// The card's own save, over a card without a page.
+const Card = new Function('pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', `return class {
+${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "")',
+    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)',
+    '_takeRefusal(answer)', 'visible(entries, {conditions = true} = {})', 'fieldValues()', 'get errorList()',
+    ...(source.includes('_saveUnanswered(answer) {') ? ['_saveUnanswered(answer)'] : []),
+    ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : [])].map(method).join('\n')}
+}`)((_pack, key) => WORDS[key] ?? key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, fieldConditions, {});
+
+const FIELDS = [{key: 'name', label: 'Name', value: 'a'}, {key: 'kind', label: 'Kind', value: 'x'},
+  {key: 'hid', label: 'Hidden', when: {visible: {field: 'kind', op: 'eq', value: 'y'}}}, {key: 'away', label: 'Away', hidden: true}, {key: 'seldom', label: 'Seldom', rare: true}];
+function card(answer, {group = false, sections = [{key: 's', groups: [{key: 'g', fields: FIELDS}]}], ...own} = {}) {
+  const attributes = new Map();
+  const events = [];
+  return Object.assign(new Card(), {
+    events, attributes, sections, unplaced: [], showRare: false, selectedSection: 's', sectionsFeed: false,
+    openAll: !group, editing: group ? {section: 's', group: 'g'} : null, quick: null, mode: 'edit', recordId: 'r1', collection: 'c',
+    record: {revision: '1'}, changed: new Map([['name', 'b']]), errors: new Map(), inputErrors: new Map(), conflict: null, message: '',
+    epoch: 0, isConnected: true, saveKeys: {pending: () => false}, reasonOpen: false,
+    conflictText: 'The record changed; read it again',
+    hostPort: {raise: async () => { if (answer instanceof Error) throw answer; return answer; }},
+    setAttribute: (name, value) => attributes.set(name, value), getAttribute: (name) => attributes.get(name) ?? null,
+    dispatchEvent: (event) => events.push(event), requestComponentUpdate() {}, _missingRequired: () => new Map(),
+    _savedValues: () => ({name: 'b'}), _checkReason: () => true, _reasonPayload: () => ({}), _formOf: () => null,
+    _withClientKey: (_intent, payload) => ({payload, clientKey: null}), _raiseSave(...rest) { return this._raise(...rest); },
+    _rereadAfterConflict: async () => {}, _showReasonError(words) { this.reasonError = words; }, ...own,
+  });
+}
+const save = (one) => (one.openAll ? one.saveAll() : one.saveGroup());
+
+for (const group of [false, true]) {
+  const what = group ? 'a group in place' : 'the whole form';
+  test(`${what}: a save nobody answered is said beside Save, not over the record`, async () => {
+    for (const [answer, words] of [[{answer: 'unavailable'}, 'The save failed'], [{answer: 'unavailable', message: 'The server did not answer'}, 'The server did not answer'],
+      [new Error('No connection'), 'No connection']]) {
+      const one = card(answer, {group});
+      await save(one);
+      assert.equal(one.conflict, words);
+      assert.equal(one.message, '', 'the line over the record stays empty: said once');
+      assert.equal(one.attributes.get('data-state'), 'error');
+      assert.equal(one.events.at(-1).detail.message, words, 'the state event says it as before');
+      assert.deepEqual([...one.changed], [['name', 'b']], 'the entries stay');
+    }
+  });
+
+  test(`${what}: the next answer takes the words away`, async () => {
+    const digest = {answer: 'refused', reason: 'confirm_required', confirm: {digest: 'd', summary: 'Sure?'}};
+    for (const answer of [digest, {answer: 'refused', reason: 'reason_required'}]) {
+      const one = card(answer, {group, conflict: 'The server did not answer'});
+      await save(one);
+      assert.equal(one.conflict, null, answer.reason);
+    }
+  });
+}
+
+test('both bars and the one-value window draw that place, as an alert', () => {
+  assert.equal(template.match(/sf-property-view-conflict color-error" role="alert">\$\{context\.conflict\}/gu)?.length, 3);
+  assert.match(template, /const conflict = open && !error \? context\.conflict : null;/u);
+});
+
+test('the version: sf-view-properties 1.40.3 (patch), journalled', () => {
+  const [component, manifest] = ['component.json', 'smart.manifest.json'].map((name) => JSON.parse(read(name)));
+  assert.equal(component['x-history'].find((one) => one.version === '1.40.3')?.kind, 'patch');
+  for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+    assert.ok(list.some((one) => one.from === '1.40.2' && one.to === '1.40.3'));
+  }
+});
