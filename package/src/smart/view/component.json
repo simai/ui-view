@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.53.4",
+  "version": "1.53.5",
   "x-history": [
+    {
+      "version": "1.53.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-23",
+      "consumer": "A query the host refuses (answer refused, not for access) no longer offers «Повторить» under «Попробуйте ещё раз»: the host's message, or «Запрос не выполнен», with «Измените поиск или фильтры», or «Обратитесь к администратору» where nothing is set. unavailable and a broken call keep the retry. Nothing to change for a host: answer unavailable, not refused, for what may pass by itself (Larena).",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
     {
       "version": "1.53.4",
       "kind": "patch",
@@ -2594,6 +2601,13 @@
           "to": "1.53.4",
           "changes": [
             "js/head.js strayConditions, clearable; _renderFields draws «Очистить» by clearable and, with a saved filter open, before any field is known; the press deletes the conditions on undescribed fields and sends filters_chosen without them. Contract test and probe view-head-clear-refused-filter (new)."
+          ]
+        },
+        {
+          "from": "1.53.4",
+          "to": "1.53.5",
+          "changes": [
+            "index.js _queryDeclined, _errorContext (emptyContext refused, hint, for the table and js/cards.js); words state-refused-change and state-refused-ask (en, ru). Contract test and probe view-refusal-no-retry (new)."
           ]
         }
       ]

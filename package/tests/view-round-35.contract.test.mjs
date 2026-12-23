@@ -265,8 +265,9 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // port 1.18.0 to 1.53.0, desk note N3 (a conflict's list without the open set) to 1.53.1.
   // The toolbar's two rows moved them on to 1.53.2 and 1.45.5 (table-toolbar-two-rows),
   // «Сохранить» only where the host keeps views to 1.45.6,
-  // «Сбросить» to the default columns to 1.53.3 and 1.45.7, «Очистить» after a refused filter to 1.53.4.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.53.4'], ['view-table', '1.44.0', '1.45.7']]) {
+  // «Сбросить» to the default columns to 1.53.3 and 1.45.7, «Очистить» after a refused filter to 1.53.4,
+  // no retry under a refusal to 1.53.5 and 1.45.8.
+  for (const [folder, version, current] of [['view', '1.50.0', '1.53.5'], ['view-table', '1.44.0', '1.45.8']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);

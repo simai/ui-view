@@ -289,7 +289,7 @@ class SfViewCards extends CardsElement {
         this.requestComponentUpdate("current");
     }
 
-    /** Why the list is empty or failed, as sf-view knows it: {kind: no-data|nothing-found|no-access|error, message?}. */
+    /** Why the list is empty or failed, as sf-view knows it: {kind: no-data|nothing-found|no-access|error, message?}; an error the host refused also {refused: true, hint}: no «Повторить». */
     get emptyContext() { return this._empty; }
 
     set emptyContext(value) {

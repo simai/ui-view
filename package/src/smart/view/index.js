@@ -3125,8 +3125,7 @@ class SfDataView extends DataViewElement {
         // A load the person caused -- a search or a filter they set -- that
         // fails is an alert; any other failed load is said politely.
         if (this.table && state === "error") {
-            this.table.emptyContext = {caused: ["search", "filter"].includes(this._queryReason),
-                ...(this._queryMessage ? {message: this._queryMessage} : {})};
+            this.table.emptyContext = {caused: ["search", "filter"].includes(this._queryReason), ...this._errorContext()};
         }
         this.table?.setDataState?.(state);
         if (this.layoutKind === "cards") syncCardsState(this, state);
@@ -3142,6 +3141,17 @@ class SfDataView extends DataViewElement {
         this.dispatchEvent(new CustomEvent("sf-view-state", {
             bubbles: true, composed: true, detail: {state, message, instance_id: this.instanceId},
         }));
+    }
+
+    // What a list that could not come says: the host's sentence, and for a
+    // refused query what can help instead of a retry -- the same question
+    // brings the same refusal (Larena, 2026-12-23). A real failure
+    // (unavailable, a broken call) carries no hint and keeps «Повторить».
+    _errorContext() {
+        const message = this._queryMessage ? {message: this._queryMessage} : {};
+        if (!this._queryDeclined) return message;
+        const narrowed = String(this.query.search ?? "").trim() !== "" || hasValue(this.query.filters) || Boolean(this.query.saved_filter);
+        return {...message, refused: true, hint: pageText(DATA_VIEW_TEXT, narrowed ? "stateRefusedChange" : "stateRefusedAsk", this)};
     }
 
     // Why the list is empty, from what the view already knows (owner,
@@ -3212,6 +3222,7 @@ class SfDataView extends DataViewElement {
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
         if (!this.hostPort) {
             if (query) this._queryMessage = "";
+            if (query) this._queryDeclined = false;
             this._setState("error", pageText(DATA_VIEW_TEXT, "statePortNotConnected", this));
             this.notify(pageText(DATA_VIEW_TEXT, "noticePortNotConnected", this));
             return {answer: "unavailable", reason: "port-not-connected"};
@@ -3255,6 +3266,7 @@ class SfDataView extends DataViewElement {
             // Refused for access: «no access», without the toolbar. Refused for
             // the query: the query stays on screen to be corrected (isAccessRefusal).
             if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
+            if (query) this._queryDeclined = answer.answer === "refused" && !this._queryRefused;
             // The host's own sentence for a list it cannot give or will not
             // give (Larena, 2026-10-21: «Список готовится…» while a large
             // storage's read model is built). It is shown as the state's own
@@ -3345,6 +3357,7 @@ class SfDataView extends DataViewElement {
             const answer = {answer: "unavailable", reason: error?.message || "port-error"};
             if (query) {
                 this._queryMessage = "";
+                this._queryDeclined = false;
                 this._setState("error", pageText(DATA_VIEW_TEXT, "stateLoadFailed", this));
                 this.notify(pageText(DATA_VIEW_TEXT, "noticeLoadFailed", this), {code: answer.reason || ""});
             }

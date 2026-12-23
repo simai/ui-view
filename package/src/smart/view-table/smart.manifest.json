@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.45.7",
+  "version": "1.45.8",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3223,6 +3223,13 @@
         "changes": [
           "index.js resetColumnSettings(), forgetColumnSettings(), inView; onTableSettingsReset asks them; restoreColumnSettingsOnOpen and the state kept at the window's opening are gone; the preference's subscriber drops kept columns when the stored value no longer has them (_columnsKept). The filter window's own «Сбросить» is not changed. Probe and contract test table-column-reset (new)."
         ]
+      },
+      {
+        "from": "1.45.7",
+        "to": "1.45.8",
+        "changes": [
+          "index.js emptyBrick. Contract test and probe view-refusal-no-retry (new)."
+        ]
       }
     ]
   },
@@ -3232,7 +3239,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "7d95d9def85bb948daf07bf0109251408a9b2cccfbef741664f32b6914999ac4"
+        "sha256": "7ee625745059104c57cb5463f9b52a6350e8dc2950f4e297adb51a2aa6e58f1e"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

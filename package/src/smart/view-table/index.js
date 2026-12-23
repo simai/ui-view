@@ -8797,7 +8797,9 @@ class SfTable extends TableElement {
 
     // Why there are no rows, as a data view knows it: {kind: 'no-access' |
     // 'nothing-found' | 'no-data', reset: 'search' | 'filters' | 'both',
-    // headingLevel, message}. `message` is the host's own sentence for a list
+    // headingLevel, message, refused, hint}. `refused` (a failed state) says the
+    // host will not answer this query: no «Повторить», and `hint` under the
+    // title says what can help. `message` is the host's own sentence for a list
     // it refused or could not give; it is the brick's title, drawn as text. A table on its own knows only no data and could not load.
     get emptyContext() {
         return this._emptyContext;
@@ -8832,6 +8834,10 @@ class SfTable extends TableElement {
         const size = this.size === "1/2" ? "1/2" : "1";
         const headingLevel = String(context.headingLevel ?? 3);
         const message = typeof context.message === "string" ? context.message.trim() : "";
+        if (dataState === "error" && context.refused === true) {
+            return {kind: "error", size, headingLevel, title: message || this.getAttribute("error-text") || "", text: String(context.hint ?? ""),
+                live: context.caused ? "alert" : "auto", actions: []};
+        }
         if (dataState === "error") {
             return {kind: "error", size, headingLevel, title: message || this.getAttribute("error-text") || "", text: "", live: context.caused ? "alert" : "auto",
                 actions: [{id: "retry", text: this.text("retryText", "retry-text"), appearance: "outline"}]};

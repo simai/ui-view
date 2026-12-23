@@ -138,4 +138,4 @@ two (owner, 2026-11-22). Alone on a page the cards keep their bar.
 | `sf-view-cards-apply` | `{action, ids, scope}` | a host action on the selection or one card |
 | `sf-view-cards-create` | `{}` | «Создать» in an empty list |
 | `sf-view-cards-reset` | `{}` | «Сбросить фильтр» where nothing was found |
-| `sf-view-cards-refresh` | `{}` | «Повторить» after a failed load |
+| `sf-view-cards-refresh` | `{}` | «Повторить» after a failed load (not after a refused query, since 1.7.2) |

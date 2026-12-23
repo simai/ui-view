@@ -92,7 +92,7 @@ export function syncCardsState(view, state) {
     const cards = cardsOf(view);
     if (!cards || !state) return;
     if (state === "empty") cards.emptyContext = view._emptyContext();
-    else if (state === "error") cards.emptyContext = {kind: "error", ...(view._queryMessage ? {message: view._queryMessage} : {})};
+    else if (state === "error") cards.emptyContext = {kind: "error", ...view._errorContext()};
     else if (view._queryRefused) cards.emptyContext = {kind: "no-access", ...(view._queryMessage ? {message: view._queryMessage} : {})};
     // A «Показать ещё» that failed gives its button back.
     if (state !== "loading" && cards._loadingMore && view._answered) cards.records = view.records ?? [];

@@ -19,7 +19,8 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased
 
 Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
-change. `sf-view` 1.53.4, `sf-view-table` 1.45.7, `sf-view-properties`
+change. `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
+`sf-view-properties`
 1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`,
 `control/evidence/2026-12-22-view-properties-one-error`,
@@ -52,6 +53,12 @@ change. `sf-view` 1.53.4, `sf-view-table` 1.45.7, `sf-view-properties`
   it leaves the filter (C440) and takes those conditions too. A saved filter
   the host refused for a field could not be left (Larena). Contract test and
   probe `view-head-clear-refused-filter`.
+- `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2: a query the
+  host refused offers no «Повторить» and does not say «Попробуйте ещё раз»;
+  under the host's sentence stands «Измените поиск или фильтры», or
+  «Обратитесь к администратору» where nothing is set (Larena). `unavailable`
+  and a broken call keep the retry. Contract test and probe
+  `view-refusal-no-retry`.
 - `sf-view-properties` 1.40.2: a field's error is said once. A required field
   typed in and cleared said «Заполните поле» twice, the control's line and the
   card's (Larena). The control says it where it can; the card's line, in the

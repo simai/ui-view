@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.4",
+  "version": "1.53.5",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2237,6 +2237,13 @@
         "changes": [
           "js/head.js strayConditions, clearable; _renderFields draws «Очистить» by clearable and, with a saved filter open, before any field is known; the press deletes the conditions on undescribed fields and sends filters_chosen without them. Contract test and probe view-head-clear-refused-filter (new)."
         ]
+      },
+      {
+        "from": "1.53.4",
+        "to": "1.53.5",
+        "changes": [
+          "index.js _queryDeclined, _errorContext (emptyContext refused, hint, for the table and js/cards.js); words state-refused-change and state-refused-ask (en, ru). Contract test and probe view-refusal-no-retry (new)."
+        ]
       }
     ]
   },
@@ -2246,7 +2253,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "5c1f34e647f5305be882d74778b277e1ada767f5cce6eb6e5a462c929163d622"
+        "sha256": "8ba433b15e0576d54ac1073f865063493ac5329ffb9ed03e7d9d38651c44c534"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2254,7 +2261,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "19f8e0ee24396f226d5023cb2473f5354795987047f5e018e281d48efaef1cc9"
+        "sha256": "1852c0e553b69f86b4ad89c3eee6dbdba900f09b210edb169eafd0ff43474694"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2270,7 +2277,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "dec1af668385e45d4eb71530470344a7ea896dafcd1cb6cb38f77c0ece32c302"
+        "sha256": "10c3e48f39c063321266439d18ac580d28829876e6230dc4a60203ff72c34ea3"
       }
     ],
     "generated_runtime": []
