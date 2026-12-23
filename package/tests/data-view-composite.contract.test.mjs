@@ -9,6 +9,7 @@ import * as treeModel from '../src/smart/view/js/tree.js';
 import * as cardsWiring from '../src/smart/view/js/cards.js';
 // The calendar layout's side of the view (view/js/calendar.js), supplied the same way.
 import * as calendarAdapter from '../src/smart/view/js/calendar.js';
+import {conditionActive, openedLook, openedSet, sameFilters, sameSet} from '../src/smart/view/js/head.js';
 import {answerActions, settingSetters} from '../src/smart/view-table/js/manifest-actions.js';
 
 // What index.js imports since it is made from its component.json (standard
@@ -140,6 +141,7 @@ vm.runInNewContext(source, {
   ...treeModel,
   ...cardsWiring,
   ...calendarAdapter,
+  conditionActive, openedLook, openedSet, sameFilters, sameSet,
   document: {createElement: (tag) => new FakeChild(tag)},
 });
 const DataView = elements.get('sf-view');

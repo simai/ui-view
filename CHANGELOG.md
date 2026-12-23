@@ -79,7 +79,8 @@ change. `sf-view` 1.53.8, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   condition the page or the host added is not written into the filter, an own
   one is not lost when a view hides its field, a changed filter can be saved
   after one failed answer, and the first view is not written in place of an
-  open one that was deleted elsewhere. Contract tests as above; probe
+  open one that was deleted elsewhere. The open view is kept and written the
+  same way. A host without revisions gets the conflict said by the view. Contract tests as above; probe
   `view-set-as-opened`.
 - `sf-view-properties` 1.40.2: a field's error is said once. A required field
   typed in and cleared said «Заполните поле» twice, the control's line and the

@@ -2263,7 +2263,7 @@
         "from": "1.53.7",
         "to": "1.53.8",
         "changes": [
-          "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _noteViewGiven; js/head.js openedSet, sameSet, changed, savable, _writeFilter, _viewGiven. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
+          "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
         ]
       }
     ]
@@ -2274,7 +2274,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "73d85dfef64a06858a14a08b8e1695ebc17f94c435551606b9cf592e55177b8d"
+        "sha256": "a0ba502db4f01847ddf7ee5bd3c26373307fa916666568f4d44a6cfa289179d1"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2282,7 +2282,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "38f3f34dc800ed4e778c03c4abc92c66adeadea29cd2e8173f057e311a8278cc"
+        "sha256": "7221c5ad6089d8f77aa2cc47172c33db86142009198dc2417f091dea0ce1fb2b"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

@@ -33,7 +33,7 @@ test('R19 (VL-115): a setting waits for «Сохранить»; the reset writes
   assert.match(table, /commitPendingView\(\) \{/u);
   assert.match(table, /clearPendingView\(\) \{/u);
   const view = read('src/smart/view/index.js');
-  assert.match(view, /this\.savedViews = copy\(data\.saved_views\);\n\s+this\._openStoredLayout\(\);/u);
+  assert.match(view, /this\._takeSavedViews\(data\.saved_views\);\n\s+this\._openStoredLayout\(\);/u);
   assert.match(view, /_openStoredLayout\(\) \{[\s\S]*?if \(this\._pageLayout != null && this\._pageLayout !== ""\) return;[\s\S]*?this\.switchLayout\(layout\);/u);
 });
 

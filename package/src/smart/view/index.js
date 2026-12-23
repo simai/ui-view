@@ -28,7 +28,7 @@ import paginationEn from "../pagination/lang/en.json";
 import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
-import {ListHead, conditionActive, openedSet, sameFilters, sameSet} from "./js/head.js";
+import {ListHead, conditionActive, openedLook, openedSet, sameFilters, sameSet} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
@@ -407,6 +407,8 @@ class SfDataView extends DataViewElement {
         this._awaitedView = null;
         this._awaitedOpening = false;
         this._unnamedView = null;
+        // That view as it was opened: {key, revision, fields, kind, print}.
+        this._openedLook = null;
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
@@ -2023,6 +2025,7 @@ class SfDataView extends DataViewElement {
         this._bindFileDrop();
         this.epoch += 1;
         this._unnamedView = null;
+        this._openedLook = null;
         this._openedFilter = null;
         // The key reaches the table before its first paint.
         this._applyPreferences();
@@ -2738,6 +2741,7 @@ class SfDataView extends DataViewElement {
     _askPortAgain() {
         this.epoch += 1;
         this._unnamedView = null;
+        this._openedLook = null;
         this._openedFilter = null;
         this.hostPort = null;
         this._portRequested = false;
@@ -3275,6 +3279,7 @@ class SfDataView extends DataViewElement {
     _noteViewGiven(intent, payload, data) {
         if (intent === "view.open") {
             if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = "opened";
+            this._openedLook = null;
             return;
         }
         if (intent !== "query.change") return;
@@ -3290,6 +3295,62 @@ class SfDataView extends DataViewElement {
             this._awaitedOpening = false;
         }
         this._givenView = key;
+        if (this._openedLook?.key === key) return;
+        // As it was picked, from the list the person had; after a reload as
+        // the history entry kept it, when the fields on screen are its own;
+        // after a write here as the host lists it now.
+        const find = (list) => (Array.isArray(list) ? list.find((one) => String(one?.key) === key) : undefined);
+        const listed = find(data?.saved_views);
+        const view = this._lookWritten ? listed ?? find(this.savedViews) : find(this.savedViews) ?? listed;
+        const back = this._historyLook?.key === key && canonical(this._historyChosen ?? null) === canonical(this.query.filters_chosen ?? null) ? this._historyLook : null;
+        this._historyLook = back ? null : this._historyLook;
+        this._openedLook = back ?? (view ? openedLook(view) : null);
+        if (listed) this._lookWritten = false;
+        if (this._openedLook && !this.continuing) this._writeHistory();
+    }
+
+    // The host's list of saved views: the open one with the same contents
+    // under another revision is the same view.
+    _takeSavedViews(list) {
+        this.savedViews = copy(list);
+        const opened = this._openedLook;
+        const item = opened ? this.savedViews.find((one) => String(one?.key) === opened.key) : null;
+        if (!item) return;
+        const now = openedLook(item);
+        if (opened.told === "wait") this._openedLook = {...opened, revision: now.revision, told: true};
+        else if (now.print === opened.print) this._openedLook = now;
+    }
+
+    // A write of the open view: applied, it is opened anew as the host lists
+    // it; a conflict moves it on to the revision the host holds now, and the
+    // next press writes over that one: the person was told.
+    _noteViewWritten(payload, answer) {
+        const views = answer.data?.saved_views;
+        const opened = this._openedLook;
+        if (opened && opened.key === String(payload?.key)) {
+            const listed = Array.isArray(views) ? views.find((one) => String(one?.key) === opened.key) : null;
+            if (answer.answer === "applied") {
+                this._openedLook = listed ? openedLook(listed) : null;
+                this._lookWritten = !listed;
+            } else if (answer.answer === "conflict") {
+                const known = listed ?? this.savedViews.find((one) => String(one?.key) === opened.key);
+                const moved = known && String(known.revision ?? "") !== String(opened.revision ?? "") ? known.revision : null;
+                const revision = listed?.revision ?? answer.current_revision ?? answer.data?.current_revision ?? moved;
+                this._openedLook = revision == null ? {...opened, told: "wait"} : {...opened, revision, told: true};
+            }
+        }
+        if (answer.answer === "conflict" && Array.isArray(views)) this._takeSavedViews(views);
+    }
+
+    // The conflict the host cannot answer: the open filter or view changed
+    // elsewhere and no revision tells the two apart. Said as the host's one
+    // is, and the next press writes.
+    _sayMoved(intent, payload) {
+        const answer = {answer: "conflict", reason: "changed-elsewhere"};
+        if (intent === "filter.update") this._openedFilter = {...this._openedFilter, told: true};
+        else this._openedLook = {...this._openedLook, told: true};
+        this._showAnswer(intent, answer);
+        return Promise.resolve({...answer, ...payload});
     }
 
     // Which saved filter the host has really given (owner's rule by the
@@ -3299,9 +3360,11 @@ class SfDataView extends DataViewElement {
     // (_openedFilter): its fields, conditions and revision, which «Сохранить»
     // compares with and sends (desk, 2026-12-23: what another tab wrote was
     // written over at the new revision). Not when the host left out a
-    // condition of the filter (echo.filters_rejected, or none in the echo),
-    // and not one listed with neither fields nor conditions: a host lists so
-    // a filter the person may not use. One not given stays unopened while the
+    // condition of the filter (echo.filters_rejected, or none in the echo).
+    // A filter with no fields and no conditions is one like any other: a host
+    // that lists so a filter the person may not use refuses to open it, or
+    // names none in its echo; when it lists the contents with the answer to
+    // the opening, the filter is opened again with them. One not given stays unopened while the
     // person changes the conditions; one given stays given over an answer
     // that failed, a reload and a return in the history (_writeHistory).
     _noteFilterAnswer(asked, answer) {
@@ -3324,8 +3387,14 @@ class SfDataView extends DataViewElement {
         const drawn = echo ? (Array.isArray(echo.filters_chosen) ? echo.filters : echo.filters_chosen ?? echo.filters) ?? {} : null;
         // The host opened its own default: what it answered is what is asked.
         const filters = (filterId(asked) === id ? asked.filters : drawn) ?? {};
-        const holds = (set) => set && (Object.keys(set.filters ?? {}).length > 0 || set.fields?.length > 0)
-            && sameFilters(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key))));
+        const blank = (set) => set && Object.keys(set.filters ?? {}).length === 0 && !set.fields?.length;
+        if (!kept && blank(known) && item && !blank(item)) {
+            this._openedFilter = null;
+            this._unopenedFilter = id;
+            this._reopenFilter = id;
+            return;
+        }
+        const holds = (set) => set && sameFilters(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key))));
         // As it was picked, from the list the person had, else as answered.
         let opened = kept ?? (holds(known) ? openedSet(known) : holds(item) ? openedSet(item) : null);
         // What is asked is what the host holds now: nothing is changed.
@@ -3412,6 +3481,7 @@ class SfDataView extends DataViewElement {
             if (query) this._noteFilterAnswer(payload.query, answer);
             if (answer.answer === "applied") this._noteViewGiven(intent, payload, answer.data);
             if (intent === "filter.update" && answer.answer === "applied") this._noteFilterWritten(payload, answer);
+            if (intent === "view.save" || intent === "view.save_shared") this._noteViewWritten(payload, answer);
             // Refused for access: «no access», without the toolbar. Refused for
             // the query: the query stays on screen to be corrected (isAccessRefusal).
             if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
@@ -3453,6 +3523,11 @@ class SfDataView extends DataViewElement {
                     // nothing to project
                 } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);
                 else if (answer.data) this.applyProjection(answer.data);
+                if (this._reopenFilter) {
+                    const id = this._reopenFilter;
+                    this._reopenFilter = null;
+                    if (filterId(this.query) === id) this._head?._useSaved?.(id, {quiet: true});
+                }
                 if (query && !answer.data) throw new TypeError("Applied query has no data");
                 if (intent === "view.open") this.refresh("view-switch");
                 // A write that changed no record cannot have changed the rows.
@@ -3594,6 +3669,8 @@ class SfDataView extends DataViewElement {
         let kept = null;
         try { kept = globalThis.history?.state?.sfView?.[this.historyKey] ?? null; } catch { kept = null; }
         if (!kept || typeof kept !== "object" || Array.isArray(kept)) return null;
+        this._historyLook = kept.opened_view && typeof kept.opened_view === "object" ? copy(kept.opened_view) : null;
+        this._historyChosen = kept.filters_chosen;
         this._historyFilter = kept.opened_filter && typeof kept.opened_filter === "object" ? copy(kept.opened_filter) : null;
         const out = {};
         for (const key of HISTORY_KEYS) if (kept[key] !== undefined) out[key] = copy(kept[key]);
@@ -3628,6 +3705,7 @@ class SfDataView extends DataViewElement {
         // Beside the query, what the open saved filter was opened with: after a
         // reload it tells the person's change from the filter's own contents.
         if (this._openedFilter && this._openedFilter.id === filterId(this.query)) query.opened_filter = copy(this._openedFilter);
+        if (this._openedLook ?? this._historyLook) query.opened_view = copy(this._openedLook ?? this._historyLook);
         try {
             const state = history.state && typeof history.state === "object" ? history.state : {};
             const lists = state.sfView && typeof state.sfView === "object" ? state.sfView : {};
@@ -3654,6 +3732,8 @@ class SfDataView extends DataViewElement {
         if (!differs) return;
         this.query = {...this.query, ...copy(entry)};
         this._openHistoryFilter();
+        if (this._historyLook && this._historyLook.key === this._openedLook?.key) this._openedLook = this._historyLook;
+        this._historyLook = null;
         this._syncSearchBoxes?.(this.query.search ?? "");
         this.refresh("history");
     }
@@ -3890,7 +3970,7 @@ class SfDataView extends DataViewElement {
                 // person's layer are read whatever the rows say (round 33
                 // returns R2, R3).
                 if (Array.isArray(data.saved_views)) {
-                    this.savedViews = copy(data.saved_views);
+                    this._takeSavedViews(data.saved_views);
                     this._viewsArrived = true;
                 }
                 if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
@@ -3977,7 +4057,7 @@ class SfDataView extends DataViewElement {
         acceptCalendar(this, data);
         this._answered = true;
         if (Array.isArray(data.saved_views)) {
-            this.savedViews = copy(data.saved_views);
+            this._takeSavedViews(data.saved_views);
             this._openStoredLayout();
             this._viewsArrived = true;
         }

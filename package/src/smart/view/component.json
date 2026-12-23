@@ -8,7 +8,7 @@
       "version": "1.53.8",
       "kind": "patch",
       "recorded_on": "2026-12-23",
-      "consumer": "A saved filter is kept as it was opened (fields, conditions, revision): «Сохранить» compares with that copy and sends its revision, so a filter another tab changed meanwhile answers a conflict instead of being written over. A condition the page or the host added on a field the list does not describe is not written into the filter, and an own condition is not lost when a view hides its field. A changed filter can be saved after one failed answer. The first view is not written in place of an open one that is gone. A filter listed with neither fields nor conditions is never written over. The copy is kept beside the list's query in the history entry (sfView[<list key>].opened_filter). Nothing to change for a host.",
+      "consumer": "A saved filter is kept as it was opened (fields, conditions, revision): «Сохранить» compares with that copy and sends its revision, so a filter another tab changed meanwhile answers a conflict instead of being written over. A condition the page or the host added on a field the list does not describe is not written into the filter, and an own condition is not lost when a view hides its field. A changed filter can be saved after one failed answer. The first view is not written in place of an open one that is gone. The open view is kept the same way and sends the revision it was opened at; after a conflict its unsaved settings still wait for «Сохранить». Where no revision tells a filter or a view changed elsewhere apart, the view says the conflict itself, and the next press writes. A filter with no fields and no conditions is one like any other: a host that lists a filter so because the person may not use it refuses to open it or names none in echo.saved_filter; one listed so and answered with its contents opens with them. The copies are kept beside the list's query in the history entry (sfView[<list key>].opened_filter, opened_view).",
       "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
     },
     {
@@ -2649,7 +2649,7 @@
           "from": "1.53.7",
           "to": "1.53.8",
           "changes": [
-            "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _noteViewGiven; js/head.js openedSet, sameSet, changed, savable, _writeFilter, _viewGiven. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
+            "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
           ]
         }
       ]

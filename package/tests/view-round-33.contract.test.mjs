@@ -35,7 +35,7 @@ test('1: the view opened is kept under the list\'s own key, and a deleted one fo
   assert.match(view, /deleteView\(key\) \{\n\s+this\._forgetView\(key\);/u);
   // The table's own views picker and the list head on a host without view.open.
   assert.match(view, /if \(intent === "view\.open"\) this\._keepView\(event\.detail\?\.key\);\n\s+if \(intent === "view\.delete"\) this\._forgetView\(event\.detail\?\.key\);/u);
-  assert.match(read('src/smart/view/js/head.js'), /if \(!opens\) this\.view\._keepView\?\.\(key\);\n\s+if \(opens\) this\.view\.openView\?\.\(key\);/u);
+  assert.match(read('src/smart/view/js/head.js'), /if \(!opens\) this\.view\._keepView\?\.\(key\);\n\s+if \(!opens\) this\.view\._openedLook = null;\n\s+if \(opens\) this\.view\.openView\?\.\(key\);/u);
 });
 
 test('2: on load the browser\'s view opens only where the host keeps no layer of the person', () => {

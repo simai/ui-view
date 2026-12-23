@@ -116,12 +116,20 @@ test('the copy is the filter as it was opened, not what another tab wrote since'
   assert.equal(self._openedFilter.revision, 'r3');
 });
 
-test('one listed with neither fields nor conditions is not given', () => {
+test('an empty filter is one like any other; one listed empty and answered whole is opened again', () => {
   const blank = {...SEVEN, fields: [], filters: {}};
+  const own = selfOf({savedFilters: [blank]});
+  own._noteFilterAnswer({saved_filter: '7', filters: {}}, listed(blank));
+  assert.equal(own._openedFilter.id, '7');
+  const {head, sent} = headOf({saved_filter: '7', filters_chosen: ['status'], filters: LIVE}, null);
+  head.view.savedFilters = [blank];
+  head.view._openedFilter = own._openedFilter;
+  head._writeFilter(7);
+  assert.deepEqual(sent[0][1], {id: 7, fields: ['status'], filters: LIVE, revision: 'r1'}, 'a condition added to it is saved');
   const self = selfOf({savedFilters: [blank]});
   self._noteFilterAnswer({saved_filter: '7', filters: {}}, listed(SEVEN));
-  assert.equal(self._openedFilter, null);
-  assert.equal(self._unopenedFilter, '7');
+  assert.deepEqual([self._openedFilter, self._unopenedFilter, self._reopenFilter], [null, '7', '7']);
+  assert.match(view, /if \(filterId\(this\.query\) === id\) this\._head\?\._useSaved\?\.\(id, \{quiet: true\}\);/u);
 });
 
 test('a write and a conflict move the copy on', () => {
@@ -157,19 +165,22 @@ test('only the conditions of the filter are written, and all that are still in t
   assert.deepEqual([over.sent[0][1].fields, over.sent[0][1].filters], [['owner', 'status'], NEW], 'a view hides the chip, the condition stays');
 });
 
-test('changed elsewhere: written at the revision it was opened at, or not at all', () => {
+test('changed elsewhere: written at the revision it was opened at, or the conflict is said first', () => {
   const query = {saved_filter: '7', filters_chosen: ['status', 'salary'], filters: {...LIVE, ...PAY}};
+  const said = [];
   const at = (revision, opened = {}) => {
     const one = headOf(query, '7');
-    one.head.view.savedFilters = [{...SEVEN, filters: {}, fields: [], revision}];
+    one.head.view.savedFilters = [{...SEVEN, filters: {...PAY, owner: PAY.salary}, revision}];
+    one.head.view._sayMoved = (intent) => { said.push(intent); };
     Object.assign(one.head.view._openedFilter, opened);
     one.head._writeFilter(7);
-    return one.sent[0]?.[1].revision ?? null;
+    return one.sent[0] ? [one.sent[0][1].revision, Object.keys(one.sent[0][1].filters).sort()] : null;
   };
-  assert.equal(at('r7'), 'r1', 'the host answers a conflict');
+  assert.deepEqual(at('r7'), ['r1', ['salary', 'status']], 'the host answers a conflict');
   assert.equal(at('r1'), null, 'no revision tells them apart');
+  assert.deepEqual(said, ['filter.update']);
   assert.equal(at('r7', {revision: null}), null);
-  assert.equal(at('r7', {revision: 'r7', told: true}), 'r7', 'after the conflict was said');
+  assert.deepEqual(at('r7', {revision: 'r7', told: true}), ['r7', ['owner', 'salary', 'status']], 'after the conflict was said; what is out of sight in it stays');
 });
 
 test('a condition reads the same however the host wrote it back', () => {

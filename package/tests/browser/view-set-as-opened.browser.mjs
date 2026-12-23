@@ -12,10 +12,17 @@
 // - tab: another tab changed the open filter, here only a search was typed;
 // - tab-own: the same, then the person's change: a conflict, and a press after
 //   it writes at the revision the host named;
-// - blank: listed empty for lack of a right, opened after the right came;
+// - blank: listed empty for lack of a right, opened after the right came: it
+//   opens with its contents;
+// - denied: listed empty and refused when opened, as Larena does: said, no write;
+// - empty, fields: a filter with no conditions, with fields alone, and a
+//   condition added to it by its owner: written;
+// - norev-own: a host without revisions: the conflict is said by the view, the
+//   next press writes;
 // - view-over: a view that hides a field of the open filter;
 // - gone, gone-kind, gone-refused: the open view was deleted elsewhere, then a
 //   search, a change of the kind, a view that would not open;
+// - view-tab, view-tab-own, view-tab-density: another tab changed the open view;
 // - page, scope: a condition the page, the host added;
 // - reload, undo: changed, then a reload or «Вернуть» with one failed answer;
 // - own, shared, menu, cards, twice, moved: a filter opened well is written;
@@ -69,26 +76,29 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   var S=window.S=kept||{mode:${JSON.stringify(mode)},log:[],opened:'all',filters:[
     {id:'f-new',name:'Новые',kind:'own',mine:true,revision:1,fields:['status','city'],filters:{status:NEW}},
     {id:'f-ufa',name:'Новые из Уфы',kind:'own',mine:true,revision:1,fields:['status','city'],filters:{status:NEW,city:UFA}},
+    {id:'f-empty',name:'Пустой',kind:'own',mine:true,revision:1,fields:[],filters:{}},
+    {id:'f-fields',name:'Только поля',kind:'own',mine:true,revision:1,fields:['city'],filters:{}},
     {id:'f-mix',name:'Новые с окладом',kind:'shared',shared:true,mine:true,revision:1,fields:['status','city','salary'],filters:{status:NEW,salary:PAY}}],
    views:[{key:'all',label:'Все',level:'shared',revision:1,settings:{filter_fields:['status','city']},layout:{columns:COLS}},
     {key:'team',label:'Команда',level:'shared',revision:1,settings:{filter_fields:['status','owner']},layout:{columns:COLS.slice(0,3)}},
     {key:'mine',label:'Мой вид',level:'personal',revision:1,settings:{filter_fields:['status']},layout:{columns:COLS.slice(0,2)}}]};
   var keep=window.keep=function(){sessionStorage.setItem('host',JSON.stringify(S))};
   var say=function(a){keep();return Promise.resolve(copy(a))};
-  var listed=function(){return copy(S.filters).map(function(f){if(f.id===S.mode.blank){f.fields=[];f.filters={}}return f})};
+  var listed=function(){return copy(S.filters).map(function(f){if(f.id===S.mode.blank){f.fields=[];f.filters={}}if(S.mode.norev)delete f.revision;return f})};
   var port={version:'1.18.0',capabilities:['row-actions','saved-filters','saved-views','shared-saved-views'],
     describe:function(){return {fields:FIELDS,layouts:['table','cards'],permissions:{share_views:true,share_filters:true}}},
     raise:function(intent,p){p=copy(p||{});S.log.push({intent:intent,payload:p});
       if(intent==='query.change'){var q=p.query||{};
         if(S.mode.down>0){S.mode.down-=1;return say({answer:'unavailable'})}
+        if(S.mode.blank&&q.saved_filter===S.mode.blank)return say({answer:'refused',reason:'filter_denied',message:'Фильтр использует поля, которые вам недоступны',sequence:p.sequence});
         var view=S.views.find(function(v){return v.key===((q.view&&q.view.id)||S.opened)});
         var filters=Object.assign({},q.filters||{},S.mode.scope||{});
         return say({answer:'applied',sequence:p.sequence,data:{columns:view?view.layout.columns:COLS,records:ROWS,total:6,saved_filters:listed(),saved_views:S.views,
           echo:{filters_chosen:q.filters_chosen||(view&&view.settings.filter_fields)||[],filters:filters,saved_filter:q.saved_filter===undefined?null:q.saved_filter,search:q.search||'',sort:q.sort||[],page:1,per_page:8}}})}
       if(intent==='view.open'){if(!S.views.some(function(v){return v.key===p.key}))return say({answer:'refused',reason:'view-missing',message:'Вида больше нет'});S.opened=p.key;return say({answer:'applied'})}
-      if(/^view\\.save/.test(intent)){var v=S.views.find(function(x){return x.key===p.key});if(v){v.settings=p.settings;v.layout=p.layout;v.revision+=1}return say({answer:'applied',data:{saved_views:S.views}})}
+      if(/^view\\.save/.test(intent)){var v=S.views.find(function(x){return x.key===p.key});if(v&&String(p.revision)!==String(v.revision))return say({answer:'conflict',reason:'revision',current_revision:v.revision});if(v){v.settings=p.settings;v.layout=p.layout;v.revision+=1}return say({answer:'applied',data:{saved_views:S.views}})}
       if(intent==='filter.update'){var f=S.filters.find(function(x){return x.id===p.id});
-        if(String(p.revision)!==String(f.revision))return say({answer:'conflict',reason:'revision',current_revision:f.revision});
+        if(!S.mode.norev&&String(p.revision)!==String(f.revision))return say({answer:'conflict',reason:'revision',current_revision:f.revision});
         f.fields=p.fields;f.filters=p.filters;f.revision+=1;return say({answer:'applied',data:{saved_filters:listed()}})}
       return say({answer:'applied'})}};
   customElements.whenDefined('sf-view').then(function(){var v=document.getElementById('v'),t=v.querySelector('sf-view-table');t.setFilterFields&&t.setFilterFields(FIELDS);v.setHostPort(port)});
@@ -98,6 +108,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 const NEW = {operator: 'in', values: ['new']}, UFA = {operator: 'contains', value: 'Уфа'}, PAY = {operator: 'gt', value: '100'};
 const text = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1))) : item));
 const otherTab = (id) => { const one = window.S.filters.find((item) => item.id === id); one.filters = {status: {operator: 'in', values: ['work']}, city: {operator: 'contains', value: 'Казань'}}; one.revision = 7; window.keep(); };
+const otherView = (key) => { const one = window.S.views.find((item) => item.key === key); one.settings = {...one.settings, filter_fields: ['city']}; one.layout = {columns: one.layout.columns.slice(0, 1)}; one.revision = 7; window.keep(); };
 const gone = (key) => { window.S.views = window.S.views.filter((item) => item.key !== key); window.S.opened = 'all'; window.keep(); };
 const set = (id, fields, filters, revision = 1) => ({id, fields, filters, revision});
 // Each scene: the walk, then the writes the host must have got.
@@ -105,8 +116,20 @@ const SCENES = {
   tab: {walk: async (u) => { await u.pick('Новые'); await u.page.evaluate(otherTab, 'f-new'); await u.search(); await u.noSave('only another tab changed it'); }},
   'tab-own': {walk: async (u) => { await u.pick('Новые'); await u.page.evaluate(otherTab, 'f-new'); await u.drop('city'); await u.save('its own change'); await u.toasts(); await u.save('again, after the conflict'); },
     updates: [set('f-new', ['status'], {status: NEW}, 1), set('f-new', ['status'], {status: NEW}, 7)]},
-  blank: {mode: {blank: 'f-ufa'}, walk: async (u) => { await u.mode({blank: null}); await u.pick('Новые из Уфы'); await u.add('Владелец'); await u.noSave('opened from the empty entry'); await u.pick('Новые'); await u.pick('Новые из Уфы'); await u.drop('city'); await u.save('opened anew with its contents'); },
+  blank: {mode: {blank: 'f-ufa'}, walk: async (u) => { await u.mode({blank: null}); await u.pick('Новые из Уфы'); await u.noSave('nothing changed'); await u.drop('city'); await u.save('opened with its contents'); },
     updates: [set('f-ufa', ['status'], {status: NEW})]},
+  denied: {mode: {blank: 'f-ufa'}, walk: async (u) => { await u.pick('Новые из Уфы'); await u.said('Фильтр использует поля, которые вам недоступны'); await u.toasts(); await u.noSave('the filter was refused'); }},
+  empty: {walk: async (u) => { await u.pick('Пустой'); await u.noSave('nothing changed'); await u.add('Город'); await u.condition('city', 'Уфа'); await u.save('a condition added to an empty filter'); },
+    updates: [set('f-empty', ['city'], {city: UFA})]},
+  fields: {walk: async (u) => { await u.pick('Только поля'); await u.condition('city', 'Уфа'); await u.save('a condition added to a filter of fields alone'); },
+    updates: [set('f-fields', ['city'], {city: UFA})]},
+  'norev-own': {mode: {norev: true}, walk: async (u) => { await u.pick('Новые'); await u.page.evaluate(otherTab, 'f-new'); await u.search(); await u.noSave('only another tab changed it'); await u.drop('city'); await u.save('its own change'); await u.said(null); await u.toasts(); check0(await u.writes(), u); await u.save('again, after it was said'); },
+    updates: [{id: 'f-new', fields: ['status'], filters: {status: NEW}}]},
+  'view-tab': {walk: async (u) => { await u.view('Команда'); await u.page.evaluate(otherView, 'team'); await u.search(); await u.noViewSave('only another tab changed the view'); }},
+  'view-tab-own': {walk: async (u) => { await u.view('Команда'); await u.page.evaluate(otherView, 'team'); await u.drop('owner'); await u.viewSave('its own change'); await u.said(null); await u.toasts(); await u.viewSave('again, after the conflict'); },
+    views: [['view.save_shared', 'team', ['title'], ['status'], 1], ['view.save_shared', 'team', ['title'], ['status'], 7]]},
+  'view-tab-density': {walk: async (u) => { await u.view('Команда'); await u.page.evaluate(otherView, 'team'); await u.density(); await u.viewSave('denser rows'); await u.said(null); await u.toasts(); await u.viewSave('again, after the conflict'); },
+    views: [['view.save_shared', 'team', ['title', 'status', 'city'], ['status', 'owner'], 1], ['view.save_shared', 'team', ['title', 'status', 'city'], ['status', 'owner'], 7]]},
   'view-over': {walk: async (u) => { await u.pick('Новые из Уфы'); await u.view('Команда'); await u.save('under another view', false); },
     updates: [set('f-ufa', ['status', 'owner', 'city'], {status: NEW, city: UFA})], optional: true},
   gone: {walk: async (u) => { await u.view('Команда'); await u.page.evaluate(gone, 'team'); await u.search(); await u.noViewSave('the view is gone'); }},
@@ -127,10 +150,11 @@ const SCENES = {
   twice: {walk: async (u) => { await u.pick('Новые из Уфы'); await u.drop('city'); await u.save('first'); await u.add('Владелец'); await u.save('second'); },
     updates: [set('f-ufa', ['status'], {status: NEW}, 1), set('f-ufa', ['status', 'owner'], {status: NEW}, 2)]},
   moved: {walk: async (u) => { await u.pick('Новые из Уфы'); await u.drop('city'); await u.page.evaluate(() => document.getElementById('other').append(document.getElementById('v'))); await u.wait(900); await u.save('the element moved in the page'); }, updates: [set('f-ufa', ['status'], {status: NEW})]},
-  'view-own': {walk: async (u) => { await u.view('Мой вид'); await u.density(); await u.viewSave('an own view, denser rows'); }, views: [['view.save', 'mine', ['title', 'status'], ['status']]]},
-  'view-shared': {walk: async (u) => { await u.view('Команда'); await u.drop('owner'); await u.viewSave('a shared view'); }, views: [['view.save_shared', 'team', ['title', 'status', 'city'], ['status']]]},
-  'view-cards': {walk: async (u) => { await u.view('Команда'); await u.cards(); await u.viewSave('a shared view in the cards'); }, views: [['view.save_shared', 'team', ['title', 'status', 'city'], ['status', 'owner']]]},
+  'view-own': {walk: async (u) => { await u.view('Мой вид'); await u.density(); await u.viewSave('an own view, denser rows'); }, views: [['view.save', 'mine', ['title', 'status'], ['status'], 1]]},
+  'view-shared': {walk: async (u) => { await u.view('Команда'); await u.drop('owner'); await u.viewSave('a shared view'); await u.noViewSave('just written'); await u.density(); await u.viewSave('a second time'); }, views: [['view.save_shared', 'team', ['title', 'status', 'city'], ['status'], 1], ['view.save_shared', 'team', ['title', 'status', 'city'], ['status'], 2]]},
+  'view-cards': {walk: async (u) => { await u.view('Команда'); await u.cards(); await u.viewSave('a shared view in the cards'); }, views: [['view.save_shared', 'team', ['title', 'status', 'city'], ['status', 'owner'], 1]]},
 };
+const check0 = (writes, u) => u.check('nothing is written before the conflict is said', writes.length === 0, writes);
 const STANDS = [
   {width: 1440, theme: 'light', loads: 3},
   {width: 390, theme: 'light', loads: 3},
@@ -181,7 +205,10 @@ try {
     const ready = async () => { await filterButton.waitFor({state: 'visible', timeout: 20000}); await page.waitForFunction(() => document.querySelectorAll('#v [data-row-id]').length > 0); await page.evaluate(() => document.fonts.ready); await wait(500); };
     const press = async (css) => { await seen(css).first().click(); await wait(600); };
     const pressed = async (button, what, must) => { const on = await button.count() > 0 && await button.first().isEnabled(); if (must !== false) check(`«Сохранить»: ${what}`, on); if (on) { await button.first().click(); await wait(500); } };
-    const ui = {page, wait, press,
+    const ui = {page, wait, press, check,
+      writes: () => page.evaluate(() => window.S.log.filter((one) => one.intent === 'filter.update')),
+      said: async (words) => { const toast = seen('.sf-toast'); check(`it is said: ${words ?? 'a conflict'}`, await toast.count() > 0 && (!words || (await page.locator('body').innerText()).includes(words)), await toast.allInnerTexts()); await shot('said'); },
+      condition: async (key, value) => { await press(`#v .sf-view-head-fields [data-field="${key}"] button, #v .sf-view-head-fields button[data-field="${key}"]`); await seen('.sf-view-head-panel input, .sf-filter-window input, [data-sf-filter-window] input').last().fill(value); await page.getByRole('button', {name: 'Применить'}).filter({visible: true}).last().click(); await wait(700); await close(); },
       mode: (patch) => page.evaluate((next) => { Object.assign(window.S.mode, next); window.keep(); }, patch),
       toasts: async () => { for (const one of await page.locator('.sf-toast .sf-button-close').all()) await one.click({timeout: 1000}).catch(() => {}); await wait(200); },
       pick: async (label) => { await openWindow(); await panel.getByText(label, {exact: true}).first().click(); await wait(700); await close(); },
@@ -213,7 +240,7 @@ try {
       await shot('end');
       const log = await page.evaluate(() => window.S.log);
       const updates = log.filter((one) => one.intent === 'filter.update').map((one) => one.payload);
-      const views = log.filter((one) => /^view\.save/u.test(one.intent)).map(({intent, payload}) => [intent, payload.key, (payload.layout?.columns ?? []).map((column) => column.key), payload.settings?.filter_fields]);
+      const views = log.filter((one) => /^view\.save/u.test(one.intent)).map(({intent, payload}) => [intent, payload.key, (payload.layout?.columns ?? []).map((column) => column.key), payload.settings?.filter_fields, payload.revision]);
       const right = (got, want) => text(got) === text(want ?? []) || (scene.optional && got.length === 0);
       check('what was written into filters', right(updates, scene.updates), updates);
       check('what was written into views', right(views, scene.views), views);

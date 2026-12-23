@@ -104,7 +104,7 @@ test('N4: _raise takes it on a filter.update conflict only, before the notice', 
   const head = read('src/smart/view/js/head.js');
   assert.match(head, /get savedFilters\(\) \{ return Array\.isArray\(this\.view\.savedFilters\) \? this\.view\.savedFilters : \[\]; \}/u);
   // The revision is the opened copy's (sf-view 1.53.8), which a conflict moves on.
-  assert.match(head, /const item = this\.savedFilter\(id\);[\s\S]{0,500}?this\.raise\("filter\.update", \{id: item\.id, fields, filters: copy\(kept\), \.\.\.\(opened\.revision !== null \? \{revision: opened\.revision\} : \{\}\)\}\);/u);
+  assert.match(head, /const item = this\.savedFilter\(id\);[\s\S]{0,1100}?this\.raise\("filter\.update", \{id: item\.id, fields, filters: copy\(kept\), \.\.\.\(opened\.revision !== null \? \{revision: opened\.revision\} : \{\}\)\}\);/u);
   assert.ok(existsSync(resolve(root, 'tests/browser/view-filter-update-conflict.browser.mjs')));
 });
 

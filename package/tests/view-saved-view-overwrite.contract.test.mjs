@@ -9,20 +9,21 @@ import {fileURLToPath} from 'node:url';
 // tests/browser/view-saved-view-overwrite.browser.mjs.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
-const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(read('src/smart/view/js/head.js').replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
+const {ListHead, openedLook} = await import(`data:text/javascript;base64,${Buffer.from(read('src/smart/view/js/head.js').replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
 const view = read('src/smart/view/index.js');
 const method = (name) => { const at = view.indexOf(`    ${name}`); assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
 const viewId = (query) => String(query?.view?.id ?? '');
-const notes = new Function('viewId', `return ({${method('_noteViewAsked(intent, payload) {')},${method('_noteViewGiven(intent, payload, data) {')}})`)(viewId);
+const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const notes = new Function('viewId', 'copy', 'canonical', 'openedLook', `return ({${['_noteViewAsked(intent, payload) {', '_noteViewGiven(intent, payload, data) {', '_takeSavedViews(list) {', '_noteViewWritten(payload, answer) {'].map(method).join(',')}, query: {}, _writeHistory() {}})`)(viewId, copy, (value) => JSON.stringify(value), openedLook);
 
 const VIEWS = [{key: 'all', label: 'All', level: 'shared', settings: {filter_fields: ['status']}},
   {key: 'pay', label: 'Pay', level: 'shared', settings: {filter_fields: ['status', 'salary']}, layout: {columns: [{key: 'salary'}]}}];
-const given = (list, id, named) => { const self = {savedViews: VIEWS, _unnamedView: null, _awaitedView: null, _awaitedOpening: false};
+const given = (list, id, named) => { const self = {...notes, savedViews: VIEWS, _unnamedView: null, _awaitedView: null, _awaitedOpening: false};
   for (const views of list) notes._noteViewGiven.call(self, 'query.change', {query: id ? {view: {id}} : {}}, {saved_views: views, echo: named ? {view: {id: named}} : {}}); return self._givenView; };
 const query = (id) => ['query.change', {query: id ? {view: {id}} : {}}];
 const open = (key) => ['view.open', {key}];
 const walk = (...steps) => {
-  const self = {savedViews: VIEWS, _givenView: undefined, _awaitedView: null, _awaitedOpening: false};
+  const self = {...notes, savedViews: VIEWS, _givenView: undefined, _awaitedView: null, _awaitedOpening: false};
   for (const [step, applied] of steps) { notes._noteViewAsked.call(self, ...step); if (applied) notes._noteViewGiven.call(self, ...step); }
   return self._awaitedView;
 };
@@ -63,7 +64,7 @@ test('the view the host gave', () => {
   assert.equal(given([VIEWS, VIEWS.slice(1)]), 'all', 'gone since: the next one was not given');
   assert.equal(given([VIEWS], 'pay'), 'pay');
   assert.equal(given([VIEWS], '', 'pay'), 'pay', 'named by the echo');
-  const self = {savedViews: VIEWS, _givenView: 'all', _unnamedView: 'all', _awaitedView: null, _awaitedOpening: false};
+  const self = {...notes, savedViews: VIEWS, _givenView: 'all', _unnamedView: 'all', _awaitedView: null, _awaitedOpening: false};
   for (const step of [open('pay'), query()]) { notes._noteViewAsked.call(self, ...step); notes._noteViewGiven.call(self, ...step); }
   assert.deepEqual([self._givenView, self._awaitedView], ['pay', null], 'openView() of a page');
 });
@@ -74,6 +75,47 @@ test('the first view is not written in place of one that is gone', () => {
     head._saveOpenView(); head._saveViewForAll();
     assert.equal(saved.length > 0, writes > 0, `${id} ${givenView}`);
   }
+});
+
+const TEAM = {key: 'pay', label: 'Pay', level: 'shared', revision: 1, settings: {filter_fields: ['status']}, layout: {columns: [{key: 'title'}]}};
+const OTHER = {...TEAM, revision: 7, settings: {filter_fields: ['status', 'city']}};
+const opened = () => { const self = {...notes, savedViews: [TEAM], _awaitedView: null, _awaitedOpening: false}; self._noteViewGiven('query.change', {query: {view: {id: 'pay'}}}, {saved_views: [OTHER]}); self._takeSavedViews([OTHER]); return self; };
+
+test('the view as it was opened, not what another tab wrote since', () => {
+  const self = opened();
+  assert.deepEqual([self._openedLook.revision, self._openedLook.fields], [1, ['status']]);
+  self._takeSavedViews([{...TEAM, label: 'Renamed', revision: 9}]);
+  assert.equal(self._openedLook.revision, 9, 'the same contents');
+  const list = opened();
+  list._noteViewWritten({key: 'pay'}, {answer: 'conflict', current_revision: 7});
+  assert.deepEqual([list._openedLook.revision, list._openedLook.told], [7, true]);
+  const bare = opened();
+  bare._noteViewWritten({key: 'pay'}, {answer: 'conflict'});
+  assert.deepEqual([bare._openedLook.revision, bare._openedLook.told], [7, true], 'the revision the list names');
+  bare._noteViewWritten({key: 'pay'}, {answer: 'applied', data: {saved_views: [{...OTHER, revision: 8}]}});
+  assert.deepEqual([bare._openedLook.revision, bare._openedLook.fields], [8, ['status', 'city']]);
+});
+
+test('it is no change here, and is written over at the revision it was opened at', () => {
+  const now = (chosen, over, item = OTHER) => headOf({filters_chosen: chosen}, {savedViews: [item], _givenView: 'pay', _openedLook: {...openedLook(TEAM), ...over}});
+  assert.equal(now(['status']).head.viewChanged, false, 'only another tab changed it');
+  const own = now(['city']);
+  own.head._saveOpenView();
+  assert.deepEqual(own.saved.map((one) => one.revision), [1]);
+  const said = [];
+  const bare = now(['city'], {revision: null}, {...OTHER, revision: undefined});
+  bare.head.view._sayMoved = (intent) => said.push(intent);
+  bare.head._saveOpenView();
+  assert.deepEqual([bare.saved.length, said], [0, ['view.save_shared']], 'no revision: the conflict is said first');
+});
+
+test('after a conflict the settings changed here wait for «Сохранить» again', async () => {
+  const {head} = headOf({}, {_givenView: 'pay', saveView: () => Promise.resolve({answer: 'conflict'})});
+  head._settings = {table: {density: 'compact'}};
+  head._commitSettings = () => {}; head._saveSettings = () => {};
+  head._saveOpenView();
+  await new Promise((done) => setTimeout(done));
+  assert.deepEqual(head._settings, {table: {density: 'compact'}});
 });
 
 test('an open one is, with its own fields the list does not describe', () => {

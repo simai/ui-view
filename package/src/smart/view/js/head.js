@@ -216,6 +216,24 @@ export const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(set
 // The copy of a saved filter as it was opened (sf-view _openedFilter).
 export const openedSet = (item) => ({id: String(item.id), fields: setFields(item), filters: copy(item.filters ?? {}), revision: item.revision ?? null});
 
+// The copy of a saved view as it was opened (sf-view _openedLook): its filter
+// fields and display kind, which «Изменено» compares with, its revision, and a
+// print of its contents, which tells whether it was changed elsewhere.
+const keptFields = (view) => (Array.isArray(view?.settings?.filter_fields) ? view.settings.filter_fields.filter((key) => typeof key === "string") : null);
+export const openedLook = (view) => {
+    const kind = view?.settings?.layout ?? view?.layout;
+    let print = 5381;
+    for (const letter of conditionText({settings: view?.settings ?? {}, layout: view?.layout ?? {}})) print = (print * 33 + letter.codePointAt(0)) % 4294967296;
+    return {key: String(view.key), revision: view.revision ?? null, print,
+        fields: keptFields(view),
+        kind: typeof kind === "string" && kind ? kind : null};
+};
+
+// Whether a set or a view changed elsewhere since it was opened and no other
+// revision says so: the host cannot answer a conflict, so the view does.
+const quietlyMoved = (opened, item, differs) => !opened.told && differs
+    && (opened.revision === null || String(item.revision ?? "") === String(opened.revision));
+
 export class ListHead {
     // view: the sf-view; text(key): its words; raise(intent, payload): its port.
     constructor(view, {text, raise}) {
@@ -649,10 +667,17 @@ export class ListHead {
         return this.query.view?.id ? this.currentView : this.defaultView;
     }
 
-    // A view's own filter fields (settings.filter_fields), or null where it keeps none.
+    // The view on screen as it was opened (sf-view _openedLook), or null.
+    lookOf(view) {
+        const opened = this.view._openedLook;
+        return opened && view && opened.key === String(view.key) ? opened : null;
+    }
+
+    // A view's own filter fields (settings.filter_fields), or null where it
+    // keeps none; the open view's as it was opened.
     viewFilterFields(view) {
-        const fields = view?.settings?.filter_fields;
-        return Array.isArray(fields) ? fields.filter((key) => typeof key === "string") : null;
+        const opened = this.lookOf(view);
+        return opened ? opened.fields : keptFields(view);
     }
 
     get filters() { return this.query.filters ?? {}; }
@@ -745,16 +770,12 @@ export class ListHead {
     // the person changed it, and its conditions on fields the list does not
     // describe, which they cannot see, are still in the query. Changed
     // elsewhere since, it is written with the revision it was opened at, and
-    // the host answers a conflict; with no other revision to tell by there
-    // is no write, until the person was told (told, after the conflict).
+    // the host answers a conflict (_writeFilter).
     savable(item) {
         const opened = this.openedFilter;
         if (!item || !opened || String(item.id) !== opened.id || this.view._queryRefused === true) return false;
         if (!this.fields.length) return false;
-        if (!opened.told && !sameSet(item, opened) && (opened.revision === null || String(item.revision ?? "") === String(opened.revision))) return false;
-        for (const {filters} of opened.told ? [opened, item] : [opened]) {
-            if (Object.keys(filters ?? {}).some((key) => !this.field(key) && !sameCondition(filters[key], this.filters[key]))) return false;
-        }
+        if (Object.keys(opened.filters).some((key) => !this.field(key) && !sameCondition(opened.filters[key], this.filters[key]))) return false;
         return this.changed;
     }
 
@@ -764,7 +785,17 @@ export class ListHead {
         const item = this.savedFilter(id);
         if (!this.savable(item)) return undefined;
         const opened = this.openedFilter;
+        if (quietlyMoved(opened, item, !sameSet(item, opened))) return this.view._sayMoved("filter.update", {id: item.id});
         const {fields, filters} = this._setOnScreen(opened);
+        // Written over what another tab wrote, after the conflict was said:
+        // its conditions the person cannot see stay.
+        if (opened.told) {
+            for (const [key, entry] of Object.entries(item.filters ?? {})) {
+                if (this.field(key) || Object.hasOwn(filters, key)) continue;
+                filters[key] = entry;
+                if (!fields.includes(key)) fields.push(key);
+            }
+        }
         const kept = Object.fromEntries(Object.entries(filters).filter(([key, entry]) => !this.field(key) || this._active(key, entry)));
         return this.raise("filter.update", {id: item.id, fields, filters: copy(kept), ...(opened.revision !== null ? {revision: opened.revision} : {})});
     }
@@ -1173,7 +1204,7 @@ export class ListHead {
         // The fields of a saved filter that did not open are no change of it.
         const fields = this._filterUnopened ? null : this.viewFilterFields(view);
         if (fields && !same(fields.filter((key) => this.field(key)).sort(), [...this.chosen].sort())) return true;
-        const layout = this.viewKind(view);
+        const layout = this.lookOf(view)?.kind ?? this.viewKind(view);
         return typeof layout === "string" && this.kinds.includes(layout) && layout !== this.kind;
     }
 
@@ -1202,7 +1233,7 @@ export class ListHead {
     // that the list does not describe, which the person cannot see. Under a
     // saved filter that did not open, its own as they are.
     _viewFields(view) {
-        const own = this.viewFilterFields(view);
+        const own = keptFields(view);
         if (this._filterUnopened) return own ? {filter_fields: own} : {};
         return {filter_fields: [...this.chosen, ...(own ?? []).filter((key) => !this.field(key))]};
     }
@@ -2319,10 +2350,11 @@ export class ListHead {
         // chosen (the fields of its conditions, as the host answers them).
         const query = {...(this.view.query ?? {})};
         delete query.filters_chosen;
-        const fields = this.viewFilterFields(view);
+        const fields = keptFields(view);
         this.view.query = {...query, ...(fields ? {filters_chosen: fields} : {}), view: {id: key, type}};
         // No view.open to keep it by: kept here for the next visit (round 33).
         if (!opens) this.view._keepView?.(key);
+        if (!opens) this.view._openedLook = null;
         if (opens) this.view.openView?.(key);
         else this.view.refresh?.("view-switch");
         this.render();
@@ -2342,10 +2374,38 @@ export class ListHead {
         if (!view || !level) return;
         if (!this.viewSavable) return;
         if (level === "shared") return this._saveViewForAll();
+        if (this._viewMoved(view, "view.save")) return;
+        const pending = this._settings;
         this._commitSettings();
-        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "personal", settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}});
+        this._keepPending(pending, view, this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: this._viewRevision(view), level: "personal", settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}}));
         this._settings = null;
         this.render();
+    }
+
+    // The revision a view is written over: the one it was opened at, so a
+    // view changed elsewhere since answers a conflict.
+    _viewRevision(view) {
+        const opened = this.lookOf(view);
+        return opened ? opened.revision ?? undefined : view.revision;
+    }
+
+    _viewMoved(view, intent) {
+        const opened = this.lookOf(view);
+        if (!opened) return false;
+        const now = openedLook(view);
+        if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields))) return false;
+        this.view._sayMoved(intent, {key: view.key});
+        return true;
+    }
+
+    // After a conflict the settings changed here still wait for «Сохранить»,
+    // so it can be pressed again.
+    _keepPending(pending, view, writing) {
+        Promise.resolve(writing).then((answer) => {
+            if (answer?.answer !== "conflict") return;
+            if (pending && !this._settings && String(this.currentView?.key) === String(view.key)) this._settings = pending;
+            this.render();
+        });
     }
 
     async _listMenu(anchor) {
@@ -2728,11 +2788,13 @@ export class ListHead {
     _saveViewForAll() {
         const view = this.currentView;
         if (!view || !this.viewSavable) return;
+        if (this._viewMoved(view, "view.save_shared")) return;
+        const pending = this._settings;
         if (this._settings?.[this.kind]) this._saveSettings("shared", this._kindSettings(this.kind));
         // R19: the table's pending look becomes the person's too.
         this.view.table?.commitPendingView?.();
         this._baseline = null;
-        this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision, level: "shared", roles: view.roles, settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}});
+        this._keepPending(pending, view, this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: this._viewRevision(view), level: "shared", roles: view.roles, settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}}));
         this._settings = null;
     }
 
@@ -2742,6 +2804,8 @@ export class ListHead {
         // R19 (VL-115): nothing was written before «Сохранить», so the reset
         // writes nothing either; the saved state is drawn again.
         if (this._dropPending()) this.render();
+        // Drawn again, it is opened anew, with what the list holds now.
+        if (this.lookOf(view)) this.view._openedLook = openedLook(view);
         const filters = copy(view.query?.filters ?? view.filters ?? {});
         // R6: a view that keeps no filter fields of its own leaves the
         // person's fields as they are (they were never its change, VS-8): the
