@@ -412,7 +412,7 @@
       }
     },
     "sf-view-board-refresh": {
-      "summary": "«Повторить» after a failed load with nothing on screen (not after a refused query).",
+      "summary": "«Повторить» after a failed load (not after a refused query).",
       "payload": {
         "type": "object",
         "required": [],
@@ -675,7 +675,7 @@
       },
       {
         "path": "src/smart/view-board/js/templates/default.js",
-        "sha256": "414011b496fdc4659218f22db3ee78d74e2e5c9b963e61cb2a3a871890f6da84"
+        "sha256": "a9a718a4a6483f9e974a7d6edb78adb578cb9cb21241f15c8762fba4fec00a2e"
       },
       {
         "path": "src/smart/view-board/js/templates/default.css",
@@ -687,7 +687,7 @@
       },
       {
         "path": "src/smart/view-board/rule.js",
-        "sha256": "7dcbc12cf0889aae3cf44489f2d88889bd13bb33b536745ff397ab9ab935b3b5"
+        "sha256": "33e969c5a7d269607fa1d05b5a1d5d88514a46216fb0f84c71e4633d0045077f"
       },
       {
         "path": "src/smart/view-board/docs.md",

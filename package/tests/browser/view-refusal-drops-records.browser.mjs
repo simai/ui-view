@@ -7,7 +7,9 @@
 // calendar kept the old records, also when access was refused, and only a
 // notice told it. The person types a search the stub host answers its own way,
 // one after another in one load:
-// - away over records: unavailable; the records stay, as on the cards;
+// - away over records: unavailable with the server's sentence; in every layout
+//   the sentence and «Повторить» stand in place of the records, and a real press
+//   asks the host again;
 // - reason, silent: refused for the query, with a sentence and without one: no
 //   record on screen, the words of the table, no «Повторить»;
 // - gone: unavailable after a refusal: nothing to show, so «Повторить», and a
@@ -39,10 +41,10 @@ const file = (path) => {
 
 const HOSTS = Object.fromEntries(['table', 'cards', 'board', 'calendar'].map((kind) => [kind, {kind}]));
 const CASES = [
-  {type: 'away', records: true, bricks: ['table']},
+  {type: 'away', retry: true, said: 'Список готовится'},
   {type: 'reason', title: 'Строка поиска длиннее 40 символов', text: 'Измените поиск или фильтры'},
   {type: 'silent', title: 'Запрос не выполнен', text: 'Измените поиск или фильтры'},
-  {type: 'gone', retry: true},
+  {type: 'gone', retry: true, said: 'Список готовится'},
   {type: '', records: true},
   {type: 'denied', title: 'Нет доступа', text: 'Обратитесь к администратору', access: true},
 ];
@@ -149,10 +151,10 @@ try {
         got.records = await seen();
         got.retry = await retry.count();
         results.push({scene: `${name} ${what} ${scene.width} ${scene.theme} load ${load}`, ...got});
-        if (want.bricks?.includes(name)) continue;
         if (Boolean(want.records) !== got.records > 0) fail(want.records ? 'the records are on screen' : 'no old record stays on screen', got);
         if (want.records && got.title) fail('no brick over records', got);
         if (want.title && (got.title !== want.title || got.text !== want.text)) fail('the words of the refusal', got);
+        if (want.said && ![got.title, got.text].includes(want.said)) fail('the sentence of the server', got);
         if (Boolean(want.retry) !== got.retry > 0) fail('«Повторить» under a failure alone', got);
         if (name === 'calendar' && got.pager === Boolean(want.access)) fail('‹ › go only where access is refused', got);
         if (want.retry && got.retry) {

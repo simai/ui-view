@@ -27,8 +27,7 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   a notice told it (desk note 6-1 of 1.28.4). In their place stands what the
   table says: «Нет доступа», or the host's sentence with what can help; the
   calendar keeps ‹ › and the modes under a refused query, for the period is
-  part of it. A load that fails with nothing on screen says so with
-  «Повторить»; over records it leaves them, as before. New property
+  part of it. A load that fails says so with «Повторить». New property
   `emptyContext` and event `refresh` of both. Contract test and probe
   `view-refusal-drops-records`.
 - `sf-view` 1.53.10, `sf-view-table` 1.45.9: the row's «≡» stands where the row
@@ -50,6 +49,12 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   that it is deleted and that its conditions can be saved as a new filter; it
   asked to repeat the action. New word `notice-filter-gone` (ru, en). Contract
   test `view-filter-gone-words`; probe `view-filter-update-conflict`.
+- `sf-view` 1.53.12, `sf-view-cards` 1.7.3: a list the server could not give
+  looks the same in every layout. The table put the reason and «Повторить» in
+  place of its rows; the cards, the board and the calendar kept the old records,
+  and the server's own sentence was nowhere on screen. They do as the table does:
+  the records are kept, not drawn, and are back while the list is asked again.
+  Contract test and probe `view-refusal-drops-records`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

@@ -378,7 +378,7 @@ function renderBar_(context) {
 }
 
 // In place of the records (sf-view's emptyContext): the host refused the query,
-// or the load failed with nothing on screen, in the words the table and the
+// or the load failed, in the words the table and the
 // cards say. Only a failure offers «Повторить».
 function renderBrick(context) {
     const state = context.empty;

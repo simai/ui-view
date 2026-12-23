@@ -24,7 +24,7 @@ SF.RuleLoader['cl-view-calendar'] = {
     { name: 'cl-bulk-actions', lazy: true },
     // A refused move.
     { name: 'cl-toast', lazy: true },
-    // A refused query, a failed load with nothing on screen.
+    // A refused query, a failed load.
     { name: 'cl-empty-state', lazy: true },
     // The event menu and the day list of «+N» (SF.menu.open).
     { name: 'cl-menu-context', lazy: true },

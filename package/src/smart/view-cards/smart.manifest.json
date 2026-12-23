@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -575,6 +575,13 @@
         "changes": [
           "js/templates/default.js renderEmpty. Contract test and probe view-refusal-no-retry (new)."
         ]
+      },
+      {
+        "from": "1.7.2",
+        "to": "1.7.3",
+        "changes": [
+          "A failed load draws the error state over held records too; no selection bar over it."
+        ]
       }
     ]
   },
@@ -584,7 +591,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "33c8634f0dff67e1fb69164efc53a08578f36f284e9123b4335c53be81c08b3f"
+        "sha256": "9a1cd06623eacb71e05d3fef284a1da6d1297c1f152d5a4330874ff9c5ea1c21"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",
@@ -592,7 +599,7 @@
       },
       {
         "path": "src/smart/view-cards/js/templates/default.js",
-        "sha256": "382ceb56d8bc76641947530281a9ab110367ebca00973fe5ed97c036dc450fda"
+        "sha256": "e7b5074b1d7d5b189dcb7da8e6e8ba55b94f2786ef57fb9f64a4a282f8b1eac4"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",

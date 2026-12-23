@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.11",
+  "version": "1.53.12",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2286,6 +2286,13 @@
         "changes": [
           "index.js _raise, _showAnswer, _noticeText; lang/ru.json, lang/en.json. Contract test view-filter-gone-words (new); probe view-filter-update-conflict asserts the words on the gone hosts."
         ]
+      },
+      {
+        "from": "1.53.11",
+        "to": "1.53.12",
+        "changes": [
+          "The board and the calendar draw the error state of a failed load over held records too."
+        ]
       }
     ]
   },
@@ -2295,7 +2302,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "d1f7c9f69ea4662ed24f02486c2c3d7c8df3a55bc73342f19edf6084e7e9d501"
+        "sha256": "ca6cca0b9d1224c508ce3b09d12fb03cd448849f73b669a48652d1bac6fccdba"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2303,7 +2310,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "612eeb5777dad6228affbb2b9bfb6249490611eceddbf3ef933aef4edee49a4b"
+        "sha256": "98e5b2f1ecb16b74ea4509b09db138915f656480682e1d0a5a6dab3929e831c9"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

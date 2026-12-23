@@ -107,7 +107,7 @@ zone differs from the request's, the event's tooltip shows the source's time.
 | `sf-view-calendar-save` | `{mode, undated_open}` |
 | `sf-view-calendar-select` | `{ids}` (list mode) |
 | `sf-view-calendar-apply` | `{action, ids, scope}` |
-| `sf-view-calendar-refresh` | `{}`, «Повторить» after a failed load with nothing on screen |
+| `sf-view-calendar-refresh` | `{}`, «Повторить» after a failed load |
 
 ## Without records
 

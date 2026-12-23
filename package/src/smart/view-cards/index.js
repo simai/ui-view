@@ -367,7 +367,9 @@ class SfViewCards extends CardsElement {
         const total = this.total;
         const countKnown = this.getAttribute("count-known") !== "false" && this.hasAttribute("total");
         const pages = Math.max(1, Math.ceil(records.length / options.perPage));
-        const empty = !records.length && ["empty", "error", "no-access"].includes(state) ? (this._empty ?? {kind: state === "error" ? "error" : state === "no-access" ? "no-access" : "no-data"}) : null;
+        // A failed load says so in place of the records, as sf-view-table does:
+        // the cards kept the old ones and only a notice, or nothing, told it.
+        const empty = state === "error" || (!records.length && ["empty", "no-access"].includes(state)) ? (this._empty ?? {kind: state === "error" ? "error" : state === "no-access" ? "no-access" : "no-data"}) : null;
         if (empty && state === "error") empty.kind = "error";
         if (this._active === null || !records.some((record) => String(record.id) === this._active)) this._active = records.length ? String(records[0].id) : null;
         return {

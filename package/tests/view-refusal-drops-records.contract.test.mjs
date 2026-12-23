@@ -52,17 +52,45 @@ for (const kind of ['board', 'calendar']) {
     assert.equal(view.getAttribute('data-state'), 'populated');
   });
 
-  test(`${kind}: a failure after a refusal is not an empty ${kind}; over records it leaves them`, async () => {
-    const away = (payload) => ({answer: 'unavailable', reason: 'down', sequence: payload.sequence});
-    const first = await viewOf(kind);
-    await first.ask(away);
-    assert.equal(shown(kind, first.element).length, kind === 'board' ? 2 : 3);
-    assert.equal(first.element.emptyContext, null);
-    await first.ask(refusal('access_denied'));
-    await first.ask(away);
-    assert.deepEqual(plain(first.element.emptyContext), {kind: 'error'}, 'with «Повторить»: nothing says refused');
+  test(`${kind}: a load that fails says so in place of the records, as the table does, and keeps them`, async () => {
+    const away = (more = {}) => (payload) => ({answer: 'unavailable', reason: 'down', sequence: payload.sequence, ...more});
+    const thrown = () => { throw new Error('No connection'); };
+    const count = kind === 'board' ? 2 : 3;
+    for (const [answer, brick] of [[away({message: 'The list is being built'}), {kind: 'error', message: 'The list is being built'}],
+      [away(), {kind: 'error'}], [thrown, {kind: 'error'}]]) {
+      const {view, element, ask} = await viewOf(kind);
+      await ask(answer);
+      assert.deepEqual(plain(element.emptyContext), brick, 'with «Повторить»: nothing says refused');
+      assert.equal(view.getAttribute('data-state'), 'error');
+      assert.equal(shown(kind, element).length, count, 'the records are not lost');
+      // Asked again: they are drawn while the answer is on its way.
+      let give;
+      const going = ask((payload) => new Promise((done) => { give = () => done(answered(payload, kind)); }), {search: ''});
+      await tick();
+      assert.equal(element.emptyContext, null);
+      give();
+      await going;
+      assert.equal(element.emptyContext, null);
+      assert.equal(shown(kind, element).length, count);
+    }
+    const refused = await viewOf(kind);
+    await refused.ask(refusal('access_denied'));
+    await refused.ask(away());
+    assert.deepEqual(plain(refused.element.emptyContext), {kind: 'error'}, 'after a refusal: nothing to bring back');
   });
 }
+
+test('the cards draw the reason of a failed load over the records they hold, and an empty list only without any', async () => {
+  const text = readFileSync(resolve(root, 'src/smart/view-cards/index.js'), 'utf8');
+  const line = text.match(/^ {8}const empty = .*;$/mu)[0];
+  const fix = text.match(/^ {8}if \(empty && state === "error"\).*;$/mu)[0];
+  const emptyOf = (state, records, _empty) => new Function('state', 'records', `${line}\n${fix}\nreturn empty;`).call({_empty}, state, records);
+  assert.deepEqual(emptyOf('error', RECORDS, {kind: 'error', message: 'The list is being built'}), {kind: 'error', message: 'The list is being built'});
+  assert.deepEqual(emptyOf('error', RECORDS, null), {kind: 'error'});
+  for (const state of ['loading', 'populated', 'empty', 'no-access']) assert.equal(emptyOf(state, RECORDS, null), null, state);
+  assert.deepEqual(emptyOf('empty', [], null), {kind: 'no-data'});
+  assert.match(readFileSync(resolve(root, 'src/smart/view-cards/js/templates/default.js'), 'utf8'), /context\.selectable && !context\.empty && context\.bulkBar/u, 'no selection bar over it');
+});
 
 test('calendar: the records without a date go when their own query is refused', async () => {
   const {element, ask, undated} = await viewOf('calendar');
@@ -135,5 +163,17 @@ test('the versions: sf-view 1.53.9 (patch), sf-view-board 1.6.0 and sf-view-cale
       assert.ok(migrations.some((one) => one.from === from && one.to === version));
     }
     if (folder !== 'view') assert.ok(manifest.events[`sf-${folder}-refresh`]);
+  }
+});
+
+test('the versions: sf-view 1.53.12 and sf-view-cards 1.7.3 (patch), journalled', () => {
+  for (const [folder, version, from] of [['view', '1.53.12', '1.53.11'], ['view-cards', '1.7.3', '1.7.2']]) {
+    const component = json(`src/smart/${folder}/component.json`);
+    const manifest = json(`src/smart/${folder}/smart.manifest.json`);
+    assert.equal(component.version, manifest.version);
+    assert.equal(component['x-history'].find((one) => one.version === version)?.kind, 'patch');
+    for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+      assert.ok(migrations.some((one) => one.from === from && one.to === version));
+    }
   }
 });

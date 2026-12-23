@@ -26,7 +26,7 @@ SF.RuleLoader['cl-view-board'] = {
     { name: 'cl-tabs', lazy: true },
     // A refused move.
     { name: 'cl-toast', lazy: true },
-    // A refused query, a failed load with nothing on screen.
+    // A refused query, a failed load.
     { name: 'cl-empty-state', lazy: true },
     // The card menu and the lane menu (SF.menu.open).
     { name: 'cl-menu-context', lazy: true },

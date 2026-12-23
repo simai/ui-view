@@ -8,7 +8,7 @@
       "version": "1.4.0",
       "kind": "minor",
       "recorded_on": "2026-12-24",
-      "consumer": "New property emptyContext ({kind: no-access|error, message?, refused?, hint?}): the days give way to the reason, as sf-view-table and sf-view-cards say it; empty, the records are drawn as before. New event refresh, «Повторить» after a failed load with nothing on screen. sf-view gives and hears both; a page that uses the element alone need not.",
+      "consumer": "New property emptyContext ({kind: no-access|error, message?, refused?, hint?}): the days give way to the reason, as sf-view-table and sf-view-cards say it; empty, the records are drawn as before. New event refresh, «Повторить» after a failed load. sf-view gives and hears both; a page that uses the element alone need not.",
       "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
     },
     {
@@ -320,7 +320,7 @@
     "refresh": {
       "carries": {},
       "own-verb": true,
-      "summary": "«Повторить» after a failed load with nothing on screen (not after a refused query)."
+      "summary": "«Повторить» after a failed load (not after a refused query)."
     }
   },
   "actions": {
@@ -460,7 +460,7 @@
       "name": "cl-empty-state",
       "lazy": true,
       "$comment": [
-        "A refused query, a failed load with nothing on screen."
+        "A refused query, a failed load."
       ]
     },
     {

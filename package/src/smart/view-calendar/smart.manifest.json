@@ -467,7 +467,7 @@
       }
     },
     "sf-view-calendar-refresh": {
-      "summary": "«Повторить» after a failed load with nothing on screen (not after a refused query).",
+      "summary": "«Повторить» after a failed load (not after a refused query).",
       "payload": {
         "type": "object",
         "required": [],
@@ -682,7 +682,7 @@
       },
       {
         "path": "src/smart/view-calendar/js/templates/default.js",
-        "sha256": "14fc7c62ed532b1201f845a2cf80b9acf2ebdb4e1a96faecb2796ade1bf54bb7"
+        "sha256": "6ca55528f307eb2add8b6da228168ccebc580e91164fd8194629052dc9d377ff"
       },
       {
         "path": "src/smart/view-calendar/js/templates/default.css",
@@ -694,11 +694,11 @@
       },
       {
         "path": "src/smart/view-calendar/rule.js",
-        "sha256": "b047000dcbba62069df95b8af483b3d7317dd7a1952307d305923d615250b3ec"
+        "sha256": "2d30d6b8d5c1ee294eca75cc32805559f0f617371af05ab9948bfb335e45bd62"
       },
       {
         "path": "src/smart/view-calendar/docs.md",
-        "sha256": "0e5c7e4678ca2aa5c1e0ca3bf5a392e63692c92b42b4d1674dc27cbacc576800"
+        "sha256": "845f1933a8b513230619872b7330adab848479c168245d238a1376a195c11e60"
       }
     ],
     "generated_runtime": []

@@ -3185,13 +3185,17 @@ class SfDataView extends DataViewElement {
 
     // What the board and the calendar draw in place of their records, in the
     // table's words: the host refused the query (for access, or as asked), or
-    // the load failed with nothing on screen. null is nothing to say;
-    // undefined, while a query runs, leaves what stands.
+    // the load failed. A failure stands over records too, as in the table: they
+    // are kept, not drawn, and come back while the list is asked again. null is
+    // nothing to say; undefined, while a query runs with no records to draw,
+    // leaves what stands.
     _layoutBrick() {
         if (this._queryRefused) return this._emptyContext();
         if (this._queryDeclined) return {kind: "error", ...this._errorContext()};
-        if (this._dataState === "loading") return undefined;
-        if (this._dataState === "error" && !(this.records ?? []).length) return {kind: "error", ...this._errorContext()};
+        if (this._dataState === "loading") {
+            return (this.records ?? []).length || (this.boardLanes ?? []).some((lane) => lane.records?.length) ? null : undefined;
+        }
+        if (this._dataState === "error") return {kind: "error", ...this._errorContext()};
         return null;
     }
 
