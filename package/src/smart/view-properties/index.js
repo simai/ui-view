@@ -491,6 +491,8 @@ class SfPropertyView extends PropertyViewElement {
         // the record has one revision, never one per group.
         this.groupReads = new Map();
         this.groupsReading = new Set();
+        // The record record.create answered whole, until its own read answers.
+        this._madeRecord = null;
         // A group refused as unknown-group, by the revision it was refused at:
         // the arrangement is read again once for it, and an arrangement that
         // still names it does not make the panel ask again at that revision.
@@ -3746,7 +3748,16 @@ class SfPropertyView extends PropertyViewElement {
         // host handed it would be rearranging the host's own data. A host that
         // caches its answer would find its record silently rewritten by a drag it
         // had not accepted yet.
-        this.sections = [];
+        // Dropped with the note of what was read of them: a group marked as read
+        // whose fields are gone is never asked again and stays grey. A record
+        // just made keeps the groups its record.create answered with; those it
+        // did not carry are read below.
+        const made = byGroup && this._madeRecord === String(this.recordId ?? "");
+        this._madeRecord = null;
+        if (!made) {
+            this.sections = [];
+            if (byGroup) this.groupReads = new Map();
+        }
         this._takeSections(this.record);
         this.view = answer.record?.view ?? null;
         // A target the person may no longer write cannot stay selected: the rights
@@ -4975,6 +4986,8 @@ class SfPropertyView extends PropertyViewElement {
                     if (answer.record) {
                         this.record = answer.record;
                         this._takeSections(answer.record);
+                        // The read record-id began is still on its way.
+                        if (Array.isArray(answer.record.sections)) this._madeRecord = String(id);
                         this.view = answer.record.view ?? this.view;
                         this._setState("ready");
                     } else {

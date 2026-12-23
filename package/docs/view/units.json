@@ -1067,6 +1067,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.41.1",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "A record made in the card of a host with group-load shows every group of its section: the answer of record.create marked them all as read, the read that the new record-id begins dropped their fields and read one group, so the others stayed grey bars until the card was opened again. The groups the answer carried stay and are not asked again at the same revision; the others are read by group.load. Nothing to change for a host.",
+      "summary": "index.js load, saveAll, _madeRecord. Contract test and probe property-view-create-groups.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.41.0",
       "recorded_on": "2026-12-24",
       "change": "minor",

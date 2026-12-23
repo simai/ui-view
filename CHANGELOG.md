@@ -65,6 +65,10 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   `message` in `sf-view-properties-failed` as before. New word
   `delete-failed-text` (ru, en). Contract test and probe
   `property-view-save-answer`.
+- `sf-view-properties` 1.41.1: a record made in the card of a host that reads by
+  group shows every group; some stayed grey bars until the card was opened again
+  (Larena). The groups the answer of `record.create` carried stay, the others are
+  read. Contract test and probe `property-view-create-groups`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).
