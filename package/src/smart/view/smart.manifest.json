@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.8",
+  "version": "1.53.9",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2265,6 +2265,13 @@
         "changes": [
           "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
         ]
+      },
+      {
+        "from": "1.53.8",
+        "to": "1.53.9",
+        "changes": [
+          "index.js _dropRecords, _layoutBrick, _syncLayoutBrick; js/calendar.js dropCalendar. Contract test and probe view-refusal-drops-records (new)."
+        ]
       }
     ]
   },
@@ -2274,7 +2281,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "54d1c4f58ec9621853bef2e47d77efe32def8612598f13bc65c25afa690e0321"
+        "sha256": "2e7eb5f6cf98886936f1e62f9029fe9cfb994b392693ed8f4d30bd921b27cf8b"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2282,7 +2289,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "7221c5ad6089d8f77aa2cc47172c33db86142009198dc2417f091dea0ce1fb2b"
+        "sha256": "48c94a588a7daf003e8fd310abb56dfa33287d0690809a14f5a5b604ea665f09"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

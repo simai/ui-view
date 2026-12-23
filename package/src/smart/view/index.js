@@ -30,7 +30,7 @@ import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
 import {ListHead, conditionActive, openedLook, openedSet, sameFilters, sameSet} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
-import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, onCalendarEvent, syncCalendar} from "./js/calendar.js";
+import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, dropCalendar, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
 // defined, or a rule the Loader can fetch. Where it does, the marked rows'
 // band is that bar (Larena L-2, view round 9); where it does not, the view's
@@ -47,7 +47,7 @@ const LISTENED = Object.freeze([
     "sf-pagination-selection-clear", "sf-pagination-count", "sf-pagination-action-change",
     "sf-pagination-action-for-all-change", "sf-view-save",
     // The board's (sf-view-board, layout="board"; owner decisions C298, C304).
-    "sf-view-board-move", "sf-view-board-more", "sf-view-board-open", "sf-view-board-create",
+    "sf-view-board-move", "sf-view-board-more", "sf-view-board-refresh", "sf-view-board-open", "sf-view-board-create",
     "sf-view-board-select", "sf-view-board-apply", "sf-view-board-save",
     // The cards' (sf-view-cards, layout="cards"; owner decisions C297, C306).
     ...CARDS_EVENTS,
@@ -3154,6 +3154,7 @@ class SfDataView extends DataViewElement {
         }
         this.table?.setDataState?.(state);
         if (this.layoutKind === "cards") syncCardsState(this, state);
+        this._syncLayoutBrick();
         // A failed or refused list has nothing to count: the page row goes with
         // it until a list comes back (docs trial 4: «Всего: 10» over an error).
         const pageRow = this.shadowRoot.querySelector('slot[name="pagination"]');
@@ -3177,6 +3178,36 @@ class SfDataView extends DataViewElement {
         if (!this._queryDeclined) return message;
         const narrowed = String(this.query.search ?? "").trim() !== "" || hasValue(this.query.filters) || Boolean(this.query.saved_filter);
         return {...message, refused: true, hint: pageText(DATA_VIEW_TEXT, narrowed ? "stateRefusedChange" : "stateRefusedAsk", this)};
+    }
+
+    // What the board and the calendar draw in place of their records, in the
+    // table's words: the host refused the query (for access, or as asked), or
+    // the load failed with nothing on screen. null is nothing to say;
+    // undefined, while a query runs, leaves what stands.
+    _layoutBrick() {
+        if (this._queryRefused) return this._emptyContext();
+        if (this._queryDeclined) return {kind: "error", ...this._errorContext()};
+        if (this._dataState === "loading") return undefined;
+        if (this._dataState === "error" && !(this.records ?? []).length) return {kind: "error", ...this._errorContext()};
+        return null;
+    }
+
+    _syncLayoutBrick() {
+        const element = this.layoutKind === "board" ? this.board : this.layoutKind === "calendar" ? calendarOf(this) : null;
+        const brick = element ? this._layoutBrick() : undefined;
+        if (brick !== undefined) element.emptyContext = brick;
+    }
+
+    // A refused query leaves no record of the last answer on screen, in any
+    // layout: the board and the calendar hold copies of their own.
+    _dropRecords() {
+        this.records = [];
+        this.appended = null;
+        this.total = 0;
+        this.countKnown = false;
+        this.boardLanes = [];
+        this._boardFresh = true;
+        dropCalendar(this);
     }
 
     // Why the list is empty, from what the view already knows (owner,
@@ -3552,10 +3583,7 @@ class SfDataView extends DataViewElement {
                 // and the state says what went wrong: the host's sentence as
                 // text, or the view's own words. No notice over it: the state
                 // and the live region already say it.
-                this.records = [];
-                this.appended = null;
-                this.total = 0;
-                this.countKnown = false;
+                this._dropRecords();
                 this._renderProjection();
                 // The brick's title as well as the live region: the table's own
                 // «could not load» would say the wrong thing about a query.
@@ -3566,10 +3594,7 @@ class SfDataView extends DataViewElement {
             } else if (query && answer.answer === "refused") {
                 // A refused list shows nothing it had: the rows of the last
                 // allowed answer stayed under «no access» (docs trial 4).
-                this.records = [];
-                this.appended = null;
-                this.total = 0;
-                this.countKnown = false;
+                this._dropRecords();
                 this._renderProjection();
             } else if (query && answer.answer === "unavailable") {
                 // A host that says why the list is not there is believed, and
@@ -5895,6 +5920,7 @@ class SfDataView extends DataViewElement {
             board.lanes = this.boardLanes ?? [];
             this._applyOwnMarks();
         }
+        this._syncLayoutBrick();
         const refused = this._queryRefused === true;
         board.setAttribute("order-field", this._boardOrderField ?? "");
         board.toggleAttribute("sort-active", Array.isArray(this.query.sort) && this.query.sort.length > 0);
@@ -5934,6 +5960,10 @@ class SfDataView extends DataViewElement {
         }
         if (event.type === "sf-view-board-open") {
             await this._openRecord(detail.id, {action_id: "view", record_ids: [detail.id], record_id: detail.id});
+            return;
+        }
+        if (event.type === "sf-view-board-refresh") {
+            await this.refresh("retry");
             return;
         }
         if (event.type === "sf-view-board-create") {

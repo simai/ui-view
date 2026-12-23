@@ -57,6 +57,15 @@ and a lane folded or hidden are events; the host answers a move with
 A card takes the text step of the board's size: at `size="1"` its title and
 fields are text step 1, at `1/2` step 1/2 (since 1.1.4, as sf-view-cards).
 
+## Without records
+
+`emptyContext` puts a reason in place of the lanes (since 1.6.0), as
+`sf-view-table` and `sf-view-cards` say it: `{kind: 'no-access', message?}`, or
+`{kind: 'error', message?}` with «Повторить» (the event
+`sf-view-board-refresh`); `{kind: 'error', refused: true, message, hint}` is a
+query the host refused, without «Повторить». `null` draws the lanes. `sf-view`
+sets it.
+
 ## Moves
 
 ```js

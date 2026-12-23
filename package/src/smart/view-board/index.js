@@ -70,6 +70,7 @@ class SfViewBoard extends BoardElement {
         this._options = null;
         this._moves = null;
         this._actions = [];
+        this._empty = null;
         this._selected = new Set();
         // S-A 4 (VL-87): the choosing mode a long press or «Выбрать» enters --
         // boxes on every card, a tap marks a card -- until «Готово» or ×.
@@ -90,7 +91,7 @@ class SfViewBoard extends BoardElement {
         this._phoneIndex = 0;
         this._active = null;
         this._uid = `sf-view-board-${++boards}`;
-        for (const name of ["lanes", "fields", "options", "moves", "actions", "selected"]) {
+        for (const name of ["lanes", "fields", "options", "moves", "actions", "selected", "emptyContext"]) {
             if (!own(this, name)) continue;
             const early = this[name];
             delete this[name];
@@ -116,7 +117,8 @@ class SfViewBoard extends BoardElement {
     set lanes(value) {
         this._answered = Array.isArray(value) ? copy(value) : [];
         // A move still on its way keeps its card where it was put.
-        for (const [id, move] of this._pending) this._place(id, move.from, move.to, move.index, {count: false});
+        // No lanes at all (a refused query) take none back.
+        if (this._answered.length) for (const [id, move] of this._pending) this._place(id, move.from, move.to, move.index, {count: false});
         this.requestComponentUpdate("lanes");
     }
 
@@ -166,6 +168,14 @@ class SfViewBoard extends BoardElement {
     set selected(value) {
         this._selected = new Set((Array.isArray(value) ? value : []).map(String));
         this.requestComponentUpdate("selected");
+    }
+
+    /** What stands in place of the records, as sf-view knows it: {kind: no-access|error, message?}; an error the host refused also {refused: true, hint}: no «Повторить». Empty: the records. */
+    get emptyContext() { return this._empty; }
+
+    set emptyContext(value) {
+        this._empty = value && typeof value === "object" && value.kind ? {...value} : null;
+        this.requestComponentUpdate("empty");
     }
 
     get boardOptions() {
@@ -295,6 +305,7 @@ class SfViewBoard extends BoardElement {
             loadingLanes: this._loading,
             dragging: this._held !== null,
             message: this._message,
+            empty: this._empty,
             phone: this._phone,
             phoneIndex: this._phoneIndex,
             selectable: this.getProp("selectable") !== false,
@@ -329,6 +340,11 @@ class SfViewBoard extends BoardElement {
         this.addEventListener("sf-sortable-move", (event) => this._onSortableMove(event), {signal});
         this.addEventListener("sf-tabs-change", (event) => this._onLaneSwitch(event), {signal});
         this.addEventListener("sf-bulk-actions-action", (event) => this._onBulkAction(event), {signal});
+        this.addEventListener("sf-empty-state-action", (event) => {
+            if (event.detail?.id !== "retry") return;
+            event.stopPropagation();
+            this.sfEmit("refresh", {});
+        }, {signal});
         this.addEventListener("sf-bulk-actions-clear", () => this.clearSelection(), {signal});
         this.addEventListener("scroll", (event) => this._onScroll(event), {signal, capture: true});
         // A width crossing the phone line redraws the board (one lane, the lane

@@ -13,7 +13,7 @@
 
 export const CALENDAR_EVENTS = Object.freeze([
     "sf-view-calendar-move", "sf-view-calendar-open", "sf-view-calendar-create", "sf-view-calendar-range",
-    "sf-view-calendar-save", "sf-view-calendar-apply",
+    "sf-view-calendar-save", "sf-view-calendar-apply", "sf-view-calendar-refresh",
 ]);
 
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
@@ -103,6 +103,21 @@ export function acceptCalendar(view, data) {
     return false;
 }
 
+/** The records the calendar holds go with a refused query, those without a date too. */
+export function dropCalendar(view) {
+    view._calendarRecords = [];
+    view._calendarTruncated = false;
+    view._calendarFresh = true;
+    view._calendarUndatedWanted = false;
+    dropUndated(view);
+}
+
+function dropUndated(view) {
+    view._calendarUndated = [];
+    view._calendarUndatedTotal = 0;
+    view._calendarUndatedFresh = true;
+}
+
 /** The view's state given to the calendar after each answer. */
 export function syncCalendar(view) {
     const calendar = calendarOf(view);
@@ -124,6 +139,7 @@ export function syncCalendar(view) {
         calendar.undated = view._calendarUndated ?? [];
         calendar.setAttribute("undated-total", String(view._calendarUndatedTotal ?? 0));
     }
+    view._syncLayoutBrick?.();
     const refused = view._queryRefused === true;
     calendar.setAttribute("selectable", view.selects() && !refused ? "true" : "false");
     calendar.setAttribute("creatable", view.hostOffers("create-record") && !refused ? "true" : "false");
@@ -155,6 +171,12 @@ async function askUndated(view, sequence, calendar) {
         answer = null;
     }
     if (!view.isConnected || sequence !== view.sequence || calendar !== calendarOf(view)) return;
+    if (answer?.answer === "refused") {
+        // The records without a date were the last query's.
+        dropUndated(view);
+        syncCalendar(view);
+        return;
+    }
     if (answer?.answer !== "applied" || !answer.data) return;
     view._calendarUndatedAsk = true;
     acceptCalendar(view, answer.data);
@@ -187,6 +209,10 @@ export async function onCalendarEvent(view, event) {
     }
     if (event.type === "sf-view-calendar-range") {
         await view.refresh?.("calendar-range");
+        return;
+    }
+    if (event.type === "sf-view-calendar-refresh") {
+        await view.refresh?.("retry");
         return;
     }
     if (event.type === "sf-view-calendar-open") {

@@ -107,6 +107,16 @@ zone differs from the request's, the event's tooltip shows the source's time.
 | `sf-view-calendar-save` | `{mode, undated_open}` |
 | `sf-view-calendar-select` | `{ids}` (list mode) |
 | `sf-view-calendar-apply` | `{action, ids, scope}` |
+| `sf-view-calendar-refresh` | `{}`, «Повторить» after a failed load with nothing on screen |
+
+## Without records
+
+`emptyContext` puts a reason in place of the days (since 1.4.0), as
+`sf-view-table` and `sf-view-cards` say it: `{kind: 'no-access', message?}`, or
+`{kind: 'error', message?}` with «Повторить»; `{kind: 'error', refused: true,
+message, hint}` is a query the host refused, without «Повторить» and with the
+bar, for the period is part of the query. `null` draws the days. `sf-view`
+sets it.
 
 ## Keys
 

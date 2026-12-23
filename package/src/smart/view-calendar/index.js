@@ -79,6 +79,7 @@ class SfViewCalendar extends CalendarElement {
         this._options = null;
         this._rules = null;
         this._actions = [];
+        this._empty = null;
         this._selected = new Set();
         this._current = "";
         // id -> {before, after, how}: a move shown and not yet settled.
@@ -94,7 +95,7 @@ class SfViewCalendar extends CalendarElement {
         this._drag = null;
         this._pick = null;
         this._uid = `sf-view-calendar-${++calendars}`;
-        for (const name of ["records", "undated", "fields", "options", "rules", "actions", "selected", "current"]) {
+        for (const name of ["records", "undated", "fields", "options", "rules", "actions", "selected", "current", "emptyContext"]) {
             if (!own(this, name)) continue;
             const early = this[name];
             delete this[name];
@@ -187,6 +188,16 @@ class SfViewCalendar extends CalendarElement {
     set current(value) {
         this._current = value === null || value === undefined ? "" : String(value);
         this.requestComponentUpdate("current");
+    }
+
+    /** What stands in place of the records, as sf-view knows it: {kind: no-access|error, message?}; an error the host refused also {refused: true, hint}: no «Повторить». Empty: the records. */
+    get emptyContext() { return this._empty; }
+
+    set emptyContext(value) {
+        this._empty = value && typeof value === "object" && value.kind ? {...value} : null;
+        // The hours come back scrolled to the first event, as on a new period.
+        if (this._empty) this._scrolledFor = null;
+        this.requestComponentUpdate("empty");
     }
 
     get calendarOptions() {
@@ -451,6 +462,7 @@ class SfViewCalendar extends CalendarElement {
             dragging: Boolean(this._drag?.active),
             truncated: this.getProp("truncated") === true || this.records.length > RECORDS_MAX,
             message: this._message,
+            empty: this._empty,
             selectable: this.getProp("selectable") !== false,
             creatable: this.getProp("creatable") === true,
             movable: this.getProp("movable") !== false,
@@ -484,6 +496,11 @@ class SfViewCalendar extends CalendarElement {
         this.addEventListener("contextmenu", (event) => this._onContextMenu(event), {signal});
         this.addEventListener("pointerdown", (event) => this._onPointerDown(event), {signal});
         this.addEventListener("sf-bulk-actions-action", (event) => this._onBulkAction(event), {signal});
+        this.addEventListener("sf-empty-state-action", (event) => {
+            if (event.detail?.id !== "retry") return;
+            event.stopPropagation();
+            this.sfEmit("refresh", {});
+        }, {signal});
         this.addEventListener("sf-bulk-actions-clear", () => this.clearSelection(), {signal});
         // A held touch would scroll the page; while an event is held it does not.
         this.addEventListener("touchmove", (event) => { if (this._drag) event.preventDefault(); }, {signal, passive: false});

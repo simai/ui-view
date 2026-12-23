@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.5.5",
+  "version": "1.6.0",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -34,6 +34,7 @@
       "smart.button",
       "smart.button-icon",
       "smart.checkbox",
+      "smart.empty-state",
       "smart.icon",
       "smart.menu-context",
       "smart.progress-scale",
@@ -142,6 +143,11 @@
         "type": "array",
         "default": [],
         "description": "The ids marked."
+      },
+      "empty-context": {
+        "type": "object",
+        "default": {},
+        "description": "What stands in place of the records, as sf-view knows it: {kind: no-access|error, message?}, an error the host refused also {refused: true, hint}; drawn by sf-empty-state. Empty: the records."
       }
     },
     "additionalProperties": false
@@ -404,6 +410,15 @@
         },
         "additionalProperties": true
       }
+    },
+    "sf-view-board-refresh": {
+      "summary": "«Повторить» after a failed load with nothing on screen (not after a refused query).",
+      "payload": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": true
+      }
     }
   },
   "state": {
@@ -636,6 +651,13 @@
         "changes": [
           "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
         ]
+      },
+      {
+        "from": "1.5.5",
+        "to": "1.6.0",
+        "changes": [
+          "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
+        ]
       }
     ]
   },
@@ -645,7 +667,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "76cada5d89663685a8a82fae3bf4a5b5603330962785501ddb7fcb1686dead01"
+        "sha256": "febf9d7b8cf1f939aec52b218208ab75d690e08fc8cf2d552adf2af3cc62eebd"
       },
       {
         "path": "src/smart/view-board/js/board.js",
@@ -653,11 +675,11 @@
       },
       {
         "path": "src/smart/view-board/js/templates/default.js",
-        "sha256": "b917e37ff7f3786098e78488beb8100860194296c888f90e137f9c2962c8066f"
+        "sha256": "414011b496fdc4659218f22db3ee78d74e2e5c9b963e61cb2a3a871890f6da84"
       },
       {
         "path": "src/smart/view-board/js/templates/default.css",
-        "sha256": "0e9ed2fdf42645f5c81d4b6b31e2d67aa370690969a8622ff41a0bb004b86fe0"
+        "sha256": "745aa6a6c5b2ba8af5e7d789789ab1337a33b27fd0b278573efed4f999d3e949"
       },
       {
         "path": "src/smart/field-renderers/index.js",
@@ -665,11 +687,11 @@
       },
       {
         "path": "src/smart/view-board/rule.js",
-        "sha256": "450a1da6d5e7bd052cf24bed4597de453017a0207cd895329949a82278261d13"
+        "sha256": "7dcbc12cf0889aae3cf44489f2d88889bd13bb33b536745ff397ab9ab935b3b5"
       },
       {
         "path": "src/smart/view-board/docs.md",
-        "sha256": "6e10b9f881c3489857b3bc28d6303a0a23e3c07e1a70d0b7f5576cc5269900cc"
+        "sha256": "b0c93ae3cca43addb1348dc83936ab5abb644d5e50fab9232440cf8753b657ec"
       }
     ],
     "generated_runtime": []

@@ -16,6 +16,22 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased, the round after 1.28.4
+
+Over the round 1.28.4 below, the same pair; no port change. Evidence:
+ui-control `control/evidence/2026-12-24-view-next-round`.
+
+- `sf-view` 1.53.9, `sf-view-board` 1.6.0, `sf-view-calendar` 1.4.0: a query the
+  host refuses leaves no record of the last answer on the board and the
+  calendar. They kept the old records, under a refusal of access too, and only
+  a notice told it (desk note 6-1 of 1.28.4). In their place stands what the
+  table says: «Нет доступа», or the host's sentence with what can help; the
+  calendar keeps ‹ › and the modes under a refused query, for the period is
+  part of it. A load that fails with nothing on screen says so with
+  «Повторить»; over records it leaves them, as before. New property
+  `emptyContext` and event `refresh` of both. Contract test and probe
+  `view-refusal-drops-records`.
+
 ## 1.28.4 — 2026-12-24
 
 Over view 1.28.3 (`release/view-1.28.3`, tag view-6bbc07a96dd2), the same
