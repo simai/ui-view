@@ -288,10 +288,29 @@ button back, with the focus if nothing else took it.
 - What is entered while the save is on its way stays an unsaved entry after it,
   and the edit stays open with it; after a create it is an edit of the new
   record. `sf-form` holds its fields read-only meanwhile, so there is none.
-- «Сохранить» of the question on closing or on another group waits for the save
-  on its way and goes on after it.
+- Leaving meanwhile (since 1.44.0): the same save already sent is not asked about.
+  The cross, Esc, a press on the dimmed page, `closePanel()`, a neighbour
+  (`step()`) and another group's «Изменить» wait for the answer and go on once it
+  applies: `sf-view-properties-close` comes then, with `unsaved_fields` 0. Until
+  then `closePanel()` and `step()` return `{outcome: "refused", reason: "saving"}`.
+  A create and the whole form wait too, though the page asks there otherwise.
+- A save that does not apply (a refusal, a conflict, the host's confirmation, no
+  answer) keeps the card open with the entries and the words, and the leaving is
+  forgotten. So does something typed after the cross was pressed.
+- Entered after the save was sent: asked about, that alone. «Отмена» drops the
+  later entries and waits for the save; «Сохранить» saves them after it. If the
+  save does not apply while the question stands, the question goes. In a create
+  and the whole form the page asks; `unsaved_fields` counts the later ones only.
+- The same way out taken again, 0.8 s later or more, does not wait: the card
+  closes, nothing is sent twice, and the write is not taken back. A refusal that
+  comes after that is not shown.
+- The window of one value pressed away stays until the answer; pressed away again
+  it goes. «Отмена» of an edit does not wait: it lets go at once.
+- The page's own ways are not held: `open="false"`, another `record-id`, another
+  port, the element removed.
 
-Probe: `tests/browser/property-view-save-busy.browser.mjs`.
+Probes: `tests/browser/property-view-save-busy.browser.mjs`,
+`tests/browser/property-view-leave-saving.browser.mjs`.
 
 ## Save never disabled (since 1.17.0, C289 (7), C182)
 
@@ -799,7 +818,8 @@ does not apply — a refusal, a conflict, the host's confirmation — keeps the
 panel and the entries); «Отмена» drops the entries and raises it, with
 `asked: true` and nothing unsaved. Esc on the question stays. A host that
 asked itself before does not ask again. Stepping to another record asks the
-same way and steps after either answer. `answerLeave("save" | "discard" |
+same way and steps after either answer. While a save is on its way see «A save
+on its way» above. `answerLeave("save" | "discard" |
 "stay")` answers it from a script. Until 1.37.0 the question was «Есть
 несохранённые изменения» with «Закрыть без сохранения» and «Вернуться к
 правке», and nothing could be saved from it. Esc reaches the panel

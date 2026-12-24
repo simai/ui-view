@@ -455,7 +455,8 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
             }}
             @sf-popover-close=${(event) => {
                 if (event.target !== event.currentTarget) return;
-                context.component.endQuick(key);
+                if (context.component.holdQuick(key, event.detail?.reason)) event.preventDefault();
+                else context.component.endQuick(key);
             }}>
         <button slot="trigger" type="button"
                 class="sf-property-view-field-value sf-property-view-field-open sf-property-view-quick-value min-w-0 text-start cursor-pointer"

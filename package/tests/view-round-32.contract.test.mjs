@@ -76,8 +76,8 @@ test('3: versions journalled; the three probes are in the suite', () => {
 // Since view 1.26.1 (owner decision C462) the question has two answers and no block name: test 4 reads that.
 test('4: another group\'s Edit over unsaved entries asks Save or Cancel (C462)', () => {
   const card = read('src/smart/view-properties/index.js');
-  assert.match(card, /editGroup\(section, group, \{focus = null\} = \{\}\) \{[\s\S]{0,900}?this\._commitFocusedEntry\(\);\n\s+if \(this\.unsavedFields\) \{\n\s+this\.switchAsk = \{/u);
-  assert.match(card, /async answerSwitch\(answer\) \{[\s\S]{0,400}?if \(answer === "save"\)[\s\S]{0,300}?if \(answer === "discard"\) \{\n\s+this\.cancelEdit\(\);\n\s+this\.editGroup\(ask\.section, ask\.group/u);
+  assert.match(card, /editGroup\(section, group, \{focus = null\} = \{\}\) \{[\s\S]{0,1200}?this\._commitFocusedEntry\(\);\n\s+if \(this\._laterFields\(\)\) \{\n\s+this\.leaving = null;\n\s+this\.switchAsk = target;/u);
+  assert.match(card, /async answerSwitch\(answer\) \{[\s\S]{0,400}?if \(answer === "save"\)[\s\S]{0,300}?if \(answer === "discard"\) \{[\s\S]{0,300}?\n\s+this\.cancelEdit\(\);\n\s+this\.editGroup\(ask\.section, ask\.group/u);
   assert.match(card, /switchAsk: this\.switchAsk,/u);
   const template = read('src/smart/view-properties/js/templates/default.js');
   assert.match(template, /function renderGroupEditBar\(context\) \{\n\s+if \(context\.confirmation\) return[^\n]*\n\s+if \(context\.switchAsk\) return/u);

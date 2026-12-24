@@ -22,14 +22,15 @@ const method = (head) => {
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 };
 const raiseSave = ['_raiseSave(intent, payload, options)', 'async _raiseSave(intent, payload, options)'].find(has);
-const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()'];
-const Card = new Function('pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
+const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
+  '_saveOnItsWay()', '_laterFields()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
+const Card = new Function('pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
     'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_saveUnanswered(answer)',
     '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
     'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', 'async deleteRecord()',
-    'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', ...NEW.filter(has)].map(method).join('\n')}
-}`)((_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {}, () => true);
+    'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', ...NEW.filter((head) => head && has(head))].map(method).join('\n')}
+}`)((_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {}, () => true, 800);
 
 const tick = () => new Promise((done) => { setImmediate(done); });
 // `form`: create, whole (mode="edit"), all («Изменить всё»), group.
@@ -42,7 +43,7 @@ function card(form) {
     attributes, waiting, sent: [], events: [], closed: [], opened: [], saveKeys: new SaveKeys(), isConnected: true, epoch: 0, sections, unplaced: [],
     record: {revision: '1', actions: ['record.edit', 'record.delete'], sections}, collection: 'c', changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: null, formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '',
-    recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null,
+    recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, sfEmit(name) { this.events.push(name); },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this._dropEntries(); },
     _askFields() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),

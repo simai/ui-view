@@ -101,6 +101,15 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   amount and the currency are one value now: choosing a currency after typing an
   amount takes the typed amount. Contract test `table-money-cell`, probe
   `save-asks-fields`.
+- `sf-view-properties` 1.44.0: closing the record card while its save is on its way
+  asks nothing about that save (Larena). It asked «Сохранить изменения?»;
+  «Отмена» closed the card and the edit was written all the same. The card waits
+  for the answer and closes; a refusal, a conflict or no answer keeps it open with
+  the entries. What is typed after the save is asked about, alone: «Отмена» drops
+  it, «Сохранить» saves it after the first. The neighbours, another group's
+  «Изменить» and the window of one value wait the same way. The same way out taken
+  again goes at once, for a host that never answers. Contract test and probe
+  `property-view-leave-saving`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).
