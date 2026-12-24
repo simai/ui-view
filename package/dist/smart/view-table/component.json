@@ -2,8 +2,36 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.45.4",
+  "version": "1.45.8",
   "x-history": [
+    {
+      "version": "1.45.8",
+      "kind": "patch",
+      "recorded_on": "2026-12-23",
+      "consumer": "emptyContext takes refused: true and hint for a failed state: the brick shows the message and the hint and offers no «Повторить». Without refused it is as before, a table standing alone included.",
+      "evidence": "control/evidence/2026-12-23-view-saved-filters/README.md"
+    },
+    {
+      "version": "1.45.7",
+      "kind": "patch",
+      "recorded_on": "2026-12-22",
+      "consumer": "«Сбросить» of the column window brings back the default columns -- as the host gives them without the person's settings -- instead of the state the window opened with, and on «Телефон» the host's phone row (C106; Larena, msg-e2cef5ce). The table clears the person's columns and widths from SF.Preferences, draws the defaults at once and says column-settings-reset with reason: columns. A table without a sf-view also says save {kind: columns, reason: column-settings-reset, columnSettings: {}} where it used to say save with reason column-settings-restore: store the empty settings as you store any other. A host that keeps the person's settings in the table's own data.columnSettings hands the table its defaults on that event. A reset in one browser tab reaches the others.",
+      "evidence": "control/evidence/2026-12-22-view-toolbar-narrow/README.md"
+    },
+    {
+      "version": "1.45.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-22",
+      "consumer": "A host that keeps no saved views (it does not announce the capability saved-views) is no longer offered «Сохранить» beside the conditions of the table's own toolbar, nor the «Представления» tab of its filter window: the window is the fields alone. Before, a press on «Сохранить» ended in «Хост не поддерживает это действие» (Larena, 2026-12-22). Announce saved-views and answer view.save to have them; saved-filters is the list head's (head=\"list\") and does not bring them here. Nothing changes for a host with saved-views. A table standing alone keeps its templates; with filter-templates=\"false\" it raises no template-save, and shows the tab only to choose among the templates its page gave.",
+      "evidence": "control/evidence/2026-12-22-view-toolbar-narrow/README.md"
+    },
+    {
+      "version": "1.45.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-22",
+      "consumer": "Nothing to change. The table's own toolbar (a list without head=\"list\") has two states only, by the width the list has: everything on one row, or the search with the layout switch and «Создать» on a row of its own and «Фильтр» with its chips below. Where the list was a little narrower than the row needs (610 px beside a docked record at 1440), «Создать» wrapped under the search and «Фильтр» stood centred between the two lines (Larena, 2026-12-22).",
+      "evidence": "control/evidence/2026-12-22-view-toolbar-narrow/README.md"
+    },
     {
       "version": "1.45.4",
       "kind": "patch",
@@ -367,7 +395,7 @@
     "filter-templates": {
       "type": "boolean",
       "default": true,
-      "summary": "The button that saves the filter as a template. A data view turns it off when the host keeps no saved views. A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
+      "summary": "Saving the filter as a template: the bookmark, «Сохранить» beside the conditions and the templates tab of the filter window. A data view turns it off when the host keeps no saved views (the capability saved-views). A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
     },
     "settings-menu": {
       "type": "boolean",
@@ -756,6 +784,11 @@
           "type": "string",
           "nullable": true,
           "summary": "The table's settings key, or null when it has none."
+        },
+        "reason": {
+          "type": "string",
+          "optional": true,
+          "summary": "columns from the column window's «Сбросить»; not sent by the filter window's."
         }
       },
       "own-verb": true,
@@ -3442,6 +3475,34 @@
           "to": "1.45.4",
           "changes": [
             "js/templates/default.css: in the forced-colors block, :is(sf-view-table, sf-table) .sf-table-scroll tbody tr[data-selected] > [data-sf-pinned] takes background-color Highlight and color HighlightText (the pinned rule's background-color: inherit outranked tbody tr[data-selected] > td). Numbered above ui-pro's copy sf-view-table 1.45.3 (fix/sf-view-table-focus-ring, the same rule byte for byte), the highest of simai/ui-view and simai/ui-pro. Probe table-row-focus-ring (forced colours, selected and focused row, pinned cells; Chromium and Firefox)."
+          ]
+        },
+        {
+          "from": "1.45.4",
+          "to": "1.45.5",
+          "changes": [
+            "js/templates/default.css: .sf-table-toolbar .sf-search-input has inline-size var(--sf-measure-44) and flex 1 1 12rem (it was flex 1 1 var(--sf-measure-44) with no width), so the end group's natural width is the whole row it draws and the group goes to the line above whole (C404, VL-09); on its own line the search gives way down to the list head's floor of 12rem. Numbered above ui-pro's copy (1.45.3). Contract test and probe table-toolbar-two-rows (new)."
+          ]
+        },
+        {
+          "from": "1.45.5",
+          "to": "1.45.6",
+          "changes": [
+            "index.js keepsFilterTemplates() (the setting filter-templates, which sf-view writes from the capability saved-views) and offersFilterTemplates(): hasUnsavedFilterDataChanges, dispatchFilterTemplateSave, dispatchFilterTemplatesSave and saveFilterTemplate ask the first, the filter window draws its tabs by the second and the templates' move, pin and actions buttons by the first. Probe table-filter-save-capability and contract test table-filter-save-capability (new)."
+          ]
+        },
+        {
+          "from": "1.45.6",
+          "to": "1.45.7",
+          "changes": [
+            "index.js resetColumnSettings(), forgetColumnSettings(), inView; onTableSettingsReset asks them; restoreColumnSettingsOnOpen and the state kept at the window's opening are gone; the preference's subscriber drops kept columns when the stored value no longer has them (_columnsKept). The filter window's own «Сбросить» is not changed. Probe and contract test table-column-reset (new)."
+          ]
+        },
+        {
+          "from": "1.45.7",
+          "to": "1.45.8",
+          "changes": [
+            "index.js emptyBrick. Contract test and probe view-refusal-no-retry (new)."
           ]
         }
       ]

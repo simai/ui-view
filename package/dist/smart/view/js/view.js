@@ -386,7 +386,13 @@ const TREE_INTENTS = new Set(["tree.expand", "node.targets", "node.move"]); // T
 // filter is written with. They reach the host only where it keeps saved
 // filters (offersSavedFilters); elsewhere nothing offers them.
 
-const SAVED_FILTER_INTENTS = new Set(["filter.save", "filter.update", "filter.rename", "filter.default", "filter.share", "filter.delete"]);
+const SAVED_FILTER_INTENTS = new Set(["filter.save", "filter.update", "filter.rename", "filter.default", "filter.share", "filter.delete"]); // The saved filter a query names, as text, or null.
+
+const filterId = query => query?.saved_filter === undefined || query.saved_filter === null || query.saved_filter === "" ? null : String(query.saved_filter); // The saved view a query names, as text; "" where it names none.
+
+
+const viewId = query => String(query?.view?.id ?? "");
+
 const NO_REFRESH_AFTER = new Set(["record.open", "tree.expand", "node.targets", "settings.save_personal", "settings.save_shared", // The list head's «Настроить вид» (view round 13): a setting is shown at
 // once by the part it belongs to, and one that needs other rows (a
 // board's lanes, a calendar's date field) asks for them itself. Re-read
@@ -536,7 +542,20 @@ class SfDataView extends DataViewElement {
     this.savedFilters = []; // Whether the host sent its saved filters at all (data.saved_filters,
     // an empty list too): the transition reading of offersSavedFilters.
 
-    this._savedFiltersListed = false;
+    this._savedFiltersListed = false; // The saved filter the host has given, as it was opened -- {id, fields,
+    // filters, revision} -- and the one it would not open
+    // (_noteFilterAnswer): «Сохранить» writes over the first alone.
+
+    this._openedFilter = null;
+    this._unopenedFilter = null; // The view whose contents are on screen ("" none named and no list of
+    // views known), and the one asked for that is not (_noteViewAsked).
+
+    this._givenView = undefined;
+    this._awaitedView = null;
+    this._awaitedOpening = false;
+    this._unnamedView = null; // That view as it was opened: {key, revision, fields, kind, print}.
+
+    this._openedLook = null;
     this.viewConfig = null;
     this.lockedSettings = [];
     this.columnSettings = null;
@@ -2415,7 +2434,10 @@ class SfDataView extends DataViewElement {
 
     this._bindFileDrop();
 
-    this.epoch += 1; // The key reaches the table before its first paint.
+    this.epoch += 1;
+    this._unnamedView = null;
+    this._openedLook = null;
+    this._openedFilter = null; // The key reaches the table before its first paint.
 
     this._applyPreferences();
 
@@ -3201,6 +3223,9 @@ class SfDataView extends DataViewElement {
 
   _askPortAgain() {
     this.epoch += 1;
+    this._unnamedView = null;
+    this._openedLook = null;
+    this._openedFilter = null;
     this.hostPort = null;
     this._portRequested = false;
     const query = { ...this.query,
@@ -3244,6 +3269,7 @@ class SfDataView extends DataViewElement {
     this._footerWidth?.disconnect();
     this._footerWidth = null;
     this.epoch += 1;
+    this._openedFilter = null;
     this._endlessWatched = null;
     globalThis.cancelAnimationFrame?.(this._endlessFrame ?? 0);
     this._endlessFrame = 0;
@@ -3686,9 +3712,7 @@ class SfDataView extends DataViewElement {
     if (this.table && state === "error") {
       this.table.emptyContext = {
         caused: ["search", "filter"].includes(this._queryReason),
-        ...(this._queryMessage ? {
-          message: this._queryMessage
-        } : {})
+        ...this._errorContext()
       };
     }
 
@@ -3712,6 +3736,22 @@ class SfDataView extends DataViewElement {
         instance_id: this.instanceId
       }
     }));
+  } // What a list that could not come says: the host's sentence, and for a
+  // refused query what can help instead of a retry -- the same question
+  // brings the same refusal (Larena, 2026-12-23). A real failure
+  // (unavailable, a broken call) carries no hint and keeps «Повторить».
+
+
+  _errorContext() {
+    const message = this._queryMessage ? {
+      message: this._queryMessage
+    } : {};
+    if (!this._queryDeclined) return message;
+    const narrowed = String(this.query.search ?? "").trim() !== "" || hasValue(this.query.filters) || Boolean(this.query.saved_filter);
+    return { ...message,
+      refused: true,
+      hint: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, narrowed ? "stateRefusedChange" : "stateRefusedAsk", this)
+    };
   } // Why the list is empty, from what the view already knows (owner,
   // 2026-10-14): the host refused the query -- no access; a search or a
   // filter is on -- nothing found, and what a reset would clear; otherwise
@@ -3777,19 +3817,269 @@ class SfDataView extends DataViewElement {
 
 
   _takeSavedFilterRevision(id, answer) {
+    // The open one goes on as it was opened, at the revision the host holds
+    // now: the person was told (told).
+    const told = revision => {
+      if (revision != null && this._openedFilter?.id === String(id)) this._openedFilter = { ...this._openedFilter,
+        revision,
+        told: true
+      };
+    };
+
     if (Array.isArray(answer?.data?.saved_filters)) {
-      this.savedFilters = copy(answer.data.saved_filters);
-      if (id != null && !this.savedFilters.some(item => String(item?.id) === String(id))) this._head?.render?.();
+      this._takeSavedFilters(answer.data.saved_filters);
+
+      const item = this.savedFilters.find(one => String(one?.id) === String(id));
+      if (item) told(item.revision);else if (id != null) this._head?.render?.();
       return;
     }
 
     const current = answer?.current_revision ?? answer?.data?.current_revision;
     if (id == null || current == null) return;
+    told(current);
     const list = Array.isArray(this.savedFilters) ? this.savedFilters : [];
     if (!list.some(item => String(item?.id) === String(id))) return;
     this.savedFilters = list.map(item => String(item?.id) === String(id) ? { ...item,
       revision: current
     } : item);
+  } // Which saved view is asked for and not on screen yet: until view.open is
+  // applied and a query that names the view is answered, the columns on
+  // screen are the ones of the view before, and saving would write them
+  // over this one. A host that will not open it leaves it so.
+  // _awaitedOpening: true while view.open is not applied, "opened" once it
+  // is, false when the view is asked for by the query alone.
+
+
+  _noteViewAsked(intent, payload) {
+    if (intent === "view.open") {
+      this._awaitedView = String(payload?.key ?? "");
+      this._awaitedOpening = true;
+      return;
+    }
+
+    if (intent !== "query.change" || this._givenView === undefined) return;
+    const key = viewId(payload.query);
+    const first = String(this.savedViews?.[0]?.key ?? "");
+    if (key === "" || key === this._givenView || key === this._awaitedView || this._givenView === "" && key === first) return;
+    this._awaitedView = key;
+    this._awaitedOpening = false;
+  } // The view an answered query gave: the one the host names in its echo,
+  // the one asked for, the one view.open opened (a page's openView() names
+  // it in no query), else the first of the list the host sent then: when it
+  // is gone, the next one in its place was not given.
+
+
+  _noteViewGiven(intent, payload, data) {
+    if (intent === "view.open") {
+      if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = "opened";
+      this._openedLook = null;
+      return;
+    }
+
+    if (intent !== "query.change") return;
+    const views = Array.isArray(data?.saved_views) ? data.saved_views : this.savedViews;
+    const named = viewId(data?.echo) || viewId(payload.query);
+    if (named !== "") this._unnamedView = null;else if (this._awaitedOpening === "opened") this._unnamedView = this._awaitedView;else this._unnamedView ||= String(views?.[0]?.key ?? "");
+    const key = named || this._unnamedView;
+
+    if (key !== "" && key === this._awaitedView) {
+      if (this._awaitedOpening === true) return;
+      this._awaitedView = null;
+      this._awaitedOpening = false;
+    }
+
+    this._givenView = key;
+    if (this._openedLook?.key === key) return; // As it was picked, from the list the person had; after a reload as
+    // the history entry kept it, when the fields on screen are its own;
+    // after a write here as the host lists it now.
+
+    const find = list => Array.isArray(list) ? list.find(one => String(one?.key) === key) : undefined;
+
+    const listed = find(data?.saved_views);
+    const view = this._lookWritten ? listed ?? find(this.savedViews) : find(this.savedViews) ?? listed;
+    const back = this._historyLook?.key === key && canonical(this._historyChosen ?? null) === canonical(this.query.filters_chosen ?? null) ? this._historyLook : null;
+    this._historyLook = back ? null : this._historyLook;
+    this._openedLook = back ?? (view ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedLook)(view) : null);
+    if (listed) this._lookWritten = false;
+    if (this._openedLook && !this.continuing) this._writeHistory();
+  } // The host's list of saved views: the open one with the same contents
+  // under another revision is the same view.
+
+
+  _takeSavedViews(list) {
+    this.savedViews = copy(list);
+    const opened = this._openedLook;
+    const item = opened ? this.savedViews.find(one => String(one?.key) === opened.key) : null;
+    if (!item) return;
+    const now = (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedLook)(item);
+    if (opened.told === "wait") this._openedLook = { ...opened,
+      revision: now.revision,
+      told: true
+    };else if (now.print === opened.print) this._openedLook = now;
+  } // A write of the open view: applied, it is opened anew as the host lists
+  // it; a conflict moves it on to the revision the host holds now, and the
+  // next press writes over that one: the person was told.
+
+
+  _noteViewWritten(payload, answer) {
+    const views = answer.data?.saved_views;
+    const opened = this._openedLook;
+
+    if (opened && opened.key === String(payload?.key)) {
+      const listed = Array.isArray(views) ? views.find(one => String(one?.key) === opened.key) : null;
+
+      if (answer.answer === "applied") {
+        this._openedLook = listed ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedLook)(listed) : null;
+        this._lookWritten = !listed;
+      } else if (answer.answer === "conflict") {
+        const known = listed ?? this.savedViews.find(one => String(one?.key) === opened.key);
+        const moved = known && String(known.revision ?? "") !== String(opened.revision ?? "") ? known.revision : null;
+        const revision = listed?.revision ?? answer.current_revision ?? answer.data?.current_revision ?? moved;
+        this._openedLook = revision == null ? { ...opened,
+          told: "wait"
+        } : { ...opened,
+          revision,
+          told: true
+        };
+      }
+    }
+
+    if (answer.answer === "conflict" && Array.isArray(views)) this._takeSavedViews(views);
+  } // The conflict the host cannot answer: the open filter or view changed
+  // elsewhere and no revision tells the two apart. Said as the host's one
+  // is, and the next press writes.
+
+
+  _sayMoved(intent, payload) {
+    const answer = {
+      answer: "conflict",
+      reason: "changed-elsewhere"
+    };
+    if (intent === "filter.update") this._openedFilter = { ...this._openedFilter,
+      told: true
+    };else this._openedLook = { ...this._openedLook,
+      told: true
+    };
+
+    this._showAnswer(intent, answer);
+
+    return Promise.resolve({ ...answer,
+      ...payload
+    });
+  } // Which saved filter the host has really given (owner's rule by the
+  // coordinator, 2026-12-23: a filter that was refused could be written over
+  // with an empty set). An applied answer to a query that holds the
+  // conditions of the filter gives it, and it is kept as it was opened
+  // (_openedFilter): its fields, conditions and revision, which «Сохранить»
+  // compares with and sends (desk, 2026-12-23: what another tab wrote was
+  // written over at the new revision). Not when the host left out a
+  // condition of the filter (echo.filters_rejected, or none in the echo).
+  // A filter with no fields and no conditions is one like any other: a host
+  // that lists so a filter the person may not use refuses to open it, or
+  // names none in its echo; when it lists the contents with the answer to
+  // the opening, the filter is opened again with them. One not given stays unopened while the
+  // person changes the conditions; one given stays given over an answer
+  // that failed, a reload and a return in the history (_writeHistory).
+
+
+  _noteFilterAnswer(asked, answer) {
+    const applied = answer?.answer === "applied";
+    const echo = answer?.data?.echo;
+    const id = applied && echo?.saved_filter !== undefined ? filterId(echo) : filterId(asked);
+
+    if (id === null) {
+      this._openedFilter = null;
+      return;
+    }
+
+    const kept = this._openedFilter?.id === id ? this._openedFilter : null;
+
+    if (!applied) {
+      // One brought back by the history is asked for anew: refused, the
+      // host no longer gives it.
+      if (kept && !(kept.returned && answer?.answer === "refused")) return;
+      this._openedFilter = null;
+      this._unopenedFilter = id;
+      return;
+    }
+
+    const find = list => Array.isArray(list) ? list.find(one => String(one?.id) === id) : undefined;
+
+    const known = find(this.savedFilters);
+    const item = Array.isArray(answer.data?.saved_filters) ? find(answer.data.saved_filters) : known;
+    const drawn = echo ? (Array.isArray(echo.filters_chosen) ? echo.filters : echo.filters_chosen ?? echo.filters) ?? {} : null; // The host opened its own default: what it answered is what is asked.
+
+    const filters = (filterId(asked) === id ? asked.filters : drawn) ?? {};
+
+    const blank = set => set && Object.keys(set.filters ?? {}).length === 0 && !set.fields?.length;
+
+    if (!kept && blank(known) && item && !blank(item)) {
+      this._openedFilter = null;
+      this._unopenedFilter = id;
+      this._reopenFilter = id;
+      return;
+    }
+
+    const holds = set => set && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.sameFilters)(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key)))); // As it was picked, from the list the person had, else as answered.
+    // Opened by the host or the page with a condition already changed, it
+    // is the filter still; not after a refusal, where the conditions on
+    // screen may be the person's alone.
+
+
+    const names = set => id !== this._unopenedFilter && set && Object.keys(set.filters ?? {}).every(key => !(0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(set.filters[key]) || (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(filters[key]));
+
+    const from = [known, item].find(holds) ?? [known, item].find(names);
+    let opened = kept ?? (from ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedSet)(from) : null); // What is asked is what the host holds now: nothing is changed.
+
+    if (kept && item && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.sameSet)(item, {
+      fields: asked?.filters_chosen,
+      filters
+    })) opened = (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedSet)(item);
+    const rejected = Array.isArray(echo?.filters_rejected) ? echo.filters_rejected.map(String) : [];
+    if (opened && Object.keys(opened.filters).some(key => rejected.includes(key) || drawn && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(filters[key]) && !(0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(drawn[key]))) opened = null;
+    this._openedFilter = opened ? { ...opened,
+      returned: false
+    } : null;
+    this._unopenedFilter = opened ? null : id;
+    if (opened && !this.continuing) this._writeHistory();
+  } // The host's list of saved filters. The open one with the same contents
+  // under another revision (renamed, shared, written by the person here) is
+  // the same set: its new revision is the one to write over.
+
+
+  _takeSavedFilters(list) {
+    this.savedFilters = copy(list);
+    const opened = this._openedFilter;
+    const item = opened ? this.savedFilters.find(one => String(one?.id) === opened.id) : null;
+    if (item && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.sameSet)(item, opened)) this._openedFilter = { ...opened,
+      revision: item.revision ?? null,
+      told: false
+    };
+  } // «Сохранить» applied: the open saved filter is what was written, as the
+  // host's list has it, else as it was sent.
+
+
+  _noteFilterWritten(payload, answer) {
+    const id = String(payload?.id);
+    const written = {
+      fields: copy(payload.fields),
+      filters: copy(payload.filters)
+    };
+    const listed = Array.isArray(answer.data?.saved_filters) ? answer.data.saved_filters.find(one => String(one?.id) === id) : null;
+
+    if (!Array.isArray(answer.data?.saved_filters)) {
+      this.savedFilters = this.savedFilters.map(item => String(item?.id) === id ? { ...item,
+        ...written
+      } : item);
+    }
+
+    if (this._openedFilter?.id !== id) return;
+    this._openedFilter = listed ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedSet)(listed) : { ...this._openedFilter,
+      ...written,
+      told: false
+    };
+
+    this._writeHistory();
   }
 
   async _raise(intent, payload, {
@@ -3798,6 +4088,7 @@ class SfDataView extends DataViewElement {
   } = {}) {
     if (!this.hostPort) {
       if (query) this._queryMessage = "";
+      if (query) this._queryDeclined = false;
 
       this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "statePortNotConnected", this));
 
@@ -3859,7 +4150,11 @@ class SfDataView extends DataViewElement {
     }
 
     const epoch = this.epoch;
-    const sequence = query ? payload.sequence : null;
+    const sequence = query ? payload.sequence : null; // Another saved filter is asked for: the one before is left.
+
+    if (query && filterId(payload.query) !== this._openedFilter?.id) this._openedFilter = null;
+
+    this._noteViewAsked(intent, payload);
 
     try {
       const answer = await this.hostPort.raise(intent, copy(payload), {
@@ -3872,10 +4167,15 @@ class SfDataView extends DataViewElement {
       }
 
       if (query && answer.sequence != null && answer.sequence !== sequence) return null;
-      if (query) this.pending = null; // Refused for access: «no access», without the toolbar. Refused for
+      if (query) this.pending = null;
+      if (query) this._noteFilterAnswer(payload.query, answer);
+      if (answer.answer === "applied") this._noteViewGiven(intent, payload, answer.data);
+      if (intent === "filter.update" && answer.answer === "applied") this._noteFilterWritten(payload, answer);
+      if (intent === "view.save" || intent === "view.save_shared") this._noteViewWritten(payload, answer); // Refused for access: «no access», without the toolbar. Refused for
       // the query: the query stays on screen to be corrected (isAccessRefusal).
 
-      if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason); // The host's own sentence for a list it cannot give or will not
+      if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
+      if (query) this._queryDeclined = answer.answer === "refused" && !this._queryRefused; // The host's own sentence for a list it cannot give or will not
       // give (Larena, 2026-10-21: «Список готовится…» while a large
       // storage's read model is built). It is shown as the state's own
       // words, as text: it is the host's, and never markup.
@@ -3917,6 +4217,14 @@ class SfDataView extends DataViewElement {
         // the list: it is read by the move dialog and changes no rows.
         if (ANSWER_ONLY.has(intent)) {// nothing to project
         } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);else if (answer.data) this.applyProjection(answer.data);
+
+        if (this._reopenFilter) {
+          const id = this._reopenFilter;
+          this._reopenFilter = null;
+          if (filterId(this.query) === id) this._head?._useSaved?.(id, {
+            quiet: true
+          });
+        }
 
         if (query && !answer.data) throw new TypeError("Applied query has no data");
         if (intent === "view.open") this.refresh("view-switch"); // A write that changed no record cannot have changed the rows.
@@ -3979,7 +4287,7 @@ class SfDataView extends DataViewElement {
       }
 
       this._showAnswer(intent, answer, {
-        quiet
+        quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet
       });
 
       return answer;
@@ -3991,7 +4299,10 @@ class SfDataView extends DataViewElement {
       };
 
       if (query) {
+        // A broken call of a query already left says nothing of this one.
+        if (sequence === this.sequence) this._noteFilterAnswer(payload.query, answer);
         this._queryMessage = "";
+        this._queryDeclined = false;
 
         this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "stateLoadFailed", this));
 
@@ -4106,6 +4417,9 @@ class SfDataView extends DataViewElement {
     }
 
     if (!kept || typeof kept !== "object" || Array.isArray(kept)) return null;
+    this._historyLook = kept.opened_view && typeof kept.opened_view === "object" ? copy(kept.opened_view) : null;
+    this._historyChosen = kept.filters_chosen;
+    this._historyFilter = kept.opened_filter && typeof kept.opened_filter === "object" ? copy(kept.opened_filter) : null;
     const out = {};
 
     for (const key of HISTORY_KEYS) if (kept[key] !== undefined) out[key] = copy(kept[key]);
@@ -4121,8 +4435,23 @@ class SfDataView extends DataViewElement {
     this.query = { ...this.query,
       ...copy(entry)
     };
+
+    this._openHistoryFilter();
+
     if (entry.view?.type) this._kindChosen = true;
     if (entry.per_page) this._pageSizeDeclared = true;
+  } // The saved filter of the entry as it was opened. The copy here is the
+  // newer one when it is of the same filter.
+
+
+  _openHistoryFilter() {
+    const id = filterId(this.query);
+    const kept = this._historyFilter;
+    if (this._openedFilter?.id === id) return;
+    this._openedFilter = id !== null && kept?.id === id && kept.filters && typeof kept.filters === "object" ? { ...copy(kept),
+      revision: kept.revision ?? null,
+      returned: true
+    } : null;
   }
 
   _writeHistory() {
@@ -4130,7 +4459,12 @@ class SfDataView extends DataViewElement {
     if (!history?.replaceState || !this.isConnected) return;
     const query = {};
 
-    for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this.query[key]);
+    for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this.query[key]); // Beside the query, what the open saved filter was opened with: after a
+    // reload it tells the person's change from the filter's own contents.
+
+
+    if (this._openedFilter && this._openedFilter.id === filterId(this.query)) query.opened_filter = copy(this._openedFilter);
+    if (this._openedLook ?? this._historyLook) query.opened_view = copy(this._openedLook ?? this._historyLook);
 
     try {
       const state = history.state && typeof history.state === "object" ? history.state : {};
@@ -4162,6 +4496,11 @@ class SfDataView extends DataViewElement {
     this.query = { ...this.query,
       ...copy(entry)
     };
+
+    this._openHistoryFilter();
+
+    if (this._historyLook && this._historyLook.key === this._openedLook?.key) this._openedLook = this._historyLook;
+    this._historyLook = null;
     this._syncSearchBoxes?.(this.query.search ?? "");
     this.refresh("history");
   }
@@ -4468,7 +4807,8 @@ class SfDataView extends DataViewElement {
         // returns R2, R3).
 
         if (Array.isArray(data.saved_views)) {
-          this.savedViews = copy(data.saved_views);
+          this._takeSavedViews(data.saved_views);
+
           this._viewsArrived = true;
         }
 
@@ -4576,7 +4916,7 @@ class SfDataView extends DataViewElement {
     this._answered = true;
 
     if (Array.isArray(data.saved_views)) {
-      this.savedViews = copy(data.saved_views);
+      this._takeSavedViews(data.saved_views);
 
       this._openStoredLayout();
 
@@ -4589,7 +4929,8 @@ class SfDataView extends DataViewElement {
     this._openLastView();
 
     if (Array.isArray(data.saved_filters)) {
-      this.savedFilters = copy(data.saved_filters);
+      this._takeSavedFilters(data.saved_filters);
+
       this._savedFiltersListed = true;
     }
 
@@ -6192,7 +6533,12 @@ class SfDataView extends DataViewElement {
     // size stay. A saved filter is its own object (filter.save).
 
 
-    const how = copy(this.query ?? {});
+    const how = copy(this.query ?? {}); // A view that did not open is not on screen: the columns there are
+    // another view's, so it is written with its own, or with none.
+
+    if (layout === undefined && String(key) === this._awaitedView) {
+      layout = this.savedViews.find(view => String(view?.key) === String(key))?.layout ?? {};
+    }
 
     for (const key of ["filters", "filters_chosen", "saved_filter", "search", "page"]) delete how[key];
 
@@ -6577,7 +6923,8 @@ class SfDataView extends DataViewElement {
 
   saveColumnSettings(columnSettings, {
     shared = false,
-    base_revision
+    base_revision,
+    quiet = false
   } = {}) {
     const layer = shared ? "shared" : "personal"; // The port's target.revision is the base when the host sent no layer of
     // that kind yet: the first personal save had none, and a column drag
@@ -6618,6 +6965,8 @@ class SfDataView extends DataViewElement {
       ...(shared ? {
         target: "shared"
       } : {})
+    }, {
+      quiet
     }).then(answer => {
       // A conflict means the layer moved on: the revision this view holds
       // is stale, and every later change conflicted with it until a reload
@@ -6652,10 +7001,23 @@ class SfDataView extends DataViewElement {
   // revision, never a deletion". The empty object matters — the host owns the
   // defaults, and writing this component's idea of them (everything visible,
   // no widths, nothing pinned) would overwrite them.
+  // The table forgets what the person did to its columns first, here and in
+  // SF.Preferences: kept there, they came back over the host's on a reload
+  // (Larena, msg-e2cef5ce). The host's answer brings the columns without the
+  // person's layer; a host that answers without them is asked for the list.
 
 
-  resetColumnSettings() {
-    return this.saveColumnSettings({}, {});
+  async resetColumnSettings() {
+    this.table?.forgetColumnSettings?.(); // The layer may have moved on since the list was read (each change of
+    // a column does it): empty is empty whatever it held, so the current
+    // revision the conflict named is used once, without a word.
+
+    let answer = await this.saveColumnSettings({}, {
+      quiet: "conflict"
+    });
+    if (answer?.answer === "conflict") answer = await this.saveColumnSettings({}, {});
+    if (answer?.answer === "applied" && !Array.isArray(answer.data?.columns)) this.refresh("settings-reset");
+    return answer;
   } // An estimate reads «~N» wherever this element writes the number itself.
 
 
@@ -7139,8 +7501,14 @@ class SfDataView extends DataViewElement {
       page: this.query.page + 1
     }, "show-more");
     if (event.type === "sf-pagination-count") return this.count(event.detail?.reason ?? "total");
-    if (event.type === "sf-view-table-column-settings-reset") return this.resetColumnSettings(); // The panel's cross says the selection is over. The rows hold it, so
+
+    if (event.type === "sf-view-table-column-settings-reset") {
+      // The filter window's «Сбросить» says it too, without a reason:
+      // the layer alone, as before.
+      return event.detail?.reason === "columns" ? this.resetColumnSettings() : this.saveColumnSettings({}, {});
+    } // The panel's cross says the selection is over. The rows hold it, so
     // the view passes the word on rather than tracking a copy of its own.
+
 
     if (event.type === "sf-pagination-selection-clear") return this.clearSelection();
 
@@ -7721,9 +8089,7 @@ function syncCardsState(view, state) {
   if (!cards || !state) return;
   if (state === "empty") cards.emptyContext = view._emptyContext();else if (state === "error") cards.emptyContext = {
     kind: "error",
-    ...(view._queryMessage ? {
-      message: view._queryMessage
-    } : {})
+    ...view._errorContext()
   };else if (view._queryRefused) cards.emptyContext = {
     kind: "no-access",
     ...(view._queryMessage ? {
@@ -7843,7 +8209,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   ListHead: () => (/* binding */ ListHead),
 /* harmony export */   conditionActive: () => (/* binding */ conditionActive),
-/* harmony export */   conditionCount: () => (/* binding */ conditionCount)
+/* harmony export */   conditionCount: () => (/* binding */ conditionCount),
+/* harmony export */   openedLook: () => (/* binding */ openedLook),
+/* harmony export */   openedSet: () => (/* binding */ openedSet),
+/* harmony export */   sameCondition: () => (/* binding */ sameCondition),
+/* harmony export */   sameFilters: () => (/* binding */ sameFilters),
+/* harmony export */   sameSet: () => (/* binding */ sameSet)
 /* harmony export */ });
 /* harmony import */ var _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("5ccd44f050bf");
 var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_0__]);
@@ -8069,7 +8440,64 @@ function conditionActive(entry) {
 function conditionCount(entry) {
   if (!conditionActive(entry)) return 0;
   return Array.isArray(entry.values) ? entry.values.length : 1;
+} // A condition as text that reads the same however a host wrote it back: the
+// order of its keys, a number for its digits, the order of a list's values.
+
+function conditionText(value, key = "") {
+  if (Array.isArray(value)) {
+    const parts = value.map(item => conditionText(item));
+    return `[${(key === "values" ? parts.sort() : parts).join()}]`;
+  }
+
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).filter(name => value[name] !== undefined).sort().map(name => `${JSON.stringify(name)}:${conditionText(value[name], name)}`).join()}}`;
+  }
+
+  return JSON.stringify(typeof value === "number" ? String(value) : value ?? null);
 }
+
+const sameCondition = (a, b) => conditionText(a) === conditionText(b); // A saved filter's fields, and whether two sets hold the same: the same
+// fields and the same conditions that pick anything.
+
+const setFields = set => Array.isArray(set?.fields) ? set.fields.map(String) : Object.keys(set?.filters ?? {});
+
+const activeOnly = filters => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)));
+
+const sameFilters = (a, b) => sameCondition(activeOnly(a), activeOnly(b));
+const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(setFields(a).sort(), setFields(b).sort()); // The copy of a saved filter as it was opened (sf-view _openedFilter).
+
+const openedSet = item => ({
+  id: String(item.id),
+  fields: setFields(item),
+  filters: copy(item.filters ?? {}),
+  revision: item.revision ?? null
+}); // The copy of a saved view as it was opened (sf-view _openedLook): its filter
+// fields and display kind, which «Изменено» compares with, its revision, and a
+// print of its contents, which tells whether it was changed elsewhere.
+
+const keptFields = view => Array.isArray(view?.settings?.filter_fields) ? view.settings.filter_fields.filter(key => typeof key === "string") : null;
+
+const openedLook = view => {
+  const kind = view?.settings?.layout ?? view?.layout;
+  let print = 5381;
+
+  for (const letter of conditionText({
+    settings: view?.settings ?? {},
+    layout: view?.layout ?? {}
+  })) print = (print * 33 + letter.codePointAt(0)) % 4294967296;
+
+  return {
+    key: String(view.key),
+    revision: view.revision ?? null,
+    print,
+    fields: keptFields(view),
+    kind: typeof kind === "string" && kind ? kind : null
+  };
+}; // Whether a set or a view changed elsewhere since it was opened and no other
+// revision says so: the host cannot answer a conflict, so the view does.
+
+const quietlyMoved = (opened, item, differs) => !opened.told && differs && (opened.revision === null || String(item.revision ?? "") === String(opened.revision));
+
 class ListHead {
   // view: the sf-view; text(key): its words; raise(intent, payload): its port.
   constructor(view, {
@@ -8553,22 +8981,34 @@ class ListHead {
 
 
   get chosen() {
+    return this.allChosen.filter(key => this.field(key));
+  } // The same with the fields the list does not describe: a saved filter's
+  // own, which must not be lost where the query or the filter is written.
+
+
+  get allChosen() {
     const asked = Array.isArray(this.query.filters_chosen) ? this.query.filters_chosen.map(String) : null;
     const set = Object.keys(this.query.filters ?? {});
     const saved = this.viewFilterFields(this.openView);
-    const keys = asked ?? (saved ? [...saved, ...set.filter(key => !saved.includes(key))] : set);
-    return keys.filter(key => this.field(key));
+    return asked ?? (saved ? [...saved, ...set.filter(key => !saved.includes(key))] : set);
   } // The view on screen: the query's, else the default one.
 
 
   get openView() {
     return this.query.view?.id ? this.currentView : this.defaultView;
-  } // A view's own filter fields (settings.filter_fields), or null where it keeps none.
+  } // The view on screen as it was opened (sf-view _openedLook), or null.
+
+
+  lookOf(view) {
+    const opened = this.view._openedLook;
+    return opened && view && opened.key === String(view.key) ? opened : null;
+  } // A view's own filter fields (settings.filter_fields), or null where it
+  // keeps none; the open view's as it was opened.
 
 
   viewFilterFields(view) {
-    const fields = view?.settings?.filter_fields;
-    return Array.isArray(fields) ? fields.filter(key => typeof key === "string") : null;
+    const opened = this.lookOf(view);
+    return opened ? opened.fields : keptFields(view);
   }
 
   get filters() {
@@ -8577,6 +9017,22 @@ class ListHead {
 
   get anyCondition() {
     return this.chosen.some(key => this._active(key, this.filters[key]));
+  } // The conditions the row has no field for: on a field the list does not
+  // describe or offer. A saved filter may bring one (Larena, 2026-12-23: the
+  // host refused it for the right to that field, and nothing was left to
+  // press). None before the list has said its fields.
+
+
+  get strayConditions() {
+    if (!this.fields.length) return [];
+    return Object.keys(this.filters).filter(key => !this.field(key) && conditionActive(this.filters[key]));
+  } // Whether «Очистить» has something to take off: a condition on screen, an
+  // open saved filter (it leaves the filter, C440, VL-119), or a condition
+  // that is not on screen.
+
+
+  get clearable() {
+    return this.anyCondition || Boolean(this.query.saved_filter) || this.strayConditions.length > 0;
   } // The Framework's filter window (C310, FO-5): SF.fieldRenderers.filterWindow
   // {open, summary} where the pair carries it; without it the head's own
   // window (the filter template in a popover) as before.
@@ -8629,17 +9085,89 @@ class ListHead {
 
   _active(key, entry) {
     return this.filterWindow ? this._summary(key, entry).active : conditionActive(entry);
-  } // The open saved filter's conditions differ from what is on screen.
+  } // The open saved filter as it was opened (sf-view _openedFilter), or null
+  // when the host has not given it.
+
+
+  get openedFilter() {
+    const opened = this.view._openedFilter;
+    return opened && this.openFilter && opened.id === String(this.openFilter.id) ? opened : null;
+  } // What of the query is the saved filter's: the fields and conditions the
+  // person sees and its own ones. A condition the page or the host added on
+  // a field the list does not describe is not. An own condition still in
+  // the query stays with its field: a view opened over the filter hides the
+  // chip, not the condition.
+
+
+  _setOnScreen(set) {
+    const own = new Set([...setFields(set), ...Object.keys(set?.filters ?? {})]);
+    const chosen = this.allChosen.filter(key => own.has(key) || this.field(key));
+    const filters = Object.fromEntries(Object.entries(this.filters).filter(([key, entry]) => (own.has(key) || chosen.includes(key)) && conditionActive(entry)));
+    return {
+      fields: [...chosen, ...Object.keys(filters).filter(key => !chosen.includes(key))],
+      filters
+    };
+  } // What is on screen differs from the open saved filter as it was opened:
+  // what another tab wrote into it meanwhile is not the person's change.
 
 
   get changed() {
-    const open = this.openFilter;
-    if (!open) return false; // Sorted by field: a set written back by «Сохранить» comes back from
-    // the host in another key order and read as changed (VL-119).
+    const set = this.openedFilter ?? this.openFilter;
+    if (!set) return false;
 
-    const active = filters => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+    const shown = this._setOnScreen(set);
 
-    return !same(active(open.filters), active(this.filters)) || !same(open.fields ?? [], this.chosen);
+    return !sameFilters(set.filters, shown.filters) || !same(setFields(set), shown.fields);
+  } // Whether «Сохранить» may write over a saved filter: it is the open one,
+  // the host gave its contents (openedFilter), the list is not refused now,
+  // the person changed it, and its conditions on fields the list does not
+  // describe, which they cannot see, are still in the query. Changed
+  // elsewhere since, it is written with the revision it was opened at, and
+  // the host answers a conflict (_writeFilter).
+
+
+  savable(item) {
+    const opened = this.openedFilter;
+    if (!item || !opened || String(item.id) !== opened.id || this.view._queryRefused === true) return false;
+    if (!this.fields.length) return false;
+    if (Object.keys(opened.filters).some(key => !this.field(key) && !sameCondition(opened.filters[key], this.filters[key]))) return false;
+    return this.changed;
+  } // The only way over a saved filter: «Сохранить» of the row and of the
+  // phone's strip, «Обновить» of its menu and of the phone's sheet.
+
+
+  _writeFilter(id) {
+    const item = this.savedFilter(id);
+    if (!this.savable(item)) return undefined;
+    const opened = this.openedFilter;
+    if (quietlyMoved(opened, item, !sameSet(item, opened))) return this.view._sayMoved("filter.update", {
+      id: item.id
+    });
+
+    const {
+      fields,
+      filters
+    } = this._setOnScreen(opened); // Written over what another tab wrote, after the conflict was said:
+    // its conditions the person cannot see stay.
+
+
+    if (opened.told) {
+      for (const [key, entry] of Object.entries(item.filters ?? {})) {
+        if (this.field(key) || Object.hasOwn(filters, key)) continue;
+        filters[key] = entry;
+        if (!fields.includes(key)) fields.push(key);
+      }
+    }
+
+    const kept = Object.fromEntries(Object.entries(filters).filter(([key, entry]) => !this.field(key) || this._active(key, entry)));
+    return this.raise("filter.update", {
+      id: item.id,
+      fields,
+      filters: copy(kept),
+      ...(opened.revision !== null ? {
+        revision: opened.revision
+      } : {})
+    });
   }
 
   get currentView() {
@@ -8965,10 +9493,11 @@ class ListHead {
     // Larena Z-032: only where the host keeps saved filters.
 
     const keeps = this.keepsFilters;
+    const writes = keeps && this.savable(open);
     const differs = keeps && Boolean(open) && this.changed;
     const fresh = keeps && !open && this.anyCondition;
     const update = one(".sf-view-head-filter-update");
-    set(update, "hidden", !phone && differs ? null : "");
+    set(update, "hidden", !phone && writes ? null : "");
     set(update, "text", this.text("headSave"));
     set(update, "title", open ? this.text("headUpdateFilter").replace("{name}", open.name ?? open.id) : null);
     const revert = one(".sf-view-head-filter-revert");
@@ -9115,11 +9644,45 @@ class ListHead {
     // saved filter or a condition leaves the view as it is (it showed
     // «Изменено», and saving then stored the view without them).
     // Its filter fields: a field added or taken away is a change (VS-8).
+    // The fields of a saved filter that did not open are no change of it.
 
-    const fields = this.viewFilterFields(view);
+    const fields = this._filterUnopened ? null : this.viewFilterFields(view);
     if (fields && !same(fields.filter(key => this.field(key)).sort(), [...this.chosen].sort())) return true;
-    const layout = this.viewKind(view);
+    const layout = this.lookOf(view)?.kind ?? this.viewKind(view);
     return typeof layout === "string" && this.kinds.includes(layout) && layout !== this.kind;
+  } // Whether «Сохранить» may write the open view: changed, a level to write
+  // it at, and the view itself on screen (sf-view _noteViewAsked): one the
+  // host did not open would take the columns of the view before, and the
+  // first view, drawn in place of one that is gone, those of the gone one.
+
+
+  get viewSavable() {
+    const view = this.currentView;
+    return Boolean(view) && this._viewGiven(String(view.key)) && this.viewChanged && this.saveLevel !== null;
+  }
+
+  _viewGiven(key) {
+    const named = this.query.view?.id;
+    const given = this.view._givenView;
+    return key !== this.view._awaitedView && (named == null || named === "" || String(named) === key) && (!given || given === key);
+  }
+
+  get _filterUnopened() {
+    const id = this.query.saved_filter;
+    return id != null && id !== "" && this.view._unopenedFilter === String(id);
+  } // The filter fields a view is written with: the chosen ones, and its own
+  // that the list does not describe, which the person cannot see. Under a
+  // saved filter that did not open, its own as they are.
+
+
+  _viewFields(view) {
+    const own = keptFields(view);
+    if (this._filterUnopened) return own ? {
+      filter_fields: own
+    } : {};
+    return {
+      filter_fields: [...this.chosen, ...(own ?? []).filter(key => !this.field(key))]
+    };
   } // Whether the person may save a view for everyone here: the right to
   // (shared_settings or share_views) and a host that declares the write
   // (shared-saved-views, view.save_shared). The default polygon gives the
@@ -9267,7 +9830,7 @@ class ListHead {
     // (view round 25, saveLevel); «Сбросить изменения» writes nothing and
     // stays with every change.
 
-    const saves = changed && this.saveLevel !== null;
+    const saves = this.viewSavable;
 
     for (const node of this.root.querySelectorAll(".sf-view-head-changed")) {
       const host = node.closest("sf-popover[data-pop]") ?? node;
@@ -9295,9 +9858,10 @@ class ListHead {
 
   _renderFields() {
     const box = this.root?.querySelector("[data-fields]");
-    if (!box) return;
+    if (!box) return; // A list that named no fields (refused at its first answer) still
+    // lets the person out of the saved filter it was asked with.
 
-    if (!this.filterShown) {
+    if (!this.filterShown && !(this.view.renders("filter") && this.query.saved_filter)) {
       box.hidden = true;
       if (box.firstChild) box.replaceChildren();
       this._fieldsKey = null;
@@ -9319,7 +9883,7 @@ class ListHead {
       }).catch(() => {});
     }
 
-    const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map(name => this.filters[name] ?? null), filterName, this.changed, this.mode, this.text("headClear")]);
+    const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map(name => this.filters[name] ?? null), filterName, this.changed, this.savable(open), this.mode, this.clearable, this.text("headClear")]);
     if (key === this._fieldsKey) return; // A field's window that is open stays open: it is redrawn when it closes.
 
     if (this.open?.kind?.startsWith("value:") && !phone) {
@@ -9355,9 +9919,10 @@ class ListHead {
       parts.push(`<div class="sf-view-head-join">${own ? button : `<sf-popover data-pop="value:${esc(name)}" placement="bottom-start" width="20rem" offset="var(--sf-space-1\\/4)">${button}<div slot="content" data-body></div></sf-popover>`}${remove}</div>`);
     }
 
-    if (this.anyCondition) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`); // R17 / C440 (VL-119): the phone's strip carries the same saves as the desktop row.
+    if (this.clearable) parts.push(`<sf-button data-clear size="${size}" appearance="outline" scheme="on-surface" text="${esc(this.text("headClear"))}"></sf-button>`); // R17 / C440 (VL-119): the phone's strip carries the same saves as the desktop row.
 
-    if (phone && this.keepsFilters && open && this.changed) parts.push(`<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button><sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);else if (phone && this.keepsFilters && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
+    const writes = this.savable(open) ? `<sf-button data-filter-update size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSave"))}"></sf-button>` : "";
+    if (phone && this.keepsFilters && open && this.changed) parts.push(`${writes}<sf-button-icon data-filter-revert size="${size}" icon="undo" appearance="ghost" scheme="on-surface" aria-label="${esc(this.text("headViewReset"))}"></sf-button-icon>`);else if (phone && this.keepsFilters && !open && this.anyCondition) parts.push(`<sf-button data-head-open="save" size="${size}" appearance="outline" scheme="primary" icon-start="save" text="${esc(this.text("headSaveFilter"))}"></sf-button>`);
     box.innerHTML = parts.join("");
 
     for (const node of box.querySelectorAll(".sf-view-head-filter-name")) this._truncate(node, "14rem");
@@ -9733,7 +10298,7 @@ class ListHead {
 
     if (kind.startsWith("saved:")) {
       const item = this.savedFilter(kind.slice(6));
-      return `<div class="sf-view-head-actions">${this._savedMenu(item).filter(entry => !entry.kind).map(entry => `<sf-button data-saved-act="${esc(entry.id)}" data-saved-id="${esc(item.id)}" size="${size}" appearance="ghost" scheme="${entry.status === "danger" ? "primary" : "on-surface"}"${entry.status === "danger" ? ' status="danger"' : ""} icon-start="${esc(entry.icon)}" text="${esc(entry.text)}"></sf-button>`).join("")}</div>`;
+      return `<div class="sf-view-head-actions">${this._savedMenu(item).filter(entry => !entry.kind).map(entry => `<sf-button data-saved-act="${esc(entry.id)}" data-saved-id="${esc(item.id)}" size="${size}"${entry.disabled ? " disabled" : ""} appearance="ghost" scheme="${entry.status === "danger" ? "primary" : "on-surface"}"${entry.status === "danger" ? ' status="danger"' : ""} icon-start="${esc(entry.icon)}" text="${esc(entry.text)}"></sf-button>`).join("")}</div>`;
     }
 
     if (kind === "view-new") {
@@ -10230,7 +10795,6 @@ class ListHead {
     if (!item) return [];
     const id = String(item.id);
     const mine = item.kind === "own" || item.mine === true;
-    const open = String(this.query.saved_filter ?? "") === id;
     const entries = [];
 
     if (mine) {
@@ -10243,7 +10807,7 @@ class ListHead {
         id: "update",
         text: this.text("headUpdate"),
         icon: "sync",
-        disabled: !(open && this.changed)
+        disabled: !this.savable(item)
       });
     }
 
@@ -10298,15 +10862,8 @@ class ListHead {
     // the conditions a set replaced.
 
     if (target.closest("[data-filter-update]")) {
-      const open = this.openFilter;
-      if (open) this.raise("filter.update", {
-        id: open.id,
-        fields: this.chosen,
-        filters: this._activeFilters(),
-        ...(open.revision != null ? {
-          revision: open.revision
-        } : {})
-      });
+      this._writeFilter(this.query.saved_filter);
+
       return;
     }
 
@@ -10323,7 +10880,17 @@ class ListHead {
 
       this._hideUndo();
 
-      if (kept) this._query(kept);
+      if (kept) {
+        // The set comes back as it was opened, with its revision.
+        const {
+          opened,
+          ...patch
+        } = kept;
+        this.view._openedFilter = opened;
+
+        this._query(patch);
+      }
+
       return;
     } // R6 / C440 (VL-105): the view's own reset, beside «Сохранить».
 
@@ -10343,7 +10910,7 @@ class ListHead {
       delete filters[key];
 
       this._query({
-        filters_chosen: this.chosen.filter(name => name !== key),
+        filters_chosen: this.allChosen.filter(name => name !== key),
         filters
       });
 
@@ -10354,13 +10921,20 @@ class ListHead {
       const filters = { ...this.filters
       };
 
-      for (const key of this.chosen) delete filters[key]; // V-R54-2: one reset path -- clearing the conditions leaves the
-      // saved filter too (the table's «Сбросить фильтры» does the same).
+      for (const key of [...this.chosen, ...this.strayConditions]) delete filters[key]; // A field the list does not describe leaves the chosen ones as
+      // well: the host would be asked for it again.
 
+
+      const asked = this.query.filters_chosen;
+      const strays = Array.isArray(asked) && this.fields.length > 0 && asked.some(key => !this.field(String(key))); // V-R54-2: one reset path -- clearing the conditions leaves the
+      // saved filter too (the table's «Сбросить фильтры» does the same).
 
       this._query({
         filters,
-        saved_filter: null
+        saved_filter: null,
+        ...(strays ? {
+          filters_chosen: this.chosen
+        } : {})
       });
 
       return;
@@ -10560,7 +11134,7 @@ class ListHead {
     const query = { ...(this.view.query ?? {})
     };
     delete query.filters_chosen;
-    const fields = this.viewFilterFields(view);
+    const fields = keptFields(view);
     this.view.query = { ...query,
       ...(fields ? {
         filters_chosen: fields
@@ -10572,6 +11146,7 @@ class ListHead {
     }; // No view.open to keep it by: kept here for the next visit (round 33).
 
     if (!opens) this.view._keepView?.(key);
+    if (!opens) this.view._openedLook = null;
     if (opens) this.view.openView?.(key);else this.view.refresh?.("view-switch");
     this.render();
   } // «Сохранить» of a changed view (R6 / C440, VL-105; VL-80 and VL-99
@@ -10588,22 +11163,56 @@ class ListHead {
     const view = this.currentView;
     const level = this.saveLevel;
     if (!view || !level) return;
+    if (!this.viewSavable) return;
     if (level === "shared") return this._saveViewForAll();
+    if (this._viewMoved(view, "view.save")) return;
+    const pending = this._settings;
 
     this._commitSettings();
 
-    this.view.saveView?.({
+    this._keepPending(pending, view, this.view.saveView?.({
       key: view.key,
       label: view.label ?? view.name ?? view.key,
-      revision: view.revision,
+      revision: this._viewRevision(view),
       level: "personal",
       settings: { ...(view.settings ?? {}),
-        filter_fields: this.chosen,
+        ...this._viewFields(view),
         layout: this.kind
       }
-    });
+    }));
+
     this._settings = null;
     this.render();
+  } // The revision a view is written over: the one it was opened at, so a
+  // view changed elsewhere since answers a conflict.
+
+
+  _viewRevision(view) {
+    const opened = this.lookOf(view);
+    return opened ? opened.revision ?? undefined : view.revision;
+  }
+
+  _viewMoved(view, intent) {
+    const opened = this.lookOf(view);
+    if (!opened) return false;
+    const now = openedLook(view);
+    if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields))) return false;
+
+    this.view._sayMoved(intent, {
+      key: view.key
+    });
+
+    return true;
+  } // After a conflict the settings changed here still wait for «Сохранить»,
+  // so it can be pressed again.
+
+
+  _keepPending(pending, view, writing) {
+    Promise.resolve(writing).then(answer => {
+      if (answer?.answer !== "conflict") return;
+      if (pending && !this._settings && String(this.currentView?.key) === String(view.key)) this._settings = pending;
+      this.render();
+    });
   }
 
   async _listMenu(anchor) {
@@ -10663,9 +11272,11 @@ class ListHead {
       cancelable: true
     });
     if (allowed === false) return this.render();
-    this.view.setAttribute("data-display", kind);
+    this.view.setAttribute("data-display", kind); // A view that is gone keeps its name in the query: the first one drawn
+    // in its place is not opened by a change of the kind.
+
     const view = {
-      id: this.currentView?.key ?? null,
+      id: this.query.view?.id || (this.currentView?.key ?? null),
       type: kind
     };
     if (typeof this.view.switchLayout !== "function") return this._query({
@@ -11004,8 +11615,10 @@ class ListHead {
 
       case "fields-apply":
         {
-          const keys = [...body.querySelectorAll("sf-checkbox[data-choose]")].filter(box => this._checked(box)).map(box => box.getAttribute("data-choose"));
-          const filters = Object.fromEntries(Object.entries(this.filters).filter(([key]) => keys.includes(key)));
+          const keys = [...body.querySelectorAll("sf-checkbox[data-choose]")].filter(box => this._checked(box)).map(box => box.getAttribute("data-choose")); // What the window does not list is not taken off by it.
+
+          keys.push(...this.allChosen.filter(key => !this.field(key)));
+          const filters = Object.fromEntries(Object.entries(this.filters).filter(([key]) => keys.includes(key) || !this.field(key)));
 
           this._closeOpen();
 
@@ -11069,12 +11682,17 @@ class ListHead {
 
           this._closeOpen(); // C440: the new set is the chosen one at once (its conditions are
           // the ones on screen), so its «Сохранить» writes into it next.
+          // Not when the person has gone on meanwhile: another filter opened
+          // or conditions changed would become the new set's, and the next
+          // «Сохранить» would write them over it.
 
 
+          const at = JSON.stringify([this.query.saved_filter ?? null, this.chosen, this._activeFilters()]);
           Promise.resolve(this.raise("filter.save", {
             filter
           })).then(answer => {
             if (answer?.answer !== "applied") return;
+            if (at !== JSON.stringify([this.query.saved_filter ?? null, this.chosen, this._activeFilters()])) return;
             const made = [...this.savedFilters].reverse().find(item => item?.name === name);
             if (made) this._query({
               saved_filter: String(made.id)
@@ -11085,18 +11703,10 @@ class ListHead {
 
       case "filter-update":
         {
-          const open = this.openFilter;
-
           this._closeOpen();
 
-          if (open) this.raise("filter.update", {
-            id: open.id,
-            fields: this.chosen,
-            filters: this._activeFilters(),
-            ...(open.revision != null ? {
-              revision: open.revision
-            } : {})
-          });
+          this._writeFilter(this.query.saved_filter);
+
           return;
         }
 
@@ -11157,22 +11767,26 @@ class ListHead {
 
   _saveViewForAll() {
     const view = this.currentView;
-    if (!view) return;
+    if (!view || !this.viewSavable) return;
+    if (this._viewMoved(view, "view.save_shared")) return;
+    const pending = this._settings;
     if (this._settings?.[this.kind]) this._saveSettings("shared", this._kindSettings(this.kind)); // R19: the table's pending look becomes the person's too.
 
     this.view.table?.commitPendingView?.();
     this._baseline = null;
-    this.view.saveView?.({
+
+    this._keepPending(pending, view, this.view.saveView?.({
       key: view.key,
       label: view.label ?? view.name ?? view.key,
-      revision: view.revision,
+      revision: this._viewRevision(view),
       level: "shared",
       roles: view.roles,
       settings: { ...(view.settings ?? {}),
-        filter_fields: this.chosen,
+        ...this._viewFields(view),
         layout: this.kind
       }
-    });
+    }));
+
     this._settings = null;
   }
 
@@ -11181,7 +11795,9 @@ class ListHead {
     if (!view) return; // R19 (VL-115): nothing was written before «Сохранить», so the reset
     // writes nothing either; the saved state is drawn again.
 
-    if (this._dropPending()) this.render();
+    if (this._dropPending()) this.render(); // Drawn again, it is opened anew, with what the list holds now.
+
+    if (this.lookOf(view)) this.view._openedLook = openedLook(view);
     const filters = copy(view.query?.filters ?? view.filters ?? {}); // R6: a view that keeps no filter fields of its own leaves the
     // person's fields as they are (they were never its change, VS-8): the
     // reset took every chip away on the default view.
@@ -11264,11 +11880,15 @@ class ListHead {
 
     if (!quiet && unsaved && String(open?.id ?? "") !== String(item.id)) {
       this._showUndo({
+        opened: this.openedFilter,
         saved_filter: open ? String(open.id) : null,
-        filters_chosen: [...this.chosen],
+        filters_chosen: [...this.allChosen],
         filters: copy(this.filters)
       });
-    }
+    } // Chosen again, it is opened anew, with what the list holds now.
+
+
+    if (this.openedFilter && !sameSet(item, this.openedFilter)) this.view._openedFilter = null;
 
     this._query({
       saved_filter: String(item.id),
@@ -11283,14 +11903,7 @@ class ListHead {
     if (!item) return;
     if (id === "rename") return this._openKind(`rename:${item.id}`);
     if (this.mode === "phone" && this.open?.kind?.startsWith("saved:")) this._closeOpen();
-    if (id === "update") return this.raise("filter.update", {
-      id: item.id,
-      fields: this.chosen,
-      filters: this._activeFilters(),
-      ...(item.revision != null ? {
-        revision: item.revision
-      } : {})
-    });
+    if (id === "update") return this._writeFilter(item.id);
     if (id === "default") return this.raise("filter.default", {
       id: item.id
     });
@@ -11585,21 +12198,21 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view 
 /***/ "7086146c00cc"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.53.1","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.53.8","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}},"reason":{"type":"string","schema":{"type":"string"},"optional":true}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
 /***/ "ce0305e57fa5"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Data view","events":{"answer":{"label":"The host answered"},"state":{"label":"List state"},"tree":{"label":"Tree request"},"files-drop":{"label":"Files dropped on the list"},"display-change":{"label":"Display kind changed"},"settings-open":{"label":"List setting asked"}},"runtime":{"cancel":"Cancel","close-notice-label":"Close the message","confirm-apply":"Confirm","confirm-title":"Confirm the change","create-child-action":"Add a nested one","drop-files":"Drop the files here to upload them","empty-text":"No data","head-apply":"Apply","head-cancel":"Cancel","head-card-fields":"Card fields","head-card-labels":"Field labels","head-cover-browse":"Browse photos on hover","head-card-size":"Card size","head-clear":"Clear","head-colour-field":"Record colour by field","head-colour-none":"No colour","head-columns":"Fields","head-copy":"Duplicate","head-copy-suffix":"(copy)","head-count":"Records: {count}","head-create":"Create","head-date-field":"Date that places a record","head-default-mark":"Default","head-delete":"Delete","head-density":"Rows","head-density-compact":"Compact","head-density-normal":"Normal","head-density-wide":"Wide","head-display":"Display","head-display-menu":"Display and views","head-empty-lanes":"Show empty lanes","head-lanes":"Lanes on the board","head-export":"Export","head-favorite-add":"Add to favourites","head-favorite-remove":"Remove from favourites","head-fields-tab":"Fields","head-filter":"Filter","head-filter-actions":"Actions on the filter «{name}»","head-filter-changed":"(changed, not saved)","head-filter-undo":"Undo","head-filter-undo-note":"Unsaved conditions removed.","head-filter-named":"Filter: {name}","head-kind-board":"Kanban","head-kind-calendar":"Calendar","head-kind-cards":"Cards","head-kind-list":"List","head-kind-table":"Table","head-kind-tree":"Tree","head-lane-field":"Board lanes by field","head-level-personal":"Mine","head-level-shared":"For everyone","head-level-system":"System","head-lines":"Lines between columns","head-list-menu":"More: list settings","head-locked":"Locked by the administrator","head-look":"View","head-make-default":"Make default","head-no-saved":"No saved filters yet.","head-paging":"Loading","head-paging-both":"Both","head-paging-endless":"Endless","head-paging-more":"«Show more»","head-paging-pages":"By pages","head-record-fields":"Record field settings","head-remove-field":"Remove the field «{name}»","head-rename":"Rename","head-reset":"Reset","head-rights":"Access rights","head-row-actions":"Row actions","head-save":"Save","head-save-default":"Make default","head-save-filter":"Save filter","head-save-current-new":"Save current as new","head-save-need-conditions":"Choose conditions first.","head-save-name":"Name","head-save-note":"The fields and their values are saved, without the search text.","head-save-shared":"Save for everyone","head-save-shared-hint":"Everyone with access to the list will see it","head-save-view-note":"The presentation, columns, sort order and page size are saved, without the filter conditions or the search.","head-saved-tab":"Saved","head-search":"Search","head-share":"Share with everyone","head-shared-mark":"Shared","head-single-line":"Text on one line","head-size-l":"Large","head-size-m":"Medium","head-size-s":"Small","head-unshare":"Only for me","head-update":"Update","head-update-filter":"Update «{name}»","head-view-changed":"Save","head-view-new":"Save the view","head-view-new-name":"New view","head-view-reset":"Reset changes","head-view-save-all":"Save for everyone","head-view-save-mine":"Save as mine","head-view-save-new":"Save as new","head-view-state":"View state","head-view-state-mine":"Changed. Saved only for you; everyone else sees «{name}» as it was.","head-view-state-none":"«{name}»: no changes.","head-view-state-unsaved":"Changed, not saved: everyone still sees «{name}» as it was.","head-view-unsaved":"changed, not saved","head-view-zone":"View: {name}","head-view-zone-none":"View","head-views":"Views","layout-label":"Data view","move-action":"Move…","move-apply":"Move","move-first":"First","move-last":"Last","move-no-targets":"There is nowhere this record can be moved.","move-place":"Place","move-root":"To the top level","move-title":"Move «{label}»","notice-action-not-allowed":"That action is not available for the chosen record.","notice-capability-not-provided":"The host does not support that action.","notice-confirm-required":"The action has to be confirmed first.","notice-conflict":"The data changed. Read the view again and repeat the action.","notice-failed":"The action was not carried out.","notice-fetch-failed":"The data could not be fetched. Try again.","notice-forbidden":"You may not do this.","notice-load-failed":"The data could not be loaded.","notice-no-base-revision":"The settings cannot be saved yet: the view has no current version of them. Read the view again.","notice-not-confirmed":"The action was cancelled.","notice-port-not-connected":"The data source is not connected.","notice-record-invalid":"The record was not found.","notice-refused":"The action was refused.","notice-saved-view-levels":"Shared views need a newer port.","notice-stale-revision":"Someone changed this in the meantime. Read the view again and repeat the action.","notice-unavailable":"The action is unavailable.","of-total":"{shown} of {total}","records-label":"Records","show-all":"Show all","state-load-failed":"The data could not be loaded","state-loading":"Loading","state-port-not-connected":"The data port is not connected","state-query-failed":"The request could not be completed","state-unavailable":"The data is temporarily unavailable","unnamed-action":"Action","reason-text":"Reason for the change","reason-hint-text":"It goes into the record\'s history","reason-required-text":"Give the reason for the change","reason-too-long-text":"Shorten the reason to {n} characters","reason-invalid-text":"The reason was not accepted: put it another way"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Data view","events":{"answer":{"label":"The host answered"},"state":{"label":"List state"},"tree":{"label":"Tree request"},"files-drop":{"label":"Files dropped on the list"},"display-change":{"label":"Display kind changed"},"settings-open":{"label":"List setting asked"}},"runtime":{"cancel":"Cancel","close-notice-label":"Close the message","confirm-apply":"Confirm","confirm-title":"Confirm the change","create-child-action":"Add a nested one","drop-files":"Drop the files here to upload them","empty-text":"No data","head-apply":"Apply","head-cancel":"Cancel","head-card-fields":"Card fields","head-card-labels":"Field labels","head-cover-browse":"Browse photos on hover","head-card-size":"Card size","head-clear":"Clear","head-colour-field":"Record colour by field","head-colour-none":"No colour","head-columns":"Fields","head-copy":"Duplicate","head-copy-suffix":"(copy)","head-count":"Records: {count}","head-create":"Create","head-date-field":"Date that places a record","head-default-mark":"Default","head-delete":"Delete","head-density":"Rows","head-density-compact":"Compact","head-density-normal":"Normal","head-density-wide":"Wide","head-display":"Display","head-display-menu":"Display and views","head-empty-lanes":"Show empty lanes","head-lanes":"Lanes on the board","head-export":"Export","head-favorite-add":"Add to favourites","head-favorite-remove":"Remove from favourites","head-fields-tab":"Fields","head-filter":"Filter","head-filter-actions":"Actions on the filter «{name}»","head-filter-changed":"(changed, not saved)","head-filter-undo":"Undo","head-filter-undo-note":"Unsaved conditions removed.","head-filter-named":"Filter: {name}","head-kind-board":"Kanban","head-kind-calendar":"Calendar","head-kind-cards":"Cards","head-kind-list":"List","head-kind-table":"Table","head-kind-tree":"Tree","head-lane-field":"Board lanes by field","head-level-personal":"Mine","head-level-shared":"For everyone","head-level-system":"System","head-lines":"Lines between columns","head-list-menu":"More: list settings","head-locked":"Locked by the administrator","head-look":"View","head-make-default":"Make default","head-no-saved":"No saved filters yet.","head-paging":"Loading","head-paging-both":"Both","head-paging-endless":"Endless","head-paging-more":"«Show more»","head-paging-pages":"By pages","head-record-fields":"Record field settings","head-remove-field":"Remove the field «{name}»","head-rename":"Rename","head-reset":"Reset","head-rights":"Access rights","head-row-actions":"Row actions","head-save":"Save","head-save-default":"Make default","head-save-filter":"Save filter","head-save-current-new":"Save current as new","head-save-need-conditions":"Choose conditions first.","head-save-name":"Name","head-save-note":"The fields and their values are saved, without the search text.","head-save-shared":"Save for everyone","head-save-shared-hint":"Everyone with access to the list will see it","head-save-view-note":"The presentation, columns, sort order and page size are saved, without the filter conditions or the search.","head-saved-tab":"Saved","head-search":"Search","head-share":"Share with everyone","head-shared-mark":"Shared","head-single-line":"Text on one line","head-size-l":"Large","head-size-m":"Medium","head-size-s":"Small","head-unshare":"Only for me","head-update":"Update","head-update-filter":"Update «{name}»","head-view-changed":"Save","head-view-new":"Save the view","head-view-new-name":"New view","head-view-reset":"Reset changes","head-view-save-all":"Save for everyone","head-view-save-mine":"Save as mine","head-view-save-new":"Save as new","head-view-state":"View state","head-view-state-mine":"Changed. Saved only for you; everyone else sees «{name}» as it was.","head-view-state-none":"«{name}»: no changes.","head-view-state-unsaved":"Changed, not saved: everyone still sees «{name}» as it was.","head-view-unsaved":"changed, not saved","head-view-zone":"View: {name}","head-view-zone-none":"View","head-views":"Views","layout-label":"Data view","move-action":"Move…","move-apply":"Move","move-first":"First","move-last":"Last","move-no-targets":"There is nowhere this record can be moved.","move-place":"Place","move-root":"To the top level","move-title":"Move «{label}»","notice-action-not-allowed":"That action is not available for the chosen record.","notice-capability-not-provided":"The host does not support that action.","notice-confirm-required":"The action has to be confirmed first.","notice-conflict":"The data changed. Read the view again and repeat the action.","notice-failed":"The action was not carried out.","notice-fetch-failed":"The data could not be fetched. Try again.","notice-forbidden":"You may not do this.","notice-load-failed":"The data could not be loaded.","notice-no-base-revision":"The settings cannot be saved yet: the view has no current version of them. Read the view again.","notice-not-confirmed":"The action was cancelled.","notice-port-not-connected":"The data source is not connected.","notice-record-invalid":"The record was not found.","notice-refused":"The action was refused.","notice-saved-view-levels":"Shared views need a newer port.","notice-stale-revision":"Someone changed this in the meantime. Read the view again and repeat the action.","notice-unavailable":"The action is unavailable.","of-total":"{shown} of {total}","records-label":"Records","show-all":"Show all","state-load-failed":"The data could not be loaded","state-loading":"Loading","state-port-not-connected":"The data port is not connected","state-query-failed":"The request could not be completed","state-refused-ask":"Contact your administrator","state-refused-change":"Change the search or the filters","state-unavailable":"The data is temporarily unavailable","unnamed-action":"Action","reason-text":"Reason for the change","reason-hint-text":"It goes into the record\'s history","reason-required-text":"Give the reason for the change","reason-too-long-text":"Shorten the reason to {n} characters","reason-invalid-text":"The reason was not accepted: put it another way"}}');
 
 /***/ },
 
 /***/ "3e9dffe84919"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Представление данных","events":{"answer":{"label":"Ответ хоста"},"state":{"label":"Состояние списка"},"tree":{"label":"Запрос ветви дерева"},"files-drop":{"label":"Файлы брошены на список"},"display-change":{"label":"Сменён вид показа"},"settings-open":{"label":"Запрошена настройка списка"}},"runtime":{"cancel":"Отмена","close-notice-label":"Закрыть сообщение","confirm-apply":"Подтвердить","confirm-title":"Подтвердите изменение","create-child-action":"Добавить вложенную","drop-files":"Отпустите, чтобы загрузить файлы сюда","empty-text":"Нет данных","head-apply":"Применить","head-cancel":"Отменить","head-card-fields":"Поля на карточке","head-card-labels":"Подписи полей","head-cover-browse":"Листать фото при наведении","head-card-size":"Размер карточек","head-clear":"Очистить","head-colour-field":"Цвет записи — по полю","head-colour-none":"Без цвета","head-columns":"Поля","head-copy":"Дублировать","head-copy-suffix":"(копия)","head-count":"Записей: {count}","head-create":"Создать","head-date-field":"Дата, по которой стоит запись","head-default-mark":"По умолчанию","head-delete":"Удалить","head-density":"Строки","head-density-compact":"Компактные","head-density-normal":"Обычные","head-density-wide":"Широкие","head-display":"Вид показа","head-display-menu":"Вид показа и представления","head-empty-lanes":"Показывать пустые колонки","head-lanes":"Колонки на доске","head-export":"Экспорт","head-favorite-add":"Добавить в избранное","head-favorite-remove":"Убрать из избранного","head-fields-tab":"Поля","head-filter":"Фильтр","head-filter-actions":"Действия с фильтром «{name}»","head-filter-changed":"(изменён, не сохранён)","head-filter-undo":"Вернуть","head-filter-undo-note":"Несохранённые условия убраны.","head-filter-named":"Фильтр: {name}","head-kind-board":"Канбан","head-kind-calendar":"Календарь","head-kind-cards":"Карточки","head-kind-list":"Список","head-kind-table":"Таблица","head-kind-tree":"Дерево","head-lane-field":"Колонки доски — по полю","head-level-personal":"Мои","head-level-shared":"Для всех","head-level-system":"Системные","head-lines":"Линии между столбцами","head-list-menu":"Ещё: настройки списка","head-locked":"Закрыл администратор","head-look":"Вид","head-make-default":"Сделать по умолчанию","head-no-saved":"Сохранённых фильтров пока нет.","head-paging":"Подгрузка","head-paging-both":"Вместе","head-paging-endless":"Бесконечно","head-paging-more":"«Показать ещё»","head-paging-pages":"Страницами","head-record-fields":"Настройки полей записи","head-remove-field":"Убрать поле «{name}»","head-rename":"Переименовать","head-reset":"Сбросить","head-rights":"Права доступа","head-row-actions":"Действия в строке","head-save":"Сохранить","head-save-default":"Сделать по умолчанию","head-save-filter":"Сохранить фильтр","head-save-current-new":"Сохранить текущий как новый","head-save-need-conditions":"Сначала выберите условия.","head-save-name":"Название","head-save-note":"Сохранятся поля и их значения, без текста поиска.","head-save-shared":"Сохранить для всех","head-save-shared-hint":"Увидят все, у кого есть доступ к списку","head-save-view-note":"Сохранятся вид, колонки, сортировка и число строк на странице, без условий фильтра и поиска.","head-saved-tab":"Сохранённые","head-search":"Поиск","head-share":"Поделиться со всеми","head-shared-mark":"Общий","head-single-line":"Текст в одну строку","head-size-l":"Крупные","head-size-m":"Средние","head-size-s":"Малые","head-unshare":"Только для меня","head-update":"Обновить","head-update-filter":"Обновить «{name}»","head-view-changed":"Сохранить","head-view-new":"Сохранить представление","head-view-new-name":"Новое представление","head-view-reset":"Сбросить изменения","head-view-save-all":"Сохранить для всех","head-view-save-mine":"Сохранить как моё","head-view-save-new":"Сохранить как новое","head-view-state":"Состояние представления","head-view-state-mine":"Изменено. Сохранено только для вас; остальные видят «{name}» как было.","head-view-state-none":"«{name}»: изменений нет.","head-view-state-unsaved":"Изменено и не сохранено: у всех «{name}» остаётся как было.","head-view-unsaved":"изменено, не сохранено","head-view-zone":"Представление: {name}","head-view-zone-none":"Представление","head-views":"Представления","layout-label":"Представление данных","move-action":"Переместить…","move-apply":"Переместить","move-first":"Первым","move-last":"Последним","move-no-targets":"Эту запись некуда переместить.","move-place":"Место","move-root":"На верхний уровень","move-title":"Переместить «{label}»","notice-action-not-allowed":"Это действие недоступно для выбранной записи.","notice-capability-not-provided":"Хост не поддерживает это действие.","notice-confirm-required":"Действие нужно сначала подтвердить.","notice-conflict":"Данные изменились. Обновите представление и повторите действие.","notice-failed":"Действие не выполнено.","notice-fetch-failed":"Не удалось получить данные. Повторите попытку.","notice-forbidden":"Недостаточно прав для этого действия.","notice-load-failed":"Не удалось загрузить данные.","notice-no-base-revision":"Настройки пока нельзя сохранить: у представления нет их текущей версии. Обновите представление.","notice-not-confirmed":"Действие отменено.","notice-port-not-connected":"Источник данных не подключён.","notice-record-invalid":"Запись не найдена.","notice-refused":"Действие отклонено.","notice-saved-view-levels":"Общие виды требуют более новой версии порта.","notice-stale-revision":"Данные успели изменить. Обновите представление и повторите действие.","notice-unavailable":"Действие недоступно.","of-total":"{shown} из {total}","records-label":"Записи","show-all":"Показать все","state-load-failed":"Не удалось загрузить данные","state-loading":"Загрузка данных","state-port-not-connected":"Порт данных не подключён","state-query-failed":"Запрос не выполнен","state-unavailable":"Данные временно недоступны","unnamed-action":"Действие","reason-text":"Причина изменения","reason-hint-text":"Попадёт в историю записи","reason-required-text":"Укажите причину изменения","reason-too-long-text":"Сократите причину до {n} знаков","reason-invalid-text":"Причину не приняли: опишите её иначе"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Представление данных","events":{"answer":{"label":"Ответ хоста"},"state":{"label":"Состояние списка"},"tree":{"label":"Запрос ветви дерева"},"files-drop":{"label":"Файлы брошены на список"},"display-change":{"label":"Сменён вид показа"},"settings-open":{"label":"Запрошена настройка списка"}},"runtime":{"cancel":"Отмена","close-notice-label":"Закрыть сообщение","confirm-apply":"Подтвердить","confirm-title":"Подтвердите изменение","create-child-action":"Добавить вложенную","drop-files":"Отпустите, чтобы загрузить файлы сюда","empty-text":"Нет данных","head-apply":"Применить","head-cancel":"Отменить","head-card-fields":"Поля на карточке","head-card-labels":"Подписи полей","head-cover-browse":"Листать фото при наведении","head-card-size":"Размер карточек","head-clear":"Очистить","head-colour-field":"Цвет записи — по полю","head-colour-none":"Без цвета","head-columns":"Поля","head-copy":"Дублировать","head-copy-suffix":"(копия)","head-count":"Записей: {count}","head-create":"Создать","head-date-field":"Дата, по которой стоит запись","head-default-mark":"По умолчанию","head-delete":"Удалить","head-density":"Строки","head-density-compact":"Компактные","head-density-normal":"Обычные","head-density-wide":"Широкие","head-display":"Вид показа","head-display-menu":"Вид показа и представления","head-empty-lanes":"Показывать пустые колонки","head-lanes":"Колонки на доске","head-export":"Экспорт","head-favorite-add":"Добавить в избранное","head-favorite-remove":"Убрать из избранного","head-fields-tab":"Поля","head-filter":"Фильтр","head-filter-actions":"Действия с фильтром «{name}»","head-filter-changed":"(изменён, не сохранён)","head-filter-undo":"Вернуть","head-filter-undo-note":"Несохранённые условия убраны.","head-filter-named":"Фильтр: {name}","head-kind-board":"Канбан","head-kind-calendar":"Календарь","head-kind-cards":"Карточки","head-kind-list":"Список","head-kind-table":"Таблица","head-kind-tree":"Дерево","head-lane-field":"Колонки доски — по полю","head-level-personal":"Мои","head-level-shared":"Для всех","head-level-system":"Системные","head-lines":"Линии между столбцами","head-list-menu":"Ещё: настройки списка","head-locked":"Закрыл администратор","head-look":"Вид","head-make-default":"Сделать по умолчанию","head-no-saved":"Сохранённых фильтров пока нет.","head-paging":"Подгрузка","head-paging-both":"Вместе","head-paging-endless":"Бесконечно","head-paging-more":"«Показать ещё»","head-paging-pages":"Страницами","head-record-fields":"Настройки полей записи","head-remove-field":"Убрать поле «{name}»","head-rename":"Переименовать","head-reset":"Сбросить","head-rights":"Права доступа","head-row-actions":"Действия в строке","head-save":"Сохранить","head-save-default":"Сделать по умолчанию","head-save-filter":"Сохранить фильтр","head-save-current-new":"Сохранить текущий как новый","head-save-need-conditions":"Сначала выберите условия.","head-save-name":"Название","head-save-note":"Сохранятся поля и их значения, без текста поиска.","head-save-shared":"Сохранить для всех","head-save-shared-hint":"Увидят все, у кого есть доступ к списку","head-save-view-note":"Сохранятся вид, колонки, сортировка и число строк на странице, без условий фильтра и поиска.","head-saved-tab":"Сохранённые","head-search":"Поиск","head-share":"Поделиться со всеми","head-shared-mark":"Общий","head-single-line":"Текст в одну строку","head-size-l":"Крупные","head-size-m":"Средние","head-size-s":"Малые","head-unshare":"Только для меня","head-update":"Обновить","head-update-filter":"Обновить «{name}»","head-view-changed":"Сохранить","head-view-new":"Сохранить представление","head-view-new-name":"Новое представление","head-view-reset":"Сбросить изменения","head-view-save-all":"Сохранить для всех","head-view-save-mine":"Сохранить как моё","head-view-save-new":"Сохранить как новое","head-view-state":"Состояние представления","head-view-state-mine":"Изменено. Сохранено только для вас; остальные видят «{name}» как было.","head-view-state-none":"«{name}»: изменений нет.","head-view-state-unsaved":"Изменено и не сохранено: у всех «{name}» остаётся как было.","head-view-unsaved":"изменено, не сохранено","head-view-zone":"Представление: {name}","head-view-zone-none":"Представление","head-views":"Представления","layout-label":"Представление данных","move-action":"Переместить…","move-apply":"Переместить","move-first":"Первым","move-last":"Последним","move-no-targets":"Эту запись некуда переместить.","move-place":"Место","move-root":"На верхний уровень","move-title":"Переместить «{label}»","notice-action-not-allowed":"Это действие недоступно для выбранной записи.","notice-capability-not-provided":"Хост не поддерживает это действие.","notice-confirm-required":"Действие нужно сначала подтвердить.","notice-conflict":"Данные изменились. Обновите представление и повторите действие.","notice-failed":"Действие не выполнено.","notice-fetch-failed":"Не удалось получить данные. Повторите попытку.","notice-forbidden":"Недостаточно прав для этого действия.","notice-load-failed":"Не удалось загрузить данные.","notice-no-base-revision":"Настройки пока нельзя сохранить: у представления нет их текущей версии. Обновите представление.","notice-not-confirmed":"Действие отменено.","notice-port-not-connected":"Источник данных не подключён.","notice-record-invalid":"Запись не найдена.","notice-refused":"Действие отклонено.","notice-saved-view-levels":"Общие виды требуют более новой версии порта.","notice-stale-revision":"Данные успели изменить. Обновите представление и повторите действие.","notice-unavailable":"Действие недоступно.","of-total":"{shown} из {total}","records-label":"Записи","show-all":"Показать все","state-load-failed":"Не удалось загрузить данные","state-loading":"Загрузка данных","state-port-not-connected":"Порт данных не подключён","state-query-failed":"Запрос не выполнен","state-refused-ask":"Обратитесь к администратору","state-refused-change":"Измените поиск или фильтры","state-unavailable":"Данные временно недоступны","unnamed-action":"Действие","reason-text":"Причина изменения","reason-hint-text":"Попадёт в историю записи","reason-required-text":"Укажите причину изменения","reason-too-long-text":"Сократите причину до {n} знаков","reason-invalid-text":"Причину не приняли: опишите её иначе"}}');
 
 /***/ }
 

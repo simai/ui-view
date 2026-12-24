@@ -3420,10 +3420,27 @@ class SfTable extends TableElement {
     }
 
     return changed;
+  } // Whether the host keeps what this toolbar saves: the filter as a template
+  // is a saved view (view.save), so sf-view turns filter-templates off for a
+  // host without the capability saved-views. The bookmark, «Сохранить» beside
+  // the conditions, the templates' own controls in the filter window and
+  // every save they raise ask here (Larena, 2026-12-22: «Сохранить» stood
+  // beside the conditions and ended in «Хост не поддерживает это действие»).
+
+
+  keepsFilterTemplates() {
+    return this.getBooleanAttr("filter-templates", true);
+  } // Whether the filter window has its «Представления» tab: where templates are
+  // kept, and on a table standing alone whose page gave it templates to
+  // choose from (sf-view opens a view only where the host keeps them).
+
+
+  offersFilterTemplates() {
+    return this.keepsFilterTemplates() || this._templatesGiven === true && !this.inView;
   }
 
   hasUnsavedFilterDataChanges() {
-    return Boolean(this.state?.filterDataDirty && this.getSelectedFilterTemplate(this.state?.filter || {}));
+    return Boolean(this.keepsFilterTemplates() && this.state?.filterDataDirty && this.getSelectedFilterTemplate(this.state?.filter || {}));
   }
 
   saveCurrentFilterTemplateData() {
@@ -3558,6 +3575,7 @@ class SfTable extends TableElement {
   }
 
   dispatchFilterTemplateSave(key, filter, template = null) {
+    if (!this.keepsFilterTemplates()) return this;
     const detail = this.withFilterFieldSettings(template || this.getFilterTemplateByKey(key, filter), filter); // §8: the detail is an object; the template rides in templates.
 
     this.emitTableEvent('template-save', {
@@ -3582,7 +3600,7 @@ class SfTable extends TableElement {
   dispatchFilterTemplatesSave(templates = []) {
     const filteredTemplates = templates.filter(template => template?.key);
 
-    if (!filteredTemplates.length) {
+    if (!filteredTemplates.length || !this.keepsFilterTemplates()) {
       return this;
     }
 
@@ -4782,6 +4800,7 @@ class SfTable extends TableElement {
 
   setTemplates(data) {
     const nextTemplates = Object.values(data || {}).map((template, index) => this.normalizeFilterTemplate(template, index));
+    if (nextTemplates.length) this._templatesGiven = true;
     return this.set(prevState => {
       const currentFilter = prevState.filter || {};
       const templatesByKey = new Map();
@@ -4967,7 +4986,7 @@ class SfTable extends TableElement {
 
   saveFilterTemplate() {
     const form = this.refs.templateForm.value;
-    if (!form) return false;
+    if (!form || !this.keepsFilterTemplates()) return false;
     const formData = Object.fromEntries(new FormData(form));
     const {
       templates
@@ -5141,10 +5160,60 @@ class SfTable extends TableElement {
       target: "personal",
       tableSettingsKey: this.getTableSettingsKey?.() ?? null
     }));
+  } // Whether the table is a view's: the view answers the table's events.
+
+
+  get inView() {
+    const views = "sf-view, sf-data-view";
+    return Boolean(this.closest?.(views) || this.getRootNode?.()?.host?.matches?.(views));
+  } // What the person did to the columns goes from the table and from this
+  // browser: the columns are the host's again (with its shared settings),
+  // drawn now. Says nothing to the host.
+
+
+  forgetColumnSettings() {
+    this.tempSettings = null;
+    const key = this.rememberedWidthsKey;
+    const kept = key ? preferences()?.read(key) : null;
+
+    if (kept && (kept.columnSettings || kept.widths)) {
+      const {
+        columnSettings,
+        widths,
+        ...rest
+      } = kept;
+      preferences()?.write(key, rest);
+    }
+
+    this._columnsKept = false;
+    return this.setColumnSettings({}, "column-settings-reset", false);
+  } // «Сбросить» of the column window: the default columns (C106, question 4
+  // of its study: «одна «Сбросить» -- к настройкам по умолчанию»), not the
+  // state the window opened with. The view clears the person's layer on the
+  // host and reads the columns without it; a table standing alone says it
+  // as the save it has always said here too, with nothing in it.
+
+
+  resetColumnSettings() {
+    this.forgetColumnSettings();
+    const tableSettingsKey = this.getTableSettingsKey?.() ?? null;
+    this.emitTableEvent("column-settings-reset", Object.freeze({
+      target: "personal",
+      tableSettingsKey,
+      reason: "columns"
+    }));
+    if (!this.inView) this.emitTableEvent("save", {
+      kind: "columns",
+      reason: "column-settings-reset",
+      columnSettings: {},
+      tableSettingsKey
+    });
+    return this;
   }
 
   emitColumnSettingsChange(reason = "column-settings") {
     if (reason !== "preferences" && this.viewPreferenceKey) {
+      this._columnsKept = true;
       this.writeTablePreference(this.viewPreferenceKey, {
         columnSettings: this.getColumnSettings()
       });
@@ -5371,18 +5440,6 @@ class SfTable extends TableElement {
       tags,
       values
     });
-  } // «Сбросить» in the column settings: the state the window opened with,
-  // applied at once and announced once -- not the host's defaults, which is
-  // what the filter window's own Reset asks for.
-
-
-  restoreColumnSettingsOnOpen(reason = 'column-settings-restore') {
-    const columnSettings = JSON.parse(JSON.stringify(this._columnSettingsOnOpen || {}));
-    this.tempSettings = null;
-    this.set(prevState => ({ ...prevState,
-      columnSettings
-    }), reason, () => this.emitColumnSettingsChange(reason));
-    return this;
   } // What «Применить» did, as a method, so a control that applies on the spot
   // does exactly the same thing rather than its own version of it.
 
@@ -6194,6 +6251,11 @@ class SfTable extends TableElement {
     const pendingConditions = this.countPendingFilterConditionChanges();
     const selectedTemplateKey = pendingFilter.selectedTemplateKey;
     const sortedTemplates = this.getSortedFilterTemplates(pendingFilter);
+    const keeps = this.keepsFilterTemplates(); // No templates to keep or to choose: the fields alone, without tabs,
+    // as the list head's filter window (Z-032).
+
+    const tabbed = this.offersFilterTemplates();
+    const fieldsTab = !tabbed || this._filterTab === 'fields';
     const sortTemplates = sortedTemplates.map(col => {
       let component;
       const isActiveEdit = this.state.filter.rename === col.key;
@@ -6253,7 +6315,7 @@ class SfTable extends TableElement {
                         data-sf-sortable-item=${col.key}
                         data-pinned="${col.pinned ? "1" : "0"}"
                 >
-                    ${!isActiveEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`
+                    ${keeps && !isActiveEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`
                         <sf-button-icon size=${this.size}
                                 id="${this.getInstanceId()}--template-move--${col.key}"
                                 appearance="ghost"
@@ -6265,7 +6327,7 @@ class SfTable extends TableElement {
                                 root-class="cursor-move"
                         ></sf-button-icon>` : lit__WEBPACK_IMPORTED_MODULE_10__.nothing}
                     ${component}
-                    ${!isActiveEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`
+                    ${keeps && !isActiveEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`
                         <div class="flex items-cross-center m-inline-start-auto gap-1/3">
                             <sf-button-icon
                                     appearance="ghost"
@@ -6322,8 +6384,8 @@ class SfTable extends TableElement {
                     root-class="sf-table-context-menu ${this.contextWindowClass('filter-settings', menuColumnCount)} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
                     position="${position || ""}"
                     role="dialog"
-                    tabs=${contextItems}
-                    active-tab=${this._filterTab === 'fields' ? '1' : '0'}
+                    tabs=${tabbed ? contextItems : lit__WEBPACK_IMPORTED_MODULE_10__.nothing}
+                    active-tab=${tabbed ? fieldsTab ? '1' : '0' : lit__WEBPACK_IMPORTED_MODULE_10__.nothing}
                     closable
                     @sf-menu-context-tab=${event => {
       event.stopPropagation();
@@ -6340,7 +6402,7 @@ class SfTable extends TableElement {
                      bottom, and the window keeps its width -- it grew under
                      the pointer when «Применить (2)» got longer. -->
                 <div class="sf-table-context-body flex flex-col flex-1" slot="content">
-                    ${this._filterTab !== 'fields' ? (0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`
+                    ${!fieldsTab ? (0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`
                             <div
                                     class="sf-context-menu-columns flex flex-col gap-1/4 overflow-auto flex-1"
                                     data-filter-template-list
@@ -6537,8 +6599,7 @@ class SfTable extends TableElement {
   // pinned ones on top, with the panel's search -- and «Вид» -- the rows'
   // density, the lines, one line, the held head and whether a change is for
   // all the person's tables. Everything applies at once (2026-10-05);
-  // «Сбросить» puts back the fields as the window opened with them, or the
-  // view's defaults, by the tab it stands on. The panel takes its density
+  // «Сбросить» brings back the defaults of the tab it stands on. The panel takes its density
   // from the gear (C22); a size is passed only when the host wrote one.
   // The gear opens the column settings and closes them again: the gear in
   // the head of the row-menu column, and on a phone the list toolbar's own
@@ -6851,7 +6912,8 @@ class SfTable extends TableElement {
   settingsTabOf(settings) {
     const tabs = settings?.querySelector?.(".sf-settings-panel-tabs");
     return (this._settingsGroups ?? ["columns"])[Number(tabs?.getAttribute("active-index") ?? 0)] ?? "columns";
-  } // «Сбросить» on «Телефон» puts back the phone row the window opened with.
+  } // «Сбросить» brings back the defaults of the tab it stands on (C106): the
+  // look, the phone row as the host gives it, or the columns.
 
 
   onTableSettingsReset(event) {
@@ -6860,12 +6922,12 @@ class SfTable extends TableElement {
     const tab = this.settingsTabOf(event.currentTarget);
     if (tab === "view") this.resetTableView();else if (tab === "phone") {
       this.setTableView({
-        phoneFields: this._phoneFieldsOnOpen ?? null
+        phoneFields: null
       }, {
         everywhere: false
       });
       this.settleColumnsSetting(event.currentTarget, "phone-columns");
-    } else this.restoreColumnSettingsOnOpen();
+    } else this.resetColumnSettings();
   } // The window opens again on the tab it was closed on.
 
 
@@ -7411,6 +7473,7 @@ class SfTable extends TableElement {
     const host = this.getTableData().columnSettings;
     const base = host && typeof host === "object" && !Array.isArray(host) ? host : {};
     const next = this.mergeColumnSettings(base, kept);
+    this._columnsKept = true;
     if (render) this.setColumnSettings(next, "preferences", false);else this.state.columnSettings = next;
     return true;
   }
@@ -7426,9 +7489,12 @@ class SfTable extends TableElement {
     this.applyTablePreference(preferences()?.read(key)); // The host's value, when it differs from this browser's, arrives later.
 
     const own = preferences()?.subscribe(key, value => {
-      if (value) this.applyTablePreference(value, {
-        render: true
-      }); // SF.Preferences.remove() from page code: back to the columns as the
+      if (value) {
+        // Reset on another tab: the kept columns went, the look stays.
+        if (!this.applyTablePreference(value, {
+          render: true
+        }) && this._columnsKept) this.forgetColumnSettings();
+      } // SF.Preferences.remove() from page code: back to the columns as the
       // host gave them, drawn now (docs trial 4: the table kept the
       // removed arrangement until a reload).
       else {
@@ -7436,6 +7502,7 @@ class SfTable extends TableElement {
         this.setColumnSettings(host && typeof host === "object" && !Array.isArray(host) ? { ...host
         } : {}, "preferences", false);
       }
+
       this.applyTableView(); // The layout chosen on another tab, or by the host's copy.
 
       if (this.hasLayoutSwitch && this._renderedList !== undefined && this.isList !== this._renderedList) this.requestComponentUpdate("layout");
@@ -8686,15 +8753,7 @@ class SfTable extends TableElement {
       ...tempData,
       anchor,
       anchorRef: this.describeContextAnchor(anchor)
-    }; // What «Сбросить» returns to in the column settings window: the settings
-    // as they stood when it was opened. Everything in that window applies on
-    // the spot now, so without this there is nothing to go back to.
-
-    if (data.menu === 'table-settings') {
-      this._columnSettingsOnOpen = JSON.parse(JSON.stringify(this.getColumnSettings() || {}));
-      this._phoneFieldsOnOpen = this.phoneFields;
-    }
-
+    };
     this.set({
       contextMenu: { ...data
       }
@@ -9804,7 +9863,9 @@ class SfTable extends TableElement {
     };
   } // Why there are no rows, as a data view knows it: {kind: 'no-access' |
   // 'nothing-found' | 'no-data', reset: 'search' | 'filters' | 'both',
-  // headingLevel, message}. `message` is the host's own sentence for a list
+  // headingLevel, message, refused, hint}. `refused` (a failed state) says the
+  // host will not answer this query: no «Повторить», and `hint` under the
+  // title says what can help. `message` is the host's own sentence for a list
   // it refused or could not give; it is the brick's title, drawn as text. A table on its own knows only no data and could not load.
 
 
@@ -9847,6 +9908,18 @@ class SfTable extends TableElement {
     const size = this.size === "1/2" ? "1/2" : "1";
     const headingLevel = String(context.headingLevel ?? 3);
     const message = typeof context.message === "string" ? context.message.trim() : "";
+
+    if (dataState === "error" && context.refused === true) {
+      return {
+        kind: "error",
+        size,
+        headingLevel,
+        title: message || this.getAttribute("error-text") || "",
+        text: String(context.hint ?? ""),
+        live: context.caused ? "alert" : "auto",
+        actions: []
+      };
+    }
 
     if (dataState === "error") {
       return {
@@ -13064,7 +13137,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "c1f17ed5a348"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-table","tag":"sf-view-table","version":"1.45.4","kind":"leaf","settings":{"selectable":{"type":"boolean","default":true},"settings":{"type":"boolean","default":true},"actions":{"type":"boolean","default":true},"row-actions":{"type":"boolean","default":true},"creatable":{"type":"enum","values":["true","false","empty"],"default":"true"},"filter-templates":{"type":"boolean","default":true},"settings-menu":{"type":"boolean","default":true},"pagin":{"type":"boolean","default":false},"filter-text":{"type":"string","default-from":"runtime.filter-text"},"clear-text":{"type":"string","default-from":"runtime.clear-text"},"search-placeholder":{"type":"string","default-from":"runtime.search-placeholder"},"create-text":{"type":"string","default-from":"runtime.create-text"},"pagination-total":{"type":"number","default":10,"integer":true,"min":0},"pagination-page-size":{"type":"number","default":10,"integer":true,"min":1,"max":100},"page-sizes":{"type":"string","default":"10,20,30,40"},"context-menu-columns":{"type":"number","default":1,"integer":true,"min":1,"max":4},"remember-widths":{"type":"boolean","default":false},"table-settings-key":{"type":"string","default":""},"data-state":{"type":"enum","values":["auto","loading","ready","populated","empty","error"],"default":"auto","x-alias":{"populated":"ready"}},"loading-text":{"type":"string","default-from":"runtime.loading-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"empty-description":{"type":"string"},"error-text":{"type":"string","default-from":"runtime.error-text"},"retry-text":{"type":"string","default-from":"runtime.retry-text"},"toolbar":{"type":"boolean","default":true},"stripes":{"type":"boolean","default":false},"pin-column-label":{"type":"string","default-from":"runtime.pin-column-label"},"unpin-column-label":{"type":"string","default-from":"runtime.unpin-column-label"},"column-move-label":{"type":"string","default-from":"runtime.column-move-label"},"column-search-placeholder":{"type":"string","default-from":"runtime.column-search-placeholder"},"column-search-empty-text":{"type":"string","default-from":"runtime.column-search-empty-text"},"vertical-scroll":{"type":"enum","values":["self","page"],"default":"self"},"filter-apply-text":{"type":"string","default-from":"runtime.filter-apply-text"},"layout":{"type":"enum","values":["auto","table","list"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"list-fields":{"type":"number","default":3},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"preferences-key":{"type":"string","default":""},"row-actions-visible":{"type":"enum","values":["hover","always"],"default":"hover"},"drag-rows":{"type":"boolean","default":false},"row-reorder":{"type":"boolean","default":false},"inline-edit":{"type":"boolean","default":false},"total":{"type":"number","default":0},"row-offset":{"type":"number","default":0},"active-filter-fields":{"type":"list","entries":{"key":"id"}},"bulk-actions":{"type":"list"},"columns":{"type":"list","of":{"key":"string","label":"string"}},"create-items":{"type":"list"},"filter-fields":{"type":"list"},"rows":{"type":"list","entries":{"key":"id","changes":"revision"},"of":{"id":"id","revision":{"type":"string","optional":true}}},"table-data":{"type":"object"},"table-settings":{"type":"object"},"templates":{"type":"list"},"toolbar-actions":{"type":"list"},"sort":{"type":"list","of":{"key":"string","direction":{"type":"enum","values":["asc","desc"]}},"controlled":true},"totals":{"type":"object"},"current":{"type":"string","default":""}},"values":{"selected":{"type":"id","optional":true},"selection":{"type":"list","default":[]}},"events":{"select":{"carries":{"ids":"list"}},"apply":{"carries":{"action":"string","scope":{"type":"enum","values":["entry","selection","filter"]},"ids":"list","revisions":{"type":"object","optional":true}}},"save":{"carries":{"kind":{"type":"enum","values":["columns"]},"reason":"string","column-settings":{"type":"object"},"table-settings-key":{"type":"string"}}},"column-settings-reset":{"carries":{"target":{"type":"enum","values":["personal"]},"table-settings-key":{"type":"string","nullable":true}},"own-verb":true},"create":{"carries":{"item":{"type":"string","nullable":true,"optional":true}}},"filter-change":{"carries":{"template-key":{"type":"string"},"template-label":{"type":"string"},"values":{"type":"object"},"tags":{"type":"object"}},"own-verb":true},"query":{"carries":{"reason":"string","context":"object","sequence":{"type":"number","integer":true}}},"refresh":{"carries":{}},"search-change":{"carries":{"search":"string"},"own-verb":true},"sort-change":{"carries":{"key":{"type":"string","schema":{"minLength":1}},"direction":{"type":"enum","values":["asc","desc",null],"nullable":true}},"own-verb":true},"template-delete":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"template-save":{"carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"own-verb":true},"template-select":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"toolbar-action":{"carries":{"action":"string","href":{"type":"string","nullable":true,"optional":true}},"cancelable":true,"own-verb":true},"reference-open":{"carries":{"field":"string","value":"object","href":"string"},"cancelable":true,"own-verb":true},"expand":{"carries":{"id":"id","expanded":{"type":"boolean","optional":true}}},"load-more":{"carries":{"direction":{"type":"enum","values":["after"]},"parent":{"type":"id","nullable":true},"cursor":{"type":"string","nullable":true}}},"rows-drag":{"carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"source":{"type":"string","nullable":true}},"own-verb":true},"move":{"carries":{"ids":"list","before":{"type":"id","nullable":true},"order":"list"}},"cell-set":{"carries":{"id":"object","key":"string","value":"object","revision":"object"},"own-verb":true},"view-change":{"carries":{"view":"object","everywhere":"boolean"},"own-verb":true},"window":{"carries":{"first":{"type":"number","integer":true},"last":{"type":"number","integer":true}},"own-verb":true},"layout-change":{"carries":{"layout":{"type":"enum","values":["list","table"]}},"own-verb":true},"open":{"carries":{"id":"id","newTab":"boolean"},"own-verb":true}},"actions":{"add-rows":{"with":{"rows":"list"}},"apply-query-result":{"with":{"sequence":{"type":"number","integer":true,"schema":{"minimum":1}},"rows":"list"}},"clear-selection":{},"request-action-intent":{"with":{"action-id":{"type":"string","schema":{"minLength":1}},"record-ids":{"type":"list","schema":{"items":{"type":["string","integer"],"minLength":1},"minItems":1}}},"emits":"apply"},"request-create-intent":{"with":{"item-id":{"type":"string","optional":true,"nullable":true}},"emits":"create"},"request-retry":{"emits":"refresh"},"set-sort":{"with":{"key":{"type":"string","nullable":true},"direction":{"type":"enum","values":["asc","desc"],"nullable":true}}},"toggle-tree-row":{"with":{"row":"object"},"emits":"expand"},"request-tree-more":{"with":{"row":"object"},"emits":"load-more"},"focus-row":{"with":{"id":"id"}},"set-layout":{"with":{"layout":{"type":"enum","values":["list","table"]}},"emits":"layout-change"},"scroll-to-row":{"with":{"id":"id"}}},"port":{"id":"simai.dataview-port","version":"1.0.0","contract":"src/core/contracts/ports/simai.dataview-port/1.0.0/port.json"},"presentation":{"skeleton":{"late":["rows"]}},"host-states":{"data-sf-view-stripes":"boolean","data-sf-page-scroll":"boolean"},"css-variables":{"--sf-view-table-row-block-size":{"type":"length","state":"default"},"--sf-view-table-head-block-size":{"type":"length","state":"default"},"--sf-view-table-edge":{"type":"length","state":"default"},"--sf-view-table-line-color":{"type":"color","state":"default"},"--sf-view-table-head-color":{"type":"color","state":"default"},"--sf-view-table-row-background-color":{"type":"color","state":"default"},"--sf-view-table-selected-background-color":{"type":"color","state":"default"},"--sf-view-table-title-lines":{"type":"integer","state":"default"},"--sf-table-row-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-block-size-1":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1":{"type":"length","state":"default"},"--sf-table-head-block-size-1/2":{"type":"length","state":"default"},"--sf-table-head-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1/2":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-gap":{"type":"length","state":"default"},"--sf-table-head--background-color":{"type":"color","state":"default"},"--sf-table-row--background-color":{"type":"color","state":"default"},"--sf-table--cell-spacing":{"type":"length","state":"default"},"--sf-table-cell--line-clamp":{"type":"number","state":"default"},"--sf-table-context-menu--z-index":{"type":"number","state":"open"},"--sf-table-context-menu--max-width":{"type":"length","state":"open"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-table","tag":"sf-view-table","version":"1.45.8","kind":"leaf","settings":{"selectable":{"type":"boolean","default":true},"settings":{"type":"boolean","default":true},"actions":{"type":"boolean","default":true},"row-actions":{"type":"boolean","default":true},"creatable":{"type":"enum","values":["true","false","empty"],"default":"true"},"filter-templates":{"type":"boolean","default":true},"settings-menu":{"type":"boolean","default":true},"pagin":{"type":"boolean","default":false},"filter-text":{"type":"string","default-from":"runtime.filter-text"},"clear-text":{"type":"string","default-from":"runtime.clear-text"},"search-placeholder":{"type":"string","default-from":"runtime.search-placeholder"},"create-text":{"type":"string","default-from":"runtime.create-text"},"pagination-total":{"type":"number","default":10,"integer":true,"min":0},"pagination-page-size":{"type":"number","default":10,"integer":true,"min":1,"max":100},"page-sizes":{"type":"string","default":"10,20,30,40"},"context-menu-columns":{"type":"number","default":1,"integer":true,"min":1,"max":4},"remember-widths":{"type":"boolean","default":false},"table-settings-key":{"type":"string","default":""},"data-state":{"type":"enum","values":["auto","loading","ready","populated","empty","error"],"default":"auto","x-alias":{"populated":"ready"}},"loading-text":{"type":"string","default-from":"runtime.loading-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"empty-description":{"type":"string"},"error-text":{"type":"string","default-from":"runtime.error-text"},"retry-text":{"type":"string","default-from":"runtime.retry-text"},"toolbar":{"type":"boolean","default":true},"stripes":{"type":"boolean","default":false},"pin-column-label":{"type":"string","default-from":"runtime.pin-column-label"},"unpin-column-label":{"type":"string","default-from":"runtime.unpin-column-label"},"column-move-label":{"type":"string","default-from":"runtime.column-move-label"},"column-search-placeholder":{"type":"string","default-from":"runtime.column-search-placeholder"},"column-search-empty-text":{"type":"string","default-from":"runtime.column-search-empty-text"},"vertical-scroll":{"type":"enum","values":["self","page"],"default":"self"},"filter-apply-text":{"type":"string","default-from":"runtime.filter-apply-text"},"layout":{"type":"enum","values":["auto","table","list"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"list-fields":{"type":"number","default":3},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"preferences-key":{"type":"string","default":""},"row-actions-visible":{"type":"enum","values":["hover","always"],"default":"hover"},"drag-rows":{"type":"boolean","default":false},"row-reorder":{"type":"boolean","default":false},"inline-edit":{"type":"boolean","default":false},"total":{"type":"number","default":0},"row-offset":{"type":"number","default":0},"active-filter-fields":{"type":"list","entries":{"key":"id"}},"bulk-actions":{"type":"list"},"columns":{"type":"list","of":{"key":"string","label":"string"}},"create-items":{"type":"list"},"filter-fields":{"type":"list"},"rows":{"type":"list","entries":{"key":"id","changes":"revision"},"of":{"id":"id","revision":{"type":"string","optional":true}}},"table-data":{"type":"object"},"table-settings":{"type":"object"},"templates":{"type":"list"},"toolbar-actions":{"type":"list"},"sort":{"type":"list","of":{"key":"string","direction":{"type":"enum","values":["asc","desc"]}},"controlled":true},"totals":{"type":"object"},"current":{"type":"string","default":""}},"values":{"selected":{"type":"id","optional":true},"selection":{"type":"list","default":[]}},"events":{"select":{"carries":{"ids":"list"}},"apply":{"carries":{"action":"string","scope":{"type":"enum","values":["entry","selection","filter"]},"ids":"list","revisions":{"type":"object","optional":true}}},"save":{"carries":{"kind":{"type":"enum","values":["columns"]},"reason":"string","column-settings":{"type":"object"},"table-settings-key":{"type":"string"}}},"column-settings-reset":{"carries":{"target":{"type":"enum","values":["personal"]},"table-settings-key":{"type":"string","nullable":true},"reason":{"type":"string","optional":true}},"own-verb":true},"create":{"carries":{"item":{"type":"string","nullable":true,"optional":true}}},"filter-change":{"carries":{"template-key":{"type":"string"},"template-label":{"type":"string"},"values":{"type":"object"},"tags":{"type":"object"}},"own-verb":true},"query":{"carries":{"reason":"string","context":"object","sequence":{"type":"number","integer":true}}},"refresh":{"carries":{}},"search-change":{"carries":{"search":"string"},"own-verb":true},"sort-change":{"carries":{"key":{"type":"string","schema":{"minLength":1}},"direction":{"type":"enum","values":["asc","desc",null],"nullable":true}},"own-verb":true},"template-delete":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"template-save":{"carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"own-verb":true},"template-select":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"toolbar-action":{"carries":{"action":"string","href":{"type":"string","nullable":true,"optional":true}},"cancelable":true,"own-verb":true},"reference-open":{"carries":{"field":"string","value":"object","href":"string"},"cancelable":true,"own-verb":true},"expand":{"carries":{"id":"id","expanded":{"type":"boolean","optional":true}}},"load-more":{"carries":{"direction":{"type":"enum","values":["after"]},"parent":{"type":"id","nullable":true},"cursor":{"type":"string","nullable":true}}},"rows-drag":{"carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"source":{"type":"string","nullable":true}},"own-verb":true},"move":{"carries":{"ids":"list","before":{"type":"id","nullable":true},"order":"list"}},"cell-set":{"carries":{"id":"object","key":"string","value":"object","revision":"object"},"own-verb":true},"view-change":{"carries":{"view":"object","everywhere":"boolean"},"own-verb":true},"window":{"carries":{"first":{"type":"number","integer":true},"last":{"type":"number","integer":true}},"own-verb":true},"layout-change":{"carries":{"layout":{"type":"enum","values":["list","table"]}},"own-verb":true},"open":{"carries":{"id":"id","newTab":"boolean"},"own-verb":true}},"actions":{"add-rows":{"with":{"rows":"list"}},"apply-query-result":{"with":{"sequence":{"type":"number","integer":true,"schema":{"minimum":1}},"rows":"list"}},"clear-selection":{},"request-action-intent":{"with":{"action-id":{"type":"string","schema":{"minLength":1}},"record-ids":{"type":"list","schema":{"items":{"type":["string","integer"],"minLength":1},"minItems":1}}},"emits":"apply"},"request-create-intent":{"with":{"item-id":{"type":"string","optional":true,"nullable":true}},"emits":"create"},"request-retry":{"emits":"refresh"},"set-sort":{"with":{"key":{"type":"string","nullable":true},"direction":{"type":"enum","values":["asc","desc"],"nullable":true}}},"toggle-tree-row":{"with":{"row":"object"},"emits":"expand"},"request-tree-more":{"with":{"row":"object"},"emits":"load-more"},"focus-row":{"with":{"id":"id"}},"set-layout":{"with":{"layout":{"type":"enum","values":["list","table"]}},"emits":"layout-change"},"scroll-to-row":{"with":{"id":"id"}}},"port":{"id":"simai.dataview-port","version":"1.0.0","contract":"src/core/contracts/ports/simai.dataview-port/1.0.0/port.json"},"presentation":{"skeleton":{"late":["rows"]}},"host-states":{"data-sf-view-stripes":"boolean","data-sf-page-scroll":"boolean"},"css-variables":{"--sf-view-table-row-block-size":{"type":"length","state":"default"},"--sf-view-table-head-block-size":{"type":"length","state":"default"},"--sf-view-table-edge":{"type":"length","state":"default"},"--sf-view-table-line-color":{"type":"color","state":"default"},"--sf-view-table-head-color":{"type":"color","state":"default"},"--sf-view-table-row-background-color":{"type":"color","state":"default"},"--sf-view-table-selected-background-color":{"type":"color","state":"default"},"--sf-view-table-title-lines":{"type":"integer","state":"default"},"--sf-table-row-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-block-size-1":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1":{"type":"length","state":"default"},"--sf-table-head-block-size-1/2":{"type":"length","state":"default"},"--sf-table-head-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1/2":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-gap":{"type":"length","state":"default"},"--sf-table-head--background-color":{"type":"color","state":"default"},"--sf-table-row--background-color":{"type":"color","state":"default"},"--sf-table--cell-spacing":{"type":"length","state":"default"},"--sf-table-cell--line-clamp":{"type":"number","state":"default"},"--sf-table-context-menu--z-index":{"type":"number","state":"open"},"--sf-table-context-menu--max-width":{"type":"length","state":"open"}}}');
 
 /***/ }
 

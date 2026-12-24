@@ -2,8 +2,15 @@
   "$comment": "sf-view-flow, standard simai.smart-component 1.4 (vocabulary 1.1.5): properties as a block in a flow. Design: ui-view docs/design/sf-view-flow.md. The confirm surface (SIMAI Framework helpers/confirm-surface.js) gives the states, the expiry, the answer and expired events and the actions open, answer, confirm and cancel; the field values are sf-view-properties' js/field-value.js over the Framework field renderers.",
   "id": "smart.view-flow",
   "tag": "sf-view-flow",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "x-history": [
+    {
+      "version": "1.4.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-22",
+      "consumer": "Nothing to change for a host. A field's error is said once: a required text, number, percent, e-mail or rich text field typed in and cleared said «Заполните поле» twice, the control's line and the block's. The control says it where it can, the block's line stands only where none can (a checklist, rows, a value read only) and looks as the controls' message does. The focus of a stopped or refused Send goes to the text of a rich text field, not to its toolbar, and to the first wrong field as drawn. A refusal of a field that is not on screen (hidden by its condition, or not in the block) stands in the status line; before, it was not shown.",
+      "evidence": "control/evidence/2026-12-22-view-flow-one-error/README.md"
+    },
     {
       "version": "1.4.1",
       "kind": "patch",
@@ -823,6 +830,13 @@
           "to": "1.4.1",
           "changes": [
             "view round 25 over the SIMAI Framework pair ui-22467e65a6a9 (ui-source 4b03a636d): provenance of src/smart/helpers/confirm-surface.js (ui-source 0d53b5074, the waiting state); nothing of the flow's own."
+          ]
+        },
+        {
+          "from": "1.4.1",
+          "to": "1.4.2",
+          "changes": [
+            "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error."
           ]
         }
       ]

@@ -893,12 +893,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("5b7d7695b41b");
 /* harmony import */ var _helpers_confirm_surface_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("adbddb2f4d35");
 /* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("e430f71c6bbc");
-/* harmony import */ var _js_answer_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("2cdacfd297c1");
-/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("e4c87bda9c30");
-/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("d69a23bed94c");
-/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("09c52c5644c7");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _helpers_confirm_surface_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _helpers_confirm_surface_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _js_answer_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("2cdacfd297c1");
+/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("e4c87bda9c30");
+/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d69a23bed94c");
+/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("09c52c5644c7");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _helpers_confirm_surface_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__, _view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_4__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _helpers_confirm_surface_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__, _view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 // A few properties as a block in a flow: a chat message, a feed entry, any
@@ -932,11 +933,12 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
-const BlockElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_5__, {
+
+const BlockElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_6__, {
   base: (_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default()),
   lang: {
-    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_6__,
-    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__
+    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_7__,
+    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__
   },
   source: "ru"
 });
@@ -1050,7 +1052,7 @@ class SfViewFlow extends Surface {
 
 
   get blockGroups() {
-    return (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_4__.groupsOf)({
+    return (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.groupsOf)({
       fields: this.fields,
       groups: this.groups
     });
@@ -1059,7 +1061,7 @@ class SfViewFlow extends Surface {
 
 
   get values() {
-    return (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_4__.answerValues)(this.blockGroups, this._changed);
+    return (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.answerValues)(this.blockGroups, this._changed);
   } // The host the view renderers read: its formatFieldValue first; a date it
   // did not format reads as the SIMAI Framework's field renderers read it
   // (VF-10: the set's own date parsing is gone).
@@ -1146,10 +1148,10 @@ class SfViewFlow extends Surface {
 
     if (accepted === true && this.shownState === "open" && !this.getProp("disabled")) {
       const groups = this.blockGroups;
-      const missing = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_4__.missingRequired)(groups, this._changed);
+      const missing = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.missingRequired)(groups, this._changed);
 
       if (missing.length || this._inputErrors.size) {
-        const word = this.getProp("requiredText") || this.sfWord("required-text");
+        const word = this.requiredErrorText;
 
         for (const key of missing) this._errors.set(key, word);
 
@@ -1161,12 +1163,16 @@ class SfViewFlow extends Surface {
         return (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.refused)("invalid");
       }
 
-      this._sent = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_4__.answerValues)(groups, this._changed);
+      this._sent = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.answerValues)(groups, this._changed);
       this._message = "";
     }
 
     if (accepted !== null) this._answer = accepted;
     return super.answer(params);
+  }
+
+  get requiredErrorText() {
+    return this.getProp("requiredText") || this.sfWord("required-text");
   } // The answer event carries the values with a Send: the whole answer.
 
 
@@ -1188,22 +1194,29 @@ class SfViewFlow extends Surface {
   settle(params = {}) {
     if (this.mode !== "edit") return (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.refused)("view");
     const result = params && typeof params === "object" && "result" in params && Object.keys(params).length === 1 ? params.result : params;
-    const read = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_4__.readSettle)(result, {
+    const read = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.readSettle)(result, {
       accepted: this._answer !== false
     });
     const focusWasInside = this.contains(this.ownerDocument.activeElement);
-    this._errors = new Map(Object.entries(read.errors));
-    this._message = read.message;
+    this._errors = new Map(Object.entries(read.errors)); // An error of a field that is not on screen (its condition hides it, the
+    // block does not hold it) has no field to stand at: the status line says
+    // it, after the host's own sentence, so no refusal is silent.
+
+    const groups = this.blockGroups;
+    const values = (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.valuesOnScreen)(groups, this._changed);
+    const drawn = groups.flatMap(group => (0,_js_answer_js__WEBPACK_IMPORTED_MODULE_5__.shownFields)(group.fields, values)).map(field => String(field.key));
+    const rest = Object.entries(read.errors).filter(([key]) => !drawn.includes(key)).map(([, message]) => message);
+    this._message = [...new Set([read.message, ...rest])].filter(Boolean).join(" ");
     if (read.state === "accepted") this._answered = read.values ?? this._sent ?? null;
     this.requestComponentUpdate("settled");
     this.setAttribute("state", read.state);
-    const first = Object.keys(read.errors)[0];
-    if (read.state === "open" && first) this.whenRendered(() => this.focusField(first), {
+    const first = drawn.find(key => this._errors.has(key));
+    if (read.state === "open" && first !== undefined) this.whenRendered(() => this.focusField(first), {
       next: true
     });else if (focusWasInside) this.whenRendered(() => this.focusStatus(), {
       next: true
     });
-    return read.state === "open" ? (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.refused)(read.errors && first ? "invalid" : "refused") : (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.applied)();
+    return read.state === "open" ? (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.refused)(this._errors.size ? "invalid" : "refused") : (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.applied)();
   } // While open the status line says the block's sentence (a stopped Send, the
   // host's refusal) before the time it can be answered by.
 
@@ -1216,8 +1229,15 @@ class SfViewFlow extends Surface {
   focusField(key) {
     if (key === undefined || key === null) return;
     const field = this.querySelector(`.sf-view-flow__field[data-field="${CSS.escape(String(key))}"]`);
-    if (!field) return;
-    const control = field.querySelector(CONTROL);
+    if (!field) return; // The control the error stands at, on the part a person types in (a rich
+    // text's text, not the first button of its toolbar), else the value's
+    // first control; never the help mark beside the label.
+
+    const value = field.querySelector(".sf-view-flow__value") ?? field;
+    const speaking = (0,_view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_4__.speakingControl)(value, {
+      missing: this._errors.get(String(key)) === this.requiredErrorText
+    });
+    const control = speaking?.focusDelegate?.() ?? (speaking ?? value).querySelector(CONTROL);
     (control ?? field).focus?.({
       preventScroll: false
     });
@@ -1250,6 +1270,7 @@ class SfViewFlow extends Surface {
       changed: this._changed,
       errors,
       controlErrors: this._controlErrors,
+      requiredErrorText: this.requiredErrorText,
       size: this.getProp("size") === "1" ? "1" : "1/2",
       viewHost: this.viewHost,
       emptyText: this.getProp("emptyText") || this.sfWord("empty-text"),
@@ -1457,10 +1478,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("ce395bc5aedf");
 /* harmony import */ var _view_properties_js_field_value_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("62c5c417c97d");
-/* harmony import */ var _answer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("2cdacfd297c1");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_properties_js_field_value_js__WEBPACK_IMPORTED_MODULE_2__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_properties_js_field_value_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _answer_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("2cdacfd297c1");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_properties_js_field_value_js__WEBPACK_IMPORTED_MODULE_2__, _view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_3__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_properties_js_field_value_js__WEBPACK_IMPORTED_MODULE_2__, _view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
+
 
 
 
@@ -1476,6 +1499,10 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 // no field code. A field is a label above its value, the record component's
 // reading order; a half-width field pairs up with the next one.
 //
+// A field's error is said once, as in the record component and by its module
+// (view-properties/js/field-error.js): by the control, or by a line after the
+// value where no control says errors (a checklist, rows, a value read only).
+//
 // The status line is a polite live region that is always in the page, and the
 // place focus goes when the answers go (the confirm surface). Send is filled and
 // Cancel outlined: a form's answer is to send it, and cancelling is the way out,
@@ -1485,8 +1512,8 @@ function renderField(context, field) {
   const key = String(field.key);
   const values = context.values;
   const editing = context.editing;
-  const disabled = editing && (0,_answer_js__WEBPACK_IMPORTED_MODULE_3__.fieldDisabled)(field, values);
-  const shown = editing ? (0,_answer_js__WEBPACK_IMPORTED_MODULE_3__.conditionedField)(field, values) : { ...field,
+  const disabled = editing && (0,_answer_js__WEBPACK_IMPORTED_MODULE_4__.fieldDisabled)(field, values);
+  const shown = editing ? (0,_answer_js__WEBPACK_IMPORTED_MODULE_4__.conditionedField)(field, values) : { ...field,
     value: context.component.shownValue(field)
   }; // A message the control draws under itself (a mask not filled) is not drawn twice.
 
@@ -1503,13 +1530,15 @@ function renderField(context, field) {
             </div>
             <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${(0,_view_properties_js_field_value_js__WEBPACK_IMPORTED_MODULE_2__.renderFieldValue)(context, shown, editing, {
     disabled
+  })}${(0,_view_properties_js_field_error_js__WEBPACK_IMPORTED_MODULE_3__.fieldError)(error, {
+    missing: error === context.requiredErrorText,
+    size: context.size
   })}</div>
-            ${error ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-flow__error color-error" role="alert">${error}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>`;
 }
 
 function renderGroup(context, group, index) {
-  const fields = (0,_answer_js__WEBPACK_IMPORTED_MODULE_3__.shownFields)(group.fields, context.values);
+  const fields = (0,_answer_js__WEBPACK_IMPORTED_MODULE_4__.shownFields)(group.fields, context.values);
   if (!fields.length) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   const component = context.component;
   const collapsed = component.groupCollapsed(group);
@@ -1563,7 +1592,7 @@ function renderFoot(context) {
 function renderViewFlowTemplate(context) {
   // The values the conditions read: what is typed while the block takes an
   // answer, else what it shows (the answer sent, or the host's values).
-  const values = context.editing ? (0,_answer_js__WEBPACK_IMPORTED_MODULE_3__.valuesOnScreen)(context.groups, context.changed) : new Map((0,_answer_js__WEBPACK_IMPORTED_MODULE_3__.allFields)(context.groups).map(field => [String(field.key), context.component.shownValue(field)]));
+  const values = context.editing ? (0,_answer_js__WEBPACK_IMPORTED_MODULE_4__.valuesOnScreen)(context.groups, context.changed) : new Map((0,_answer_js__WEBPACK_IMPORTED_MODULE_4__.allFields)(context.groups).map(field => [String(field.key), context.component.shownValue(field)]));
   const scoped = { ...context,
     values
   };
@@ -2034,6 +2063,150 @@ function editableDecimal(value, locale) {
   if (!read.ok || read.value === null) return '';
   return read.value.replace('.', separators(locale).point);
 }
+
+/***/ },
+
+/***/ "51d854b49aae"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   SPEAKING_TAGS: () => (/* binding */ SPEAKING_TAGS),
+/* harmony export */   fieldError: () => (/* binding */ fieldError),
+/* harmony export */   speakingControl: () => (/* binding */ speakingControl)
+/* harmony export */ });
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
+/* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("0816a19adc72");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("06a40de06677");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directive_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__);
+
+
+ // A field's error is said once (C153 (3), C55, C182 (6)): by the control, in
+// the field family's own message line, where the control has one, and by the
+// card's line under the field only where it has none. The card drew its line
+// under every wrong field, so a cleared required field said «Заполните поле»
+// twice: its control's 12 px line and the card's 14 px one (Larena).
+//
+// The rule is sf-form's (its speaksError and syncControls): the form is a
+// bundle of its own, and importing it for a list of tags would bring the form
+// into the card's, so the list stands here; tests/property-view-one-error
+// holds it equal to the pinned sf-form's.
+
+const SPEAKING_TAGS = Object.freeze(['sf-input', 'sf-input-choice', 'sf-input-code', 'sf-input-color', 'sf-input-country', 'sf-input-date', 'sf-input-image', 'sf-input-lookup', 'sf-input-quantity', 'sf-input-rich', 'sf-input-textarea', 'sf-dropdown']);
+const SPEAKING = [...new Set([...SPEAKING_TAGS, ..._view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.OWN_ERROR_CONTROLS])].join(', '); // The fields made of several controls (js/set-fields.js): a sentence about the
+// field as a whole belongs to none of them.
+
+const COMPOSITE = '.sf-view-fields-compound, .sf-view-items'; // The mark sf-form leaves on a control whose error the host gave: the field
+// renderers read it and leave such an error for the host to take away.
+
+const HOST_MARK = 'data-sf-form-invalid';
+
+const asksForValue = control => control.hasAttribute('required') && control.getAttribute('required') !== 'false';
+/**
+ * The control under `root` that says the field's error itself, or null when the
+ * card has to: a checklist, a list of rows, a file's list, a field shown as text.
+ * `missing`: the error is «fill it in», which is about the control that asks
+ * for a value (the address of a link, the ИНН of the requisites).
+ */
+
+
+function speakingControl(root, {
+  missing = false
+} = {}) {
+  const controls = [...(root?.querySelectorAll?.(SPEAKING) ?? [])].filter(node => !(node.localName === 'sf-checkbox' && node.closest('.sf-field-checklist')));
+  const asked = missing ? controls.find(asksForValue) : null;
+  if (asked) return asked;
+  return root?.querySelector?.(COMPOSITE) ? null : controls[0] ?? null;
+} // What a screen reader reads the card's line with, as sf-form links its own: a
+// group of choices as a whole, else the first control.
+
+function described(root) {
+  return root?.querySelector?.('[role="radiogroup"], [role="group"]') ?? root?.querySelector?.('input:not([type="hidden"]), textarea, select, button, [tabindex]:not([tabindex="-1"])') ?? null;
+}
+
+function describe(target, id, on) {
+  if (!target) return;
+  const before = String(target.getAttribute('aria-describedby') ?? '').split(/\s+/u).filter(Boolean);
+  const next = before.filter(one => one !== id);
+  if (on) next.push(id);
+  if (next.join(' ') === before.join(' ')) return;
+  if (next.length) target.setAttribute('aria-describedby', next.join(' '));else target.removeAttribute('aria-describedby');
+}
+
+let count = 0; // Stands after the field's value in its template: lit commits the parts of a
+// template in their order, so the control is already in the document when this
+// part is drawn, and the one place decides both whose line it is and what the
+// control carries.
+
+class FieldErrorDirective extends lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.Directive {
+  constructor(part) {
+    super(part);
+    if (part.type !== lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.PartType.CHILD) throw new Error('fieldError stands in the content of a field');
+    this.id = `sf-property-view-error-${count += 1}`;
+    this.control = null;
+    this.message = '';
+    this.target = null;
+  }
+
+  render() {
+    return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  }
+
+  update(part, [message, {
+    missing = false,
+    size = '1'
+  } = {}]) {
+    const words = message ? String(message) : '';
+    const parent = part.parentNode;
+    const root = parent?.querySelector?.(':scope > .sf-property-view-field-value') ?? parent;
+    const control = words ? speakingControl(root, {
+      missing
+    }) : null;
+    if (this.control && this.control !== control) this.release();
+
+    if (control) {
+      if (control.getAttribute('error-message') !== words) control.setAttribute('error-message', words);
+      if (!control.hasAttribute('invalid')) control.setAttribute('invalid', '');
+      control.setAttribute(HOST_MARK, '');
+      this.control = control;
+      this.message = words;
+    }
+
+    const line = Boolean(words) && !control;
+    const target = line ? described(root) : null;
+    if (this.target && this.target !== target) describe(this.target, this.id, false);
+    describe(target, this.id, true);
+    this.target = target; // A field with nothing to focus (a file the host takes no upload for)
+    // has no control to be described by: its line is said as it appears.
+
+    return line ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-error color-error" id=${this.id} role=${target ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : 'alert'} data-field-message="error" data-size=${size === '1/2' ? 'half' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${words}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  } // An error the control put in the place of the card's (an entry that is not
+  // a value) is its own: only the card's goes.
+
+
+  release() {
+    const {
+      control,
+      message
+    } = this;
+    this.control = null;
+    this.message = '';
+    control.removeAttribute(HOST_MARK);
+    if (control.getAttribute('error-message') !== message) return;
+    control.removeAttribute('invalid');
+    control.removeAttribute('error-message');
+  }
+
+}
+
+const fieldError = (0,lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.directive)(FieldErrorDirective);
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -3558,6 +3731,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "0816a19adc72"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("lit/directive.js", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("lit/directive.js", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "2a080a730149"
 (module) {
 
@@ -3596,7 +3776,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e4c87bda9c30"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.4.1","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.4.2","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
 
 /***/ },
 

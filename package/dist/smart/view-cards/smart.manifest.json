@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -568,6 +568,13 @@
         "changes": [
           "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
         ]
+      },
+      {
+        "from": "1.7.1",
+        "to": "1.7.2",
+        "changes": [
+          "js/templates/default.js renderEmpty. Contract test and probe view-refusal-no-retry (new)."
+        ]
       }
     ]
   },
@@ -577,7 +584,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "c6abfdccc8e2a6bb333e106decb133f7ca72ad24cf18b9edc40ceb306d72bfe8"
+        "sha256": "33c8634f0dff67e1fb69164efc53a08578f36f284e9123b4335c53be81c08b3f"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",
@@ -585,7 +592,7 @@
       },
       {
         "path": "src/smart/view-cards/js/templates/default.js",
-        "sha256": "15c8b8b7a981ed132007c6c1e6b0fbfdf849e058efd7fa1bf178c763c681aca3"
+        "sha256": "382ceb56d8bc76641947530281a9ab110367ebca00973fe5ed97c036dc450fda"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",
@@ -601,7 +608,7 @@
       },
       {
         "path": "src/smart/view-cards/docs.md",
-        "sha256": "4af8c04bdc272f1871cac67594712774cf09e8c3469c3cd9558354d86e158cf2"
+        "sha256": "086485175a1bc4b487c45ce839335bb872026f907f513dd569eb1e3475b3a13e"
       }
     ],
     "generated_runtime": []

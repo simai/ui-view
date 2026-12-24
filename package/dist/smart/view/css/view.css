@@ -135,12 +135,16 @@
     min-inline-size: calc(var(--sf-data-view-skeleton--control) * 2.5);
     flex: 1 1 auto;
   }
-  /* The toolbar's search field, as the table's (.sf-search-input): from the
-     text measure 44 (C396; it was --sf-g0), taking the room the end group has. */
+  /* The toolbar's search field, as the table's (.sf-search-input): the text
+     measure 44 (C396; it was --sf-g0) as its own width, so the end group goes
+     to the line above whole when it does not fit beside the filter; on that
+     line it takes the room the group has, down to 12rem. */
   .sf-data-view-skeleton-toolbar .sf-skeleton-text[data-control=field] {
     min-width: 0;
     min-inline-size: 0;
-    flex: 1 1 var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
+    width: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
+    inline-size: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
+    flex: 1 1 12rem;
   }
   /* The optional controls (sf-view 1.12.0): the layout switch is the
      segmented track of two icon segments (sf-button-group--segmented: two
@@ -187,6 +191,7 @@
   }
   .sf-data-view-skeleton-toolbar > [data-part=end] {
     flex: 1 1 auto;
+    flex-wrap: wrap;
     gap: var(--sf-space-1\/3);
     min-width: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
     min-inline-size: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
@@ -208,6 +213,8 @@
   }
   .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar [data-control=field] {
     order: -1;
+    width: auto;
+    inline-size: auto;
     flex: 1 1 0;
   }
   .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control=filter], [data-control=create]) {
@@ -647,6 +654,8 @@
     }
     .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar [data-control=field] {
       order: -1;
+      width: auto;
+      inline-size: auto;
       flex: 1 1 0;
     }
     .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar :is([data-control=filter], [data-control=create]) {

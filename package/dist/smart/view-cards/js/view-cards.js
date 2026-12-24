@@ -357,7 +357,7 @@ class SfViewCards extends CardsElement {
     this._current = id;
     this.requestComponentUpdate("current");
   }
-  /** Why the list is empty or failed, as sf-view knows it: {kind: no-data|nothing-found|no-access|error, message?}. */
+  /** Why the list is empty or failed, as sf-view knows it: {kind: no-data|nothing-found|no-access|error, message?}; an error the host refused also {refused: true, hint}: no «Повторить». */
 
 
   get emptyContext() {
@@ -1542,11 +1542,15 @@ function renderEmpty(context) {
     id: "reset",
     text: component.word("reset-text"),
     appearance: "outline"
-  });
+  }); // A refused query says what the table's brick says: the host's sentence as
+  // the title, what can help under it, and no «Повторить».
+
+  const refused = state.kind === "error" && state.refused === true;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-cards__empty">
-        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} text=${state.message || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} heading=${refused && state.message ? state.message : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        text=${(refused ? state.hint : state.message) || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                         icon=${state.kind === "nothing-found" ? "filter_alt_off" : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                        .actions=${state.kind === "error" ? null : actions}></sf-empty-state>
+                        .actions=${state.kind === "error" && !refused ? null : actions}></sf-empty-state>
     </div>`;
 }
 
@@ -1669,7 +1673,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e1bd4ec6daa1"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.1","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.2","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
 
 /***/ },
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.1",
+  "version": "1.53.8",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -1144,7 +1144,7 @@
         "properties": {
           "reason": {
             "type": "string",
-            "description": "What changed: column-resize, column-resize-reset, column-drag, column-order, column-pin, column-visibility, column-settings-restore, column-settings."
+            "description": "What changed: column-resize, column-resize-reset, column-drag, column-order, column-pin, column-visibility, column-settings-reset (a table without a view), column-settings."
           },
           "columnSettings": {
             "type": "object",
@@ -1193,6 +1193,10 @@
               "null"
             ],
             "description": "The table's settings key, or null when it has none."
+          },
+          "reason": {
+            "type": "string",
+            "description": "columns from the column window's «Сбросить»; not sent by the filter window's."
           }
         },
         "additionalProperties": true
@@ -2212,6 +2216,55 @@
         "changes": [
           "desk note N3 of view 1.28.2: _takeSavedFilterRevision(id, answer), when the conflict's data.saved_filters no longer holds the open saved filter, takes the list as it is (no current_revision written into a set the host no longer lists) and draws the head again (this._head?.render?.()), so «Сохранить» beside the gone set goes and «Сохранить фильтр» comes; the conflict notice and the conditions stay; docs.md. Desk note N1: the browser probe view-filter-update-conflict asserts the conflict notice (it recorded it before) and drives the gone hosts (1.18.0 with and without current_revision). Round 2 (desk B1): the view remembers its own notice of a filter.update conflict and closes it, and only it, when «Сохранить фильтр» opens (_closeFilterConflictNotice, called from the head's _show(\"save\")): a warning stays until closed, and at 390 it covered the save sheet's «Сохранить». The probe saves a new set by real presses at 1440, 768 and 390 with the notice left as it is, and waits for the notice with a timeout (desk N1). Contract test view-conflict-n1-n3 (new)."
         ]
+      },
+      {
+        "from": "1.53.1",
+        "to": "1.53.2",
+        "changes": [
+          "js/first-paint.css: the skeleton toolbar's field has inline-size var(--sf-measure-44) and flex 1 1 12rem, its end group wraps (flex-wrap: wrap), as sf-view-table 1.45.5's toolbar (C404, VL-09). Contract test and probe table-toolbar-two-rows (new)."
+        ]
+      },
+      {
+        "from": "1.53.2",
+        "to": "1.53.3",
+        "changes": [
+          "index.js resetColumnSettings: table.forgetColumnSettings(), the write of {} (a conflict taken once with the current revision, not said), refresh when the answer has no columns; a column-settings-reset without reason: columns (the filter window's) clears the layer alone, as before; saveColumnSettings takes quiet. Probe and contract test table-column-reset (new)."
+        ]
+      },
+      {
+        "from": "1.53.3",
+        "to": "1.53.4",
+        "changes": [
+          "js/head.js strayConditions, clearable; _renderFields draws «Очистить» by clearable and, with a saved filter open, before any field is known; the press deletes the conditions on undescribed fields and sends filters_chosen without them. Contract test and probe view-head-clear-refused-filter (new)."
+        ]
+      },
+      {
+        "from": "1.53.4",
+        "to": "1.53.5",
+        "changes": [
+          "index.js _queryDeclined, _errorContext (emptyContext refused, hint, for the table and js/cards.js); words state-refused-change and state-refused-ask (en, ru). Contract test and probe view-refusal-no-retry (new)."
+        ]
+      },
+      {
+        "from": "1.53.5",
+        "to": "1.53.6",
+        "changes": [
+          "index.js _loadedFilter, _unopenedFilter, _noteFilterAnswer; js/head.js savable, _writeFilter (the only raise of filter.update), allChosen; the phone's sheet honours a disabled action. Contract test and probe view-saved-filter-overwrite (new)."
+        ]
+      },
+      {
+        "from": "1.53.6",
+        "to": "1.53.7",
+        "changes": [
+          "index.js _noteViewAsked, _noteViewGiven, saveView; js/head.js viewSavable, _viewFields. Contract test and probe view-saved-view-overwrite (new)."
+        ]
+      },
+      {
+        "from": "1.53.7",
+        "to": "1.53.8",
+        "changes": [
+          "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
+        ]
       }
     ]
   },
@@ -2221,7 +2274,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "a301a4dafd6a5f4e40f0e5f4e5f1522abae0d284b5301725897b285776383995"
+        "sha256": "54d1c4f58ec9621853bef2e47d77efe32def8612598f13bc65c25afa690e0321"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2229,7 +2282,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "4af631717e729052bffe8e9b16fe44eca699084c05559637d8da2ec39bf4c91c"
+        "sha256": "7221c5ad6089d8f77aa2cc47172c33db86142009198dc2417f091dea0ce1fb2b"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2241,11 +2294,11 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "4eb4d406090bccec7626c0bfda6983c1e34ee3abf2dd67a19af26f639e6cdba9"
+        "sha256": "74104786d01dbba1013533ce44cd164d3fb386359041a5b9008b2e67ec2855c1"
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "dec1af668385e45d4eb71530470344a7ea896dafcd1cb6cb38f77c0ece32c302"
+        "sha256": "10c3e48f39c063321266439d18ac580d28829876e6230dc4a60203ff72c34ea3"
       }
     ],
     "generated_runtime": []

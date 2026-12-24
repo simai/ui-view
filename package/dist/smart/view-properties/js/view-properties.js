@@ -200,10 +200,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("442be3123430");
 /* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("15cc710b6cd3");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("f8f76dff9bfe");
-/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("89f7b40aa6e9");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_history_js__WEBPACK_IMPORTED_MODULE_19__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_history_js__WEBPACK_IMPORTED_MODULE_19__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("f8f76dff9bfe");
+/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("89f7b40aa6e9");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__, _js_history_js__WEBPACK_IMPORTED_MODULE_20__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__, _js_history_js__WEBPACK_IMPORTED_MODULE_20__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__);
@@ -246,6 +247,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
  // The day-and-time reading is the field renderers' (A-14): this view kept a
 // copy from before it was lifted into the Framework.
+
 
 
 
@@ -590,7 +592,7 @@ class SfPropertyView extends PropertyViewElement {
   // The history adapter for a host that stores a snapshot per revision
   // (js/history.js): record.history answered from neighbouring revisions.
   static historyFromRevisions(revisions, options) {
-    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.historyFromRevisions)(revisions, options);
+    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.historyFromRevisions)(revisions, options);
   }
 
   static get props() {
@@ -951,7 +953,7 @@ class SfPropertyView extends PropertyViewElement {
     // the same values pressed again after a lost answer go with the same key,
     // and a press while the same save is on its way sends nothing.
 
-    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_20__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
+    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_21__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
     // the record each group's fields were read at. A group read at another
     // revision than the record's now is read again the next time it is shown;
     // the record has one revision, never one per group.
@@ -4366,7 +4368,7 @@ class SfPropertyView extends PropertyViewElement {
       moreFailed: false,
       hasMore: answer.has_more === true,
       cursor: answer.cursor ?? null,
-      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.timelineItems)(events, {
+      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.timelineItems)(events, {
         words: this.historyWords,
         fieldOf: key => this.fieldAt(key)?.field ?? null,
         host: this.viewHost
@@ -5931,6 +5933,17 @@ class SfPropertyView extends PropertyViewElement {
       reason: this.inputErrors.size ? "input_invalid" : "required",
       errors: Object.fromEntries(new Map([...this.inputErrors, ...errors]))
     };
+  } // The host refused a save: the error of a field the record holds stands at
+  // the field; what no field can say -- the save as a whole, a field the
+  // record does not show -- is the line beside Save, so no refusal is silent.
+
+
+  _takeRefusal(answer) {
+    const known = new Set((this.sections ?? []).flatMap(section => (section?.groups ?? []).flatMap(group => (group?.fields ?? []).map(field => String(field.key ?? "")))));
+    const all = Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]);
+    this.errors = new Map(all.filter(([key]) => known.has(key)));
+    const rest = [...new Set(all.filter(([key]) => !known.has(key)).map(([, message]) => message))];
+    this.conflict = rest.join(" ") || !this.errors.size && answer.message || null;
   } // The errors of the surface in the order their fields stand.
 
 
@@ -5949,14 +5962,21 @@ class SfPropertyView extends PropertyViewElement {
       label: labels.get(key) ?? key,
       message
     }));
-  } // The field a summary link points to: its first control.
+  } // The field a summary link points to: the control its error stands at, on
+  // the part a person types in (a text editor's text, not the first button of
+  // its toolbar), else its first control. A value edited in its window is in
+  // the window, not the value the window opened from.
 
 
   focusField(key) {
-    const root = this._ownDrawerRoot?.() ?? this;
-    const scope = (this.panel ? root : this) ?? this;
+    const scope = (this.panel ? this._ownDrawerRoot?.() : null) ?? this;
     const field = scope?.querySelector?.(`[data-field="${CSS.escape(String(key))}"]`);
-    const target = field?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
+    const opened = this.quick && String(this.quick.key) === String(key) ? scope?.querySelector?.(`[data-quick-editor="${CSS.escape(String(key))}"]`) : null;
+    const root = opened ?? field?.querySelector?.(".sf-property-view-field-value") ?? field;
+    const speaking = (0,_js_field_error_js__WEBPACK_IMPORTED_MODULE_19__.speakingControl)(root, {
+      missing: this.errors.get(String(key)) === this.requiredErrorText
+    });
+    const target = speaking?.focusDelegate?.() ?? (speaking ?? root)?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
     (target ?? field)?.focus?.({
       preventScroll: false
     });
@@ -5968,10 +5988,14 @@ class SfPropertyView extends PropertyViewElement {
 
   _focusErrors() {
     const list = this.errorList;
-    if (!list.length) return;
+    if (!list.length) return; // The window of one value has its one field and no summary.
 
-    if (list.length === 1) {
-      this.focusField(list[0].key);
+    const own = this.quick ? list.find(({
+      key
+    }) => key === String(this.quick.key)) : null;
+
+    if (own || list.length === 1) {
+      this.focusField((own ?? list[0]).key);
       return;
     }
 
@@ -6194,8 +6218,9 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     if (answer.answer === "refused") {
-      this.errors = new Map(Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)])); // An sf-form edit shows the host's errors at its fields and in its
+      this._takeRefusal(answer); // An sf-form edit shows the host's errors at its fields and in its
       // summary (set-errors); the card's own form focuses them itself.
+
 
       const form = this.formEdit ? this._formOf(target.group) : null;
       if (form?.setErrors) form.setErrors({
@@ -6333,9 +6358,9 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     if (answer.answer === "refused") {
-      this.errors = new Map(Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]));
+      this._takeRefusal(answer);
+
       this._focusErrorsAfterRender = this.errors.size > 0;
-      if (!this.errors.size && answer.message) this.conflict = answer.message;
       this.requestComponentUpdate("errors");
       return answer;
     }
@@ -7920,7 +7945,7 @@ class SfPropertyView extends PropertyViewElement {
     const subtitle = head.subtitle.map(key => {
       const field = this.headField(key);
       const value = this.changed?.has?.(key) ? this.changed.get(key) : field?.value;
-      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.valueText)(field, value, this.viewHost) : "";
+      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.valueText)(field, value, this.viewHost) : "";
       return text ? {
         key,
         text
@@ -7932,7 +7957,7 @@ class SfPropertyView extends PropertyViewElement {
     if (stage) {
       const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
       const option = (stage.options ?? []).find(item => String(item?.value ?? item?.id ?? item) === String(value ?? ""));
-      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_19__.valueText)(stage, stage.value, this.viewHost);
+      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.valueText)(stage, stage.value, this.viewHost);
       if (text) status = {
         key: String(stage.key),
         text,
@@ -8860,6 +8885,150 @@ function editableDecimal(value, locale) {
   if (!read.ok || read.value === null) return '';
   return read.value.replace('.', separators(locale).point);
 }
+
+/***/ },
+
+/***/ "51d854b49aae"
+(module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   SPEAKING_TAGS: () => (/* binding */ SPEAKING_TAGS),
+/* harmony export */   fieldError: () => (/* binding */ fieldError),
+/* harmony export */   speakingControl: () => (/* binding */ speakingControl)
+/* harmony export */ });
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
+/* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("0816a19adc72");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("06a40de06677");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directive_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directive_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__);
+
+
+ // A field's error is said once (C153 (3), C55, C182 (6)): by the control, in
+// the field family's own message line, where the control has one, and by the
+// card's line under the field only where it has none. The card drew its line
+// under every wrong field, so a cleared required field said «Заполните поле»
+// twice: its control's 12 px line and the card's 14 px one (Larena).
+//
+// The rule is sf-form's (its speaksError and syncControls): the form is a
+// bundle of its own, and importing it for a list of tags would bring the form
+// into the card's, so the list stands here; tests/property-view-one-error
+// holds it equal to the pinned sf-form's.
+
+const SPEAKING_TAGS = Object.freeze(['sf-input', 'sf-input-choice', 'sf-input-code', 'sf-input-color', 'sf-input-country', 'sf-input-date', 'sf-input-image', 'sf-input-lookup', 'sf-input-quantity', 'sf-input-rich', 'sf-input-textarea', 'sf-dropdown']);
+const SPEAKING = [...new Set([...SPEAKING_TAGS, ..._view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.OWN_ERROR_CONTROLS])].join(', '); // The fields made of several controls (js/set-fields.js): a sentence about the
+// field as a whole belongs to none of them.
+
+const COMPOSITE = '.sf-view-fields-compound, .sf-view-items'; // The mark sf-form leaves on a control whose error the host gave: the field
+// renderers read it and leave such an error for the host to take away.
+
+const HOST_MARK = 'data-sf-form-invalid';
+
+const asksForValue = control => control.hasAttribute('required') && control.getAttribute('required') !== 'false';
+/**
+ * The control under `root` that says the field's error itself, or null when the
+ * card has to: a checklist, a list of rows, a file's list, a field shown as text.
+ * `missing`: the error is «fill it in», which is about the control that asks
+ * for a value (the address of a link, the ИНН of the requisites).
+ */
+
+
+function speakingControl(root, {
+  missing = false
+} = {}) {
+  const controls = [...(root?.querySelectorAll?.(SPEAKING) ?? [])].filter(node => !(node.localName === 'sf-checkbox' && node.closest('.sf-field-checklist')));
+  const asked = missing ? controls.find(asksForValue) : null;
+  if (asked) return asked;
+  return root?.querySelector?.(COMPOSITE) ? null : controls[0] ?? null;
+} // What a screen reader reads the card's line with, as sf-form links its own: a
+// group of choices as a whole, else the first control.
+
+function described(root) {
+  return root?.querySelector?.('[role="radiogroup"], [role="group"]') ?? root?.querySelector?.('input:not([type="hidden"]), textarea, select, button, [tabindex]:not([tabindex="-1"])') ?? null;
+}
+
+function describe(target, id, on) {
+  if (!target) return;
+  const before = String(target.getAttribute('aria-describedby') ?? '').split(/\s+/u).filter(Boolean);
+  const next = before.filter(one => one !== id);
+  if (on) next.push(id);
+  if (next.join(' ') === before.join(' ')) return;
+  if (next.length) target.setAttribute('aria-describedby', next.join(' '));else target.removeAttribute('aria-describedby');
+}
+
+let count = 0; // Stands after the field's value in its template: lit commits the parts of a
+// template in their order, so the control is already in the document when this
+// part is drawn, and the one place decides both whose line it is and what the
+// control carries.
+
+class FieldErrorDirective extends lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.Directive {
+  constructor(part) {
+    super(part);
+    if (part.type !== lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.PartType.CHILD) throw new Error('fieldError stands in the content of a field');
+    this.id = `sf-property-view-error-${count += 1}`;
+    this.control = null;
+    this.message = '';
+    this.target = null;
+  }
+
+  render() {
+    return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  }
+
+  update(part, [message, {
+    missing = false,
+    size = '1'
+  } = {}]) {
+    const words = message ? String(message) : '';
+    const parent = part.parentNode;
+    const root = parent?.querySelector?.(':scope > .sf-property-view-field-value') ?? parent;
+    const control = words ? speakingControl(root, {
+      missing
+    }) : null;
+    if (this.control && this.control !== control) this.release();
+
+    if (control) {
+      if (control.getAttribute('error-message') !== words) control.setAttribute('error-message', words);
+      if (!control.hasAttribute('invalid')) control.setAttribute('invalid', '');
+      control.setAttribute(HOST_MARK, '');
+      this.control = control;
+      this.message = words;
+    }
+
+    const line = Boolean(words) && !control;
+    const target = line ? described(root) : null;
+    if (this.target && this.target !== target) describe(this.target, this.id, false);
+    describe(target, this.id, true);
+    this.target = target; // A field with nothing to focus (a file the host takes no upload for)
+    // has no control to be described by: its line is said as it appears.
+
+    return line ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-error color-error" id=${this.id} role=${target ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : 'alert'} data-field-message="error" data-size=${size === '1/2' ? 'half' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${words}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  } // An error the control put in the place of the card's (an entry that is not
+  // a value) is its own: only the card's goes.
+
+
+  release() {
+    const {
+      control,
+      message
+    } = this;
+    this.control = null;
+    this.message = '';
+    control.removeAttribute(HOST_MARK);
+    if (control.getAttribute('error-message') !== message) return;
+    control.removeAttribute('invalid');
+    control.removeAttribute('error-message');
+  }
+
+}
+
+const fieldError = (0,lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.directive)(FieldErrorDirective);
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -10612,11 +10781,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("9e9dad7bcc09");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("06a40de06677");
 /* harmony import */ var _field_value_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("62c5c417c97d");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_value_js__WEBPACK_IMPORTED_MODULE_4__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_value_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("51d854b49aae");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_value_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_value_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__);
+
 
 
 
@@ -11057,7 +11228,10 @@ function renderEditRow(context, field) {
                 <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, true, {
     disabled
   })}</div>
-                ${error ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(error, {
+    missing: error === context.requiredErrorText,
+    size: context.size
+  })}
             </div>
         </div>
     `;
@@ -11070,7 +11244,9 @@ function renderEditRow(context, field) {
 function renderQuickValue(context, field, sectionKey, groupKey) {
   const key = String(field.key ?? '');
   const open = context.quick?.key === key;
-  const error = open ? context.errors.get(key) ?? context.conflict ?? null : null;
+  const error = open && !context.controlErrors?.has(key) ? context.errors.get(key) : null; // What the save as a whole met is not the field's: the card's line, said aloud.
+
+  const conflict = open && !error ? context.conflict : null;
   const label = String(field.label ?? key);
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-popover class="sf-property-view-quick" placement="bottom-start" width="18rem"
             label=${label}
@@ -11099,7 +11275,11 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
   }}>
             <span class="sf-property-view-quick-label">${label}</span>
             ${open ? (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, true) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${error ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(error, {
+    missing: error === context.requiredErrorText,
+    size: context.size
+  })}
+            ${conflict ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             ${open && context.confirmation ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-confirm
                     appearance="inline"
                     size="1/2"
@@ -11190,7 +11370,11 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${error || arrangementError ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-error color-error" role="alert">${error || arrangementError}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(editing ? error : null, {
+    missing: error === context.requiredErrorText,
+    size: context.size
+  })}
+            ${!editing && error || arrangementError ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-error color-error" role="alert">${!editing && error || arrangementError}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>
     `;
 } // A group of related records: the component composes a data view in it and the
@@ -12918,6 +13102,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "0816a19adc72"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("lit/directive.js", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("lit/directive.js", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "2a080a730149"
 (module) {
 
@@ -13020,7 +13211,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.40.1","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.40.2","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 

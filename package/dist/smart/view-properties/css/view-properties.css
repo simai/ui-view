@@ -1790,6 +1790,21 @@
     -webkit-margin-after: 0;
             margin-block-end: 0;
   }
+  /* The card's own line under a field whose control says no error (a
+     checklist, rows, a file's list) stands as the field family's message does
+     (C55): a step below the value, --sf-space-1/4 under the control, in place
+     of the field's own gap. */
+  .sf-property-view-field > .sf-property-view-field-error[data-field-message] {
+    margin-top: calc(var(--sf-space-1\/4) - var(--sf-space-1));
+    -webkit-margin-before: calc(var(--sf-space-1\/4) - var(--sf-space-1));
+            margin-block-start: calc(var(--sf-space-1\/4) - var(--sf-space-1));
+    font-size: var(--sf-text--size-1\/2);
+    line-height: var(--sf-text--height-1\/2);
+  }
+  .sf-property-view-field > .sf-property-view-field-error[data-field-message][data-size=half] {
+    font-size: var(--sf-text--size-1\/3);
+    line-height: var(--sf-text--height-1\/3);
+  }
   .sf-property-view-row .sf-property-view-field-error {
     font-size: var(--sf-list-description--below-font-size);
     line-height: var(--sf-list-description--below-line);

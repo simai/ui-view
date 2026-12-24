@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.45.4",
+  "version": "1.45.8",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -239,7 +239,7 @@
       "filter-templates": {
         "type": "boolean",
         "default": true,
-        "description": "The button that saves the filter as a template. A data view turns it off when the host keeps no saved views. A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
+        "description": "Saving the filter as a template: the bookmark, «Сохранить» beside the conditions and the templates tab of the filter window. A data view turns it off when the host keeps no saved views (the capability saved-views). A dated former setting of the table (C296, C295): the container's job -- sf-view, sf-pagination, sf-bulk-actions. It keeps working as before until 2027-01-01; on a table standing alone it is noted in SF.deprecations once."
       },
       "settings-menu": {
         "type": "boolean",
@@ -1493,6 +1493,10 @@
               "null"
             ],
             "description": "The table's settings key, or null when it has none."
+          },
+          "reason": {
+            "type": "string",
+            "description": "columns from the column window's «Сбросить»; not sent by the filter window's."
           }
         },
         "additionalProperties": true
@@ -3198,6 +3202,34 @@
         "changes": [
           "js/templates/default.css: in the forced-colors block, :is(sf-view-table, sf-table) .sf-table-scroll tbody tr[data-selected] > [data-sf-pinned] takes background-color Highlight and color HighlightText (the pinned rule's background-color: inherit outranked tbody tr[data-selected] > td). Numbered above ui-pro's copy sf-view-table 1.45.3 (fix/sf-view-table-focus-ring, the same rule byte for byte), the highest of simai/ui-view and simai/ui-pro. Probe table-row-focus-ring (forced colours, selected and focused row, pinned cells; Chromium and Firefox)."
         ]
+      },
+      {
+        "from": "1.45.4",
+        "to": "1.45.5",
+        "changes": [
+          "js/templates/default.css: .sf-table-toolbar .sf-search-input has inline-size var(--sf-measure-44) and flex 1 1 12rem (it was flex 1 1 var(--sf-measure-44) with no width), so the end group's natural width is the whole row it draws and the group goes to the line above whole (C404, VL-09); on its own line the search gives way down to the list head's floor of 12rem. Numbered above ui-pro's copy (1.45.3). Contract test and probe table-toolbar-two-rows (new)."
+        ]
+      },
+      {
+        "from": "1.45.5",
+        "to": "1.45.6",
+        "changes": [
+          "index.js keepsFilterTemplates() (the setting filter-templates, which sf-view writes from the capability saved-views) and offersFilterTemplates(): hasUnsavedFilterDataChanges, dispatchFilterTemplateSave, dispatchFilterTemplatesSave and saveFilterTemplate ask the first, the filter window draws its tabs by the second and the templates' move, pin and actions buttons by the first. Probe table-filter-save-capability and contract test table-filter-save-capability (new)."
+        ]
+      },
+      {
+        "from": "1.45.6",
+        "to": "1.45.7",
+        "changes": [
+          "index.js resetColumnSettings(), forgetColumnSettings(), inView; onTableSettingsReset asks them; restoreColumnSettingsOnOpen and the state kept at the window's opening are gone; the preference's subscriber drops kept columns when the stored value no longer has them (_columnsKept). The filter window's own «Сбросить» is not changed. Probe and contract test table-column-reset (new)."
+        ]
+      },
+      {
+        "from": "1.45.7",
+        "to": "1.45.8",
+        "changes": [
+          "index.js emptyBrick. Contract test and probe view-refusal-no-retry (new)."
+        ]
       }
     ]
   },
@@ -3207,7 +3239,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "5974d2704d0939d484ce614656acd7aadedf1b15e5c25bc0ea1bcbbf3ec56584"
+        "sha256": "7ee625745059104c57cb5463f9b52a6350e8dc2950f4e297adb51a2aa6e58f1e"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
@@ -3215,7 +3247,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "5efe63e8ab4063cf2a09c875003d5897cbfc27083b322098a83c608bc8c3ca0b"
+        "sha256": "d3e98b9a4496aeee47b7f6fdf92f5662e04b93850810898c48701e8e221526b5"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

@@ -342,7 +342,7 @@
                   }
                 ]
               },
-              "check": "document.querySelector('#b').state === 'open' && document.querySelectorAll('#b .sf-view-flow__error').length === 2 && document.querySelector('#b .sf-view-flow__status span').textContent.trim() === 'Заполните отмеченные поля'"
+              "check": "document.querySelector('#b').state === 'open' && document.querySelectorAll('#b [data-field-message=error]').length === 2 && document.querySelector('#b .sf-view-flow__status span').textContent.trim() === 'Заполните отмеченные поля'"
             }
           ]
         },

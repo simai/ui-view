@@ -130,10 +130,14 @@ function renderEmpty(context) {
     const actions = [];
     if (state.kind === "no-data" && context.creatable) actions.push({id: "create", text: component.word("create-text")});
     if (state.kind === "nothing-found") actions.push({id: "reset", text: component.word("reset-text"), appearance: "outline"});
+    // A refused query says what the table's brick says: the host's sentence as
+    // the title, what can help under it, and no «Повторить».
+    const refused = state.kind === "error" && state.refused === true;
     return html`<div class="sf-view-cards__empty">
-        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} text=${state.message || nothing}
+        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} heading=${refused && state.message ? state.message : nothing}
+                        text=${(refused ? state.hint : state.message) || nothing}
                         icon=${state.kind === "nothing-found" ? "filter_alt_off" : nothing}
-                        .actions=${state.kind === "error" ? null : actions}></sf-empty-state>
+                        .actions=${state.kind === "error" && !refused ? null : actions}></sf-empty-state>
     </div>`;
 }
 

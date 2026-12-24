@@ -1,6 +1,7 @@
 import {html, nothing} from "lit";
 import "./default.css";
 import {renderFieldValue} from "../../../view-properties/js/field-value.js";
+import {fieldError} from "../../../view-properties/js/field-error.js";
 import {allFields, conditionedField, fieldDisabled, shownFields, valuesOnScreen} from "../answer.js";
 
 // A few properties in a flow: the header line, the fields, the status line and
@@ -14,6 +15,10 @@ import {allFields, conditionedField, fieldDisabled, shownFields, valuesOnScreen}
 // field renderers (../../../view-properties/js/field-value.js): the block has
 // no field code. A field is a label above its value, the record component's
 // reading order; a half-width field pairs up with the next one.
+//
+// A field's error is said once, as in the record component and by its module
+// (view-properties/js/field-error.js): by the control, or by a line after the
+// value where no control says errors (a checklist, rows, a value read only).
 //
 // The status line is a polite live region that is always in the page, and the
 // place focus goes when the answers go (the confirm surface). Send is filled and
@@ -42,8 +47,7 @@ function renderField(context, field) {
                     ? html`<sf-help-mark class="sf-view-flow__hint" label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>`
                     : nothing}
             </div>
-            <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${renderFieldValue(context, shown, editing, {disabled})}</div>
-            ${error ? html`<div class="sf-view-flow__error color-error" role="alert">${error}</div>` : nothing}
+            <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${renderFieldValue(context, shown, editing, {disabled})}${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}</div>
         </div>`;
 }
 
