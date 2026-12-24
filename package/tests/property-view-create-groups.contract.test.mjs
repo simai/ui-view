@@ -41,7 +41,7 @@ function card({created, revision = '1', capabilities = ['group-load']}) {
     saveKeys: {pending: () => false, settle() {}, releases: 0}, _focusSaveAgain() {}, _entriesSince: () => new Map(), _keepEntries() { this.changed.clear(); }, editAll: false, requestedSection: null,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {}, sfEmit() {},
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this.reading = this.load('record-id-changed'); },
-    _dropEntries() {}, _missingRequired: () => new Map(), _savedValues: () => ({'one-field': 'typed'}), _resetReason() {}, _clearInputs() {},
+    _dropEntries() {}, _askFields() {}, _missingRequired: () => new Map(), _savedValues: () => ({'one-field': 'typed'}), _resetReason() {}, _clearInputs() {},
     _withClientKey: (_intent, payload) => ({payload, clientKey: null}), _raiseSave(...rest) { return this._raise(...rest); },
     hostPort: {capabilities, raise: async (intent, payload) => {
       asked.push(payload.group === undefined ? intent : `${intent}:${payload.group}`);

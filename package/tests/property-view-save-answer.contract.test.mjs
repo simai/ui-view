@@ -29,7 +29,8 @@ ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {
     'viewRefusalText(answer, fallback = this.viewDeniedText)',
     '_takeRefusal(answer)', 'visible(entries, {conditions = true} = {})', 'fieldValues()', 'get errorList()',
     ...(source.includes('_saveUnanswered(answer) {') ? ['_saveUnanswered(answer)'] : []),
-    ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : [])].map(method).join('\n')}
+    ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : []),
+    ...(source.includes('_saidElsewhere({key, label, message}) {') ? ['_saidElsewhere({key, label, message})'] : [])].map(method).join('\n')}
 }`)((_pack, key) => WORDS[key] ?? key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, fieldConditions, {}, {});
 
 const FIELDS = [{key: 'name', label: 'Name', value: 'a'}, {key: 'kind', label: 'Kind', value: 'x'},
@@ -45,7 +46,7 @@ function card(answer, {group = false, sections = [{key: 's', groups: [{key: 'g',
     conflictText: 'The record changed; read it again',
     hostPort: {raise: async () => { if (answer instanceof Error) throw answer; return answer; }},
     setAttribute: (name, value) => attributes.set(name, value), getAttribute: (name) => attributes.get(name) ?? null,
-    dispatchEvent: (event) => events.push(event), requestComponentUpdate() {}, _missingRequired: () => new Map(),
+    dispatchEvent: (event) => events.push(event), requestComponentUpdate() {}, _askFields() {}, _missingRequired: () => new Map(),
     _savedValues: () => ({name: 'b'}), _checkReason: () => true, _reasonPayload: () => ({}), _formOf: () => null,
     _withClientKey: (_intent, payload) => ({payload, clientKey: null}), _raiseSave(...rest) { return this._raise(...rest); },
     _rereadAfterConflict: async () => {}, _showReasonError(words) { this.reasonError = words; }, ...own,

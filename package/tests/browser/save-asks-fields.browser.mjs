@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// A save asks the drawn fields first (sf-view-properties 1.43.0, sf-view-table
+// 1.46.0), by real presses and typing:
+// - number: 500 typed into a number of at most 100, then «Сохранить» or
+//   «Создать» pressed with the field still focused, in a create, the whole form,
+//   a group sf-form draws and the window of one value: nothing is sent, 500
+//   stays, the field says why once, the focus is in it; 50 then goes;
+// - date: a day past the bound. sf-input-date 1.19.0 keeps the text and nothing
+//   is sent; 1.18 puts the former date back and only the other field is sent.
+//   The probe reads which of the two the build has;
+// - section: the wrong number is in a section left for another: said beside
+//   Save by the field's name, and at the field when the section opens;
+// - untouched: a stored number past the bound does not hold another field;
+// - cell: letters in a number of a table's cell are not sent, the window stays.
+// 1440 light, 768 dark and 390 light, each scene in a fresh page.
+import {createServer} from 'node:http';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {extname, join, resolve} from 'node:path';
+import {chromium} from 'playwright';
+
+if (!process.argv[2]) throw new Error('Build output root is required');
+const out = resolve(process.argv[2]);
+const MOUNT = {core: 'core/core', rule: 'core/rule', component: 'component/component', utility: 'utility/utility', smart: 'smart/smart'};
+const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
+const page$ = (theme) => `<!doctype html><html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><title>save asks fields</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
+<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
+<script src="/distr/core/lang/ru.js"></script><script src="/distr/core/js/core.js"></script></head>
+<body style="margin:0;padding:16px"></body></html>`;
+let theme = 'light';
+const server = createServer((request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+  if (path === '/') {
+    response.writeHead(200, {'content-type': 'text/html; charset=utf-8'});
+    return response.end(page$(theme));
+  }
+  const [, product, rest] = path.match(/^\/distr\/([^/]+)\/(.+)$/u) ?? [];
+  const file = MOUNT[product] ? join(out, MOUNT[product], rest) : '';
+  if (!file || !existsSync(file) || statSync(file).isDirectory()) {
+    response.writeHead(404);
+    return response.end();
+  }
+  response.writeHead(200, {'content-type': `${TYPES[extname(file)] ?? 'application/octet-stream'}; charset=utf-8`});
+  return response.end(readFileSync(file));
+}).listen(0, '127.0.0.1');
+await new Promise((done) => server.once('listening', done));
+
+const failures = [];
+let checks = 0;
+const browser = await chromium.launch({headless: true, channel: process.env.PROBE_CHANNEL || undefined, ignoreDefaultArgs: ['--hide-scrollbars']});
+
+for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, {width: 390, theme: 'light'}]) {
+  const at = `${view.width} ${view.theme}`;
+  const check = (what, ok, got = '') => {
+    checks += 1;
+    if (!ok) failures.push(`${at}: ${what}${got === '' ? '' : ` -- ${JSON.stringify(got)}`}`);
+  };
+  theme = view.theme;
+  const open = async (attributes, stored = {}) => {
+    const page = await browser.newPage({viewport: {width: view.width, height: 800}});
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', (error) => failures.push(`${at}: page error ${error.message}`));
+    page.on('console', (message) => { if (message.type() === 'error') failures.push(`${at}: console ${message.text().slice(0, 200)}`); });
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.evaluate(async ({attributes, stored}) => {
+      window.sent = [];
+      const table = attributes.table;
+      await window.SF?.Loader?.ensure?.(table ? ['sf-view', 'sf-view-table', 'sf-input'] : ['sf-view-properties', 'sf-form', 'sf-popover', 'sf-tabs', 'sf-input', 'sf-input-quantity', 'sf-input-date']);
+      await customElements.whenDefined(table ? 'sf-view' : 'sf-view-properties');
+      const host = document.createElement(table ? 'sf-view' : 'sf-view-properties');
+      for (const [name, value] of Object.entries(table ? {collection: 'c'} : {collection: 'c', ...attributes})) host.setAttribute(name, value);
+      host.style.display = 'block';
+      document.body.append(host);
+      if (table) {
+        host.setHostPort({version: '1.17.0', capabilities: ['inline-edit'], raise(intent, payload) {
+          if (intent === 'query.change') return Promise.resolve({answer: 'applied', sequence: payload.sequence, data: {
+            records: [{id: 'r1', _revision: '1', title: 'Строка', amount: 5, editable: ['amount']}], total: 1,
+            columns: [{key: 'title', label: 'Название', role: 'title'}, {key: 'amount', label: 'Число', property_type: 'number'}],
+            echo: {search: '', filters: {}, sort: [], page: 1, per_page: 25}}});
+          if (intent === 'record.set') window.sent.push({intent, value: payload.value ?? null});
+          return Promise.resolve({answer: 'applied'});
+        }});
+        return;
+      }
+      const values = {amount: 5, day: '2026-10-14', name: 'Имя', ...stored};
+      const record = () => ({record_id: 'r1', revision: '1', actions: ['record.edit'], sections: [
+        {key: 's', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields: [
+          {key: 'amount', label: 'Количество', propertyType: 'number', variant: 'stepper', max: 100, value: values.amount},
+          {key: 'day', label: 'Срок', propertyType: 'date', max: '2026-12-31', value: values.day},
+          {key: 'name', label: 'Название', propertyType: 'string', value: values.name}]}]},
+        {key: 't', label: 'Другое', groups: [{key: 'h', label: 'Ещё', columns: 1, fields: [{key: 'note', label: 'Заметка', propertyType: 'string', value: ''}]}]}]});
+      host.setHostPort({version: '1.24.0', capabilities: [], raise(intent, payload) {
+        if (intent === 'record.load') return Promise.resolve({answer: 'applied', record: record()});
+        if (!/save|create/u.test(intent)) return Promise.resolve({answer: 'applied', items: []});
+        window.sent.push({intent, values: payload.values});
+        return Promise.resolve({answer: 'refused', message: 'Проба не сохраняет'});
+      }});
+    }, {attributes, stored});
+    await page.locator(attributes.table ? 'tbody td[data-key="amount"]:visible' : '[data-field]:visible, [data-quick]:visible').first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600);
+    return page;
+  };
+  const FORMS = {
+    create: {attributes: {mode: 'create'}, field: (key) => `[data-field="${key}"] input`, button: '[data-action="create"]'},
+    whole: {attributes: {'record-id': 'r1', mode: 'edit'}, field: (key) => `[data-field="${key}"] input`, button: '[data-action="save"]'},
+    group: {attributes: {'record-id': 'r1', edit: 'group'}, field: (key) => `[data-group="g"] [data-key="${key}"] input`, button: '.sf-form-submit'},
+    window: {attributes: {'record-id': 'r1', edit: 'group+quick'}, field: (key) => `[data-quick-editor="${key}"] input`, button: '[data-action="quick-save"]'},
+  };
+  const sent = (page) => page.evaluate(() => window.sent);
+  const visible = (page, selector) => page.locator(selector).filter({visible: true}).last();
+  const type = async (page, selector, text) => {
+    const input = visible(page, selector);
+    await input.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type(text);
+    return input;
+  };
+  const press = async (page, selector) => { await visible(page, selector).click(); await page.waitForTimeout(500); };
+  // Every message shown on the page that is about a bound or a wrong text.
+  const said = (page, words) => page.evaluate((words) => [...document.querySelectorAll('*')].filter((node) => !node.children.length
+    && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden' && node.getBoundingClientRect().width > 2
+    && new RegExp(words, 'u').test(node.textContent)).map((node) => node.textContent.trim()), words);
+  const focused = (input) => input.evaluate((node) => document.activeElement === node);
+  const scene = async (what, attributes, stored, walk) => {
+    const page = await open(attributes, stored);
+    try { await walk(page, (ok, says, got) => check(`${what}: ${says}`, ok, got)); } catch (error) { failures.push(`${at}: ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
+    if (process.env.PROBE_SHOTS) await page.screenshot({path: join(process.env.PROBE_SHOTS, `save-asks-${what.replace(/\W+/gu, '-')}-${view.width}.png`)});
+    await page.close();
+  };
+  const enter = async (page, name, key) => {
+    if (name === 'group') await visible(page, 'sf-view-properties [data-action="edit"]').click();
+    if (name === 'window') await page.locator(`[data-quick="${key}"]`).click();
+    await page.waitForTimeout(500);
+  };
+  for (const [name, form] of Object.entries(FORMS)) {
+    await scene(`number, ${name}`, form.attributes, {}, async (page, says) => {
+      await enter(page, name, 'amount');
+      const input = await type(page, form.field('amount'), '500');
+      await press(page, form.button);
+      says((await sent(page)).length === 0, 'nothing is sent', await sent(page));
+      says(await input.inputValue() === '500', 'the text stays', await input.inputValue());
+      const words = await said(page, '100');
+      says(words.length === 1, 'the field says why, once', words);
+      says(await focused(input), 'the focus is in the field');
+      await type(page, form.field('amount'), '50');
+      await press(page, form.button);
+      const [one, ...more] = await sent(page);
+      says(one?.values?.amount === 50 && !more.length, 'the right number goes', await sent(page));
+    });
+    await scene(`date, ${name}`, form.attributes, {}, async (page, says) => {
+      if (name !== 'window') {
+        await enter(page, name, 'name');
+        await type(page, form.field('name'), 'Другое имя');
+      } else await enter(page, name, 'day');
+      const input = await type(page, form.field('day'), '31.12.2030');
+      await press(page, form.button);
+      const refuses = await page.evaluate(() => typeof customElements.get('sf-input-date')?.prototype?.refuseTyped === 'function');
+      const all = await sent(page);
+      if (refuses) {
+        says(all.length === 0, 'nothing is sent', all);
+        says(await input.inputValue() === '31.12.2030', 'the text stays', await input.inputValue());
+        says(await focused(input), 'the focus is in the field');
+      } else {
+        says(name === 'window' ? all.length === 0 : all.length === 1 && !('day' in all[0].values), 'the former date is not sent', all);
+      }
+    });
+  }
+  await scene('section', FORMS.whole.attributes, {}, async (page, says) => {
+    await type(page, FORMS.whole.field('amount'), '500');
+    const tab = (label) => page.locator('[role="tab"]', {hasText: label}).filter({visible: true}).first();
+    if (!await tab('Другое').count()) return says(true, 'every section is drawn at this width');
+    await tab('Другое').click();
+    await page.waitForTimeout(400);
+    await press(page, FORMS.whole.button);
+    says((await sent(page)).length === 0, 'nothing is sent', await sent(page));
+    says((await said(page, '^Количество: .*100')).length === 1, 'the words stand beside Save', await said(page, '100'));
+    await tab('Основное').click();
+    await page.waitForTimeout(600);
+    says(await visible(page, FORMS.whole.field('amount')).getAttribute('aria-invalid') === 'true', 'and at the field when the section opens');
+  });
+  await scene('untouched', FORMS.whole.attributes, {amount: 500}, async (page, says) => {
+    await type(page, FORMS.whole.field('name'), 'Другое имя');
+    await press(page, FORMS.whole.button);
+    const [one] = await sent(page);
+    says(one && Object.keys(one.values).join() === 'name', 'the other field goes', await sent(page));
+  });
+  if (view.width > 700) await scene('cell', {table: true}, {}, async (page, says) => {
+    await page.locator('tbody td[data-key="amount"]').first().dblclick();
+    const box = '.sf-table-cell-editor';
+    await page.locator(`${box} input`).first().waitFor();
+    const input = await type(page, `${box} input`, '12а');
+    await page.locator(`${box} sf-button`).first().click();
+    await page.waitForTimeout(400);
+    says((await sent(page)).length === 0, 'letters are not sent', await sent(page));
+    says(await page.locator(box).count() === 1, 'the window stays');
+    says(await input.inputValue() === '12а' && await input.getAttribute('aria-invalid') === 'true', 'with the text and its error');
+    says(await focused(input), 'and the focus');
+    await type(page, `${box} input`, '12');
+    await page.locator(`${box} sf-button`).first().click();
+    await page.waitForTimeout(400);
+    says((await sent(page)).length === 1, 'the right number goes', await sent(page));
+  });
+}
+await browser.close();
+server.close();
+console.log(JSON.stringify({checks, failed: failures.length}));
+if (failures.length) {
+  console.error(failures.join('\n'));
+  process.exit(1);
+}

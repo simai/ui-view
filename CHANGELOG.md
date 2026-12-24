@@ -81,6 +81,14 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   lets go of a host that never answers. What is entered while the save is on its
   way is no longer wiped by its answer. A host's `raise()` must settle its
   promise. Contract test and probe `property-view-save-busy`.
+- `sf-view-properties` 1.43.0, `sf-view-table` 1.46.0: a save asks the drawn
+  fields first. A number past its bounds stood red and was sent all the same;
+  now nothing is sent, the text stays with the field's own words, and the focus
+  goes there, as for a masked text. In a section that is not open the words
+  stand beside «Сохранить». It holds in a group, the whole form, a create and
+  the windows of one value, in the card and in the table's cell. Letters typed
+  into a number of a cell were sent as an empty value; they are not. An empty
+  required field is as it was. Contract test and probe `save-asks-fields`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

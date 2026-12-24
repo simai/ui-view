@@ -608,6 +608,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.0",
+      "recorded_on": "2026-12-24",
+      "change": "minor",
+      "consumer": "The window of a cell (inline-edit) does not send what its field refuses: cell-set is not raised for a number outside its bounds, a date sf-input-date 1.19.0 does not take, or a text that is not a number, which was sent as undefined. The window stays open with the text, the field's own words and the focus on it.",
+      "summary": "view-common/field-validity.js fieldRefusal; index.js openCellPopover. Contract test and probe save-asks-fields.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.45.9",
       "recorded_on": "2026-12-24",
       "change": "patch",
@@ -1064,6 +1073,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.43.0",
+      "recorded_on": "2026-12-24",
+      "change": "minor",
+      "consumer": "A host may get fewer saves to refuse: group.save, record.save and record.create are not raised while a drawn field refuses what is typed (its control's validity: bounds, step, length, a date sf-input-date 1.19.0 does not take). saveGroup() and saveAll() answer {answer: refused, reason: input_invalid, errors}, as for a masked text, and the entry stays with the field's own words. Closing, another group and the next record ask about such an entry too. The one error of a field in a section not open now, a required one included, stands beside Save; it was not seen. An empty required value, a stored value nobody touched, an upload and a control without validity hold nothing new.",
+      "summary": "view-common/field-validity.js fieldRefusal; index.js _askFields, _askField, _holdAsked, _fieldRoot, _saidElsewhere, _refuseWithErrors, _commitFocusedEntry, selectSection, saveQuick, saveGroup, saveAll. Contract test and probe save-asks-fields.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
     },
     {
       "unit": "smart.view-properties",

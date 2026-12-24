@@ -38,6 +38,7 @@ import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
 import {speakingControl} from "./js/field-error.js";
+import {fieldRefusal} from "../view-common/field-validity.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 import {SaveKeys} from "./js/client-key.js";
 
@@ -517,6 +518,10 @@ class SfPropertyView extends PropertyViewElement {
         // set's setFieldError). The control draws that message under itself, so
         // the panel holds the save for it and does not draw it a second time.
         this.controlErrors = new Set();
+        // The keys of inputErrors a drawn field was asked for (_askFields),
+        // with the control that said it.
+        this.askedErrors = new Map();
+        this._askedControls = new WeakSet();
         this.conflict = null;
         // A save the host will make only once confirmed (port 1.14.0): what it
         // said the save will do and the digest it issued for it, held until the
@@ -3051,6 +3056,7 @@ class SfPropertyView extends PropertyViewElement {
     async saveQuick({confirm = null} = {}) {
         const quick = this.quick;
         if (!quick || this.saveKeys.pending()) return null;
+        this._askFields();
         if (!this.changed.has(quick.key) && !this.inputErrors.size) {
             this._quickPopover(quick.key)?.close?.();
             this.endQuick();
@@ -4160,9 +4166,10 @@ class SfPropertyView extends PropertyViewElement {
     _commitFocusedEntry() {
         let active = document.activeElement;
         while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-        if (!active || typeof active.blur !== "function") return;
         const panel = this.panel ? this.panelContent() : null;
-        if (this.contains(active) || panel?.contains(active)) active.blur();
+        if (active && (this.contains(active) || panel?.contains(active))) active.blur?.();
+        // An entry its field refuses is no change, and still work the person did.
+        this._askFields();
     }
 
     // The same for a save's answer that comes while the person types: the field
@@ -4356,6 +4363,7 @@ class SfPropertyView extends PropertyViewElement {
 
     selectSection(key, {quiet = false} = {}) {
         this._bringTabIntoView(String(key));
+        this._askFields();
         const previous = this.selectedSection;
         this.selectedSection = String(key);
         this._keepFormEntries();
@@ -4478,6 +4486,7 @@ class SfPropertyView extends PropertyViewElement {
         // Any change of a value is a new client key, even one put back later.
         if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
         this.errors.delete(key);
+        if (this.askedErrors.has(key)) this._askField(field);
         // A confirmation described the save as it stood; an entry changed after
         // it is a different save, and the question goes until save is pressed again.
         this.confirmation = null;
@@ -4488,6 +4497,7 @@ class SfPropertyView extends PropertyViewElement {
     _clearInputs() {
         this.inputErrors.clear();
         this.controlErrors.clear();
+        this.askedErrors.clear();
     }
 
     // A field control that knows its entry is not a value yet (port 1.16.0,
@@ -4512,6 +4522,47 @@ class SfPropertyView extends PropertyViewElement {
         }
         if (this.inputErrors.get(key) !== before) this.requestComponentUpdate("errors");
         return this;
+    }
+
+    // A field that knows its entry is wrong and reports nothing (a number past
+    // its bounds, a date it does not take) is asked before the card acts on
+    // what is typed: a save, closing, another section. What it says is held as
+    // an entry that is not a value, by the same rule and in the same place. A
+    // field not drawn now keeps what it said while it was.
+    _askFields() {
+        const at = this.quick ? this.fieldAt(this.quick.key)?.field : null;
+        const fields = this.quick ? [at].filter(Boolean) : this._editedFields();
+        const keys = new Set(fields.map((field) => String(field.key ?? "")));
+        for (const key of [...this.askedErrors.keys()]) if (!keys.has(key)) this._holdAsked(key, null);
+        for (const field of fields) this._askField(field);
+    }
+
+    _askField(field) {
+        const key = String(field?.key ?? "");
+        // Its own report says it already (reportFieldError).
+        if (!key || this.controlErrors.has(key)) return;
+        const root = this._fieldRoot(key);
+        if (!root) return;
+        const off = field.readonly === true || this.fieldDisabled(field);
+        this._holdAsked(key, off ? null : fieldRefusal(root, {changed: this.changed.has(key)}));
+    }
+
+    _holdAsked(key, refusal) {
+        const before = this.inputErrors.get(key);
+        if (refusal) {
+            const {control, message} = refusal;
+            this.inputErrors.set(key, message);
+            this.askedErrors.set(key, control);
+            if (!this._askedControls.has(control)) {
+                this._askedControls.add(control);
+                // Corrected to the value it held, a field sends no change.
+                const again = () => setTimeout(() => {
+                    if (this.askedErrors.get(key) === control && control.isConnected) this._askField(this.fieldAt(key)?.field);
+                });
+                for (const type of ["input", "change", "focusout"]) control.addEventListener(type, again, true);
+            }
+        } else if (this.askedErrors.delete(key)) this.inputErrors.delete(key);
+        if (this.inputErrors.get(key) !== before) this.requestComponentUpdate("errors");
     }
 
     // Whether a field's condition turns it off now (port 1.14.0 when.enabled).
@@ -4701,10 +4752,20 @@ class SfPropertyView extends PropertyViewElement {
     // each, which takes the focus; one error takes the focus to its field.
     _refuseWithErrors(errors) {
         for (const [key, message] of errors) if (!this.errors.has(key) && !this.inputErrors.has(key)) this.errors.set(key, message);
-        this._focusErrorsAfterRender = true;
+        // A group sf-form draws says it by its own check, at its fields.
+        const form = this.formEdit ? this._formOf(this.editing?.group) : null;
+        if (!form?.checkFields || form.checkFields({focus: true})) this._focusErrorsAfterRender = true;
+        // The one error of a field that is not drawn stands beside Save.
+        const {errorList} = this;
+        this.conflict = errorList.length === 1 ? this._saidElsewhere(errorList[0]) : null;
         this.requestComponentUpdate("errors");
         return {answer: "refused", reason: this.inputErrors.size ? "input_invalid" : "required",
-            errors: Object.fromEntries(new Map([...this.inputErrors, ...errors]))};
+            errors: Object.fromEntries(new Map([...errors, ...this.inputErrors]))};
+    }
+
+    // «Field: error» of a field in a section not open now, null for one drawn.
+    _saidElsewhere({key, label, message}) {
+        return this._fieldsOnScreen().here.some((field) => String(field.key ?? "") === key) ? null : `${label}: ${message}`;
     }
 
     // The fields drawn now and those a press on their section draws: not
@@ -4734,7 +4795,8 @@ class SfPropertyView extends PropertyViewElement {
         this.errors = new Map(all.filter(([key]) => drawn.has(key)));
         const rest = all.filter(([key]) => !drawn.has(key)).map(([, message]) => message);
         const [only] = this.errors.size === 1 ? this.errors : [];
-        if (only && !here.some((field) => String(field.key ?? "") === only[0])) rest.push(`${drawn.get(only[0]).label ?? only[0]}: ${only[1]}`);
+        const beside = only ? this._saidElsewhere({key: only[0], label: drawn.get(only[0]).label ?? only[0], message: only[1]}) : null;
+        if (beside) rest.push(beside);
         const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
         this.conflict = [...new Set(said)].join(" ") || null;
     }
@@ -4760,15 +4822,25 @@ class SfPropertyView extends PropertyViewElement {
     focusField(key) {
         const scope = (this.panel ? this._ownDrawerRoot?.() : null) ?? this;
         const field = scope?.querySelector?.(`[data-field="${CSS.escape(String(key))}"]`);
-        const opened = this.quick && String(this.quick.key) === String(key)
-            ? scope?.querySelector?.(`[data-quick-editor="${CSS.escape(String(key))}"]`) : null;
-        const root = opened ?? field?.querySelector?.(".sf-property-view-field-value") ?? field;
+        const root = this._fieldRoot(key);
         const speaking = speakingControl(root, {missing: this.errors.get(String(key)) === this.requiredErrorText});
         const target = speaking?.focusDelegate?.()
             ?? (speaking ?? root)?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
         (target ?? field)?.focus?.({preventScroll: false});
         field?.scrollIntoView?.({block: "nearest"});
         return Boolean(target ?? field);
+    }
+
+    // Where a field's control is drawn: its value's place, the window of one
+    // value, or the control sf-form drew for it; null when it is not drawn.
+    _fieldRoot(key) {
+        const name = CSS.escape(String(key));
+        if (this.formEdit) return this._formOf(this.editing?.group)?.controlOf?.(key) ?? null;
+        const scope = (this.panel ? this._ownDrawerRoot?.() : null) ?? this;
+        const opened = this.quick && String(this.quick.key) === String(key)
+            ? scope?.querySelector?.(`[data-quick-editor="${name}"]`) : null;
+        const field = opened ? null : scope?.querySelector?.(`[data-field="${name}"]`);
+        return opened ?? field?.querySelector?.(".sf-property-view-field-value") ?? field ?? null;
     }
 
     _focusErrors() {
@@ -4885,6 +4957,10 @@ class SfPropertyView extends PropertyViewElement {
             const field = this.changed.has(key) ? null : this.fieldAt(key)?.field;
             if (field && Object.hasOwn(field, "value")) left.set(key, field.value ?? null);
         }
+        // A text its field refused meanwhile keeps the edit open with it.
+        if (kept) for (const key of this.askedErrors.keys()) {
+            if (!left.has(key)) left.set(key, this.changed.get(key) ?? this.fieldAt(key)?.field?.value ?? null);
+        }
         return left;
     }
 
@@ -4895,6 +4971,7 @@ class SfPropertyView extends PropertyViewElement {
             if (left.has(key)) continue;
             this.inputErrors.delete(key);
             this.controlErrors.delete(key);
+            this.askedErrors.delete(key);
         }
         this.errors.clear();
         this.conflict = null;
@@ -4921,6 +4998,7 @@ class SfPropertyView extends PropertyViewElement {
         // A short field's window saves as its group does, with its one value.
         const target = this.editing ?? this.quick;
         if (!target) return null;
+        this._askFields();
         const missing = this.quick ? new Set() : this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
         // Nothing changed: Save leaves the group as it is (Save is never
@@ -5022,6 +5100,7 @@ class SfPropertyView extends PropertyViewElement {
     // (record.save), port 1.12.0.
     async saveAll({confirm = null} = {}) {
         if (this.saveKeys.pending()) return null;
+        this._askFields();
         const missing = this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
         if (this.mode !== "create" && this.changed.size === 0) return null;

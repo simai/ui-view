@@ -307,6 +307,19 @@ record does not show -- stands beside Save. `saveGroup()` and `saveAll()` answer
 "required" | "input_invalid", errors}`. The host still validates what it
 receives.
 
+Since 1.43.0 a field that knows its own entry is wrong holds a save the same
+way: a number outside `min` and `max` or off its `step` (the `stepper` variant,
+`sf-input-quantity`), a text over its length, a date the field refuses
+(`sf-input-date` from 1.19.0; 1.18 puts the former date back and refuses
+nothing). The typed text stays, with the field's own words. The card reads the
+control's `validity`; a control without one never holds a save, nor does a
+stored value that breaks the rules and was not touched. An empty required field
+is not judged this way: a group, «Изменить всё» and a create say «Заполните
+поле» themselves, and the window of one value sends the empty value, for the
+host to refuse. An upload still going or failed does not hold a save.
+
+Probe: `tests/browser/save-asks-fields.browser.mjs`.
+
 ## The record card (since 1.17.0, C289)
 
 - The sections are laid out by place and width: in a panel with

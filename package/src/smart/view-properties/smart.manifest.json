@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.42.0",
+  "version": "1.43.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2293,6 +2293,13 @@
         "changes": [
           "js/client-key.js begin, pending, intent, release (SAVE_PENDING_HOLD is gone); index.js _raiseSave, _releaseSave, _entriesSince, _keepEntries, _saveLetGo, _saveOrWait, _focusSaveAgain, _commitTyping, saveGroup, saveAll, _raiseDelete; default.js loading and busy. Contract test and probe property-view-save-busy."
         ]
+      },
+      {
+        "from": "1.42.0",
+        "to": "1.43.0",
+        "changes": [
+          "view-common/field-validity.js fieldRefusal; index.js _askFields, _askField, _holdAsked, _fieldRoot, _saidElsewhere, _refuseWithErrors, _commitFocusedEntry, selectSection, saveQuick, saveGroup, saveAll. Contract test and probe save-asks-fields."
+        ]
       }
     ]
   },
@@ -2302,7 +2309,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "564d85c4200cb4d478d2a67283523ae47ce99521b5e3e3f6da35d782b2477e28"
+        "sha256": "ab2759aab14c7a3d0449516c402635dc293d45392e0bb7095951ba2056f34e41"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2370,7 +2377,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "6430f5547e62532f9e90e96a7acf0b49a1fafad5ed89cafca43da042dbba7837"
+        "sha256": "481a772b642267cf214a6febc2972bd10199880b84e59feff9f5d27a6910cc93"
       }
     ],
     "generated_runtime": []

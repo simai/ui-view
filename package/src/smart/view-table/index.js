@@ -36,6 +36,7 @@ import {menuOpen} from "../view-common/menu-open.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {roving} from "../../core/js/roving.js";
 import BundledPreferences from "../view-common/preferences.js";
+import {fieldRefusal} from "../view-common/field-validity.js";
 
 // Sized for what they hold rather than for reading, so they take no floor.
 // Every word this table says, in the two languages the Framework speaks. The
@@ -5051,13 +5052,29 @@ class SfTable extends TableElement {
         box.setAttribute("role", "dialog");
         box.setAttribute("aria-label", `${this.text("cellEditLabel")}: ${label}`);
         let draft = value;
-        const host = {setFieldValue: (_field, next) => { draft = next; }, text: (key) => this.text(key)};
+        // A text that is not a value (letters in a number) the renderers say
+        // here; without it they gave undefined, and the cell was sent empty.
+        let wrong = null;
+        const host = {setFieldValue: (_field, next) => { draft = next; }, setFieldError: (_field, message) => { wrong = message; },
+            text: (key) => this.text(key)};
         const field = {...column, key: column.key, label, propertyType: column.propertyType ?? column.property_type ?? column.type};
         const size = this.getPropsContext().size === "1/2" ? "1/2" : "1";
         const finish = (apply) => {
-            const was = String(value ?? "");
+            const changed = String(draft ?? "") !== String(value ?? "");
+            // What the field does not take is not sent: the window stays, with
+            // the text, the field's own words and the focus on it.
+            const refusal = apply && !wrong ? fieldRefusal(box, {changed}) : null;
+            if (apply && (wrong || refusal)) {
+                const control = refusal?.control ?? box.querySelector("sf-input");
+                if (wrong) {
+                    control?.setAttribute?.("error-message", wrong);
+                    control?.setAttribute?.("invalid", "");
+                } else control.checkValidity?.();
+                (control?.focusDelegate?.() ?? control?.querySelector?.("input") ?? control)?.focus?.();
+                return;
+            }
             this.closeCellPopover();
-            if (apply && String(draft ?? "") !== was) this.setCellValue(row, column, draft);
+            if (apply && changed) this.setCellValue(row, column, draft);
             cell.closest("tr")?.focus?.({preventScroll: true});
         };
         render(html`<form class="sf-table-cell-editor-form" @submit=${(event) => { event.preventDefault(); finish(true); }}

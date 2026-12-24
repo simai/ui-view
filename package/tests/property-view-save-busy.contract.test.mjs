@@ -40,12 +40,12 @@ function card(form) {
   const waiting = [];
   const one = Object.assign(new Card(), {
     attributes, waiting, sent: [], events: [], closed: [], opened: [], saveKeys: new SaveKeys(), isConnected: true, epoch: 0, sections, unplaced: [],
-    record: {revision: '1', actions: ['record.edit', 'record.delete'], sections}, collection: 'c', changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(),
+    record: {revision: '1', actions: ['record.edit', 'record.delete'], sections}, collection: 'c', changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: null, formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '',
     recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, sfEmit(name) { this.events.push(name); },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this._dropEntries(); },
-    _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
+    _askFields() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
     _resetReason() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     editGroup(section, group) { this.opened.push(group); this.editing = {section, group}; }, _focusSaveOfEdit() {},
