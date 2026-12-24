@@ -159,6 +159,19 @@ pair; no port change. Evidence: ui-control
   by 4 px (366 in 362 at 390; Larena, «Настройки места»). The touch area of the «⋯»
   reached past the card's edge. It lies inside now and keeps its 44; the button stands
   where it stood. Probe and contract test `property-view-menu-touch`.
+- `sf-view` 1.54.1: a «Показать ещё» that fails loses nothing, in the table, the
+  cards and a lane of the board alike. The records on screen stay, a notice says why,
+  and the next press asks for the same part and adds it, none twice. In the table an
+  error stood over the rows and its «Повторить» brought the next page in their
+  place; the cards did the same since 1.53.12 of this round (1.28.4 kept them on
+  screen, with a notice). A lane said nothing when the host did not answer, and
+  its next press went without the `cursor`, so a host that pages by cursor alone gave
+  the first part again. Access refused on a lane takes the whole board's records
+  away, as in the table: they stayed. Two lanes asked at once each get their own part;
+  the first answer went to the lane pressed last, and the second could replace the
+  board. A lane's part that comes after another query is dropped. «Бесконечно» waits
+  for a press after a failure. A first load and a reload that fail are as in 1.53.12.
+  Contract test and probe `view-load-more`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

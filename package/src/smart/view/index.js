@@ -375,6 +375,8 @@ class SfDataView extends DataViewElement {
         // The host's labels and groups for its own action ids (row_actions).
         this.rowActionCatalog = [];
         this.continuing = false;
+        // «Бесконечно» waits for a press after a part that did not come.
+        this._moreWaits = false;
         this.appended = null;
         this.columns = [];
         this.total = 0;
@@ -1847,6 +1849,7 @@ class SfDataView extends DataViewElement {
                 const watched = this._endlessWatched;
                 if (!watched?.isConnected || watched.hidden || this._viewPaging() !== "endless") return;
                 if (this.continuing && this.pending !== null) return;
+                if (this._moreWaits) return;
                 const box = watched.getBoundingClientRect();
                 if (box.height && box.top < (globalThis.innerHeight ?? 0) && box.bottom > 0) this._showMore();
             });
@@ -3513,13 +3516,17 @@ class SfDataView extends DataViewElement {
             this.sfEmit("tree", {intent, payload: copy(payload)});
         }
         const epoch = this.epoch;
-        const sequence = query ? payload.sequence : null;
+        // «Показать ещё» of the list, or of one lane of the board: what is on
+        // screen answers the query still, so only a refusal of access takes it.
+        const lane = intent === "query.change" && payload.reason === "lane-more";
+        const more = lane || (query && this.continuing);
+        const sequence = query || lane ? payload.sequence : null;
         // Another saved filter is asked for: the one before is left.
         if (query && filterId(payload.query) !== this._openedFilter?.id) this._openedFilter = null;
         this._noteViewAsked(intent, payload);
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
-            if (!this.isConnected || epoch !== this.epoch || (query && sequence !== this.sequence)) return null;
+            if (!this.isConnected || epoch !== this.epoch || (sequence !== null && sequence !== this.sequence)) return null;
             if (!answer || !["applied", "conflict", "refused", "unavailable"].includes(answer.answer)) {
                 throw new TypeError("Host answer is not a declared port answer");
             }
@@ -3531,13 +3538,16 @@ class SfDataView extends DataViewElement {
             if (intent === "view.save" || intent === "view.save_shared") this._noteViewWritten(payload, answer);
             // Refused for access: «no access», without the toolbar. Refused for
             // the query: the query stays on screen to be corrected (isAccessRefusal).
-            if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
-            if (query) this._queryDeclined = answer.answer === "refused" && !this._queryRefused;
+            const noAccess = answer.answer === "refused" && isAccessRefusal(answer.reason);
+            const asList = query || (lane && noAccess);
+            if (asList) this._queryRefused = noAccess;
+            if (query) this._queryDeclined = answer.answer === "refused" && !noAccess && !more;
+            if (query && more && answer.answer !== "applied") this.query.page = this._pageBefore;
             // The host's own sentence for a list it cannot give or will not
             // give (Larena, 2026-10-21: «Список готовится…» while a large
             // storage's read model is built). It is shown as the state's own
             // words, as text: it is the host's, and never markup.
-            if (query) this._queryMessage = ["refused", "unavailable"].includes(answer.answer) ? hostMessage(answer) : "";
+            if (asList) this._queryMessage = ["refused", "unavailable"].includes(answer.answer) && (noAccess || !more) ? hostMessage(answer) : "";
             // A write the host confirms first (port 1.8.0): it answered with what
             // it is about to do and a digest of it. The person reads it; if they
             // confirm, the same intent goes again with the digest, which the
@@ -3569,7 +3579,10 @@ class SfDataView extends DataViewElement {
                 if (ANSWER_ONLY.has(intent)) {
                     // nothing to project
                 } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);
-                else if (answer.data) this.applyProjection(answer.data);
+                else if (answer.data) {
+                    this._laneMore = lane ? payload.query.window.lane : null;
+                    this.applyProjection(answer.data);
+                }
                 if (this._reopenFilter) {
                     const id = this._reopenFilter;
                     this._reopenFilter = null;
@@ -3586,6 +3599,8 @@ class SfDataView extends DataViewElement {
                 // the page host's outputs (simai.interface-fragment, effects);
                 // the page's routes take it to whoever listens.
                 if (Array.isArray(answer.effects) && answer.effects.length) globalThis.SF?.Composition?.publishEffects?.(answer.effects, {origin: this});
+            } else if (more && !noAccess) {
+                this._moreFailed(answer, "noticeFetchFailed");
             } else if (query && answer.answer === "refused" && !this._queryRefused) {
                 // A query the host would not answer as asked -- a search
                 // longer than it takes, a filter it does not allow. The rows of
@@ -3602,7 +3617,7 @@ class SfDataView extends DataViewElement {
                 this._setState("error", this._queryMessage);
                 this._showAnswer(intent, answer, {stated: true});
                 return answer;
-            } else if (query && answer.answer === "refused") {
+            } else if (asList && answer.answer === "refused") {
                 // A refused list shows nothing it had: the rows of the last
                 // allowed answer stayed under «no access» (docs trial 4).
                 this._dropRecords();
@@ -3622,9 +3637,15 @@ class SfDataView extends DataViewElement {
             this._showAnswer(intent, answer, {filterGone, quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet});
             return answer;
         } catch (error) {
-            if (!this.isConnected || epoch !== this.epoch) return null;
+            if (!this.isConnected || epoch !== this.epoch || (more && sequence !== this.sequence)) return null;
             const answer = {answer: "unavailable", reason: error?.message || "port-error"};
-            if (query) {
+            if (more) {
+                if (query) {
+                    this.pending = null;
+                    this.query.page = this._pageBefore;
+                }
+                this._moreFailed(answer, "noticeLoadFailed");
+            } else if (query) {
                 // A broken call of a query already left says nothing of this one.
                 if (sequence === this.sequence) this._noteFilterAnswer(payload.query, answer);
                 this._queryMessage = "";
@@ -3635,6 +3656,18 @@ class SfDataView extends DataViewElement {
             this._showAnswer(intent, answer, {quiet});
             return answer;
         }
+    }
+
+    // The next part did not come: the button is given back and asks for the
+    // same part again. A refusal is said by _showAnswer, as any is.
+    _moreFailed(answer, word) {
+        this._moreWaits = true;
+        this.pagination?.setState?.({showMoreBusy: false});
+        this._queueFooter();
+        if (answer.answer !== "unavailable") return;
+        const text = hostMessage(answer) || pageText(DATA_VIEW_TEXT, word, this);
+        this._setState(this.records.length ? "populated" : "empty", text);
+        this.notify(text, {code: answer.reason || ""});
     }
 
     // quiet: nothing is said to the person (the kept view a host will not
@@ -3941,6 +3974,7 @@ class SfDataView extends DataViewElement {
         // Show more continues the list; every other reason replaces it. The
         // answer carries no reason of its own, so it is remembered here.
         this.continuing = reason === "show-more";
+        this._moreWaits = false;
         // The page the rows on screen start from: «1–40 из 48» after two
         // pages, «41–48» after a jump to page 3 (D1).
         if (!this.continuing) this._runStart = Number(this.query.page) || 1;
@@ -3981,6 +4015,8 @@ class SfDataView extends DataViewElement {
         // are not dimmed under a loader while it goes (that state, and its
         // end, each drew the whole table again).
         const before = this.query;
+        // The page the list goes back to if the next one does not come.
+        if (reason === "show-more" && !(this.continuing && this.pending !== null)) this._pageBefore = before.page;
         this._quietQuery = Object.hasOwn(patch, "filters_chosen") && (Number(before.page) || 1) === 1
             && Object.keys(patch).every((key) => key === "filters_chosen" || canonical(patch[key]) === canonical(before[key]));
         this.query = {...this.query, ...copy(patch)};
@@ -4571,7 +4607,10 @@ class SfDataView extends DataViewElement {
         const key = String(parent);
         this._treeAppend.add(key);
         const node = this.tree.nodes.get(key);
-        return this._raise("tree.expand", {id: node?.id ?? parent, cursor: cursor ?? null, sequence: ++this.treeSequence});
+        return this._raise("tree.expand", {id: node?.id ?? parent, cursor: cursor ?? null, sequence: ++this.treeSequence}).then((answer) => {
+            if (answer?.answer !== "applied") this._treeAppend.delete(key);
+            return answer;
+        });
     }
 
     // Where a node may go is the host's: it is asked first, and only the places
@@ -5896,14 +5935,15 @@ class SfDataView extends DataViewElement {
             if (data.board.moves && typeof data.board.moves === "object") this._boardMoves = copy(data.board.moves);
             if (data.board.order_field !== undefined) this._boardOrderField = data.board.order_field ?? "";
         }
-        if (!Array.isArray(data.lanes)) return;
         const more = this._laneMore;
         this._laneMore = null;
+        if (!Array.isArray(data.lanes)) return;
         if (more !== null && more !== undefined) {
             const lane = data.lanes.find((entry) => String(entry.value) === String(more)) ?? {records: []};
             const known = (this.boardLanes ?? []).find((entry) => String(entry.value) === String(more));
             if (known) {
-                known.records = [...(known.records ?? []), ...copy(lane.records ?? [])];
+                const shown = new Set((known.records ?? []).map((record) => String(record.id)));
+                known.records = [...(known.records ?? []), ...copy(lane.records ?? []).filter((record) => !shown.has(String(record.id)))];
                 known.cursor = lane.cursor ?? null;
             }
             this.board?.appendLane?.(String(more), {records: lane.records ?? [], cursor: lane.cursor ?? null, total: lane.total, totals: lane.totals});
@@ -5957,14 +5997,14 @@ class SfDataView extends DataViewElement {
             return;
         }
         if (event.type === "sf-view-board-more") {
-            this._laneMore = detail.lane;
             const answer = await this._raise("query.change", {
                 sequence: this.sequence, reason: "lane-more",
                 query: this._layoutQuery({lane: detail.lane, cursor: detail.cursor ?? null, offset: detail.offset ?? 0}),
             });
-            if (answer?.answer !== "applied" && this._laneMore !== null) {
-                this._laneMore = null;
-                board.appendLane(detail.lane, {records: []});
+            // The lane gives its button back, and keeps the place it goes on from.
+            if (answer?.answer !== "applied" || !Array.isArray(answer.data?.lanes)) {
+                const known = (this.boardLanes ?? []).find((entry) => String(entry.value) === String(detail.lane));
+                board.appendLane(detail.lane, {records: [], cursor: (known ?? detail).cursor ?? null});
             }
             return;
         }

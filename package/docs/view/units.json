@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.54.1",
+      "recorded_on": "2026-12-25",
+      "change": "patch",
+      "consumer": "A «Показать ещё» that fails (unavailable, a broken call, a refusal not of access) keeps the records on screen, says why in a notice and asks for the same page, or the same cursor and offset of a lane, at the next press; the records are added, none twice. data-state stays populated then, not error. Access refused on a lane of the board takes the records of the whole board away. Nothing to change for a host.",
+      "summary": "index.js _raise, _moreFailed, refresh, changeQuery, loadMoreNodes, _acceptBoard, _onBoardEvent, _watchEndless; docs.md. Contract test and probe view-load-more.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.54.0",
       "recorded_on": "2026-12-24",
       "change": "minor",

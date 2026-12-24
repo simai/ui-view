@@ -35,7 +35,8 @@ test('the table\'s brick: no retry under a refusal, the retry under a failure', 
 });
 
 test('only the answer «refused» declines; the cards read the same context', () => {
-  assert.match(view, /_queryDeclined = answer\.answer === "refused" && !this\._queryRefused;/u);
+  // Not a «Показать ещё» (sf-view 1.54.1): what is on screen answers the query still.
+  assert.match(view, /_queryDeclined = answer\.answer === "refused" && !noAccess && !more;/u);
   assert.equal(view.match(/_queryDeclined = false;/gu).length, 2, 'no port and a broken call are failures');
   assert.match(read('src/smart/view/js/cards.js'), /\{kind: "error", \.\.\.view\._errorContext\(\)\}/u);
   for (const language of ['en', 'ru']) {
