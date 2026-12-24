@@ -5881,8 +5881,9 @@ class SfDataView extends DataViewElement {
 
     // A value pointing at another record opens it in the host's panel without
     // loading a page (owner, 2026-10-14). Taken only when the host opens
-    // records; when its answer is not an opening, the address is followed, so
-    // the click still goes somewhere.
+    // records. A refusal is its answer: _raise says its words, as for the title,
+    // and the list stays. When it could not be asked (unavailable, no answer, a
+    // broken call) the address is followed, so the click still goes somewhere.
     _openReference(event) {
         if (!this.hostPort || !this.hostOffers("row-actions")) return;
         event.preventDefault();
@@ -5890,7 +5891,7 @@ class SfDataView extends DataViewElement {
         // the port's payload is snake_case.
         const {href, recordId, record_id: recordIdBefore, ...detail} = event.detail ?? {};
         return this._raise("record.open", {...detail, record_id: recordId ?? recordIdBefore ?? null, href}).then((answer) => {
-            if (!["applied", "accepted", "opened"].includes(answer?.answer) && href) globalThis.location?.assign?.(href);
+            if (!["applied", "accepted", "opened", "refused"].includes(answer?.answer) && href) globalThis.location?.assign?.(href);
         });
     }
 

@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.54.2",
+      "recorded_on": "2026-12-25",
+      "change": "patch",
+      "consumer": "A link in a table cell whose record.open the host answers refused: the words of the answer are said, as for the title, and the address is not followed. A host that answered refused only to have the address followed answers unavailable instead. unavailable, no answer and a broken call follow the address as before.",
+      "summary": "index.js _openReference; docs.md. Contract test and probe view-reference-refused.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.54.1",
       "recorded_on": "2026-12-25",
       "change": "patch",

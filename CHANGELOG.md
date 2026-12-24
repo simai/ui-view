@@ -172,6 +172,11 @@ pair; no port change. Evidence: ui-control
   board. A lane's part that comes after another query is dropped. «Бесконечно» waits
   for a press after a failure. A first load and a reload that fail are as in 1.53.12.
   Contract test and probe `view-load-more`.
+- `sf-view` 1.54.2: a link in a cell whose record the host refuses to open says the
+  host's words and stays on the list (Larena), as opening by the title does. The page
+  went to the link's address, and neither the list nor the words were left. The address
+  is still followed when the host is unavailable, gives no answer or the call breaks.
+  Contract test and probe `view-reference-refused`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).
