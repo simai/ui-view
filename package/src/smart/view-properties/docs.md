@@ -264,6 +264,35 @@ digest; going back sends nothing and keeps every entry. A host whose digest no
 longer matches what the save would do asks again, and the new summary is shown:
 a person confirms what will actually happen. A create is never confirmed.
 
+## A save on its way (since 1.42.0)
+
+From the press until the port answers, «Сохранить» or «Создать» shows the
+Framework's own loading (`sf-button` `loading`, `sf-form` `busy`), and a second
+press or Enter sends nothing, whatever was edited meanwhile. One write goes at a
+time: «Удалить» is held the same way, and the «⋯» it was chosen from shows the
+loading. A refusal, a conflict, `unavailable` and a raise that throws give the
+button back, with the focus if nothing else took it.
+
+- There is no clock. Up to 1.41.2 a press went again after 10 seconds, for a host
+  that never answers; in a slow host that made a second record. The port answers
+  every intent with one object, so **the promise `raise()` gives must settle**: a
+  request that is cut off rejects, and a host that wants a limit sets it on its
+  request and answers `unavailable`.
+- A host that never answers is let go of by the person: «Отмена», closing the
+  card, opening another record; and by the page, with another port
+  (`setHostPort`). The payload carries no abort signal, so the write itself may
+  still be made. Its late answer is taken into the record and never into what is
+  edited by then; a create made that way is told by `sf-view-properties-created`.
+  In a group drawn by `sf-form`, «Отмена» waits with the form: closing, or the
+  question another group's «Изменить» asks, is the way out there.
+- What is entered while the save is on its way stays an unsaved entry after it,
+  and the edit stays open with it; after a create it is an edit of the new
+  record. `sf-form` holds its fields read-only meanwhile, so there is none.
+- «Сохранить» of the question on closing or on another group waits for the save
+  on its way and goes on after it.
+
+Probe: `tests/browser/property-view-save-busy.browser.mjs`.
+
 ## Save never disabled (since 1.17.0, C289 (7), C182)
 
 Save is never disabled. A Save over required fields left empty, or over
@@ -691,10 +720,8 @@ first save had already moved.
 - The revision and the confirmation digest are not part of what identifies
   a client key, and nothing about the revision check changes: a real conflict
   is still the owner's answer.
-- A press while the same save is still on its way sends nothing: a double
-  click or Enter twice is one request, on every host edition. A host that has
-  not answered within 10 seconds no longer holds the button: a press then goes
-  again, with the same client key.
+- A press while a save is on its way sends nothing, whatever was edited
+  meanwhile; see the next section.
 
 `client_key` is optional. A host that ignores it behaves as before; a host on
 an earlier edition gets no `client_key` at all (its payloads are closed). A

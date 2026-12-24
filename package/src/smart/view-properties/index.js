@@ -493,6 +493,9 @@ class SfPropertyView extends PropertyViewElement {
         this.groupsReading = new Set();
         // The record record.create answered whole, until its own read answers.
         this._madeRecord = null;
+        // Entries made while a create was on its way, held as an edit of the
+        // record it made until that record's own read answers.
+        this._carriedOver = false;
         // A group refused as unknown-group, by the revision it was refused at:
         // the arrangement is read again once for it, and an arrangement that
         // still names it does not make the panel ask again at that revision.
@@ -732,7 +735,11 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     async _raiseDelete({reason = "", confirm = null}) {
-        const answer = await this._raise("record.delete", {
+        // One write at a time, as a save (the busy guard): «Удалить» pressed
+        // twice asked the host twice.
+        if (this.saveKeys.pending()) return null;
+        const asked = {record_id: this.recordId || null, collection: this.collection || null, revision: this.record?.revision ?? null};
+        const answer = await this._raiseSave("record.delete", {
             record_id: this.recordId || null,
             collection: this.collection || null,
             revision: this.record?.revision ?? null,
@@ -740,13 +747,9 @@ class SfPropertyView extends PropertyViewElement {
             ...(confirm ? {confirm} : {}),
         });
         // Vocabulary §5 delete; sf-property-view-delete-record follows once (aliases.json).
-        this.sfEmit("delete", {
-            record_id: this.recordId || null,
-            collection: this.collection || null,
-            revision: this.record?.revision ?? null,
-            answer: answer?.answer ?? null,
-        });
-        return answer;
+        this.sfEmit("delete", {...asked, answer: answer?.answer ?? null});
+        // Another record stands in the card by now: the answer is not its own.
+        return (this.recordId || null) === asked.record_id ? answer : null;
     }
 
     _deleteAnswered(answer) {
@@ -2637,6 +2640,9 @@ class SfPropertyView extends PropertyViewElement {
                         ? "[data-switching] [data-action='switch-save']"
                         : target === "leave"
                             ? "[data-leaving] [data-action='leave-save']"
+                        : target.save === null
+                            ? (this.quick ? `[data-quick-editor="${CSS.escape(String(this.quick.key))}"] [data-action='quick-save']`
+                                : ".sf-property-view-actions :is([data-action='save'], [data-action='create'])")
                         : target.save !== undefined
                             ? `[data-group="${CSS.escape(String(target.save))}"] :is(.sf-property-view-actions--group [data-action='save'], .sf-form-submit)`
                             : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
@@ -2899,6 +2905,7 @@ class SfPropertyView extends PropertyViewElement {
                 `sf-view-properties requires a declared property-view host port: ${SUPPORTED_PORT_VERSIONS.join(", ")}`,
             );
         }
+        if (host !== this.hostPort) this._releaseSave();
         this.hostPort = host;
         if (this.isConnected && (this.recordId || this.mode === "create")) this.load("host-connected");
         return this;
@@ -3023,6 +3030,7 @@ class SfPropertyView extends PropertyViewElement {
 
     endQuick(key = null) {
         if (!this.quick || (key !== null && this.quick.key !== key)) return false;
+        this._releaseSave();
         this.quick = null;
         this.changed.clear();
         this._clearInputs();
@@ -3042,7 +3050,7 @@ class SfPropertyView extends PropertyViewElement {
     // the same revision and the same confirmation as a group's save.
     async saveQuick({confirm = null} = {}) {
         const quick = this.quick;
-        if (!quick) return null;
+        if (!quick || this.saveKeys.pending()) return null;
         if (!this.changed.has(quick.key) && !this.inputErrors.size) {
             this._quickPopover(quick.key)?.close?.();
             this.endQuick();
@@ -3120,7 +3128,7 @@ class SfPropertyView extends PropertyViewElement {
     // for the host's answer (the submit is cancelled) and takes its errors.
     submitForm(event) {
         event?.preventDefault?.();
-        if (!this.formEdit || !this.editing) return null;
+        if (!this.formEdit || !this.editing || this.saveKeys.pending()) return null;
         const value = event?.detail?.value ?? {};
         if (REASON_KEY in value) this.setReason(value[REASON_KEY]);
         for (const field of this.formEdit.fields) {
@@ -3152,7 +3160,10 @@ class SfPropertyView extends PropertyViewElement {
         if (!ask) return null;
         const said = answer === true ? "discard" : answer === false ? "stay" : String(answer ?? "stay");
         if (said === "save") {
-            const result = await this.saveGroup();
+            const releases = this.saveKeys.releases;
+            const result = await this._saveOrWait();
+            // Let go of meanwhile: that way out was already taken.
+            if (this.saveKeys.releases !== releases) return result;
             this._commitFocusedEntry();
             if (this.unsavedFields || this.confirmation || this.conflict) {
                 this.requestComponentUpdate("leave");
@@ -3170,6 +3181,7 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     _dropEntries() {
+        this._releaseSave();
         this.switchAsk = null;
         this._switchAfterSave = null;
         this.editing = null;
@@ -3566,6 +3578,9 @@ class SfPropertyView extends PropertyViewElement {
             switchAsk: this.switchAsk,
             switchQuestion: this.switchQuestion,
             formEdit: this.formEdit,
+            // The write on its way: its button shows the Framework's loading.
+            saving: this.saveKeys.pending() && this.saveKeys.intent !== "record.delete",
+            deleting: this.saveKeys.intent === "record.delete",
             // C460, R-B: the reason of the change in the edit.
             reasonKey: REASON_KEY,
             reasonOffered: this.reasonOffered,
@@ -3759,6 +3774,8 @@ class SfPropertyView extends PropertyViewElement {
             if (byGroup) this.groupReads = new Map();
         }
         this._takeSections(this.record);
+        if (this._carriedOver && !this.mayEdit) this._dropEntries();
+        this._carriedOver = false;
         this.view = answer.record?.view ?? null;
         // A target the person may no longer write cannot stay selected: the rights
         // travel with the answer, so they can change between two loads.
@@ -4119,6 +4136,7 @@ class SfPropertyView extends PropertyViewElement {
         // A cancelable request (vocabulary §5 close, standard 1.3.8 §19.3): the
         // page decides whether it closes; a listener may refuse it.
         const allowed = this.sfEmit("close", {reason, record_id: this.recordId || null, unsaved_fields: unsaved, asked: Boolean(asked)}, {cancelable: true});
+        if (allowed) this._releaseSave();
         return allowed ? {outcome: "applied"} : {outcome: "refused", reason: "prevented"};
     }
 
@@ -4145,6 +4163,16 @@ class SfPropertyView extends PropertyViewElement {
         if (!active || typeof active.blur !== "function") return;
         const panel = this.panel ? this.panelContent() : null;
         if (this.contains(active) || panel?.contains(active)) active.blur();
+    }
+
+    // The same for a save's answer that comes while the person types: the field
+    // reports, and the focus stays where it is.
+    _commitTyping() {
+        let active = globalThis.document?.activeElement;
+        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+        if (!active?.matches?.("input, textarea, [contenteditable]")) return;
+        this._commitFocusedEntry();
+        if (active.isConnected && !active.disabled) active.focus({preventScroll: true});
     }
 
     // What a person pastes is a page they can open, so the host's address is
@@ -4527,6 +4555,7 @@ class SfPropertyView extends PropertyViewElement {
                 return this;
             }
         }
+        this._releaseSave();
         this.switchAsk = null;
         this.quick = null;
         this.editing = {section: String(section), group: String(group)};
@@ -4580,6 +4609,7 @@ class SfPropertyView extends PropertyViewElement {
                 this.closePanel("cancelled");
                 return this;
             }
+            this._releaseSave();
             this.changed.clear();
             this._clearInputs();
             this.errors.clear();
@@ -4595,6 +4625,7 @@ class SfPropertyView extends PropertyViewElement {
         // from the button's text or the panel's internals. The same event as
         // the whole-object cancel, with the group it was for.
         const group = this.editing;
+        this._releaseSave();
         this.switchAsk = null;
         this._switchAfterSave = null;
         this.editing = null;
@@ -4765,7 +4796,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!ask) return null;
         if (answer === "save") {
             this._switchAfterSave = ask;
-            const result = await this.saveGroup();
+            const result = await this._saveOrWait();
             this._openSwitchTarget();
             return result;
         }
@@ -4777,6 +4808,12 @@ class SfPropertyView extends PropertyViewElement {
         this._focusSwitchAfterRender = {group: ask.group};
         this.requestComponentUpdate("switch");
         return null;
+    }
+
+    // «Сохранить» of a question asked while a save is on its way waits for
+    // that save; what was entered after it stays unsaved, and in place.
+    _saveOrWait() {
+        return this.saveKeys.pending() ? this._saving : this.saveGroup();
     }
 
     _openSwitchTarget() {
@@ -4817,20 +4854,70 @@ class SfPropertyView extends PropertyViewElement {
         return {payload: {...payload, client_key: clientKey}, clientKey};
     }
 
-    // A save raised and marked as on its way until its answer (or none) is
-    // back: a press of the same save meanwhile sends nothing (the busy guard,
-    // js/client-key.js).
-    async _raiseSave(intent, payload, options) {
-        const done = this.saveKeys.begin(intent, payload);
-        try {
-            return await this._raise(intent, payload, options);
-        } finally {
+    // A write raised and marked as on its way until the port's promise is
+    // settled: its button shows the Framework's loading, and a press meanwhile
+    // sends nothing (the busy guard, js/client-key.js).
+    _raiseSave(intent, payload, options) {
+        const done = this.saveKeys.begin(intent);
+        this.requestComponentUpdate("saving");
+        this._saving = this._raise(intent, payload, options).finally(() => {
             done();
+            this.requestComponentUpdate("saving");
+        });
+        return this._saving;
+    }
+
+    // The person let go of the write on its way (Cancel, closing, another
+    // record, another port): the button is theirs again. What the answer says
+    // when it comes is taken into the record, never into what is edited then.
+    _releaseSave() {
+        if (this.saveKeys.release()) this.requestComponentUpdate("saving");
+    }
+
+    // What the surface holds that this save did not carry: an entry changed
+    // while the save was on its way, and one put back to what the record held
+    // before it. Read before the record is replaced.
+    _entriesSince(sent, kept) {
+        if (kept) this._commitTyping();
+        const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+        const left = new Map([...this.changed].filter(([key, value]) => !sent.has(key) || !same(value, sent.get(key))));
+        if (kept) for (const key of sent.keys()) {
+            const field = this.changed.has(key) ? null : this.fieldAt(key)?.field;
+            if (field && Object.hasOwn(field, "value")) left.set(key, field.value ?? null);
         }
+        return left;
+    }
+
+    // The save applied: only the later entries stay, with what is wrong in them.
+    _keepEntries(left) {
+        this.changed = new Map(left);
+        for (const key of [...this.inputErrors.keys()]) {
+            if (left.has(key)) continue;
+            this.inputErrors.delete(key);
+            this.controlErrors.delete(key);
+        }
+        this.errors.clear();
+        this.conflict = null;
+    }
+
+    // A save let go of was not made: nothing to say over what is edited now.
+    _saveLetGo(answer) {
+        if (this.getAttribute("data-state") === "error" && this.record) this._setState("ready");
+        return answer;
+    }
+
+    // A loading button is off and loses the focus; it gets it back unless
+    // something else took it.
+    _focusSaveAgain() {
+        this._focusSwitchAfterRender = {save: this.editing && !this.openAll ? this.editing.group : null};
+        this.requestComponentUpdate("switch");
     }
 
     async saveGroup({confirm = null} = {}) {
         if (this.openAll) return this.saveAll({confirm});
+        // Before anything moves: a held press must not make the answer on its
+        // way stale, nor say what is wrong in what is typed meanwhile.
+        if (this.saveKeys.pending()) return null;
         // A short field's window saves as its group does, with its one value.
         const target = this.editing ?? this.quick;
         if (!target) return null;
@@ -4861,31 +4948,38 @@ class SfPropertyView extends PropertyViewElement {
             ...reasonPayload,
             ...(confirm ? {confirm} : {}),
         };
-        // A press while this same save is on its way sends nothing: a double
-        // click or Enter twice is one request, and the first answer is kept.
-        if (this.saveKeys.pending("group.save", request)) return null;
         this.confirmation = null;
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey("group.save", request);
+        const sent = new Map(this.changed);
+        const releases = this.saveKeys.releases;
         const answer = await this._raiseSave("group.save", payload, {stale: () => epoch !== this.epoch});
         if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
+        const kept = this.saveKeys.releases === releases;
+        if (!kept && answer.answer !== "applied") return this._saveLetGo(answer);
         if (this._askedToConfirm(answer)) return answer;
         if (this._refusedForReason(answer)) return answer;
         if (answer.answer === "applied") {
-            this._resetReason();
+            const left = this._entriesSince(sent, kept);
+            if (kept) this._resetReason();
             this.record = answer.record ? {...answer.record, revision: answer.revision ?? answer.record.revision}
                 : {...this.record, revision: answer.revision ?? this.record?.revision ?? null};
             this._takeSections(this.record);
             const written = Object.keys(values);
-            if (this.quick) this._quickPopover(this.quick.key)?.close?.();
-            this.editing = null;
-            this.quick = null;
-            this.formEdit = null;
-            this.changed.clear();
-            this._clearInputs();
-            this.errors.clear();
-            this.conflict = null;
+            if (kept) {
+                this._keepEntries(left);
+                // Something was entered meanwhile: the edit stays open with it.
+                if (!left.size) {
+                    if (this.quick) this._quickPopover(this.quick.key)?.close?.();
+                    this.editing = null;
+                    this.quick = null;
+                    this.formEdit = null;
+                } else if (this.formEdit) {
+                    this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+                    this._keepFormEntries();
+                }
+            }
             this._setState("ready");
             this.markSaved(written);
             this.announceSaved(answer);
@@ -4900,6 +4994,7 @@ class SfPropertyView extends PropertyViewElement {
             // show the newer object would be the component deciding for them.
             this.conflict = answer.message || this.conflictText;
             this.requestComponentUpdate("conflict");
+            this._focusSaveAgain();
             await this._rereadAfterConflict(answer);
             return answer;
         }
@@ -4915,6 +5010,7 @@ class SfPropertyView extends PropertyViewElement {
             const form = this.formEdit ? this._formOf(target.group) : null;
             if (form?.setErrors) form.setErrors({errors: Object.fromEntries(this.errors)});
             else this._focusErrorsAfterRender = this.errors.size > 0;
+            if (!this.errors.size) this._focusSaveAgain();
             this.requestComponentUpdate("errors");
             return answer;
         }
@@ -4925,6 +5021,7 @@ class SfPropertyView extends PropertyViewElement {
     // (record.create), an edit saves every changed field as one revision
     // (record.save), port 1.12.0.
     async saveAll({confirm = null} = {}) {
+        if (this.saveKeys.pending()) return null;
         const missing = this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
         if (this.mode !== "create" && this.changed.size === 0) return null;
@@ -4947,33 +5044,39 @@ class SfPropertyView extends PropertyViewElement {
                 ...reasonPayload,
                 ...(confirm ? {confirm} : {}),
             };
-        // A press while this same save is on its way sends nothing (as above).
-        if (this.saveKeys.pending(intent, request)) return null;
         this.confirmation = null;
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey(intent, request);
+        const sent = new Map(this.changed);
+        const releases = this.saveKeys.releases;
         const answer = await this._raiseSave(intent, payload, {stale: () => epoch !== this.epoch});
         if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
+        const kept = this.saveKeys.releases === releases;
+        if (!kept && answer.answer !== "applied") return this._saveLetGo(answer);
         // A create is not confirmed: record.create carries no digest.
         if (!creating && this._askedToConfirm(answer)) return answer;
         if (!creating && this._refusedForReason(answer)) return answer;
         if (answer.answer === "applied") {
-            this._resetReason();
             const written = Object.keys(values);
-            this.changed.clear();
-            this._clearInputs();
-            this.errors.clear();
-            this.conflict = null;
-            if (this.editAll) {
-                this.editAll = false;
-                this.markSaved(written);
+            const left = this._entriesSince(sent, kept);
+            if (kept) {
+                this._resetReason();
+                this._keepEntries(left);
+                // Something was entered meanwhile: the edit stays open with it.
+                if (this.editAll) {
+                    this.editAll = left.size > 0;
+                    this.markSaved(written);
+                }
             }
             if (creating) {
                 const id = answer.record_id ?? answer.record?.record_id ?? null;
                 this.dispatchEvent(new CustomEvent("sf-view-properties-created", {
                     bubbles: true, composed: true, detail: {record_id: id, collection: this.collection || null},
                 }));
+                // Let go of, and another record is typed in here by now: the
+                // page is told, what is typed stays.
+                if (!kept && left.size) return answer;
                 // The new object is shown as any object is: read, with what
                 // this person may do with it.
                 if (id !== null) {
@@ -4993,6 +5096,18 @@ class SfPropertyView extends PropertyViewElement {
                     } else {
                         await this.load("created");
                     }
+                    // What was entered while the create was on its way is an
+                    // unsaved edit of the new record (record-id dropped it).
+                    if (left.size && this.recordId === String(id)) {
+                        this._keepEntries(left);
+                        this.editAll = true;
+                        // What this person may do with it comes with the read
+                        // still on its way, or has come: without the right to
+                        // edit there is nowhere to show the entry.
+                        if (answer.record) this._carriedOver = true;
+                        else if (!this.mayEdit) this._dropEntries();
+                        this.requestComponentUpdate("editing");
+                    }
                 }
                 return answer;
             }
@@ -5008,12 +5123,14 @@ class SfPropertyView extends PropertyViewElement {
             // fix of simai/ui-pro sf-view-properties 1.23.8, 316ee37).
             this.conflict = answer.message || this.conflictText;
             this.requestComponentUpdate("conflict");
+            this._focusSaveAgain();
             if (!creating) await this._rereadAfterConflict(answer);
             return answer;
         }
         if (answer.answer === "refused") {
             this._takeRefusal(answer);
             this._focusErrorsAfterRender = this.errors.size > 0;
+            if (!this.errors.size) this._focusSaveAgain();
             this.requestComponentUpdate("errors");
             return answer;
         }
@@ -5030,6 +5147,7 @@ class SfPropertyView extends PropertyViewElement {
         this._setState("error", words);
         this.message = "";
         this.conflict = words;
+        this._focusSaveAgain();
         return answer;
     }
 
@@ -5191,7 +5309,7 @@ class SfPropertyView extends PropertyViewElement {
             answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
         this.conflict = this.reasonOffered ? null : words;
         if (this.reasonOffered) this._showReasonError(words);
-        else this.requestComponentUpdate("conflict");
+        else this._focusSaveAgain();
         return true;
     }
 

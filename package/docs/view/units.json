@@ -1067,6 +1067,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.42.0",
+      "recorded_on": "2026-12-24",
+      "change": "minor",
+      "consumer": "A host's raise() must settle its promise: the card no longer lets a press through after 10 seconds. A save is busy until the port answers: «Сохранить», «Создать» and the window of one value show sf-button loading, a group's sf-form is busy, and no second press is sent, whatever was edited meanwhile; record.delete is held the same way, with the loading on the «⋯». A refusal, a conflict, unavailable and a thrown raise give the button back. For a host that never answers the person lets go with «Отмена», by closing or by another record, the page with setHostPort; the late answer goes into the record, not into what is edited then. Entries made while a save is on its way were wiped by its answer; they stay, unsaved, with the edit open (after a create, as an edit of the new record). The answer of a delete no longer closes the card when another record stands in it.",
+      "summary": "js/client-key.js begin, pending, intent, release (SAVE_PENDING_HOLD is gone); index.js _raiseSave, _releaseSave, _entriesSince, _keepEntries, _saveLetGo, _saveOrWait, _focusSaveAgain, _commitTyping, saveGroup, saveAll, _raiseDelete; default.js loading and busy. Contract test and probe property-view-save-busy.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.41.2",
       "recorded_on": "2026-12-24",
       "change": "patch",

@@ -21,10 +21,12 @@
 // client key: a press again after a lost answer may come back through the
 // host's confirmation, and the owner of the data still checks the revision.
 //
-// A press while the same save is still on its way sends nothing (the busy
-// guard): a double click or Enter twice is one request. A host that never
-// answers does not hold the button for ever: after SAVE_PENDING_HOLD a press
-// goes again, with the same client key.
+// A press while a write is still on its way sends nothing, whatever was edited
+// meanwhile (the busy guard): a double click or Enter twice is one request. It
+// holds until the promise raise() gave is settled, with no clock of its own: a
+// press let through after ten seconds made a second record in a slow host. The
+// port answers every intent, and a broken connection rejects. For a host that
+// never does, the person lets go (release): Cancel, closing, another record.
 //
 // Plain functions and one small class, no rendering, so the unit test runs them
 // without a DOM.
@@ -33,9 +35,6 @@ export const CLIENT_KEY_PATTERN = /^[0-9a-f]{32}$/u;
 
 // The intents that carry a client key.
 export const CLIENT_KEY_INTENTS = Object.freeze(["record.create", "record.save", "group.save"]);
-
-// How long a save on its way holds a press of the same save back, in ms.
-export const SAVE_PENDING_HOLD = 10000;
 
 // The answers that say what happened. `unavailable`, a thrown host and an
 // answer that never came leave the outcome unknown.
@@ -66,11 +65,13 @@ export function clientKeyFingerprint(intent, payload = {}) {
 }
 
 export class SaveKeys {
-    constructor({random = globalThis.crypto, now = () => Date.now()} = {}) {
+    constructor({random = globalThis.crypto} = {}) {
         this.random = random;
-        this.now = now;
         this.current = null;
         this.sending = null;
+        // How many writes were let go before their answer: a write that sees
+        // it grown is no longer the one the surface waits for.
+        this.releases = 0;
     }
 
     // The client key for this save: the open one when the same save is sent
@@ -98,20 +99,30 @@ export class SaveKeys {
     }
 
     // The busy guard, for every host edition (a 1.23.0 host gets no key, and
-    // a double click wrote twice there too). `begin` marks a save as on its
-    // way and returns the function that ends it; `pending` says whether this
-    // same save is on its way and younger than SAVE_PENDING_HOLD.
-    begin(intent, payload) {
-        const mark = {fingerprint: clientKeyFingerprint(intent, payload), since: this.now()};
+    // a double click wrote twice there too). `begin` marks a write (a save or
+    // record.delete) as on its way and returns the function that ends it.
+    begin(intent) {
+        const mark = {intent: String(intent)};
         this.sending = mark;
         return () => {
             if (this.sending === mark) this.sending = null;
         };
     }
 
-    pending(intent, payload) {
+    // Whether a write is on its way; `intent` names it, "" for none.
+    pending() {
+        return this.sending !== null;
+    }
+
+    get intent() {
+        return this.sending?.intent ?? "";
+    }
+
+    // The person let go of the write on its way.
+    release() {
         if (!this.sending) return false;
-        if (this.now() - this.sending.since >= SAVE_PENDING_HOLD) return false;
-        return this.sending.fingerprint === clientKeyFingerprint(intent, payload);
+        this.sending = null;
+        this.releases += 1;
+        return true;
     }
 }

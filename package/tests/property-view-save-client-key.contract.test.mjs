@@ -15,7 +15,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const view = read('src/smart/view-properties/index.js');
-const {CLIENT_KEY_INTENTS, CLIENT_KEY_PATTERN, SAVE_PENDING_HOLD, SaveKeys, clientKeyFingerprint, newClientKey} = await import(
+const {CLIENT_KEY_INTENTS, CLIENT_KEY_PATTERN, SaveKeys, clientKeyFingerprint, newClientKey} = await import(
   pathToFileURL(resolve(root, 'src/smart/view-properties/js/client-key.js')).href);
 
 const group = (values, extra = {}) => ({record_id: 'r-1', collection: 'clients', section: 'main', group: 'about', values, revision: '8', ...extra});
@@ -73,34 +73,29 @@ for (const [intent, payload] of [['record.create', create], ['record.save', reco
     }
   });
 
-  test(`${intent}: a press of the same save while it is on its way is held back`, () => {
-    let clock = 1000;
-    const keys = new SaveKeys({now: () => clock});
-    assert.equal(keys.pending(intent, payload({title: 'A'})), false);
-    const done = keys.begin(intent, {...payload({title: 'A'}), client_key: 'f'.repeat(32)});
-    // The client key, the revision and a confirmation are not part of the save.
-    assert.equal(keys.pending(intent, payload({title: 'A'})), true);
-    assert.equal(keys.pending(intent, {...payload({title: 'A'}), revision: '9', confirm: 'digest'}), true);
-    // Another save is not held back.
-    assert.equal(keys.pending(intent, payload({title: 'B'})), false);
-    // A host that never answers holds the press no longer than the hold.
-    clock += SAVE_PENDING_HOLD - 1;
-    assert.equal(keys.pending(intent, payload({title: 'A'})), true);
-    clock += 1;
-    assert.equal(keys.pending(intent, payload({title: 'A'})), false);
-    clock = 1000;
+  test(`${intent}: a press while a write is on its way is held back until its promise is settled`, () => {
+    const keys = new SaveKeys();
+    assert.equal(keys.pending(), false);
+    const done = keys.begin(intent);
+    assert.equal(keys.pending(), true, 'whatever is sent: no values, no clock');
+    assert.equal(keys.intent, intent);
     done();
-    assert.equal(keys.pending(intent, payload({title: 'A'})), false);
+    assert.equal(keys.pending(), false);
+    assert.equal(keys.intent, '');
   });
 }
 
-test('the hold is 10 seconds, and an older save ending does not free a newer one', () => {
-  assert.equal(SAVE_PENDING_HOLD, 10000);
-  const keys = new SaveKeys({now: () => 0});
-  const first = keys.begin('group.save', group({a: 1}));
-  keys.begin('group.save', group({a: 2}));
+test('the hold has no clock; the person lets go, and the write let go of does not free a newer one', () => {
+  const code = read('src/smart/view-properties/js/client-key.js');
+  assert.doesNotMatch(code, /SAVE_PENDING_HOLD|Date\.now|setTimeout/u);
+  const keys = new SaveKeys();
+  assert.equal(keys.release(), false, 'nothing to let go of');
+  const first = keys.begin('group.save');
+  assert.equal(keys.release(), true);
+  assert.deepEqual([keys.pending(), keys.releases], [false, 1]);
+  keys.begin('group.save');
   first();
-  assert.equal(keys.pending('group.save', group({a: 2})), true);
+  assert.equal(keys.pending(), true);
 });
 
 test('the order of keys is not a change; the place, the intent and the reason are', () => {
@@ -133,15 +128,15 @@ test('the card sends client_key on the three saves, from port 1.24.0 only, and h
   const helper = view.slice(view.indexOf('    _withClientKey(intent, payload) {'), view.indexOf('    async saveGroup('));
   assert.match(helper, /if \(!versionAtLeast\(this\.hostPort\?\.version, "1\.24\.0"\)\) return \{payload, clientKey: null\};/u);
   assert.match(helper, /return \{payload: \{\.\.\.payload, client_key: clientKey\}, clientKey\};/u);
-  assert.match(helper, /async _raiseSave\(intent, payload, options\) \{\n\s+const done = this\.saveKeys\.begin\(intent, payload\);\n\s+try \{\n\s+return await this\._raise\(intent, payload, options\);\n\s+\} finally \{\n\s+done\(\);/u);
+  assert.match(helper, /const done = this\.saveKeys\.begin\(intent\);[\s\S]*?this\._raise\(intent, payload, options\)\.finally\(\(\) => \{\n\s+done\(\);/u);
   const saveGroup = view.slice(view.indexOf('    async saveGroup('), view.indexOf('    async saveAll('));
   // The guard comes before the epoch moves: a held press must not make the
   // answer on its way stale.
-  assert.match(saveGroup, /if \(this\.saveKeys\.pending\("group\.save", request\)\) return null;\n\s+this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\("group\.save", request\);/u);
+  assert.match(saveGroup, /if \(this\.saveKeys\.pending\(\)\) return null;[\s\S]*?this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\("group\.save", request\);/u);
   assert.match(saveGroup, /await this\._raiseSave\("group\.save", payload,[^\n]*\n\s+if \(clientKey\) this\.saveKeys\.settle\(clientKey, answer\);/u);
   const saveAll = view.slice(view.indexOf('    async saveAll('), view.indexOf('    _askedToConfirm('));
   assert.match(saveAll, /const intent = creating \? "record\.create" : "record\.save";/u);
-  assert.match(saveAll, /if \(this\.saveKeys\.pending\(intent, request\)\) return null;\n\s+this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\(intent, request\);/u);
+  assert.match(saveAll, /if \(this\.saveKeys\.pending\(\)\) return null;[\s\S]*?this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\(intent, request\);/u);
   assert.match(saveAll, /await this\._raiseSave\(intent, payload,[^\n]*\n\s+if \(clientKey\) this\.saveKeys\.settle\(clientKey, answer\);/u);
   const change = view.slice(view.indexOf('    changeField(field, value) {'), view.indexOf('    _clearInputs() {'));
   assert.match(change, /this\.saveKeys\.forget\(\);/u);

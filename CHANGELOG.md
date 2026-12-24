@@ -73,6 +73,14 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   `reason_invalid`) by a host that does not announce `change-reason` says the
   host's words beside Save; nothing was shown, for the card has no field for a
   reason then (Larena). What was typed stays. Probe `property-view-save-answer`.
+- `sf-view-properties` 1.42.0: «Сохранить», «Создать» and «Удалить» are busy
+  until the port answers (Larena). The buttons show the Framework's loading, and a
+  second press sends nothing, also after ten seconds and after a field was
+  edited; it went again then and could make a second record. A refusal and a
+  broken connection give the button back; «Отмена», closing or another record
+  lets go of a host that never answers. What is entered while the save is on its
+  way is no longer wiped by its answer. A host's `raise()` must settle its
+  promise. Contract test and probe `property-view-save-busy`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).
