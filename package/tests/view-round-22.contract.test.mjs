@@ -24,5 +24,6 @@ test('VL-37: every measuring moment holds the table height and lets it go', () =
 
 test('the head line\'s last icon button keeps its hit area inside the record', () => {
   const css = read('src/smart/view-properties/js/templates/default.css');
-  assert.match(css, /\.sf-property-view-head-line-end > :last-child > \.sf-icon-button::after,\n\s+\.sf-property-view-head-line-end > \.sf-icon-button:last-child::after \{\n\s+inset-inline-end: calc\(var\(--sf-px\) \* 0\);\n\s+inset-inline-start: min\(calc\(var\(--sf-px\) \* 0\), calc\(100% - var\(--sf-hit--touch\)\)\);/u);
+// One rule for every row at the card's edge since 1.45.2 (property-view-menu-touch).
+  assert.match(css, /:is\(\.sf-property-view-head-line-end, [^{]*> :is\(:last-child, [^{]*> \.sf-icon-button[^{]*::after,\n[^{]*\.sf-property-view-head-line-end, [^{]*> \.sf-icon-button:last-child[^{]*::after \{\n\s+inset-inline-end: calc\(var\(--sf-px\) \* 0\);\n\s+inset-inline-start: min\(calc\(var\(--sf-px\) \* 0\), calc\(100% - var\(--sf-hit--touch\)\)\);/u);
 });

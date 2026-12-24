@@ -155,6 +155,10 @@ pair; no port change. Evidence: ui-control
   below the edge, so a refusal could go unseen or be cut. The page moves just
   enough to show them; a wrong field in focus keeps the screen. Contract test and
   probe `property-view-save-answer`.
+- `sf-view-properties` 1.45.2: on a touch screen the card no longer scrolls sideways
+  by 4 px (366 in 362 at 390; Larena, «Настройки места»). The touch area of the «⋯»
+  reached past the card's edge. It lies inside now and keeps its 44; the button stands
+  where it stood. Probe and contract test `property-view-menu-touch`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

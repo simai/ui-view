@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.45.1",
+  "version": "1.45.2",
   "x-history": [
+    {
+      "version": "1.45.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-24",
+      "consumer": "On a touch screen a record card in place is no longer 4 px wider than its room: the touch area of the «⋯» (the Framework's 44 around an icon button) reached past the card's edge, so the card could be dragged sideways. The area lies inside the card, still 44, in every row the menu stands in at that edge. The button and the look are the same. Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.45.1",
       "kind": "patch",
@@ -3037,6 +3044,13 @@
           "to": "1.45.1",
           "changes": [
             "index.js _showSaveWords, _wordsShown in the after-render hook. Contract test and probe property-view-save-answer."
+          ]
+        },
+        {
+          "from": "1.45.1",
+          "to": "1.45.2",
+          "changes": [
+            "js/templates/default.css: the ::after of the last icon button of .sf-property-view-host-actions and .sf-property-view-history-head, as of .sf-property-view-head-line-end since view round 22; with a hidden host menu box after it too; not on the loading layer. Probe and contract test property-view-menu-touch."
           ]
         }
       ]

@@ -1094,6 +1094,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.45.2",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "On a touch screen a record card in place is no longer 4 px wider than its room: the touch area of the «⋯» (the Framework's 44 around an icon button) reached past the card's edge, so the card could be dragged sideways. The area lies inside the card, still 44, in every row the menu stands in at that edge. The button and the look are the same. Nothing to change for a host.",
+      "summary": "js/templates/default.css: the ::after of the last icon button of .sf-property-view-host-actions and .sf-property-view-history-head, as of .sf-property-view-head-line-end since view round 22; with a hidden host menu box after it too; not on the loading layer. Probe and contract test property-view-menu-touch.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.45.1",
       "recorded_on": "2026-12-24",
       "change": "patch",
