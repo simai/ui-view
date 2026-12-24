@@ -324,8 +324,10 @@ entries that are not values yet, raises nothing: each field says what is wrong
 field; the focus goes to the summary, or to the one field when only one is
 wrong. A field's error is said once (since 1.40.2): by its control, or, where
 no control says errors (a checklist, rows), by the card's line in the same
-place and look. A refusal no field can say -- the save as a whole, a field the
-record does not show -- stands beside Save. `saveGroup()` and `saveAll()` answer `{answer: "refused", reason:
+place and look. A refusal no field can say stands in words beside Save: the
+save as a whole, and, since 1.40.4, a field the card does not draw (before, it
+was only counted there). A field drawn in another section or group is named there
+by its label. `saveGroup()` and `saveAll()` answer `{answer: "refused", reason:
 "required" | "input_invalid", errors}`. The host still validates what it
 receives.
 

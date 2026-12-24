@@ -18,8 +18,41 @@ up). Each component.json says the same under `x-decisions`
 
 ## Unreleased, the round after 1.28.4
 
-Over the round 1.28.4 below, the same pair; no port change. Evidence:
-ui-control `control/evidence/2026-12-24-view-next-round`.
+Over view 1.28.4 below (`release/view-1.28.4`, tag view-09476f4276ec), the same
+pair; no port change. Evidence: ui-control
+`control/evidence/2026-12-24-view-next-round`.
+
+### What a host must know before it updates
+
+- **`sf-view-open` comes after the record card agrees.** With `record-card`, a press
+  on another record while the card holds unsaved entries or a save on its way
+  raises the event only when the person may leave; if they stay, or the save is
+  refused, it is not raised. It came at the press before. A page that follows the
+  open record by this event needs no change.
+- **A page that opens a record through the list asks the card too**: `openRecord()`
+  of `sf-view-board` and `sf-view-calendar`, `requestActionIntent("view", …)` of
+  `sf-view-table`. They cannot tell a script from a press. Not asked: the page
+  that writes `record-id` on the card itself, and `openRecord(id)` of
+  `sf-view-cards`.
+- **An edited amount with its currency was never sent from the table's cell window
+  in view 1.9.0 to 1.28.4.** The window closed, nothing was raised and no error was
+  shown, so people may believe such edits were saved. Only a table with
+  `inline-edit` whose records list a money field in `editable`; the record card is
+  not affected. From this round `cell-set` arrives for them.
+- **The promise a port's `raise()` gives must settle.** A save is busy until it
+  does; the 10-second limit after which a press went again is gone.
+- **`sf-view-properties-close` waits for a save on its way** and comes with
+  `unsaved_fields` 0 once it applies; it does not come if the save is refused.
+
+### Known behaviour
+
+- A new view saved from the views list is not opened: the view it was made from
+  stays open, and the next «Сохранить» writes into that one. So it has been since
+  the list head has views. A new saved filter does become the open one.
+- A host that gives its saved filters or views no revisions, or keeps the open
+  view without naming it in `echo.view`: as in 1.28.4 below.
+
+### Changes by component
 
 - `sf-view` 1.53.9, `sf-view-board` 1.6.0, `sf-view-calendar` 1.4.0: a query the
   host refuses leaves no record of the last answer on the board and the
