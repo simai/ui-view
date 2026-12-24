@@ -116,7 +116,7 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
   const state = (page) => page.evaluate(() => ({sent: window.sent.length, closes: window.closes.length, unsaved: window.closes.at(-1)?.unsaved_fields ?? null}));
   const reply = async (page, how) => { await page.evaluate((how) => { window.reply(how); }, how); await page.waitForTimeout(700); };
   const QUESTION = '[data-leaving="true"]';
-  const CROSS = '.sf-property-view-head [data-action="close"]';
+  const CROSS = '.sf-property-view-head [data-action="close"] button';
   // How each surface is opened, its field and its Save.
   const FORMS = {
     group: {attributes: {edit: 'group'}, open: (page) => press(page, '[data-group="g"] [data-action="edit"], [data-action="edit"][data-group="g"]'), field: '[data-group="g"] [data-key="name"] input', save: '.sf-form-submit button'},
