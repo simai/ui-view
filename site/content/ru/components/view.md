@@ -5,7 +5,7 @@ profile: reference
 
 # Представление данных
 
-:badge[sf-view]{variant=main scheme=on-surface size=1} :badge[Версия 1.52.0]{variant=tonal scheme=neutral size=1}
+:badge[sf-view]{variant=main scheme=on-surface size=1} :badge[Версия 1.53.8]{variant=tonal scheme=neutral size=1}
 
 Представление данных связывает таблицу с приложением. Компонент не хранит данные: когда человек ищет, сортирует, листает страницы или нажимает действие, он передаёт приложению намерение — например `query.change`, — а приложение отвечает записями. Ответ компонент передаёт таблице `sf-view-table` и строке страниц `sf-pagination`.
 
@@ -50,15 +50,15 @@ profile: reference
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-bd27b4d12d83` (версия 1.28.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-09476f4276ec` (версия 1.28.4) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view>` |
 | Назначение | Представление данных под управлением элемента: панель инструментов, содержимое и пагинация вокруг отдельного порта данных. |
-| Контракт | `smart.view`, версия `1.51.3` |
+| Контракт | `smart.view`, версия `1.53.8` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
-| Порт | `simai.dataview-port`, версии с `1.0.0` по `1.17.0` |
+| Порт | `simai.dataview-port`, версии с `1.0.0` по `1.18.0` |
 
 ### Атрибуты
 
@@ -127,7 +127,7 @@ profile: reference
 - `sf-view-save` — `detail`: `{ kind?, key: string, label: string, revision?: string|integer, roles?: object }`. Страница поднимает его на представлении, чтобы сохранить общее представление (словарь 1.1.5 §9 save, kind view; порт 1.1.0 и новее): представление отправляет `view.save_shared` с ключом и подписью из `detail`. `detail` другого вида представлению не адресован и не трогается. Прежнее имя `sf-view-saved-view-intent` (и `sf-data-view-saved-view-intent`) ещё слышно до 2027-01-01 и отмечается в `SF.deprecations`.
 - `sf-table-action-intent` — `detail`: `{ action_id: string, record_ids: array }`. Событие таблицы, которое слушает представление: в его таблице выбрано действие над строкой или групповое действие. Представление проверяет, что строка его разрешает, и отправляет record.open (view), record.mutate (одна строка) или bulk.apply_selected с ревизиями записей; перенос и создание в дереве открывают окно переноса или view.create_record.
 - `sf-table-column-settings-change` — `detail`: `{ reason: string, columnSettings: object, tableSettingsKey: string, target?: string, base_revision?: string|number }`. Событие таблицы, которое слушает представление: человек изменил ширину колонки, переставил, закрепил или скрыл её. Представление записывает это в личный слой человека (settings.save_personal): выбора слоя таблица не предлагает, и таблица, которую оно рисует, не передаёт target. Общий слой записывает код страницы через saveColumnSettings(settings, {shared: true}).
-- `sf-table-column-settings-reset` — `detail`: `{ target: string, tableSettingsKey: string|null }`. Событие таблицы, которое слушает представление: человек попросил вернуть колонки по умолчанию. Представление вызывает resetColumnSettings — пустой личный слой, записанный против его ревизии; значения по умолчанию даёт хост.
+- `sf-table-column-settings-reset` — `detail`: `{ target: string, tableSettingsKey: string|null, reason?: string }`. Событие таблицы, которое слушает представление: человек попросил вернуть колонки по умолчанию. Представление вызывает resetColumnSettings — пустой личный слой, записанный против его ревизии; значения по умолчанию даёт хост.
 - `sf-table-create-intent` — `detail`: `{ item: string|null }`. Событие таблицы, которое слушает представление: нажата кнопка создания или пункт её меню. Представление отправляет view.create_record с detail в том виде, в каком он пришёл.
 - `sf-table-query-intent` — `detail`: `{ reason, context: object, sequence: integer }`. Событие таблицы, которое слушает представление: изменился входной порт контекста его таблицы. Представление не берёт номер последовательности таблицы и перечитывает список своим query.change.
 - `sf-table-template-delete` — `detail`: `{ key: string }`. Событие таблицы, которое слушает представление: на вкладке «Представления» удалено сохранённое представление, по одному событию на каждое. Представление отправляет view.delete с ключом.
@@ -185,7 +185,7 @@ profile: reference
 
 ## Источник
 
-- `simai/ui-view@bd27b4d12d83:package/src/smart/view`
+- `simai/ui-view@09476f4276ec:package/src/smart/view`
 
 ## См. также
 

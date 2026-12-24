@@ -26,14 +26,14 @@ Loader сам находит набор, загружает его правил�
 jsDelivr.
 
 <!-- release:compat -->
-Версия 1.28.1 (выпуск `view-48b890fab0ed`) собрана над выпуском SIMAI Framework `ui-1528362d8563` (npm `@simai-studio/ui@5.20261204.638`) и работает с `core.runtime` 1.69.0 или новее.
+Версия 1.28.4 (выпуск `view-09476f4276ec`) собрана над выпуском SIMAI Framework `ui-1528362d8563` (npm `@simai-studio/ui@5.20261204.638`) и работает с `core.runtime` 1.69.0 или новее.
 <!-- /release:compat -->
 
 Ссылка на выпуск закрепляет Core и набор вместе:
 
 <!-- release:cdn-pinned -->
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.28.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.28.4"></script>
 ```
 <!-- /release:cdn-pinned -->
 
@@ -47,7 +47,7 @@ jsDelivr.
 <script>
   window.SF_BOOT_CONFIG = {
     packages: {
-      view: {base: '/assets/ui-view/smart', version: '1.28.1'}
+      view: {base: '/assets/ui-view/smart', version: '1.28.4'}
     }
   };
 </script>
@@ -77,7 +77,7 @@ jsDelivr.
 
 <!-- release:npm -->
 ```bash
-npm install @simai-studio/view@1.28.1 @simai-studio/ui@5.20261204.638
+npm install @simai-studio/view@1.28.4 @simai-studio/ui@5.20261204.638
 ```
 <!-- /release:npm -->
 
@@ -95,6 +95,9 @@ npm install @simai-studio/view@1.28.1 @simai-studio/ui@5.20261204.638
 <!-- release:versions -->
 | Набор | Выпуск | Собран над SIMAI Framework | Нужен Core |
 |:---|:---|:---|:---|
+| 1.28.4 | `view-09476f4276ec` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.28.3 | `view-6bbc07a96dd2` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
+| 1.28.2 | `view-56b41129e943` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
 | 1.28.1 | `view-48b890fab0ed` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
 | 1.28.0 | `view-bd27b4d12d83` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
 | 1.27.1 | `view-63bb9e2a06d7` | `ui-1528362d8563` | `core.runtime` 1.69.0 или новее |
