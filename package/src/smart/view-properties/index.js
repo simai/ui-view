@@ -592,7 +592,7 @@ class SfPropertyView extends PropertyViewElement {
         // (C159 (6)): {kind: close|step, reason|direction} until answered.
         this.leaveAsk = null;
         // The way out taken while a save is on its way: {kind: close|step|
-        // switch|quick, …}, gone on with once the save applies, forgotten when
+        // switch|quick|record, …}, gone on with once the save applies, forgotten when
         // it does not. The entries that save carries, as they were sent.
         this.leaving = null;
         this._leaveAt = 0;
@@ -3205,6 +3205,11 @@ class SfPropertyView extends PropertyViewElement {
             return null;
         }
         if (ask.kind === "step") return this._emitStep(ask.direction);
+        if (ask.kind === "record") {
+            // The question goes with the focus in it: the new record's title.
+            this._focusAfterStep = true;
+            return ask.go();
+        }
         return this.closePanel(ask.reason, {asked: true});
     }
 
@@ -3234,6 +3239,22 @@ class SfPropertyView extends PropertyViewElement {
         this._commitFocusedEntry();
         if (this._laterFields()) return this._askLeave({kind: "step", direction: dir});
         return this._holdLeave({kind: "step", direction: dir}) ?? this._emitStep(dir);
+    }
+
+    // Another record pressed in the list beside this card (since 1.45.0): sf-view
+    // asks before it opens it, as a step to a neighbour is asked. True: the card
+    // asks the person, or waits for its save, and calls `go` when they may leave;
+    // false: nothing to lose, the list opens it at once. Between the parts of this
+    // set only: a page that writes record-id itself is not held.
+    _leaveFor(id, go) {
+        if (this.hidden || this.getAttribute("open") === "false" || String(id) === String(this.recordId ?? "")) return false;
+        this._commitFocusedEntry();
+        const way = {kind: "record", id: String(id), go};
+        if (this._laterFields()) {
+            this._askLeave(way);
+            return true;
+        }
+        return this._holdLeave(way) !== null;
     }
 
     // ─── Leaving while a save is on its way (since 1.44.0) ─────────────────
@@ -3293,7 +3314,7 @@ class SfPropertyView extends PropertyViewElement {
         const now = Date.now();
         const held = {outcome: "refused", reason: "saving"};
         const was = this.leaving;
-        const again = was?.kind === way.kind && was.direction === way.direction && was.group === way.group;
+        const again = was?.kind === way.kind && was.direction === way.direction && was.group === way.group && was.id === way.id;
         const since = now - this._leaveAt;
         this._leaveAt = now;
         if (again) {
@@ -3319,6 +3340,7 @@ class SfPropertyView extends PropertyViewElement {
         if (answer?.answer !== "applied" || this.unsavedFields || this.conflict || this.confirmation) return;
         if (way.kind === "step") await this._emitStep(way.direction);
         else if (way.kind === "switch") this.editGroup(way.section, way.group, {focus: way.focus});
+        else if (way.kind === "record") way.go();
         else if (way.kind === "close") this.closePanel(way.reason);
     }
 

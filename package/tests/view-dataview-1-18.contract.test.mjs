@@ -112,7 +112,7 @@ test('the version: sf-view 1.53.0 (minor), journalled', () => {
   const component = json('src/smart/view/component.json');
   const manifest = json('src/smart/view/smart.manifest.json');
   // 1.53.1 (desk note N3, view-conflict-n1-n3) moved it on; 1.53.0 stays journalled.
-  assert.match(component.version, /^1\.53\.\d+$/u);
+  assert.match(component.version, /^1\.(?:5[3-9]|[6-9]\d)\.\d+$/u);
   assert.equal(manifest.version, component.version);
   const entry = component['x-history'].find((one) => one.version === '1.53.0');
   assert.deepEqual([entry?.version, entry?.kind], ['1.53.0', 'minor']);

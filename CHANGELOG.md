@@ -110,6 +110,13 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   «Изменить» and the window of one value wait the same way. The same way out taken
   again goes at once, for a host that never answers. Contract test and probe
   `property-view-leave-saving`.
+- `sf-view` 1.54.0, `sf-view-properties` 1.45.0: a press on another record of the
+  list, the cards, the board or the calendar over unsaved work in the card beside
+  them loses nothing any more. It dropped the entries without a word. The card asks
+  its own question, as on a step; Esc keeps the card and the marked row. A save on
+  its way is waited for, and a refusal keeps the card. A page that writes
+  `record-id` itself is not held. Contract test and probe
+  `property-view-leave-saving`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

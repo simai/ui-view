@@ -306,6 +306,9 @@ button back, with the focus if nothing else took it.
   comes after that is not shown.
 - The window of one value pressed away stays until the answer; pressed away again
   it goes. «Отмена» of an edit does not wait: it lets go at once.
+- Another record pressed in the list beside the card (`sf-view` with
+  `record-card`, since 1.45.0) goes by the same rule, and over unsaved entries the
+  card asks as on a step; Esc on the question keeps the card and the marked row.
 - The page's own ways are not held: `open="false"`, another `record-id`, another
   port, the element removed.
 

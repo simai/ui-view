@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.44.0",
+  "version": "1.45.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2314,6 +2314,13 @@
         "changes": [
           "index.js closePanel, step, editGroup, answerLeave, answerSwitch, _saveOrWait, _holdLeave, _leaveOnAnswer, _askLeave, _withdrawAsk, _laterFields, _dropLater, holdQuick, startQuick, saveAll; js/templates/default.js renderQuickValue; docs.md. Contract test and probe property-view-leave-saving."
         ]
+      },
+      {
+        "from": "1.44.0",
+        "to": "1.45.0",
+        "changes": [
+          "index.js _leaveFor (called by sf-view, not for a page), _holdLeave, _leaveOnAnswer, answerLeave; docs.md. Contract test and probe property-view-leave-saving."
+        ]
       }
     ]
   },
@@ -2323,7 +2330,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "6a5a03c67cdf12678191bff85e6e32440153d371b4b2a3dad956e6713098aae8"
+        "sha256": "43d7262080f1933ed4bd1cbc64b1a37a3a096da2e293bea6d8d2f6e50153359f"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2391,7 +2398,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "08d80795f585062a0feba5787bb4e037704f67dc1ea451cd169f8744d43fb898"
+        "sha256": "205de9621705d7d56c33b8651bbbd17432364de94f62eb510cf3bce21c63dc55"
       }
     ],
     "generated_runtime": []

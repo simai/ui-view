@@ -28,7 +28,7 @@ const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
   'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
-  '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)'];
+  '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)', '_leaveFor(id, go)'];
 const Card = new Function('pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
 ${HEADS.filter(has).map(method).join('\n')}
 }`)((_pack, key) => key, structuredClone, class { constructor(name, init) { Object.assign(this, {type: name}, init); } }, {}, () => true, 800, ['1.24.0']);
@@ -322,10 +322,110 @@ test('the page takes the card itself: closed, another record, another port -- no
   assert.equal(gone.closed.length, 1);
 });
 
+// sf-view's own way of opening a record, over the card above.
+const viewSource = readFileSync(resolve(root, 'src/smart/view/index.js'), 'utf8');
+const viewMethod = (name) => {
+  const at = viewSource.search(new RegExp(`\\n    ${name}\\(id, detail[^\\n]*\\{\\n`, 'u'));
+  assert.ok(at >= 0, name);
+  return viewSource.slice(at + 1, viewSource.indexOf('\n    }\n', at) + 6);
+};
+const View = new Function(`return class {\n${viewMethod('_openRecord')}\n}`)();
+const list = (one) => Object.assign(new View(), {recordCard: one, isConnected: true, current: 'r1', raised: [], hosted: [],
+  sfEmit(name, detail) { this.raised.push(detail.id); return !this.refuses; }, _watchHostRecordClose() {}, _raise(intent) { this.hosted.push(intent); },
+  _openBeside(card, id) { this.current = id; card.setAttribute('record-id', id); card.setAttribute('open', 'true'); }});
+const press = (view, id = 'r2', ...rest) => view._openRecord(id, {record_id: id}, ...rest);
+
+test('another record pressed in the list: at once, asked about, or after the save', async () => {
+  for (const form of ['all', 'group']) {
+    const clean = card(form);
+    const at = list(clean);
+    press(at);
+    assert.deepEqual([at.current, at.raised], ['r2', ['r2']], `${form}: nothing unsaved`);
+
+    const dirty = () => { const one = card(form); enter(one, 'name', 'A'); return one; };
+    const stay = dirty();
+    const beside = list(stay);
+    press(beside);
+    assert.deepEqual([stay.leaveAsk?.kind, stay.recordId, beside.current, beside.raised], ['record', 'r1', 'r1', []], form);
+    await stay.answerLeave('stay');
+    assert.deepEqual([stay.leaveAsk, stay.recordId, beside.current, [...stay.changed]], [null, 'r1', 'r1', [['name', 'A']]], form);
+
+    const drop = dirty();
+    const dropped = list(drop);
+    press(dropped);
+    await drop.answerLeave('discard');
+    assert.deepEqual([dropped.current, drop.recordId, drop.sent.length, drop.changed.size], ['r2', 'r2', 0, 0], form);
+
+    const keep = dirty();
+    const kept = list(keep);
+    press(kept);
+    keep.answerLeave('save');
+    await tick();
+    assert.deepEqual([kept.current, keep.sent.length], ['r1', 1], form);
+    keep.waiting[0].answer(stored(keep));
+    await tick();
+    assert.deepEqual([kept.current, keep.recordId, kept.raised], ['r2', 'r2', ['r2']], form);
+
+    const wait = sending(form);
+    const waits = list(wait);
+    press(waits);
+    assert.deepEqual([wait.leaveAsk, waits.current], [null, 'r1'], `${form}: waits`);
+    press(waits, 'r3');
+    wait.waiting[0].answer(stored(wait));
+    await tick();
+    assert.deepEqual([waits.current, waits.raised, wait.sent.length], ['r3', ['r3'], 1], `${form}: the last one pressed`);
+
+    for (const [name, end] of Object.entries(ENDS)) {
+      const refused = sending(form);
+      const stays = list(refused);
+      press(stays);
+      end(refused.waiting[0]);
+      await tick();
+      assert.deepEqual([stays.current, refused.recordId, [...refused.changed]], ['r1', 'r1', [['name', 'A']]], `${form} ${name}`);
+      assert.ok(refused.conflict || refused.confirmation, `${form} ${name}: with the words`);
+    }
+
+    const stuck = sending(form);
+    const silent = list(stuck);
+    press(silent);
+    press(silent);
+    assert.equal(silent.current, 'r1', `${form}: a double click is one press`);
+    await later(1000, async () => { press(silent); });
+    assert.deepEqual([silent.current, stuck.sent.length], ['r2', 1], form);
+  }
+});
+
+test('not held: the same record, a closed card, a script, a page without a card or that takes the opening', () => {
+  const dirty = () => { const one = card('group'); enter(one, 'name', 'A'); return one; };
+  const same = dirty();
+  press(list(same), 'r1');
+  assert.equal(same.leaveAsk, null);
+  const shut = dirty();
+  shut.attributes.set('open', 'false');
+  const closed = list(shut);
+  press(closed);
+  assert.equal(closed.current, 'r2');
+  const script = list(dirty());
+  press(script, 'r2', {}, {ask: false});
+  assert.equal(script.current, 'r2');
+  const bare = list(null);
+  press(bare);
+  assert.deepEqual([bare.raised, bare.hosted], [['r2'], ['record.open']]);
+  const own = list(card('group'));
+  own.refuses = true;
+  press(own);
+  assert.deepEqual([own.current, own.raised], ['r1', ['r2']]);
+  // The cards say who opened: a script is «api».
+  assert.match(readFileSync(resolve(root, 'src/smart/view/js/cards.js'), 'utf8'), /\{ask: detail\.trigger !== "api"\}\)/u);
+});
+
 test('the version, journalled', () => {
   const [component, manifest] = ['component.json', 'smart.manifest.json'].map((name) => JSON.parse(read(name)));
   assert.equal(component['x-history'].find((one) => one.version === '1.44.0')?.kind, 'minor');
   for (const list of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(list.some((one) => one.from === '1.43.1' && one.to === '1.44.0'));
+    assert.ok(list.some((one) => one.from === '1.44.0' && one.to === '1.45.0'));
   }
+  const view = JSON.parse(readFileSync(resolve(root, 'src/smart/view/component.json'), 'utf8'));
+  assert.equal(view['x-history'].find((one) => one.version === '1.54.0')?.kind, 'minor');
 });

@@ -702,7 +702,7 @@ class SfDataView extends DataViewElement {
                 };
                 card.addEventListener("sf-view-properties-state", heard);
             });
-        if (this._cardOpen !== first) this._openRecord(first, {action_id: "view", record_ids: [first], record_id: first});
+        if (this._cardOpen !== first) this._openRecord(first, {action_id: "view", record_ids: [first], record_id: first}, {}, {ask: false});
         await shown;
         return card.configuring ? true : card.startConfiguringView?.() ?? false;
     }
@@ -710,8 +710,12 @@ class SfDataView extends DataViewElement {
     // One way a record of the list opens (vocabulary §5 open {id}).
     // A card that browses its pictures says the one shown (C443): the page
     // that opens the record hears it on sf-view-open {id, picture, picture_src}.
-    _openRecord(id, detail, shown = {}) {
+    // A person's press on another record over unsaved work in that card is the
+    // card's to answer first (since 1.54.0): until it lets go nothing is raised
+    // and the current record stays marked. `ask` false: a script opens it.
+    _openRecord(id, detail, shown = {}, {ask = true} = {}) {
         const card = this.recordCard;
+        if (ask && card?._leaveFor?.(String(id), () => (this.isConnected ? this._openRecord(id, detail, shown, {ask: false}) : null))) return null;
         // Without a card beside the list the page opens the record itself --
         // on sf-view-open (refusing it) or on record.open -- in a panel of its
         // own, whose close is watched for the focus.

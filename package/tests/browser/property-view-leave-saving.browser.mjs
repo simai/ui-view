@@ -13,7 +13,11 @@
 //   closes it, nothing is sent again;
 // - window of one value: a press outside keeps it, a refusal is seen in it, and it
 //   closes with the save;
-// - another group's «Изменить» opens once the save applies.
+// - another group's «Изменить» opens once the save applies;
+// - list (1440, the table, the cards, the board, the calendar with a record card
+//   beside them): another record pressed over an entry: the question, Escape keeps
+//   the card and the marked record, «Отмена» opens the other; over a save on its
+//   way: opened with the answer, not opened after a refusal.
 // 1440 light, 768 dark and 390×844 light, each scene in a fresh page.
 import {createServer} from 'node:http';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -204,6 +208,96 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
     await reply(page, 'applied');
     says('it opens with the answer', await seen(page, '[data-group="h"] [data-key="city"] input').count() === 1);
   });
+}
+for (const layout of ['table', 'cards', 'board', 'calendar']) for (const what of ['clean', 'question', 'applied', 'refused']) {
+  theme = 'light';
+  const page = await browser.newPage({viewport: {width: 1440, height: 900}});
+  page.setDefaultTimeout(15000);
+  const says = (words, ok, got = '') => {
+    checks += 1;
+    if (!ok) failures.push(`list ${layout}, ${what}: ${words}${got === '' ? '' : ` -- ${JSON.stringify(got)}`}`);
+  };
+  page.on('pageerror', (error) => failures.push(`list ${layout}, ${what}: page error ${error.message}`));
+  page.on('console', (message) => { if (message.type() === 'error') failures.push(`list ${layout}, ${what}: console ${message.text().slice(0, 200)}`); });
+  try {
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.evaluate(async (layout) => {
+      document.body.innerHTML = `<sf-view id="v" aria-label="Записи" heading="Записи" head="list" collection="c" layout="${layout}" record-card="card"></sf-view>
+        <sf-view-properties id="card" panel="true" open="false" collection="c" edit="group"></sf-view-properties>`;
+      await window.SF?.Loader?.ensure?.(['sf-view', 'sf-view-properties', 'sf-form']);
+      await Promise.all(['sf-view', 'sf-view-properties'].map((tag) => customElements.whenDefined(tag)));
+      const states = [{value: 'a', label: 'Новый'}, {value: 'b', label: 'Готов'}];
+      const day = new Date().toISOString().slice(0, 10);
+      const rows = [1, 2, 3].map((n) => ({id: `r${n}`, revision: '1', actions: ['view'], title: `Запись ${n}`, status: states[n % 2].value, day}));
+      window.sent = [];
+      window.opened = [];
+      document.addEventListener('sf-view-open', (event) => window.opened.push(event.detail.id));
+      const record = (id, name = '') => ({record_id: id, title: id, revision: '1', actions: ['record.edit'],
+        sections: [{key: 's', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields: [{key: 'name', label: 'Название', propertyType: 'string', value: name}]}]}]});
+      document.getElementById('card').setHostPort({version: '1.24.0', capabilities: [], raise(intent, payload) {
+        if (intent === 'record.load') return Promise.resolve({answer: 'applied', record: record(payload.record_id)});
+        if (!/save/u.test(intent)) return Promise.resolve({answer: 'applied', items: []});
+        return new Promise((done) => { window.sent.push((how) => done(how === 'refused' ? {answer: 'refused', message: 'Не принято'}
+          : {answer: 'applied', record_id: payload.record_id, revision: '2', record: record(payload.record_id, payload.values.name)})); });
+      }});
+      document.getElementById('v').setHostPort({version: '1.18.0', capabilities: ['row-actions'],
+        describe: () => ({fields: [], layouts: ['table', 'cards', 'board', 'calendar'], permissions: {}}),
+        raise(intent, payload = {}) {
+          if (intent !== 'query.change') return Promise.resolve({answer: 'applied'});
+          const data = {columns: [{key: 'title', label: 'Название', role: 'title'}, {key: 'status', label: 'Состояние', property_type: 'choice', options: states}, {key: 'day', label: 'День', property_type: 'date'}],
+            records: rows, total: 3, echo: {filters_chosen: [], filters: {}, search: '', sort: [], page: 1, per_page: 20}, layouts: {board: {lane_field: 'status'}, calendar: {date_field: 'day'}}};
+          if (layout === 'board') data.lanes = states.map((state) => { const own = rows.filter((row) => row.status === state.value); return {...state, key: state.value, records: own, total: own.length}; });
+          return Promise.resolve({answer: 'applied', sequence: payload.sequence, data});
+        }});
+    }, layout);
+    const DRAWN = {table: 'sf-view-table [data-row-id]', cards: '.sf-view-cards__card[data-id]', board: '.sf-view-board__card [data-open]', calendar: '.sf-view-calendar [data-ev]'}[layout];
+    const record = (n) => page.locator(DRAWN, {hasText: `Запись ${n}`}).filter({visible: true}).first();
+    const choose = async (n) => {
+      if (layout === 'table') await record(n).dblclick({position: {x: 80, y: 12}}); else await record(n).click();
+      await page.waitForTimeout(500);
+    };
+    const now = () => page.evaluate(() => ({card: document.getElementById('card').getAttribute('record-id'), marked: document.getElementById('v').current, opened: window.opened.join()}));
+    const on = (state, n, opened) => state.card === `r${n}` && state.marked === `r${n}` && state.opened === opened;
+    const reply = async (how) => { await page.evaluate((how) => { window.sent.at(-1)(how); }, how); await page.waitForTimeout(700); };
+    await record(1).waitFor();
+    await page.waitForTimeout(600);
+    await choose(1);
+    says('the card opens', on(await now(), 1, 'r1'), await now());
+    await page.waitForTimeout(500);
+    if (what === 'clean') {
+      await choose(2);
+      says('nothing unsaved: at once', on(await now(), 2, 'r1,r2'), await now());
+    } else {
+      await page.locator('[data-action="edit"]').filter({visible: true}).first().click();
+      await page.waitForTimeout(400);
+      await page.locator('[data-group="g"] [data-key="name"] input').filter({visible: true}).last().click();
+      await page.keyboard.type('Первое');
+      const question = page.locator('[data-leaving="true"]').filter({visible: true});
+      if (what === 'question') {
+        await choose(2);
+        says('the question', await question.count() === 1);
+        says('nothing moved', on(await now(), 1, 'r1'), await now());
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        says('Escape keeps the card', await question.count() === 0 && on(await now(), 1, 'r1'), await now());
+        await choose(2);
+        await page.locator('[data-action="leave-cancel"]').filter({visible: true}).click();
+        await page.waitForTimeout(700);
+        says('«Отмена» opens the other', on(await now(), 2, 'r1,r2'), await now());
+        says('the focus is not lost', await page.evaluate(() => document.activeElement !== document.body));
+      } else {
+        await page.locator('.sf-form-submit').filter({visible: true}).click();
+        await page.waitForTimeout(200);
+        await choose(2);
+        says('no question, waits', await question.count() === 0 && on(await now(), 1, 'r1'), await now());
+        await reply(what);
+        says(what === 'applied' ? 'opened with the answer' : 'the card stays', what === 'applied' ? on(await now(), 2, 'r1,r2') : on(await now(), 1, 'r1'), await now());
+        if (what === 'refused') says('the words are seen', await page.getByText('Не принято').filter({visible: true}).count() > 0);
+        says('one request', await page.evaluate(() => window.sent.length) === 1);
+      }
+    }
+  } catch (error) { failures.push(`list ${layout}, ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
+  await page.close();
 }
 await browser.close();
 server.close();

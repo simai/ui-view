@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.12",
+  "version": "1.54.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2293,6 +2293,13 @@
         "changes": [
           "The board and the calendar draw the error state of a failed load over held records too."
         ]
+      },
+      {
+        "from": "1.53.12",
+        "to": "1.54.0",
+        "changes": [
+          "index.js _openRecord, openRecordSettings; js/cards.js onCardsEvent; docs.md. Contract test and probe property-view-leave-saving."
+        ]
       }
     ]
   },
@@ -2302,7 +2309,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "ca6cca0b9d1224c508ce3b09d12fb03cd448849f73b669a48652d1bac6fccdba"
+        "sha256": "5a23c6de20923b9dcc75453992e40ff24b7a1248318c892c7306cff38c8ba322"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2310,7 +2317,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "98e5b2f1ecb16b74ea4509b09db138915f656480682e1d0a5a6dab3929e831c9"
+        "sha256": "bae7ed5c9603fee43b6f74dc76fb045c65f8bb2712d01ab6a8d57728ce96444f"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2326,7 +2333,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "10c3e48f39c063321266439d18ac580d28829876e6230dc4a60203ff72c34ea3"
+        "sha256": "022d09e287985f56dce64053ac5558423fa9416525221b7cbea4e817614b3a29"
       }
     ],
     "generated_runtime": []
