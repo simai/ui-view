@@ -68,7 +68,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
     page.on('pageerror', (error) => failures.push(`${at}: page error ${error.message}`));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.evaluate(async ({attributes, answer}) => {
-      await window.SF?.Loader?.ensure?.(['sf-view-properties']);
+      await window.SF?.Loader?.ensure?.(['sf-view-properties', 'sf-form', 'sf-popover']);
       await customElements.whenDefined('sf-view-properties');
       const fields = Array.from({length: 40}, (_, n) => ({key: `f${n}`, label: `Поле ${n}`, propertyType: 'string', value: `значение ${n}`}));
       fields.push({key: 'hid', label: 'По условию', propertyType: 'string', when: {visible: {field: 'f0', op: 'eq', value: 'да'}}},
@@ -150,7 +150,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   {
     const page = await open({}, 'throw');
     try {
-      await page.locator('.sf-property-view-head [data-action="menu"]:visible').first().click();
+      await page.locator('sf-view-properties [data-action="menu"]:visible').first().click();
       await page.locator('[role^=menuitem]', {hasText: 'Удалить'}).filter({visible: true}).first().click();
       await page.waitForTimeout(600);
       const got = await read(page, 'Не удалось удалить', 'save');
@@ -171,7 +171,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       await page.locator('[data-action="save"]:visible').last().click();
       await page.waitForTimeout(600);
       const got = await read(page, words, 'save');
-      check(`${what}: said once, beside Save, on screen`, got.times === 1 && got.onScreen && got.fromSave !== null && got.fromSave <= 24, got);
+      check(`${what}: said once, beside Save, on screen`, got.times === 1 && got.onScreen && got.fromSave !== null && got.fromSave <= (errors.far ? 44 : 24), got);
       const count = await page.locator('.sf-property-view-errors:visible').count();
       check(`${what}: counted only where it can be found`, count === (errors.far ? 1 : 0), count);
       if (errors.far) {

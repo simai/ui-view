@@ -195,7 +195,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   }
   const page = await open({'record-id': 'r1'});
   try {
-    const menu = '.sf-property-view-head [data-action="menu"]';
+    const menu = 'sf-view-properties [data-action="menu"]';
     const remove = async () => {
       await press(page, menu);
       await page.locator('[role^=menuitem]', {hasText: 'Удалить'}).filter({visible: true}).first().click();

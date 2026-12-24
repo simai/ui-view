@@ -2677,6 +2677,12 @@ class SfPropertyView extends PropertyViewElement {
                 };
                 requestAnimationFrame(give);
             }
+            // New words beside Save: under a long form on a phone they came
+            // below the fold. Two frames: a wrong field takes the focus first.
+            if (this.conflict !== this._wordsShown) {
+                this._wordsShown = this.conflict;
+                if (this.conflict) requestAnimationFrame(() => requestAnimationFrame(() => this._showSaveWords()));
+            }
             // A long field's value pressed: its group opens with the focus on
             // it (VP-21); sf-form gives it once its controls are drawn.
             if (this._focusFieldAfterRender && this.editing) {
@@ -4985,6 +4991,15 @@ class SfPropertyView extends PropertyViewElement {
         }
         const scope = this.panel ? (this._ownDrawerRoot?.() ?? this) : this;
         scope?.querySelector?.(".sf-property-view-error-summary")?.focus?.({preventScroll: false});
+    }
+
+    // The words beside Save, brought on screen with their bar; not away from
+    // the wrong field that has the focus.
+    _showSaveWords() {
+        const root = this.panel ? this.panelContent() : this;
+        if (this.errors.size && root?.querySelector?.("[data-field] :focus")) return;
+        const line = root?.querySelector?.(".sf-property-view-conflict");
+        (line?.closest?.(".sf-property-view-actions") ?? line)?.scrollIntoView?.({block: "nearest"});
     }
 
     // The answer to «Сохранить изменения?» (owner decision C462, detail in

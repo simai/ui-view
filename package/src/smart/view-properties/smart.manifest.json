@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.45.0",
+  "version": "1.45.1",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2321,6 +2321,13 @@
         "changes": [
           "index.js _leaveFor (called by sf-view, not for a page), _holdLeave, _leaveOnAnswer, answerLeave; docs.md. Contract test and probe property-view-leave-saving."
         ]
+      },
+      {
+        "from": "1.45.0",
+        "to": "1.45.1",
+        "changes": [
+          "index.js _showSaveWords, _wordsShown in the after-render hook. Contract test and probe property-view-save-answer."
+        ]
       }
     ]
   },
@@ -2330,7 +2337,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "43d7262080f1933ed4bd1cbc64b1a37a3a096da2e293bea6d8d2f6e50153359f"
+        "sha256": "b583ab5e34aca399714a9c9b91295a40a377d7c7497b91aec46d59ccff4414eb"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

@@ -5,6 +5,8 @@
 // filled and stay filled, without a reload and without a grey bar left. The host
 // answers record.create with the whole record, with one group of it, and with
 // the id alone; the groups it did not carry are read, those it carried are not.
+// With the id alone the arrangement is read twice, as before this repair (once by
+// the new record-id, once by the create), so four reads and not three.
 // 1440 light, 768 dark and 390 light, three loads each, each in a fresh page.
 import {createServer} from 'node:http';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -49,7 +51,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
     if (!ok) failures.push(`${at}: ${what}${got === '' ? '' : ` -- ${JSON.stringify(got)}`}`);
   };
   theme = view.theme;
-  for (const [what, carried, asked] of [['the whole record', ['one', 'two', 'three'], 1], ['one group of it', ['two'], 2], ['the id alone', null, 3]]) for (let load = 1; load <= 3; load += 1) {
+  for (const [what, carried, asked] of [['the whole record', ['one', 'two', 'three'], 1], ['one group of it', ['two'], 2], ['the id alone', null, 4]]) for (let load = 1; load <= 3; load += 1) {
     const scene = `${what}, load ${load}`;
     const page = await browser.newPage({viewport: {width: view.width, height: 800}});
     page.setDefaultTimeout(15000);

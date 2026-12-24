@@ -1094,6 +1094,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.45.1",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "The words beside Save (a refusal, a conflict, a save nobody answered) come on screen when they appear: drawn under the button on a phone, at the end of a long form they came below the edge of the screen. The page or the panel scrolls just enough to show the bar; when the refusal put the focus into a wrong field, nothing scrolls away from it. Nothing to change for a host.",
+      "summary": "index.js _showSaveWords, _wordsShown in the after-render hook. Contract test and probe property-view-save-answer.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.45.0",
       "recorded_on": "2026-12-24",
       "change": "minor",

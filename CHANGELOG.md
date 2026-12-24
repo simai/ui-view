@@ -150,6 +150,11 @@ pair; no port change. Evidence: ui-control
   its way is waited for, and a refusal keeps the card. A page that writes
   `record-id` itself is not held. Contract test and probe
   `property-view-leave-saving`.
+- `sf-view-properties` 1.45.1: the words beside «Сохранить» come on screen. On a
+  phone they are drawn under the button, and at the end of a long form that was
+  below the edge, so a refusal could go unseen or be cut. The page moves just
+  enough to show them; a wrong field in focus keeps the screen. Contract test and
+  probe `property-view-save-answer`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

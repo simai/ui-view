@@ -217,3 +217,24 @@ test('the version: sf-view-properties 1.41.2 (patch), journalled', () => {
     assert.ok(list.some((one) => one.from === '1.41.1' && one.to === '1.41.2'));
   }
 });
+
+test('the words beside Save come on screen, not away from the wrong field in focus', () => {
+  const Shown = new Function(`return class {\n${method('_showSaveWords()')}\n}`)();
+  const seen = [];
+  const bar = {scrollIntoView: (how) => seen.push(['bar', how.block])};
+  const at = ({focused = false, inBar = true, errors = 0, panel = false}) => {
+    seen.length = 0;
+    const line = {closest: (what) => (inBar && what === '.sf-property-view-actions' ? bar : null), scrollIntoView: (how) => seen.push(['line', how.block])};
+    const root = {querySelector: (what) => (what === '[data-field] :focus' ? (focused ? {} : null) : what === '.sf-property-view-conflict' ? line : null)};
+    const one = Object.assign(new Shown(), {panel, errors: new Map(Array.from({length: errors}, (_, n) => [n, ''])), panelContent: () => root, querySelector: panel ? () => null : root.querySelector});
+    one._showSaveWords();
+    return seen.map((step) => step.join(' ')).join();
+  };
+  assert.equal(at({}), 'bar nearest');
+  assert.equal(at({panel: true}), 'bar nearest');
+  assert.equal(at({inBar: false}), 'line nearest', 'over sf-form, with no bar of the card');
+  assert.equal(at({errors: 1, focused: true}), '', 'the wrong field keeps the screen');
+  assert.equal(at({errors: 1}), 'bar nearest', 'a field that is not drawn has no focus');
+  assert.equal(at({focused: true}), 'bar nearest', 'a person still in a field reads the words of the save');
+  assert.match(source, /this\.conflict !== this\._wordsShown/u, 'new words alone, not every draw');
+});

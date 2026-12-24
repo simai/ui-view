@@ -115,7 +115,7 @@ try {
       await shot('list');
       for (const [index, actions] of ACTIONS[list].entries()) {
         what = `row ${index} [${actions}]`;
-        const button = record(index).locator(kind === 'cards' ? '[data-menu] button' : '[data-sf-row-menu]');
+        const button = record(index).locator(kind === 'cards' ? '.sf-view-cards__menu button' : '[data-sf-row-menu]');
         const count = await button.count();
         const got = {buttons: count, visible: count ? await button.first().isVisible() : false};
         results.push({scene: `${name} ${what} ${scene.width} ${scene.theme} load ${load}`, ...got});
