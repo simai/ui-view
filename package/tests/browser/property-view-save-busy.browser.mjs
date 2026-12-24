@@ -70,7 +70,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       let revision = 1;
       const record = () => ({record_id: 'r1', revision: String(revision), actions: ['record.edit', 'record.delete'],
         sections: [{key: 's', label: 'Основное', groups: [{key: 'g', label: 'Группа', columns: 1, fields: [
-          {key: 'name', label: 'Название', propertyType: 'string', value: values.name}, {key: 'note', label: 'Заметка', propertyType: 'string', value: values.note}]}]}]});
+          {key: 'name', label: 'Название', propertyType: attributes.edit === 'group+quick' ? 'number' : 'string', value: values.name}, {key: 'note', label: 'Заметка', propertyType: 'string', value: values.note}]}]}]});
       window.sent = [];
       // The probe answers: applied, refused, broken.
       window.reply = (how) => {
@@ -101,7 +101,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   const FORMS = {
     create: {attributes: {mode: 'create'}, field: (key) => `[data-field="${key}"] input`, button: '[data-action="create"]'},
     whole: {attributes: {'record-id': 'r1', mode: 'edit'}, field: (key) => `[data-field="${key}"] input`, button: '[data-action="save"]'},
-    group: {attributes: {'record-id': 'r1', edit: 'group'}, field: (key) => `[data-group="g"] [data-key="${key}"] input`, button: '.sf-form-submit', form: true},
+    group: {attributes: {'record-id': 'r1', edit: 'group'}, field: (key) => `[data-group="g"] [data-key="${key}"] input`, button: '.sf-form-submit button', form: true},
     window: {attributes: {'record-id': 'r1', edit: 'group+quick'}, field: (key) => `[data-quick-editor="${key}"] input`, button: '[data-quick-editor="name"] [data-action="quick-save"]', one: true},
   };
   const enter = async (page, name) => {
@@ -123,13 +123,15 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
     await page.waitForTimeout(150);
   };
   for (const [name, form] of Object.entries(FORMS)) {
+    // The window stands at a short field alone, a number here (QUICK_TYPES).
+    const typing = form.one ? {first: '11', more: '2', later: '3', second: '22'} : {first: 'Первое', more: ' ещё', later: ' позже', second: 'Второе'};
     const scene = async (what, walk) => {
       const page = await open(form.attributes);
       try {
         await enter(page, name);
         const input = page.locator(form.field('name')).filter({visible: true}).last();
         await input.click();
-        await page.keyboard.type('Первое');
+        await page.keyboard.type(typing.first);
         await press(page, form.button);
         await walk(page, input, (ok, says, got) => check(`${name}, ${what}: ${says}`, ok, got));
       } catch (error) { failures.push(`${at}: ${name}, ${what}: stopped: ${String(error.message).split('\n')[0]}`); }
@@ -143,7 +145,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       await input.press('Enter');
       if (!form.form) {
         await input.click();
-        await page.keyboard.type(' ещё');
+        await page.keyboard.type(typing.more);
         await page.keyboard.press('Tab');
         await press(page, form.button);
       }
@@ -161,7 +163,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       const back = await look(page, form.button);
       says(back.there && !back.busy && !back.off, 'the button is given back', back);
       says(back.focus, 'with the focus', back);
-      says(await input.inputValue() === 'Первое', 'the entry stays');
+      says(await input.inputValue() === typing.first, 'the entry stays');
       await press(page, form.button);
       says(await sent(page) === 2, 'the next press goes', await sent(page));
     });
@@ -170,11 +172,11 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       const typed = page.locator(form.field(other)).filter({visible: true}).last();
       await typed.click();
       await page.keyboard.press('End');
-      await page.keyboard.type(' позже');
+      await page.keyboard.type(typing.later);
       await reply(page, 'applied');
       const now = page.locator(form.field(other)).filter({visible: true}).last();
       const value = await now.inputValue();
-      says(value.endsWith('позже'), 'the later entry stands in its field', value);
+      says(value.endsWith(typing.later.trim()), 'the later entry stands in its field', value);
       if (name !== 'create') says(await now.evaluate((node) => document.activeElement === node), 'the focus stays in it');
       await press(page, name === 'create' ? '[data-action="save"]' : form.button);
       const last = await page.evaluate(() => { const one = window.sent.at(-1); return {intent: one.intent, values: one.values}; });
@@ -187,7 +189,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       if (form.one) await enter(page, name);
       const again = page.locator(form.field('name')).filter({visible: true}).last();
       await again.click();
-      await page.keyboard.type('Второе');
+      await page.keyboard.type(typing.second);
       says(!(await look(page, form.button)).busy, 'the button is theirs again');
       await press(page, form.button);
       says(await sent(page) === 2, 'the next press goes', await sent(page));

@@ -109,7 +109,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
   const FORMS = {
     create: {attributes: {mode: 'create'}, field: (key) => `[data-field="${key}"] input`, button: '[data-action="create"]'},
     whole: {attributes: {'record-id': 'r1', mode: 'edit'}, field: (key) => `[data-field="${key}"] input`, button: '[data-action="save"]'},
-    group: {attributes: {'record-id': 'r1', edit: 'group'}, field: (key) => `[data-group="g"] [data-key="${key}"] input`, button: '.sf-form-submit'},
+    group: {attributes: {'record-id': 'r1', edit: 'group'}, field: (key) => `[data-group="g"] [data-key="${key}"] input`, button: '.sf-form-submit button'},
     window: {attributes: {'record-id': 'r1', edit: 'group+quick'}, field: (key) => `[data-quick-editor="${key}"] input`, button: '[data-action="quick-save"]'},
   };
   const sent = (page) => page.evaluate(() => window.sent);

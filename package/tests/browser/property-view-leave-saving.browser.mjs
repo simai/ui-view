@@ -68,7 +68,7 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
       await window.SF?.Loader?.ensure?.(['sf-view-properties', 'sf-form', 'sf-popover', 'sf-drawer']);
       await customElements.whenDefined('sf-view-properties');
       const values = {name: '', note: '', city: ''};
-      const field = (key, label) => ({key, label, propertyType: 'string', value: values[key]});
+      const field = (key, label) => ({key, label, propertyType: key === 'name' && attributes.edit === 'group+quick' ? 'number' : 'string', value: values[key]});
       let revision = 1;
       const record = () => ({record_id: 'r1', title: 'Запись', revision: String(revision), actions: ['record.edit'],
         sections: [{key: 's', label: 'Основное', groups: [
@@ -119,7 +119,7 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
   const CROSS = '.sf-property-view-head [data-action="close"]';
   // How each surface is opened, its field and its Save.
   const FORMS = {
-    group: {attributes: {edit: 'group'}, open: (page) => press(page, '[data-group="g"] [data-action="edit"], [data-action="edit"][data-group="g"]'), field: '[data-group="g"] [data-key="name"] input', save: '.sf-form-submit'},
+    group: {attributes: {edit: 'group'}, open: (page) => press(page, '[data-group="g"] [data-action="edit"], [data-action="edit"][data-group="g"]'), field: '[data-group="g"] [data-key="name"] input', save: '.sf-form-submit button'},
     all: {attributes: {edit: 'group'}, open: (page) => page.evaluate(() => { window.card.editAll = true; window.card.requestComponentUpdate('editing'); }), field: '[data-field="name"] input', note: '[data-field="note"] input', save: '[data-action="save"]'},
     window: {attributes: {edit: 'group+quick'}, open: (page) => press(page, '[data-quick="name"]'), field: '[data-quick-editor="name"] input', save: '[data-quick-editor="name"] [data-action="quick-save"]'},
   };
@@ -134,7 +134,8 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
       await form.open(page);
       await page.waitForTimeout(500);
       await seen(page, form.field).last().click();
-      await page.keyboard.type('Первое');
+      // The window stands at a short field alone, a number here (QUICK_TYPES).
+      await page.keyboard.type(name === 'window' ? '11' : 'Первое');
       await press(page, form.save);
       says('one request goes', (await state(page)).sent === 1);
       await walk(page, says, form);
@@ -286,7 +287,7 @@ for (const layout of ['table', 'cards', 'board', 'calendar']) for (const what of
         says('«Отмена» opens the other', on(await now(), 2, 'r1,r2'), await now());
         says('the focus is not lost', await page.evaluate(() => document.activeElement !== document.body));
       } else {
-        await page.locator('.sf-form-submit').filter({visible: true}).click();
+        await page.locator('.sf-form-submit button').filter({visible: true}).click();
         await page.waitForTimeout(200);
         await choose(2);
         says('no question, waits', await question.count() === 0 && on(await now(), 1, 'r1'), await now());

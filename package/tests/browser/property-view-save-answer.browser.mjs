@@ -70,7 +70,8 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
     await page.evaluate(async ({attributes, answer}) => {
       await window.SF?.Loader?.ensure?.(['sf-view-properties', 'sf-form', 'sf-popover']);
       await customElements.whenDefined('sf-view-properties');
-      const fields = Array.from({length: 40}, (_, n) => ({key: `f${n}`, label: `Поле ${n}`, propertyType: 'string', value: `значение ${n}`}));
+      const fields = Array.from({length: 40}, (_, n) => (n === 39 && attributes.edit === 'group+quick'
+        ? {key: 'f39', label: 'Поле 39', propertyType: 'number', value: 39} : {key: `f${n}`, label: `Поле ${n}`, propertyType: 'string', value: `значение ${n}`}));
       fields.push({key: 'hid', label: 'По условию', propertyType: 'string', when: {visible: {field: 'f0', op: 'eq', value: 'да'}}},
         {key: 'away', label: 'Убрано', propertyType: 'string', hidden: true});
       const record = {record_id: 'r1', revision: '1', actions: ['record.edit', 'record.delete'],
@@ -126,7 +127,9 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
         await page.waitForTimeout(700);
         const input = page.locator(form === 'window' ? '[data-quick-editor="f39"] input' : form === 'group' ? '[data-group="g"] input' : '[data-field="f39"] input').last();
         await input.click();
-        await page.keyboard.type(' слово');
+        // The window stands at a short field alone, a number here (QUICK_TYPES).
+        const typed = form === 'window' ? '7' : ' слово';
+        await page.keyboard.type(typed);
         const action = form === 'window' ? 'quick-save' : 'save';
         const save = page.locator(form === 'group' ? '[data-group="g"]' : 'body').getByRole('button', {name: 'Сохранить'}).filter({visible: true}).last();
         await save.click();
@@ -136,7 +139,7 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
         // sf-form draws its own Save, so only the card's own bars are measured to.
         if (form !== 'group') check(`${what}: beside Save, an alert`, got.fromSave !== null && got.fromSave <= 24 && got.role === 'alert', got);
         if (answer === 'throw') check(`${what}: no technical text`, (await read(page, 'Failed to fetch', action)).times === 0);
-        check(`${what}: the entry stays`, /слово/u.test(await input.inputValue()));
+        check(`${what}: the entry stays`, (await input.inputValue()).includes(typed.trim()));
         if (process.env.PROBE_SHOTS) await page.screenshot({path: join(process.env.PROBE_SHOTS, `save-answer-${form}-${answer === 'throw' ? 'throws' : answer.answer === 'refused' ? answer.reason : answer.message ? 'words' : 'plain'}-${view.width}.png`)});
         await page.evaluate(() => { window.answer = null; });
         await save.click();
