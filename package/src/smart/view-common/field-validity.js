@@ -38,3 +38,63 @@ export function fieldRefusal(root, {changed = true} = {}) {
     }
     return null;
 }
+
+/**
+ * The asking of a surface of fields (the record card, a block in a flow): what
+ * the drawn fields refuse is held in the surface's own map of entries that are
+ * not values, beside what the renderer set reports, so one rule stops them all.
+ *   errors      that map, by key;  reported  the keys the renderer set reported
+ *   rootOf(key)      where the field is drawn, null while it is not: it keeps
+ *                    what it said while it was
+ *   fieldOf(key)     the field as it stands now; isOff(field)  not to be asked
+ *   isChanged(key)   whether the person changed its value;  update()  redraw
+ */
+export class FieldAsking {
+    constructor(surface) {
+        this.surface = surface;
+        this.held = new Map();
+        this.heard = new WeakSet();
+    }
+
+    has(key) { return this.held.has(key); }
+
+    keys() { return this.held.keys(); }
+
+    clear() { this.held.clear(); }
+
+    delete(key) { return this.held.delete(key); }
+
+    askAll(fields) {
+        const keys = new Set(fields.map((field) => String(field.key ?? "")));
+        for (const key of [...this.held.keys()]) if (!keys.has(key)) this.hold(key, null);
+        for (const field of fields) this.ask(field);
+    }
+
+    ask(field) {
+        const {reported, rootOf, isOff, isChanged} = this.surface;
+        const key = String(field?.key ?? "");
+        if (!key || reported.has(key)) return;
+        const root = rootOf(key);
+        if (!root) return;
+        this.hold(key, field.readonly === true || isOff(field) ? null : fieldRefusal(root, {changed: isChanged(key)}));
+    }
+
+    hold(key, refusal) {
+        const {errors, fieldOf, update} = this.surface;
+        const before = errors.get(key);
+        if (refusal) {
+            const {control, message} = refusal;
+            errors.set(key, message);
+            this.held.set(key, control);
+            if (!this.heard.has(control)) {
+                this.heard.add(control);
+                // Corrected to the value it held, a field sends no change.
+                const again = () => setTimeout(() => {
+                    if (this.held.get(key) === control && control.isConnected) this.ask(fieldOf(key));
+                });
+                for (const type of ["input", "change", "focusout"]) control.addEventListener(type, again, true);
+            }
+        } else if (this.held.delete(key)) errors.delete(key);
+        if (errors.get(key) !== before) update();
+    }
+}

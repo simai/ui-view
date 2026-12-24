@@ -38,7 +38,7 @@ import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
 import {speakingControl} from "./js/field-error.js";
-import {fieldRefusal} from "../view-common/field-validity.js";
+import {FieldAsking} from "../view-common/field-validity.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 import {SaveKeys} from "./js/client-key.js";
 
@@ -518,10 +518,8 @@ class SfPropertyView extends PropertyViewElement {
         // set's setFieldError). The control draws that message under itself, so
         // the panel holds the save for it and does not draw it a second time.
         this.controlErrors = new Set();
-        // The keys of inputErrors a drawn field was asked for (_askFields),
-        // with the control that said it.
-        this.askedErrors = new Map();
-        this._askedControls = new WeakSet();
+        // The keys of inputErrors a drawn field was asked for (_askFields).
+        this.askedErrors = this._fieldAsking();
         this.conflict = null;
         // A save the host will make only once confirmed (port 1.14.0): what it
         // said the save will do and the digest it issued for it, held until the
@@ -4486,7 +4484,7 @@ class SfPropertyView extends PropertyViewElement {
         // Any change of a value is a new client key, even one put back later.
         if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
         this.errors.delete(key);
-        if (this.askedErrors.has(key)) this._askField(field);
+        if (this.askedErrors.has(key)) this.askedErrors.ask(field);
         // A confirmation described the save as it stood; an entry changed after
         // it is a different save, and the question goes until save is pressed again.
         this.confirmation = null;
@@ -4532,37 +4530,16 @@ class SfPropertyView extends PropertyViewElement {
     _askFields() {
         const at = this.quick ? this.fieldAt(this.quick.key)?.field : null;
         const fields = this.quick ? [at].filter(Boolean) : this._editedFields();
-        const keys = new Set(fields.map((field) => String(field.key ?? "")));
-        for (const key of [...this.askedErrors.keys()]) if (!keys.has(key)) this._holdAsked(key, null);
-        for (const field of fields) this._askField(field);
+        this.askedErrors.askAll(fields);
     }
 
-    _askField(field) {
-        const key = String(field?.key ?? "");
-        // Its own report says it already (reportFieldError).
-        if (!key || this.controlErrors.has(key)) return;
-        const root = this._fieldRoot(key);
-        if (!root) return;
-        const off = field.readonly === true || this.fieldDisabled(field);
-        this._holdAsked(key, off ? null : fieldRefusal(root, {changed: this.changed.has(key)}));
-    }
-
-    _holdAsked(key, refusal) {
-        const before = this.inputErrors.get(key);
-        if (refusal) {
-            const {control, message} = refusal;
-            this.inputErrors.set(key, message);
-            this.askedErrors.set(key, control);
-            if (!this._askedControls.has(control)) {
-                this._askedControls.add(control);
-                // Corrected to the value it held, a field sends no change.
-                const again = () => setTimeout(() => {
-                    if (this.askedErrors.get(key) === control && control.isConnected) this._askField(this.fieldAt(key)?.field);
-                });
-                for (const type of ["input", "change", "focusout"]) control.addEventListener(type, again, true);
-            }
-        } else if (this.askedErrors.delete(key)) this.inputErrors.delete(key);
-        if (this.inputErrors.get(key) !== before) this.requestComponentUpdate("errors");
+    _fieldAsking() {
+        return new FieldAsking({
+            errors: this.inputErrors, reported: this.controlErrors,
+            rootOf: (key) => this._fieldRoot(key), fieldOf: (key) => this.fieldAt(key)?.field,
+            isOff: (field) => this.fieldDisabled(field), isChanged: (key) => this.changed.has(key),
+            update: () => this.requestComponentUpdate("errors"),
+        });
     }
 
     // Whether a field's condition turns it off now (port 1.14.0 when.enabled).

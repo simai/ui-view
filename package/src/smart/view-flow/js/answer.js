@@ -74,9 +74,8 @@ export function isEmptyValue(value) {
     return false;
 }
 
-// The fields a Send answers for: drawn, and open to the person (not read-only,
-// not turned off by a condition).
-function answeredFields(groups, values) {
+/** The fields a Send answers for: drawn, and open to the person (not read-only, not turned off by a condition). */
+export function answeredFields(groups, values) {
     return groups.flatMap((group) => shownFields(group.fields, values))
         .map((field) => conditionedField(field, values))
         .filter((field) => field.readonly !== true);

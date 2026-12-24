@@ -67,7 +67,7 @@ test('unreleased parts are reached behind a feature check, never imported', () =
 test('a short field edits at the cell through the Framework, a boolean keeps its checkbox', () => {
   assert.match(source, /const SHORT_EDIT_TYPES = new Set\(\["choice", "enum", "select", "user", "date", "datetime", "number", "integer", "money"\]\);/u);
   assert.match(source, /await menuOpen\(\{anchor: cell, entries/u);
-  assert.match(source, /renderEditField\(field, value, host, \{size\}\)/u);
+  assert.match(source, /renderEditField\(field, draft, host, \{size\}\)/u);
   assert.match(source, /positioning\(\)\.anchor\(cell, box,/u);
   assert.match(source, /openLayer\(box, \{kind: "surface"/u);
 });

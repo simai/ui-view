@@ -136,6 +136,11 @@ const CONTAINER_SETTINGS = ["toolbar", "pagin", "filter-templates", "filter-text
     "create-text", "creatable", "pagination-total", "pagination-page-size", "page-sizes", "filter-apply-text", "layout-switch"];
 const CONTAINER_SETTING_HOME = {"pagin": "sf-pagination", "pagination-total": "sf-pagination total",
     "pagination-page-size": "sf-pagination page-size", "page-sizes": "sf-pagination page-sizes"};
+// The value of a cell as text, to tell an edit from none. An object (an amount
+// and its currency) by its parts: as a bare text every one was «[object
+// Object]», and an edited amount never differed from the stored one.
+const cellText = (value) => (value && typeof value === "object"
+    ? JSON.stringify(Object.keys(value).sort().map((key) => [key, String(value[key] ?? "")])) : String(value ?? ""));
 // The short fields edited at the cell (C296 q-edit).
 const SHORT_EDIT_TYPES = new Set(["choice", "enum", "select", "user", "date", "datetime", "number", "integer", "money"]);
 // The schemes a fact's badge takes from its option (C140 (2)).
@@ -5055,12 +5060,17 @@ class SfTable extends TableElement {
         // A text that is not a value (letters in a number) the renderers say
         // here; without it they gave undefined, and the cell was sent empty.
         let wrong = null;
-        const host = {setFieldValue: (_field, next) => { draft = next; }, setFieldError: (_field, message) => { wrong = message; },
+        const host = {setFieldValue: (_field, next) => {
+            draft = next;
+            // An amount and its currency are two controls of one value: each
+            // is drawn again with what the other holds now, as the card does.
+            if (field.propertyType === "money") draw();
+        }, setFieldError: (_field, message) => { wrong = message; },
             text: (key) => this.text(key)};
         const field = {...column, key: column.key, label, propertyType: column.propertyType ?? column.property_type ?? column.type};
         const size = this.getPropsContext().size === "1/2" ? "1/2" : "1";
         const finish = (apply) => {
-            const changed = String(draft ?? "") !== String(value ?? "");
+            const changed = cellText(draft) !== cellText(value);
             // What the field does not take is not sent: the window stays, with
             // the text, the field's own words and the focus on it.
             const refusal = apply && !wrong ? fieldRefusal(box, {changed}) : null;
@@ -5077,9 +5087,9 @@ class SfTable extends TableElement {
             if (apply && changed) this.setCellValue(row, column, draft);
             cell.closest("tr")?.focus?.({preventScroll: true});
         };
-        render(html`<form class="sf-table-cell-editor-form" @submit=${(event) => { event.preventDefault(); finish(true); }}
+        const draw = () => render(html`<form class="sf-table-cell-editor-form" @submit=${(event) => { event.preventDefault(); finish(true); }}
                 @keydown=${(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); finish(false); } }}>
-            ${renderEditField(field, value, host, {size})}
+            ${renderEditField(field, draft, host, {size})}
             <div class="sf-table-cell-editor-actions">
                 <sf-button size=${size} scheme="primary" text=${this.text("cellEditApply")}
                     @click=${() => finish(true)}></sf-button>
@@ -5087,6 +5097,7 @@ class SfTable extends TableElement {
                     @click=${() => finish(false)}></sf-button>
             </div>
         </form>`, box);
+        draw();
         document.body.append(box);
         this._cellPopover = box;
         // Placed by the Framework's one anchoring helper (SF.Position): under

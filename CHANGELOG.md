@@ -89,6 +89,18 @@ ui-control `control/evidence/2026-12-24-view-next-round`.
   the windows of one value, in the card and in the table's cell. Letters typed
   into a number of a cell were sent as an empty value; they are not. An empty
   required field is as it was. Contract test and probe `save-asks-fields`.
+- `sf-view-flow` 1.5.0: «Отправить» asks the drawn fields first, by the same code
+  as the record card (`view-common/field-validity.js`, taken out of
+  `sf-view-properties` 1.43.1, which behaves as before). A number past its bounds
+  was sent. Contract test and probe `save-asks-fields`.
+- `sf-view-table` 1.46.1: an edited amount in the window of a money cell is sent.
+  An amount with its currency was compared as «[object Object]», so an edit of a
+  stored one closed the window and raised nothing: every view since 1.9.0
+  (`sf-view-table` 1.24.0). An empty cell whose currency is chosen in it
+  sent nothing either; one with a fixed currency and a cell cleared did. The
+  amount and the currency are one value now: choosing a currency after typing an
+  amount takes the typed amount. Contract test `table-money-cell`, probe
+  `save-asks-fields`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

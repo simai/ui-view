@@ -26,7 +26,8 @@ import {applied, elementFromManifest, refused} from "../../core/js/element-manif
 import {confirmSurface} from "../helpers/confirm-surface.js";
 import {renderViewFlowTemplate} from "./js/templates/default.js";
 import {speakingControl} from "../view-properties/js/field-error.js";
-import {answerValues, groupsOf, missingRequired, readSettle, shownFields, valuesOnScreen} from "./js/answer.js";
+import {FieldAsking} from "../view-common/field-validity.js";
+import {answerValues, answeredFields, groupsOf, missingRequired, readSettle, shownFields, valuesOnScreen} from "./js/answer.js";
 import manifest from "./component.json";
 import en from "./lang/en.json";
 import ru from "./lang/ru.json";
@@ -75,6 +76,10 @@ class SfViewFlow extends Surface {
         // renderer set says so through setFieldError, and it holds a Send.
         this._inputErrors = new Map();
         this._controlErrors = new Set();
+        // The same for a field that knows its entry is wrong and reports
+        // nothing (a number past its bounds): asked before a Send, as the
+        // record card asks before a save.
+        this._askedErrors = this._fieldAsking();
         // The sentence of the status line while open: a stopped Send, or the host's.
         this._message = "";
         // A collapsible group the person opened or closed, by key.
@@ -169,6 +174,7 @@ class SfViewFlow extends Surface {
         if (value === undefined || given) this._changed.delete(key);
         else this._changed.set(key, value);
         this._errors.delete(key);
+        if (this._askedErrors.has(key)) this._askedErrors.ask(field);
         this._message = "";
         this.requestComponentUpdate("changed");
         return this;
@@ -187,6 +193,30 @@ class SfViewFlow extends Surface {
         }
         if (this._inputErrors.get(key) !== before) this.requestComponentUpdate("errors");
         return this;
+    }
+
+    _fieldAsking() {
+        return new FieldAsking({
+            errors: this._inputErrors, reported: this._controlErrors,
+            rootOf: (key) => this._valueRoot(key), fieldOf: (key) => this._answeredFields().find((field) => String(field.key) === key),
+            isOff: () => false, isChanged: (key) => this._changed.has(key),
+            update: () => {
+                // Corrected without a change of value: the stopped Send is over.
+                if (!this._inputErrors.size && !this._errors.size) this._message = "";
+                this.requestComponentUpdate("errors");
+            },
+        });
+    }
+
+    _answeredFields() {
+        const groups = this.blockGroups;
+        return answeredFields(groups, valuesOnScreen(groups, this._changed));
+    }
+
+    // Where a field's value is drawn; null while it is not.
+    _valueRoot(key) {
+        const field = this.querySelector(`.sf-view-flow__field[data-field="${CSS.escape(String(key))}"]`);
+        return field?.querySelector(".sf-view-flow__value") ?? field ?? null;
     }
 
     openReference(field, value) {
@@ -218,6 +248,7 @@ class SfViewFlow extends Surface {
         if (accepted !== null && this.mode !== "edit") return refused("view");
         if (accepted === true && this.shownState === "open" && !this.getProp("disabled")) {
             const groups = this.blockGroups;
+            this._askedErrors.askAll(this._answeredFields());
             const missing = missingRequired(groups, this._changed);
             if (missing.length || this._inputErrors.size) {
                 const word = this.requiredErrorText;
@@ -282,15 +313,14 @@ class SfViewFlow extends Surface {
 
     focusField(key) {
         if (key === undefined || key === null) return;
-        const field = this.querySelector(`.sf-view-flow__field[data-field="${CSS.escape(String(key))}"]`);
-        if (!field) return;
+        const value = this._valueRoot(key);
+        if (!value) return;
         // The control the error stands at, on the part a person types in (a rich
         // text's text, not the first button of its toolbar), else the value's
         // first control; never the help mark beside the label.
-        const value = field.querySelector(".sf-view-flow__value") ?? field;
         const speaking = speakingControl(value, {missing: this._errors.get(String(key)) === this.requiredErrorText});
         const control = speaking?.focusDelegate?.() ?? (speaking ?? value).querySelector(CONTROL);
-        (control ?? field).focus?.({preventScroll: false});
+        (control ?? value).focus?.({preventScroll: false});
     }
 
     // The value a closed block shows: the one settled or sent, else the host's.

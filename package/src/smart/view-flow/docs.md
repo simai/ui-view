@@ -63,7 +63,10 @@ block.addEventListener('sf-view-flow-answer', async (event) => {
 
 Send checks the required fields (`required`, `when.required`) and the
 controls' own entries first; a block left incomplete sends nothing, marks the
-fields and moves focus to the first one. A refusal's error of a field that is
+fields and moves focus to the first one. Since 1.5.0 a field that knows its
+own entry is wrong stops it too, as in `sf-view-properties`: a number past `min`
+or `max`, a date the field refuses. The host's own value that nobody touched
+stops nothing. A refusal's error of a field that is
 not on screen, hidden by its condition or not in the block, stands in the
 status line. The answer carries every shown,
 editable field — the whole answer, not the changes; a field hidden by its

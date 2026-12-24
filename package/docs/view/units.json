@@ -608,6 +608,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.1",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "cell-set is raised for an edited amount of a money cell ({amount, currency}). It was compared as a text, «[object Object]» on both sides, and an edit of a stored amount or of its currency raised nothing since 1.24.0; an empty cell whose currency is chosen in it raised nothing either, one with a fixed currency and a cell cleared did. The window draws the amount and the currency again as either changes, so the value holds both as they stand.",
+      "summary": "index.js cellText, openCellPopover. Contract test table-money-cell, probe save-asks-fields.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.0",
       "recorded_on": "2026-12-24",
       "change": "minor",
@@ -1073,6 +1082,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.43.1",
+      "recorded_on": "2026-12-24",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. How the card asks its fields moved to view-common/field-validity.js (FieldAsking), so that sf-view-flow asks by the same code.",
+      "summary": "view-common/field-validity.js FieldAsking; index.js _fieldAsking in place of _askField and _holdAsked.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
     },
     {
       "unit": "smart.view-properties",
@@ -1595,6 +1613,15 @@
       "consumer": "Nothing to change for a host: the panel's title and foot follow the drawer's window steps.",
       "summary": "In its panel (VP-5, VP-8 of the 2026-11-16 re-check; C157 (3), C157 (7) = C159 (4), (5)): (1) the title reads the window title step the drawer's panel publishes, --sf-drawer--title-size / --sf-drawer--title-height (sf-drawer 1.16.4), before the h4 role: the head stands inside the drawer's body, where sf-drawer 1.16.0 moves the heading roles down for the content, and the title drew 16/18 (a phone 14/16) instead of 20/24 (16). --sf-property-view--title-* still come first; with no drawer, or a drawer before 1.16.4, the h4 role as before. (2) On a phone (below 48rem) Save (or Create) and Cancel in the foot share the row in equal halves, 8 apart, the main one first; what else the bar holds wraps under them. The desktop foot is unchanged. Markup, settings, events and the host port unchanged.",
       "evidence": "https://github.com/simai/ui-view/commit/85b747fe0b6d2682ff478130d431c2412d5d0b96"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.0",
+      "recorded_on": "2026-12-24",
+      "change": "minor",
+      "consumer": "A host may get fewer answers to refuse: sf-view-flow-answer is not sent while a drawn field refuses what is typed (its control's validity: bounds, step, length, a date sf-input-date 1.19.0 does not take). The block says invalid-text, the field its own words, and the focus goes there, as for a masked text. A host's own value nobody touched, an empty field and a control without validity stop nothing new.",
+      "summary": "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
     },
     {
       "unit": "smart.view-flow",

@@ -12,7 +12,10 @@
 // - section: the wrong number is in a section left for another: said beside
 //   Save by the field's name, and at the field when the section opens;
 // - untouched: a stored number past the bound does not hold another field;
-// - cell: letters in a number of a table's cell are not sent, the window stays.
+// - cell: letters in a number of a table's cell are not sent, the window stays;
+// - money cell (sf-view-table 1.46.1): an edited amount is sent with its currency,
+//   and a currency chosen after it takes the typed amount;
+// - flow (sf-view-flow 1.5.0): «Отправить» over 500 sends nothing, 50 goes.
 // 1440 light, 768 dark and 390 light, each scene in a fresh page.
 import {createServer} from 'node:http';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -75,8 +78,9 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       if (table) {
         host.setHostPort({version: '1.17.0', capabilities: ['inline-edit'], raise(intent, payload) {
           if (intent === 'query.change') return Promise.resolve({answer: 'applied', sequence: payload.sequence, data: {
-            records: [{id: 'r1', _revision: '1', title: 'Строка', amount: 5, editable: ['amount']}], total: 1,
-            columns: [{key: 'title', label: 'Название', role: 'title'}, {key: 'amount', label: 'Число', property_type: 'number'}],
+            records: [{id: 'r1', _revision: '1', title: 'Строка', amount: 5, sum: {amount: '100.00', currency: 'RUB'}, editable: ['amount', 'sum']}], total: 1,
+            columns: [{key: 'title', label: 'Название', role: 'title'}, {key: 'amount', label: 'Число', property_type: 'number'},
+              {key: 'sum', label: 'Сумма', property_type: 'money', currencies: ['RUB', 'USD']}],
             echo: {search: '', filters: {}, sort: [], page: 1, per_page: 25}}});
           if (intent === 'record.set') window.sent.push({intent, value: payload.value ?? null});
           return Promise.resolve({answer: 'applied'});
@@ -201,6 +205,47 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
     await page.locator(`${box} sf-button`).first().click();
     await page.waitForTimeout(400);
     says((await sent(page)).length === 1, 'the right number goes', await sent(page));
+  });
+  if (view.width > 700) for (const choose of [false, true]) await scene(choose ? 'money cell, currency' : 'money cell', {table: true}, {}, async (page, says) => {
+    await page.locator('tbody td[data-key="sum"]').first().dblclick();
+    const box = '.sf-table-cell-editor';
+    await page.locator(`${box} sf-input input`).first().waitFor();
+    await type(page, `${box} sf-input input`, '250,5');
+    if (choose) {
+      await page.locator(`${box} sf-dropdown button`).filter({visible: true}).first().click();
+      await page.locator('[role="option"], [role^="menuitem"]', {hasText: 'USD'}).filter({visible: true}).first().click();
+      await page.waitForTimeout(300);
+      says(await page.locator(box).count() === 1, 'choosing a currency keeps the window');
+    }
+    await page.locator(`${box} .sf-table-cell-editor-actions sf-button`).first().click();
+    await page.waitForTimeout(400);
+    const [one, ...more] = await sent(page);
+    says(one?.value?.amount === '250.5' && one.value.currency === (choose ? 'USD' : 'RUB') && !more.length, 'the amount goes with its currency', await sent(page));
+  });
+  await scene('flow', {'record-id': 'r1'}, {}, async (page, says) => {
+    await page.evaluate(async () => {
+      document.body.replaceChildren();
+      await window.SF?.Loader?.ensure?.(['sf-view-flow']);
+      await customElements.whenDefined('sf-view-flow');
+      const block = document.createElement('sf-view-flow');
+      block.setAttribute('mode', 'edit');
+      block.setAttribute('block-id', 'b1');
+      window.sent = [];
+      block.addEventListener('sf-view-flow-answer', (event) => window.sent.push(event.detail.values));
+      block.fields = [{key: 'amount', label: 'Количество', propertyType: 'number', variant: 'stepper', max: 100, value: 5}];
+      document.body.append(block);
+    });
+    const field = 'sf-view-flow [data-field="amount"] input';
+    await page.locator(field).first().waitFor();
+    await page.waitForTimeout(400);
+    const input = await type(page, field, '500');
+    await press(page, 'sf-view-flow [data-action="submit"]');
+    says((await sent(page)).length === 0, 'nothing is sent', await sent(page));
+    says(await input.inputValue() === '500' && await focused(input), 'the text and the focus stay');
+    says((await said(page, '100')).length === 1, 'the field says why, once', await said(page, '100'));
+    await type(page, field, '50');
+    await press(page, 'sf-view-flow [data-action="submit"]');
+    says((await sent(page))[0]?.amount === 50, 'the right number goes', await sent(page));
   });
 }
 await browser.close();

@@ -14,20 +14,20 @@ const read = (path) => readFileSync(resolve(root, 'src/smart', path), 'utf8');
 const load = (path) => import(pathToFileURL(resolve(root, 'src/smart', path)).href);
 const {SaveKeys} = await load('view-properties/js/client-key.js');
 const {syncFieldValidity} = await load('helpers/form-field.js');
-const {fieldRefusal} = existsSync(resolve(root, 'src/smart/view-common/field-validity.js')) ? await load('view-common/field-validity.js') : {};
+const {fieldRefusal, FieldAsking} = existsSync(resolve(root, 'src/smart/view-common/field-validity.js')) ? await load('view-common/field-validity.js') : {};
 const methods = (source, heads) => heads.filter((head) => source.includes(`\n    ${head} {\n`)).map((head) => {
   const at = source.indexOf(`\n    ${head} {\n`);
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 }).join('\n');
 
 const card = read('view-properties/index.js');
-const Card = new Function('fieldRefusal', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
+const Card = new Function('FieldAsking', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
 ${methods(card, ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', 'async saveQuick({confirm = null} = {})',
-    '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_askField(field)', '_holdAsked(key, refusal)', '_fieldRoot(key)',
+    '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', '_fieldRoot(key)',
     '_missingRequired()', '_editedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
     '_commitFocusedEntry()', '_entriesSince(sent, kept)', 'selectSection(key, {quiet = false} = {})'])}
-}`)(fieldRefusal, {escape: String}, (_pack, key) => key, {}, () => true);
+}`)(FieldAsking, {escape: String}, (_pack, key) => key, {}, () => true);
 
 class Control extends EventTarget {
   localName = 'sf-input-quantity';
@@ -70,7 +70,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     sent: [], drawn: controls, saveKeys: new SaveKeys(), epoch: 0, sections, unplaced: [], record: {revision: '1', sections}, collection: 'c', recordId: 'r1',
     mode: form === 'create' ? 'create' : 'edit', openAll: form === 'create' || form === 'whole', formEdit: null, selectedSection: tab,
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'a'} : null,
-    changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(), _askedControls: new WeakSet(),
+    changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
     _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {},
@@ -85,6 +85,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     hostPort: {version: '1.24.0'}, _raise(intent, payload) { this.sent.push(payload.values); return new Promise(() => {}); },
     _quickPopover: () => null, endQuick() { this.ended = true; },
   });
+  if (one._fieldAsking) one.askedErrors = one._fieldAsking();
   return one;
 }
 const enter = (one, key, value) => { one.drawn[key].type(value); one.changeField(one.fieldAt(key).field, value); };
@@ -183,7 +184,7 @@ test('a group sf-form draws is checked by the form when the save comes from a qu
 });
 
 test('the cell of a table: the window stays with a wrong entry, and letters in a number are not sent as empty', () => {
-  const Table = new Function('fieldRefusal', 'document', 'render', 'html', 'renderEditField', 'positioning', 'openLayer', 'requestAnimationFrame', `return class {
+  const Table = new Function('fieldRefusal', 'document', 'render', 'html', 'renderEditField', 'positioning', 'openLayer', 'requestAnimationFrame', `${/const cellText = [\s\S]*?;\n/u.exec(read('view-table/index.js'))?.[0] ?? ''}return class {
 ${methods(read('view-table/index.js'), ['openCellPopover(row, column, cell, value, label)'])}
 }`);
   const open = (control) => {
@@ -221,6 +222,53 @@ ${methods(read('view-table/index.js'), ['openCellPopover(row, column, cell, valu
   assert.deepEqual([letters.seen.set, letters.seen.closed, attributes['error-message']], [[], 0, 'Не число']);
   letters.cancel();
   assert.deepEqual([letters.seen.set, letters.seen.closed], [[], 1]);
+});
+
+test('a block in a flow: a Send is stopped the same way, by the same asking', async () => {
+  const flow = read('view-flow/index.js');
+  const answers = await load('view-flow/js/answer.js');
+  class Surface { answer() { this.sent.push(this._sent); return 'sent'; } }
+  const Flow = new Function('Surface', 'FieldAsking', 'CSS', 'answers', 'refused', 'speakingControl', 'CONTROL', `const {answerValues, answeredFields, missingRequired, valuesOnScreen} = answers;
+return class extends Surface {
+${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
+}`)(Surface, FieldAsking, {escape: String}, answers, (reason) => reason, () => null, '');
+  const flowOf = (controls, fields = Object.keys(controls).map((key) => ({key, value: 5}))) => {
+    const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),
+      _message: '', _sent: null, mode: 'edit', shownState: 'open', blockGroups: answers.groupsOf({fields}), requiredErrorText: 'Заполните поле',
+      readAnswer: () => true, getProp: () => '', sfWord: (key) => key, requestComponentUpdate() {}, whenRendered: (run) => run(),
+      querySelector(selector) {
+        const key = /"(.+)"/u.exec(selector)[1];
+        const value = {querySelectorAll: () => [controls[key]].filter(Boolean), querySelector: () => null, focus: () => one.focused.push(key)};
+        return key in controls ? {querySelector: () => value} : null;
+      }});
+    if (one._fieldAsking) one._askedErrors = one._fieldAsking();
+    return one;
+  };
+  const a = number(5, {max: 100});
+  const one = flowOf({a, b: number(5)});
+  a.type(500);
+  one.changeField({key: 'a', value: 5}, 500);
+  assert.equal(one.answer(), 'invalid');
+  assert.deepEqual([one.sent, [...one._inputErrors], one._controlErrors.size, one._message, one.focused], [[], [['a', 'range-overflow 100']], 0, 'invalid-text', ['a']]);
+  a.type(50);
+  one.changeField({key: 'a', value: 5}, 50);
+  assert.equal(one.answer(), 'sent');
+  assert.deepEqual(one.sent, [{a: 50, b: 5}]);
+  // A refused date; corrected to the one it held it says no change.
+  const date = refusedDate();
+  const dated = flowOf({a: date});
+  assert.equal(dated.answer(), 'invalid');
+  syncFieldValidity(date, null, {});
+  date.dispatchEvent(new Event('change'));
+  await new Promise((done) => { setTimeout(done, 5); });
+  assert.deepEqual([dated._inputErrors.size, dated._message], [0, '']);
+  // The host's own value past the bound, untouched, and a control without validity.
+  assert.equal(flowOf({a: number(500, {max: 100})}).answer(), 'sent');
+  assert.equal(flowOf({a: {localName: 'sf-segmented'}}).answer(), 'sent');
+  // An empty required field: as before, with the block's own word.
+  const empty = flowOf({a: number(null)}, [{key: 'a', required: true, value: null}]);
+  assert.equal(empty.answer(), 'invalid');
+  assert.deepEqual([[...empty._errors], empty._inputErrors.size], [[['a', 'Заполните поле']], 0]);
 });
 
 test('the versions: sf-view-properties 1.43.0 and sf-view-table 1.46.0 (minor), journalled, on the same port', () => {
