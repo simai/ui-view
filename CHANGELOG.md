@@ -16,23 +16,67 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased
+## 1.28.4 — 2026-12-24
 
-Over view 1.28.3, the same SIMAI Framework pair `ui-1528362d8563`; no port
+Over view 1.28.3 (`release/view-1.28.3`, tag view-6bbc07a96dd2), the same
+SIMAI Framework pair `ui-1528362d8563` (ui-source `b11f57eed`); no port
 change. `sf-view` 1.53.8, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
-`sf-view-properties`
-1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
+`sf-view-properties` 1.40.2, `sf-view-flow` 1.4.2. Evidence: ui-control
 `control/evidence/2026-12-22-view-toolbar-narrow`,
 `control/evidence/2026-12-22-view-properties-one-error`,
 `control/evidence/2026-12-22-view-flow-one-error` and
-`control/evidence/2026-12-23-view-saved-filters`.
+`control/evidence/2026-12-23-view-saved-filters`; acceptance
+`control/evidence/2026-12-23-view-round-1.28.4-accept` and
+`control/evidence/2026-12-24-view-1.28.4-fix-7-round-2`; release
+`control/evidence/2026-12-24-view-1.28.4-release`.
+
+### What a host must know before it updates
+
+- **The class `.sf-view-flow__error` is removed.** A field's error in
+  `sf-view-flow` is now said once: by the field's own control, or by a line
+  after the value where no control can say it. The replacement for a selector
+  in styles or tests is `[data-field-message=error]`; it finds either line.
+- **«Очистить» of the list head now also drops a condition the page keeps on a
+  field the list does not describe.** An ordinary press used to leave such a
+  condition in the query. A page whose own condition must always hold puts it
+  on the server side, not in the query.
+- **«Сохранить» beside the conditions of the table's own toolbar asks for the
+  capability `saved-views`.** A host that does not announce it is not shown
+  «Сохранить» there, nor the «Представления» tab of the filter window. The
+  capability `saved-filters` belongs to the list head and does not bring them.
+
+### Known behaviour
+
+- The table's own toolbar still takes three rows where even a 12rem search does
+  not fit beside the other controls (seen at list widths 600-688 with a long
+  «Создать», the layout switch, a split button and a menu, and at 320-447 with
+  `layout="table"`, a split button and a menu). The same in 1.28.3.
+- The board and the calendar keep the old records under a refused query and do
+  not show the refusal in the list. The same in 1.28.3.
+- In the record card a refusal of a field the record holds but does not draw is
+  counted beside Save, not worded. The same in 1.28.3.
+- A field of a saved filter that has no value goes away when the filter is
+  saved under a view that hides that field. A field with a condition stays.
+- A host that gives its saved filters or views no revisions: `sf-view` sees a
+  foreign change only once the host's answers have brought the changed list;
+  a save before that overwrites it silently. Of a view it sees only another
+  display kind or other filter fields. The first change it sees is said and
+  nothing is written; a further one between that notice and the person's save
+  is overwritten silently. Send a revision with every filter and view, and
+  answer `conflict` to an old one.
+- A host that keeps the open view but does not name it in `echo.view`: after a
+  reload (F5) the list head shows the first view, and «Сохранить» writes into
+  that one. The same in 1.28.3. Name the open view in `echo.view`.
+
+### Changes by component
 
 - `sf-view-table` 1.45.5: the table's own toolbar (a list without
   `head="list"`) is one row, or two whole rows: the search with the layout
   switch and «Создать» on top, «Фильтр» with its chips below, by the width
   the list has. At 610 px beside a docked record «Создать» wrapped under the
-  search and «Фильтр» stood centred between the two lines (Larena). Contract
-  test and probe `table-toolbar-two-rows`.
+  search and «Фильтр» stood centred between the two lines (Larena). Where even
+  a 12rem search does not fit, see «Known behaviour». Contract test and probe
+  `table-toolbar-two-rows`.
 - `sf-view` 1.53.2: the first paint's toolbar holds the same rows.
 - `sf-view-table` 1.45.6: a host without the capability `saved-views` is not
   offered «Сохранить» beside the conditions of the table's own toolbar, nor
@@ -42,8 +86,9 @@ change. `sf-view` 1.53.8, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   Contract test and probe `table-filter-save-capability`.
 - `sf-view-table` 1.45.7, `sf-view` 1.53.3: «Сбросить» of the column window
   brings back the default columns (C106) -- the host's, without the person's
-  layer -- at once, and they stay after a reload; it went back to the state
-  the window opened with (Larena). «Телефон» likewise. The person's columns
+  layer -- at once, and they stay after a reload (a host that folds the
+  person's layer into the columns it sends: once its answer comes); it went
+  back to the state the window opened with (Larena). «Телефон» likewise. The person's columns
   leave SF.Preferences too, `sf-view.resetColumnSettings()` included. A table
   without a view says `save` with `columnSettings: {}`, reason
   `column-settings-reset` (was `column-settings-restore`). Contract test and
@@ -55,8 +100,9 @@ change. `sf-view` 1.53.8, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   condition of its own on an undescribed field in the query now shows
   «Очистить», and a press takes it off. Contract test and
   probe `view-head-clear-refused-filter`.
-- `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2: a query the
-  host refused offers no «Повторить» and does not say «Попробуйте ещё раз»;
+- `sf-view` 1.53.5, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2: in the
+  table and the cards a query the host refused offers no «Повторить» and does
+  not say «Попробуйте ещё раз»;
   under the host's sentence stands «Измените поиск или фильтры», or
   «Обратитесь к администратору» where nothing is set (Larena). `unavailable`
   and a broken call keep the retry. Contract test and probe
@@ -75,20 +121,24 @@ change. `sf-view` 1.53.8, `sf-view-table` 1.45.8, `sf-view-cards` 1.7.2,
   Contract test and probe `view-saved-view-overwrite`.
 - `sf-view` 1.53.8: the open saved filter is kept as it was opened. What
   another tab wrote into it meanwhile was written over at the new revision with
-  no conflict; now the write carries the revision the filter was opened at. A
-  condition the page or the host added is not written into the filter, an own
-  one is not lost when a view hides its field, a changed filter can be saved
-  after one failed answer, and the first view is not written in place of an
-  open one that was deleted elsewhere. The open view is kept and written the
-  same way. A host without revisions gets the conflict said by the view. Contract tests as above; probe
+  no conflict; now the write carries the revision the filter was opened at, so
+  a host that keeps revisions answers a conflict; the next press writes. A
+  condition the page or the host added on a field the list does not describe is
+  not written into the filter, an own one is not lost when a view hides its
+  field, a changed filter can be saved after one failed answer, a reload or
+  «Вернуть», and «Сохранить» does not write the first view of the list in place
+  of an open one that was deleted elsewhere. The open view is kept and written
+  the same way. For a host without revisions the view says the first foreign
+  change it sees itself (see «Known behaviour»). Contract tests as above; probe
   `view-set-as-opened`.
 - `sf-view-properties` 1.40.2: a field's error is said once. A required field
   typed in and cleared said «Заполните поле» twice, the control's line and the
   card's (Larena). The control says it where it can; the card's line, in the
   controls' look, stands only where none can (a checklist, rows, a field
   without a control). One wrong field takes the focus on its control, in the
-  window of one value and in a rich text too. A refusal no field can say
-  stands beside Save instead of nowhere. Contract test and browser probe
+  window of one value and in a rich text too. A refusal of the save as a whole
+  or of a field the record does not have stands beside Save instead of nowhere.
+  Contract test and browser probe
   `property-view-one-error`.
 - `sf-view-flow` 1.4.2: a field's error is said once, by the record card's own
   module (`view-properties/js/field-error.js`): the control says it where it
