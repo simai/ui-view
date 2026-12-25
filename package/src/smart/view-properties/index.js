@@ -3149,6 +3149,23 @@ class SfPropertyView extends PropertyViewElement {
         return {section: String(section), group: String(group), fields, value};
     }
 
+    // sf-form held its Save. An empty required reason is said in the card's own
+    // words (owner decision C460), not the form's for any empty field; what the
+    // host said of the other fields goes with it. set-errors checks the form
+    // again and says invalid once more: that one is not answered.
+    formRefused(event) {
+        if (this._wordingReason || !this.reasonRequired || this._reasonValue()) return;
+        if (!event?.detail?.fields?.includes?.(REASON_KEY)) return;
+        this._wordingReason = true;
+        try {
+            this._formOf(this.formEdit?.group)?.setErrors?.({errors: {
+                ...Object.fromEntries(this.errors), [REASON_KEY]: pageText(PROPERTY_VIEW_TEXT, "reasonRequiredText", this),
+            }});
+        } finally {
+            this._wordingReason = false;
+        }
+    }
+
     // sf-form's Save: what differs from the record is the save; the form waits
     // for the host's answer (the submit is cancelled) and takes its errors.
     submitForm(event) {

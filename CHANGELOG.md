@@ -177,6 +177,10 @@ pair; no port change. Evidence: ui-control
   went to the link's address, and neither the list nor the words were left. The address
   is still followed when the host is unavailable, gives no answer or the call breaks.
   Contract test and probe `view-reference-refused`.
+- `sf-view-properties` 1.45.3: an empty required reason says «Укажите причину
+  изменения» in a group `sf-form` draws too (Larena). The form said its own
+  «Заполните поле «Причина изменения»» there, so the card had two sentences for one
+  thing. Contract test `property-view-reason-words`, probe `property-view-reason`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

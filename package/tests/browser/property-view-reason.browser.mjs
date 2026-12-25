@@ -20,7 +20,7 @@
 //   refuses (reason_invalid) keeps the entry and the reason with the host's
 //   words; a good one saves;
 // - sf-form: a group sf-form draws takes the required reason as its last
-//   field and sends it;
+//   field, says it empty in the same words and sends it;
 // - history: the reason is the event's note, a sealed one «Причина скрыта»;
 // - delete: «⋯ → Удалить» opens the C39 window (sf-modal question, sf-confirm
 //   window) with the focus on «Отмена»; an empty required reason holds it;
@@ -258,6 +258,17 @@ try {
       });
       want(entry.form.keys.at(-1) === '__sf_change_reason', `the form's last field is the reason: ${JSON.stringify(entry.form)}`);
       await page.locator('[data-group="about"] sf-form [data-key="title"] input').first().fill('Кофе арабика');
+      // Empty, it says the card's own sentence, not the form's «Заполните поле «…»» (1.45.3).
+      await press(page, visible(page, '[data-group="about"] sf-form .sf-form-submit button'), phone);
+      await page.waitForTimeout(400);
+      entry.formEmpty = await page.evaluate(() => {
+        const field = document.querySelector('[data-group="about"] sf-form .sf-form-field[data-key="__sf_change_reason"]');
+        const text = [...document.querySelectorAll('[data-group="about"] sf-form')].map((node) => node.textContent).join(' ');
+        return {sent: window.__log.filter((one) => one.intent === 'group.save').length, said: text.split('Укажите причину изменения').length - 1,
+          other: /Заполните поле/u.test(text), focus: Boolean(field?.contains(document.activeElement))};
+      });
+      want(entry.formEmpty.sent === 4 && entry.formEmpty.said === 1 && !entry.formEmpty.other && entry.formEmpty.focus,
+        `sf-form says the empty reason in the same words, once: ${JSON.stringify(entry.formEmpty)}`);
       await page.locator('[data-group="about"] sf-form [data-key="__sf_change_reason"] textarea').first().fill('Уточнили сорт');
       await press(page, visible(page, '[data-group="about"] sf-form .sf-form-submit button'), phone);
       await until(page, () => window.__log.filter((one) => one.intent === 'group.save').length === 5);

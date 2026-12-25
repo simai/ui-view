@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.45.2",
+  "version": "1.45.3",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2335,6 +2335,13 @@
         "changes": [
           "js/templates/default.css: the ::after of the last icon button of .sf-property-view-host-actions and .sf-property-view-history-head, as of .sf-property-view-head-line-end since view round 22; with a hidden host menu box after it too; not on the loading layer. Probe and contract test property-view-menu-touch."
         ]
+      },
+      {
+        "from": "1.45.2",
+        "to": "1.45.3",
+        "changes": [
+          "index.js formRefused; js/templates/default.js; docs.md. Contract test property-view-reason-words, probe property-view-reason."
+        ]
       }
     ]
   },
@@ -2344,11 +2351,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "b583ab5e34aca399714a9c9b91295a40a377d7c7497b91aec46d59ccff4414eb"
+        "sha256": "d40078676a3120fad052aceae14b93b7a084f101cf83f5600424aba2f87291c4"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "7098d6a9ea8fe5db1ed873525a366f39ae21c949c382aea34ed4f1e636e589dc"
+        "sha256": "a66ebc915719b0a58eeb2eb70f0a7de451215a626efb0c48ed16dda2ecc2bcd5"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2412,7 +2419,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "af8c83d67aaa8ed45c99f15e77f762ed89b496e62df5ec3f3529b93de3e9dd18"
+        "sha256": "c44face97496f937563d72ef3093d762c064a1aefe1aa7086adf847d367c69a8"
       }
     ],
     "generated_runtime": []

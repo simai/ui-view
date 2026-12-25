@@ -792,6 +792,7 @@ function renderGroup(context, section, group) {
                          .value=${guard([form], () => form.value)}
                          ?busy=${context.saving}
                          @sf-form-submit=${(event) => context.component.submitForm(event)}
+                         @sf-form-invalid=${(event) => context.component.formRefused(event)}
                          @sf-form-cancel=${() => context.component.cancelEdit()}
                          @sf-form-input=${(event) => {
                              if (event.detail?.key === context.reasonKey) {

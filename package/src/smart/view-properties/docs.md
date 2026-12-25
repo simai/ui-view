@@ -699,7 +699,8 @@ Owner decision C460 (2026-12-07, variant R-B of the study
   entry and the reason, with the host's `message` under the field. An applied
   save clears the field.
 - A group edited in `sf-form` takes the reason as the form's last field
-  when the record requires it (or the host refused for it). The form's
+  when the record requires it (or the host refused for it); empty, it says
+  the same «Укажите причину изменения» (since 1.45.3). The form's
   footer has no place for a third action, so «Указать причину» is not
   drawn there yet: ordered from SIMAI Framework (an `sf-form` footer slot for
   one action at the far end).

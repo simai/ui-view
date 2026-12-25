@@ -43,8 +43,8 @@ test('a refusal no field can say stands beside Save', () => {
 test('the version: sf-view-properties 1.40.2 (patch), journalled', () => {
   const component = json(`${CARD}/component.json`);
   const manifest = json(`${CARD}/smart.manifest.json`);
-  assert.equal(component.version, '1.45.2');
-  assert.equal(manifest.version, '1.45.2');
+  assert.equal(component.version, '1.45.3');
+  assert.equal(manifest.version, '1.45.3');
   const entry = component['x-history'].find((one) => one.version === '1.40.2');
   assert.equal(entry?.kind, 'patch');
   assert.match(entry.evidence, /2026-12-22-view-properties-one-error/u);

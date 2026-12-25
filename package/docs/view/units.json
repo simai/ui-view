@@ -1112,6 +1112,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.45.3",
+      "recorded_on": "2026-12-25",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. An empty required reason of a change says «Укажите причину изменения» in a group sf-form draws too; the form said «Заполните поле «Причина изменения»» there (Larena, owner decision C460).",
+      "summary": "index.js formRefused; js/templates/default.js; docs.md. Contract test property-view-reason-words, probe property-view-reason.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.45.2",
       "recorded_on": "2026-12-24",
       "change": "patch",
