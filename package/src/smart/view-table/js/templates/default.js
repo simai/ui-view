@@ -950,7 +950,7 @@ export function renderTableTemplate(context) {
                             ${select ? html`<span class="sf-table-list-select">${renderCellValue(row, select)}</span>` : nothing}
                             ${record && menu ? renderListMenu(row) : nothing}
                             <div class="sf-table-list-main">
-                                <div class="sf-table-list-title">${title
+                                <div class="sf-table-list-title" data-key=${title?.key ?? nothing}>${title
                                     ? (row.__tree || row.path ? renderTreeCell(context, row, listTitle(row)) : listTitle(row))
                                     : nothing}</div>
                                 ${fields.some((column) => filled(row[column.key])) ? html`
@@ -958,7 +958,7 @@ export function renderTableTemplate(context) {
                                         ${fields.filter((column) => filled(row[column.key])).map((column) => html`
                                             <span class="sf-table-list-field">
                                                 <span class="sf-table-list-label">${column.label ?? column.key}</span>
-                                                <span class="sf-table-list-value">${renderCellValue(row, column)}</span>
+                                                <span class="sf-table-list-value" data-key=${column.key}>${renderCellValue(row, column)}</span>
                                             </span>`)}
                                     </div>` : nothing}
                             </div>

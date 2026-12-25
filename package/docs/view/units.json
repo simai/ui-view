@@ -635,6 +635,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.2",
+      "recorded_on": "2026-12-25",
+      "change": "patch",
+      "consumer": "A host that takes record.open gets it for a link in a value of the phone list too, with the same record_id, field and href as from a table cell; the page went to the address there (Larena, 2026-12-25). Nothing to change.",
+      "summary": "index.js openReferenceFromCell; js/templates/default.js: data-key on the title and the values of a list row. Contract test view-list-reference, probe view-reference-refused at 390.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.1",
       "recorded_on": "2026-12-24",
       "change": "patch",

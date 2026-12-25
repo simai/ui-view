@@ -11,8 +11,11 @@
 // - unavailable, a rejected call: the page goes to the link's address;
 // - applied: the page stays, nothing is said;
 // - Ctrl or Cmd with the click, the middle button: the browser's own, a new tab,
-//   and the host is not asked.
-// 1440 and 1024, where the rows are a table; three loads; the console clean.
+//   and the host is not asked;
+// - Enter on the link: as the click.
+// The host is told the record, the field and the address. 1440 and 1024, where the
+// rows are a table, and 390, where they are a list (sf-view-table 1.46.2; Larena, a
+// file's preview on a phone); three loads; the console clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -41,6 +44,7 @@ const CASES = [
   {type: 'refused', said: REFUSED}, {type: 'silent', said: 'Действие отклонено.'},
   {type: 'unavailable', leaves: true}, {type: 'broken', leaves: true}, {type: 'applied'},
   {type: 'modifier', tab: true}, {type: 'middle', tab: true},
+  {type: 'applied', enter: true}, {type: 'refused', said: REFUSED, enter: true}, {type: 'unavailable', leaves: true, enter: true},
 ];
 const PAGE = `<!doctype html>
 <html lang="ru" class="theme-light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,7 +62,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 </sf-view></main>
 <script>
 (function(){
-  window.__asked=[];window.__mode='applied';
+  window.__asked=[];window.__told=[];window.__mode='applied';
   var port={version:'1.18.0',capabilities:['row-actions'],
     describe:function(){return {fields:[],layouts:['table'],permissions:{}}},
     raise:function(intent,p){p=p||{};
@@ -66,7 +70,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
         columns:[{key:'title',label:'Название',role:'title'},{key:'file',label:'Файл',renderer:'link'}],total:1,
         records:[{id:'7',revision:'1',actions:['view'],title:'Договор',file:{text:'Открыть файл',href:'${HREF}'}}],
         echo:{filters_chosen:[],filters:{},search:'',sort:[],page:1,per_page:20}}});
-      window.__asked.push(intent);
+      window.__asked.push(intent);window.__told.push(p);
       var m=window.__mode;
       if(m==='refused')return Promise.resolve({answer:'refused',reason:'record-missing',message:'${REFUSED}'});
       if(m==='silent')return Promise.resolve({answer:'refused',reason:'record-missing'});
@@ -82,8 +86,10 @@ const results = [];
 const browser = await chromium.launch(process.env.PROBE_CHANNEL
   ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
 try {
-  for (const width of [1440, 1024]) for (let load = 1; load <= 3; load += 1) for (const want of CASES) {
-    const scene = `${want.type} ${width} load ${load}`;
+  for (const width of [1440, 1024, 390]) for (let load = 1; load <= 3; load += 1) for (const want of CASES) {
+    const scene = `${want.type}${want.enter ? ' by Enter' : ''} ${width} load ${load}`;
+    // Below 44rem the rows are a list: a value, not a cell.
+    const place = (key) => (width < 704 ? (key === 'title' ? '#v .sf-table-list-title' : `#v .sf-table-list-value[data-key="${key}"]`) : `#v td[data-key="${key}"]`);
     const fail = (check, got = null) => failures.push({scene, check, got});
     const context = await browser.newContext({viewport: {width, height: 900}});
     await context.route('http://probe.test/**', (route) => {
@@ -104,7 +110,12 @@ try {
     });
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     const path = () => new URL(page.url()).pathname;
-    const link = page.locator(`#v td[data-key="file"] a[href="${HREF}"]`).first();
+    const link = page.locator(`${place('file')} a[href="${HREF}"]`).first();
+    const press = async () => {
+      if (!want.enter) return link.click();
+      await link.focus();
+      await page.keyboard.press('Enter');
+    };
     const words = () => page.getByText(want.said, {exact: true}).filter({visible: true});
     try {
       await page.goto('http://probe.test/');
@@ -120,24 +131,26 @@ try {
         if ((await page.evaluate(() => window.__asked)).length) fail('the host is not asked');
         if (path() !== '/') fail('the list stays', page.url());
       } else if (want.leaves) {
-        await link.click();
+        await press();
         await page.waitForURL(`**${HREF}`);
         await page.locator('#file').waitFor();
       } else {
-        await link.click();
+        await press();
         if (want.said) await words().first().waitFor();
         await page.waitForTimeout(600);
         if (path() !== '/') fail('the list stays', page.url());
         if (!await link.isVisible()) fail('the row is on screen');
         const asked = await page.evaluate(() => window.__asked);
         if (JSON.stringify(asked) !== '["record.open"]') fail('the host is asked once', asked);
+        const told = await page.evaluate(() => window.__told[0]);
+        if (String(told?.record_id) !== '7' || told?.field !== 'file' || told?.href !== HREF) fail('the host is told the record, the field and the address', told);
         if (want.said) {
           // The title of the same row says the same.
           await page.reload();
           await link.waitFor({state: 'visible', timeout: 20000});
           await page.waitForTimeout(400);
           await page.evaluate((mode) => { window.__mode = mode; }, want.type);
-          await page.locator('#v td[data-key="title"]').getByText('Договор', {exact: true}).click();
+          await page.locator(place('title')).getByText('Договор', {exact: true}).click();
           await words().first().waitFor();
           if (path() !== '/') fail('the list stays after the title', page.url());
         } else if (await page.locator('#v [role="alert"]').filter({visible: true}).count()) fail('nothing is said');

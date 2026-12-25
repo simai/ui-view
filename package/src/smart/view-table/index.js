@@ -1446,7 +1446,9 @@ class SfTable extends TableElement {
     openReferenceFromCell(event, row) {
         if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target?.closest?.("a[href]");
-        const cell = link?.closest?.("td[data-key]");
+        // On a phone the rows are a list, and its title and values stand for
+        // the cells (Larena, 2026-12-25: a file opened instead of its card).
+        const cell = link?.closest?.("td[data-key], .sf-table-list-title[data-key], .sf-table-list-value[data-key]");
         if (!link || !cell || !this.contains(cell)) return;
         const field = cell.dataset.key;
         const value = row?.[field];

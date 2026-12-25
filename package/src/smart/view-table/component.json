@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.1",
+  "version": "1.46.2",
   "x-history": [
+    {
+      "version": "1.46.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-25",
+      "consumer": "A host that takes record.open gets it for a link in a value of the phone list too, with the same record_id, field and href as from a table cell; the page went to the address there (Larena, 2026-12-25). Nothing to change.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.46.1",
       "kind": "patch",
@@ -3545,6 +3552,13 @@
           "to": "1.46.1",
           "changes": [
             "index.js cellText, openCellPopover. Contract test table-money-cell, probe save-asks-fields."
+          ]
+        },
+        {
+          "from": "1.46.1",
+          "to": "1.46.2",
+          "changes": [
+            "index.js openReferenceFromCell; js/templates/default.js: data-key on the title and the values of a list row. Contract test view-list-reference, probe view-reference-refused at 390."
           ]
         }
       ]

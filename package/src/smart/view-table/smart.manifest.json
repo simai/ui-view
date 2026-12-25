@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.1",
+  "version": "1.46.2",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3251,6 +3251,13 @@
         "changes": [
           "index.js cellText, openCellPopover. Contract test table-money-cell, probe save-asks-fields."
         ]
+      },
+      {
+        "from": "1.46.1",
+        "to": "1.46.2",
+        "changes": [
+          "index.js openReferenceFromCell; js/templates/default.js: data-key on the title and the values of a list row. Contract test view-list-reference, probe view-reference-refused at 390."
+        ]
       }
     ]
   },
@@ -3260,11 +3267,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "282fe9c8781446d1c6b81315ea64859bf7c921d6df3a9acb3e9be1f8075e5c9e"
+        "sha256": "8bc86de1314b263ca5fe0a043a9ea0313d5476cc82c50ac1274e51522a22587d"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "d697224018237e0111a61ead0b82175df75d8f655563e882a0e59d203b2b4f7a"
+        "sha256": "e249ec766c96b11d2df1045cd79df7188b663b28d66660a88068607690e8b37f"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",

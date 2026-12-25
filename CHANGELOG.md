@@ -181,6 +181,12 @@ pair; no port change. Evidence: ui-control
   изменения» in a group `sf-form` draws too (Larena). The form said its own
   «Заполните поле «Причина изменения»» there, so the card had two sentences for one
   thing. Contract test `property-view-reason-words`, probe `property-view-reason`.
+- `sf-view-table` 1.46.2: a link in a value of the phone list opens its record through
+  the host, as in a table cell (Larena: a file's preview at 390 opened the file, not its
+  card). The list's title and values name their field, and `sf-view-table-reference-open`
+  comes from them; a modifier, the middle button and a refused or unavailable
+  `record.open` act as in the table. Contract test `view-list-reference`, probe
+  `view-reference-refused` at 390.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).
