@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {warnOfAnswer} from '../src/smart/view-common/answer-warning.js';
 import {fieldConditions} from '../src/smart/view-properties/js/conditions.js';
 
 // What a save of the record card is told, and where the card says it: beside
@@ -22,7 +23,7 @@ const WORDS = {saveFailedText: 'The save failed', stateLoadFailed: 'The record c
   deleteFailedText: 'The delete failed', viewSaveFailedText: 'The view could not be saved'};
 const setState = ['_setState(state, message = "", {cause = ""} = {})', '_setState(state, message = "")'].find((head) => source.includes(`\n    ${head} {\n`));
 // The card's own save, over a card without a page.
-const Card = new Function('pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', 'VIEW_REFUSALS', `return class {
+const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', 'VIEW_REFUSALS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', setState,
     'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_deleteAnswered(answer)',
     'async startFieldUpload(field, items)', 'getFieldUploads(field)', 'async _viewProfileIntent(intent, payload)', 'async selectViewProfile(id)',
@@ -31,7 +32,7 @@ ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {
     ...(source.includes('_saveUnanswered(answer) {') ? ['_saveUnanswered(answer)'] : []),
     ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : []),
     ...(source.includes('_saidElsewhere({key, label, message}) {') ? ['_saidElsewhere({key, label, message})'] : [])].map(method).join('\n')}
-}`)((_pack, key) => WORDS[key] ?? key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, fieldConditions, {}, {});
+}`)(warnOfAnswer, (_pack, key) => WORDS[key] ?? key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, fieldConditions, {}, {});
 
 const FIELDS = [{key: 'name', label: 'Name', value: 'a'}, {key: 'kind', label: 'Kind', value: 'x'},
   {key: 'hid', label: 'Hidden', when: {visible: {field: 'kind', op: 'eq', value: 'y'}}}, {key: 'away', label: 'Away', hidden: true}, {key: 'seldom', label: 'Seldom', rare: true}];

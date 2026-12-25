@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {warnOfAnswer} from '../src/smart/view-common/answer-warning.js';
 
 // A record made in the card by a host that reads by group (group-load): every
 // group of the section on screen is filled without the card being opened again
@@ -20,12 +21,12 @@ const method = (head) => {
 };
 const setState = ['_setState(state, message = "", {cause = ""} = {})', '_setState(state, message = "")'].find((head) => source.includes(`\n    ${head} {\n`));
 const notRead = source.match(/^const groupNotRead = [\s\S]*?;$/mu)[0];
-const Card = new Function('pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', `${notRead}
+const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', `${notRead}
 return class {
 ${['async load(reason = "requested")', 'async saveAll({confirm = null} = {})', setState, 'async _raise(intent, payload, {stale = () => false} = {})',
     'get readsByGroup()', '_takeSections(record)', '_shownGroups()', '_readShownGroups(reason = "started", {force = false} = {})',
     'async _readGroup(section, group, reason)', '_takeChangeReason(answer)'].map(method).join('\n')}
-}`)((_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {});
+}`)(warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {});
 
 const KEYS = ['one', 'two', 'three'];
 // The record as the host gives it: the named groups with fields, the others counted.

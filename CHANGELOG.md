@@ -16,6 +16,16 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased, after that round
+
+- `sf-view` 1.55.0, `sf-view-properties` 1.46.0: an applied answer with `message` and
+  `message_status: "warning"` is shown as a warning of the page's notification area, which
+  stays until it is closed (Larena: the write is done, something is left to do). Every
+  write of both ports; without the field, or with another word in it, nothing changes. A
+  page that shows applied messages itself must leave these out. The contract, a draft for
+  the next port editions: `contracts/ports/answer-message-status.md`; no port version is
+  changed. Contract test `view-answer-warning`, probe `view-answer-warning`.
+
 ## Unreleased, the round after 1.28.4
 
 Over view 1.28.4 below (`release/view-1.28.4`, tag view-09476f4276ec), the same
