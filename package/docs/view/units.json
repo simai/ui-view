@@ -680,6 +680,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.7",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "A name typed for a new view no longer brings back the key of a view the host lists under another name: a host that keeps the key and writes the name its own way (a space at the end cut off) could have that view, renamed since, written over by a second save under the first name. Nothing to change for a host.",
+      "summary": "index.js setTemplates forgets the key given to a new view once a view with that key is listed, not by its name alone. Contract test view-new-key.",
+      "evidence": "control/evidence/2026-12-26-view-new-key-accept/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.6",
       "recorded_on": "2026-12-26",
       "change": "patch",

@@ -34,6 +34,10 @@ Over the round below, released as 1.29.0.
   answers and for two tabs; saving under the name of a view writes into that view, as
   before. Views listed without a key get stand-in keys that no other view holds; one of
   them could disappear behind another. Contract test and probe `view-new-key`.
+- `sf-view-table` 1.46.7: the key given to a new view is forgotten once a view with that
+  key is listed, by whatever name. A host that kept the key and cut a space off the name
+  could have that view, renamed since, written over by a second save under the first
+  name. Contract test `view-new-key`.
 
 ## Unreleased, the round after 1.28.4
 

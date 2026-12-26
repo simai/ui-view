@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.6",
+  "version": "1.46.7",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3286,6 +3286,13 @@
         "changes": [
           "index.js newFilterTemplateKey, saveFilterTemplate; normalizeFilterTemplates: views without a key get stand-in keys no other view holds. Contract test and probe view-new-key."
         ]
+      },
+      {
+        "from": "1.46.6",
+        "to": "1.46.7",
+        "changes": [
+          "index.js setTemplates forgets the key given to a new view once a view with that key is listed, not by its name alone. Contract test view-new-key."
+        ]
       }
     ]
   },
@@ -3295,7 +3302,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "9dee65c1cbd219aef1125ad8e03dd31f13d26de515c98c228d49cb98d69dce7c"
+        "sha256": "1170567722686059adc9d563da47ed43a0ffda933dced967275e96cf8adf702c"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {tableClass} from './fixtures/class-harness.mjs';
+import {handlers, tableClass} from './fixtures/class-harness.mjs';
 import {connect, DataView, tick} from './fixtures/view-harness.mjs';
 
 // The desk's finding F1 (2026-12-26): a new view took filter_template_<how many
@@ -107,6 +107,33 @@ test('a view listed and deleted does not lend its key to a new one of the same n
   assert.notEqual(one.saved[1].key, key);
 });
 
+test('F2: a view listed under our key by another name is that view, not the name typed', () => {
+  const one = table({a: {key: 'a', label: 'A'}});
+  one.save('Mine ');
+  const {key} = one.saved[0];
+  // The host keeps the key and trims the name; the person renames the view.
+  one.table.setTemplates({[key]: {key, label: 'Mine'}});
+  one.table.setTemplates({[key]: {key, label: 'Theirs'}});
+  one.save('Mine ');
+  assert.notEqual(one.saved[1].key, key);
+  // Not listed yet, a name is still one view, whatever else is listed.
+  one.table.setTemplates({[key]: {key, label: 'Theirs'}, a: {key: 'a', label: 'A'}});
+  one.save('Mine ');
+  assert.equal(one.saved[2].key, one.saved[1].key);
+});
+
+test('a field chosen in the filter window is what «Сохранить представление» waits for, and saves nothing itself', async () => {
+  // The way of the browser probe: no view is open, so no condition is drawn.
+  const one = await page([view('filter_template_3', 'Three'), view('filter_template_4', 'Four')]);
+  const active = () => Object.values(one.table.getCurrentFilterTags()).filter((tag) => tag?.active).length;
+  assert.equal(active(), 0);
+  one.table.patchTempFilterTagSettings('status', {active: true, label: 'Status', control: 'text'});
+  handlers(one.table.renderFilterSettingsContextMenu({}), 'click', one.table.text('filterApplyText', 'filter-apply-text'))[0]({});
+  await settle();
+  assert.equal(active(), 1);
+  assert.deepEqual(one.sent, []);
+});
+
 test('two tables, or two tabs, over one list give two keys', () => {
   const list = {a: {key: 'a', label: 'A'}};
   const [one, other] = [table(list), table(list)];
@@ -145,13 +172,15 @@ test('views without a key: their stand-in keys are nobody else\'s, a new one\'s 
   assert.deepEqual(table([{label: 'A'}, {label: 'B'}]).keys().slice(-2), ['filter_template_1', 'filter_template_2']);
 });
 
-test('the version: sf-view-table 1.46.6 (patch), journalled', () => {
+test('the versions: sf-view-table 1.46.6 and 1.46.7 (patch), journalled', () => {
   const read = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
   const component = read('src/smart/view-table/component.json');
   const manifest = read('src/smart/view-table/smart.manifest.json');
   assert.equal(component.version, manifest.version);
-  assert.equal(component['x-history'].find((one) => one.version === '1.46.6')?.kind, 'patch');
-  for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
-    assert.ok(migrations.some((one) => one.from === '1.46.5' && one.to === '1.46.6'));
+  for (const [from, to] of [['1.46.5', '1.46.6'], ['1.46.6', '1.46.7']]) {
+    assert.equal(component['x-history'].find((one) => one.version === to)?.kind, 'patch');
+    for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
+      assert.ok(migrations.some((one) => one.from === from && one.to === to));
+    }
   }
 });

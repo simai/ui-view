@@ -33,7 +33,7 @@ const file = (path) => {
   return null;
 };
 
-const HOSTS = {deleted: {}, twice: {slow: 2500}, named: {}};
+const HOSTS = {deleted: {}, twice: {slow: 4000}, named: {}};
 const PAGE = (theme, name) => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
@@ -145,12 +145,16 @@ try {
         const left = Object.keys(await views());
         if (!same(left, [three, four])) fail('the view is deleted, the others stay', left);
       }
-      // «Сохранить представление» is for a condition set.
-      if (!await keep.isEnabled()) {
-        await page.locator('#t .sf-tag').first().click();
-        await page.locator('.sf-table-context-menu div').filter({has: page.locator('sf-checkbox')}).filter({hasText: /^\s*Новый\s*$/u}).last().locator('.sf-checkbox-box').click();
-        await apply();
-      }
+      // «Сохранить представление» waits for a condition in the toolbar. No view is
+      // open here, so none is drawn (a view's own fields come with its opening):
+      // one is chosen on the fields' tab of the filter window.
+      await opener.click();
+      await sheet.waitFor();
+      await page.waitForTimeout(300);
+      await sheet.getByRole('tab').nth(1).click();
+      await sheet.getByText('Состояние', {exact: true}).first().click();
+      await apply();
+      await page.locator('#t .sf-tag').first().waitFor();
       const start = await views();
       const names = name === 'named' ? ['Третья'] : name === 'twice' ? ['Моя', 'Ещё моя'] : ['Моя'];
       for (const label of names) await saveAs(label);
