@@ -16,72 +16,114 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased, the round after 1.28.4
+## 1.29.0 — 2026-12-27
 
-Over view 1.28.4 below (`release/view-1.28.4`, tag view-09476f4276ec), the same
-pair. Accepts `simai.dataview-port` 1.19.0 and `simai.property-view-port` 1.25.0 ahead of
-the pair that carries them; the declared contracts are as they were. Evidence: ui-control
-`control/evidence/2026-12-24-view-next-round`.
+Over view 1.28.4 (`release/view-1.28.4`, tag view-09476f4276ec), the same SIMAI Framework
+pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.56.1, `sf-view-table` 1.46.5,
+`sf-view-cards` 1.7.3, `sf-view-board` 1.6.0, `sf-view-calendar` 1.4.0, `sf-view-properties`
+1.47.1, `sf-view-flow` 1.5.0. Accepts `simai.dataview-port` 1.19.0 and
+`simai.property-view-port` 1.25.0 ahead of the pair that carries them; the declared contracts
+are as they were. Evidence: ui-control `control/evidence/2026-12-24-view-next-round`;
+acceptance `control/evidence/2026-12-26-view-next-accept`; release
+`control/evidence/2026-12-27-view-1.29.0-release`.
 
 ### What a host must know before it updates
 
-- **`sf-view-open` comes after the record card agrees.** With `record-card`, a press
-  on another record while the card holds unsaved entries or a save on its way
-  raises the event only when the person may leave; if they stay, or the save is
-  refused, it is not raised. It came at the press before. A page that follows the
-  open record by this event needs no change.
-- **A page that opens a record through the list asks the card too**: `openRecord()`
-  of `sf-view-board` and `sf-view-calendar`, `requestActionIntent("view", …)` of
-  `sf-view-table`. They cannot tell a script from a press. Not asked: the page
-  that writes `record-id` on the card itself, and `openRecord(id)` of
-  `sf-view-cards`.
-- **An edited amount with its currency was never sent from the table's cell window
-  in view 1.9.0 to 1.28.4.** The window closed, nothing was raised and no error was
-  shown, so people may believe such edits were saved. Only a table with
-  `inline-edit` whose records list a money field in `editable`; the record card is
-  not affected. From this round `cell-set` arrives for them.
-- **The promise a port's `raise()` gives must settle.** A save is busy until it
-  does; the 10-second limit after which a press went again is gone.
-- **`sf-view-properties-close` waits for a save on its way** and comes with
-  `unsaved_fields` 0 once it applies; it does not come if the save is refused.
-- **A host that answered `refused` to `record.open` only so that the link's address is
-  followed must answer `unavailable` now.** `refused` says the words of the answer and
-  leaves the person on the list; `unavailable`, no answer and a broken call follow the
-  address as before.
-- **The window «Переместить» chooses no place for the person**: its button is off until
-  one is chosen. A page test that pressed it at once must choose a place first.
+- **Nothing about the ports changes for a host that stays on its edition**, whichever it
+  declares: the menus and what is sent are as they were.
+- **Before a host declares `simai.dataview-port` 1.19.0 it must read `default` of
+  `filter.default`.** false takes the default mark off the saved filter; absent makes the
+  filter the default, as before. A host that ignored the key would make that filter the
+  default again. The key is never sent to an earlier edition.
 - **A page that shows the message of an applied answer itself** (a listener of
   `sf-view-answer`) must leave out the answers with `message_status: "warning"`, or the
-  person sees two messages. Only a host that sends the field meets it.
-- **Before a host declares `simai.dataview-port` 1.19.0 it must read `default` of
-  `filter.default`**: false takes the default mark off the saved filter. A host that
-  ignored it would make that filter the default again. A host that stays on 1.18.0 or
-  earlier changes nothing and is never sent it.
-
-- **`view.save` and `view.save_shared` come from a press on «Сохранить», from a new
-  view, from a new name and from the page's own `saveView()` only.** Choosing another saved view in the filter window
-  of the table's own toolbar, its order, its pin and its default mark sent one for
-  every view they touched, with the order, the page size and the columns on screen.
-  Views people switched between may already hold each other's settings: a host that
-  keeps the history of its saved views can put them back. Lists with `head="list"`
-  are not affected. A rename sends `query`, `roles`, `layout` and `settings` as the
-  host listed them, and leaves out what it did not list.
+  person sees two messages. Only a host that sends the field meets it, whatever edition it
+  declares.
+- **Views people switched between may hold each other's settings: every release from 1.0.0
+  to 1.28.4.** In a list without `head="list"`, choosing another view in the table's filter
+  window wrote the screen into the view left and the view chosen: the order, the page size,
+  the filter fields (`settings.filter_fields`) and, where the host lists its views without
+  `layout`, the columns. Until 1.11.0 the conditions, the search and the page number too. A
+  view's order, pin, default mark and new name wrote the same into the view touched. Shared
+  views too, where the person may write them. A list that stood on a template the host does not
+  know as a view got it as a new personal view.
+  - To see it: with view A open change the order and the rows per page, do not save; in the
+    filter window, tab «Представления», mark B and press «Применить»; open A again: it has the
+    order and the page size of the screen, not its own. Sent: a save of A, a save of B, then
+    `view.open`.
+  - Clear of it: lists with `head="list"`; lists whose host does not declare `saved-views`; a
+    view opened by the page's `openView()`; shared views where the host does not declare
+    `shared-saved-views`, or refuses the write (the person's own view was still written).
+  - The update stops it and repairs nothing already written: a host with a history of its
+    views can look for `view.save` or `view.save_shared` sent just before a `view.open`.
+- **A host that adds a template of its own to the window («Все записи») must open it.** On
+  `view.open` with its key a refusal leaves the window on the view on screen, which is the one
+  whose records are shown; 1.28.4 named the template and showed the records of the view.
+- **The record card lost entries in the same releases**, 1.0.0 to 1.28.4: what was entered
+  while a save was on its way went with its answer, and «Настроить вид» dropped unsaved
+  entries. To see the first: change a field, «Сохранить», change another before the answer.
+  A card that is only read is clear.
+- **`startConfiguringView()` of the record card answers false while it asks** about
+  unsaved entries, or waits for a save.
+- **`sf-view-open` comes after the record card agrees.** With `record-card`, a press on
+  another record while the card holds unsaved entries or a save on its way raises the
+  event only when the person may leave. It came at the press before.
+- **A page that opens a record through the list asks the card too**: `openRecord()` of
+  `sf-view-board` and `sf-view-calendar`, `requestActionIntent("view", …)` of
+  `sf-view-table`. Not asked: the page that writes `record-id` on the card itself, and
+  `openRecord(id)` of `sf-view-cards`.
+- **An edited amount with its currency was never sent from the table's cell window in
+  view 1.9.0 to 1.28.4.** The window closed with no error, so people may believe such
+  edits were saved. Only a table with `inline-edit` whose records list a money field in
+  `editable`. From this round `cell-set` arrives for them.
+- **The promise a port's `raise()` gives must settle.** A save is busy until it does;
+  the limit of 10 seconds is gone.
+- **`sf-view-properties-close` waits for a save on its way** and comes with
+  `unsaved_fields` 0 once it applies; it does not come if the save is refused.
+- **A link in a table cell is no longer followed when `record.open` answers `refused`**;
+  the words of the answer are said and the list stays. A host that answered `refused`
+  only so that the address is followed must answer `unavailable` now.
+- **The window «Переместить» chooses no place for the person**: its button is off until
+  one is chosen, also when there is only one. A page test that pressed it at once must
+  choose a place first.
+- **A host must not send `message_status: "warning"` until its page runs a
+  SIMAI Framework pair later than `ui-4ee366c126dc`.** On that pair and the earlier ones the warning, which stays until a person closes it, stands on a phone over
+  the menu of a row, which opens from the bottom too: the menu's entries cannot be pressed until the
+  warning is closed. Nothing is lost. View shows this lasting warning for that field alone;
+  its other notices go after 7 seconds. The Framework's repair, a notice placed above the sheet, is not
+  released yet.
+- **A rename of a saved view** sends `query`, `roles`, `layout` and `settings` as the host
+  listed them, and leaves out what it did not list.
 
 ### Known behaviour
 
-- A new view saved from the views list is not opened: the view it was made from
-  stays open, and the next «Сохранить» writes into that one. So it has been since
-  the list head has views. A new saved filter does become the open one.
-- A host that gives its saved filters or views no revisions, or keeps the open
-  view without naming it in `echo.view`: as in 1.28.4 below.
-- A number field with − and + (`variant: 'stepper'`) and decimals loses digits while
-  typed in the record card: 500 is sent as 50, 12,5 as 1. As in 1.28.4; the repair is the
-  Framework's `sf-input-quantity`. A whole number and the plain number field are right.
-- A long value of a choice, a tag or a link to a record is cut to one line in the record
-  card where its place is narrower than the text. As in 1.28.4; wrapping inside the badge
-  comes with a Framework pair. In the phone list such a value ends in an ellipsis.
-- With a host on `simai.dataview-port` 1.18.0 or earlier the saved filter a list opens
-  with can only be replaced by another, as in 1.28.4.
+- **A create whose connection broke, then an edit, then «Создать» again may make two
+  records.** The card says «Не удалось сохранить», not that the record may exist. The same
+  values go again with the same `client_key`, which a host can answer with the first record;
+  after an edit the key is new. As in 1.28.4.
+- A new name of a saved view that the host refuses stays in the table's filter window until
+  the list is read again; the view itself keeps its name. As in 1.28.4.
+- The pin, the order and the default mark of a saved view in the table's filter window
+  are not kept by the host: the port's `view.save` has no field for them. As in 1.28.4.
+- A new view saved from the views list is not opened; the next «Сохранить» writes into
+  the view it was made from. As since the list head has views.
+- **A new saved view may be written over another one after a deletion.** In the filter window of
+  the table's own toolbar the key of a new view is `filter_template_` plus the number of views and
+  one: with 2, 3 and 4 kept and 2 deleted, a new view takes the key of 4. The save carries no
+  revision, so a host should refuse a known key that comes without one. Lists with `head="list"`
+  are clear of it. As in 1.28.4; found in the sources, not seen in a browser. The repair is for
+  the next release.
+- A host that gives its saved filters or views no revisions, or keeps the open view
+  without naming it in `echo.view`: as in 1.28.4.
+- **A number field with − and + (`variant: 'stepper'`) and decimals loses digits while
+  typed in the record card**: 500 is sent as 50, 12,5 as 1. As in 1.28.4. The repair is
+  the Framework's `sf-input-quantity` 1.13.5: a page that runs the pair `ui-4ee366c126dc` or a
+  later one has it. A whole number and the plain number field are right.
+- **A long value of a choice is cut to one line in the record card** where its place is
+  narrower than the text; so are tags and a link to a record. As in 1.28.4. Wrapping
+  inside the badge comes with a later Framework pair. In the phone list a value longer than its line ends in an ellipsis.
+- With a host on `simai.dataview-port` 1.18.0 or earlier the saved filter a list opens with
+  can only be replaced by another. As in 1.28.4.
 
 ### Changes by component
 
