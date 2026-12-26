@@ -223,7 +223,7 @@
     inline-size: var(--sf-data-view-skeleton--control);
     margin-inline-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
   }
-  /* The view's actions stand 1/3 after «Создать», its neighbour, and a group
+  /* The view's actions stand 1/3 after the create button, its neighbour, and a group
      of their own without it (sf-view-table 1.46.3). */
   .sf-data-view-skeleton[data-layout="list"]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control="create"], [data-part="create"]) + [data-control="actions"] {
     margin-inline-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
