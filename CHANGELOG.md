@@ -16,6 +16,25 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased, the round after 1.29.0
+
+Over the round below, released as 1.29.0.
+
+### What a host must know before it updates
+
+- **The key of a new view from the table's own toolbar is longer.** Still
+  `filter_template_<n>`, with `<n>` the time in milliseconds: 29 characters in all,
+  beyond a 32-bit number. A host that gives views keys of its own changes nothing.
+
+### Changes by component
+
+- `sf-view-table` 1.46.6: a new view is written over no other. Its key was the number of
+  views + 1: of 2, 3 and 4 the 2 deleted, the new view took 4 and replaced the one that
+  held it. The key is new now, also for two saved one after another before the host
+  answers and for two tabs; saving under the name of a view writes into that view, as
+  before. Views listed without a key get stand-in keys that no other view holds; one of
+  them could disappear behind another. Contract test and probe `view-new-key`.
+
 ## Unreleased, the round after 1.28.4
 
 Over view 1.28.4 below (`release/view-1.28.4`, tag view-09476f4276ec), the same

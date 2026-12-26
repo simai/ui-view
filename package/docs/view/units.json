@@ -680,6 +680,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.6",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "A new view saved in the table's own toolbar comes with a key no other view has. It was filter_template_<number of views + 1>, so after a view was deleted a new one could take the key of another and was written over it. The key is still filter_template_<n>; <n> is now the time in milliseconds (13 digits), not a small number: a host that stores the key needs room for 29 characters and must not read <n> as a 32-bit number. A host that gives views keys of its own changes nothing. Saving under the name of a view still writes into that view.",
+      "summary": "index.js newFilterTemplateKey, saveFilterTemplate; normalizeFilterTemplates: views without a key get stand-in keys no other view holds. Contract test and probe view-new-key.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.5",
       "recorded_on": "2026-12-26",
       "change": "patch",

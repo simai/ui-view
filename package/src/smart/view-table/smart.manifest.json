@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.5",
+  "version": "1.46.6",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -1665,7 +1665,7 @@
               "properties": {
                 "key": {
                   "type": "string",
-                  "description": "The template's key; a new template gets filter_template_<n>."
+                  "description": "The template's key; a new template gets filter_template_<n>, n the time in milliseconds."
                 },
                 "label": {
                   "type": "string",
@@ -3279,6 +3279,13 @@
         "changes": [
           "index.js _emitTemplateChange tells sf-view whether marks or a name changed; _showTemplate; _leftTemplateKey. Contract test and probe view-choice-writes-nothing."
         ]
+      },
+      {
+        "from": "1.46.5",
+        "to": "1.46.6",
+        "changes": [
+          "index.js newFilterTemplateKey, saveFilterTemplate; normalizeFilterTemplates: views without a key get stand-in keys no other view holds. Contract test and probe view-new-key."
+        ]
       }
     ]
   },
@@ -3288,7 +3295,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "abe274333d74ee05e64b32960b0b34238fe62f2b7ad360d54faec7278ee58165"
+        "sha256": "9dee65c1cbd219aef1125ad8e03dd31f13d26de515c98c228d49cb98d69dce7c"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
