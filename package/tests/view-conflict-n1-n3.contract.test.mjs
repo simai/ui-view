@@ -176,6 +176,6 @@ test('the version: sf-view 1.53.1 (patch), journalled', () => {
   for (const migrations of [component['x-registry'].compatibility.migrations, manifest.compatibility.migrations]) {
     assert.ok(migrations.some((one) => one.from === '1.53.0' && one.to === '1.53.1'));
   }
-  // The port range is untouched.
-  assert.equal(component['x-port'].supports.at(-1), '1.18.0');
+  // No edition was added by it: 1.19.0 joined with sf-view 1.56.0.
+  assert.ok(component['x-port'].supports.includes('1.18.0'));
 });

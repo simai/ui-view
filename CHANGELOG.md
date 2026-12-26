@@ -19,7 +19,8 @@ up). Each component.json says the same under `x-decisions`
 ## Unreleased, the round after 1.28.4
 
 Over view 1.28.4 below (`release/view-1.28.4`, tag view-09476f4276ec), the same
-pair; no port change. Evidence: ui-control
+pair. Accepts `simai.dataview-port` 1.19.0 and `simai.property-view-port` 1.25.0 ahead of
+the pair that carries them; the declared contracts are as they were. Evidence: ui-control
 `control/evidence/2026-12-24-view-next-round`.
 
 ### What a host must know before it updates
@@ -46,6 +47,10 @@ pair; no port change. Evidence: ui-control
 - **A page that shows the message of an applied answer itself** (a listener of
   `sf-view-answer`) must leave out the answers with `message_status: "warning"`, or the
   person sees two messages. Only a host that sends the field meets it.
+- **Before a host declares `simai.dataview-port` 1.19.0 it must read `default` of
+  `filter.default`**: false takes the default mark off the saved filter. A host that
+  ignored it would make that filter the default again. A host that stays on 1.18.0 or
+  earlier changes nothing and is never sent it.
 
 ### Known behaviour
 
@@ -214,6 +219,13 @@ pair; no port change. Evidence: ui-control
   write of both ports; without the field, or with another word in it, nothing changes.
   The contract: `contracts/ports/answer-message-status.md`. Contract test and probe
   `view-answer-warning`.
+- `sf-view` 1.56.0: the saved filter a list opens with can stop being that. Its menu says
+  «Не открывать по умолчанию» for a host that declares `simai.dataview-port` 1.19.0, and
+  `filter.default {id, default: false}` goes to it; with any earlier edition the menu and
+  what is sent are as they were. `contracts/ports/simai.dataview-port-1.19.0.md`. Contract
+  test `view-dataview-1-19`, probe `view-default-filter-off`.
+- `sf-view-properties` 1.47.0: `simai.property-view-port` 1.25.0 is accepted; it names
+  `message_status`. Contract test `view-dataview-1-19`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

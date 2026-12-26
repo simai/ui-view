@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.46.0",
+  "version": "1.47.0",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -240,7 +240,8 @@
           "1.22.0",
           "1.22.1",
           "1.23.0",
-          "1.24.0"
+          "1.24.0",
+          "1.25.0"
         ]
       }
     }
@@ -2349,6 +2350,13 @@
         "changes": [
           "index.js _raise; ../view-common/answer-warning.js; docs.md; contracts/ports/answer-message-status.md. Contract test and probe view-answer-warning."
         ]
+      },
+      {
+        "from": "1.46.0",
+        "to": "1.47.0",
+        "changes": [
+          "port simai.property-view-port 1.25.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; docs.md; contracts/ports/answer-message-status.md. Contract test view-dataview-1-19."
+        ]
       }
     ]
   },
@@ -2358,7 +2366,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "0db59cbf340d204dece835e043bca630021d9c7532262921bf3ef788da55f9f9"
+        "sha256": "4b82e1c7cc0fcea3e2ad6e65a63df3eb49c16583148ee24d9ebf7892cfc350ce"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2426,7 +2434,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "7871ddb3449021e66e94dccb8e63e45f3ab02eba105d1933eab27a87d6388c5f"
+        "sha256": "0a12a994d3f1f1a1f0c95ac627df39bea2aceadf3d4706437a0d1683e7222199"
       }
     ],
     "generated_runtime": []

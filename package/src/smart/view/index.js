@@ -161,7 +161,7 @@ function projectColumn(column) {
     return projected;
 }
 
-const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0"];
+const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0"];
 
 // Creating a record and saving personal column settings became capabilities in
 // port 1.10.0. A host that declares an earlier version was offered both without
@@ -3263,6 +3263,14 @@ class SfDataView extends DataViewElement {
     // a host announces saved-filters before it.
     offersSavedFilters() {
         return this.hostOffers("saved-filters") || this._savedFiltersListed === true;
+    }
+
+    // Whether the host can take the default mark off a saved filter:
+    // filter.default {id, default: false}, simai.dataview-port 1.19.0. The
+    // payload of an earlier edition is closed, and a host that left the key
+    // unread would make the filter the default again.
+    clearsDefaultFilter() {
+        return portAtLeast(this.hostPort?.version, "1.19.0");
     }
 
     // The host's latest word on one saved filter after a conflict on

@@ -195,9 +195,10 @@ test('the count port is additive, and the versions before it are untouched', asy
   // 1.16.0 (saved view levels, the person's preferences layer) is accepted
   // while the pinned pair still declares 1.15.0 as the current contract;
   // 1.17.0 (the reason of a confirmation, C460) since view round 31b;
-  // 1.18.0 (saved filters named, the list-as-capability transition) since sf-view 1.53.0.
+  // 1.18.0 (saved filters named, the list-as-capability transition) since sf-view 1.53.0;
+  // 1.19.0 (the default mark taken off, message_status) since sf-view 1.56.0.
   assert.equal(declared.version, '1.15.0');
-  assert.deepEqual(declared.supported_versions, ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0', '1.17.0', '1.18.0']);
+  assert.deepEqual(declared.supported_versions, ['1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0', '1.5.0', '1.6.0', '1.7.0', '1.8.0', '1.9.0', '1.10.0', '1.11.0', '1.12.0', '1.13.0', '1.14.0', '1.15.0', '1.16.0', '1.17.0', '1.18.0', '1.19.0']);
   assert.ok(manifest.events['sf-pagination-count'], 'the composite announces the event the intent is raised by');
   const earlier = await json('src/core/contracts/ports/simai.dataview-port/1.2.0/port.json');
   assert.equal(earlier.version, '1.2.0', 'the published version keeps its number');

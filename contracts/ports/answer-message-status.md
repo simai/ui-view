@@ -1,10 +1,13 @@
-# `message_status` in an applied answer (draft for the next editions)
+# `message_status` in an applied answer (simai.dataview-port 1.19.0, simai.property-view-port 1.25.0)
 
-Status: **draft; read by sf-view 1.55.0 and sf-view-properties 1.46.0 ahead of the
-editions**. It belongs to the next minor edition of `simai.dataview-port` (after 1.18.0)
-and of `simai.property-view-port` (after 1.24.0). The numbers are not taken here: the
-Framework writes the editions in simai/ui-source from this text. Requested by Larena
-Backend (bus msg-71d20183886848ba892a).
+Status: **read by sf-view 1.55.0 and sf-view-properties 1.46.0; the editions that name it
+are accepted by sf-view 1.56.0 and sf-view-properties 1.47.0 ahead of the pair**. They are
+`simai.dataview-port` 1.19.0 and `simai.property-view-port` 1.25.0, written in
+simai/ui-source, branch `feat/dataview-port-1.19.0-property-view-port-1.25.0`, commits
+`bf2626c06` and `2b52ca2f2`. Requested by Larena Backend (bus msg-71d20183886848ba892a).
+
+The set reads the field whatever edition the host declares: a host on an earlier one that
+does not send it is as it was.
 
 ## Why
 
@@ -69,7 +72,7 @@ are not kept.
 - `sf-view-flow` has no port: the page raises the write and gives the block the answer,
   so the page says the message.
 
-## Kit cases (to add under kit/cases)
+## Kit cases
 
 - `applied-with-work-left-is-a-warning` (record.mutate; group.save): `message` and
   `message_status: "warning"` beside `applied`; the write is made.
@@ -80,7 +83,7 @@ are not kept.
 
 | Implementer | What it must do |
 |:---|:---|
-| View set (this) | read the field: done; accept the two new edition numbers in a release before the pair |
+| View set (this) | read the field and accept the two editions: done, in a release before the pair |
 | ui-pro | take that View release and release a pro-<12> |
-| SIMAI Framework | write the editions, take them into a pair with the port gate green |
+| SIMAI Framework | take the two editions into a pair with the port gate green |
 | Larena | send the field; leave such answers out of its own message |

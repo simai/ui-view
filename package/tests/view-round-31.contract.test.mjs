@@ -139,9 +139,9 @@ test('9: versions journalled; ports 1.23.0 and 1.17.0 accepted', () => {
   const propertiesCode = read('src/smart/view-properties/index.js');
   const viewCode = read('src/smart/view/index.js');
   // 1.24.0 joined after it (the client key of a save, Larena T-039).
-  assert.match(propertiesCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.22\.1", "1\.23\.0"(, "1\.24\.0")?\];/u);
+  assert.match(propertiesCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.22\.1", "1\.23\.0"(, "1\.24\.0")?(, "1\.25\.0")?\];/u);
   // 1.18.0 joined after it (saved filters named, view 1.28.2).
-  assert.match(viewCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.16\.0", "1\.17\.0"(, "1\.18\.0")?\];/u);
+  assert.match(viewCode, /const SUPPORTED_PORT_VERSIONS = \[[^\]]*"1\.16\.0", "1\.17\.0"(, "1\.18\.0")?(, "1\.19\.0")?\];/u);
   assert.ok(properties['x-port'].supports.includes('1.23.0'));
   assert.ok(view['x-port'].supports.includes('1.17.0'));
   assert.ok(json('src/smart/view-properties/smart.manifest.json').composition.declarative.host_port.supported_versions.includes('1.23.0'));

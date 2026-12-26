@@ -2152,7 +2152,10 @@ export class ListHead {
             entries.push({id: "rename", text: this.text("headRename"), icon: "edit"});
             entries.push({id: "update", text: this.text("headUpdate"), icon: "sync", disabled: !this.savable(item)});
         }
-        entries.push({id: "default", text: id === this.defaultFilterId ? this.text("headDefaultMark") : this.text("headMakeDefault"), icon: "push_pin", disabled: id === this.defaultFilterId});
+        // The default one says how to stop that where the host can (port 1.19.0);
+        // elsewhere it says what it is, and only another one takes its mark.
+        if (id === this.defaultFilterId && this.view.clearsDefaultFilter?.()) entries.push({id: "default-off", text: this.text("headClearDefault"), icon: "push_pin"});
+        else entries.push({id: "default", text: id === this.defaultFilterId ? this.text("headDefaultMark") : this.text("headMakeDefault"), icon: "push_pin", disabled: id === this.defaultFilterId});
         if (mine && (item.may_share || this.permissions.share_filters)) entries.push({id: "share", text: item.shared ? this.text("headUnshare") : this.text("headShare"), icon: item.shared ? "lock" : "group"});
         if (!mine && item.kind !== "system") entries.push({id: "copy", text: this.text("headCopy"), icon: "content_copy"});
         if (mine) {
@@ -2892,6 +2895,7 @@ export class ListHead {
         if (this.mode === "phone" && this.open?.kind?.startsWith("saved:")) this._closeOpen();
         if (id === "update") return this._writeFilter(item.id);
         if (id === "default") return this.raise("filter.default", {id: item.id});
+        if (id === "default-off") return this.raise("filter.default", {id: item.id, default: false});
         if (id === "share") return this.raise("filter.share", {id: item.id, shared: !item.shared});
         if (id === "copy") return this.raise("filter.save", {filter: {name: `${item.name ?? item.id} ${this.text("headCopySuffix")}`, fields: item.fields ?? [], filters: copy(item.filters ?? {}), shared: false, default: false}});
         if (id === "delete") return this.raise("filter.delete", {id: item.id});

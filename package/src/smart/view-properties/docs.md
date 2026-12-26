@@ -321,7 +321,9 @@ A host that did the write and leaves the person a step answers `applied` with `m
 `message_status: "warning"`. The card shows the message as a warning in the page's one
 notification area, where it stays until it is closed; the same for a save, a create, a
 delete, an upload and the card's settings. Without the field, or with another word in it,
-the card says nothing, as before. The contract: `contracts/ports/answer-message-status.md`.
+the card says nothing, as before. The field is part of `simai.property-view-port` 1.25.0,
+which the card accepts since 1.47.0; it is read whatever edition the host declares. The
+contract: `contracts/ports/answer-message-status.md`.
 
 ## Save never disabled (since 1.17.0, C289 (7), C182)
 

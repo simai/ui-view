@@ -93,6 +93,10 @@ through the port's `filter.save`, `filter.update`, `filter.rename`, `filter.shar
 It carries no layout, columns, sort or layout settings. Choosing it sets the query's
 `saved_filter`, `filters_chosen` and `filters` and leaves `view` as it is.
 
+`filter.default {id}` makes it the one the list opens with; `filter.default {id, default: false}`
+takes that mark off and gives it to no other (port `simai.dataview-port` 1.19.0, sent only to a
+host that declares it).
+
 ## 3. The board window and answer
 
 A board asks one request for all its lanes: the first `per_lane` records of every lane and every

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.55.0",
+  "version": "1.56.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -193,7 +193,8 @@
           "1.15.0",
           "1.16.0",
           "1.17.0",
-          "1.18.0"
+          "1.18.0",
+          "1.19.0"
         ]
       }
     }
@@ -2335,6 +2336,13 @@
         "changes": [
           "index.js _raise; ../view-common/answer-warning.js; docs.md; contracts/ports/answer-message-status.md. Contract test and probe view-answer-warning."
         ]
+      },
+      {
+        "from": "1.55.0",
+        "to": "1.56.0",
+        "changes": [
+          "port simai.dataview-port 1.19.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; index.js clearsDefaultFilter(); js/head.js _savedMenu, _savedAction default-off; word head-clear-default (ru, en); docs.md; contracts/ports/simai.dataview-port-1.19.0.md. Contract test view-dataview-1-19, probe view-default-filter-off."
+        ]
       }
     ]
   },
@@ -2344,7 +2352,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "8f30ada83540c2e708c8dc2eaa1be7c964ed3b33f3d47f71148ed307571f3e84"
+        "sha256": "6777d1bbf452f868a7af12fe0fa04b9072c6744d2dfd2ceed62779e01661fdcb"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2352,7 +2360,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "d2e3e151de04acfab2699410cd088257a109a72ff6b8de34c6da406bd26e8cfd"
+        "sha256": "29d96add0c1ef6b0af1d52c1e3ab3b12750a22444a80ed4f676d5aca4cb3d9d3"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2364,7 +2372,7 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "3182ee5a06afd79b03e52eca3ba1452b0e8cfeac7063e06b8997512ec56d9eee"
+        "sha256": "af81619c74242b0e0defd4bab6cb77cfdb7f8805c39d9b313994efe0675191c5"
       },
       {
         "path": "src/smart/view/js/cards.js",
