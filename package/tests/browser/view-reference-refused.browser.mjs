@@ -90,6 +90,11 @@ const failures = [];
 const results = [];
 const browser = await chromium.launch(process.env.PROBE_CHANNEL
   ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
+// The new-tab scenes always run in Playwright's own headless shell. In Chrome
+// (PROBE_CHANNEL) the first request of a tab the page opens passes context.route
+// by, probe.test does not exist, and the tab ends on chrome-error:// with the
+// link and the press right (run of 2026-12-26: 18 scenes, served 0).
+const tabs = process.env.PROBE_CHANNEL ? await chromium.launch() : browser;
 try {
   for (const width of [1440, 1024, 390]) for (let load = 1; load <= 3; load += 1) for (const want of CASES) {
     const scene = `${want.type}${want.enter ? ' by Enter' : ''} ${width} load ${load}`;
@@ -98,7 +103,7 @@ try {
     // Below 44rem the rows are a list: a value, not a cell.
     const place = (key) => (width < 704 ? (key === 'title' ? '#v .sf-table-list-title' : `#v .sf-table-list-value[data-key="${key}"]`) : `#v td[data-key="${key}"]`);
     const fail = (check, got = null) => failures.push({scene, check, got});
-    const context = await browser.newContext({viewport: {width, height: 900}});
+    const context = await (want.tab ? tabs : browser).newContext({viewport: {width, height: 900}});
     const served = [];
     await context.route('http://probe.test/**', (route) => {
       const path = decodeURIComponent(new URL(route.request().url()).pathname);
@@ -188,6 +193,7 @@ try {
   }
 } finally {
   await browser.close();
+  if (tabs !== browser) await tabs.close();
 }
 const report = {probe: 'view-reference-refused', result: failures.length ? 'VIEW_REFERENCE_REFUSED_FAIL' : 'VIEW_REFERENCE_REFUSED_OK', scenes: results.length, failures, results};
 if (process.env.PROBE_JSON) writeFileSync(process.env.PROBE_JSON, JSON.stringify(report, null, 1));

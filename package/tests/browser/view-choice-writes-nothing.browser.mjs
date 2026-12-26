@@ -173,10 +173,15 @@ try {
         if (!phone) { await page.locator('#t thead th[data-key="title"] .sf-table-sort-button').click(); await page.waitForTimeout(400); }
         await page.evaluate(() => document.getElementById('v').changeQuery({per_page: 16}, 'page-size-change'));
         await page.waitForTimeout(400);
+        // What the window names before the choice: no view is open yet, so the
+        // table's own template («default»), not the first view of the host.
+        const stood = await openWindow();
+        await closeWindow();
         await choose('b');
         if (SHOTS && load === 1) await page.screenshot({path: join(SHOTS, `view-choice-${name}-${width}-${theme}.png`)});
         await sent('another view is asked for, nothing is written', [['view.open', 'b']]);
-        await named('the window names the view on screen', host.refuse ? 'a' : 'b');
+        if (!stood || stood === 'b') fail('the window names where the list stands', stood);
+        await named('the window names the view on screen', host.refuse ? stood : 'b');
         if (!host.refuse) {
           const order = await page.evaluate(() => window.__query.sort);
           if (!same(order, before.b.query.sort)) fail('the order of the view chosen', order);

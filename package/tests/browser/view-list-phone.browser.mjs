@@ -89,7 +89,8 @@ const toolbar = (page, id) => page.evaluate((view) => {
   const table = document.querySelector(`#${view} sf-view-table`);
   const bar = table.querySelector('.sf-table-toolbar');
   const rtl = getComputedStyle(table).direction === 'rtl';
-  const edge = table.getBoundingClientRect();
+  // sf-view-table has no box of its own (display: contents): the view's is meant.
+  const edge = document.getElementById(view).getBoundingClientRect();
   const box = (node) => { const r = node.getBoundingClientRect(); return {from: rtl ? edge.right - r.right : r.left - edge.left, to: rtl ? edge.right - r.left : r.right - edge.left, middle: r.top + r.height / 2, width: r.width, height: r.height}; };
   const length = (name) => { const probe = document.createElement('i'); probe.style.cssText = `position:absolute;inline-size:var(${name})`; bar.append(probe); const width = probe.getBoundingClientRect().width; probe.remove(); return width; };
   const buttons = [...bar.querySelectorAll('.sf-table-list-search sf-button-icon')].map((host) => ({icon: host.getAttribute('icon'), ...box(host.querySelector('button'))}));

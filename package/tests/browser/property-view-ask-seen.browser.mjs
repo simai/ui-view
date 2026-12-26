@@ -150,12 +150,18 @@ try {
       want(turned.groups.includes(group), `the section «${label}» opens`, turned);
     };
     const edit = (group) => press(page.locator(`[data-group="${group}"] [data-action="edit"]`));
+    // The caret goes to the end of the field by its own selection: «End» does not
+    // move it on macOS, and a press puts it where the middle of the field is, which
+    // is inside the text when the field is narrow.
+    const write = async (group) => {
+      await press(page.locator(`[data-group="${group}"] :is(input, textarea)`));
+      await shown(page.locator(`[data-group="${group}"] :is(input, textarea)`)).evaluate((node) => node.setSelectionRange(node.value.length, node.value.length));
+      await page.keyboard.type(DRAFT);
+    };
     const type = async (group) => {
       await edit(group);
       await until((one) => one.editing.includes(group) && one.value !== null);
-      await press(page.locator(`[data-group="${group}"] :is(input, textarea)`));
-      await page.keyboard.press('End');
-      await page.keyboard.type(DRAFT);
+      await write(group);
     };
     const asked = (got, where) => {
       want(got.ask?.in === where && got.ask?.text === 'Сохранить изменения?' && got.ask?.answers === 'Сохранить|Отмена', `the question, in ${where}`, got);
@@ -183,9 +189,7 @@ try {
       await answer('cancel');
       got = await until((one) => one.editing.includes('payment'));
       want(got.editing.join() === 'payment' && got.saves.length === 0, '«Отмена» opens the group asked for, on screen', got);
-      await press(page.locator('[data-group="payment"] :is(input, textarea)'));
-      await page.keyboard.press('End');
-      await page.keyboard.type(DRAFT);
+      await write('payment');
       await section('Состав', 'delivery');
       got = await state(page);
       want(!got.text.includes('ЧЕРНОВИК'), 'what was dropped is not read', got);

@@ -164,10 +164,11 @@ try {
       // By the keyboard alone: Tab to the list, Space takes the place in
       // focus, an arrow the next one; then Tab to the button and Enter.
       await open();
+      // The window opens with the focus in the list: a Tab first would leave it.
       const focus = async (selector) => {
         for (let step = 0; step < 12; step += 1) {
-          await page.keyboard.press('Tab');
           if (await page.evaluate((wanted) => document.activeElement?.matches(wanted) ?? false, selector)) return true;
+          await page.keyboard.press('Tab');
         }
         return false;
       };
