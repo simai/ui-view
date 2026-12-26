@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -538,6 +538,13 @@
         "changes": [
           "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error."
         ]
+      },
+      {
+        "from": "1.4.2",
+        "to": "1.5.0",
+        "changes": [
+          "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields."
+        ]
       }
     ]
   },
@@ -547,11 +554,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "6272c799a9af861c30b7ff4e762790758b38259447b71c48ee617454c406246b"
+        "sha256": "a7c097e17931e6b27c7df50a909a389504df7ab97fba73c52b99aa072633810f"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
-        "sha256": "7ade765807ce11ef2ebeb813f8d91e6e742a8cf94ea147e01738e928d6a348fc"
+        "sha256": "cef0fdab5994dc4c00ae4f3a7f27975b4966a15d2a6902a86d6b9fe47bf87d14"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
@@ -579,7 +586,7 @@
       },
       {
         "path": "src/smart/view-flow/docs.md",
-        "sha256": "ee5b5926f9a35b50437c6ae5dd8ca6b0dd2bd7efdfcd4ae0eeab1714e1d53ec8"
+        "sha256": "f4ecf97e37d72b17508353aad9574fa414096b1818b6c76cc17dc621bd3077f1"
       }
     ],
     "generated_runtime": []

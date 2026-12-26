@@ -72,28 +72,30 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _pagination_js_actions_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("0b6c983d0722");
 /* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d3818183b14c");
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("f17a957e50f6");
-/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("7086146c00cc");
-/* harmony import */ var _aliases_json__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("80ad38cb6908");
-/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("ce0305e57fa5");
-/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("3e9dffe84919");
-/* harmony import */ var _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("cb7ac7caf6a5");
-/* harmony import */ var _pagination_lang_en_json__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("38d83a636029");
-/* harmony import */ var _pagination_lang_ru_json__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("96e8b718b20a");
-/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("15cc710b6cd3");
-/* harmony import */ var _js_tree_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("29f88c884ba1");
-/* harmony import */ var _js_head_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("dc0227f16aec");
-/* harmony import */ var _js_cards_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("1caedc1977b8");
-/* harmony import */ var _js_calendar_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("d120fce454af");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__, _core_js_smart_base__WEBPACK_IMPORTED_MODULE_4__, _core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__, _js_head_js__WEBPACK_IMPORTED_MODULE_18__]);
-([_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__, _core_js_smart_base__WEBPACK_IMPORTED_MODULE_4__, _core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__, _js_head_js__WEBPACK_IMPORTED_MODULE_18__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("9cfa361dcf18");
+/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("7086146c00cc");
+/* harmony import */ var _aliases_json__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("80ad38cb6908");
+/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("ce0305e57fa5");
+/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("3e9dffe84919");
+/* harmony import */ var _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("cb7ac7caf6a5");
+/* harmony import */ var _pagination_lang_en_json__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("38d83a636029");
+/* harmony import */ var _pagination_lang_ru_json__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("96e8b718b20a");
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("15cc710b6cd3");
+/* harmony import */ var _js_tree_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("29f88c884ba1");
+/* harmony import */ var _js_head_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("dc0227f16aec");
+/* harmony import */ var _js_cards_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("1caedc1977b8");
+/* harmony import */ var _js_calendar_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("d120fce454af");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__, _core_js_smart_base__WEBPACK_IMPORTED_MODULE_4__, _core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_9__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _js_head_js__WEBPACK_IMPORTED_MODULE_19__]);
+([_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__, _core_js_smart_base__WEBPACK_IMPORTED_MODULE_4__, _core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_9__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _js_head_js__WEBPACK_IMPORTED_MODULE_19__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_4__);
 /* harmony import */ var _core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__);
 /* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_7__);
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__);
-/* harmony import */ var _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13___default = /*#__PURE__*/__webpack_require__.n(_view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__);
-/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__);
+/* harmony import */ var _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_9__);
+/* harmony import */ var _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14___default = /*#__PURE__*/__webpack_require__.n(_view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__);
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__);
 // A composition shell. The host owns access, storage and query semantics;
 // this element owns the browser lifecycle and projects answers into its slots.
 // sf-view-table, sf-pagination and sf-toast are not imported: a package carries no
@@ -126,6 +128,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
+
  // Whether the pair carries the group actions bar sf-bulk-actions (C295):
 // defined, or a rule the Loader can fetch. Where it does, the marked rows'
 // band is that bar (Larena L-2, view round 9); where it does not, the view's
@@ -136,9 +139,9 @@ function bulkBarAvailable() {
 }
 
 const LISTENED = Object.freeze(["sf-view-table-search-change", "sf-view-table-filter-change", "sf-view-table-sort-change", "sf-view-table-save", "sf-view-table-apply", "sf-view-table-refresh", "sf-view-table-select", "sf-view-table-column-settings-reset", "sf-view-table-expand", "sf-view-table-load-more", "sf-view-table-reference-open", "sf-view-table-cell-set", "sf-view-table-move", "sf-view-table-view-change", "sf-pagination-change", "sf-pagination-size-change", "sf-pagination-apply", "sf-pagination-load-more", "sf-pagination-selection-clear", "sf-pagination-count", "sf-pagination-action-change", "sf-pagination-action-for-all-change", "sf-view-save", // The board's (sf-view-board, layout="board"; owner decisions C298, C304).
-"sf-view-board-move", "sf-view-board-more", "sf-view-board-open", "sf-view-board-create", "sf-view-board-select", "sf-view-board-apply", "sf-view-board-save", // The cards' (sf-view-cards, layout="cards"; owner decisions C297, C306).
-..._js_cards_js__WEBPACK_IMPORTED_MODULE_19__.CARDS_EVENTS, // The calendar's (sf-view-calendar, layout="calendar"; owner decision C307).
-..._js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.CALENDAR_EVENTS]); // The layout registry (owner decision C298, BD-1): a layout name and the
+"sf-view-board-move", "sf-view-board-more", "sf-view-board-refresh", "sf-view-board-open", "sf-view-board-create", "sf-view-board-select", "sf-view-board-apply", "sf-view-board-save", // The cards' (sf-view-cards, layout="cards"; owner decisions C297, C306).
+..._js_cards_js__WEBPACK_IMPORTED_MODULE_20__.CARDS_EVENTS, // The calendar's (sf-view-calendar, layout="calendar"; owner decision C307).
+..._js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.CALENDAR_EVENTS]); // The layout registry (owner decision C298, BD-1): a layout name and the
 // element that draws it. auto, table and list are the table's; board is
 // sf-view-board, calendar is sf-view-calendar. Larena's word kanban reads as board. A name the registry does
 // not hold warns once and draws the table, as before.
@@ -258,7 +261,7 @@ function projectColumn(column) {
   return projected;
 }
 
-const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0"]; // Creating a record and saving personal column settings became capabilities in
+const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0"]; // Creating a record and saving personal column settings became capabilities in
 // port 1.10.0. A host that declares an earlier version was offered both without
 // announcing them and keeps that; a host on 1.10.0 is offered them only when it
 // announces them, so a page is never given a control nobody would answer.
@@ -301,8 +304,8 @@ function reasonText(value) {
 }
 
 const DATA_VIEW_TEXT = {
-  en: camelWords(_lang_en_json__WEBPACK_IMPORTED_MODULE_11__.runtime),
-  ru: camelWords(_lang_ru_json__WEBPACK_IMPORTED_MODULE_12__.runtime)
+  en: camelWords(_lang_en_json__WEBPACK_IMPORTED_MODULE_12__.runtime),
+  ru: camelWords(_lang_ru_json__WEBPACK_IMPORTED_MODULE_13__.runtime)
 }; // The table's own words for the toolbar it will draw: the skeleton writes the
 // filter and create labels into their blocks, so each block is as wide as the
 // button the table then draws (sf-view 1.11.1). Read under sf-view-table, so
@@ -310,20 +313,20 @@ const DATA_VIEW_TEXT = {
 
 const TABLE_TOOLBAR_TEXT = {
   en: {
-    filterText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__.en.runtime["filter-text"],
-    createText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__.en.runtime["create-text"]
+    filterText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__.en.runtime["filter-text"],
+    createText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__.en.runtime["create-text"]
   },
   ru: {
-    filterText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__.ru.runtime["filter-text"],
-    createText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_13__.ru.runtime["create-text"]
+    filterText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__.ru.runtime["filter-text"],
+    createText: _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_14__.ru.runtime["create-text"]
   }
 }; // The table footer's range words are sf-pagination's (range, range-many): a
 // board and cards say their count in the same words (view round 7), read
 // under sf-pagination, so words a product registers for it reach them too.
 
 const PAGINATION_RANGE_TEXT = {
-  en: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map(key => [key, _pagination_lang_en_json__WEBPACK_IMPORTED_MODULE_14__.runtime[key]])),
-  ru: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map(key => [key, _pagination_lang_ru_json__WEBPACK_IMPORTED_MODULE_15__.runtime[key]]))
+  en: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map(key => [key, _pagination_lang_en_json__WEBPACK_IMPORTED_MODULE_15__.runtime[key]])),
+  ru: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map(key => [key, _pagination_lang_ru_json__WEBPACK_IMPORTED_MODULE_16__.runtime[key]]))
 }; // How a table's list goes on past its first page (owner decision D1,
 // 2026-11-21): «Страницами» (pages), «Показать ещё» alone (more), both --
 // the button under the last row and the page numbers below it -- (both, the
@@ -424,7 +427,7 @@ const VIEW_PAGE_SIZES = "10,20,50,100"; // The page size of a view whose page se
 
 const VIEW_DEFAULT_PAGE_SIZE = 20;
 
-const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16___default()); // The stored key keeps the former tag's spelling: it names what a person has
+const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default()); // The stored key keeps the former tag's spelling: it names what a person has
 // already saved (SF.Preferences, a host's store), not the element.
 
 
@@ -453,14 +456,14 @@ class PlainElement extends HTMLElement {
 
 }
 
-const DataViewElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_9__, {
+const DataViewElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_3__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_10__, {
   base: PlainElement,
   lang: {
-    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_11__,
-    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_12__
+    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_12__,
+    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_13__
   },
   source: "ru",
-  aliases: _aliases_json__WEBPACK_IMPORTED_MODULE_10__
+  aliases: _aliases_json__WEBPACK_IMPORTED_MODULE_11__
 }); // The first paint's rows when nothing says how many the page asks for (sf-view-table's
 // page, its pagination-page-size default), how many fields a record of the
 // compact list shows under its title (sf-view-table list-fields).
@@ -516,12 +519,14 @@ class SfDataView extends DataViewElement {
     // tree, flat or flattened as the last answer said, null before one.
 
     this.treeMode = null;
-    this.tree = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.createTree)();
+    this.tree = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.createTree)();
     this._treeAppend = new Set();
     this.treeSequence = 0; // The host's labels and groups for its own action ids (row_actions).
 
     this.rowActionCatalog = [];
-    this.continuing = false;
+    this.continuing = false; // «Бесконечно» waits for a press after a part that did not come.
+
+    this._moreWaits = false;
     this.appended = null;
     this.columns = [];
     this.total = 0; // Whether the host counts. It is answered by the answers themselves: a
@@ -552,7 +557,13 @@ class SfDataView extends DataViewElement {
 
     this._givenView = undefined;
     this._awaitedView = null;
-    this._awaitedOpening = false;
+    this._awaitedOpening = false; // The view on screen as the table's own picker is told it, the name the
+    // host gave last, the view the picker waits for, «Сохранить» meanwhile.
+
+    this._shownView = null;
+    this._namedView = "";
+    this._tableOpening = null;
+    this._unsavedPress = false;
     this._unnamedView = null; // That view as it was opened: {key, revision, fields, kind, print}.
 
     this._openedLook = null;
@@ -793,7 +804,7 @@ class SfDataView extends DataViewElement {
     this._current = id === null || id === undefined ? "" : String(id);
     if (this.table) this.table.current = this._current;
     if (this.layoutKind === "cards" && this.cards) this.cards.current = this._current;
-    const calendar = this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOf)(this) : null;
+    const calendar = this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this) : null;
     if (calendar) calendar.current = this._current;
   }
 
@@ -807,7 +818,7 @@ class SfDataView extends DataViewElement {
 
   recordBeside(id, direction = "next") {
     // A board's order is its lanes', left to right, top to bottom.
-    const rows = this.layoutKind === "board" ? (this.board?.boardLanes ?? this.boardLanes ?? []).filter(lane => !lane.hidden).flatMap(lane => lane.records ?? []) : this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOrder)(this) : this.cappedRecords ?? [];
+    const rows = this.layoutKind === "board" ? (this.board?.boardLanes ?? this.boardLanes ?? []).filter(lane => !lane.hidden).flatMap(lane => lane.records ?? []) : this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOrder)(this) : this.cappedRecords ?? [];
     const at = rows.findIndex(record => String(record?.id) === String(id));
     if (at < 0) return null;
     const next = rows[at + (direction === "previous" ? -1 : 1)];
@@ -865,16 +876,26 @@ class SfDataView extends DataViewElement {
       action_id: "view",
       record_ids: [first],
       record_id: first
+    }, {}, {
+      ask: false
     });
     await shown;
     return card.configuring ? true : card.startConfiguringView?.() ?? false;
   } // One way a record of the list opens (vocabulary §5 open {id}).
   // A card that browses its pictures says the one shown (C443): the page
   // that opens the record hears it on sf-view-open {id, picture, picture_src}.
+  // A person's press on another record over unsaved work in that card is the
+  // card's to answer first (since 1.54.0): until it lets go nothing is raised
+  // and the current record stays marked. `ask` false: a script opens it.
 
 
-  _openRecord(id, detail, shown = {}) {
-    const card = this.recordCard; // Without a card beside the list the page opens the record itself --
+  _openRecord(id, detail, shown = {}, {
+    ask = true
+  } = {}) {
+    const card = this.recordCard;
+    if (ask && card?._leaveFor?.(String(id), () => this.isConnected ? this._openRecord(id, detail, shown, {
+      ask: false
+    }) : null)) return null; // Without a card beside the list the page opens the record itself --
     // on sf-view-open (refusing it) or on record.open -- in a panel of its
     // own, whose close is watched for the focus.
 
@@ -923,7 +944,7 @@ class SfDataView extends DataViewElement {
     const board = this.layoutKind === "board" ? this.board : null;
     const cardOf = board?.querySelector?.(`.sf-view-board__card[data-id="${globalThis.CSS?.escape ? CSS.escape(id) : id}"]`);
     const cardsCard = this.layoutKind === "cards" ? this.cards?.querySelector?.(`.sf-view-cards__card[data-id="${globalThis.CSS?.escape ? CSS.escape(id) : id}"]`) : null;
-    const calendar = this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOf)(this) : null;
+    const calendar = this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this) : null;
     if (cardOf ?? cardsCard) (cardOf ?? cardsCard).focus?.({
       preventScroll: true
     });else if (calendar) calendar.focusRecord?.(id);else this.table?.focusRow?.(id, {
@@ -1064,7 +1085,7 @@ class SfDataView extends DataViewElement {
     }
 
     if (this.layoutKind === "board") this._syncBoard?.();
-    if (this.layoutKind === "cards") (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.syncCards)(this); // C454 (R46): bulk actions the page gives before the host's first
+    if (this.layoutKind === "cards") (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.syncCards)(this); // C454 (R46): bulk actions the page gives before the host's first
     // answer declare the boxes, so the first paint holds their column; it
     // was drawn without it, and the data moved every cell 50 px along.
 
@@ -1377,7 +1398,7 @@ class SfDataView extends DataViewElement {
 
     if (tag === "sf-view-board") return this.board?.selected ?? [];
     if (tag === "sf-view-cards") return this.cards?.selected ?? [];
-    if (tag === "sf-view-calendar") return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOf)(this)?.selected ?? [];
+    if (tag === "sf-view-calendar") return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this)?.selected ?? [];
     return this.table?.selection ?? [];
   } // The content element the layout draws with. A view-made table or board
   // of the other layout is replaced by the layout's own; the page's own
@@ -1489,7 +1510,7 @@ class SfDataView extends DataViewElement {
       const shown = new Set(this.boardLanes.flatMap(lane => lane.records ?? []).map(record => String(record?.id)));
       board.selected = ids.filter(id => shown.has(id));
     } else if (tag === "sf-view-cards" || tag === "sf-view-calendar") {
-      const element = tag === "sf-view-cards" ? this.cards : (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOf)(this);
+      const element = tag === "sf-view-cards" ? this.cards : (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this);
       const records = tag === "sf-view-cards" ? this.records : this._calendarRecords;
       if (!element || !Array.isArray(records) || !records.length) return;
       const shown = new Set(records.map(record => String(record?.id)));
@@ -1554,7 +1575,7 @@ class SfDataView extends DataViewElement {
   }
 
   get cards() {
-    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.cardsOf)(this);
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.cardsOf)(this);
   }
 
   get table() {
@@ -1625,9 +1646,14 @@ class SfDataView extends DataViewElement {
   // `minimal_cms_action_rejected` where a sentence belonged.
 
 
-  _noticeText(answer = {}) {
+  _noticeText(answer = {}, {
+    filterGone = false
+  } = {}) {
     const message = hostMessage(answer);
-    if (message) return message; // The host's own sentence wins; these are what to say when it sent
+    if (message) return message; // A saved filter deleted meanwhile: there is nothing to repeat the
+    // action on, whatever the reason code of the conflict says.
+
+    if (filterGone) return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "noticeFilterGone", this); // The host's own sentence wins; these are what to say when it sent
     // none. They follow the page's language like every other word.
 
     const keys = {
@@ -2180,6 +2206,7 @@ class SfDataView extends DataViewElement {
         const watched = this._endlessWatched;
         if (!watched?.isConnected || watched.hidden || this._viewPaging() !== "endless") return;
         if (this.continuing && this.pending !== null) return;
+        if (this._moreWaits) return;
         const box = watched.getBoundingClientRect();
         if (box.height && box.top < (globalThis.innerHeight ?? 0) && box.bottom > 0) this._showMore();
       });
@@ -2402,7 +2429,7 @@ class SfDataView extends DataViewElement {
 
 
     if (!this.__sfAliases) {
-      this.__sfAliases = (0,_core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__.installAliases)(this, _aliases_json__WEBPACK_IMPORTED_MODULE_10__, {
+      this.__sfAliases = (0,_core_js_aliases_js__WEBPACK_IMPORTED_MODULE_5__.installAliases)(this, _aliases_json__WEBPACK_IMPORTED_MODULE_11__, {
         tag: this.localName,
         adapters: {}
       }); // A page's save under a former name is promoted by the alias shim:
@@ -2436,6 +2463,10 @@ class SfDataView extends DataViewElement {
 
     this.epoch += 1;
     this._unnamedView = null;
+    this._shownView = null;
+    this._namedView = "";
+    this._tableOpening = null;
+    this._unsavedPress = false;
     this._openedLook = null;
     this._openedFilter = null; // The key reaches the table before its first paint.
 
@@ -2919,11 +2950,11 @@ class SfDataView extends DataViewElement {
     if (select) skeleton.setAttribute("data-select", "");else skeleton.removeAttribute?.("data-select");
     skeleton.setAttribute("data-layout", ["auto", "table", "list", "board", "cards", "calendar"].includes(layout) ? layout : "table"); // The cards' shape (CD-2): a grid of cards, no table and no page row.
 
-    if (layout === "cards") return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.cardsSkeleton)(this, bar); // The board's shape (BD-2): lanes of a head and cards, no table and no
+    if (layout === "cards") return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.cardsSkeleton)(this, bar); // The board's shape (BD-2): lanes of a head and cards, no table and no
     // page row, so nothing flashes a table before the lanes come.
     // The calendar's (CL-2): its bar and the month grid of six weeks.
 
-    if (layout === "calendar") return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarSkeleton)();
+    if (layout === "calendar") return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarSkeleton)();
 
     if (layout === "board") {
       const lane = `<div><div data-part="head">${bar}</div>${'<div data-part="card"><i class="sf-skeleton-text"></i><i class="sf-skeleton-text"></i></div>'.repeat(FIRST_PAINT_CARDS)}</div>`; // On a phone the lane switcher's row stands above (the sheet shows it).
@@ -3085,11 +3116,11 @@ class SfDataView extends DataViewElement {
 
     if (this.layoutKind === "calendar" && typeof registry?.whenDefined === "function") {
       // The calendar draws its days at once from its first render.
-      if (registry.get("sf-view-calendar") && (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOf)(this)?.querySelector?.(".sf-view-calendar__main")) return drop();
+      if (registry.get("sf-view-calendar") && (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this)?.querySelector?.(".sf-view-calendar__main")) return drop();
       if (this._firstPaintWait) return;
       const wait = registry.whenDefined("sf-view-calendar").then(async () => {
-        (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.syncCalendar)(this);
-        await (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarOf)(this)?.whenRendered?.();
+        (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.syncCalendar)(this);
+        await (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this)?.whenRendered?.();
       });
       this._firstPaintWait = Promise.race([wait, this._kindGivesUp("sf-view-calendar")]).catch(() => {}).then(() => {
         this._firstPaintWait = null;
@@ -3161,17 +3192,17 @@ class SfDataView extends DataViewElement {
 
 
   _dropCardsFirstPaint(drop) {
-    if ((0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.cardsDrawn)(this)) return drop();
+    if ((0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.cardsDrawn)(this)) return drop();
     if (this._firstPaintWait) return undefined;
 
     const frame = () => new Promise(done => (globalThis.requestAnimationFrame ?? globalThis.setTimeout)(() => done()));
 
     const wait = globalThis.customElements.whenDefined("sf-view-cards").then(async () => {
-      (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.syncCards)(this);
+      (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.syncCards)(this);
 
-      for (let tries = 0; tries < 120 && !(0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.cardsDrawn)(this); tries += 1) {
+      for (let tries = 0; tries < 120 && !(0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.cardsDrawn)(this); tries += 1) {
         await this.cards?.whenRendered?.();
-        if ((0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.cardsDrawn)(this)) return;
+        if ((0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.cardsDrawn)(this)) return;
         await frame();
       }
     });
@@ -3224,6 +3255,10 @@ class SfDataView extends DataViewElement {
   _askPortAgain() {
     this.epoch += 1;
     this._unnamedView = null;
+    this._shownView = null;
+    this._namedView = "";
+    this._tableOpening = null;
+    this._unsavedPress = false;
     this._openedLook = null;
     this._openedFilter = null;
     this.hostPort = null;
@@ -3390,7 +3425,7 @@ class SfDataView extends DataViewElement {
 
   get cappedRecords() {
     // A tree is drawn whole, as far as it is open: the cap is a list's.
-    if (this.treeMode === "tree") return (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.visibleRows)(this.tree);
+    if (this.treeMode === "tree") return (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.visibleRows)(this.tree);
     const cap = this.rowCap;
     return cap ? this.records.slice(0, cap) : this.records;
   }
@@ -3647,7 +3682,7 @@ class SfDataView extends DataViewElement {
     }
 
     if (!this._head) {
-      this._head = new _js_head_js__WEBPACK_IMPORTED_MODULE_18__.ListHead(this, {
+      this._head = new _js_head_js__WEBPACK_IMPORTED_MODULE_19__.ListHead(this, {
         text: key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, key, this),
         raise: (intent, payload) => this._raise(intent, payload)
       });
@@ -3717,8 +3752,11 @@ class SfDataView extends DataViewElement {
     }
 
     this.table?.setDataState?.(state);
-    if (this.layoutKind === "cards") (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.syncCardsState)(this, state); // A failed or refused list has nothing to count: the page row goes with
+    if (this.layoutKind === "cards") (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.syncCardsState)(this, state);
+
+    this._syncLayoutBrick(); // A failed or refused list has nothing to count: the page row goes with
     // it until a list comes back (docs trial 4: «Всего: 10» over an error).
+
 
     const pageRow = this.shadowRoot.querySelector('slot[name="pagination"]');
     if (pageRow && ["error", "no-access"].includes(state)) pageRow.hidden = true; // A board's or the cards' count follows the state (view round 7).
@@ -3752,6 +3790,48 @@ class SfDataView extends DataViewElement {
       refused: true,
       hint: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, narrowed ? "stateRefusedChange" : "stateRefusedAsk", this)
     };
+  } // What the board and the calendar draw in place of their records, in the
+  // table's words: the host refused the query (for access, or as asked), or
+  // the load failed. A failure stands over records too, as in the table: they
+  // are kept, not drawn, and come back while the list is asked again. null is
+  // nothing to say; undefined, while a query runs with no records to draw,
+  // leaves what stands.
+
+
+  _layoutBrick() {
+    if (this._queryRefused) return this._emptyContext();
+    if (this._queryDeclined) return {
+      kind: "error",
+      ...this._errorContext()
+    };
+
+    if (this._dataState === "loading") {
+      return (this.records ?? []).length || (this.boardLanes ?? []).some(lane => lane.records?.length) ? null : undefined;
+    }
+
+    if (this._dataState === "error") return {
+      kind: "error",
+      ...this._errorContext()
+    };
+    return null;
+  }
+
+  _syncLayoutBrick() {
+    const element = this.layoutKind === "board" ? this.board : this.layoutKind === "calendar" ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarOf)(this) : null;
+    const brick = element ? this._layoutBrick() : undefined;
+    if (brick !== undefined) element.emptyContext = brick;
+  } // A refused query leaves no record of the last answer on screen, in any
+  // layout: the board and the calendar hold copies of their own.
+
+
+  _dropRecords() {
+    this.records = [];
+    this.appended = null;
+    this.total = 0;
+    this.countKnown = false;
+    this.boardLanes = [];
+    this._boardFresh = true;
+    (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.dropCalendar)(this);
   } // Why the list is empty, from what the view already knows (owner,
   // 2026-10-14): the host refused the query -- no access; a search or a
   // filter is on -- nothing found, and what a reset would clear; otherwise
@@ -3802,6 +3882,14 @@ class SfDataView extends DataViewElement {
 
   offersSavedFilters() {
     return this.hostOffers("saved-filters") || this._savedFiltersListed === true;
+  } // Whether the host can take the default mark off a saved filter:
+  // filter.default {id, default: false}, simai.dataview-port 1.19.0. The
+  // payload of an earlier edition is closed, and a host that left the key
+  // unread would make the filter the default again.
+
+
+  clearsDefaultFilter() {
+    return portAtLeast(this.hostPort?.version, "1.19.0");
   } // The host's latest word on one saved filter after a conflict on
   // filter.update: the list it sent with the answer (data.saved_filters), or
   // else the current_revision it named, written into that filter (ids
@@ -3871,6 +3959,8 @@ class SfDataView extends DataViewElement {
 
   _noteViewGiven(intent, payload, data) {
     if (intent === "view.open") {
+      this._showInTable(String(payload?.key ?? ""));
+
       if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = "opened";
       this._openedLook = null;
       return;
@@ -3878,7 +3968,11 @@ class SfDataView extends DataViewElement {
 
     if (intent !== "query.change") return;
     const views = Array.isArray(data?.saved_views) ? data.saved_views : this.savedViews;
-    const named = viewId(data?.echo) || viewId(payload.query);
+    const named = viewId(data?.echo) || viewId(payload.query); // Only a name that changed: a host may go on naming the view before
+    // the one opened in the table's picker.
+
+    if (named !== "" && named !== this._namedView) this._showInTable(named);
+    this._namedView = named;
     if (named !== "") this._unnamedView = null;else if (this._awaitedOpening === "opened") this._unnamedView = this._awaitedView;else this._unnamedView ||= String(views?.[0]?.key ?? "");
     const key = named || this._unnamedView;
 
@@ -3899,9 +3993,24 @@ class SfDataView extends DataViewElement {
     const view = this._lookWritten ? listed ?? find(this.savedViews) : find(this.savedViews) ?? listed;
     const back = this._historyLook?.key === key && canonical(this._historyChosen ?? null) === canonical(this.query.filters_chosen ?? null) ? this._historyLook : null;
     this._historyLook = back ? null : this._historyLook;
-    this._openedLook = back ?? (view ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedLook)(view) : null);
+    this._openedLook = back ?? (view ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.openedLook)(view) : null);
     if (listed) this._lookWritten = false;
     if (this._openedLook && !this.continuing) this._writeHistory();
+  } // The table's own views picker names the view on screen, whoever opened it
+  // (the picker, openView() of a page, the view kept from the last visit):
+  // its «Сохранить» writes the screen into the view it names.
+
+
+  _showInTable(key) {
+    if (key === "") return;
+    this._shownView = key;
+
+    this._syncTableView();
+  }
+
+  _syncTableView() {
+    if (this.listHead || this._shownView == null || this._tableOpening != null) return;
+    this.table?._showTemplate?.(this._shownView);
   } // The host's list of saved views: the open one with the same contents
   // under another revision is the same view.
 
@@ -3911,7 +4020,7 @@ class SfDataView extends DataViewElement {
     const opened = this._openedLook;
     const item = opened ? this.savedViews.find(one => String(one?.key) === opened.key) : null;
     if (!item) return;
-    const now = (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedLook)(item);
+    const now = (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.openedLook)(item);
     if (opened.told === "wait") this._openedLook = { ...opened,
       revision: now.revision,
       told: true
@@ -3929,7 +4038,7 @@ class SfDataView extends DataViewElement {
       const listed = Array.isArray(views) ? views.find(one => String(one?.key) === opened.key) : null;
 
       if (answer.answer === "applied") {
-        this._openedLook = listed ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedLook)(listed) : null;
+        this._openedLook = listed ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.openedLook)(listed) : null;
         this._lookWritten = !listed;
       } else if (answer.answer === "conflict") {
         const known = listed ?? this.savedViews.find(one => String(one?.key) === opened.key);
@@ -4020,23 +4129,23 @@ class SfDataView extends DataViewElement {
       return;
     }
 
-    const holds = set => set && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.sameFilters)(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key)))); // As it was picked, from the list the person had, else as answered.
+    const holds = set => set && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.sameFilters)(set.filters, Object.fromEntries(Object.entries(filters).filter(([key]) => Object.hasOwn(set.filters ?? {}, key)))); // As it was picked, from the list the person had, else as answered.
     // Opened by the host or the page with a condition already changed, it
     // is the filter still; not after a refusal, where the conditions on
     // screen may be the person's alone.
 
 
-    const names = set => id !== this._unopenedFilter && set && Object.keys(set.filters ?? {}).every(key => !(0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(set.filters[key]) || (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(filters[key]));
+    const names = set => id !== this._unopenedFilter && set && Object.keys(set.filters ?? {}).every(key => !(0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.conditionActive)(set.filters[key]) || (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.conditionActive)(filters[key]));
 
     const from = [known, item].find(holds) ?? [known, item].find(names);
-    let opened = kept ?? (from ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedSet)(from) : null); // What is asked is what the host holds now: nothing is changed.
+    let opened = kept ?? (from ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.openedSet)(from) : null); // What is asked is what the host holds now: nothing is changed.
 
-    if (kept && item && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.sameSet)(item, {
+    if (kept && item && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.sameSet)(item, {
       fields: asked?.filters_chosen,
       filters
-    })) opened = (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedSet)(item);
+    })) opened = (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.openedSet)(item);
     const rejected = Array.isArray(echo?.filters_rejected) ? echo.filters_rejected.map(String) : [];
-    if (opened && Object.keys(opened.filters).some(key => rejected.includes(key) || drawn && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(filters[key]) && !(0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.conditionActive)(drawn[key]))) opened = null;
+    if (opened && Object.keys(opened.filters).some(key => rejected.includes(key) || drawn && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.conditionActive)(filters[key]) && !(0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.conditionActive)(drawn[key]))) opened = null;
     this._openedFilter = opened ? { ...opened,
       returned: false
     } : null;
@@ -4051,7 +4160,7 @@ class SfDataView extends DataViewElement {
     this.savedFilters = copy(list);
     const opened = this._openedFilter;
     const item = opened ? this.savedFilters.find(one => String(one?.id) === opened.id) : null;
-    if (item && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.sameSet)(item, opened)) this._openedFilter = { ...opened,
+    if (item && (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.sameSet)(item, opened)) this._openedFilter = { ...opened,
       revision: item.revision ?? null,
       told: false
     };
@@ -4074,7 +4183,7 @@ class SfDataView extends DataViewElement {
     }
 
     if (this._openedFilter?.id !== id) return;
-    this._openedFilter = listed ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_18__.openedSet)(listed) : { ...this._openedFilter,
+    this._openedFilter = listed ? (0,_js_head_js__WEBPACK_IMPORTED_MODULE_19__.openedSet)(listed) : { ...this._openedFilter,
       ...written,
       told: false
     };
@@ -4149,8 +4258,12 @@ class SfDataView extends DataViewElement {
       });
     }
 
-    const epoch = this.epoch;
-    const sequence = query ? payload.sequence : null; // Another saved filter is asked for: the one before is left.
+    const epoch = this.epoch; // «Показать ещё» of the list, or of one lane of the board: what is on
+    // screen answers the query still, so only a refusal of access takes it.
+
+    const lane = intent === "query.change" && payload.reason === "lane-more";
+    const more = lane || query && this.continuing;
+    const sequence = query || lane ? payload.sequence : null; // Another saved filter is asked for: the one before is left.
 
     if (query && filterId(payload.query) !== this._openedFilter?.id) this._openedFilter = null;
 
@@ -4159,8 +4272,12 @@ class SfDataView extends DataViewElement {
     try {
       const answer = await this.hostPort.raise(intent, copy(payload), {
         signal: this._controller?.signal
-      });
-      if (!this.isConnected || epoch !== this.epoch || query && sequence !== this.sequence) return null;
+      }); // Before the checks under it: a write already done is told of even
+      // when the person has left this list. The view's own messages are
+      // cleared by the next answer; this one is not among them.
+
+      if (quiet !== true) (0,_view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_9__.warnOfAnswer)(intent, answer, "sf-view");
+      if (!this.isConnected || epoch !== this.epoch || sequence !== null && sequence !== this.sequence) return null;
 
       if (!answer || !["applied", "conflict", "refused", "unavailable"].includes(answer.answer)) {
         throw new TypeError("Host answer is not a declared port answer");
@@ -4174,13 +4291,16 @@ class SfDataView extends DataViewElement {
       if (intent === "view.save" || intent === "view.save_shared") this._noteViewWritten(payload, answer); // Refused for access: «no access», without the toolbar. Refused for
       // the query: the query stays on screen to be corrected (isAccessRefusal).
 
-      if (query) this._queryRefused = answer.answer === "refused" && isAccessRefusal(answer.reason);
-      if (query) this._queryDeclined = answer.answer === "refused" && !this._queryRefused; // The host's own sentence for a list it cannot give or will not
+      const noAccess = answer.answer === "refused" && isAccessRefusal(answer.reason);
+      const asList = query || lane && noAccess;
+      if (asList) this._queryRefused = noAccess;
+      if (query) this._queryDeclined = answer.answer === "refused" && !noAccess && !more;
+      if (query && more && answer.answer !== "applied") this.query.page = this._pageBefore; // The host's own sentence for a list it cannot give or will not
       // give (Larena, 2026-10-21: «Список готовится…» while a large
       // storage's read model is built). It is shown as the state's own
       // words, as text: it is the host's, and never markup.
 
-      if (query) this._queryMessage = ["refused", "unavailable"].includes(answer.answer) ? hostMessage(answer) : ""; // A write the host confirms first (port 1.8.0): it answered with what
+      if (asList) this._queryMessage = ["refused", "unavailable"].includes(answer.answer) && (noAccess || !more) ? hostMessage(answer) : ""; // A write the host confirms first (port 1.8.0): it answered with what
       // it is about to do and a digest of it. The person reads it; if they
       // confirm, the same intent goes again with the digest, which the
       // host checks against the write it described.
@@ -4216,7 +4336,10 @@ class SfDataView extends DataViewElement {
         // Where a node may go is an answer to a question, not a view of
         // the list: it is read by the move dialog and changes no rows.
         if (ANSWER_ONLY.has(intent)) {// nothing to project
-        } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);else if (answer.data) this.applyProjection(answer.data);
+        } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);else if (answer.data) {
+          this._laneMore = lane ? payload.query.window.lane : null;
+          this.applyProjection(answer.data);
+        }
 
         if (this._reopenFilter) {
           const id = this._reopenFilter;
@@ -4239,6 +4362,8 @@ class SfDataView extends DataViewElement {
         if (Array.isArray(answer.effects) && answer.effects.length) globalThis.SF?.Composition?.publishEffects?.(answer.effects, {
           origin: this
         });
+      } else if (more && !noAccess) {
+        this._moreFailed(answer, "noticeFetchFailed");
       } else if (query && answer.answer === "refused" && !this._queryRefused) {
         // A query the host would not answer as asked -- a search
         // longer than it takes, a filter it does not allow. The rows of
@@ -4247,10 +4372,7 @@ class SfDataView extends DataViewElement {
         // and the state says what went wrong: the host's sentence as
         // text, or the view's own words. No notice over it: the state
         // and the live region already say it.
-        this.records = [];
-        this.appended = null;
-        this.total = 0;
-        this.countKnown = false;
+        this._dropRecords();
 
         this._renderProjection(); // The brick's title as well as the live region: the table's own
         // «could not load» would say the wrong thing about a query.
@@ -4265,13 +4387,10 @@ class SfDataView extends DataViewElement {
         });
 
         return answer;
-      } else if (query && answer.answer === "refused") {
+      } else if (asList && answer.answer === "refused") {
         // A refused list shows nothing it had: the rows of the last
         // allowed answer stayed under «no access» (docs trial 4).
-        this.records = [];
-        this.appended = null;
-        this.total = 0;
-        this.countKnown = false;
+        this._dropRecords();
 
         this._renderProjection();
       } else if (query && answer.answer === "unavailable") {
@@ -4284,21 +4403,34 @@ class SfDataView extends DataViewElement {
         if (!this._queryMessage) this.notify((0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, "noticeFetchFailed", this), {
           code: answer.reason || ""
         });
-      }
+      } // The list a conflict on filter.update carries no longer holds the
+      // filter written into (_takeSavedFilterRevision).
+
+
+      const listed = intent === "filter.update" && answer.answer === "conflict" ? answer.data?.saved_filters : null;
+      const filterGone = Array.isArray(listed) && !listed.some(one => String(one?.id) === String(payload?.id));
 
       this._showAnswer(intent, answer, {
+        filterGone,
         quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet
       });
 
       return answer;
     } catch (error) {
-      if (!this.isConnected || epoch !== this.epoch) return null;
+      if (!this.isConnected || epoch !== this.epoch || more && sequence !== this.sequence) return null;
       const answer = {
         answer: "unavailable",
         reason: error?.message || "port-error"
       };
 
-      if (query) {
+      if (more) {
+        if (query) {
+          this.pending = null;
+          this.query.page = this._pageBefore;
+        }
+
+        this._moreFailed(answer, "noticeLoadFailed");
+      } else if (query) {
         // A broken call of a query already left says nothing of this one.
         if (sequence === this.sequence) this._noteFilterAnswer(payload.query, answer);
         this._queryMessage = "";
@@ -4317,13 +4449,34 @@ class SfDataView extends DataViewElement {
 
       return answer;
     }
+  } // The next part did not come: the button is given back and asks for the
+  // same part again. A refusal is said by _showAnswer, as any is.
+
+
+  _moreFailed(answer, word) {
+    this._moreWaits = true;
+    this.pagination?.setState?.({
+      showMoreBusy: false
+    });
+
+    this._queueFooter();
+
+    if (answer.answer !== "unavailable") return;
+    const text = hostMessage(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_2__.pageText)(DATA_VIEW_TEXT, word, this);
+
+    this._setState(this.records.length ? "populated" : "empty", text);
+
+    this.notify(text, {
+      code: answer.reason || ""
+    });
   } // quiet: nothing is said to the person (the kept view a host will not
   // open on load, R5); the page still gets sf-view-answer.
 
 
   _showAnswer(intent, answer, {
     stated = false,
-    quiet = false
+    quiet = false,
+    filterGone = false
   } = {}) {
     // A refused batch raised from the group actions bar is said in the
     // bar's result line, next to the rows it names: a notice in the
@@ -4336,7 +4489,9 @@ class SfDataView extends DataViewElement {
     const inWindow = this._reasonWindowRaising === true && answer.answer === "refused" && (REASON_REFUSALS.has(String(answer.reason ?? "")) || answer.reason === "confirm_required");
 
     if (!quiet && !inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer) || answer.answer === "unavailable" && intent !== "query.change")) {
-      const text = this._noticeText(answer);
+      const text = this._noticeText(answer, {
+        filterGone
+      });
 
       this._setState(this.records.length ? "populated" : "empty", text);
 
@@ -4715,7 +4870,8 @@ class SfDataView extends DataViewElement {
     this._queryReason = reason; // Show more continues the list; every other reason replaces it. The
     // answer carries no reason of its own, so it is remembered here.
 
-    this.continuing = reason === "show-more"; // The page the rows on screen start from: «1–40 из 48» after two
+    this.continuing = reason === "show-more";
+    this._moreWaits = false; // The page the rows on screen start from: «1–40 из 48» after two
     // pages, «41–48» after a jump to page 3 (D1).
 
     if (!this.continuing) this._runStart = Number(this.query.page) || 1;
@@ -4769,7 +4925,9 @@ class SfDataView extends DataViewElement {
     // are not dimmed under a loader while it goes (that state, and its
     // end, each drew the whole table again).
 
-    const before = this.query;
+    const before = this.query; // The page the list goes back to if the next one does not come.
+
+    if (reason === "show-more" && !(this.continuing && this.pending !== null)) this._pageBefore = before.page;
     this._quietQuery = Object.hasOwn(patch, "filters_chosen") && (Number(before.page) || 1) === 1 && Object.keys(patch).every(key => key === "filters_chosen" || canonical(patch[key]) === canonical(before[key]));
     this.query = { ...this.query,
       ...copy(patch)
@@ -4829,14 +4987,14 @@ class SfDataView extends DataViewElement {
 
     if (tree?.mode === "tree" && tree.parent !== null && tree.parent !== undefined && Array.isArray(data.records)) {
       const parent = String(tree.parent);
-      (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.acceptLevel)(this.tree, {
+      (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.acceptLevel)(this.tree, {
         parent,
         records: copy(data.records),
         hasNext: tree.has_next === true,
         cursor: tree.cursor ?? null,
         append: this._treeAppend.delete(parent)
       });
-      this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.knownRecords)(this.tree);
+      this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.knownRecords)(this.tree);
 
       this._renderProjection(); // A branch that was open inside this one before the list was read
       // again (view round 35): the re-read asked only for the open
@@ -4846,7 +5004,7 @@ class SfDataView extends DataViewElement {
 
       for (const record of data.records) {
         const id = String(record?.id);
-        if (this.tree.expanded.has(id) && record?.has_children === true && !(0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.hasLevel)(this.tree, id)) this.expandNode(id);
+        if (this.tree.expanded.has(id) && record?.has_children === true && !(0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.hasLevel)(this.tree, id)) this.expandNode(id);
       }
 
       return;
@@ -4858,18 +5016,18 @@ class SfDataView extends DataViewElement {
 
     if (this.treeMode === "tree" && Array.isArray(data.records)) {
       const reopen = [...this.tree.expanded];
-      (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.acceptLevel)(this.tree, {
+      (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.acceptLevel)(this.tree, {
         records: copy(data.records),
         hasNext: tree.has_next === true,
         cursor: tree.cursor ?? null,
         append: this.continuing && this.records.length > 0
       });
-      this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.knownRecords)(this.tree);
+      this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.knownRecords)(this.tree);
       this.appended = null; // Branches a person had open stay open: their children are asked
       // for again, since a re-read may have changed them.
 
       for (const id of reopen) {
-        if (this.tree.nodes.get(id)?.has_children === true && !(0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.hasLevel)(this.tree, id)) this.expandNode(id);
+        if (this.tree.nodes.get(id)?.has_children === true && !(0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.hasLevel)(this.tree, id)) this.expandNode(id);
       }
     } else if (Array.isArray(data.records)) {
       const next = copy(data.records); // A continuation keeps what is already shown and adds to it, and
@@ -4911,8 +5069,8 @@ class SfDataView extends DataViewElement {
 
     this._acceptBoard(data);
 
-    (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.acceptCards)(this, data);
-    (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.acceptCalendar)(this, data);
+    (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.acceptCards)(this, data);
+    (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.acceptCalendar)(this, data);
     this._answered = true;
 
     if (Array.isArray(data.saved_views)) {
@@ -5449,8 +5607,8 @@ class SfDataView extends DataViewElement {
         ...copy(patch),
         id: known.id
       });
-      this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.knownRecords)(this.tree);
-      this.table?.setRows?.((0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.visibleRows)(this.tree));
+      this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.knownRecords)(this.tree);
+      this.table?.setRows?.((0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.visibleRows)(this.tree));
 
       this._renderBulkBand();
 
@@ -5481,15 +5639,15 @@ class SfDataView extends DataViewElement {
     const node = this.tree.nodes.get(key);
     if (!node || node.has_children !== true) return null;
 
-    if ((0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.hasLevel)(this.tree, key)) {
-      (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.expandKnown)(this.tree, key);
+    if ((0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.hasLevel)(this.tree, key)) {
+      (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.expandKnown)(this.tree, key);
 
       this._renderTreeRows();
 
       return null;
     }
 
-    (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.markLoading)(this.tree, key);
+    (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.markLoading)(this.tree, key);
 
     this._renderTreeRows();
 
@@ -5501,7 +5659,7 @@ class SfDataView extends DataViewElement {
   }
 
   collapseNode(id) {
-    (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.collapse)(this.tree, id);
+    (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.collapse)(this.tree, id);
 
     this._renderTreeRows();
   } // The next page of one level: of the roots through the query, as a list
@@ -5524,6 +5682,9 @@ class SfDataView extends DataViewElement {
       id: node?.id ?? parent,
       cursor: cursor ?? null,
       sequence: ++this.treeSequence
+    }).then(answer => {
+      if (answer?.answer !== "applied") this._treeAppend.delete(key);
+      return answer;
     });
   } // Where a node may go is the host's: it is asked first, and only the places
   // it names are offered -- the top level when it allows that, and the first
@@ -5826,7 +5987,9 @@ class SfDataView extends DataViewElement {
       // the top level was the value "", which sf-input-choice does not
       // draw, so «На верхний уровень» was chosen by default and never
       // shown -- «Переместить» pressed without a choice moved the node
-      // to the top level.
+      // to the top level. No place is chosen for the person, not even
+      // the only one: a chance press would move the record (Larena,
+      // 2026-12-26).
 
       parentChoice.items = options.map((option, index) => ({
         value: String(index),
@@ -5835,7 +5998,6 @@ class SfDataView extends DataViewElement {
           caption: option.path.join(" / ")
         } : {})
       }));
-      parentChoice.value = "0";
       content.append(parentChoice);
 
       if (reorder) {
@@ -5874,7 +6036,23 @@ class SfDataView extends DataViewElement {
     const chosenValue = (choice, fallback) => {
       const value = Array.isArray(choice?.value) ? choice.value[0] : choice?.value;
       return value === undefined || value === null ? fallback : String(value);
-    };
+    }; // The place the person chose, or null. The empty value is no place:
+    // Number("") is 0, the first one.
+
+
+    const chosenPlace = () => {
+      const value = chosenValue(parentChoice, "");
+      return value === "" ? null : options[Number(value)] ?? null;
+    }; // The main button is off until a place is chosen; Enter in the window
+    // presses this same button, so it is off with it.
+
+
+    if (options) {
+      const follow = () => confirm.toggleAttribute("disabled", chosenPlace() === null);
+
+      follow();
+      parentChoice.addEventListener("change", follow);
+    }
 
     let chosen = null;
     cancel.addEventListener("click", () => modal.close({
@@ -5884,7 +6062,8 @@ class SfDataView extends DataViewElement {
       if (!options) {
         chosen = true;
       } else {
-        const option = options[Number(chosenValue(parentChoice, "0"))] ?? options[0];
+        const option = chosenPlace();
+        if (!option) return;
         const place = reorder ? chosenValue(placeChoice, "last") : "last";
         chosen = {
           parent: option.id,
@@ -5906,8 +6085,8 @@ class SfDataView extends DataViewElement {
   }
 
   _renderTreeRows() {
-    this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.knownRecords)(this.tree);
-    this.table?.setRows?.((0,_js_tree_js__WEBPACK_IMPORTED_MODULE_17__.visibleRows)(this.tree));
+    this.records = (0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.knownRecords)(this.tree);
+    this.table?.setRows?.((0,_js_tree_js__WEBPACK_IMPORTED_MODULE_18__.visibleRows)(this.tree));
   } // An answer that carries records and nothing else is a patch of those
   // records, not a new page: it has no echo of the query, no total and no
   // columns, so there is nothing to lay out again.
@@ -6075,8 +6254,8 @@ class SfDataView extends DataViewElement {
 
     this._syncBoard();
 
-    if (this.layoutKind === "cards") (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.syncCards)(this);
-    (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.syncCalendar)(this); // The kind's own marks (C413), on the cards or the calendar as they draw.
+    if (this.layoutKind === "cards") (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.syncCards)(this);
+    (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.syncCalendar)(this); // The kind's own marks (C413), on the cards or the calendar as they draw.
 
     if (this.layoutKind === "cards" || this.layoutKind === "calendar") this._applyOwnMarks();
     const table = this.table;
@@ -6296,16 +6475,10 @@ class SfDataView extends DataViewElement {
       table.ACTIONS_SETTINGS_ROW = listed; // Remembered by identity, so the capture never reads this narrowed
       // list back as the table's own catalogue.
 
-      this._projectedRowActions = listed; // A list whose every action lives in the row menu has no actions
-      // column to draw.
-
-      if (listed.length && listed.every(action => action.inline === false)) {
-        table.setAttribute("row-actions", "false");
-      } // The port the list is holding, handed to the table for one thing:
+      this._projectedRowActions = listed; // The port the list is holding, handed to the table for one thing:
       // the renderer set asks a host how to format a value, and a cell had
       // no host to ask. Only the formatting is read from it -- the table
       // raises its intents as it always has and the view re-raises them.
-
 
       table.cellHost = this.hostPort ?? null; // V-R53 (2) (owner R53): an answer that brings the rows (by id and
       // content) and the columns the table already holds -- a filter
@@ -6400,6 +6573,8 @@ class SfDataView extends DataViewElement {
       if (table._sfViewTemplates !== templates) {
         table._sfViewTemplates = templates;
         table.setTemplates?.(Object.fromEntries(this.savedViews.map(view => [view.key, view])));
+
+        this._syncTableView();
       }
     }
 
@@ -6561,6 +6736,92 @@ class SfDataView extends DataViewElement {
         target: "shared"
       } : {})
     });
+  } // A new name for a saved view: it goes back as the host holds it. What the
+  // host did not list is left out, not filled in from the screen.
+
+
+  _renameView(stored, label, level) {
+    if (!label) throw new TypeError("Saved view needs key and label");
+    if (!["personal", "shared"].includes(level)) throw new TypeError("Only personal and shared views can be written");
+    const {
+      key,
+      revision,
+      query,
+      roles,
+      layout,
+      settings
+    } = stored;
+    const own = Object.fromEntries(Object.entries({
+      query,
+      roles,
+      layout,
+      settings
+    }).filter(([, value]) => value != null));
+    return this._raise(level === "shared" ? "view.save_shared" : "view.save", {
+      key,
+      label,
+      revision,
+      ...copy(own),
+      ...(level === "shared" ? {
+        target: "shared"
+      } : {})
+    });
+  } // What the table's «template-save» asks for. A press on «Сохранить» writes
+  // the screen. The other saves do not (`changed`): Apply on the templates
+  // tab changes the choice, the order, the pin and the default mark, which
+  // view.save carries no field for, so nothing is written; a new name goes
+  // with what the host holds of the view. Choosing view B wrote the screen
+  // over both A and B (2026-12-26).
+
+
+  _saveTemplates(templates, changed) {
+    if (changed === "marks") return Promise.resolve([]);
+    return Promise.all(templates.map(view => {
+      const label = view.label ?? view.name ?? view.key;
+      const level = view.level ?? "personal";
+      const key = String(view.key);
+      const stored = this.savedViews.find(one => String(one?.key) === key);
+      if (changed === "name" && stored) return this._renameView(stored, label, level); // Its opening is not answered yet: the screen is another view's.
+
+      if (stored && this._tableOpening === key) {
+        this._unsavedPress = true;
+        return null;
+      }
+
+      return this.saveView({
+        key: view.key,
+        label,
+        revision: view.revision,
+        level,
+        roles: view.roles,
+        layout: view.layout,
+        settings: view.settings
+      });
+    }));
+  } // The view chosen in the table's picker. Until the host opens it the rows,
+  // the order and the columns are those of the view left; not opened, the
+  // picker goes back to that one, and «Сохранить» writes into it.
+
+
+  async _openTemplate(detail) {
+    const key = String(detail.key ?? "");
+    if (this._tableOpening == null) this._shownView ??= this.table?._leftTemplateKey ?? null;
+    this._tableOpening = key;
+
+    this._keepView(detail.key);
+
+    const answer = await this._raise("view.open", detail);
+    if (this._tableOpening !== key) return answer;
+    this._tableOpening = null;
+    const pressed = this._unsavedPress;
+    this._unsavedPress = false;
+
+    this._syncTableView();
+
+    if (pressed && answer && answer.answer !== "applied") this.table?.set?.({
+      filterDataDirty: true
+    });
+    return answer;
   }
 
   deleteView(key) {
@@ -7179,8 +7440,9 @@ class SfDataView extends DataViewElement {
     return written;
   } // A value pointing at another record opens it in the host's panel without
   // loading a page (owner, 2026-10-14). Taken only when the host opens
-  // records; when its answer is not an opening, the address is followed, so
-  // the click still goes somewhere.
+  // records. A refusal is its answer: _raise says its words, as for the title,
+  // and the list stays. When it could not be asked (unavailable, no answer, a
+  // broken call) the address is followed, so the click still goes somewhere.
 
 
   _openReference(event) {
@@ -7198,7 +7460,7 @@ class SfDataView extends DataViewElement {
       record_id: recordId ?? recordIdBefore ?? null,
       href
     }).then(answer => {
-      if (!["applied", "accepted", "opened"].includes(answer?.answer) && href) globalThis.location?.assign?.(href);
+      if (!["applied", "accepted", "opened", "refused"].includes(answer?.answer) && href) globalThis.location?.assign?.(href);
     });
   } // ── the board (layout="board", sf-view-board; owner decisions C298, C304) ──
   // The query a layout asks: the board's window is the first per_lane
@@ -7208,8 +7470,8 @@ class SfDataView extends DataViewElement {
 
   _layoutQuery(extra = null) {
     const query = copy(this.query);
-    if (this.layoutKind === "cards") return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.cardsQuery)(this, query);
-    if (this.layoutKind === "calendar") return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.calendarQuery)(this, query, extra);
+    if (this.layoutKind === "cards") return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.cardsQuery)(this, query);
+    if (this.layoutKind === "calendar") return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.calendarQuery)(this, query, extra);
     if (this.layoutKind !== "board") return query;
 
     const options = this._boardOptions(); // One request (owner decision C304, VR2-9): the first cards of every
@@ -7255,9 +7517,9 @@ class SfDataView extends DataViewElement {
       if (data.board.order_field !== undefined) this._boardOrderField = data.board.order_field ?? "";
     }
 
-    if (!Array.isArray(data.lanes)) return;
     const more = this._laneMore;
     this._laneMore = null;
+    if (!Array.isArray(data.lanes)) return;
 
     if (more !== null && more !== undefined) {
       const lane = data.lanes.find(entry => String(entry.value) === String(more)) ?? {
@@ -7266,7 +7528,8 @@ class SfDataView extends DataViewElement {
       const known = (this.boardLanes ?? []).find(entry => String(entry.value) === String(more));
 
       if (known) {
-        known.records = [...(known.records ?? []), ...copy(lane.records ?? [])];
+        const shown = new Set((known.records ?? []).map(record => String(record.id)));
+        known.records = [...(known.records ?? []), ...copy(lane.records ?? []).filter(record => !shown.has(String(record.id)))];
         known.cursor = lane.cursor ?? null;
       }
 
@@ -7305,6 +7568,8 @@ class SfDataView extends DataViewElement {
 
       this._applyOwnMarks();
     }
+
+    this._syncLayoutBrick();
 
     const refused = this._queryRefused === true;
     board.setAttribute("order-field", this._boardOrderField ?? "");
@@ -7345,7 +7610,6 @@ class SfDataView extends DataViewElement {
     }
 
     if (event.type === "sf-view-board-more") {
-      this._laneMore = detail.lane;
       const answer = await this._raise("query.change", {
         sequence: this.sequence,
         reason: "lane-more",
@@ -7354,12 +7618,13 @@ class SfDataView extends DataViewElement {
           cursor: detail.cursor ?? null,
           offset: detail.offset ?? 0
         })
-      });
+      }); // The lane gives its button back, and keeps the place it goes on from.
 
-      if (answer?.answer !== "applied" && this._laneMore !== null) {
-        this._laneMore = null;
+      if (answer?.answer !== "applied" || !Array.isArray(answer.data?.lanes)) {
+        const known = (this.boardLanes ?? []).find(entry => String(entry.value) === String(detail.lane));
         board.appendLane(detail.lane, {
-          records: []
+          records: [],
+          cursor: (known ?? detail).cursor ?? null
         });
       }
 
@@ -7372,6 +7637,11 @@ class SfDataView extends DataViewElement {
         record_ids: [detail.id],
         record_id: detail.id
       });
+      return;
+    }
+
+    if (event.type === "sf-view-board-refresh") {
+      await this.refresh("retry");
       return;
     }
 
@@ -7405,8 +7675,8 @@ class SfDataView extends DataViewElement {
     this._seenEvents.add(event);
 
     if (event.type.startsWith("sf-view-board-")) return this._onBoardEvent(event);
-    if (event.type.startsWith("sf-view-cards-")) return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_19__.onCardsEvent)(this, event);
-    if (event.type.startsWith("sf-view-calendar-")) return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_20__.onCalendarEvent)(this, event); // The port's event for a shared saved view (view.save_shared): a page
+    if (event.type.startsWith("sf-view-cards-")) return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_20__.onCardsEvent)(this, event);
+    if (event.type.startsWith("sf-view-calendar-")) return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_21__.onCalendarEvent)(this, event); // The port's event for a shared saved view (view.save_shared): a page
     // raises save {kind: "view", key, label} on the view itself (vocabulary
     // 1.1.5 §9; sf-view 1.12.0), so it is taken before the rule that
     // ignores the view's own events. The former name
@@ -7591,25 +7861,15 @@ class SfDataView extends DataViewElement {
       // Reordering or pinning on the templates tab sends every changed
       // template at once, as an array: each one is its own save (it threw
       // «Saved view needs key and label» on the array itself).
-      const save = (view = {}) => this.saveView({
-        key: view.key,
-        label: view.label ?? view.name ?? view.key,
-        revision: view.revision,
-        level: view.level ?? "personal",
-        roles: view.roles,
-        layout: view.layout,
-        settings: view.settings
-      }); // sf-view-table 1.16.0 carries {templates}; a bare template or an
+      // sf-view-table 1.16.0 carries {templates}; a bare template or an
       // array of them, from a table before it, is read until 2027-01-01.
-
-
       const detail = event.detail ?? {};
       const templates = Array.isArray(detail.templates) ? detail.templates : detail;
-      return Array.isArray(templates) ? Promise.all(templates.filter(view => view?.key).map(save)) : save(templates);
+      return this._saveTemplates((Array.isArray(templates) ? templates : [templates]).filter(view => view?.key), event.target?._templateChange);
     } // The table's own views picker: the view opened is kept, a deleted one forgotten.
 
 
-    if (intent === "view.open") this._keepView(event.detail?.key);
+    if (intent === "view.open") return this._openTemplate(copy(event.detail ?? {}));
     if (intent === "view.delete") this._forgetView(event.detail?.key);
     if (intent) return this._raise(intent, copy(event.detail ?? {}));
   }
@@ -7619,8 +7879,8 @@ class SfDataView extends DataViewElement {
 
 
 SfDataView.sfElementBrand = "simai.smart-base.v1";
-(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__.answerActions)(SfDataView, _component_json__WEBPACK_IMPORTED_MODULE_9__);
-(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__.settingSetters)(SfDataView, _component_json__WEBPACK_IMPORTED_MODULE_9__);
+(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__.answerActions)(SfDataView, _component_json__WEBPACK_IMPORTED_MODULE_10__);
+(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__.settingSetters)(SfDataView, _component_json__WEBPACK_IMPORTED_MODULE_10__);
 
 function defineDataView() {
   const definedDataView = customElements.get("sf-view");
@@ -7673,6 +7933,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   calendarOrder: () => (/* binding */ calendarOrder),
 /* harmony export */   calendarQuery: () => (/* binding */ calendarQuery),
 /* harmony export */   calendarSkeleton: () => (/* binding */ calendarSkeleton),
+/* harmony export */   dropCalendar: () => (/* binding */ dropCalendar),
 /* harmony export */   onCalendarEvent: () => (/* binding */ onCalendarEvent),
 /* harmony export */   syncCalendar: () => (/* binding */ syncCalendar)
 /* harmony export */ });
@@ -7688,7 +7949,7 @@ __webpack_require__.r(__webpack_exports__);
 // window {undated: date_field, page, per_page}, asked after the first one. A
 // move is record.set of the date field with the whole patch; the host's
 // answer settles it on the calendar.
-const CALENDAR_EVENTS = Object.freeze(["sf-view-calendar-move", "sf-view-calendar-open", "sf-view-calendar-create", "sf-view-calendar-range", "sf-view-calendar-save", "sf-view-calendar-apply"]);
+const CALENDAR_EVENTS = Object.freeze(["sf-view-calendar-move", "sf-view-calendar-open", "sf-view-calendar-create", "sf-view-calendar-range", "sf-view-calendar-save", "sf-view-calendar-apply", "sf-view-calendar-refresh"]);
 
 const copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 
@@ -7808,7 +8069,23 @@ function acceptCalendar(view, data) {
 
   return false;
 }
+/** The records the calendar holds go with a refused query, those without a date too. */
+
+function dropCalendar(view) {
+  view._calendarRecords = [];
+  view._calendarTruncated = false;
+  view._calendarFresh = true;
+  view._calendarUndatedWanted = false;
+  dropUndated(view);
+}
+
+function dropUndated(view) {
+  view._calendarUndated = [];
+  view._calendarUndatedTotal = 0;
+  view._calendarUndatedFresh = true;
+}
 /** The view's state given to the calendar after each answer. */
+
 
 function syncCalendar(view) {
   const calendar = calendarOf(view);
@@ -7836,6 +8113,7 @@ function syncCalendar(view) {
     calendar.setAttribute("undated-total", String(view._calendarUndatedTotal ?? 0));
   }
 
+  view._syncLayoutBrick?.();
   const refused = view._queryRefused === true;
   calendar.setAttribute("selectable", view.selects() && !refused ? "true" : "false");
   calendar.setAttribute("creatable", view.hostOffers("create-record") && !refused ? "true" : "false");
@@ -7879,6 +8157,14 @@ async function askUndated(view, sequence, calendar) {
   }
 
   if (!view.isConnected || sequence !== view.sequence || calendar !== calendarOf(view)) return;
+
+  if (answer?.answer === "refused") {
+    // The records without a date were the last query's.
+    dropUndated(view);
+    syncCalendar(view);
+    return;
+  }
+
   if (answer?.answer !== "applied" || !answer.data) return;
   view._calendarUndatedAsk = true;
   acceptCalendar(view, answer.data);
@@ -7926,6 +8212,11 @@ async function onCalendarEvent(view, event) {
 
   if (event.type === "sf-view-calendar-range") {
     await view.refresh?.("calendar-range");
+    return;
+  }
+
+  if (event.type === "sf-view-calendar-refresh") {
+    await view.refresh?.("retry");
     return;
   }
 
@@ -8117,7 +8408,9 @@ function onCardsEvent(view, event) {
       }, Number.isInteger(detail.picture) ? {
         picture: detail.picture,
         picture_src: String(detail.picture_src ?? "")
-      } : {});
+      } : {}, {
+        ask: detail.trigger !== "api"
+      });
 
     case "sf-view-cards-more":
       return view.changeQuery({
@@ -10809,9 +11102,15 @@ class ListHead {
         icon: "sync",
         disabled: !this.savable(item)
       });
-    }
+    } // The default one says how to stop that where the host can (port 1.19.0);
+    // elsewhere it says what it is, and only another one takes its mark.
 
-    entries.push({
+
+    if (id === this.defaultFilterId && this.view.clearsDefaultFilter?.()) entries.push({
+      id: "default-off",
+      text: this.text("headClearDefault"),
+      icon: "push_pin"
+    });else entries.push({
       id: "default",
       text: id === this.defaultFilterId ? this.text("headDefaultMark") : this.text("headMakeDefault"),
       icon: "push_pin",
@@ -11907,6 +12206,10 @@ class ListHead {
     if (id === "default") return this.raise("filter.default", {
       id: item.id
     });
+    if (id === "default-off") return this.raise("filter.default", {
+      id: item.id,
+      default: false
+    });
     if (id === "share") return this.raise("filter.share", {
       id: item.id,
       shared: !item.shared
@@ -12146,6 +12449,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "9cfa361dcf18"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/answer-warning", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/answer-warning", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "f17a957e50f6"
 (module) {
 
@@ -12198,21 +12508,21 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view 
 /***/ "7086146c00cc"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.53.8","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}},"reason":{"type":"string","schema":{"type":"string"},"optional":true}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.56.1","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}},"reason":{"type":"string","schema":{"type":"string"},"optional":true}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
 /***/ "ce0305e57fa5"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Data view","events":{"answer":{"label":"The host answered"},"state":{"label":"List state"},"tree":{"label":"Tree request"},"files-drop":{"label":"Files dropped on the list"},"display-change":{"label":"Display kind changed"},"settings-open":{"label":"List setting asked"}},"runtime":{"cancel":"Cancel","close-notice-label":"Close the message","confirm-apply":"Confirm","confirm-title":"Confirm the change","create-child-action":"Add a nested one","drop-files":"Drop the files here to upload them","empty-text":"No data","head-apply":"Apply","head-cancel":"Cancel","head-card-fields":"Card fields","head-card-labels":"Field labels","head-cover-browse":"Browse photos on hover","head-card-size":"Card size","head-clear":"Clear","head-colour-field":"Record colour by field","head-colour-none":"No colour","head-columns":"Fields","head-copy":"Duplicate","head-copy-suffix":"(copy)","head-count":"Records: {count}","head-create":"Create","head-date-field":"Date that places a record","head-default-mark":"Default","head-delete":"Delete","head-density":"Rows","head-density-compact":"Compact","head-density-normal":"Normal","head-density-wide":"Wide","head-display":"Display","head-display-menu":"Display and views","head-empty-lanes":"Show empty lanes","head-lanes":"Lanes on the board","head-export":"Export","head-favorite-add":"Add to favourites","head-favorite-remove":"Remove from favourites","head-fields-tab":"Fields","head-filter":"Filter","head-filter-actions":"Actions on the filter «{name}»","head-filter-changed":"(changed, not saved)","head-filter-undo":"Undo","head-filter-undo-note":"Unsaved conditions removed.","head-filter-named":"Filter: {name}","head-kind-board":"Kanban","head-kind-calendar":"Calendar","head-kind-cards":"Cards","head-kind-list":"List","head-kind-table":"Table","head-kind-tree":"Tree","head-lane-field":"Board lanes by field","head-level-personal":"Mine","head-level-shared":"For everyone","head-level-system":"System","head-lines":"Lines between columns","head-list-menu":"More: list settings","head-locked":"Locked by the administrator","head-look":"View","head-make-default":"Make default","head-no-saved":"No saved filters yet.","head-paging":"Loading","head-paging-both":"Both","head-paging-endless":"Endless","head-paging-more":"«Show more»","head-paging-pages":"By pages","head-record-fields":"Record field settings","head-remove-field":"Remove the field «{name}»","head-rename":"Rename","head-reset":"Reset","head-rights":"Access rights","head-row-actions":"Row actions","head-save":"Save","head-save-default":"Make default","head-save-filter":"Save filter","head-save-current-new":"Save current as new","head-save-need-conditions":"Choose conditions first.","head-save-name":"Name","head-save-note":"The fields and their values are saved, without the search text.","head-save-shared":"Save for everyone","head-save-shared-hint":"Everyone with access to the list will see it","head-save-view-note":"The presentation, columns, sort order and page size are saved, without the filter conditions or the search.","head-saved-tab":"Saved","head-search":"Search","head-share":"Share with everyone","head-shared-mark":"Shared","head-single-line":"Text on one line","head-size-l":"Large","head-size-m":"Medium","head-size-s":"Small","head-unshare":"Only for me","head-update":"Update","head-update-filter":"Update «{name}»","head-view-changed":"Save","head-view-new":"Save the view","head-view-new-name":"New view","head-view-reset":"Reset changes","head-view-save-all":"Save for everyone","head-view-save-mine":"Save as mine","head-view-save-new":"Save as new","head-view-state":"View state","head-view-state-mine":"Changed. Saved only for you; everyone else sees «{name}» as it was.","head-view-state-none":"«{name}»: no changes.","head-view-state-unsaved":"Changed, not saved: everyone still sees «{name}» as it was.","head-view-unsaved":"changed, not saved","head-view-zone":"View: {name}","head-view-zone-none":"View","head-views":"Views","layout-label":"Data view","move-action":"Move…","move-apply":"Move","move-first":"First","move-last":"Last","move-no-targets":"There is nowhere this record can be moved.","move-place":"Place","move-root":"To the top level","move-title":"Move «{label}»","notice-action-not-allowed":"That action is not available for the chosen record.","notice-capability-not-provided":"The host does not support that action.","notice-confirm-required":"The action has to be confirmed first.","notice-conflict":"The data changed. Read the view again and repeat the action.","notice-failed":"The action was not carried out.","notice-fetch-failed":"The data could not be fetched. Try again.","notice-forbidden":"You may not do this.","notice-load-failed":"The data could not be loaded.","notice-no-base-revision":"The settings cannot be saved yet: the view has no current version of them. Read the view again.","notice-not-confirmed":"The action was cancelled.","notice-port-not-connected":"The data source is not connected.","notice-record-invalid":"The record was not found.","notice-refused":"The action was refused.","notice-saved-view-levels":"Shared views need a newer port.","notice-stale-revision":"Someone changed this in the meantime. Read the view again and repeat the action.","notice-unavailable":"The action is unavailable.","of-total":"{shown} of {total}","records-label":"Records","show-all":"Show all","state-load-failed":"The data could not be loaded","state-loading":"Loading","state-port-not-connected":"The data port is not connected","state-query-failed":"The request could not be completed","state-refused-ask":"Contact your administrator","state-refused-change":"Change the search or the filters","state-unavailable":"The data is temporarily unavailable","unnamed-action":"Action","reason-text":"Reason for the change","reason-hint-text":"It goes into the record\'s history","reason-required-text":"Give the reason for the change","reason-too-long-text":"Shorten the reason to {n} characters","reason-invalid-text":"The reason was not accepted: put it another way"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Data view","events":{"answer":{"label":"The host answered"},"state":{"label":"List state"},"tree":{"label":"Tree request"},"files-drop":{"label":"Files dropped on the list"},"display-change":{"label":"Display kind changed"},"settings-open":{"label":"List setting asked"}},"runtime":{"cancel":"Cancel","close-notice-label":"Close the message","confirm-apply":"Confirm","confirm-title":"Confirm the change","create-child-action":"Add a nested one","drop-files":"Drop the files here to upload them","empty-text":"No data","head-apply":"Apply","head-cancel":"Cancel","head-card-fields":"Card fields","head-card-labels":"Field labels","head-clear-default":"Don\'t open by default","head-cover-browse":"Browse photos on hover","head-card-size":"Card size","head-clear":"Clear","head-colour-field":"Record colour by field","head-colour-none":"No colour","head-columns":"Fields","head-copy":"Duplicate","head-copy-suffix":"(copy)","head-count":"Records: {count}","head-create":"Create","head-date-field":"Date that places a record","head-default-mark":"Default","head-delete":"Delete","head-density":"Rows","head-density-compact":"Compact","head-density-normal":"Normal","head-density-wide":"Wide","head-display":"Display","head-display-menu":"Display and views","head-empty-lanes":"Show empty lanes","head-lanes":"Lanes on the board","head-export":"Export","head-favorite-add":"Add to favourites","head-favorite-remove":"Remove from favourites","head-fields-tab":"Fields","head-filter":"Filter","head-filter-actions":"Actions on the filter «{name}»","head-filter-changed":"(changed, not saved)","head-filter-undo":"Undo","head-filter-undo-note":"Unsaved conditions removed.","head-filter-named":"Filter: {name}","head-kind-board":"Kanban","head-kind-calendar":"Calendar","head-kind-cards":"Cards","head-kind-list":"List","head-kind-table":"Table","head-kind-tree":"Tree","head-lane-field":"Board lanes by field","head-level-personal":"Mine","head-level-shared":"For everyone","head-level-system":"System","head-lines":"Lines between columns","head-list-menu":"More: list settings","head-locked":"Locked by the administrator","head-look":"View","head-make-default":"Make default","head-no-saved":"No saved filters yet.","head-paging":"Loading","head-paging-both":"Both","head-paging-endless":"Endless","head-paging-more":"«Show more»","head-paging-pages":"By pages","head-record-fields":"Record field settings","head-remove-field":"Remove the field «{name}»","head-rename":"Rename","head-reset":"Reset","head-rights":"Access rights","head-row-actions":"Row actions","head-save":"Save","head-save-default":"Make default","head-save-filter":"Save filter","head-save-current-new":"Save current as new","head-save-need-conditions":"Choose conditions first.","head-save-name":"Name","head-save-note":"The fields and their values are saved, without the search text.","head-save-shared":"Save for everyone","head-save-shared-hint":"Everyone with access to the list will see it","head-save-view-note":"The presentation, columns, sort order and page size are saved, without the filter conditions or the search.","head-saved-tab":"Saved","head-search":"Search","head-share":"Share with everyone","head-shared-mark":"Shared","head-single-line":"Text on one line","head-size-l":"Large","head-size-m":"Medium","head-size-s":"Small","head-unshare":"Only for me","head-update":"Update","head-update-filter":"Update «{name}»","head-view-changed":"Save","head-view-new":"Save the view","head-view-new-name":"New view","head-view-reset":"Reset changes","head-view-save-all":"Save for everyone","head-view-save-mine":"Save as mine","head-view-save-new":"Save as new","head-view-state":"View state","head-view-state-mine":"Changed. Saved only for you; everyone else sees «{name}» as it was.","head-view-state-none":"«{name}»: no changes.","head-view-state-unsaved":"Changed, not saved: everyone still sees «{name}» as it was.","head-view-unsaved":"changed, not saved","head-view-zone":"View: {name}","head-view-zone-none":"View","head-views":"Views","layout-label":"Data view","move-action":"Move…","move-apply":"Move","move-first":"First","move-last":"Last","move-no-targets":"There is nowhere this record can be moved.","move-place":"Place","move-root":"To the top level","move-title":"Move «{label}»","notice-action-not-allowed":"That action is not available for the chosen record.","notice-capability-not-provided":"The host does not support that action.","notice-confirm-required":"The action has to be confirmed first.","notice-conflict":"The data changed. Read the view again and repeat the action.","notice-failed":"The action was not carried out.","notice-fetch-failed":"The data could not be fetched. Try again.","notice-filter-gone":"This filter has been deleted. Its conditions are still on screen: save them as a new filter.","notice-forbidden":"You may not do this.","notice-load-failed":"The data could not be loaded.","notice-no-base-revision":"The settings cannot be saved yet: the view has no current version of them. Read the view again.","notice-not-confirmed":"The action was cancelled.","notice-port-not-connected":"The data source is not connected.","notice-record-invalid":"The record was not found.","notice-refused":"The action was refused.","notice-saved-view-levels":"Shared views need a newer port.","notice-stale-revision":"Someone changed this in the meantime. Read the view again and repeat the action.","notice-unavailable":"The action is unavailable.","of-total":"{shown} of {total}","records-label":"Records","show-all":"Show all","state-load-failed":"The data could not be loaded","state-loading":"Loading","state-port-not-connected":"The data port is not connected","state-query-failed":"The request could not be completed","state-refused-ask":"Contact your administrator","state-refused-change":"Change the search or the filters","state-unavailable":"The data is temporarily unavailable","unnamed-action":"Action","reason-text":"Reason for the change","reason-hint-text":"It goes into the record\'s history","reason-required-text":"Give the reason for the change","reason-too-long-text":"Shorten the reason to {n} characters","reason-invalid-text":"The reason was not accepted: put it another way"}}');
 
 /***/ },
 
 /***/ "3e9dffe84919"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Представление данных","events":{"answer":{"label":"Ответ хоста"},"state":{"label":"Состояние списка"},"tree":{"label":"Запрос ветви дерева"},"files-drop":{"label":"Файлы брошены на список"},"display-change":{"label":"Сменён вид показа"},"settings-open":{"label":"Запрошена настройка списка"}},"runtime":{"cancel":"Отмена","close-notice-label":"Закрыть сообщение","confirm-apply":"Подтвердить","confirm-title":"Подтвердите изменение","create-child-action":"Добавить вложенную","drop-files":"Отпустите, чтобы загрузить файлы сюда","empty-text":"Нет данных","head-apply":"Применить","head-cancel":"Отменить","head-card-fields":"Поля на карточке","head-card-labels":"Подписи полей","head-cover-browse":"Листать фото при наведении","head-card-size":"Размер карточек","head-clear":"Очистить","head-colour-field":"Цвет записи — по полю","head-colour-none":"Без цвета","head-columns":"Поля","head-copy":"Дублировать","head-copy-suffix":"(копия)","head-count":"Записей: {count}","head-create":"Создать","head-date-field":"Дата, по которой стоит запись","head-default-mark":"По умолчанию","head-delete":"Удалить","head-density":"Строки","head-density-compact":"Компактные","head-density-normal":"Обычные","head-density-wide":"Широкие","head-display":"Вид показа","head-display-menu":"Вид показа и представления","head-empty-lanes":"Показывать пустые колонки","head-lanes":"Колонки на доске","head-export":"Экспорт","head-favorite-add":"Добавить в избранное","head-favorite-remove":"Убрать из избранного","head-fields-tab":"Поля","head-filter":"Фильтр","head-filter-actions":"Действия с фильтром «{name}»","head-filter-changed":"(изменён, не сохранён)","head-filter-undo":"Вернуть","head-filter-undo-note":"Несохранённые условия убраны.","head-filter-named":"Фильтр: {name}","head-kind-board":"Канбан","head-kind-calendar":"Календарь","head-kind-cards":"Карточки","head-kind-list":"Список","head-kind-table":"Таблица","head-kind-tree":"Дерево","head-lane-field":"Колонки доски — по полю","head-level-personal":"Мои","head-level-shared":"Для всех","head-level-system":"Системные","head-lines":"Линии между столбцами","head-list-menu":"Ещё: настройки списка","head-locked":"Закрыл администратор","head-look":"Вид","head-make-default":"Сделать по умолчанию","head-no-saved":"Сохранённых фильтров пока нет.","head-paging":"Подгрузка","head-paging-both":"Вместе","head-paging-endless":"Бесконечно","head-paging-more":"«Показать ещё»","head-paging-pages":"Страницами","head-record-fields":"Настройки полей записи","head-remove-field":"Убрать поле «{name}»","head-rename":"Переименовать","head-reset":"Сбросить","head-rights":"Права доступа","head-row-actions":"Действия в строке","head-save":"Сохранить","head-save-default":"Сделать по умолчанию","head-save-filter":"Сохранить фильтр","head-save-current-new":"Сохранить текущий как новый","head-save-need-conditions":"Сначала выберите условия.","head-save-name":"Название","head-save-note":"Сохранятся поля и их значения, без текста поиска.","head-save-shared":"Сохранить для всех","head-save-shared-hint":"Увидят все, у кого есть доступ к списку","head-save-view-note":"Сохранятся вид, колонки, сортировка и число строк на странице, без условий фильтра и поиска.","head-saved-tab":"Сохранённые","head-search":"Поиск","head-share":"Поделиться со всеми","head-shared-mark":"Общий","head-single-line":"Текст в одну строку","head-size-l":"Крупные","head-size-m":"Средние","head-size-s":"Малые","head-unshare":"Только для меня","head-update":"Обновить","head-update-filter":"Обновить «{name}»","head-view-changed":"Сохранить","head-view-new":"Сохранить представление","head-view-new-name":"Новое представление","head-view-reset":"Сбросить изменения","head-view-save-all":"Сохранить для всех","head-view-save-mine":"Сохранить как моё","head-view-save-new":"Сохранить как новое","head-view-state":"Состояние представления","head-view-state-mine":"Изменено. Сохранено только для вас; остальные видят «{name}» как было.","head-view-state-none":"«{name}»: изменений нет.","head-view-state-unsaved":"Изменено и не сохранено: у всех «{name}» остаётся как было.","head-view-unsaved":"изменено, не сохранено","head-view-zone":"Представление: {name}","head-view-zone-none":"Представление","head-views":"Представления","layout-label":"Представление данных","move-action":"Переместить…","move-apply":"Переместить","move-first":"Первым","move-last":"Последним","move-no-targets":"Эту запись некуда переместить.","move-place":"Место","move-root":"На верхний уровень","move-title":"Переместить «{label}»","notice-action-not-allowed":"Это действие недоступно для выбранной записи.","notice-capability-not-provided":"Хост не поддерживает это действие.","notice-confirm-required":"Действие нужно сначала подтвердить.","notice-conflict":"Данные изменились. Обновите представление и повторите действие.","notice-failed":"Действие не выполнено.","notice-fetch-failed":"Не удалось получить данные. Повторите попытку.","notice-forbidden":"Недостаточно прав для этого действия.","notice-load-failed":"Не удалось загрузить данные.","notice-no-base-revision":"Настройки пока нельзя сохранить: у представления нет их текущей версии. Обновите представление.","notice-not-confirmed":"Действие отменено.","notice-port-not-connected":"Источник данных не подключён.","notice-record-invalid":"Запись не найдена.","notice-refused":"Действие отклонено.","notice-saved-view-levels":"Общие виды требуют более новой версии порта.","notice-stale-revision":"Данные успели изменить. Обновите представление и повторите действие.","notice-unavailable":"Действие недоступно.","of-total":"{shown} из {total}","records-label":"Записи","show-all":"Показать все","state-load-failed":"Не удалось загрузить данные","state-loading":"Загрузка данных","state-port-not-connected":"Порт данных не подключён","state-query-failed":"Запрос не выполнен","state-refused-ask":"Обратитесь к администратору","state-refused-change":"Измените поиск или фильтры","state-unavailable":"Данные временно недоступны","unnamed-action":"Действие","reason-text":"Причина изменения","reason-hint-text":"Попадёт в историю записи","reason-required-text":"Укажите причину изменения","reason-too-long-text":"Сократите причину до {n} знаков","reason-invalid-text":"Причину не приняли: опишите её иначе"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Представление данных","events":{"answer":{"label":"Ответ хоста"},"state":{"label":"Состояние списка"},"tree":{"label":"Запрос ветви дерева"},"files-drop":{"label":"Файлы брошены на список"},"display-change":{"label":"Сменён вид показа"},"settings-open":{"label":"Запрошена настройка списка"}},"runtime":{"cancel":"Отмена","close-notice-label":"Закрыть сообщение","confirm-apply":"Подтвердить","confirm-title":"Подтвердите изменение","create-child-action":"Добавить вложенную","drop-files":"Отпустите, чтобы загрузить файлы сюда","empty-text":"Нет данных","head-apply":"Применить","head-cancel":"Отменить","head-card-fields":"Поля на карточке","head-card-labels":"Подписи полей","head-clear-default":"Не открывать по умолчанию","head-cover-browse":"Листать фото при наведении","head-card-size":"Размер карточек","head-clear":"Очистить","head-colour-field":"Цвет записи — по полю","head-colour-none":"Без цвета","head-columns":"Поля","head-copy":"Дублировать","head-copy-suffix":"(копия)","head-count":"Записей: {count}","head-create":"Создать","head-date-field":"Дата, по которой стоит запись","head-default-mark":"По умолчанию","head-delete":"Удалить","head-density":"Строки","head-density-compact":"Компактные","head-density-normal":"Обычные","head-density-wide":"Широкие","head-display":"Вид показа","head-display-menu":"Вид показа и представления","head-empty-lanes":"Показывать пустые колонки","head-lanes":"Колонки на доске","head-export":"Экспорт","head-favorite-add":"Добавить в избранное","head-favorite-remove":"Убрать из избранного","head-fields-tab":"Поля","head-filter":"Фильтр","head-filter-actions":"Действия с фильтром «{name}»","head-filter-changed":"(изменён, не сохранён)","head-filter-undo":"Вернуть","head-filter-undo-note":"Несохранённые условия убраны.","head-filter-named":"Фильтр: {name}","head-kind-board":"Канбан","head-kind-calendar":"Календарь","head-kind-cards":"Карточки","head-kind-list":"Список","head-kind-table":"Таблица","head-kind-tree":"Дерево","head-lane-field":"Колонки доски — по полю","head-level-personal":"Мои","head-level-shared":"Для всех","head-level-system":"Системные","head-lines":"Линии между столбцами","head-list-menu":"Ещё: настройки списка","head-locked":"Закрыл администратор","head-look":"Вид","head-make-default":"Сделать по умолчанию","head-no-saved":"Сохранённых фильтров пока нет.","head-paging":"Подгрузка","head-paging-both":"Вместе","head-paging-endless":"Бесконечно","head-paging-more":"«Показать ещё»","head-paging-pages":"Страницами","head-record-fields":"Настройки полей записи","head-remove-field":"Убрать поле «{name}»","head-rename":"Переименовать","head-reset":"Сбросить","head-rights":"Права доступа","head-row-actions":"Действия в строке","head-save":"Сохранить","head-save-default":"Сделать по умолчанию","head-save-filter":"Сохранить фильтр","head-save-current-new":"Сохранить текущий как новый","head-save-need-conditions":"Сначала выберите условия.","head-save-name":"Название","head-save-note":"Сохранятся поля и их значения, без текста поиска.","head-save-shared":"Сохранить для всех","head-save-shared-hint":"Увидят все, у кого есть доступ к списку","head-save-view-note":"Сохранятся вид, колонки, сортировка и число строк на странице, без условий фильтра и поиска.","head-saved-tab":"Сохранённые","head-search":"Поиск","head-share":"Поделиться со всеми","head-shared-mark":"Общий","head-single-line":"Текст в одну строку","head-size-l":"Крупные","head-size-m":"Средние","head-size-s":"Малые","head-unshare":"Только для меня","head-update":"Обновить","head-update-filter":"Обновить «{name}»","head-view-changed":"Сохранить","head-view-new":"Сохранить представление","head-view-new-name":"Новое представление","head-view-reset":"Сбросить изменения","head-view-save-all":"Сохранить для всех","head-view-save-mine":"Сохранить как моё","head-view-save-new":"Сохранить как новое","head-view-state":"Состояние представления","head-view-state-mine":"Изменено. Сохранено только для вас; остальные видят «{name}» как было.","head-view-state-none":"«{name}»: изменений нет.","head-view-state-unsaved":"Изменено и не сохранено: у всех «{name}» остаётся как было.","head-view-unsaved":"изменено, не сохранено","head-view-zone":"Представление: {name}","head-view-zone-none":"Представление","head-views":"Представления","layout-label":"Представление данных","move-action":"Переместить…","move-apply":"Переместить","move-first":"Первым","move-last":"Последним","move-no-targets":"Эту запись некуда переместить.","move-place":"Место","move-root":"На верхний уровень","move-title":"Переместить «{label}»","notice-action-not-allowed":"Это действие недоступно для выбранной записи.","notice-capability-not-provided":"Хост не поддерживает это действие.","notice-confirm-required":"Действие нужно сначала подтвердить.","notice-conflict":"Данные изменились. Обновите представление и повторите действие.","notice-failed":"Действие не выполнено.","notice-fetch-failed":"Не удалось получить данные. Повторите попытку.","notice-filter-gone":"Этот фильтр уже удалён. Условия остались на экране: сохраните их как новый фильтр.","notice-forbidden":"Недостаточно прав для этого действия.","notice-load-failed":"Не удалось загрузить данные.","notice-no-base-revision":"Настройки пока нельзя сохранить: у представления нет их текущей версии. Обновите представление.","notice-not-confirmed":"Действие отменено.","notice-port-not-connected":"Источник данных не подключён.","notice-record-invalid":"Запись не найдена.","notice-refused":"Действие отклонено.","notice-saved-view-levels":"Общие виды требуют более новой версии порта.","notice-stale-revision":"Данные успели изменить. Обновите представление и повторите действие.","notice-unavailable":"Действие недоступно.","of-total":"{shown} из {total}","records-label":"Записи","show-all":"Показать все","state-load-failed":"Не удалось загрузить данные","state-loading":"Загрузка данных","state-port-not-connected":"Порт данных не подключён","state-query-failed":"Запрос не выполнен","state-refused-ask":"Обратитесь к администратору","state-refused-change":"Измените поиск или фильтры","state-unavailable":"Данные временно недоступны","unnamed-action":"Действие","reason-text":"Причина изменения","reason-hint-text":"Попадёт в историю записи","reason-required-text":"Укажите причину изменения","reason-too-long-text":"Сократите причину до {n} знаков","reason-invalid-text":"Причину не приняли: опишите её иначе"}}');
 
 /***/ }
 

@@ -362,7 +362,7 @@ function renderPick(context) {
 function renderBar_(context) {
     const component = context.component;
     const modes = context.modes.map((mode) => ({value: mode, label: component.word(`mode-${mode === "week" && context.phone ? "three" : mode}`)}));
-    const undated = context.options.undated !== "none" && !context.phone;
+    const undated = context.options.undated !== "none" && !context.phone && !context.empty;
     return html`<div class="sf-view-calendar__bar">
         <sf-button-icon size=${context.size} appearance="ghost" scheme="on-surface-variant" icon="chevron_left" data-page="-1"
                         aria-label=${component.word("previous-text")} tooltip=${component.word("previous-text")}></sf-button-icon>
@@ -377,6 +377,19 @@ function renderBar_(context) {
     </div>`;
 }
 
+// In place of the records (sf-view's emptyContext): the host refused the query,
+// or the load failed, in the words the table and the
+// cards say. Only a failure offers «Повторить».
+function renderBrick(context) {
+    const state = context.empty;
+    const refused = state.kind === "error" && state.refused === true;
+    return html`<div class="sf-view-calendar__state">
+        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} heading=${refused && state.message ? state.message : nothing}
+                        text=${(refused ? state.hint : state.message) || nothing}
+                        .actions=${state.kind === "error" && !refused ? null : []}></sf-empty-state>
+    </div>`;
+}
+
 export function renderViewCalendarTemplate(context) {
     const mode = context.mode;
     const body = mode === "month" ? renderMonth(context) : mode === "list" ? renderList(context) : renderTime(context);
@@ -384,14 +397,14 @@ export function renderViewCalendarTemplate(context) {
     return html`
         <div class="sf-view-calendar" data-size=${context.size} data-mode=${mode} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} role="region" aria-label=${context.label}>
-            ${renderBar_(context)}
-            ${context.truncated ? html`<div class="sf-view-calendar__note" data-truncated>${context.component.word("truncated-text")}</div>` : nothing}
+            ${context.empty?.kind === "no-access" ? nothing : renderBar_(context)}
+            ${context.empty ? renderBrick(context) : html`${context.truncated ? html`<div class="sf-view-calendar__note" data-truncated>${context.component.word("truncated-text")}</div>` : nothing}
             <div class="sf-view-calendar__body">
                 <div class="sf-view-calendar__main">${body}</div>
                 ${context.undatedOpen ? renderUndated(context) : nothing}
             </div>
             ${selecting ? renderBulk(context) : nothing}
-            ${context.pick ? renderPick(context) : nothing}
+            ${context.pick ? renderPick(context) : nothing}`}
             <div class="sf-view-calendar__live" role="status" aria-live="polite">${context.message}</div>
         </div>`;
 }

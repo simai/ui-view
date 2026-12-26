@@ -92,6 +92,13 @@
     min-height: var(--sf-text-height-1\/2);
     min-block-size: var(--sf-text-height-1\/2);
   }
+  .sf-view-calendar__state {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--sf-space-2);
+    padding-bottom: var(--sf-space-2);
+    padding-block: var(--sf-space-2);
+  }
   .sf-view-calendar__empty {
     padding: var(--sf-space-1\/2) var(--sf-space-1\/3);
   }

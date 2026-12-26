@@ -436,11 +436,21 @@
      side) reached past it: a record on its own page at 390 and 480 was 4 px
      wider than itself (scrollWidth 370 over 366) and scrolled sideways
      (view round 22). That hit area takes the rest on its start side only:
-     as large, nothing past the edge. */
-  .sf-property-view-head-line-end > :last-child > .sf-icon-button::after,
-  .sf-property-view-head-line-end > .sf-icon-button:last-child::after {
+     inside the card, still --sf-hit--touch wide. The row of the menu alone and
+     the head of the history stand at the same edge (Larena, 1.45.2: 366 in 362),
+     and the host's own items follow the button in a box that is not drawn. The
+     first of them is the top of the card too, where the scroller cut the upper
+     half: it takes that rest below. The loading layer is the button's own. */
+  :is(.sf-property-view-head-line-end, .sf-property-view-host-actions, .sf-property-view-history-head) > :is(:last-child, :has(+ .sf-property-view-host-menu:last-child)) > .sf-icon-button:not(.loading, .sf-icon-button-state-loading)::after,
+  :is(.sf-property-view-head-line-end, .sf-property-view-host-actions, .sf-property-view-history-head) > .sf-icon-button:last-child:not(.loading, .sf-icon-button-state-loading)::after {
     inset-inline-end: calc(var(--sf-px) * 0);
     inset-inline-start: min(calc(var(--sf-px) * 0), calc(100% - var(--sf-hit--touch)));
+  }
+
+  .sf-property-view-host-actions > * > .sf-icon-button:not(.loading, .sf-icon-button-state-loading)::after,
+  .sf-property-view-host-actions > .sf-icon-button:not(.loading, .sf-icon-button-state-loading)::after {
+    inset-block-start: calc(var(--sf-px) * 0);
+    inset-block-end: min(calc(var(--sf-px) * 0), calc(100% - var(--sf-hit--touch)));
   }
 
   .sf-property-view-section-grip {

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.8",
+  "version": "1.56.1",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -193,7 +193,8 @@
           "1.15.0",
           "1.16.0",
           "1.17.0",
-          "1.18.0"
+          "1.18.0",
+          "1.19.0"
         ]
       }
     }
@@ -2265,6 +2266,90 @@
         "changes": [
           "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
         ]
+      },
+      {
+        "from": "1.53.8",
+        "to": "1.53.9",
+        "changes": [
+          "index.js _dropRecords, _layoutBrick, _syncLayoutBrick; js/calendar.js dropCalendar. Contract test and probe view-refusal-drops-records (new)."
+        ]
+      },
+      {
+        "from": "1.53.9",
+        "to": "1.53.10",
+        "changes": [
+          "index.js: row-actions is not turned off when every action is of the row menu (there is no actions column since C146). Contract test and probe row-menu-button (new)."
+        ]
+      },
+      {
+        "from": "1.53.10",
+        "to": "1.53.11",
+        "changes": [
+          "index.js _raise, _showAnswer, _noticeText; lang/ru.json, lang/en.json. Contract test view-filter-gone-words (new); probe view-filter-update-conflict asserts the words on the gone hosts."
+        ]
+      },
+      {
+        "from": "1.53.11",
+        "to": "1.53.12",
+        "changes": [
+          "The board and the calendar draw the error state of a failed load over held records too."
+        ]
+      },
+      {
+        "from": "1.53.12",
+        "to": "1.54.0",
+        "changes": [
+          "index.js _openRecord, openRecordSettings; js/cards.js onCardsEvent; docs.md. Contract test and probe property-view-leave-saving."
+        ]
+      },
+      {
+        "from": "1.54.0",
+        "to": "1.54.1",
+        "changes": [
+          "index.js _raise, _moreFailed, refresh, changeQuery, loadMoreNodes, _acceptBoard, _onBoardEvent, _watchEndless; docs.md. Contract test and probe view-load-more."
+        ]
+      },
+      {
+        "from": "1.54.1",
+        "to": "1.54.2",
+        "changes": [
+          "index.js _openReference; docs.md. Contract test and probe view-reference-refused."
+        ]
+      },
+      {
+        "from": "1.54.2",
+        "to": "1.54.3",
+        "changes": [
+          "index.js _dialog: no default place, the main button off until a choice, no node.move without one; docs.md. Contract test and probe view-move-no-default."
+        ]
+      },
+      {
+        "from": "1.54.3",
+        "to": "1.54.4",
+        "changes": [
+          "first-paint.css: the compact list's toolbar shows the actions' block. Contract test table-list-toolbar-actions, probe data-view-skeleton-optional-controls."
+        ]
+      },
+      {
+        "from": "1.54.4",
+        "to": "1.55.0",
+        "changes": [
+          "index.js _raise; ../view-common/answer-warning.js; docs.md; contracts/ports/answer-message-status.md. Contract test and probe view-answer-warning."
+        ]
+      },
+      {
+        "from": "1.55.0",
+        "to": "1.56.0",
+        "changes": [
+          "port simai.dataview-port 1.19.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; index.js clearsDefaultFilter(); js/head.js _savedMenu, _savedAction default-off; word head-clear-default (ru, en); docs.md; contracts/ports/simai.dataview-port-1.19.0.md. Contract test view-dataview-1-19, probe view-default-filter-off."
+        ]
+      },
+      {
+        "from": "1.56.0",
+        "to": "1.56.1",
+        "changes": [
+          "index.js _saveTemplates, _renameView, _openTemplate, _showInTable, _syncTableView; docs.md. Contract tests view-choice-writes-nothing, view-round-33, view-saved-view-overwrite; probe view-choice-writes-nothing."
+        ]
       }
     ]
   },
@@ -2274,7 +2359,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "54d1c4f58ec9621853bef2e47d77efe32def8612598f13bc65c25afa690e0321"
+        "sha256": "539ca000100bd273d8a22ba6af7632e8908a8bc79c1e1fafa051d2fd9d5c8c7f"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2282,7 +2367,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "7221c5ad6089d8f77aa2cc47172c33db86142009198dc2417f091dea0ce1fb2b"
+        "sha256": "a242557529d8d1d2efdfe6f44b8178a169681a478fcd2b9dbc958c216ad887f7"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2294,11 +2379,11 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "74104786d01dbba1013533ce44cd164d3fb386359041a5b9008b2e67ec2855c1"
+        "sha256": "af81619c74242b0e0defd4bab6cb77cfdb7f8805c39d9b313994efe0675191c5"
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "10c3e48f39c063321266439d18ac580d28829876e6230dc4a60203ff72c34ea3"
+        "sha256": "022d09e287985f56dce64053ac5558423fa9416525221b7cbea4e817614b3a29"
       }
     ],
     "generated_runtime": []

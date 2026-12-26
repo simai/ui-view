@@ -184,36 +184,40 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("deb1a4d61565");
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("5b7d7695b41b");
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("f17a957e50f6");
-/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("3ea81f4c3c20");
-/* harmony import */ var _aliases_json__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("4284cc8c32e1");
-/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("99fb492b7fba");
-/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("d614908e644f");
-/* harmony import */ var _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("1b42c5117087");
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("18003344cff0");
-/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("d0f17721f295");
-/* harmony import */ var _core_js_clipboard_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("e081a020262e");
-/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("d3818183b14c");
-/* harmony import */ var _js_templates_default__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("40b137e60526");
-/* harmony import */ var _js_conditions_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("844bdc4d24eb");
-/* harmony import */ var _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("db94c32f22be");
-/* harmony import */ var _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("442be3123430");
-/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("15cc710b6cd3");
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("51d854b49aae");
-/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("f8f76dff9bfe");
-/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("89f7b40aa6e9");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__, _js_history_js__WEBPACK_IMPORTED_MODULE_20__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__, _js_templates_default__WEBPACK_IMPORTED_MODULE_13__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__, _js_history_js__WEBPACK_IMPORTED_MODULE_20__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("9cfa361dcf18");
+/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("3ea81f4c3c20");
+/* harmony import */ var _aliases_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("4284cc8c32e1");
+/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("99fb492b7fba");
+/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d614908e644f");
+/* harmony import */ var _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("1b42c5117087");
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("43090d1c8307");
+/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("18003344cff0");
+/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("d0f17721f295");
+/* harmony import */ var _core_js_clipboard_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("e081a020262e");
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("d3818183b14c");
+/* harmony import */ var _js_templates_default__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("40b137e60526");
+/* harmony import */ var _js_conditions_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("844bdc4d24eb");
+/* harmony import */ var _js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("db94c32f22be");
+/* harmony import */ var _js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("442be3123430");
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("15cc710b6cd3");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("06a40de06677");
+/* harmony import */ var _js_field_error_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("49a99d590d1a");
+/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__("f8f76dff9bfe");
+/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__("89f7b40aa6e9");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_9__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__, _js_templates_default__WEBPACK_IMPORTED_MODULE_14__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__, _js_history_js__WEBPACK_IMPORTED_MODULE_22__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_9__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__, _js_templates_default__WEBPACK_IMPORTED_MODULE_14__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__, _js_history_js__WEBPACK_IMPORTED_MODULE_22__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__);
-/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__);
-/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_view_common_density_js__WEBPACK_IMPORTED_MODULE_10__);
-/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__);
-/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17__);
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__);
+/* harmony import */ var _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__);
+/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__);
+/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_11___default = /*#__PURE__*/__webpack_require__.n(_view_common_density_js__WEBPACK_IMPORTED_MODULE_11__);
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__);
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__);
+/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__);
 // One object's fields, shown and edited. The pair to sf-view: that one is a
 // set of records in any layout, this one is a single object -- a storage record,
 // a related record, site settings, a profile. Named for the property rather than
@@ -236,6 +240,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
+
  // The glyphs are the Framework's choice list (core/js/icon-choices.js, core.runtime
 // 1.25.0; duplication audit 2026-11-03 A-1), shared with sf-admin-menu.
 
@@ -247,6 +252,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
  // The day-and-time reading is the field renderers' (A-14): this view kept a
 // copy from before it was lifted into the Framework.
+
 
 
 
@@ -299,7 +305,7 @@ function frameworkStripGround() {
 // file compares the list with the manifest.
 
 
-const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0", "1.21.0", "1.22.0", "1.22.1", "1.23.0", "1.24.0"]; // The surface's mode (owner, 2026-10-14). view: show the object, never offer
+const SUPPORTED_PORT_VERSIONS = ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0", "1.13.0", "1.14.0", "1.15.0", "1.16.0", "1.17.0", "1.18.0", "1.19.0", "1.20.0", "1.21.0", "1.22.0", "1.22.1", "1.23.0", "1.24.0", "1.25.0"]; // The surface's mode (owner, 2026-10-14). view: show the object, never offer
 // a change. auto: show it and offer what this person may do. edit: every group
 // open at once, one save. create: an empty object of the collection, every
 // field open, one create.
@@ -375,11 +381,14 @@ const LANDING_MOST = 10000; // What a person does that ends the landing: after i
 const LANDING_ACTS = ["wheel", "touchstart", "keydown", "pointerdown", "mousedown"]; // The Framework's preferences store (SF.Preferences, the bundled copy where a
 // page has none): one way to keep what a person chooses about a look.
 
-const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_17___default()); // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
+const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18___default()); // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
 // the drawer draws no close control of its own here, so its `close` is a script
 // asking; `outside` is a press on the dimmed page.
+// Two presses of a way out closer than this are one press (a double click, a
+// held Escape): the second one, which lets go of a save on its way, is meant.
 
 
+const LEAVE_AGAIN_MS = 800;
 const DRAWER_CLOSE_REASONS = {
   escape: "escape",
   outside: "outside",
@@ -556,10 +565,10 @@ const copy = value => {
 const camelWords = (words = {}) => Object.fromEntries(Object.entries(words).map(([key, word]) => [key.replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase()), word]));
 
 const PROPERTY_VIEW_TEXT = {
-  en: camelWords(_lang_en_json__WEBPACK_IMPORTED_MODULE_5__.runtime),
-  ru: camelWords(_lang_ru_json__WEBPACK_IMPORTED_MODULE_6__.runtime)
+  en: camelWords(_lang_en_json__WEBPACK_IMPORTED_MODULE_6__.runtime),
+  ru: camelWords(_lang_ru_json__WEBPACK_IMPORTED_MODULE_7__.runtime)
 };
-const SECTION_ICONS = _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_7__.ICON_CHOICES; // The refusal codes of a view write (port 1.22.0; Larena backend c311-reply)
+const SECTION_ICONS = _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__.ICON_CHOICES; // The refusal codes of a view write (port 1.22.0; Larena backend c311-reply)
 // and the pack's words for them.
 
 const VIEW_REFUSALS = {
@@ -578,21 +587,21 @@ const VIEW_REFUSALS = {
 // (../table/js/manifest-actions.js), the events take the vocabulary's
 // verbs, and the old names follow once through the dated aliases.
 
-const PropertyViewElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_3__, {
+const PropertyViewElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_4__, {
   base: (_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default()),
   lang: {
-    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_5__,
-    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_6__
+    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_6__,
+    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__
   },
   source: "ru",
-  aliases: _aliases_json__WEBPACK_IMPORTED_MODULE_4__
+  aliases: _aliases_json__WEBPACK_IMPORTED_MODULE_5__
 });
 
 class SfPropertyView extends PropertyViewElement {
   // The history adapter for a host that stores a snapshot per revision
   // (js/history.js): record.history answered from neighbouring revisions.
   static historyFromRevisions(revisions, options) {
-    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.historyFromRevisions)(revisions, options);
+    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.historyFromRevisions)(revisions, options);
   }
 
   static get props() {
@@ -953,13 +962,18 @@ class SfPropertyView extends PropertyViewElement {
     // the same values pressed again after a lost answer go with the same key,
     // and a press while the same save is on its way sends nothing.
 
-    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_21__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
+    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_23__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
     // the record each group's fields were read at. A group read at another
     // revision than the record's now is read again the next time it is shown;
     // the record has one revision, never one per group.
 
     this.groupReads = new Map();
-    this.groupsReading = new Set(); // A group refused as unknown-group, by the revision it was refused at:
+    this.groupsReading = new Set(); // The record record.create answered whole, until its own read answers.
+
+    this._madeRecord = null; // Entries made while a create was on its way, held as an edit of the
+    // record it made until that record's own read answers.
+
+    this._carriedOver = false; // A group refused as unknown-group, by the revision it was refused at:
     // the arrangement is read again once for it, and an arrangement that
     // still names it does not make the panel ask again at that revision.
 
@@ -980,7 +994,9 @@ class SfPropertyView extends PropertyViewElement {
     // set's setFieldError). The control draws that message under itself, so
     // the panel holds the save for it and does not draw it a second time.
 
-    this.controlErrors = new Set();
+    this.controlErrors = new Set(); // The keys of inputErrors a drawn field was asked for (_askFields).
+
+    this.askedErrors = this._fieldAsking();
     this.conflict = null; // A save the host will make only once confirmed (port 1.14.0): what it
     // said the save will do and the digest it issued for it, held until the
     // person confirms or goes back to editing. Nothing is written meanwhile,
@@ -1047,7 +1063,13 @@ class SfPropertyView extends PropertyViewElement {
     this.editAll = false; // A close (or a step to the next record) asked over unsaved entries
     // (C159 (6)): {kind: close|step, reason|direction} until answered.
 
-    this.leaveAsk = null; // «Изменить» of another group pressed over unsaved entries (view round
+    this.leaveAsk = null; // The way out taken while a save is on its way: {kind: close|step|
+    // switch|quick|record, …}, gone on with once the save applies, forgotten when
+    // it does not. The entries that save carries, as they were sent.
+
+    this.leaving = null;
+    this._leaveAt = 0;
+    this._sentEntries = null; // «Изменить» of another group pressed over unsaved entries (view round
     // 32, item 4): {section, group, focus} of the group asked for, until the
     // person answers Save, Don't save or Cancel in the edited group.
 
@@ -1100,7 +1122,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   get emptyRecordText() {
-    return this.getAttribute("empty-record-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "emptyRecordText", this);
+    return this.getAttribute("empty-record-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "emptyRecordText", this);
   }
 
   get isEmptyRecord() {
@@ -1111,23 +1133,23 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get emptyText() {
-    return this.getAttribute("empty-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "emptyText", this);
+    return this.getAttribute("empty-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "emptyText", this);
   }
 
   get editText() {
-    return this.getAttribute("edit-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "editText", this);
+    return this.getAttribute("edit-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "editText", this);
   }
 
   get saveText() {
-    return this.getAttribute("save-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveText", this);
+    return this.getAttribute("save-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveText", this);
   }
 
   get cancelText() {
-    return this.getAttribute("cancel-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "cancelText", this);
+    return this.getAttribute("cancel-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "cancelText", this);
   }
 
   get deleteText() {
-    return this.getAttribute("delete-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "deleteText", this);
+    return this.getAttribute("delete-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteText", this);
   } // What the host allows on the record itself, as it allows it per row in a
   // data view. The component offers nothing the host did not name: a delete
   // the host would refuse is a control that exists to fail.
@@ -1223,7 +1245,15 @@ class SfPropertyView extends PropertyViewElement {
     reason = "",
     confirm = null
   }) {
-    const answer = await this._raise("record.delete", {
+    // One write at a time, as a save (the busy guard): «Удалить» pressed
+    // twice asked the host twice.
+    if (this.saveKeys.pending()) return null;
+    const asked = {
+      record_id: this.recordId || null,
+      collection: this.collection || null,
+      revision: this.record?.revision ?? null
+    };
+    const answer = await this._raiseSave("record.delete", {
       record_id: this.recordId || null,
       collection: this.collection || null,
       revision: this.record?.revision ?? null,
@@ -1235,13 +1265,11 @@ class SfPropertyView extends PropertyViewElement {
       } : {})
     }); // Vocabulary §5 delete; sf-property-view-delete-record follows once (aliases.json).
 
-    this.sfEmit("delete", {
-      record_id: this.recordId || null,
-      collection: this.collection || null,
-      revision: this.record?.revision ?? null,
+    this.sfEmit("delete", { ...asked,
       answer: answer?.answer ?? null
-    });
-    return answer;
+    }); // Another record stands in the card by now: the answer is not its own.
+
+    return (this.recordId || null) === asked.record_id ? answer : null;
   }
 
   _deleteAnswered(answer) {
@@ -1257,11 +1285,11 @@ class SfPropertyView extends PropertyViewElement {
       this._setState("ready");
 
       return false;
-    }
+    } // Given with the state: _setState writes the line, and the words set
+    // before it were wiped at once, so no delete ever said why.
 
-    this.message = answer.message || answer.reason || this.viewDeniedText;
 
-    this._setState("ready");
+    this._setState("ready", String(answer.message || (answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteFailedText", this) : answer.reason || this.viewDeniedText)));
 
     this.requestComponentUpdate("delete-refused");
     return false;
@@ -1295,7 +1323,7 @@ class SfPropertyView extends PropertyViewElement {
       return false;
     }
 
-    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
     const record = String(this.panelLabel || this._recordName(this.record) || this.recordId || "");
     let rule = reason && reason.offered === true ? { ...reason
@@ -1459,15 +1487,15 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get changedText() {
-    return this.getAttribute("changed-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "changedText", this);
+    return this.getAttribute("changed-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "changedText", this);
   }
 
   get errorsText() {
-    return this.getAttribute("errors-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "errorsText", this);
+    return this.getAttribute("errors-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "errorsText", this);
   }
 
   get conflictText() {
-    return this.getAttribute("conflict-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "conflictText", this);
+    return this.getAttribute("conflict-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "conflictText", this);
   } // The default depends on the place (C386, view round 5 LV-10): in a side
   // panel the sections are a list on the left, on a page (the work area)
   // tabs on top. A written sections-as always wins.
@@ -1657,7 +1685,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get sectionsLabel() {
-    return this.getAttribute("sections-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "sectionsLabel", this);
+    return this.getAttribute("sections-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "sectionsLabel", this);
   } // A panel is a drawer over the page; `full` (the record as the page,
   // stand 24's record panel) draws it in place instead.
 
@@ -1708,6 +1736,8 @@ class SfPropertyView extends PropertyViewElement {
 
 
   syncPanelOpen() {
+    // The host closed it itself: nothing waits to be left.
+    if (!this.panelOpen) this.leaving = null;
     this.requestComponentUpdate("panel-open");
   } // ---------- the manifest's values (§4) ----------
 
@@ -2294,7 +2324,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!width || this.hasAttribute("panel-size") || this._panelWidthNoted === width) return;
     this._panelWidthNoted = width;
     const step = nearestPanelStep(width);
-    (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_12__.noteDeprecated)({
+    (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__.noteDeprecated)({
       component: "sf-view-properties",
       kind: "attribute",
       from: "panel-width",
@@ -2372,7 +2402,7 @@ class SfPropertyView extends PropertyViewElement {
   isQuickField(field) {
     if (!field || field.readonly === true || field.when || field.multiple === true) return false;
     const type = String(field.propertyType || field.type || "");
-    if (!QUICK_TYPES.has(type) || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__.drawsSetField)(field)) return false; // A person picked from the host's pages needs the picker's host.
+    if (!QUICK_TYPES.has(type) || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__.drawsSetField)(field)) return false; // A person picked from the host's pages needs the picker's host.
 
     if (type === "user" && !this.canPickRecords) return false;
     return true;
@@ -2409,7 +2439,7 @@ class SfPropertyView extends PropertyViewElement {
 
     const own = this._ownDrawer();
 
-    const cards = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
+    const cards = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
     const at = cards.indexOf(own);
     return at === -1 ? cards.length === 0 : at === 0;
   } // A docked panel is a column of the page only where something gives it the
@@ -2470,83 +2500,83 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get closeLabel() {
-    return this.getAttribute("close-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "closeLabel", this);
+    return this.getAttribute("close-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "closeLabel", this);
   }
 
   get linkCopiedLabel() {
-    return this.getAttribute("link-copied-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "linkCopiedLabel", this);
+    return this.getAttribute("link-copied-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "linkCopiedLabel", this);
   }
 
   get copyLinkLabel() {
-    return this.getAttribute("copy-link-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "copyLinkLabel", this);
+    return this.getAttribute("copy-link-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "copyLinkLabel", this);
   }
 
   get configureText() {
-    return this.getAttribute("configure-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "configureText", this);
+    return this.getAttribute("configure-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "configureText", this);
   }
 
   get resetViewAskText() {
-    return this.getAttribute("reset-view-ask-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "resetViewAskText", this);
+    return this.getAttribute("reset-view-ask-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "resetViewAskText", this);
   }
 
   get cancelConfiguringText() {
-    return this.getAttribute("cancel-configuring-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "cancelConfiguringText", this);
+    return this.getAttribute("cancel-configuring-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "cancelConfiguringText", this);
   }
 
   get doneConfiguringText() {
-    return this.getAttribute("done-configuring-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "doneConfiguringText", this);
+    return this.getAttribute("done-configuring-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "doneConfiguringText", this);
   }
 
   get resetViewText() {
-    return this.getAttribute("reset-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "resetViewText", this);
+    return this.getAttribute("reset-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "resetViewText", this);
   }
 
   get addViewText() {
-    return this.getAttribute("add-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "addViewText", this);
+    return this.getAttribute("add-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addViewText", this);
   }
 
   get newViewText() {
-    return this.getAttribute("new-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "newViewText", this);
+    return this.getAttribute("new-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newViewText", this);
   }
 
   get deleteViewText() {
-    return this.getAttribute("delete-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "deleteViewText", this);
+    return this.getAttribute("delete-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteViewText", this);
   }
 
   get lastSharedViewText() {
-    return this.getAttribute("last-shared-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "lastSharedViewText", this);
+    return this.getAttribute("last-shared-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "lastSharedViewText", this);
   }
 
   get viewProfileLabel() {
-    return this.getAttribute("view-profile-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewProfileLabel", this);
+    return this.getAttribute("view-profile-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewProfileLabel", this);
   }
 
   get personalLayerText() {
-    return this.getAttribute("personal-layer-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "personalLayerText", this);
+    return this.getAttribute("personal-layer-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "personalLayerText", this);
   }
 
   get sharedLayerText() {
-    return this.getAttribute("shared-layer-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "sharedLayerText", this);
+    return this.getAttribute("shared-layer-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "sharedLayerText", this);
   }
 
   get widthText() {
-    return this.getAttribute("width-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "widthText", this);
+    return this.getAttribute("width-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "widthText", this);
   }
 
   get variantText() {
-    return this.getAttribute("variant-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "variantText", this);
+    return this.getAttribute("variant-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "variantText", this);
   }
 
   get hintText() {
-    return this.getAttribute("hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "hintText", this);
+    return this.getAttribute("hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "hintText", this);
   }
 
   get hiddenText() {
-    return this.getAttribute("hidden-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "hiddenText", this);
+    return this.getAttribute("hidden-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "hiddenText", this);
   }
 
   get configureHintText() {
-    return this.getAttribute("configure-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "configureHintText", this);
+    return this.getAttribute("configure-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "configureHintText", this);
   } // On a narrow panel the section list is a screen of its own, so a field has
   // nowhere beside the fields to be dropped. The wide sentence names the list
   // on the left, and saying that where there is no list promises something a
@@ -2554,99 +2584,99 @@ class SfPropertyView extends PropertyViewElement {
 
 
   get configureHintNarrowText() {
-    return this.getAttribute("configure-hint-narrow-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "configureHintNarrowText", this);
+    return this.getAttribute("configure-hint-narrow-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "configureHintNarrowText", this);
   }
 
   get fieldSettingsText() {
-    return this.getAttribute("field-settings-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "fieldSettingsText", this);
+    return this.getAttribute("field-settings-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "fieldSettingsText", this);
   }
 
   get shownText() {
-    return this.getAttribute("shown-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "shownText", this);
+    return this.getAttribute("shown-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "shownText", this);
   }
 
   get showRareText() {
-    return this.getAttribute("show-rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "showRareText", this);
+    return this.getAttribute("show-rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "showRareText", this);
   }
 
   get hideRareText() {
-    return this.getAttribute("hide-rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "hideRareText", this);
+    return this.getAttribute("hide-rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "hideRareText", this);
   }
 
   get rareText() {
-    return this.getAttribute("rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "rareText", this);
+    return this.getAttribute("rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "rareText", this);
   }
 
   get unplacedTitle() {
-    return this.getAttribute("unplaced-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "unplacedTitle", this);
+    return this.getAttribute("unplaced-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "unplacedTitle", this);
   }
 
   get moveUpText() {
-    return this.getAttribute("move-up-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "moveUpText", this);
+    return this.getAttribute("move-up-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "moveUpText", this);
   }
 
   get moveDownText() {
-    return this.getAttribute("move-down-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "moveDownText", this);
+    return this.getAttribute("move-down-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "moveDownText", this);
   }
 
   get addFieldText() {
-    return this.getAttribute("add-field-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "addFieldText", this);
+    return this.getAttribute("add-field-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addFieldText", this);
   }
 
   get renameText() {
-    return this.getAttribute("rename-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "renameText", this);
+    return this.getAttribute("rename-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "renameText", this);
   }
 
   get saveNameText() {
-    return this.getAttribute("save-name-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveNameText", this);
+    return this.getAttribute("save-name-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveNameText", this);
   }
 
   get cancelNameText() {
-    return this.getAttribute("cancel-name-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "cancelNameText", this);
+    return this.getAttribute("cancel-name-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "cancelNameText", this);
   }
 
   get removeFieldText() {
-    return this.getAttribute("remove-field-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "removeFieldText", this);
+    return this.getAttribute("remove-field-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "removeFieldText", this);
   }
 
   get removeGroupText() {
-    return this.getAttribute("remove-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "removeGroupText", this);
+    return this.getAttribute("remove-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "removeGroupText", this);
   }
 
   get removeSectionText() {
-    return this.getAttribute("remove-section-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "removeSectionText", this);
+    return this.getAttribute("remove-section-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "removeSectionText", this);
   }
 
   get addGroupText() {
-    return this.getAttribute("add-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "addGroupText", this);
+    return this.getAttribute("add-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addGroupText", this);
   }
 
   get addSectionText() {
-    return this.getAttribute("add-section-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "addSectionText", this);
+    return this.getAttribute("add-section-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addSectionText", this);
   }
 
   get newGroupTitle() {
-    return this.getAttribute("new-group-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "newGroupTitle", this);
+    return this.getAttribute("new-group-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newGroupTitle", this);
   }
 
   get newSectionTitle() {
-    return this.getAttribute("new-section-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "newSectionTitle", this);
+    return this.getAttribute("new-section-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newSectionTitle", this);
   }
 
   get sectionIconText() {
-    return this.getAttribute("section-icon-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "sectionIconText", this);
+    return this.getAttribute("section-icon-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "sectionIconText", this);
   }
 
   get fieldLabelText() {
-    return this.getAttribute("field-label-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "fieldLabelText", this);
+    return this.getAttribute("field-label-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "fieldLabelText", this);
   }
 
   get inThisGroupText() {
-    return this.getAttribute("in-this-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "inThisGroupText", this);
+    return this.getAttribute("in-this-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "inThisGroupText", this);
   }
 
   get noMatchText() {
-    return this.getAttribute("no-match-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "noMatchText", this);
+    return this.getAttribute("no-match-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "noMatchText", this);
   } // Where a group stands among the groups a person can see, and how many there
   // are, so the control that moves it knows when it has nowhere to go.
 
@@ -2777,11 +2807,11 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get unplacedHintText() {
-    return this.getAttribute("unplaced-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "unplacedHintText", this);
+    return this.getAttribute("unplaced-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "unplacedHintText", this);
   }
 
   get viewConflictText() {
-    return this.getAttribute("view-conflict-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewConflictText", this);
+    return this.getAttribute("view-conflict-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewConflictText", this);
   } // The head's own words. The port carries a collection *key* and no record
   // title, icon or favourite state, and the port is fixed at 1.7.0 for this
   // work -- so these are the component's inputs, set by the host the way
@@ -2829,18 +2859,18 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get favouriteLabel() {
-    return this.getAttribute("favourite-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "favouriteLabel", this);
+    return this.getAttribute("favourite-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "favouriteLabel", this);
   }
 
   get menuLabel() {
-    return this.getAttribute("menu-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "menuLabel", this);
+    return this.getAttribute("menu-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "menuLabel", this);
   } // What a value inherited from somewhere else is marked with. The prototype
   // writes «по умолчанию» beside it, so a person can see that the record has not
   // decided this and that changing the source will change it here.
 
 
   get inheritedText() {
-    return this.getAttribute("inherited-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "inheritedText", this);
+    return this.getAttribute("inherited-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "inheritedText", this);
   } // The star answers the press at once and reports it. Storing a favourite is
   // the host's, and a host that refuses sets the attribute back -- but a star
   // that does nothing until an answer arrives reads as a control that is
@@ -2907,7 +2937,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!this.configuring && !this.historyOpen && this.visible(this.sections ?? []).length > 1 && !(this.hasAttribute?.("sections-as") && this.sectionsViewChoice === "auto")) {
       const choice = this.sectionsViewChoice;
 
-      const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+      const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
       items.push({
         id: "sections-view",
@@ -2947,7 +2977,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.panel && this.mayEdit && !this.openAll && !this.configuring && this.mode !== "create" && (this.sections ?? []).some(section => (section.groups ?? []).some(group => group.kind !== "related" && group.editable !== false))) {
       items.push({
         id: "edit-all",
-        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "editAllText", this),
+        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "editAllText", this),
         icon: "edit"
       });
     } // «История изменений» (C305 (2)): a level of the panel; the full
@@ -2957,7 +2987,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.historyOffered && !this.historySide) {
       items.push({
         id: "history",
-        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "historyText", this),
+        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "historyText", this),
         icon: "history"
       });
     }
@@ -3012,7 +3042,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
     menu.setAttribute("size", this.size);
-    (0,_view_common_density_js__WEBPACK_IMPORTED_MODULE_10__.followDensity)(menu, this);
+    (0,_view_common_density_js__WEBPACK_IMPORTED_MODULE_11__.followDensity)(menu, this);
     menu.setAttribute("aria-label", label ?? "");
     menu.entries = entries;
     this._standardMenuSelect = select;
@@ -3030,13 +3060,13 @@ class SfPropertyView extends PropertyViewElement {
         label: this.menuLabel,
         entries: [{
           id: "history-kinds:update",
-          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "historyFieldsText", this),
+          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "historyFieldsText", this),
           kind: "radio",
           checked: fieldsOnly,
           icon: "edit_note"
         }, {
           id: "history-kinds:all",
-          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "historyAllText", this),
+          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "historyAllText", this),
           kind: "radio",
           checked: !fieldsOnly,
           icon: "list"
@@ -3065,7 +3095,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.canSaveAsMine) {
       entries.push({
         id: "save-as-mine",
-        text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineText", this),
+        text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineText", this),
         icon: "person"
       });
     }
@@ -3166,13 +3196,15 @@ class SfPropertyView extends PropertyViewElement {
     if (id === "save-as-mine") return this.saveAsMine();
 
     if (id === "view-profile-picker") {
-      if (!this.configuring && !this.startConfiguringView()) return false;
-      this.whenRendered?.(() => requestAnimationFrame(() => {
+      const pick = () => this.whenRendered?.(() => requestAnimationFrame(() => {
         const picker = (this.panelContent?.() ?? this).querySelector?.('sf-profile-picker[data-action="view-profile"]');
         (picker?.querySelector?.("button") ?? picker)?.click?.();
       }), {
         next: true
       });
+
+      if (!this.configuring) return this.startConfiguringView(pick);
+      pick();
       return true;
     }
 
@@ -3196,15 +3228,15 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get backLabel() {
-    return this.getAttribute("back-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "backLabel", this);
+    return this.getAttribute("back-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "backLabel", this);
   }
 
   get viewDeniedText() {
-    return this.getAttribute("view-denied-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewDeniedText", this);
+    return this.getAttribute("view-denied-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewDeniedText", this);
   }
 
   get openFullLabel() {
-    return this.getAttribute("open-full-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "openFullLabel", this);
+    return this.getAttribute("open-full-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "openFullLabel", this);
   } // Where this object lives, as the host named it when it answered. Never
   // constructed here: a composite that built a URL would be guessing at the
   // consumer's routing.
@@ -3339,7 +3371,7 @@ class SfPropertyView extends PropertyViewElement {
           let template = null;
 
           try {
-            template = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__.renderEditField)(field, values[field.key], host, {
+            template = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__.renderEditField)(field, values[field.key], host, {
               size: this.size
             });
           } catch {
@@ -3463,7 +3495,7 @@ class SfPropertyView extends PropertyViewElement {
           // save asked from the question did not apply -- the bar's
           // own, or its sf-form's.
 
-          const selector = target === "ask" ? "[data-switching] [data-action='switch-save']" : target === "leave" ? "[data-leaving] [data-action='leave-save']" : target.save !== undefined ? `[data-group="${CSS.escape(String(target.save))}"] :is(.sf-property-view-actions--group [data-action='save'], .sf-form-submit)` : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
+          const selector = target === "ask" ? "[data-switching] [data-action='switch-save']" : target === "leave" ? "[data-leaving] [data-action='leave-save']" : target.save === null ? this.quick ? `[data-quick-editor="${CSS.escape(String(this.quick.key))}"] [data-action='quick-save']` : ".sf-property-view-actions :is([data-action='save'], [data-action='create'])" : target.save !== undefined ? `[data-group="${CSS.escape(String(target.save))}"] :is(.sf-property-view-actions--group [data-action='save'], .sf-form-submit)` : `[data-group="${CSS.escape(String(target.group))}"] [data-action='edit']`;
           const host = root?.querySelector?.(selector);
           const button = host?.localName === "button" ? host : host?.querySelector?.("button");
           if ((!button || button.disabled) && frames++ < 30) return requestAnimationFrame(give);
@@ -3490,6 +3522,13 @@ class SfPropertyView extends PropertyViewElement {
         };
 
         requestAnimationFrame(give);
+      } // New words beside Save: under a long form on a phone they came
+      // below the fold. Two frames: a wrong field takes the focus first.
+
+
+      if (this.conflict !== this._wordsShown) {
+        this._wordsShown = this.conflict;
+        if (this.conflict) requestAnimationFrame(() => requestAnimationFrame(() => this._showSaveWords()));
       } // A long field's value pressed: its group opens with the focus on
       // it (VP-21); sf-form gives it once its controls are drawn.
 
@@ -3695,6 +3734,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   onDisconnected() {
+    this.leaving = null;
     this._standardMenu?.close?.({
       restoreFocus: false
     });
@@ -3769,6 +3809,7 @@ class SfPropertyView extends PropertyViewElement {
       throw new TypeError(`sf-view-properties requires a declared property-view host port: ${SUPPORTED_PORT_VERSIONS.join(", ")}`);
     }
 
+    if (host !== this.hostPort) this._releaseSave();
     this.hostPort = host;
     if (this.isConnected && (this.recordId || this.mode === "create")) this.load("host-connected");
     return this;
@@ -3781,7 +3822,7 @@ class SfPropertyView extends PropertyViewElement {
     return (Array.isArray(entries) ? entries : []).filter(entry => entry && entry.hidden !== true).filter(entry => this.showRare || entry.rare !== true) // A field its condition hides is not drawn (port 1.14.0). Not while
     // the view is arranged -- the template lists every entry then -- and
     // not by the view: `hidden` is the arrangement's, `when` the values'.
-    .filter(entry => !values || !entry.when || (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_14__.fieldConditions)(entry, values).visible);
+    .filter(entry => !values || !entry.when || (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(entry, values).visible);
   } // Every field's value as it stands on screen: what the record holds, or what
   // the person changed it to and has not saved. The conditions read these, so
   // a field appears the moment the value it waits for is chosen, before any
@@ -3811,7 +3852,7 @@ class SfPropertyView extends PropertyViewElement {
 
   conditionedField(field, values = this.fieldValues()) {
     if (!field?.when) return field;
-    const decided = (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_14__.fieldConditions)(field, values);
+    const decided = (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(field, values);
     return { ...field,
       required: decided.required,
       readonly: field.readonly === true || !decided.enabled
@@ -3824,7 +3865,7 @@ class SfPropertyView extends PropertyViewElement {
     const hidden = new Set();
 
     const check = field => {
-      if (field?.when && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_14__.fieldConditions)(field, values).visible) hidden.add(String(field.key));
+      if (field?.when && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(field, values).visible) hidden.add(String(field.key));
     };
 
     for (const section of this.sections ?? []) {
@@ -3892,7 +3933,9 @@ class SfPropertyView extends PropertyViewElement {
 
 
   startQuick(section, group, key) {
-    if (!this.quickEdit || this.editing) return false;
+    if (!this.quickEdit || this.editing) return false; // The window held for its save on its way (holdQuick).
+
+    if (this.quick && this.quick.key !== String(key) && this._saveOnItsWay()) return false;
     this.quick = {
       section: String(section),
       group: String(group),
@@ -3911,6 +3954,9 @@ class SfPropertyView extends PropertyViewElement {
 
   endQuick(key = null) {
     if (!this.quick || key !== null && this.quick.key !== key) return false;
+
+    this._releaseSave();
+
     this.quick = null;
     this.changed.clear();
 
@@ -3934,7 +3980,9 @@ class SfPropertyView extends PropertyViewElement {
     confirm = null
   } = {}) {
     const quick = this.quick;
-    if (!quick) return null;
+    if (!quick || this.saveKeys.pending()) return null;
+
+    this._askFields();
 
     if (!this.changed.has(quick.key) && !this.inputErrors.size) {
       this._quickPopover(quick.key)?.close?.();
@@ -3989,13 +4037,13 @@ class SfPropertyView extends PropertyViewElement {
     if (!fields.length || !globalThis.customElements?.get?.("sf-form")) return false;
     return fields.every(field => {
       const type = String(field.propertyType || field.type || "");
-      if (field.when || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_15__.drawsSetField)(field) || FORMLESS_TYPES.has(type)) return false; // A choice sf-form would draw as its own group of radios or
+      if (field.when || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__.drawsSetField)(field) || FORMLESS_TYPES.has(type)) return false; // A choice sf-form would draw as its own group of radios or
       // checks is edited in the card's own form, which draws it as the
       // whole editor does (FK-11: up to three short options a row, more
       // the dropdown, the same in every editor and at every width).
 
-      if ((0,_js_choice_row_js__WEBPACK_IMPORTED_MODULE_16__.formListsOtherwise)(field)) return false;
-      const modes = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_18__.propertyModes)(type);
+      if ((0,_js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__.formListsOtherwise)(field)) return false;
+      const modes = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__.propertyModes)(type);
       return Boolean(modes?.edit || field.readonly === true && modes?.view);
     });
   } // The fields and the saved value an sf-form gets for one group's edit.
@@ -4030,13 +4078,33 @@ class SfPropertyView extends PropertyViewElement {
       fields,
       value
     };
+  } // sf-form held its Save. An empty required reason is said in the card's own
+  // words (owner decision C460), not the form's for any empty field; what the
+  // host said of the other fields goes with it. set-errors checks the form
+  // again and says invalid once more: that one is not answered.
+
+
+  formRefused(event) {
+    if (this._wordingReason || !this.reasonRequired || this._reasonValue()) return;
+    if (!event?.detail?.fields?.includes?.(REASON_KEY)) return;
+    this._wordingReason = true;
+
+    try {
+      this._formOf(this.formEdit?.group)?.setErrors?.({
+        errors: { ...Object.fromEntries(this.errors),
+          [REASON_KEY]: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonRequiredText", this)
+        }
+      });
+    } finally {
+      this._wordingReason = false;
+    }
   } // sf-form's Save: what differs from the record is the save; the form waits
   // for the host's answer (the submit is cancelled) and takes its errors.
 
 
   submitForm(event) {
     event?.preventDefault?.();
-    if (!this.formEdit || !this.editing) return null;
+    if (!this.formEdit || !this.editing || this.saveKeys.pending()) return null;
     const value = event?.detail?.value ?? {};
     if (REASON_KEY in value) this.setReason(value[REASON_KEY]);
 
@@ -4070,7 +4138,13 @@ class SfPropertyView extends PropertyViewElement {
     const said = answer === true ? "discard" : answer === false ? "stay" : String(answer ?? "stay");
 
     if (said === "save") {
-      const result = await this.saveGroup();
+      const releases = this.saveKeys.releases;
+      this.leaving = ask;
+      this._leaveAt = Date.now();
+      const result = await this._saveOrWait(); // Let go of meanwhile, or another way out taken.
+
+      if (this.saveKeys.releases !== releases || this.leaving !== ask) return result;
+      this.leaving = null;
 
       this._commitFocusedEntry();
 
@@ -4081,6 +4155,14 @@ class SfPropertyView extends PropertyViewElement {
 
       this._dropEntries();
     } else if (said === "discard") {
+      // What is already sent cannot be taken back: only the later
+      // entries go, and the way out waits for that save.
+      if (this._saveOnItsWay()) {
+        this._dropLater();
+
+        return this._holdLeave(ask);
+      }
+
       this._dropEntries();
     } else {
       this.requestComponentUpdate("leave");
@@ -4088,12 +4170,22 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     if (ask.kind === "step") return this._emitStep(ask.direction);
+
+    if (ask.kind === "record") {
+      // The question goes with the focus in it: the new record's title.
+      this._focusAfterStep = true;
+      return ask.go();
+    }
+
+    if (ask.kind === "configure") return this._enterConfiguring(ask.then);
     return this.closePanel(ask.reason, {
       asked: true
     });
   }
 
   _dropEntries() {
+    this._releaseSave();
+
     this.switchAsk = null;
     this._switchAfterSave = null;
     this.editing = null;
@@ -4122,20 +4214,165 @@ class SfPropertyView extends PropertyViewElement {
 
     this._commitFocusedEntry();
 
-    if (this.unsavedFields) {
-      this.leaveAsk = {
-        kind: "step",
-        direction: dir
-      };
-      this._focusSwitchAfterRender = "leave";
-      this.requestComponentUpdate("leave");
-      return {
-        outcome: "refused",
-        reason: "unsaved"
-      };
+    if (this._laterFields()) return this._askLeave({
+      kind: "step",
+      direction: dir
+    });
+    return this._holdLeave({
+      kind: "step",
+      direction: dir
+    }) ?? this._emitStep(dir);
+  } // Another record pressed in the list beside this card (since 1.45.0): sf-view
+  // asks before it opens it, as a step to a neighbour is asked. True: the card
+  // asks the person, or waits for its save, and calls `go` when they may leave;
+  // false: nothing to lose, the list opens it at once. Between the parts of this
+  // set only: a page that writes record-id itself is not held.
+
+
+  _leaveFor(id, go) {
+    if (this.hidden || this.getAttribute("open") === "false" || String(id) === String(this.recordId ?? "")) return false;
+
+    this._commitFocusedEntry();
+
+    const way = {
+      kind: "record",
+      id: String(id),
+      go
+    };
+
+    if (this._laterFields()) {
+      this._askLeave(way);
+
+      return true;
     }
 
-    return this._emitStep(dir);
+    return this._holdLeave(way) !== null;
+  } // ─── Leaving while a save is on its way (since 1.44.0) ─────────────────
+  // A save (not a delete) waits for its answer.
+
+
+  _saveOnItsWay() {
+    return Boolean(this._sentEntries) && this.saveKeys.pending();
+  } // What leaving would lose: every unsaved field, and while a save is on its
+  // way only what was entered after it was sent.
+
+
+  _laterFields() {
+    if (!this._saveOnItsWay()) return this.unsavedFields;
+    return new Set([...this._entriesSince(this._sentEntries, true).keys(), ...this.inputErrors.keys()]).size;
+  } // The later entries go, those on their way stand as they were sent.
+
+
+  _dropLater() {
+    this.changed = new Map(this._sentEntries);
+
+    this._clearInputs();
+
+    this.errors.clear();
+
+    if (this.formEdit) {
+      this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+
+      this._keepFormEntries();
+    }
+
+    this.requestComponentUpdate("editing");
+  } // «Сохранить изменения?» on closing and on a step.
+
+
+  _askLeave(ask) {
+    this.leaving = null;
+    this.leaveAsk = ask;
+    this._focusSwitchAfterRender = "leave";
+    this.requestComponentUpdate("leave");
+
+    this._withdrawAsk("leaveAsk");
+
+    return {
+      outcome: "refused",
+      reason: "unsaved"
+    };
+  } // A question about the later entries goes when the save it was asked over
+  // does not apply: nothing of the card is saved then, its «Отмена» would drop
+  // more than it was asked about, and it stands over the refusal's words.
+
+
+  async _withdrawAsk(name) {
+    if (!this._saveOnItsWay()) return;
+    const ask = this[name];
+    const answer = await this._saving;
+    if (answer?.answer === "applied" || this[name] !== ask) return;
+    this[name] = null;
+    this.requestComponentUpdate("leave");
+  } // A way out taken while the same save is on its way is not asked about: it
+  // is remembered, and gone on with when the save applies. Null: nothing to
+  // wait for, or the same way out taken again, on purpose -- a host that never
+  // answers must not lock the person in, and nothing is sent twice.
+
+
+  _holdLeave(way) {
+    if (!this._saveOnItsWay()) return null;
+    const now = Date.now();
+    const held = {
+      outcome: "refused",
+      reason: "saving"
+    };
+    const was = this.leaving; // Arranging keeps the card open, so nobody is locked in: pressed again it
+    // goes on waiting. Entered over a save without an answer it would drop what a
+    // refusal has to give back. «Отмена» of the edit is the way out.
+
+    if (was?.kind === "configure" && way.kind === "configure") {
+      was.then = way.then;
+      return held;
+    }
+
+    const again = was?.kind === way.kind && was.direction === way.direction && was.group === way.group && was.id === way.id;
+    const since = now - this._leaveAt;
+    this._leaveAt = now;
+
+    if (again) {
+      if (since < LEAVE_AGAIN_MS) return held;
+      this.leaving = null;
+      return null;
+    }
+
+    this.leaving = way;
+    this.leaveAsk = null;
+    this.switchAsk = null;
+    this._switchAfterSave = null;
+    this.requestComponentUpdate("leave");
+
+    this._leaveOnAnswer(way);
+
+    return held;
+  }
+
+  async _leaveOnAnswer(way) {
+    const answer = await this._saving;
+    if (this.leaving !== way) return;
+    this.leaving = null; // Refused, a conflict, a question of the host's, no answer, or more
+    // typed since: the card stays with it, and leaving is asked for again.
+
+    if (answer?.answer !== "applied" || this.unsavedFields || this.conflict || this.confirmation) return;
+    if (way.kind === "step") await this._emitStep(way.direction);else if (way.kind === "switch") {
+      this._showSection(way.section);
+
+      this.editGroup(way.section, way.group, {
+        focus: way.focus
+      });
+    } else if (way.kind === "configure") this._enterConfiguring(way.then);else if (way.kind === "record") way.go();else if (way.kind === "close") this.closePanel(way.reason);
+  } // The window of one value pressed away (Escape, a press outside, its value
+  // again) while its save is on its way stays until the answer, so that a
+  // refusal has a place to stand; the save closes it. Pressed away again it
+  // goes. True: the window stays.
+
+
+  holdQuick(key, reason) {
+    if (this.quick?.key !== key || reason === "api" || !this._saveOnItsWay()) return false;
+    if (this.leaving && this.leaving.kind !== "quick") return true;
+    return this._holdLeave({
+      kind: "quick"
+    }) !== null;
   } // The next record: a host that announces record-neighbours names it over
   // its current view (filters, search, sort; Larena: {listed, previous:
   // {record_id}, next: {record_id}}), and the card opens it in the same panel
@@ -4368,7 +4605,7 @@ class SfPropertyView extends PropertyViewElement {
       moreFailed: false,
       hasMore: answer.has_more === true,
       cursor: answer.cursor ?? null,
-      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.timelineItems)(events, {
+      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.timelineItems)(events, {
         words: this.historyWords,
         fieldOf: key => this.fieldAt(key)?.field ?? null,
         host: this.viewHost
@@ -4379,7 +4616,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get historyWords() {
-    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
     return {
       historyCreate: word("historyCreateText"),
@@ -4404,7 +4641,7 @@ class SfPropertyView extends PropertyViewElement {
       mode: this.mode,
       mayEdit: this.mayEdit,
       openAll: this.openAll,
-      createText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "createText", this),
+      createText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "createText", this),
       emptyText: this.emptyText,
       emptyRecordText: this.emptyRecordText,
       isEmptyRecord: this.isEmptyRecord,
@@ -4466,8 +4703,8 @@ class SfPropertyView extends PropertyViewElement {
       panelWidthStyle: this.panelWidthStyle,
       conflict: this.conflict,
       confirmation: this.confirmation,
-      confirmSaveText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "confirmSaveText", this),
-      keepEditingText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "keepEditingText", this),
+      confirmSaveText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "confirmSaveText", this),
+      keepEditingText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "keepEditingText", this),
       message: this.message,
       visible: entries => this.visible(entries),
       conditionedField: field => this.conditionedField(field),
@@ -4581,6 +4818,9 @@ class SfPropertyView extends PropertyViewElement {
       switchAsk: this.switchAsk,
       switchQuestion: this.switchQuestion,
       formEdit: this.formEdit,
+      // The write on its way: its button shows the Framework's loading.
+      saving: this.saveKeys.pending() && this.saveKeys.intent !== "record.delete",
+      deleting: this.saveKeys.intent === "record.delete",
       // C460, R-B: the reason of the change in the edit.
       reasonKey: REASON_KEY,
       reasonOffered: this.reasonOffered,
@@ -4602,7 +4842,7 @@ class SfPropertyView extends PropertyViewElement {
       sectionColumnTabs: typeof globalThis.customElements?.get?.("sf-tabs")?.prototype?.placeBox === "function" || !globalThis.customElements?.get?.("sf-menu"),
       // VR11-1: the column's tabs told not to fold, where sf-tabs can be.
       tabsHoldColumn: tabsHoldColumn(),
-      word: key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this),
+      word: key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this),
       // C311: levels, locks, the head, the tabs' and fields' menus.
       canWriteShared: this.canWriteShared,
       viewRequired: this.viewRequired,
@@ -4616,7 +4856,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   template() {
-    return (0,_js_templates_default__WEBPACK_IMPORTED_MODULE_13__.renderPropertyViewTemplate)(this.templateContext());
+    return (0,_js_templates_default__WEBPACK_IMPORTED_MODULE_14__.renderPropertyViewTemplate)(this.templateContext());
   } // A printed skeleton (data-sf-first-paint="skeleton", skeleton.html) stays
   // until the record comes through the port (standard 1.3.8 §5.4): the first
   // render then draws the record over it in one frame. A panel draws in its
@@ -4634,10 +4874,13 @@ class SfPropertyView extends PropertyViewElement {
   viewRefusalText(answer, fallback = this.viewDeniedText) {
     if (answer?.message) return String(answer.message);
     const key = VIEW_REFUSALS[String(answer?.reason ?? answer?.code ?? "")];
-    return key ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this) : fallback;
-  }
+    return key ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this) : fallback;
+  } // cause: the technical text of a raise that threw, for the page alone.
 
-  _setState(state, message = "") {
+
+  _setState(state, message = "", {
+    cause = ""
+  } = {}) {
     // Loading again while loading draws nothing new: the skeleton is already
     // on screen (one action, one render).
     const unchanged = state === "loading" && this.getAttribute("data-state") === "loading" && !this.record;
@@ -4650,7 +4893,10 @@ class SfPropertyView extends PropertyViewElement {
       composed: true,
       detail: {
         state,
-        message
+        message,
+        ...(cause ? {
+          cause
+        } : {})
       }
     }));
   } // Whether an answer still describes something on screen is the caller's
@@ -4667,7 +4913,7 @@ class SfPropertyView extends PropertyViewElement {
     stale = () => false
   } = {}) {
     if (!this.hostPort) {
-      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "statePortNotConnected", this));
+      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "statePortNotConnected", this));
 
       return {
         answer: "unavailable",
@@ -4676,7 +4922,10 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     try {
-      const answer = await this.hostPort.raise(intent, copy(payload), {}); // A late answer is dropped rather than rendered: what it describes is
+      const answer = await this.hostPort.raise(intent, copy(payload), {}); // Before the check under it: a write already done is told of even
+      // when the person has left this record.
+
+      (0,_view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__.warnOfAnswer)(intent, answer, "sf-view-properties"); // A late answer is dropped rather than rendered: what it describes is
       // not what is on screen any more.
 
       if (!this.isConnected || stale()) return null;
@@ -4701,14 +4950,20 @@ class SfPropertyView extends PropertyViewElement {
       };
       return answer;
     } catch (error) {
-      if (!this.isConnected || stale()) return null;
+      if (!this.isConnected || stale()) return null; // What a broken call throws («Failed to fetch») is no sentence for a
+      // person: it is the answer's cause, in the state event, and the
+      // caller says its own words.
 
-      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this));
+      const cause = String(error?.message || error);
+
+      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this), {
+        cause
+      });
 
       return {
         answer: "unavailable",
         reason: "host-threw",
-        message: String(error?.message || error)
+        cause
       };
     }
   } // Whether the host reads one group at a time (port 1.15.0 §4.9). Without
@@ -4733,7 +4988,7 @@ class SfPropertyView extends PropertyViewElement {
       this.phoneSection = null;
     }
 
-    this._setState("loading", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "stateLoading", this));
+    this._setState("loading", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoading", this));
 
     this.loadFailure = null;
     const epoch = ++this.epoch;
@@ -4784,13 +5039,13 @@ class SfPropertyView extends PropertyViewElement {
         text: answer.message || ""
       };
 
-      this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "stateUnavailable", this)); // The fact a screen reads a missing record from (vocabulary §4):
+      this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "host-threw" ? "stateLoadFailed" : "stateUnavailable", this)); // The fact a screen reads a missing record from (vocabulary §4):
       // sf-property-view-failed {reason, message}.
 
 
       this.sfEmit("failed", {
         reason: String(answer.reason ?? ""),
-        message: String(answer.message ?? "")
+        message: String(answer.message ?? answer.cause ?? "")
       });
       return answer;
     }
@@ -4805,12 +5060,24 @@ class SfPropertyView extends PropertyViewElement {
     // host handed it would be rearranging the host's own data. A host that
     // caches its answer would find its record silently rewritten by a drag it
     // had not accepted yet.
+    // Dropped with the note of what was read of them: a group marked as read
+    // whose fields are gone is never asked again and stays grey. A record
+    // just made keeps the groups its record.create answered with; those it
+    // did not carry are read below.
 
 
-    this.sections = [];
+    const made = byGroup && this._madeRecord === String(this.recordId ?? "");
+    this._madeRecord = null;
+
+    if (!made) {
+      this.sections = [];
+      if (byGroup) this.groupReads = new Map();
+    }
 
     this._takeSections(this.record);
 
+    if (this._carriedOver && !this.mayEdit) this._dropEntries();
+    this._carriedOver = false;
     this.view = answer.record?.view ?? null; // A target the person may no longer write cannot stay selected: the rights
     // travel with the answer, so they can change between two loads.
 
@@ -5059,7 +5326,7 @@ class SfPropertyView extends PropertyViewElement {
       } else {
         this.uploads.set(key, current.map(entry => entry === item ? { ...entry,
           state: "error",
-          errorMessage: answer.message || answer.reason || ""
+          errorMessage: answer.message || (answer.reason === "host-threw" ? "" : answer.reason) || ""
         } : entry));
 
         if (answer.answer === "refused" && answer.reason) {
@@ -5209,15 +5476,15 @@ class SfPropertyView extends PropertyViewElement {
   get stackDepth() {
     const drawer = this._ownDrawer();
 
-    if (!drawer || !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.hasLayer)(drawer)) return 0;
-    const panels = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
+    if (!drawer || !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.hasLayer)(drawer)) return 0;
+    const panels = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
     return Math.max(0, panels.indexOf(drawer));
   }
 
   get isTopPanel() {
     const drawer = this._ownDrawer();
 
-    return Boolean(drawer && (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.hasLayer)(drawer) && !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.hasLayerAbove)(drawer, ["modal", "panel"]));
+    return Boolean(drawer && (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.hasLayer)(drawer) && !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.hasLayerAbove)(drawer, ["modal", "panel"]));
   } // What a panel's three controls do, and all three are the host's decisions
   // announced rather than carried out here. The component closes itself, says
   // what was copied, and says what should be opened; where a window goes, and
@@ -5227,22 +5494,33 @@ class SfPropertyView extends PropertyViewElement {
   closePanel(reason = "close", {
     asked = false
   } = {}) {
-    this._commitFocusedEntry();
+    // Kept open for a save on its way, the field typed in keeps the focus.
+    const sent = this._saveOnItsWay();
 
-    const unsaved = this.unsavedFields; // Unsaved entries are asked about first (C159 (6)); a delete and a
+    if (sent) {
+      this._commitTyping();
+
+      this._askFields();
+    } else this._commitFocusedEntry();
+
+    const unsaved = this._laterFields();
+
+    const hostAsks = this.openAll && !this.editAll; // Unsaved entries are asked about first (C159 (6)); a delete and a
     // cancel of a create surface are the host's to decide.
 
-    if (unsaved && !asked && reason !== "deleted" && !(this.openAll && !this.editAll)) {
-      this.leaveAsk = {
+    if (unsaved && !asked && reason !== "deleted" && !hostAsks) return this._askLeave({
+      kind: "close",
+      reason
+    }); // The same save already on its way: no question, the card closes once
+    // it applies, and at once when closing is asked for again.
+
+    if (sent && !unsaved && !asked && reason !== "deleted") {
+      const held = this._holdLeave({
         kind: "close",
         reason
-      };
-      this._focusSwitchAfterRender = "leave";
-      this.requestComponentUpdate("leave");
-      return {
-        outcome: "refused",
-        reason: "unsaved"
-      };
+      });
+
+      if (held) return held;
     } // A cancelable request (vocabulary §5 close, standard 1.3.8 §19.3): the
     // page decides whether it closes; a listener may refuse it.
 
@@ -5255,6 +5533,14 @@ class SfPropertyView extends PropertyViewElement {
     }, {
       cancelable: true
     });
+
+    if (allowed) {
+      this._releaseSave(); // Let go of: a card opened again on this record shows the record.
+
+
+      if (sent && !hostAsks) this._dropEntries();
+    }
+
     return allowed ? {
       outcome: "applied"
     } : {
@@ -5266,7 +5552,7 @@ class SfPropertyView extends PropertyViewElement {
 
   get switchQuestion() {
     if (!this.switchAsk || !this.editing) return "";
-    return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
+    return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
   } // What would be lost by closing: every changed field, and every entry that
   // is not a value yet -- a masked text not filled in is work the person did,
   // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
@@ -5285,9 +5571,26 @@ class SfPropertyView extends PropertyViewElement {
 
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
 
-    if (!active || typeof active.blur !== "function") return;
     const panel = this.panel ? this.panelContent() : null;
-    if (this.contains(active) || panel?.contains(active)) active.blur();
+    if (active && (this.contains(active) || panel?.contains(active))) active.blur?.(); // An entry its field refuses is no change, and still work the person did.
+
+    this._askFields();
+  } // The same for a save's answer that comes while the person types: the field
+  // reports, and the focus stays where it is.
+
+
+  _commitTyping() {
+    let active = globalThis.document?.activeElement;
+
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+
+    if (!active?.matches?.("input, textarea, [contenteditable]")) return;
+
+    this._commitFocusedEntry();
+
+    if (active.isConnected && !active.disabled) active.focus({
+      preventScroll: true
+    });
   } // What a person pastes is a page they can open, so the host's address is
   // resolved against the page it is read on (owner, 2026-10-08). The event
   // still carries the host's own address, because that is what the host knows
@@ -5337,7 +5640,7 @@ class SfPropertyView extends PropertyViewElement {
     let copied = false;
 
     try {
-      copied = Boolean(await (0,_core_js_clipboard_js__WEBPACK_IMPORTED_MODULE_11__.copyText)(this.addressUrl ?? String(this.address)));
+      copied = Boolean(await (0,_core_js_clipboard_js__WEBPACK_IMPORTED_MODULE_12__.copyText)(this.addressUrl ?? String(this.address)));
     } catch {
       copied = false;
     }
@@ -5500,6 +5803,8 @@ class SfPropertyView extends PropertyViewElement {
   } = {}) {
     this._bringTabIntoView(String(key));
 
+    this._askFields();
+
     const previous = this.selectedSection;
     this.selectedSection = String(key);
 
@@ -5642,7 +5947,8 @@ class SfPropertyView extends PropertyViewElement {
     if (value === undefined || stored) this.changed.delete(key);else this.changed.set(key, value); // Any change of a value is a new client key, even one put back later.
 
     if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
-    this.errors.delete(key); // A confirmation described the save as it stood; an entry changed after
+    this.errors.delete(key);
+    if (this.askedErrors.has(key)) this.askedErrors.ask(field); // A confirmation described the save as it stood; an entry changed after
     // it is a different save, and the question goes until save is pressed again.
 
     this.confirmation = null;
@@ -5653,6 +5959,7 @@ class SfPropertyView extends PropertyViewElement {
   _clearInputs() {
     this.inputErrors.clear();
     this.controlErrors.clear();
+    this.askedErrors.clear();
   } // A field control that knows its entry is not a value yet (port 1.16.0,
   // consumer simai.main): a masked string that does not fill its mask. The
   // renderer set tells the host through setFieldError(field, message) on
@@ -5679,6 +5986,29 @@ class SfPropertyView extends PropertyViewElement {
 
     if (this.inputErrors.get(key) !== before) this.requestComponentUpdate("errors");
     return this;
+  } // A field that knows its entry is wrong and reports nothing (a number past
+  // its bounds, a date it does not take) is asked before the card acts on
+  // what is typed: a save, closing, another section. What it says is held as
+  // an entry that is not a value, by the same rule and in the same place. A
+  // field not drawn now keeps what it said while it was.
+
+
+  _askFields() {
+    const at = this.quick ? this.fieldAt(this.quick.key)?.field : null;
+    const fields = this.quick ? [at].filter(Boolean) : this._editedFields();
+    this.askedErrors.askAll(fields);
+  }
+
+  _fieldAsking() {
+    return new _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__.FieldAsking({
+      errors: this.inputErrors,
+      reported: this.controlErrors,
+      rootOf: key => this._fieldRoot(key),
+      fieldOf: key => this.fieldAt(key)?.field,
+      isOff: field => this.fieldDisabled(field),
+      isChanged: key => this.changed.has(key),
+      update: () => this.requestComponentUpdate("errors")
+    });
   } // Whether a field's condition turns it off now (port 1.14.0 when.enabled).
   // The renderer set draws such a field disabled where it draws disabled and
   // read-only apart -- a choice as buttons (port 1.16.0) -- and as read-only
@@ -5686,7 +6016,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   fieldDisabled(field, values = this.fieldValues()) {
-    return Boolean(field?.when) && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_14__.fieldConditions)(field, values).enabled;
+    return Boolean(field?.when) && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(field, values).enabled;
   } // Which fields in a group are picked from a list the host pages rather than
   // typed. A lookup that brought its list inline is chosen from in place and
   // asks for nothing. A field its condition hides now still has its first page
@@ -5711,22 +6041,39 @@ class SfPropertyView extends PropertyViewElement {
     // Save, Don't save, Cancel -- and the other group opens on the answer.
 
     const other = this.editing && !this.openAll && !this.editAll && (this.editing.section !== String(section) || this.editing.group !== String(group));
+    const target = {
+      section: String(section),
+      group: String(group),
+      focus: focus === null || focus === undefined ? null : String(focus)
+    };
 
     if (other) {
       this._commitFocusedEntry();
 
-      if (this.unsavedFields) {
-        this.switchAsk = {
-          section: String(section),
-          group: String(group),
-          focus: focus === null || focus === undefined ? null : String(focus)
-        };
+      if (this._laterFields()) {
+        this.leaving = null; // Asked under the group, which may be in a section not open now.
+
+        this._showSection(this.editing.section);
+
+        this.switchAsk = target;
         this.confirmation = null;
         this._focusSwitchAfterRender = "ask";
         this.requestComponentUpdate("switch");
+
+        this._withdrawAsk("switchAsk");
+
         return this;
       }
-    }
+    } // The save of that group, or of a value's window, on its way: this one
+    // opens once it applies.
+
+
+    if ((other || this.quick) && this._holdLeave({
+      kind: "switch",
+      ...target
+    })) return this;
+
+    this._releaseSave();
 
     this.switchAsk = null;
     this.quick = null;
@@ -5809,6 +6156,8 @@ class SfPropertyView extends PropertyViewElement {
         return this;
       }
 
+      this._releaseSave();
+
       this.changed.clear();
 
       this._clearInputs();
@@ -5829,6 +6178,9 @@ class SfPropertyView extends PropertyViewElement {
 
 
     const group = this.editing;
+
+    this._releaseSave();
+
     this.switchAsk = null;
     this._switchAfterSave = null;
     this.editing = null;
@@ -5917,33 +6269,87 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get requiredErrorText() {
-    return this.getAttribute("required-error-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "requiredErrorText", this);
+    return this.getAttribute("required-error-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "requiredErrorText", this);
   } // Save is never drawn disabled (C182 (7)): pressed with something wrong it
   // shows every error at its field and, from two, a summary with a link to
   // each, which takes the focus; one error takes the focus to its field.
 
 
   _refuseWithErrors(errors) {
-    for (const [key, message] of errors) if (!this.errors.has(key) && !this.inputErrors.has(key)) this.errors.set(key, message);
+    for (const [key, message] of errors) if (!this.errors.has(key) && !this.inputErrors.has(key)) this.errors.set(key, message); // A group sf-form draws says it by its own check, at its fields.
 
-    this._focusErrorsAfterRender = true;
+
+    const form = this.formEdit ? this._formOf(this.editing?.group) : null;
+    if (!form?.checkFields || form.checkFields({
+      focus: true
+    })) this._focusErrorsAfterRender = true; // The one error of a field that is not drawn stands beside Save.
+
+    const {
+      errorList
+    } = this;
+    this.conflict = errorList.length === 1 ? this._saidElsewhere(errorList[0]) : null;
     this.requestComponentUpdate("errors");
     return {
       answer: "refused",
       reason: this.inputErrors.size ? "input_invalid" : "required",
-      errors: Object.fromEntries(new Map([...this.inputErrors, ...errors]))
+      errors: Object.fromEntries(new Map([...errors, ...this.inputErrors]))
     };
-  } // The host refused a save: the error of a field the record holds stands at
-  // the field; what no field can say -- the save as a whole, a field the
-  // record does not show -- is the line beside Save, so no refusal is silent.
+  } // «Field: error» of a field in a section not open now, null for one drawn.
+
+
+  _saidElsewhere({
+    key,
+    label,
+    message
+  }) {
+    return this._fieldsOnScreen().here.some(field => String(field.key ?? "") === key) ? null : `${label}: ${message}`;
+  } // The fields drawn now and those a press on their section draws: not
+  // hidden by the arrangement, by `rare`, or by their own condition.
+
+
+  _fieldsOnScreen() {
+    const here = [];
+    const elsewhere = [];
+
+    for (const section of this.visible(this.sections)) {
+      const open = this.sectionsFeed || String(section.key) === String(this.selectedSection);
+
+      for (const group of this.visible(section.groups)) (open ? here : elsewhere).push(...this.visible(group.fields));
+    }
+
+    return {
+      here,
+      elsewhere
+    };
+  } // The host refused a save: the error of a field on screen stands at the
+  // field. What no field on screen can say is the line beside Save, so no
+  // refusal is silent: the save as a whole; a field the record does not hold,
+  // or holds and does not draw (its condition or the arrangement hides it),
+  // after the host's own sentence, as sf-view-flow says it. The one error of
+  // a field in a section not open is said there too, by the field's name, and
+  // stands at the field when the section opens (two and more are listed by
+  // the summary).
 
 
   _takeRefusal(answer) {
-    const known = new Set((this.sections ?? []).flatMap(section => (section?.groups ?? []).flatMap(group => (group?.fields ?? []).map(field => String(field.key ?? "")))));
+    const {
+      here,
+      elsewhere
+    } = this._fieldsOnScreen();
+
+    const drawn = new Map([...here, ...elsewhere].map(field => [String(field.key ?? ""), field]));
     const all = Object.entries(answer.errors ?? {}).map(([key, value]) => [key, String(value)]);
-    this.errors = new Map(all.filter(([key]) => known.has(key)));
-    const rest = [...new Set(all.filter(([key]) => !known.has(key)).map(([, message]) => message))];
-    this.conflict = rest.join(" ") || !this.errors.size && answer.message || null;
+    this.errors = new Map(all.filter(([key]) => drawn.has(key)));
+    const rest = all.filter(([key]) => !drawn.has(key)).map(([, message]) => message);
+    const [only] = this.errors.size === 1 ? this.errors : [];
+    const beside = only ? this._saidElsewhere({
+      key: only[0],
+      label: drawn.get(only[0]).label ?? only[0],
+      message: only[1]
+    }) : null;
+    if (beside) rest.push(beside);
+    const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
+    this.conflict = [...new Set(said)].join(" ") || null;
   } // The errors of the surface in the order their fields stand.
 
 
@@ -5971,9 +6377,10 @@ class SfPropertyView extends PropertyViewElement {
   focusField(key) {
     const scope = (this.panel ? this._ownDrawerRoot?.() : null) ?? this;
     const field = scope?.querySelector?.(`[data-field="${CSS.escape(String(key))}"]`);
-    const opened = this.quick && String(this.quick.key) === String(key) ? scope?.querySelector?.(`[data-quick-editor="${CSS.escape(String(key))}"]`) : null;
-    const root = opened ?? field?.querySelector?.(".sf-property-view-field-value") ?? field;
-    const speaking = (0,_js_field_error_js__WEBPACK_IMPORTED_MODULE_19__.speakingControl)(root, {
+
+    const root = this._fieldRoot(key);
+
+    const speaking = (0,_js_field_error_js__WEBPACK_IMPORTED_MODULE_20__.speakingControl)(root, {
       missing: this.errors.get(String(key)) === this.requiredErrorText
     });
     const target = speaking?.focusDelegate?.() ?? (speaking ?? root)?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
@@ -5984,6 +6391,17 @@ class SfPropertyView extends PropertyViewElement {
       block: "nearest"
     });
     return Boolean(target ?? field);
+  } // Where a field's control is drawn: its value's place, the window of one
+  // value, or the control sf-form drew for it; null when it is not drawn.
+
+
+  _fieldRoot(key) {
+    const name = CSS.escape(String(key));
+    if (this.formEdit) return this._formOf(this.editing?.group)?.controlOf?.(key) ?? null;
+    const scope = (this.panel ? this._ownDrawerRoot?.() : null) ?? this;
+    const opened = this.quick && String(this.quick.key) === String(key) ? scope?.querySelector?.(`[data-quick-editor="${name}"]`) : null;
+    const field = opened ? null : scope?.querySelector?.(`[data-field="${name}"]`);
+    return opened ?? field?.querySelector?.(".sf-property-view-field-value") ?? field ?? null;
   }
 
   _focusErrors() {
@@ -6003,6 +6421,17 @@ class SfPropertyView extends PropertyViewElement {
     scope?.querySelector?.(".sf-property-view-error-summary")?.focus?.({
       preventScroll: false
     });
+  } // The words beside Save, brought on screen with their bar; not away from
+  // the wrong field that has the focus.
+
+
+  _showSaveWords() {
+    const root = this.panel ? this.panelContent() : this;
+    if (this.errors.size && root?.querySelector?.("[data-field] :focus")) return;
+    const line = root?.querySelector?.(".sf-property-view-conflict");
+    (line?.closest?.(".sf-property-view-actions") ?? line)?.scrollIntoView?.({
+      block: "nearest"
+    });
   } // The answer to «Сохранить изменения?» (owner decision C462, detail in
   // C464): "save" («Сохранить») saves the edited group and opens the asked
   // one once the save applies (a refusal, a conflict or a host's
@@ -6018,7 +6447,7 @@ class SfPropertyView extends PropertyViewElement {
 
     if (answer === "save") {
       this._switchAfterSave = ask;
-      const result = await this.saveGroup();
+      const result = await this._saveOrWait();
 
       this._openSwitchTarget();
 
@@ -6026,18 +6455,63 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     if (answer === "discard") {
+      // As on closing: what is already sent is waited for.
+      if (this._saveOnItsWay()) {
+        this._dropLater();
+
+        this._holdLeave({
+          kind: "switch",
+          ...ask
+        });
+
+        return null;
+      }
+
       this.cancelEdit();
+
+      this._showSection(ask.section);
+
       this.editGroup(ask.section, ask.group, {
         focus: ask.focus
       });
       return null;
-    }
+    } // The pressed «Изменить» is in another section, not on screen now.
 
-    this._focusSwitchAfterRender = {
+
+    const away = !this.sectionsFeed && this.editing && ask.section !== this.editing.section;
+    this._focusSwitchAfterRender = away ? {
+      save: this.editing.group
+    } : {
       group: ask.group
     };
     this.requestComponentUpdate("switch");
     return null;
+  } // «Сохранить» of a question asked while a save is on its way waits for
+  // that save, then saves what was entered after it: the question was about it.
+
+
+  async _saveOrWait() {
+    if (!this.saveKeys.pending()) return this.saveGroup();
+    const releases = this.saveKeys.releases;
+
+    const save = this._saveOnItsWay();
+
+    const answer = await this._saving;
+    if (!save || this.saveKeys.releases !== releases || answer?.answer !== "applied") return answer;
+
+    this._commitFocusedEntry();
+
+    return this.unsavedFields ? this.saveGroup() : answer;
+  } // The section a question or its answer is about, when it is not the one on
+  // screen: a tab, or a level of the narrow panel. The feed draws them all.
+
+
+  _showSection(key) {
+    if (this.sectionsFeed) return;
+
+    if (this.sectionsLayout === "level") {
+      if (this.phoneSection !== key) this.openPhoneSection(key);
+    } else if (this.selectedSection !== key) this.selectSection(key);
   }
 
   _openSwitchTarget() {
@@ -6048,6 +6522,8 @@ class SfPropertyView extends PropertyViewElement {
     this._switchAfterSave = null;
 
     if (!this.editing) {
+      this._showSection(target.section);
+
       this.editGroup(target.section, target.group, {
         focus: target.focus
       });
@@ -6090,19 +6566,78 @@ class SfPropertyView extends PropertyViewElement {
       },
       clientKey
     };
-  } // A save raised and marked as on its way until its answer (or none) is
-  // back: a press of the same save meanwhile sends nothing (the busy guard,
-  // js/client-key.js).
+  } // A write raised and marked as on its way until the port's promise is
+  // settled: its button shows the Framework's loading, and a press meanwhile
+  // sends nothing (the busy guard, js/client-key.js).
 
 
-  async _raiseSave(intent, payload, options) {
-    const done = this.saveKeys.begin(intent, payload);
-
-    try {
-      return await this._raise(intent, payload, options);
-    } finally {
+  _raiseSave(intent, payload, options) {
+    const done = this.saveKeys.begin(intent);
+    this._sentEntries = intent === "record.delete" ? null : new Map(this.changed);
+    this.requestComponentUpdate("saving");
+    this._saving = this._raise(intent, payload, options).finally(() => {
       done();
+      this.requestComponentUpdate("saving");
+    });
+    return this._saving;
+  } // The person let go of the write on its way (Cancel, closing, another
+  // record, another port): the button is theirs again. What the answer says
+  // when it comes is taken into the record, never into what is edited then.
+
+
+  _releaseSave() {
+    this.leaving = null;
+    if (this.saveKeys.release()) this.requestComponentUpdate("saving");
+  } // What the surface holds that this save did not carry: an entry changed
+  // while the save was on its way, and one put back to what the record held
+  // before it. Read before the record is replaced.
+
+
+  _entriesSince(sent, kept) {
+    if (kept) this._commitTyping();
+
+    const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+    const left = new Map([...this.changed].filter(([key, value]) => !sent.has(key) || !same(value, sent.get(key))));
+    if (kept) for (const key of sent.keys()) {
+      const field = this.changed.has(key) ? null : this.fieldAt(key)?.field;
+      if (field && Object.hasOwn(field, "value")) left.set(key, field.value ?? null);
+    } // A text its field refused meanwhile keeps the edit open with it.
+
+    if (kept) for (const key of this.askedErrors.keys()) {
+      if (!left.has(key)) left.set(key, this.changed.get(key) ?? this.fieldAt(key)?.field?.value ?? null);
     }
+    return left;
+  } // The save applied: only the later entries stay, with what is wrong in them.
+
+
+  _keepEntries(left) {
+    this.changed = new Map(left);
+
+    for (const key of [...this.inputErrors.keys()]) {
+      if (left.has(key)) continue;
+      this.inputErrors.delete(key);
+      this.controlErrors.delete(key);
+      this.askedErrors.delete(key);
+    }
+
+    this.errors.clear();
+    this.conflict = null;
+  } // A save let go of was not made: nothing to say over what is edited now.
+
+
+  _saveLetGo(answer) {
+    if (this.getAttribute("data-state") === "error" && this.record) this._setState("ready");
+    return answer;
+  } // A loading button is off and loses the focus; it gets it back unless
+  // something else took it.
+
+
+  _focusSaveAgain() {
+    this._focusSwitchAfterRender = {
+      save: this.editing && !this.openAll ? this.editing.group : null
+    };
+    this.requestComponentUpdate("switch");
   }
 
   async saveGroup({
@@ -6110,10 +6645,16 @@ class SfPropertyView extends PropertyViewElement {
   } = {}) {
     if (this.openAll) return this.saveAll({
       confirm
-    }); // A short field's window saves as its group does, with its one value.
+    }); // Before anything moves: a held press must not make the answer on its
+    // way stale, nor say what is wrong in what is typed meanwhile.
+
+    if (this.saveKeys.pending()) return null; // A short field's window saves as its group does, with its one value.
 
     const target = this.editing ?? this.quick;
     if (!target) return null;
+
+    this._askFields();
+
     const missing = this.quick ? new Set() : this._missingRequired();
     if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing); // Nothing changed: Save leaves the group as it is (Save is never
     // disabled, C182 (7)).
@@ -6146,10 +6687,7 @@ class SfPropertyView extends PropertyViewElement {
       ...(confirm ? {
         confirm
       } : {})
-    }; // A press while this same save is on its way sends nothing: a double
-    // click or Enter twice is one request, and the first answer is kept.
-
-    if (this.saveKeys.pending("group.save", request)) return null;
+    };
     this.confirmation = null;
     const epoch = ++this.epoch;
 
@@ -6158,17 +6696,22 @@ class SfPropertyView extends PropertyViewElement {
       clientKey
     } = this._withClientKey("group.save", request);
 
+    const sent = new Map(this.changed);
+    const releases = this.saveKeys.releases;
     const answer = await this._raiseSave("group.save", payload, {
       stale: () => epoch !== this.epoch
     });
     if (clientKey) this.saveKeys.settle(clientKey, answer);
     if (!answer) return null;
+    const kept = this.saveKeys.releases === releases;
+    if (!kept && answer.answer !== "applied") return this._saveLetGo(answer);
     if (this._askedToConfirm(answer)) return answer;
     if (this._refusedForReason(answer)) return answer;
 
     if (answer.answer === "applied") {
-      this._resetReason();
+      const left = this._entriesSince(sent, kept);
 
+      if (kept) this._resetReason();
       this.record = answer.record ? { ...answer.record,
         revision: answer.revision ?? answer.record.revision
       } : { ...this.record,
@@ -6178,16 +6721,22 @@ class SfPropertyView extends PropertyViewElement {
       this._takeSections(this.record);
 
       const written = Object.keys(values);
-      if (this.quick) this._quickPopover(this.quick.key)?.close?.();
-      this.editing = null;
-      this.quick = null;
-      this.formEdit = null;
-      this.changed.clear();
 
-      this._clearInputs();
+      if (kept) {
+        this._keepEntries(left); // Something was entered meanwhile: the edit stays open with it.
 
-      this.errors.clear();
-      this.conflict = null;
+
+        if (!left.size) {
+          if (this.quick) this._quickPopover(this.quick.key)?.close?.();
+          this.editing = null;
+          this.quick = null;
+          this.formEdit = null;
+        } else if (this.formEdit) {
+          this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+
+          this._keepFormEntries();
+        }
+      }
 
       this._setState("ready");
 
@@ -6207,6 +6756,9 @@ class SfPropertyView extends PropertyViewElement {
       // show the newer object would be the component deciding for them.
       this.conflict = answer.message || this.conflictText;
       this.requestComponentUpdate("conflict");
+
+      this._focusSaveAgain();
+
       await this._rereadAfterConflict(answer);
       return answer;
     }
@@ -6226,13 +6778,12 @@ class SfPropertyView extends PropertyViewElement {
       if (form?.setErrors) form.setErrors({
         errors: Object.fromEntries(this.errors)
       });else this._focusErrorsAfterRender = this.errors.size > 0;
+      if (!this.errors.size) this._focusSaveAgain();
       this.requestComponentUpdate("errors");
       return answer;
     }
 
-    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this));
-
-    return answer;
+    return this._saveUnanswered(answer);
   } // A surface open all at once saves the whole object: a create makes it
   // (record.create), an edit saves every changed field as one revision
   // (record.save), port 1.12.0.
@@ -6241,6 +6792,10 @@ class SfPropertyView extends PropertyViewElement {
   async saveAll({
     confirm = null
   } = {}) {
+    if (this.saveKeys.pending()) return null;
+
+    this._askFields();
+
     const missing = this._missingRequired();
 
     if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
@@ -6265,9 +6820,7 @@ class SfPropertyView extends PropertyViewElement {
       ...(confirm ? {
         confirm
       } : {})
-    }; // A press while this same save is on its way sends nothing (as above).
-
-    if (this.saveKeys.pending(intent, request)) return null;
+    };
     this.confirmation = null;
     const epoch = ++this.epoch;
 
@@ -6276,29 +6829,34 @@ class SfPropertyView extends PropertyViewElement {
       clientKey
     } = this._withClientKey(intent, request);
 
+    const sent = new Map(this.changed);
+    const releases = this.saveKeys.releases;
     const answer = await this._raiseSave(intent, payload, {
       stale: () => epoch !== this.epoch
     });
     if (clientKey) this.saveKeys.settle(clientKey, answer);
-    if (!answer) return null; // A create is not confirmed: record.create carries no digest.
+    if (!answer) return null;
+    const kept = this.saveKeys.releases === releases;
+    if (!kept && answer.answer !== "applied") return this._saveLetGo(answer); // A create is not confirmed: record.create carries no digest.
 
     if (!creating && this._askedToConfirm(answer)) return answer;
     if (!creating && this._refusedForReason(answer)) return answer;
 
     if (answer.answer === "applied") {
-      this._resetReason();
-
       const written = Object.keys(values);
-      this.changed.clear();
 
-      this._clearInputs();
+      const left = this._entriesSince(sent, kept);
 
-      this.errors.clear();
-      this.conflict = null;
+      if (kept) {
+        this._resetReason();
 
-      if (this.editAll) {
-        this.editAll = false;
-        this.markSaved(written);
+        this._keepEntries(left); // Something was entered meanwhile: the edit stays open with it.
+
+
+        if (this.editAll) {
+          this.editAll = left.size > 0;
+          this.markSaved(written);
+        }
       }
 
       if (creating) {
@@ -6310,7 +6868,10 @@ class SfPropertyView extends PropertyViewElement {
             record_id: id,
             collection: this.collection || null
           }
-        })); // The new object is shown as any object is: read, with what
+        })); // Let go of, and another record is typed in here by now: the
+        // page is told, what is typed stays.
+
+        if (!kept && left.size) return answer; // The new object is shown as any object is: read, with what
         // this person may do with it.
 
         if (id !== null) {
@@ -6318,20 +6879,38 @@ class SfPropertyView extends PropertyViewElement {
           // (attributeChangedCallback), and read while the mode was
           // still create it asked for the empty object again, whose
           // late answer replaced the created record (no edit, no id).
+          // Closing asked for meanwhile is of this record too.
+          const leaving = this.leaving;
           this.setAttribute("mode", "auto");
           this.setAttribute("record-id", String(id));
+          this.leaving = leaving;
 
           if (answer.record) {
             this.record = answer.record;
 
-            this._takeSections(answer.record);
+            this._takeSections(answer.record); // The read record-id began is still on its way.
 
+
+            if (Array.isArray(answer.record.sections)) this._madeRecord = String(id);
             this.view = answer.record.view ?? this.view;
 
             this._setState("ready");
-          } else {
-            await this.load("created");
+          } // What was entered while the create was on its way is an
+          // unsaved edit of the new record (record-id dropped it).
+
+
+          if (left.size && this.recordId === String(id)) {
+            this._keepEntries(left);
+
+            this.editAll = true; // What this person may do with it comes with the read
+            // still on its way: without the right to edit there is
+            // nowhere to show the entry.
+
+            this._carriedOver = true;
+            this.requestComponentUpdate("editing");
           }
+
+          if (!answer.record) await this.load("created");
         }
 
         return answer;
@@ -6353,6 +6932,9 @@ class SfPropertyView extends PropertyViewElement {
       // fix of simai/ui-pro sf-view-properties 1.23.8, 316ee37).
       this.conflict = answer.message || this.conflictText;
       this.requestComponentUpdate("conflict");
+
+      this._focusSaveAgain();
+
       if (!creating) await this._rereadAfterConflict(answer);
       return answer;
     }
@@ -6361,11 +6943,28 @@ class SfPropertyView extends PropertyViewElement {
       this._takeRefusal(answer);
 
       this._focusErrorsAfterRender = this.errors.size > 0;
+      if (!this.errors.size) this._focusSaveAgain();
       this.requestComponentUpdate("errors");
       return answer;
     }
 
-    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this));
+    return this._saveUnanswered(answer);
+  } // Nothing was saved and nobody said why: the host did not answer, or it
+  // said it cannot. The words stand where a conflict's do, beside Save, and
+  // not in the line over the record: under a long form that line is out of
+  // sight, and the save looked as if nothing had been pressed. The state
+  // event carries them as before.
+
+
+  _saveUnanswered(answer) {
+    const words = answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+
+    this._setState("error", words);
+
+    this.message = "";
+    this.conflict = words;
+
+    this._focusSaveAgain();
 
     return answer;
   } // A save the host makes only once confirmed (port 1.14.0, the data view
@@ -6383,6 +6982,7 @@ class SfPropertyView extends PropertyViewElement {
   _askedToConfirm(answer) {
     const confirm = answer?.confirm;
     if (answer?.answer !== "refused" || answer.reason !== "confirm_required" || !confirm || typeof confirm.digest !== "string" || !confirm.digest) return false;
+    this.conflict = null;
     this.confirmation = {
       text: String(confirm.summary || answer.message || ""),
       digest: confirm.digest,
@@ -6430,7 +7030,7 @@ class SfPropertyView extends PropertyViewElement {
 
   get reasonHint() {
     const own = this._reasonRule?.hint;
-    return typeof own === "string" && own.trim() ? own : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonHintText", this);
+    return typeof own === "string" && own.trim() ? own : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonHintText", this);
   } // Is the field on screen in the edit: required, or opened by the person.
 
 
@@ -6447,7 +7047,7 @@ class SfPropertyView extends PropertyViewElement {
   _reasonFieldDescriptor() {
     return {
       key: REASON_KEY,
-      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonText", this),
+      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonText", this),
       propertyType: "text",
       hint: this.reasonHint,
       required: this.reasonRequired,
@@ -6531,9 +7131,9 @@ class SfPropertyView extends PropertyViewElement {
     let error = "";
 
     if (reason.length > this.reasonLimit) {
-      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(this.reasonLimit));
+      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(this.reasonLimit));
     } else if (this.reasonRequired && !reason) {
-      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, deleting ? "reasonDeleteRequiredText" : "reasonRequiredText", this);
+      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, deleting ? "reasonDeleteRequiredText" : "reasonRequiredText", this);
     }
 
     if (!error) return true;
@@ -6541,14 +7141,15 @@ class SfPropertyView extends PropertyViewElement {
     return false;
   } // The host refused for the reason (reason_required, reason_invalid):
   // nothing was written, the entries and the reason stay, its words stand
-  // under the field.
+  // under the field. A host that does not announce change-reason has no such
+  // field on screen: its words stand beside Save, as any refusal's.
 
 
   _refusedForReason(answer) {
     if (answer?.answer !== "refused" || !["reason_required", "reason_invalid"].includes(answer.reason)) return false;
-
-    this._showReasonError(answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
-
+    const words = String(answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
+    this.conflict = this.reasonOffered ? null : words;
+    if (this.reasonOffered) this._showReasonError(words);else this._focusSaveAgain();
     return true;
   }
 
@@ -6719,7 +7320,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!answer) return null;
 
     if (answer.answer !== "applied") {
-      this._setState("error", this.viewRefusalText(answer));
+      this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this) : undefined));
 
       return answer;
     }
@@ -6757,7 +7358,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!answer) return null;
 
     if (answer.answer !== "applied") {
-      this._setState("error", this.viewRefusalText(answer));
+      this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this) : undefined));
 
       return answer;
     }
@@ -6889,9 +7490,36 @@ class SfPropertyView extends PropertyViewElement {
     const view = layer?.view;
     if (!view) return false;
     return ["sections", "groups", "fields"].some(bucket => Object.keys(view[bucket] ?? {}).length > 0) || Boolean(view.head);
+  } // Arranging drops what is typed in the record, so it is asked about first, as
+  // on closing (since 1.47.1): «Сохранить» saves, «Отмена» drops, both arrange;
+  // Esc stays. A save on its way is waited for. False: not entered now.
+  // `then` runs once it is.
+
+
+  startConfiguringView(then = null) {
+    if (!this.canConfigureView) return false;
+
+    if (!this.configuring) {
+      this._commitFocusedEntry();
+
+      const way = {
+        kind: "configure",
+        then
+      };
+
+      if (this._laterFields()) {
+        this._askLeave(way);
+
+        return false;
+      }
+
+      if (this._holdLeave(way)) return false;
+    }
+
+    return this._enterConfiguring(then);
   }
 
-  startConfiguringView() {
+  _enterConfiguring(then = null) {
     if (!this.canConfigureView) return false;
     this.configuring = true;
     this.layerDirty = false;
@@ -6910,14 +7538,16 @@ class SfPropertyView extends PropertyViewElement {
 
     this._bindSectionDropTarget();
 
-    this.entryErrors = new Map();
-    this.cancelEdit();
+    this.entryErrors = new Map(); // A whole form is left without its «Отмена»: that asks the page to close.
+
+    if (this.openAll && !this.editAll && !this.quick) this._dropEntries();else this.cancelEdit();
     this.requestComponentUpdate("configuring"); // Arranging shows every group; those not read yet are read now.
 
     this._readShownGroups("started");
 
     this._focusAfterRender(['.sf-property-view-configure-top [data-action="view-profile"]', ".sf-property-view-configure-bar"]);
 
+    if (typeof then === "function") then();
     return true;
   }
 
@@ -6946,7 +7576,7 @@ class SfPropertyView extends PropertyViewElement {
 
   _focusAfterRender(selectors) {
     // What can take focus is the layer stack's one list (core.runtime 1.19.0).
-    const inside = area => (area?.matches?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.FOCUSABLE) ? area : area?.querySelector?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.FOCUSABLE)) ?? null;
+    const inside = area => (area?.matches?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.FOCUSABLE) ? area : area?.querySelector?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.FOCUSABLE)) ?? null;
 
     this.whenRendered(() => requestAnimationFrame(async () => {
       const root = this.panelContent?.() ?? this;
@@ -7611,7 +8241,7 @@ class SfPropertyView extends PropertyViewElement {
 
     const groupKey = this._newEntryKey("group");
 
-    const fieldsTitle = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "newTabGroupTitle", this);
+    const fieldsTitle = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newTabGroupTitle", this);
     const group = {
       key: groupKey,
       label: fieldsTitle,
@@ -7805,11 +8435,11 @@ class SfPropertyView extends PropertyViewElement {
       const loose = errors.find(([key]) => !key.includes(":"));
       if (loose || !errors.length) this.message = this.viewRefusalText(loose ? {
         code: loose[1]
-      } : answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
+      } : answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
       return answer;
     }
 
-    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
+    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
 
     return answer;
   } // «Сохранить для всех» (port 1.22.0 view.publish; C298, C311 (5), RC-1):
@@ -7840,11 +8470,11 @@ class SfPropertyView extends PropertyViewElement {
       if (answer.answer === "applied") {
         this._storeLayer("personal", answer.personal?.revision ?? null, null);
 
-        this.message = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewPublishedText", this);
+        this.message = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewPublishedText", this);
       } else {
         // A conflict carries both newer layers: the next publish asks with them.
         if (answer.personal) this._storeLayer("personal", answer.personal.revision ?? null, answer.personal.view ?? null);
-        this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
+        this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
       }
 
       this.layerDraft = this._layerCopy(this.viewTarget); // What «Отменить» puts back is now what everyone has.
@@ -7858,7 +8488,7 @@ class SfPropertyView extends PropertyViewElement {
       return answer;
     }
 
-    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
+    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
 
     return answer;
   } // «Закрыть для изменений» (port 1.22.0 view.lock; C298, RC-2): one setting
@@ -7896,12 +8526,12 @@ class SfPropertyView extends PropertyViewElement {
           revision: String(answer.revision)
         }
       };
-      if (answer.answer === "conflict") this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
+      if (answer.answer === "conflict") this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
       this.requestComponentUpdate("view-lock");
       return answer;
     }
 
-    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
+    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
 
     return answer;
   } // «Сохранить как моё» (C311 (5), RC-3): a personal profile from what is on
@@ -7915,7 +8545,7 @@ class SfPropertyView extends PropertyViewElement {
   saveAsMine() {
     if (!this.canSaveAsMine) return null;
     const current = this.viewProfiles.find(profile => profile.id === this.viewProfile);
-    const label = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineLabelText", this).replace("{name}", current?.label ?? "");
+    const label = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineLabelText", this).replace("{name}", current?.label ?? "");
     return this.createViewProfile(label, {
       shared: false
     });
@@ -7945,7 +8575,7 @@ class SfPropertyView extends PropertyViewElement {
     const subtitle = head.subtitle.map(key => {
       const field = this.headField(key);
       const value = this.changed?.has?.(key) ? this.changed.get(key) : field?.value;
-      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.valueText)(field, value, this.viewHost) : "";
+      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.valueText)(field, value, this.viewHost) : "";
       return text ? {
         key,
         text
@@ -7957,7 +8587,7 @@ class SfPropertyView extends PropertyViewElement {
     if (stage) {
       const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
       const option = (stage.options ?? []).find(item => String(item?.value ?? item?.id ?? item) === String(value ?? ""));
-      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_20__.valueText)(stage, stage.value, this.viewHost);
+      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.valueText)(stage, stage.value, this.viewHost);
       if (text) status = {
         key: String(stage.key),
         text,
@@ -8053,7 +8683,7 @@ class SfPropertyView extends PropertyViewElement {
     const section = this.sections[at];
     if (!section) return [];
 
-    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
     const path = `sections.${String(section.key)}`;
     const mine = !this.lockedForMe(path);
@@ -8113,7 +8743,7 @@ class SfPropertyView extends PropertyViewElement {
   openTabMenu(anchor, sectionKey) {
     const key = String(sectionKey);
     return this.openStandardMenu(anchor, {
-      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "tabMenuText", this).replace("{name}", String(this.sections.find(section => String(section.key) === key)?.label ?? key)),
+      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "tabMenuText", this).replace("{name}", String(this.sections.find(section => String(section.key) === key)?.label ?? key)),
       entries: this.tabMenuEntries(key),
       select: id => this.chooseTabEntry(key, id)
     });
@@ -8157,7 +8787,7 @@ class SfPropertyView extends PropertyViewElement {
     const key = String(fieldKey);
     const field = this.headField(key);
 
-    const word = name => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, name, this);
+    const word = name => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, name, this);
 
     const entries = [];
     const head = this.viewHead;
@@ -8219,7 +8849,7 @@ class SfPropertyView extends PropertyViewElement {
     const entries = this.fieldMenuEntries(key);
     if (!entries.length) return null;
     return this.openStandardMenu(anchor, {
-      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "fieldMenuText", this).replace("{name}", String(this.headField(key)?.label ?? key)),
+      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "fieldMenuText", this).replace("{name}", String(this.headField(key)?.label ?? key)),
       entries,
       select: id => this.chooseFieldEntry(key, id)
     });
@@ -8282,15 +8912,15 @@ class SfPropertyView extends PropertyViewElement {
       return answer;
     }
 
-    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewResetFailedText", this));
+    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewResetFailedText", this));
 
     return answer;
   }
 
 }
 
-(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__.answerActions)(SfPropertyView, _component_json__WEBPACK_IMPORTED_MODULE_3__);
-(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__.settingSetters)(SfPropertyView, _component_json__WEBPACK_IMPORTED_MODULE_3__);
+(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__.answerActions)(SfPropertyView, _component_json__WEBPACK_IMPORTED_MODULE_4__);
+(0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__.settingSetters)(SfPropertyView, _component_json__WEBPACK_IMPORTED_MODULE_4__);
 SfPropertyView.define("sf-view-properties");
 
 __webpack_async_result__();
@@ -8436,7 +9066,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CLIENT_KEY_INTENTS: () => (/* binding */ CLIENT_KEY_INTENTS),
 /* harmony export */   CLIENT_KEY_PATTERN: () => (/* binding */ CLIENT_KEY_PATTERN),
-/* harmony export */   SAVE_PENDING_HOLD: () => (/* binding */ SAVE_PENDING_HOLD),
 /* harmony export */   SaveKeys: () => (/* binding */ SaveKeys),
 /* harmony export */   clientKeyFingerprint: () => (/* binding */ clientKeyFingerprint),
 /* harmony export */   newClientKey: () => (/* binding */ newClientKey)
@@ -8464,18 +9093,18 @@ __webpack_require__.r(__webpack_exports__);
 // client key: a press again after a lost answer may come back through the
 // host's confirmation, and the owner of the data still checks the revision.
 //
-// A press while the same save is still on its way sends nothing (the busy
-// guard): a double click or Enter twice is one request. A host that never
-// answers does not hold the button for ever: after SAVE_PENDING_HOLD a press
-// goes again, with the same client key.
+// A press while a write is still on its way sends nothing, whatever was edited
+// meanwhile (the busy guard): a double click or Enter twice is one request. It
+// holds until the promise raise() gave is settled, with no clock of its own: a
+// press let through after ten seconds made a second record in a slow host. The
+// port answers every intent, and a broken connection rejects. For a host that
+// never does, the person lets go (release): Cancel, closing, another record.
 //
 // Plain functions and one small class, no rendering, so the unit test runs them
 // without a DOM.
 const CLIENT_KEY_PATTERN = /^[0-9a-f]{32}$/u; // The intents that carry a client key.
 
-const CLIENT_KEY_INTENTS = Object.freeze(["record.create", "record.save", "group.save"]); // How long a save on its way holds a press of the same save back, in ms.
-
-const SAVE_PENDING_HOLD = 10000; // The answers that say what happened. `unavailable`, a thrown host and an
+const CLIENT_KEY_INTENTS = Object.freeze(["record.create", "record.save", "group.save"]); // The answers that say what happened. `unavailable`, a thrown host and an
 // answer that never came leave the outcome unknown.
 
 const SETTLED = new Set(["applied", "conflict", "refused"]);
@@ -8511,13 +9140,14 @@ function clientKeyFingerprint(intent, payload = {}) {
 }
 class SaveKeys {
   constructor({
-    random = globalThis.crypto,
-    now = () => Date.now()
+    random = globalThis.crypto
   } = {}) {
     this.random = random;
-    this.now = now;
     this.current = null;
-    this.sending = null;
+    this.sending = null; // How many writes were let go before their answer: a write that sees
+    // it grown is no longer the one the surface waits for.
+
+    this.releases = 0;
   } // The client key for this save: the open one when the same save is sent
   // again, else a new one.
 
@@ -8546,26 +9176,35 @@ class SaveKeys {
   get open() {
     return this.current ? this.current.id : null;
   } // The busy guard, for every host edition (a 1.23.0 host gets no key, and
-  // a double click wrote twice there too). `begin` marks a save as on its
-  // way and returns the function that ends it; `pending` says whether this
-  // same save is on its way and younger than SAVE_PENDING_HOLD.
+  // a double click wrote twice there too). `begin` marks a write (a save or
+  // record.delete) as on its way and returns the function that ends it.
 
 
-  begin(intent, payload) {
+  begin(intent) {
     const mark = {
-      fingerprint: clientKeyFingerprint(intent, payload),
-      since: this.now()
+      intent: String(intent)
     };
     this.sending = mark;
     return () => {
       if (this.sending === mark) this.sending = null;
     };
+  } // Whether a write is on its way; `intent` names it, "" for none.
+
+
+  pending() {
+    return this.sending !== null;
   }
 
-  pending(intent, payload) {
+  get intent() {
+    return this.sending?.intent ?? "";
+  } // The person let go of the write on its way.
+
+
+  release() {
     if (!this.sending) return false;
-    if (this.now() - this.sending.since >= SAVE_PENDING_HOLD) return false;
-    return this.sending.fingerprint === clientKeyFingerprint(intent, payload);
+    this.sending = null;
+    this.releases += 1;
+    return true;
   }
 
 }
@@ -11258,7 +11897,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
   }}
             @sf-popover-close=${event => {
     if (event.target !== event.currentTarget) return;
-    context.component.endQuick(key);
+    if (context.component.holdQuick(key, event.detail?.reason)) event.preventDefault();else context.component.endQuick(key);
   }}>
         <button slot="trigger" type="button"
                 class="sf-property-view-field-value sf-property-view-field-open sf-property-view-quick-value min-w-0 text-start cursor-pointer"
@@ -11292,7 +11931,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
     if (event.detail?.accepted) context.component.confirmSave();else context.component.cancelConfirmation();
   }}
             ></sf-confirm>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-quick-actions">
-                <sf-button size="1/2" text=${context.saveText} data-action="quick-save"
+                <sf-button size="1/2" text=${context.saveText} data-action="quick-save" ?loading=${context.saving}
                            @click=${() => context.component.saveQuick()}></sf-button>
                 <sf-button size="1/2" appearance="ghost" scheme="on-surface" text=${context.cancelText} data-action="quick-cancel"
                            @click=${() => context.component.cancelEdit()}></sf-button>
@@ -11570,7 +12209,9 @@ function renderGroup(context, section, group) {
                          footer=${context.panel || context.sectionsLayout === 'phone' ? 'sticky' : 'static'}
                          .fields=${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.guard)([form], () => form.fields)}
                          .value=${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.guard)([form], () => form.value)}
+                         ?busy=${context.saving}
                          @sf-form-submit=${event => context.component.submitForm(event)}
+                         @sf-form-invalid=${event => context.component.formRefused(event)}
                          @sf-form-cancel=${() => context.component.cancelEdit()}
                          @sf-form-input=${event => {
       if (event.detail?.key === context.reasonKey) {
@@ -12097,6 +12738,7 @@ function renderGroupEditBar(context) {
                     size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                     text=${context.saveText}
                     data-action="save"
+                    ?loading=${context.saving}
                     @click=${() => context.component.saveGroup()}
             ></sf-button>
             <sf-button
@@ -12127,6 +12769,7 @@ function renderOpenAllBar(context) {
                     size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                     text=${creating ? context.createText : context.saveText}
                     data-action=${creating ? 'create' : 'save'}
+                    ?loading=${context.saving}
                     @click=${() => context.component.saveAll()}
             ></sf-button>
             <sf-button
@@ -12336,6 +12979,7 @@ function renderMenuControl(context) {
                 size=${context.panel ? '1/2' : context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 icon="more_horiz"
                 data-action="menu"
+                ?loading=${context.deleting}
                 aria-haspopup="menu"
                 aria-expanded="false"
                 aria-label=${context.menuLabel}
@@ -13130,6 +13774,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "9cfa361dcf18"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/answer-warning", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/answer-warning", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "d0f17721f295"
 (module) {
 
@@ -13148,6 +13799,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 (module) {
 
 module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/field-renderers", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/field-renderers", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
+/***/ "49a99d590d1a"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/field-validity", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/field-validity", 1).then(resolve, reject), { once: true })));
 
 /***/ },
 
@@ -13211,21 +13869,21 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.40.2","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string"},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.47.1","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string","cause":{"type":"string","optional":true}},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
 /***/ "99fb492b7fba"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Property view","events":{"state":{"label":"Record state"},"address-copy":{"label":"Address copied"},"favourite":{"label":"Favourite"}},"runtime":{"add-field-text":"Add a field","add-group-text":"Add an area","add-section-text":"Add a section","add-view-text":"Add a view","back-label":"Back","cancel-configuring-text":"Cancel","cancel-name-text":"Leave the name","cancel-text":"Cancel","changed-text":"Fields changed","close-label":"Close","configure-hint-narrow-text":"Drag fields between groups. Applied at once.","configure-hint-text":"Drag fields between groups and onto a section on the left. Applied at once.","configure-text":"Arrange the view","confirm-save-text":"Confirm and save","conflict-text":"The record changed; read it again","copy-link-label":"Copy link","create-text":"Create","delete-text":"Delete","delete-view-text":"Remove the view","done-configuring-text":"Save","edit-all-text":"Edit all","edit-text":"Edit","empty-record-text":"This record has nothing to show","empty-text":"not filled in","errors-text":"Errors","favourite-label":"Favourite","field-label-text":"Name","field-settings-text":"Field settings","hidden-text":"Hide","hide-rare-text":"Hide rare fields","hint-text":"Hint","history-all-text":"All events","history-changed-many-text":"changed {n} fields","history-changed-one-text":"changed «{field}»","history-create-text":"created the record","history-delete-text":"deleted the record","history-empty-text":"No changes yet","history-denied-text":"No access to the record\'s history","history-denied-hint-text":"Ask your administrator","history-failed-hint-text":"Try again","history-more-failed-text":"Could not load","history-retry-text":"Retry","history-failed-text":"The history could not be loaded","history-fields-text":"Field changes only","history-publish-text":"published the record","history-restore-text":"restored the record","history-sealed-text":"Value hidden: {fields}","history-text":"Change history","in-this-group-text":"In this area","inherited-text":"by default","keep-editing-text":"Keep editing","last-shared-view-text":"The only view everyone has","link-copied-label":"Link copied","menu-label":"More","move-down-text":"Move down","move-up-text":"Move up","new-group-title":"New area","new-section-title":"New section","new-view-text":"New view","no-match-text":"Nothing matches","open-full-label":"Open as a page","personal-layer-text":"Personal","rare-text":"rare","read-only-text":"You can only view this record","remove-field-text":"Remove from this area","remove-group-text":"Remove this area","remove-section-text":"Remove this section","rename-text":"Rename","required-error-text":"Fill in this field","reset-view-ask-text":"Reset the whole view?","reset-view-text":"Back to the shared view","save-failed-text":"The save failed","save-name-text":"Save the name","save-text":"Save","section-icon-text":"Section glyph","sections-label":"Sections","shared-layer-text":"Everyone\'s","show-rare-text":"Show rare fields","shown-text":"Shown","state-load-failed":"The record could not be read","state-loading":"Reading the record","state-port-not-connected":"The record port is not connected","state-unavailable":"The record is unavailable","unplaced-hint-text":"Fields this view does not show. Drag a field into an area or press the eye to show it.","unplaced-title":"Hidden fields","variant-text":"Look","view-conflict-text":"The view changed and was read again","view-denied-text":"You may not change this layer","view-profile-label":"View","view-reset-failed-text":"The view could not be reset","view-save-failed-text":"The view could not be saved","width-text":"Full width","view-published-text":"Saved for everyone","view-changed-text":"The view changed","save-as-mine-text":"Save as mine","save-as-mine-label-text":"{name} (mine)","publish-view-text":"Save for everyone","undo-mine-text":"Undo my edits","tab-rename-text":"Name…","tab-icon-text":"Icon…","tab-up-text":"Up","tab-down-text":"Down","tab-hide-text":"Hide the tab","tab-show-text":"Show the tab","tab-delete-text":"Delete the tab…","tab-menu-text":"Settings of the tab «{name}»","tab-hidden-text":"The tab is hidden","tabs-title":"Tabs","tabs-hint-text":"Drag by the handle to change the order","add-tab-text":"Tab","new-tab-group-title":"Fields","lock-text":"Lock for changes","unlock-text":"Unlock for changes","locked-text":"Locked by the administrator","field-menu-text":"Settings of the field «{name}»","head-subtitle-on-text":"Show in the head","head-subtitle-off-text":"Remove from the head","head-status-on-text":"As the stage in the head","head-status-off-text":"Remove the stage from the head","to-tab-text":"To the tab «{name}»","hide-field-text":"Hide «{name}»","show-field-text":"Show «{name}»","configure-personal-hint-text":"«Save» keeps it for you only. The shared view is changed by an administrator.","configure-admin-hint-text":"«Save» keeps it for you only, «Save for everyone» for everyone.","configure-required-hint-text":"This view is required. Edits stay until you leave the page.","new-field-text":"New field…","view-refused-invalid-text":"The view was not saved: its settings do not fit","view-refused-shared-denied-text":"You may not set the view for everyone","view-refused-own-text":"This is a person\'s own view, not a view for everyone","view-refused-unknown-text":"This view no longer exists","view-refused-required-text":"This card has a required view: it cannot be changed or replaced","view-refused-lock-invalid-text":"This setting cannot be locked","view-refused-head-invalid-text":"The head takes up to two fields, and the status is a field with a list of values","view-refused-icon-invalid-text":"This tab icon is unknown","own-view-text":"My view","sections-view-text":"Sections","sections-auto-text":"Auto","sections-feed-text":"Feed","sections-feed-wide-text":"Contents on the left","sections-single-text":"One section at a time","section-count-text":"{n} of {count}","section-jump-text":"Record sections: {name}, {n} of {count}","reason-text":"Reason for the change","reason-add-text":"Add a reason","reason-hint-text":"It goes into the record\'s history","reason-required-text":"Give the reason for the change","reason-delete-required-text":"Give the reason for deleting","reason-too-long-text":"Shorten the reason to {n} characters","reason-invalid-text":"The reason was not accepted: put it another way","history-reason-sealed-text":"Reason hidden","delete-question-text":"Delete the record «{record}»?","switch-unsaved-plain-text":"Save the changes?"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Property view","events":{"state":{"label":"Record state"},"address-copy":{"label":"Address copied"},"favourite":{"label":"Favourite"}},"runtime":{"add-field-text":"Add a field","add-group-text":"Add an area","add-section-text":"Add a section","add-view-text":"Add a view","back-label":"Back","cancel-configuring-text":"Cancel","cancel-name-text":"Leave the name","cancel-text":"Cancel","changed-text":"Fields changed","close-label":"Close","configure-hint-narrow-text":"Drag fields between groups. Applied at once.","configure-hint-text":"Drag fields between groups and onto a section on the left. Applied at once.","configure-text":"Arrange the view","confirm-save-text":"Confirm and save","conflict-text":"The record changed; read it again","copy-link-label":"Copy link","create-text":"Create","delete-failed-text":"The delete failed","delete-text":"Delete","delete-view-text":"Remove the view","done-configuring-text":"Save","edit-all-text":"Edit all","edit-text":"Edit","empty-record-text":"This record has nothing to show","empty-text":"not filled in","errors-text":"Errors","favourite-label":"Favourite","field-label-text":"Name","field-settings-text":"Field settings","hidden-text":"Hide","hide-rare-text":"Hide rare fields","hint-text":"Hint","history-all-text":"All events","history-changed-many-text":"changed {n} fields","history-changed-one-text":"changed «{field}»","history-create-text":"created the record","history-delete-text":"deleted the record","history-empty-text":"No changes yet","history-denied-text":"No access to the record\'s history","history-denied-hint-text":"Ask your administrator","history-failed-hint-text":"Try again","history-more-failed-text":"Could not load","history-retry-text":"Retry","history-failed-text":"The history could not be loaded","history-fields-text":"Field changes only","history-publish-text":"published the record","history-restore-text":"restored the record","history-sealed-text":"Value hidden: {fields}","history-text":"Change history","in-this-group-text":"In this area","inherited-text":"by default","keep-editing-text":"Keep editing","last-shared-view-text":"The only view everyone has","link-copied-label":"Link copied","menu-label":"More","move-down-text":"Move down","move-up-text":"Move up","new-group-title":"New area","new-section-title":"New section","new-view-text":"New view","no-match-text":"Nothing matches","open-full-label":"Open as a page","personal-layer-text":"Personal","rare-text":"rare","read-only-text":"You can only view this record","remove-field-text":"Remove from this area","remove-group-text":"Remove this area","remove-section-text":"Remove this section","rename-text":"Rename","required-error-text":"Fill in this field","reset-view-ask-text":"Reset the whole view?","reset-view-text":"Back to the shared view","save-failed-text":"The save failed","save-name-text":"Save the name","save-text":"Save","section-icon-text":"Section glyph","sections-label":"Sections","shared-layer-text":"Everyone\'s","show-rare-text":"Show rare fields","shown-text":"Shown","state-load-failed":"The record could not be read","state-loading":"Reading the record","state-port-not-connected":"The record port is not connected","state-unavailable":"The record is unavailable","unplaced-hint-text":"Fields this view does not show. Drag a field into an area or press the eye to show it.","unplaced-title":"Hidden fields","variant-text":"Look","view-conflict-text":"The view changed and was read again","view-denied-text":"You may not change this layer","view-profile-label":"View","view-reset-failed-text":"The view could not be reset","view-save-failed-text":"The view could not be saved","width-text":"Full width","view-published-text":"Saved for everyone","view-changed-text":"The view changed","save-as-mine-text":"Save as mine","save-as-mine-label-text":"{name} (mine)","publish-view-text":"Save for everyone","undo-mine-text":"Undo my edits","tab-rename-text":"Name…","tab-icon-text":"Icon…","tab-up-text":"Up","tab-down-text":"Down","tab-hide-text":"Hide the tab","tab-show-text":"Show the tab","tab-delete-text":"Delete the tab…","tab-menu-text":"Settings of the tab «{name}»","tab-hidden-text":"The tab is hidden","tabs-title":"Tabs","tabs-hint-text":"Drag by the handle to change the order","add-tab-text":"Tab","new-tab-group-title":"Fields","lock-text":"Lock for changes","unlock-text":"Unlock for changes","locked-text":"Locked by the administrator","field-menu-text":"Settings of the field «{name}»","head-subtitle-on-text":"Show in the head","head-subtitle-off-text":"Remove from the head","head-status-on-text":"As the stage in the head","head-status-off-text":"Remove the stage from the head","to-tab-text":"To the tab «{name}»","hide-field-text":"Hide «{name}»","show-field-text":"Show «{name}»","configure-personal-hint-text":"«Save» keeps it for you only. The shared view is changed by an administrator.","configure-admin-hint-text":"«Save» keeps it for you only, «Save for everyone» for everyone.","configure-required-hint-text":"This view is required. Edits stay until you leave the page.","new-field-text":"New field…","view-refused-invalid-text":"The view was not saved: its settings do not fit","view-refused-shared-denied-text":"You may not set the view for everyone","view-refused-own-text":"This is a person\'s own view, not a view for everyone","view-refused-unknown-text":"This view no longer exists","view-refused-required-text":"This card has a required view: it cannot be changed or replaced","view-refused-lock-invalid-text":"This setting cannot be locked","view-refused-head-invalid-text":"The head takes up to two fields, and the status is a field with a list of values","view-refused-icon-invalid-text":"This tab icon is unknown","own-view-text":"My view","sections-view-text":"Sections","sections-auto-text":"Auto","sections-feed-text":"Feed","sections-feed-wide-text":"Contents on the left","sections-single-text":"One section at a time","section-count-text":"{n} of {count}","section-jump-text":"Record sections: {name}, {n} of {count}","reason-text":"Reason for the change","reason-add-text":"Add a reason","reason-hint-text":"It goes into the record\'s history","reason-required-text":"Give the reason for the change","reason-delete-required-text":"Give the reason for deleting","reason-too-long-text":"Shorten the reason to {n} characters","reason-invalid-text":"The reason was not accepted: put it another way","history-reason-sealed-text":"Reason hidden","delete-question-text":"Delete the record «{record}»?","switch-unsaved-plain-text":"Save the changes?"}}');
 
 /***/ },
 
 /***/ "d614908e644f"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"title":"Запись","events":{"state":{"label":"Состояние записи"},"address-copy":{"label":"Адрес скопирован"},"favourite":{"label":"Избранное"}},"runtime":{"add-field-text":"Добавить поле","add-group-text":"Добавить область","add-section-text":"Добавить раздел","add-view-text":"Добавить вид","back-label":"Назад","cancel-configuring-text":"Отменить","cancel-name-text":"Оставить название","cancel-text":"Отмена","changed-text":"Изменено полей","close-label":"Закрыть","configure-hint-narrow-text":"Перетаскивайте поля между группами. Применяется сразу.","configure-hint-text":"Перетаскивайте поля между группами и на разделы слева. Применяется сразу.","configure-text":"Настроить вид","confirm-save-text":"Подтвердить и сохранить","conflict-text":"Запись изменилась, обновите её","copy-link-label":"Копировать ссылку","create-text":"Создать","delete-text":"Удалить","delete-view-text":"Удалить вид","done-configuring-text":"Сохранить","edit-all-text":"Изменить всё","edit-text":"Изменить","empty-record-text":"В этой записи нечего показать","empty-text":"не заполнено","errors-text":"Ошибок","favourite-label":"В избранное","field-label-text":"Название","field-settings-text":"Настройки поля","hidden-text":"Скрыть","hide-rare-text":"Скрыть редкие поля","hint-text":"Подсказка","history-all-text":"Все события","history-changed-many-text":"изменение полей: {n}","history-changed-one-text":"изменение поля «{field}»","history-create-text":"создание записи","history-delete-text":"удаление записи","history-empty-text":"Изменений пока нет","history-denied-text":"Нет доступа к истории записи","history-denied-hint-text":"Обратитесь к администратору","history-failed-hint-text":"Попробуйте ещё раз","history-more-failed-text":"Не удалось загрузить","history-retry-text":"Повторить","history-failed-text":"Историю не удалось загрузить","history-fields-text":"Только изменения полей","history-publish-text":"публикация записи","history-restore-text":"восстановление записи","history-sealed-text":"Значение скрыто: {fields}","history-text":"История изменений","in-this-group-text":"В этой области","inherited-text":"по умолчанию","keep-editing-text":"Вернуться к правке","last-shared-view-text":"Единственный общий вид","link-copied-label":"Ссылка скопирована","menu-label":"Ещё","move-down-text":"Ниже","move-up-text":"Выше","new-group-title":"Новая область","new-section-title":"Новый раздел","new-view-text":"Новый вид","no-match-text":"Ничего не найдено","open-full-label":"Открыть на всю страницу","personal-layer-text":"Персональный","rare-text":"редкое","read-only-text":"Эту запись можно только смотреть","remove-field-text":"Убрать из области","remove-group-text":"Удалить область","remove-section-text":"Удалить раздел","rename-text":"Переименовать","required-error-text":"Заполните поле","reset-view-ask-text":"Сбросить весь вид?","reset-view-text":"Вернуть общий вид","save-failed-text":"Не удалось сохранить","save-name-text":"Сохранить название","save-text":"Сохранить","section-icon-text":"Значок раздела","sections-label":"Разделы","shared-layer-text":"Для всех","show-rare-text":"Показать редкие поля","shown-text":"Показывать","state-load-failed":"Не удалось загрузить запись","state-loading":"Загрузка записи","state-port-not-connected":"Порт записи не подключён","state-unavailable":"Запись недоступна","unplaced-hint-text":"Поля, которые этот вид не показывает. Перетащите поле в группу или нажмите на глаз, чтобы показать.","unplaced-title":"Скрытые поля","variant-text":"Вид","view-conflict-text":"Вид изменился, он перезагружен","view-denied-text":"Нет права менять этот слой","view-profile-label":"Вид","view-reset-failed-text":"Не удалось сбросить вид","view-save-failed-text":"Не удалось сохранить вид","width-text":"На всю ширину","view-published-text":"Сохранено для всех","view-changed-text":"Вид изменился","save-as-mine-text":"Сохранить как моё","save-as-mine-label-text":"{name} (моё)","publish-view-text":"Сохранить для всех","undo-mine-text":"Отменить мои правки","tab-rename-text":"Название…","tab-icon-text":"Значок…","tab-up-text":"Выше","tab-down-text":"Ниже","tab-hide-text":"Скрыть вкладку","tab-show-text":"Показать вкладку","tab-delete-text":"Удалить вкладку…","tab-menu-text":"Настройки вкладки «{name}»","tab-hidden-text":"Вкладка скрыта","tabs-title":"Вкладки","tabs-hint-text":"Перетащите за ручку, чтобы поменять порядок","add-tab-text":"Вкладка","new-tab-group-title":"Поля","lock-text":"Закрыть для изменений","unlock-text":"Открыть для изменений","locked-text":"Закрыто администратором","field-menu-text":"Настройки поля «{name}»","head-subtitle-on-text":"Показать в шапке","head-subtitle-off-text":"Убрать из шапки","head-status-on-text":"Стадией в шапке","head-status-off-text":"Убрать стадию из шапки","to-tab-text":"На вкладку «{name}»","hide-field-text":"Скрыть «{name}»","show-field-text":"Показать «{name}»","configure-personal-hint-text":"«Сохранить» — только для вас. Общий вид меняет администратор.","configure-admin-hint-text":"«Сохранить» — только для вас, «Сохранить для всех» — для всех.","configure-required-hint-text":"Вид обязательный. Правки видны до ухода со страницы.","new-field-text":"Новое поле…","view-refused-invalid-text":"Вид не сохранён: настройки не подходят","view-refused-shared-denied-text":"Нет права настраивать вид для всех","view-refused-own-text":"Это личный вид, а не вид для всех","view-refused-unknown-text":"Такого вида больше нет","view-refused-required-text":"У этой карточки обязательный вид: его нельзя менять или заменить","view-refused-lock-invalid-text":"Эту настройку нельзя закрыть","view-refused-head-invalid-text":"В заголовке не больше двух полей, а статус — поле со списком значений","view-refused-icon-invalid-text":"Неизвестный значок вкладки","own-view-text":"Мой вид","sections-view-text":"Разделы","sections-auto-text":"Авто","sections-feed-text":"Лента","sections-feed-wide-text":"Оглавление слева","sections-single-text":"Один раздел на экране","section-count-text":"{n} из {count}","section-jump-text":"Разделы записи: {name}, {n} из {count}","reason-text":"Причина изменения","reason-add-text":"Указать причину","reason-hint-text":"Попадёт в историю записи","reason-required-text":"Укажите причину изменения","reason-delete-required-text":"Укажите причину удаления","reason-too-long-text":"Сократите причину до {n} знаков","reason-invalid-text":"Причину не приняли: опишите её иначе","history-reason-sealed-text":"Причина скрыта","delete-question-text":"Удалить запись «{record}»?","switch-unsaved-plain-text":"Сохранить изменения?"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"title":"Запись","events":{"state":{"label":"Состояние записи"},"address-copy":{"label":"Адрес скопирован"},"favourite":{"label":"Избранное"}},"runtime":{"add-field-text":"Добавить поле","add-group-text":"Добавить область","add-section-text":"Добавить раздел","add-view-text":"Добавить вид","back-label":"Назад","cancel-configuring-text":"Отменить","cancel-name-text":"Оставить название","cancel-text":"Отмена","changed-text":"Изменено полей","close-label":"Закрыть","configure-hint-narrow-text":"Перетаскивайте поля между группами. Применяется сразу.","configure-hint-text":"Перетаскивайте поля между группами и на разделы слева. Применяется сразу.","configure-text":"Настроить вид","confirm-save-text":"Подтвердить и сохранить","conflict-text":"Запись изменилась, обновите её","copy-link-label":"Копировать ссылку","create-text":"Создать","delete-failed-text":"Не удалось удалить","delete-text":"Удалить","delete-view-text":"Удалить вид","done-configuring-text":"Сохранить","edit-all-text":"Изменить всё","edit-text":"Изменить","empty-record-text":"В этой записи нечего показать","empty-text":"не заполнено","errors-text":"Ошибок","favourite-label":"В избранное","field-label-text":"Название","field-settings-text":"Настройки поля","hidden-text":"Скрыть","hide-rare-text":"Скрыть редкие поля","hint-text":"Подсказка","history-all-text":"Все события","history-changed-many-text":"изменение полей: {n}","history-changed-one-text":"изменение поля «{field}»","history-create-text":"создание записи","history-delete-text":"удаление записи","history-empty-text":"Изменений пока нет","history-denied-text":"Нет доступа к истории записи","history-denied-hint-text":"Обратитесь к администратору","history-failed-hint-text":"Попробуйте ещё раз","history-more-failed-text":"Не удалось загрузить","history-retry-text":"Повторить","history-failed-text":"Историю не удалось загрузить","history-fields-text":"Только изменения полей","history-publish-text":"публикация записи","history-restore-text":"восстановление записи","history-sealed-text":"Значение скрыто: {fields}","history-text":"История изменений","in-this-group-text":"В этой области","inherited-text":"по умолчанию","keep-editing-text":"Вернуться к правке","last-shared-view-text":"Единственный общий вид","link-copied-label":"Ссылка скопирована","menu-label":"Ещё","move-down-text":"Ниже","move-up-text":"Выше","new-group-title":"Новая область","new-section-title":"Новый раздел","new-view-text":"Новый вид","no-match-text":"Ничего не найдено","open-full-label":"Открыть на всю страницу","personal-layer-text":"Персональный","rare-text":"редкое","read-only-text":"Эту запись можно только смотреть","remove-field-text":"Убрать из области","remove-group-text":"Удалить область","remove-section-text":"Удалить раздел","rename-text":"Переименовать","required-error-text":"Заполните поле","reset-view-ask-text":"Сбросить весь вид?","reset-view-text":"Вернуть общий вид","save-failed-text":"Не удалось сохранить","save-name-text":"Сохранить название","save-text":"Сохранить","section-icon-text":"Значок раздела","sections-label":"Разделы","shared-layer-text":"Для всех","show-rare-text":"Показать редкие поля","shown-text":"Показывать","state-load-failed":"Не удалось загрузить запись","state-loading":"Загрузка записи","state-port-not-connected":"Порт записи не подключён","state-unavailable":"Запись недоступна","unplaced-hint-text":"Поля, которые этот вид не показывает. Перетащите поле в группу или нажмите на глаз, чтобы показать.","unplaced-title":"Скрытые поля","variant-text":"Вид","view-conflict-text":"Вид изменился, он перезагружен","view-denied-text":"Нет права менять этот слой","view-profile-label":"Вид","view-reset-failed-text":"Не удалось сбросить вид","view-save-failed-text":"Не удалось сохранить вид","width-text":"На всю ширину","view-published-text":"Сохранено для всех","view-changed-text":"Вид изменился","save-as-mine-text":"Сохранить как моё","save-as-mine-label-text":"{name} (моё)","publish-view-text":"Сохранить для всех","undo-mine-text":"Отменить мои правки","tab-rename-text":"Название…","tab-icon-text":"Значок…","tab-up-text":"Выше","tab-down-text":"Ниже","tab-hide-text":"Скрыть вкладку","tab-show-text":"Показать вкладку","tab-delete-text":"Удалить вкладку…","tab-menu-text":"Настройки вкладки «{name}»","tab-hidden-text":"Вкладка скрыта","tabs-title":"Вкладки","tabs-hint-text":"Перетащите за ручку, чтобы поменять порядок","add-tab-text":"Вкладка","new-tab-group-title":"Поля","lock-text":"Закрыть для изменений","unlock-text":"Открыть для изменений","locked-text":"Закрыто администратором","field-menu-text":"Настройки поля «{name}»","head-subtitle-on-text":"Показать в шапке","head-subtitle-off-text":"Убрать из шапки","head-status-on-text":"Стадией в шапке","head-status-off-text":"Убрать стадию из шапки","to-tab-text":"На вкладку «{name}»","hide-field-text":"Скрыть «{name}»","show-field-text":"Показать «{name}»","configure-personal-hint-text":"«Сохранить» — только для вас. Общий вид меняет администратор.","configure-admin-hint-text":"«Сохранить» — только для вас, «Сохранить для всех» — для всех.","configure-required-hint-text":"Вид обязательный. Правки видны до ухода со страницы.","new-field-text":"Новое поле…","view-refused-invalid-text":"Вид не сохранён: настройки не подходят","view-refused-shared-denied-text":"Нет права настраивать вид для всех","view-refused-own-text":"Это личный вид, а не вид для всех","view-refused-unknown-text":"Такого вида больше нет","view-refused-required-text":"У этой карточки обязательный вид: его нельзя менять или заменить","view-refused-lock-invalid-text":"Эту настройку нельзя закрыть","view-refused-head-invalid-text":"В заголовке не больше двух полей, а статус — поле со списком значений","view-refused-icon-invalid-text":"Неизвестный значок вкладки","own-view-text":"Мой вид","sections-view-text":"Разделы","sections-auto-text":"Авто","sections-feed-text":"Лента","sections-feed-wide-text":"Оглавление слева","sections-single-text":"Один раздел на экране","section-count-text":"{n} из {count}","section-jump-text":"Разделы записи: {name}, {n} из {count}","reason-text":"Причина изменения","reason-add-text":"Указать причину","reason-hint-text":"Попадёт в историю записи","reason-required-text":"Укажите причину изменения","reason-delete-required-text":"Укажите причину удаления","reason-too-long-text":"Сократите причину до {n} знаков","reason-invalid-text":"Причину не приняли: опишите её иначе","history-reason-sealed-text":"Причина скрыта","delete-question-text":"Удалить запись «{record}»?","switch-unsaved-plain-text":"Сохранить изменения?"}}');
 
 /***/ }
 

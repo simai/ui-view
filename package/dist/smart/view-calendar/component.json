@@ -2,8 +2,15 @@
   "$comment": "sf-view-calendar, standard simai.smart-component 1.4 (vocabulary 1.1.5): the calendar layout of the view set (owner decision C307, after the board and the cards, C298). Study: ui-control control/research/2026-11-18-calendar-view. Modes month, week, day and list; the month and time grids are the calendar's own; the bar, menus, toasts, the «Перенести на…» window and the event fields are SIMAI Framework parts.",
   "id": "smart.view-calendar",
   "tag": "sf-view-calendar",
-  "version": "1.3.5",
+  "version": "1.4.0",
   "x-history": [
+    {
+      "version": "1.4.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-24",
+      "consumer": "New property emptyContext ({kind: no-access|error, message?, refused?, hint?}): the days give way to the reason, as sf-view-table and sf-view-cards say it; empty, the records are drawn as before. New event refresh, «Повторить» after a failed load. sf-view gives and hears both; a page that uses the element alone need not.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.3.5",
       "kind": "patch",
@@ -236,6 +243,11 @@
       "type": "string",
       "default": "",
       "summary": "The record open in the record card (C305): its event is marked."
+    },
+    "empty-context": {
+      "type": "object",
+      "default": {},
+      "summary": "What stands in place of the records, as sf-view knows it: {kind: no-access|error, message?}, an error the host refused also {refused: true, hint}; drawn by sf-empty-state. Empty: the records."
     }
   },
   "values": {},
@@ -304,6 +316,11 @@
       },
       "own-verb": true,
       "summary": "A host action chosen on the selection in the bulk bar."
+    },
+    "refresh": {
+      "carries": {},
+      "own-verb": true,
+      "summary": "«Повторить» after a failed load (not after a refused query)."
     }
   },
   "actions": {
@@ -437,6 +454,13 @@
       "lazy": true,
       "$comment": [
         "A refused move."
+      ]
+    },
+    {
+      "name": "cl-empty-state",
+      "lazy": true,
+      "$comment": [
+        "A refused query, a failed load."
       ]
     },
     {
@@ -780,6 +804,13 @@
           "to": "1.3.5",
           "changes": [
             "view 1.24.0: over the SIMAI Framework pair ui-1528362d8563 (ui-source b11f57eed, core.runtime 1.76.0); provenance of src/smart/field-renderers/index.js."
+          ]
+        },
+        {
+          "from": "1.3.5",
+          "to": "1.4.0",
+          "changes": [
+            "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
           ]
         }
       ]

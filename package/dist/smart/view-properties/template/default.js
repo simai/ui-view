@@ -455,7 +455,8 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
             }}
             @sf-popover-close=${(event) => {
                 if (event.target !== event.currentTarget) return;
-                context.component.endQuick(key);
+                if (context.component.holdQuick(key, event.detail?.reason)) event.preventDefault();
+                else context.component.endQuick(key);
             }}>
         <button slot="trigger" type="button"
                 class="sf-property-view-field-value sf-property-view-field-open sf-property-view-quick-value min-w-0 text-start cursor-pointer"
@@ -488,7 +489,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                         else context.component.cancelConfirmation();
                     }}
             ></sf-confirm>` : html`<div class="sf-property-view-quick-actions">
-                <sf-button size="1/2" text=${context.saveText} data-action="quick-save"
+                <sf-button size="1/2" text=${context.saveText} data-action="quick-save" ?loading=${context.saving}
                            @click=${() => context.component.saveQuick()}></sf-button>
                 <sf-button size="1/2" appearance="ghost" scheme="on-surface" text=${context.cancelText} data-action="quick-cancel"
                            @click=${() => context.component.cancelEdit()}></sf-button>
@@ -789,7 +790,9 @@ function renderGroup(context, section, group) {
                          footer=${context.panel || context.sectionsLayout === 'phone' ? 'sticky' : 'static'}
                          .fields=${guard([form], () => form.fields)}
                          .value=${guard([form], () => form.value)}
+                         ?busy=${context.saving}
                          @sf-form-submit=${(event) => context.component.submitForm(event)}
+                         @sf-form-invalid=${(event) => context.component.formRefused(event)}
                          @sf-form-cancel=${() => context.component.cancelEdit()}
                          @sf-form-input=${(event) => {
                              if (event.detail?.key === context.reasonKey) {
@@ -1330,6 +1333,7 @@ function renderGroupEditBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${context.saveText}
                     data-action="save"
+                    ?loading=${context.saving}
                     @click=${() => context.component.saveGroup()}
             ></sf-button>
             <sf-button
@@ -1364,6 +1368,7 @@ function renderOpenAllBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${creating ? context.createText : context.saveText}
                     data-action=${creating ? 'create' : 'save'}
+                    ?loading=${context.saving}
                     @click=${() => context.component.saveAll()}
             ></sf-button>
             <sf-button
@@ -1580,6 +1585,7 @@ function renderMenuControl(context) {
                 size=${context.panel ? '1/2' : (context.controlSize ?? nothing)}
                 icon="more_horiz"
                 data-action="menu"
+                ?loading=${context.deleting}
                 aria-haspopup="menu"
                 aria-expanded="false"
                 aria-label=${context.menuLabel}

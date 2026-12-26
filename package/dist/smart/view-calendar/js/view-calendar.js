@@ -107,6 +107,7 @@ class SfViewCalendar extends CalendarElement {
     this._options = null;
     this._rules = null;
     this._actions = [];
+    this._empty = null;
     this._selected = new Set();
     this._current = ""; // id -> {before, after, how}: a move shown and not yet settled.
 
@@ -123,7 +124,7 @@ class SfViewCalendar extends CalendarElement {
     this._pick = null;
     this._uid = `sf-view-calendar-${++calendars}`;
 
-    for (const name of ["records", "undated", "fields", "options", "rules", "actions", "selected", "current"]) {
+    for (const name of ["records", "undated", "fields", "options", "rules", "actions", "selected", "current", "emptyContext"]) {
       if (!own(this, name)) continue;
       const early = this[name];
       delete this[name];
@@ -231,6 +232,20 @@ class SfViewCalendar extends CalendarElement {
   set current(value) {
     this._current = value === null || value === undefined ? "" : String(value);
     this.requestComponentUpdate("current");
+  }
+  /** What stands in place of the records, as sf-view knows it: {kind: no-access|error, message?}; an error the host refused also {refused: true, hint}: no «Повторить». Empty: the records. */
+
+
+  get emptyContext() {
+    return this._empty;
+  }
+
+  set emptyContext(value) {
+    this._empty = value && typeof value === "object" && value.kind ? { ...value
+    } : null; // The hours come back scrolled to the first event, as on a new period.
+
+    if (this._empty) this._scrolledFor = null;
+    this.requestComponentUpdate("empty");
   }
 
   get calendarOptions() {
@@ -594,6 +609,7 @@ class SfViewCalendar extends CalendarElement {
       dragging: Boolean(this._drag?.active),
       truncated: this.getProp("truncated") === true || this.records.length > _js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.RECORDS_MAX,
       message: this._message,
+      empty: this._empty,
       selectable: this.getProp("selectable") !== false,
       creatable: this.getProp("creatable") === true,
       movable: this.getProp("movable") !== false,
@@ -650,6 +666,13 @@ class SfViewCalendar extends CalendarElement {
       signal
     });
     this.addEventListener("sf-bulk-actions-action", event => this._onBulkAction(event), {
+      signal
+    });
+    this.addEventListener("sf-empty-state-action", event => {
+      if (event.detail?.id !== "retry") return;
+      event.stopPropagation();
+      this.sfEmit("refresh", {});
+    }, {
       signal
     });
     this.addEventListener("sf-bulk-actions-clear", () => this.clearSelection(), {
@@ -3178,7 +3201,7 @@ function renderBar_(context) {
     value: mode,
     label: component.word(`mode-${mode === "week" && context.phone ? "three" : mode}`)
   }));
-  const undated = context.options.undated !== "none" && !context.phone;
+  const undated = context.options.undated !== "none" && !context.phone && !context.empty;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__bar">
         <sf-button-icon size=${context.size} appearance="ghost" scheme="on-surface-variant" icon="chevron_left" data-page="-1"
                         aria-label=${component.word("previous-text")} tooltip=${component.word("previous-text")}></sf-button-icon>
@@ -3193,6 +3216,19 @@ function renderBar_(context) {
     count: context.undatedTotal
   })} aria-pressed=${context.undatedOpen ? "true" : "false"}></sf-button>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
     </div>`;
+} // In place of the records (sf-view's emptyContext): the host refused the query,
+// or the load failed, in the words the table and the
+// cards say. Only a failure offers «Повторить».
+
+
+function renderBrick(context) {
+  const state = context.empty;
+  const refused = state.kind === "error" && state.refused === true;
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__state">
+        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} heading=${refused && state.message ? state.message : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        text=${(refused ? state.hint : state.message) || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        .actions=${state.kind === "error" && !refused ? null : []}></sf-empty-state>
+    </div>`;
 }
 
 function renderViewCalendarTemplate(context) {
@@ -3202,14 +3238,14 @@ function renderViewCalendarTemplate(context) {
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-view-calendar" data-size=${context.size} data-mode=${mode} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} role="region" aria-label=${context.label}>
-            ${renderBar_(context)}
-            ${context.truncated ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__note" data-truncated>${context.component.word("truncated-text")}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${context.empty?.kind === "no-access" ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : renderBar_(context)}
+            ${context.empty ? renderBrick(context) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${context.truncated ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__note" data-truncated>${context.component.word("truncated-text")}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             <div class="sf-view-calendar__body">
                 <div class="sf-view-calendar__main">${body}</div>
                 ${context.undatedOpen ? renderUndated(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </div>
             ${selecting ? renderBulk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${context.pick ? renderPick(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${context.pick ? renderPick(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}`}
             <div class="sf-view-calendar__live" role="status" aria-live="polite">${context.message}</div>
         </div>`;
 }
@@ -3258,7 +3294,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "64dcad8f4d7f"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-calendar","tag":"sf-view-calendar","version":"1.3.5","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"mode":{"type":"enum","values":["month","week","day","list"],"optional":true},"date":{"type":"string","default":""},"time-zone":{"type":"string","default":""},"week-start":{"type":"number","optional":true,"integer":true,"min":0,"max":7},"locale":{"type":"string","default":""},"now":{"type":"string","default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"truncated":{"type":"boolean","default":false},"undated-total":{"type":"number","optional":true,"integer":true,"min":0},"undated-open":{"type":"boolean","default":false},"records":{"type":"list","default":[]},"undated":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"timeZone":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"rules":{"type":"list","default":[]},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"current":{"type":"string","default":""}},"values":{},"events":{"move":{"carries":{"id":"id","patch":"object","from":"object","revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"date":"string","time":{"type":"string","optional":true},"field":"string"},"own-verb":true},"range":{"carries":{"from":"string","to":"string","mode":"string","window":"object","context":"object"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"mode":"string","undated_open":"boolean"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"set-mode":{"with":{"mode":"string"}},"go-to":{"with":{"day":"string"}},"focus-record":{"with":{"id":"id"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-calendar-gap":{"type":"length","state":"default"},"--sf-view-calendar-line":{"type":"color","state":"default"},"--sf-view-calendar-day-background":{"type":"color","state":"default"},"--sf-view-calendar-out-background":{"type":"color","state":"default"},"--sf-view-calendar-refused-opacity":{"type":"number","state":"default"},"--sf-view-calendar-hour":{"type":"length","state":"default"},"--sf-view-calendar-per-day":{"type":"number","state":"default"},"--sf-view-calendar-undated-width":{"type":"length","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-calendar","tag":"sf-view-calendar","version":"1.4.0","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"mode":{"type":"enum","values":["month","week","day","list"],"optional":true},"date":{"type":"string","default":""},"time-zone":{"type":"string","default":""},"week-start":{"type":"number","optional":true,"integer":true,"min":0,"max":7},"locale":{"type":"string","default":""},"now":{"type":"string","default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"truncated":{"type":"boolean","default":false},"undated-total":{"type":"number","optional":true,"integer":true,"min":0},"undated-open":{"type":"boolean","default":false},"records":{"type":"list","default":[]},"undated":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"timeZone":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"rules":{"type":"list","default":[]},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","patch":"object","from":"object","revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"date":"string","time":{"type":"string","optional":true},"field":"string"},"own-verb":true},"range":{"carries":{"from":"string","to":"string","mode":"string","window":"object","context":"object"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"mode":"string","undated_open":"boolean"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"set-mode":{"with":{"mode":"string"}},"go-to":{"with":{"day":"string"}},"focus-record":{"with":{"id":"id"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-calendar-gap":{"type":"length","state":"default"},"--sf-view-calendar-line":{"type":"color","state":"default"},"--sf-view-calendar-day-background":{"type":"color","state":"default"},"--sf-view-calendar-out-background":{"type":"color","state":"default"},"--sf-view-calendar-refused-opacity":{"type":"number","state":"default"},"--sf-view-calendar-hour":{"type":"length","state":"default"},"--sf-view-calendar-per-day":{"type":"number","state":"default"},"--sf-view-calendar-undated-width":{"type":"length","state":"default"}}}');
 
 /***/ },
 

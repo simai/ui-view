@@ -2,8 +2,15 @@
   "$comment": "sf-view-flow, standard simai.smart-component 1.4 (vocabulary 1.1.5): properties as a block in a flow. Design: ui-view docs/design/sf-view-flow.md. The confirm surface (SIMAI Framework helpers/confirm-surface.js) gives the states, the expiry, the answer and expired events and the actions open, answer, confirm and cancel; the field values are sf-view-properties' js/field-value.js over the Framework field renderers.",
   "id": "smart.view-flow",
   "tag": "sf-view-flow",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "x-history": [
+    {
+      "version": "1.5.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-24",
+      "consumer": "A host may get fewer answers to refuse: sf-view-flow-answer is not sent while a drawn field refuses what is typed (its control's validity: bounds, step, length, a date sf-input-date 1.19.0 does not take). The block says invalid-text, the field its own words, and the focus goes there, as for a masked text. A host's own value nobody touched, an empty field and a control without validity stop nothing new.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.4.2",
       "kind": "patch",
@@ -837,6 +844,13 @@
           "to": "1.4.2",
           "changes": [
             "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error."
+          ]
+        },
+        {
+          "from": "1.4.2",
+          "to": "1.5.0",
+          "changes": [
+            "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields."
           ]
         }
       ]

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.45.8",
+  "version": "1.46.5",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3230,6 +3230,55 @@
         "changes": [
           "index.js emptyBrick. Contract test and probe view-refusal-no-retry (new)."
         ]
+      },
+      {
+        "from": "1.45.8",
+        "to": "1.45.9",
+        "changes": [
+          "index.js rowMenuHasUse(props, row), rowOffersActions, rowMarkupCell. Contract test and probe row-menu-button (new)."
+        ]
+      },
+      {
+        "from": "1.45.9",
+        "to": "1.46.0",
+        "changes": [
+          "view-common/field-validity.js fieldRefusal; index.js openCellPopover. Contract test and probe save-asks-fields."
+        ]
+      },
+      {
+        "from": "1.46.0",
+        "to": "1.46.1",
+        "changes": [
+          "index.js cellText, openCellPopover. Contract test table-money-cell, probe save-asks-fields."
+        ]
+      },
+      {
+        "from": "1.46.1",
+        "to": "1.46.2",
+        "changes": [
+          "index.js openReferenceFromCell; js/templates/default.js: data-key on the title and the values of a list row. Contract test view-list-reference, probe view-reference-refused at 390."
+        ]
+      },
+      {
+        "from": "1.46.2",
+        "to": "1.46.3",
+        "changes": [
+          "default.js renderListToolbar: «Создать» and the view's actions are one group; default.css gives it the toolbar's 1/3. Contract test table-list-toolbar-actions, probe view-list-phone."
+        ]
+      },
+      {
+        "from": "1.46.3",
+        "to": "1.46.4",
+        "changes": [
+          "default.css: .sf-table-list-value .sf-table-cell-values wraps with the gaps of the Framework's row of tags; the table's flex: none no longer reaches inside a value of the list. Contract test table-list-values-wrap, probe view-list-phone."
+        ]
+      },
+      {
+        "from": "1.46.4",
+        "to": "1.46.5",
+        "changes": [
+          "index.js _emitTemplateChange tells sf-view whether marks or a name changed; _showTemplate; _leftTemplateKey. Contract test and probe view-choice-writes-nothing."
+        ]
       }
     ]
   },
@@ -3239,15 +3288,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "7ee625745059104c57cb5463f9b52a6350e8dc2950f4e297adb51a2aa6e58f1e"
+        "sha256": "abe274333d74ee05e64b32960b0b34238fe62f2b7ad360d54faec7278ee58165"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "d697224018237e0111a61ead0b82175df75d8f655563e882a0e59d203b2b4f7a"
+        "sha256": "21e74a7e39d5b59c6f64f61eedecf617e1399b03d548a6d673b770769105de9e"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "d3e98b9a4496aeee47b7f6fdf92f5662e04b93850810898c48701e8e221526b5"
+        "sha256": "c065c1455a29ce5a4f144940983ee0c492fc0742a5604de1517e1c8801323cb8"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
@@ -3259,7 +3308,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "46e930d140326158fc4cd1c09c3d171e64128e5fe9151d8eb15c3b1bc17eb025"
+        "sha256": "2747ee8d4fca8e4345eb3b5f241f918f50549d8d93c62d2665d8b077605d49ec"
       },
       {
         "path": "src/smart/pagination/index.js",

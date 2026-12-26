@@ -96,6 +96,7 @@ class SfViewBoard extends BoardElement {
     this._options = null;
     this._moves = null;
     this._actions = [];
+    this._empty = null;
     this._selected = new Set(); // S-A 4 (VL-87): the choosing mode a long press or «Выбрать» enters --
     // boxes on every card, a tap marks a card -- until «Готово» or ×.
 
@@ -117,7 +118,7 @@ class SfViewBoard extends BoardElement {
     this._active = null;
     this._uid = `sf-view-board-${++boards}`;
 
-    for (const name of ["lanes", "fields", "options", "moves", "actions", "selected"]) {
+    for (const name of ["lanes", "fields", "options", "moves", "actions", "selected", "emptyContext"]) {
       if (!own(this, name)) continue;
       const early = this[name];
       delete this[name];
@@ -144,11 +145,11 @@ class SfViewBoard extends BoardElement {
 
   set lanes(value) {
     this._answered = Array.isArray(value) ? copy(value) : []; // A move still on its way keeps its card where it was put.
+    // No lanes at all (a refused query) take none back.
 
-    for (const [id, move] of this._pending) this._place(id, move.from, move.to, move.index, {
+    if (this._answered.length) for (const [id, move] of this._pending) this._place(id, move.from, move.to, move.index, {
       count: false
     });
-
     this.requestComponentUpdate("lanes");
   }
   /** The field descriptors (sf-view's columns): the lane field and the card fields. */
@@ -208,6 +209,18 @@ class SfViewBoard extends BoardElement {
   set selected(value) {
     this._selected = new Set((Array.isArray(value) ? value : []).map(String));
     this.requestComponentUpdate("selected");
+  }
+  /** What stands in place of the records, as sf-view knows it: {kind: no-access|error, message?}; an error the host refused also {refused: true, hint}: no «Повторить». Empty: the records. */
+
+
+  get emptyContext() {
+    return this._empty;
+  }
+
+  set emptyContext(value) {
+    this._empty = value && typeof value === "object" && value.kind ? { ...value
+    } : null;
+    this.requestComponentUpdate("empty");
   }
 
   get boardOptions() {
@@ -365,6 +378,7 @@ class SfViewBoard extends BoardElement {
       loadingLanes: this._loading,
       dragging: this._held !== null,
       message: this._message,
+      empty: this._empty,
       phone: this._phone,
       phoneIndex: this._phoneIndex,
       selectable: this.getProp("selectable") !== false,
@@ -425,6 +439,13 @@ class SfViewBoard extends BoardElement {
       signal
     });
     this.addEventListener("sf-bulk-actions-action", event => this._onBulkAction(event), {
+      signal
+    });
+    this.addEventListener("sf-empty-state-action", event => {
+      if (event.detail?.id !== "retry") return;
+      event.stopPropagation();
+      this.sfEmit("refresh", {});
+    }, {
       signal
     });
     this.addEventListener("sf-bulk-actions-clear", () => this.clearSelection(), {
@@ -1829,6 +1850,19 @@ function renderBulk(context) {
             <sf-button-icon size=${context.size} appearance="ghost" scheme="on-surface-variant" icon="close"
                             data-clear aria-label=${component.word("clear-text")} tooltip=${component.word("clear-text")}></sf-button-icon>
         </div>`;
+} // In place of the records (sf-view's emptyContext): the host refused the query,
+// or the load failed, in the words the table and the
+// cards say. Only a failure offers «Повторить».
+
+
+function renderBrick(context) {
+  const state = context.empty;
+  const refused = state.kind === "error" && state.refused === true;
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-board__state">
+        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} heading=${refused && state.message ? state.message : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        text=${(refused ? state.hint : state.message) || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        .actions=${state.kind === "error" && !refused ? null : []}></sf-empty-state>
+    </div>`;
 }
 
 function renderViewBoardTemplate(context) {
@@ -1836,7 +1870,7 @@ function renderViewBoardTemplate(context) {
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-view-board" data-size=${context.size} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} ?data-selecting=${context.choosing}>
-            ${context.phone ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
+            ${context.empty ? renderBrick(context) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${context.phone ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
                     aria-label=${component(context).word("lanes-label")} active-index=${String(context.phoneIndex)}
                     items=${JSON.stringify(lanes.map(lane => ({
     id: lane.value,
@@ -1847,9 +1881,9 @@ function renderViewBoardTemplate(context) {
                         aria-pressed=${context.choosing ? "true" : "false"}></sf-button>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             <div class="sf-view-board__lanes" role="region" aria-label=${context.label}>
                 ${lanes.map((lane, index) => renderLane(context, lane, index))}
-            </div>
+            </div>`}
             <div class="sf-view-board__live" role="status" aria-live="polite">${context.message}</div>
-            ${context.selectable && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${context.selectable && !context.empty && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>`;
 }
 
@@ -1908,7 +1942,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "6169da476610"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-board","tag":"sf-view-board","version":"1.5.5","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"order-field":{"type":"string","default":""},"sort-active":{"type":"boolean","default":false},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"lanes":{"type":"list","default":[],"of":{"value":"string","label":{"type":"string","optional":true},"total":{"type":"number","optional":true},"totals":{"type":"object","optional":true},"records":"list","cursor":{"type":"any","nullable":true,"optional":true}}},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"moves":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"sums-pending":{"type":"boolean","default":false}},"values":{},"events":{"move":{"carries":{"id":"id","field":"string","from":"string","to":"string","before":{"type":"id","nullable":true},"revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"field":"string","value":"string"},"own-verb":true},"more":{"carries":{"lane":"string","cursor":{"type":"any","nullable":true},"offset":"number"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"collapsed":"list","hidden":"list","order":"list"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"append-lane":{"with":{"lane":"string","records":"list","cursor":{"type":"any","nullable":true},"total":"number"}},"set-lane-totals":{"with":{"lanes":"list"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-board-lane-width":{"type":"length","state":"default"},"--sf-view-board-gap":{"type":"length","state":"default"},"--sf-view-board-lane-background":{"type":"color","state":"default"},"--sf-view-board-lane-radius":{"type":"length","state":"default"},"--sf-view-board-refused-opacity":{"type":"number","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-board","tag":"sf-view-board","version":"1.6.0","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"order-field":{"type":"string","default":""},"sort-active":{"type":"boolean","default":false},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"lanes":{"type":"list","default":[],"of":{"value":"string","label":{"type":"string","optional":true},"total":{"type":"number","optional":true},"totals":{"type":"object","optional":true},"records":"list","cursor":{"type":"any","nullable":true,"optional":true}}},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"moves":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"sums-pending":{"type":"boolean","default":false},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","field":"string","from":"string","to":"string","before":{"type":"id","nullable":true},"revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"field":"string","value":"string"},"own-verb":true},"more":{"carries":{"lane":"string","cursor":{"type":"any","nullable":true},"offset":"number"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"collapsed":"list","hidden":"list","order":"list"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"append-lane":{"with":{"lane":"string","records":"list","cursor":{"type":"any","nullable":true},"total":"number"}},"set-lane-totals":{"with":{"lanes":"list"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-board-lane-width":{"type":"length","state":"default"},"--sf-view-board-gap":{"type":"length","state":"default"},"--sf-view-board-lane-background":{"type":"color","state":"default"},"--sf-view-board-lane-radius":{"type":"length","state":"default"},"--sf-view-board-refused-opacity":{"type":"number","state":"default"}}}');
 
 /***/ },
 

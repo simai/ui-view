@@ -308,8 +308,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("d3818183b14c");
 /* harmony import */ var _core_js_roving_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("557c99eb8f3a");
 /* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__("15cc710b6cd3");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_5__, _js_templates_default__WEBPACK_IMPORTED_MODULE_6__, _view_common_option_badge_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_field_html_js__WEBPACK_IMPORTED_MODULE_9__, lit__WEBPACK_IMPORTED_MODULE_10__, lit_directives_ref_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_12__, _core_js_position_js__WEBPACK_IMPORTED_MODULE_15__, _core_js_open_surface_mark_js__WEBPACK_IMPORTED_MODULE_16__, _core_js_layer_stack_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_19__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_5__, _js_templates_default__WEBPACK_IMPORTED_MODULE_6__, _view_common_option_badge_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_field_html_js__WEBPACK_IMPORTED_MODULE_9__, lit__WEBPACK_IMPORTED_MODULE_10__, lit_directives_ref_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_12__, _core_js_position_js__WEBPACK_IMPORTED_MODULE_15__, _core_js_open_surface_mark_js__WEBPACK_IMPORTED_MODULE_16__, _core_js_layer_stack_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_19__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__("49a99d590d1a");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_5__, _js_templates_default__WEBPACK_IMPORTED_MODULE_6__, _view_common_option_badge_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_field_html_js__WEBPACK_IMPORTED_MODULE_9__, lit__WEBPACK_IMPORTED_MODULE_10__, lit_directives_ref_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_12__, _core_js_position_js__WEBPACK_IMPORTED_MODULE_15__, _core_js_open_surface_mark_js__WEBPACK_IMPORTED_MODULE_16__, _core_js_layer_stack_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_19__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_23__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_table_words_js__WEBPACK_IMPORTED_MODULE_5__, _js_templates_default__WEBPACK_IMPORTED_MODULE_6__, _view_common_option_badge_js__WEBPACK_IMPORTED_MODULE_7__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_8__, _view_common_field_html_js__WEBPACK_IMPORTED_MODULE_9__, lit__WEBPACK_IMPORTED_MODULE_10__, lit_directives_ref_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_12__, _core_js_position_js__WEBPACK_IMPORTED_MODULE_15__, _core_js_open_surface_mark_js__WEBPACK_IMPORTED_MODULE_16__, _core_js_layer_stack_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_19__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_23__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__);
@@ -327,6 +328,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 /* harmony import */ var _view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_19___default = /*#__PURE__*/__webpack_require__.n(_view_common_menu_open_js__WEBPACK_IMPORTED_MODULE_19__);
 /* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_20__);
 /* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_22__);
+/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_23___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_23__);
 
 
 
@@ -360,6 +362,7 @@ function relativeDay(value) {
   if (Number.isNaN(moment.getTime())) return null;
   return new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
 }
+
 
 
 
@@ -485,7 +488,12 @@ const CONTAINER_SETTING_HOME = {
   "pagination-total": "sf-pagination total",
   "pagination-page-size": "sf-pagination page-size",
   "page-sizes": "sf-pagination page-sizes"
-}; // The short fields edited at the cell (C296 q-edit).
+}; // The value of a cell as text, to tell an edit from none. An object (an amount
+// and its currency) by its parts: as a bare text every one was «[object
+// Object]», and an edited amount never differed from the stored one.
+
+const cellText = value => value && typeof value === "object" ? JSON.stringify(Object.keys(value).sort().map(key => [key, String(value[key] ?? "")])) : String(value ?? ""); // The short fields edited at the cell (C296 q-edit).
+
 
 const SHORT_EDIT_TYPES = new Set(["choice", "enum", "select", "user", "date", "datetime", "number", "integer", "money"]); // The schemes a fact's badge takes from its option (C140 (2)).
 
@@ -2154,8 +2162,10 @@ class SfTable extends TableElement {
 
   openReferenceFromCell(event, row) {
     if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target?.closest?.("a[href]");
-    const cell = link?.closest?.("td[data-key]");
+    const link = event.target?.closest?.("a[href]"); // On a phone the rows are a list, and its title and values stand for
+    // the cells (Larena, 2026-12-25: a file opened instead of its card).
+
+    const cell = link?.closest?.("td[data-key], .sf-table-list-title[data-key], .sf-table-list-value[data-key]");
     if (!link || !cell || !this.contains(cell)) return;
     const field = cell.dataset.key;
     const value = row?.[field];
@@ -2592,7 +2602,7 @@ class SfTable extends TableElement {
     if (key === "settings") {
       // A row menu with nothing to open is not drawn (rows taken before
       // the host said it has no row actions keep their default cell).
-      if (!column.rowComponent && !this.rowMenuHasUse()) return {
+      if (!column.rowComponent && !this.rowMenuHasUse(undefined, row)) return {
         kind: "empty"
       };
       const cell = row.settings?.component;
@@ -3604,10 +3614,31 @@ class SfTable extends TableElement {
       return this;
     }
 
-    this.emitTableEvent('template-save', {
-      templates: this.withFilterFieldSettings(filteredTemplates)
-    });
+    this._emitTemplateChange('marks', filteredTemplates);
+
     return this;
+  } // The order, the pin, the default mark, the choice ('marks') or the name
+  // ('name') changed, not what the view shows: while the event is out sf-view
+  // reads which, and does not write the screen into views it does not belong
+  // to. The event itself is as before.
+
+
+  _emitTemplateChange(changed, templates, filter = this.state?.filter || {}) {
+    this._templateChange = changed;
+
+    try {
+      this.emitTableEvent('template-save', {
+        templates: this.withFilterFieldSettings(templates, filter)
+      });
+    } finally {
+      this._templateChange = null;
+    }
+  } // sf-view: the saved view on screen, when it is another than the one chosen
+  // here (not opened by the host, or opened by the page).
+
+
+  _showTemplate(key) {
+    if (this.getFilterTemplateByKey(key)) this.selectFilterTemplate(key);
   }
 
   saveFilterTemplatePatch(key, props = {}, options = {}, filter = this.state.filter) {
@@ -3617,7 +3648,11 @@ class SfTable extends TableElement {
       ...(options.filterPatch || {})
     };
     return this.set(() => this.createFilterTemplatePatchState(nextFilter, options), () => {
-      if (options.dispatch !== false) {
+      if (options.dispatch === false || !this.keepsFilterTemplates()) return;
+
+      if (!Object.hasOwn(props, 'data') && patched.template) {
+        this._emitTemplateChange('name', [patched.template], nextFilter);
+      } else {
         this.dispatchFilterTemplateSave(key, nextFilter, patched.template);
       }
     });
@@ -4745,13 +4780,25 @@ class SfTable extends TableElement {
     return !(column.colWidth ?? column.width ?? column.size ?? column.min_width ?? column.minWidth);
   } // Whether a row's «≡» opens anything: the row actions there are (the
   // gear column stays for the gear under C406; a row of a list without
-  // actions draws no «≡» in it, view round 14).
+  // actions draws no «≡» in it, view round 14). With a row, whether that
+  // row offers any: one that offers none has no button either.
 
 
-  rowMenuHasUse(props = this.getPropsContext()) {
+  rowMenuHasUse(props = this.getPropsContext(), row = null) {
     if (props.rowReorder === true) return true;
     if (!props.actions || !props.rowActions && this.hasAttribute?.("data-sf-row-menu-off")) return false;
-    return (this.ACTIONS_SETTINGS_ROW ?? []).length > 0;
+    return row ? this.rowOffersActions(row) : (this.ACTIONS_SETTINGS_ROW ?? []).length > 0;
+  } // Whether getActionRowItems would name anything for the row, asked for
+  // every row drawn: a row that names its actions offers those of the list,
+  // one that names none offers them all.
+
+
+  rowOffersActions(row) {
+    const own = Array.isArray(row?.actions) && row.actions.every(id => typeof id === "string") ? row.actions : null;
+
+    const offered = action => Array.isArray(action.members) ? action.members.some(offered) : !own || own.includes(action.id);
+
+    return (this.ACTIONS_SETTINGS_ROW ?? []).some(offered);
   } // The settings column carries two things: the gear in its head, which
   // opens the column settings (settings-menu), and the ≡ in each row, which
   // opens the row's menu of actions. With neither -- no column settings, no
@@ -5852,10 +5899,19 @@ class SfTable extends TableElement {
     box.className = "sf-table-cell-editor";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", `${this.text("cellEditLabel")}: ${label}`);
-    let draft = value;
+    let draft = value; // A text that is not a value (letters in a number) the renderers say
+    // here; without it they gave undefined, and the cell was sent empty.
+
+    let wrong = null;
     const host = {
       setFieldValue: (_field, next) => {
-        draft = next;
+        draft = next; // An amount and its currency are two controls of one value: each
+        // is drawn again with what the other holds now, as the card does.
+
+        if (field.propertyType === "money") draw();
+      },
+      setFieldError: (_field, message) => {
+        wrong = message;
       },
       text: key => this.text(key)
     };
@@ -5867,15 +5923,33 @@ class SfTable extends TableElement {
     const size = this.getPropsContext().size === "1/2" ? "1/2" : "1";
 
     const finish = apply => {
-      const was = String(value ?? "");
+      const changed = cellText(draft) !== cellText(value); // What the field does not take is not sent: the window stays, with
+      // the text, the field's own words and the focus on it.
+
+      const refusal = apply && !wrong ? (0,_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_23__.fieldRefusal)(box, {
+        changed
+      }) : null;
+
+      if (apply && (wrong || refusal)) {
+        const control = refusal?.control ?? box.querySelector("sf-input");
+
+        if (wrong) {
+          control?.setAttribute?.("error-message", wrong);
+          control?.setAttribute?.("invalid", "");
+        } else control.checkValidity?.();
+
+        (control?.focusDelegate?.() ?? control?.querySelector?.("input") ?? control)?.focus?.();
+        return;
+      }
+
       this.closeCellPopover();
-      if (apply && String(draft ?? "") !== was) this.setCellValue(row, column, draft);
+      if (apply && changed) this.setCellValue(row, column, draft);
       cell.closest("tr")?.focus?.({
         preventScroll: true
       });
     };
 
-    (0,lit__WEBPACK_IMPORTED_MODULE_10__.render)((0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`<form class="sf-table-cell-editor-form" @submit=${event => {
+    const draw = () => (0,lit__WEBPACK_IMPORTED_MODULE_10__.render)((0,lit__WEBPACK_IMPORTED_MODULE_10__.html)`<form class="sf-table-cell-editor-form" @submit=${event => {
       event.preventDefault();
       finish(true);
     }}
@@ -5886,7 +5960,7 @@ class SfTable extends TableElement {
         finish(false);
       }
     }}>
-            ${(0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_8__.renderEditField)(field, value, host, {
+            ${(0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_8__.renderEditField)(field, draft, host, {
       size
     })}
             <div class="sf-table-cell-editor-actions">
@@ -5896,6 +5970,8 @@ class SfTable extends TableElement {
                     @click=${() => finish(false)}></sf-button>
             </div>
         </form>`, box);
+
+    draw();
     document.body.append(box);
     this._cellPopover = box; // Placed by the Framework's one anchoring helper (SF.Position): under
     // the cell, at least as wide, flipped or shifted to stay in view, in
@@ -6428,6 +6504,7 @@ class SfTable extends TableElement {
         let changedTemplates = [];
         let deletedKeys = [];
         let selectedKey = null;
+        let leftKey = null;
         this.set(prevState => {
           const hasDataChanges = this.hasPendingFilterDataChanges(prevState.filter || {});
           const filter = this.mergeFilterState(prevState.filter || {}, tempFilter);
@@ -6436,6 +6513,7 @@ class SfTable extends TableElement {
           deletedKeys = filter.templates.filter(template => template.deleted && template.key).map(template => template.key);
           filter.templates = filter.templates.filter(el => !el.deleted);
           const previousKey = this.getSelectedFilterTemplate(prevState.filter || {})?.key || null;
+          leftKey = previousKey;
           selectedKey = selectedTemplate?.key && selectedTemplate.key !== previousKey ? selectedTemplate.key : null;
           return {
             filter,
@@ -6454,6 +6532,7 @@ class SfTable extends TableElement {
           }
 
           if (selectedKey) {
+            this._leftTemplateKey = leftKey;
             this.emitTableEvent('template-select', Object.freeze({
               key: selectedKey
             }));
@@ -11307,7 +11386,12 @@ function renderListToolbar(context) {
   // controls (C301 (1): settings of the view over the list, not by «Создать»).
 
   const gear = context.settings !== false && context.settingsMenu !== false;
-  const sortable = context.component.getColumns().some(column => column?.sortable && !column.system);
+  const sortable = context.component.getColumns().some(column => column?.sortable && !column.system); // The host's actions of the view, as in the wide toolbar: after «Создать»,
+  // its neighbour, and no button without actions (Larena, 2026-12-26: a list
+  // on a phone had none).
+
+  const creatable = context.actions && context.creatable;
+  const viewActions = context.settings && state.toolbarActions?.length > 0;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-table-toolbar sf-table-toolbar--list flex flex-col gap-1/3 flex-none"
              data-sf-filter-tags="${active.length ? '1' : '0'}">
@@ -11330,8 +11414,9 @@ function renderListToolbar(context) {
                         @keyup=${e => context.component.handleSearchKeyUp(e)}
                 ></sf-input>
                 <!-- C144: filter and sort are one group of neighbours (H5,
-                     --sf-space-1/3); the field before them and «Создать»
-                     after them stand a group apart (H6, --sf-space-1). -->
+                     --sf-space-1/3); the field before them and «Создать» with
+                     the view's actions after them stand a group apart (H6,
+                     --sf-space-1). -->
                 ${context.component.offersFilter(active.length) || sortable || gear ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-table-list-view-buttons flex items-cross-center gap-1/3">
                 ${context.component.offersFilter(active.length) ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-table-list-filter">
                     <!-- The count of active conditions is the icon's own badge
@@ -11376,7 +11461,8 @@ function renderListToolbar(context) {
                             @click=${e => context.component.toggleTableSettings(e)}
                     ></sf-button-icon>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 </div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                ${context.actions && context.creatable ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+                ${creatable || viewActions ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-table-list-end-buttons flex items-cross-center gap-1/3">
+                ${creatable ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <sf-button-icon
                             size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             appearance="default"
@@ -11388,6 +11474,19 @@ function renderListToolbar(context) {
     menu: 'create-all'
   }) : context.component._createFirst()}
                     ></sf-button-icon>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                ${viewActions ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+                    <sf-button-icon
+                            size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                            appearance="outline"
+                            scheme="on-surface"
+                            icon="more_horiz"
+                            aria-label=${context.component.text('contextViewActionsLabel')}
+                            aria-haspopup="menu"
+                            @click=${e => context.component.openContextMenu(e, {
+    menu: 'toolbar-actions'
+  })}
+                    ></sf-button-icon>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                </div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </div>
             ${active.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                 <!-- Chips are neighbours 4 apart (C105 H5, --sf-space-1/4); the
@@ -11870,7 +11969,8 @@ function renderColgroup(context) {
 // rest (owner, 2026-10-13). Wrapped, three tags made a row three lines tall in
 // a list of one-line rows. The folded values stay in the text, visually hidden,
 // so a screen reader still reads them all; the table's afterRender does the
-// folding (fitCellValues), because only the laid-out row knows what fits.
+// folding (fitCellValues), because only the laid-out row knows what fits. In
+// the phone list they wrap instead (default.css, .sf-table-list-value).
 
 
 function renderCellValues(items, owner) {
@@ -12222,13 +12322,13 @@ function renderTableTemplate(context) {
                             ${select ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-table-list-select">${renderCellValue(row, select)}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             ${record && menu ? renderListMenu(row) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             <div class="sf-table-list-main">
-                                <div class="sf-table-list-title">${title ? row.__tree || row.path ? renderTreeCell(context, row, listTitle(row)) : listTitle(row) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</div>
+                                <div class="sf-table-list-title" data-key=${title?.key ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${title ? row.__tree || row.path ? renderTreeCell(context, row, listTitle(row)) : listTitle(row) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</div>
                                 ${fields.some(column => filled(row[column.key])) ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                                     <div class="sf-table-list-fields">
                                         ${fields.filter(column => filled(row[column.key])).map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                                             <span class="sf-table-list-field">
                                                 <span class="sf-table-list-label">${column.label ?? column.key}</span>
-                                                <span class="sf-table-list-value">${renderCellValue(row, column)}</span>
+                                                <span class="sf-table-list-value" data-key=${column.key}>${renderCellValue(row, column)}</span>
                                             </span>`)}
                                     </div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             </div>
@@ -13092,6 +13192,13 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "49a99d590d1a"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/field-validity", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/field-validity", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "f17a957e50f6"
 (module) {
 
@@ -13137,7 +13244,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "c1f17ed5a348"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-table","tag":"sf-view-table","version":"1.45.8","kind":"leaf","settings":{"selectable":{"type":"boolean","default":true},"settings":{"type":"boolean","default":true},"actions":{"type":"boolean","default":true},"row-actions":{"type":"boolean","default":true},"creatable":{"type":"enum","values":["true","false","empty"],"default":"true"},"filter-templates":{"type":"boolean","default":true},"settings-menu":{"type":"boolean","default":true},"pagin":{"type":"boolean","default":false},"filter-text":{"type":"string","default-from":"runtime.filter-text"},"clear-text":{"type":"string","default-from":"runtime.clear-text"},"search-placeholder":{"type":"string","default-from":"runtime.search-placeholder"},"create-text":{"type":"string","default-from":"runtime.create-text"},"pagination-total":{"type":"number","default":10,"integer":true,"min":0},"pagination-page-size":{"type":"number","default":10,"integer":true,"min":1,"max":100},"page-sizes":{"type":"string","default":"10,20,30,40"},"context-menu-columns":{"type":"number","default":1,"integer":true,"min":1,"max":4},"remember-widths":{"type":"boolean","default":false},"table-settings-key":{"type":"string","default":""},"data-state":{"type":"enum","values":["auto","loading","ready","populated","empty","error"],"default":"auto","x-alias":{"populated":"ready"}},"loading-text":{"type":"string","default-from":"runtime.loading-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"empty-description":{"type":"string"},"error-text":{"type":"string","default-from":"runtime.error-text"},"retry-text":{"type":"string","default-from":"runtime.retry-text"},"toolbar":{"type":"boolean","default":true},"stripes":{"type":"boolean","default":false},"pin-column-label":{"type":"string","default-from":"runtime.pin-column-label"},"unpin-column-label":{"type":"string","default-from":"runtime.unpin-column-label"},"column-move-label":{"type":"string","default-from":"runtime.column-move-label"},"column-search-placeholder":{"type":"string","default-from":"runtime.column-search-placeholder"},"column-search-empty-text":{"type":"string","default-from":"runtime.column-search-empty-text"},"vertical-scroll":{"type":"enum","values":["self","page"],"default":"self"},"filter-apply-text":{"type":"string","default-from":"runtime.filter-apply-text"},"layout":{"type":"enum","values":["auto","table","list"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"list-fields":{"type":"number","default":3},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"preferences-key":{"type":"string","default":""},"row-actions-visible":{"type":"enum","values":["hover","always"],"default":"hover"},"drag-rows":{"type":"boolean","default":false},"row-reorder":{"type":"boolean","default":false},"inline-edit":{"type":"boolean","default":false},"total":{"type":"number","default":0},"row-offset":{"type":"number","default":0},"active-filter-fields":{"type":"list","entries":{"key":"id"}},"bulk-actions":{"type":"list"},"columns":{"type":"list","of":{"key":"string","label":"string"}},"create-items":{"type":"list"},"filter-fields":{"type":"list"},"rows":{"type":"list","entries":{"key":"id","changes":"revision"},"of":{"id":"id","revision":{"type":"string","optional":true}}},"table-data":{"type":"object"},"table-settings":{"type":"object"},"templates":{"type":"list"},"toolbar-actions":{"type":"list"},"sort":{"type":"list","of":{"key":"string","direction":{"type":"enum","values":["asc","desc"]}},"controlled":true},"totals":{"type":"object"},"current":{"type":"string","default":""}},"values":{"selected":{"type":"id","optional":true},"selection":{"type":"list","default":[]}},"events":{"select":{"carries":{"ids":"list"}},"apply":{"carries":{"action":"string","scope":{"type":"enum","values":["entry","selection","filter"]},"ids":"list","revisions":{"type":"object","optional":true}}},"save":{"carries":{"kind":{"type":"enum","values":["columns"]},"reason":"string","column-settings":{"type":"object"},"table-settings-key":{"type":"string"}}},"column-settings-reset":{"carries":{"target":{"type":"enum","values":["personal"]},"table-settings-key":{"type":"string","nullable":true},"reason":{"type":"string","optional":true}},"own-verb":true},"create":{"carries":{"item":{"type":"string","nullable":true,"optional":true}}},"filter-change":{"carries":{"template-key":{"type":"string"},"template-label":{"type":"string"},"values":{"type":"object"},"tags":{"type":"object"}},"own-verb":true},"query":{"carries":{"reason":"string","context":"object","sequence":{"type":"number","integer":true}}},"refresh":{"carries":{}},"search-change":{"carries":{"search":"string"},"own-verb":true},"sort-change":{"carries":{"key":{"type":"string","schema":{"minLength":1}},"direction":{"type":"enum","values":["asc","desc",null],"nullable":true}},"own-verb":true},"template-delete":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"template-save":{"carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"own-verb":true},"template-select":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"toolbar-action":{"carries":{"action":"string","href":{"type":"string","nullable":true,"optional":true}},"cancelable":true,"own-verb":true},"reference-open":{"carries":{"field":"string","value":"object","href":"string"},"cancelable":true,"own-verb":true},"expand":{"carries":{"id":"id","expanded":{"type":"boolean","optional":true}}},"load-more":{"carries":{"direction":{"type":"enum","values":["after"]},"parent":{"type":"id","nullable":true},"cursor":{"type":"string","nullable":true}}},"rows-drag":{"carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"source":{"type":"string","nullable":true}},"own-verb":true},"move":{"carries":{"ids":"list","before":{"type":"id","nullable":true},"order":"list"}},"cell-set":{"carries":{"id":"object","key":"string","value":"object","revision":"object"},"own-verb":true},"view-change":{"carries":{"view":"object","everywhere":"boolean"},"own-verb":true},"window":{"carries":{"first":{"type":"number","integer":true},"last":{"type":"number","integer":true}},"own-verb":true},"layout-change":{"carries":{"layout":{"type":"enum","values":["list","table"]}},"own-verb":true},"open":{"carries":{"id":"id","newTab":"boolean"},"own-verb":true}},"actions":{"add-rows":{"with":{"rows":"list"}},"apply-query-result":{"with":{"sequence":{"type":"number","integer":true,"schema":{"minimum":1}},"rows":"list"}},"clear-selection":{},"request-action-intent":{"with":{"action-id":{"type":"string","schema":{"minLength":1}},"record-ids":{"type":"list","schema":{"items":{"type":["string","integer"],"minLength":1},"minItems":1}}},"emits":"apply"},"request-create-intent":{"with":{"item-id":{"type":"string","optional":true,"nullable":true}},"emits":"create"},"request-retry":{"emits":"refresh"},"set-sort":{"with":{"key":{"type":"string","nullable":true},"direction":{"type":"enum","values":["asc","desc"],"nullable":true}}},"toggle-tree-row":{"with":{"row":"object"},"emits":"expand"},"request-tree-more":{"with":{"row":"object"},"emits":"load-more"},"focus-row":{"with":{"id":"id"}},"set-layout":{"with":{"layout":{"type":"enum","values":["list","table"]}},"emits":"layout-change"},"scroll-to-row":{"with":{"id":"id"}}},"port":{"id":"simai.dataview-port","version":"1.0.0","contract":"src/core/contracts/ports/simai.dataview-port/1.0.0/port.json"},"presentation":{"skeleton":{"late":["rows"]}},"host-states":{"data-sf-view-stripes":"boolean","data-sf-page-scroll":"boolean"},"css-variables":{"--sf-view-table-row-block-size":{"type":"length","state":"default"},"--sf-view-table-head-block-size":{"type":"length","state":"default"},"--sf-view-table-edge":{"type":"length","state":"default"},"--sf-view-table-line-color":{"type":"color","state":"default"},"--sf-view-table-head-color":{"type":"color","state":"default"},"--sf-view-table-row-background-color":{"type":"color","state":"default"},"--sf-view-table-selected-background-color":{"type":"color","state":"default"},"--sf-view-table-title-lines":{"type":"integer","state":"default"},"--sf-table-row-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-block-size-1":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1":{"type":"length","state":"default"},"--sf-table-head-block-size-1/2":{"type":"length","state":"default"},"--sf-table-head-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1/2":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-gap":{"type":"length","state":"default"},"--sf-table-head--background-color":{"type":"color","state":"default"},"--sf-table-row--background-color":{"type":"color","state":"default"},"--sf-table--cell-spacing":{"type":"length","state":"default"},"--sf-table-cell--line-clamp":{"type":"number","state":"default"},"--sf-table-context-menu--z-index":{"type":"number","state":"open"},"--sf-table-context-menu--max-width":{"type":"length","state":"open"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-table","tag":"sf-view-table","version":"1.46.5","kind":"leaf","settings":{"selectable":{"type":"boolean","default":true},"settings":{"type":"boolean","default":true},"actions":{"type":"boolean","default":true},"row-actions":{"type":"boolean","default":true},"creatable":{"type":"enum","values":["true","false","empty"],"default":"true"},"filter-templates":{"type":"boolean","default":true},"settings-menu":{"type":"boolean","default":true},"pagin":{"type":"boolean","default":false},"filter-text":{"type":"string","default-from":"runtime.filter-text"},"clear-text":{"type":"string","default-from":"runtime.clear-text"},"search-placeholder":{"type":"string","default-from":"runtime.search-placeholder"},"create-text":{"type":"string","default-from":"runtime.create-text"},"pagination-total":{"type":"number","default":10,"integer":true,"min":0},"pagination-page-size":{"type":"number","default":10,"integer":true,"min":1,"max":100},"page-sizes":{"type":"string","default":"10,20,30,40"},"context-menu-columns":{"type":"number","default":1,"integer":true,"min":1,"max":4},"remember-widths":{"type":"boolean","default":false},"table-settings-key":{"type":"string","default":""},"data-state":{"type":"enum","values":["auto","loading","ready","populated","empty","error"],"default":"auto","x-alias":{"populated":"ready"}},"loading-text":{"type":"string","default-from":"runtime.loading-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"empty-description":{"type":"string"},"error-text":{"type":"string","default-from":"runtime.error-text"},"retry-text":{"type":"string","default-from":"runtime.retry-text"},"toolbar":{"type":"boolean","default":true},"stripes":{"type":"boolean","default":false},"pin-column-label":{"type":"string","default-from":"runtime.pin-column-label"},"unpin-column-label":{"type":"string","default-from":"runtime.unpin-column-label"},"column-move-label":{"type":"string","default-from":"runtime.column-move-label"},"column-search-placeholder":{"type":"string","default-from":"runtime.column-search-placeholder"},"column-search-empty-text":{"type":"string","default-from":"runtime.column-search-empty-text"},"vertical-scroll":{"type":"enum","values":["self","page"],"default":"self"},"filter-apply-text":{"type":"string","default-from":"runtime.filter-apply-text"},"layout":{"type":"enum","values":["auto","table","list"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"list-fields":{"type":"number","default":3},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"preferences-key":{"type":"string","default":""},"row-actions-visible":{"type":"enum","values":["hover","always"],"default":"hover"},"drag-rows":{"type":"boolean","default":false},"row-reorder":{"type":"boolean","default":false},"inline-edit":{"type":"boolean","default":false},"total":{"type":"number","default":0},"row-offset":{"type":"number","default":0},"active-filter-fields":{"type":"list","entries":{"key":"id"}},"bulk-actions":{"type":"list"},"columns":{"type":"list","of":{"key":"string","label":"string"}},"create-items":{"type":"list"},"filter-fields":{"type":"list"},"rows":{"type":"list","entries":{"key":"id","changes":"revision"},"of":{"id":"id","revision":{"type":"string","optional":true}}},"table-data":{"type":"object"},"table-settings":{"type":"object"},"templates":{"type":"list"},"toolbar-actions":{"type":"list"},"sort":{"type":"list","of":{"key":"string","direction":{"type":"enum","values":["asc","desc"]}},"controlled":true},"totals":{"type":"object"},"current":{"type":"string","default":""}},"values":{"selected":{"type":"id","optional":true},"selection":{"type":"list","default":[]}},"events":{"select":{"carries":{"ids":"list"}},"apply":{"carries":{"action":"string","scope":{"type":"enum","values":["entry","selection","filter"]},"ids":"list","revisions":{"type":"object","optional":true}}},"save":{"carries":{"kind":{"type":"enum","values":["columns"]},"reason":"string","column-settings":{"type":"object"},"table-settings-key":{"type":"string"}}},"column-settings-reset":{"carries":{"target":{"type":"enum","values":["personal"]},"table-settings-key":{"type":"string","nullable":true},"reason":{"type":"string","optional":true}},"own-verb":true},"create":{"carries":{"item":{"type":"string","nullable":true,"optional":true}}},"filter-change":{"carries":{"template-key":{"type":"string"},"template-label":{"type":"string"},"values":{"type":"object"},"tags":{"type":"object"}},"own-verb":true},"query":{"carries":{"reason":"string","context":"object","sequence":{"type":"number","integer":true}}},"refresh":{"carries":{}},"search-change":{"carries":{"search":"string"},"own-verb":true},"sort-change":{"carries":{"key":{"type":"string","schema":{"minLength":1}},"direction":{"type":"enum","values":["asc","desc",null],"nullable":true}},"own-verb":true},"template-delete":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"template-save":{"carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"own-verb":true},"template-select":{"carries":{"key":{"type":"string","schema":{"minLength":1}}},"own-verb":true},"toolbar-action":{"carries":{"action":"string","href":{"type":"string","nullable":true,"optional":true}},"cancelable":true,"own-verb":true},"reference-open":{"carries":{"field":"string","value":"object","href":"string"},"cancelable":true,"own-verb":true},"expand":{"carries":{"id":"id","expanded":{"type":"boolean","optional":true}}},"load-more":{"carries":{"direction":{"type":"enum","values":["after"]},"parent":{"type":"id","nullable":true},"cursor":{"type":"string","nullable":true}}},"rows-drag":{"carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"source":{"type":"string","nullable":true}},"own-verb":true},"move":{"carries":{"ids":"list","before":{"type":"id","nullable":true},"order":"list"}},"cell-set":{"carries":{"id":"object","key":"string","value":"object","revision":"object"},"own-verb":true},"view-change":{"carries":{"view":"object","everywhere":"boolean"},"own-verb":true},"window":{"carries":{"first":{"type":"number","integer":true},"last":{"type":"number","integer":true}},"own-verb":true},"layout-change":{"carries":{"layout":{"type":"enum","values":["list","table"]}},"own-verb":true},"open":{"carries":{"id":"id","newTab":"boolean"},"own-verb":true}},"actions":{"add-rows":{"with":{"rows":"list"}},"apply-query-result":{"with":{"sequence":{"type":"number","integer":true,"schema":{"minimum":1}},"rows":"list"}},"clear-selection":{},"request-action-intent":{"with":{"action-id":{"type":"string","schema":{"minLength":1}},"record-ids":{"type":"list","schema":{"items":{"type":["string","integer"],"minLength":1},"minItems":1}}},"emits":"apply"},"request-create-intent":{"with":{"item-id":{"type":"string","optional":true,"nullable":true}},"emits":"create"},"request-retry":{"emits":"refresh"},"set-sort":{"with":{"key":{"type":"string","nullable":true},"direction":{"type":"enum","values":["asc","desc"],"nullable":true}}},"toggle-tree-row":{"with":{"row":"object"},"emits":"expand"},"request-tree-more":{"with":{"row":"object"},"emits":"load-more"},"focus-row":{"with":{"id":"id"}},"set-layout":{"with":{"layout":{"type":"enum","values":["list","table"]}},"emits":"layout-change"},"scroll-to-row":{"with":{"id":"id"}}},"port":{"id":"simai.dataview-port","version":"1.0.0","contract":"src/core/contracts/ports/simai.dataview-port/1.0.0/port.json"},"presentation":{"skeleton":{"late":["rows"]}},"host-states":{"data-sf-view-stripes":"boolean","data-sf-page-scroll":"boolean"},"css-variables":{"--sf-view-table-row-block-size":{"type":"length","state":"default"},"--sf-view-table-head-block-size":{"type":"length","state":"default"},"--sf-view-table-edge":{"type":"length","state":"default"},"--sf-view-table-line-color":{"type":"color","state":"default"},"--sf-view-table-head-color":{"type":"color","state":"default"},"--sf-view-table-row-background-color":{"type":"color","state":"default"},"--sf-view-table-selected-background-color":{"type":"color","state":"default"},"--sf-view-table-title-lines":{"type":"integer","state":"default"},"--sf-table-row-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-block-size-1":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1/2":{"type":"length","state":"default"},"--sf-table-row-2-lines-block-size-1":{"type":"length","state":"default"},"--sf-table-head-block-size-1/2":{"type":"length","state":"default"},"--sf-table-head-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1/2":{"type":"length","state":"default"},"--sf-table-toolbar-block-size-1":{"type":"length","state":"default"},"--sf-table-toolbar-gap":{"type":"length","state":"default"},"--sf-table-head--background-color":{"type":"color","state":"default"},"--sf-table-row--background-color":{"type":"color","state":"default"},"--sf-table--cell-spacing":{"type":"length","state":"default"},"--sf-table-cell--line-clamp":{"type":"number","state":"default"},"--sf-table-context-menu--z-index":{"type":"number","state":"open"},"--sf-table-context-menu--max-width":{"type":"length","state":"open"}}}');
 
 /***/ }
 
