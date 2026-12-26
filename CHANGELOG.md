@@ -44,6 +44,12 @@ the pair that carries them; the declared contracts are as they were. Evidence: u
   does; the 10-second limit after which a press went again is gone.
 - **`sf-view-properties-close` waits for a save on its way** and comes with
   `unsaved_fields` 0 once it applies; it does not come if the save is refused.
+- **A host that answered `refused` to `record.open` only so that the link's address is
+  followed must answer `unavailable` now.** `refused` says the words of the answer and
+  leaves the person on the list; `unavailable`, no answer and a broken call follow the
+  address as before.
+- **The window «Переместить» chooses no place for the person**: its button is off until
+  one is chosen. A page test that pressed it at once must choose a place first.
 - **A page that shows the message of an applied answer itself** (a listener of
   `sf-view-answer`) must leave out the answers with `message_status: "warning"`, or the
   person sees two messages. Only a host that sends the field meets it.
@@ -59,6 +65,14 @@ the pair that carries them; the declared contracts are as they were. Evidence: u
   the list head has views. A new saved filter does become the open one.
 - A host that gives its saved filters or views no revisions, or keeps the open
   view without naming it in `echo.view`: as in 1.28.4 below.
+- A number field with − and + (`variant: 'stepper'`) and decimals loses digits while
+  typed in the record card: 500 is sent as 50, 12,5 as 1. As in 1.28.4; the repair is the
+  Framework's `sf-input-quantity`. A whole number and the plain number field are right.
+- A long value of a choice, a tag or a link to a record is cut to one line in the record
+  card where its place is narrower than the text. As in 1.28.4; wrapping inside the badge
+  comes with a Framework pair. In the phone list such a value ends in an ellipsis.
+- With a host on `simai.dataview-port` 1.18.0 or earlier the saved filter a list opens
+  with can only be replaced by another, as in 1.28.4.
 
 ### Changes by component
 
