@@ -30,7 +30,7 @@ const MOUNT = {core: 'core/core', rule: 'core/rule', component: 'component/compo
 const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
 const page$ = (theme) => `<!doctype html><html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><title>leave saving</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
-<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
+<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={theme:false,preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
 <script src="/distr/core/lang/ru.js"></script><script src="/distr/core/js/core.js"></script></head>
 <body style="margin:0;padding:16px"></body></html>`;
 let theme = 'light';
@@ -53,6 +53,14 @@ await new Promise((done) => server.once('listening', done));
 
 const failures = [];
 let checks = 0;
+// The page says whether its theme is the one drawn: by its class and its ink.
+const drawnTheme = (page) => page.evaluate(() => {
+  const canvas = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  canvas.fillStyle = getComputedStyle(document.body).color;
+  canvas.fillRect(0, 0, 1, 1);
+  const ink = [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  return {classes: document.documentElement.className, ink, theme: ink[0] + ink[1] + ink[2] > 384 ? 'dark' : 'light'};
+});
 const browser = await chromium.launch({headless: true, channel: process.env.PROBE_CHANNEL || undefined, ignoreDefaultArgs: ['--hide-scrollbars']});
 
 for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, height: 1024, theme: 'dark'}, {width: 390, height: 844, theme: 'light'}]) {
@@ -105,6 +113,9 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
     await page.locator('[data-field]:visible, [data-quick]:visible').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(800);
+    const drawn = await drawnTheme(page);
+    checks += 1;
+    if (!(drawn.theme === view.theme && drawn.classes.includes(`theme-${view.theme}`))) failures.push(`${at}: the page is not drawn ${view.theme} -- ${JSON.stringify(drawn)}`);
     return page;
   };
   const seen = (page, selector) => page.locator(selector).filter({visible: true});

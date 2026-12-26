@@ -19,7 +19,7 @@ const MOUNT = {core: 'core/core', rule: 'core/rule', component: 'component/compo
 const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
 const page$ = (theme) => `<!doctype html><html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><title>create groups</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
-<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
+<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={theme:false,preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
 <script src="/distr/core/lang/ru.js"></script><script src="/distr/core/js/core.js"></script></head>
 <body style="margin:0;padding:16px"></body></html>`;
 let theme = 'light';
@@ -42,6 +42,14 @@ await new Promise((done) => server.once('listening', done));
 
 const failures = [];
 let checks = 0;
+// The page says whether its theme is the one drawn: by its class and its ink.
+const drawnTheme = (page) => page.evaluate(() => {
+  const canvas = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  canvas.fillStyle = getComputedStyle(document.body).color;
+  canvas.fillRect(0, 0, 1, 1);
+  const ink = [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  return {classes: document.documentElement.className, ink, theme: ink[0] + ink[1] + ink[2] > 384 ? 'dark' : 'light'};
+});
 const browser = await chromium.launch({headless: true, channel: process.env.PROBE_CHANNEL || undefined, ignoreDefaultArgs: ['--hide-scrollbars']});
 
 for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, {width: 390, theme: 'light'}]) {
@@ -89,6 +97,8 @@ for (const view of [{width: 1440, theme: 'light'}, {width: 768, theme: 'dark'}, 
       await page.keyboard.type('Новая запись');
       await page.locator('[data-action="create"]:visible').last().click();
       await page.waitForTimeout(1500);
+      const drawn = await drawnTheme(page);
+      check(`the page is drawn ${view.theme}`, drawn.theme === view.theme && drawn.classes.includes(`theme-${view.theme}`), drawn);
       const got = await page.evaluate(() => {
         const visible = (node) => node.getClientRects().length > 0;
         return {texts: ['one', 'two', 'three'].map((key) => [...document.querySelectorAll(`[data-group="${key}"]`)].filter(visible).map((node) => node.textContent.replace(/\s+/gu, ' ').trim()).join()),
