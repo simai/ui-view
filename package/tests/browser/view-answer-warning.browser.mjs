@@ -11,7 +11,7 @@
 // - after 11 seconds, longer than any timed message, they are still there;
 // - another answer's words stand beside them; Escape in one closes that one alone;
 // - without the field nothing is said.
-// 1440, 768 and 390, light and dark, three loads; the console clean.
+// 1440, 768 and 390, light and dark, three loads, each page drawn in its theme; the console clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -40,7 +40,7 @@ const PAGE = (theme) => `<!doctype html>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
 window.sfPath = '/distr/'; window.sfSmartPath = '/distr/';
-window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {enabled: false}, packages: {view: {base: '/distr/smart/'}}};
+window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', theme: false, preloader: {enabled: false}, packages: {view: {base: '/distr/smart/'}}};
 </script>
 <script src="/distr/core/lang/ru.js"></script>
 <script src="/distr/core/js/core.js"></script>
@@ -72,6 +72,14 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 
 const failures = [];
 const results = [];
+// The page says whether its theme is the one drawn: by its class and its ink.
+const drawnTheme = (page) => page.evaluate(() => {
+  const canvas = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+  canvas.fillStyle = getComputedStyle(document.body).color;
+  canvas.fillRect(0, 0, 1, 1);
+  const ink = [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  return {classes: document.documentElement.className, ink, theme: ink[0] + ink[1] + ink[2] > 384 ? 'dark' : 'light'};
+});
 const browser = await chromium.launch(process.env.PROBE_CHANNEL
   ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
 try {
@@ -117,6 +125,8 @@ try {
       await page.locator('#c [data-field="name"] input').first().waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(500);
+      const drawn = await drawnTheme(page);
+      if (drawn.theme !== theme || !drawn.classes.includes(`theme-${theme}`)) fail(`the page is drawn ${theme}`, drawn);
       // Without the field, and with a word the port does not know.
       await act({answer: 'applied', message: TODO});
       await act({answer: 'applied', message: TODO, message_status: 'later'});
