@@ -1179,7 +1179,7 @@
       "recorded_on": "2026-12-26",
       "change": "minor",
       "consumer": "A host may declare simai.property-view-port 1.25.0 (accepted ahead of the pair): the edition names message_status of an applied answer, which the card reads since 1.46.0. Nothing changes for a host on an earlier edition.",
-      "summary": "port simai.property-view-port 1.25.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; docs.md; contracts/ports/answer-message-status.md. Contract test view-dataview-1-19.",
+      "summary": "port simai.property-view-port 1.25.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; docs.md; contracts/ports/answer-message-status.md. Contract test view-dataview-1-19. x-port.supports and host_port.supported_versions name 1.9.0 too, which the code has accepted since the component came into the set.",
       "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
     },
     {

@@ -239,7 +239,8 @@ the pair that carries them; the declared contracts are as they were. Evidence: u
   what is sent are as they were. `contracts/ports/simai.dataview-port-1.19.0.md`. Contract
   test `view-dataview-1-19`, probe `view-default-filter-off`.
 - `sf-view-properties` 1.47.0: `simai.property-view-port` 1.25.0 is accepted; it names
-  `message_status`. Contract test `view-dataview-1-19`.
+  `message_status`. The declarations name 1.9.0 too: the code accepted it, they left it
+  out. Contract test `view-dataview-1-19`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

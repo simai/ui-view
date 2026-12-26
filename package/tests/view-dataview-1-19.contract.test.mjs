@@ -92,10 +92,8 @@ test('both editions are accepted in the code, component.json and the manifest; n
   for (const [folder, versions, declared] of [['view', VERSIONS, '1.15.0'], ['view-properties', card, '1.18.0']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const port = json(`src/smart/${folder}/smart.manifest.json`).composition.declarative.host_port;
-    // The card's code accepts 1.9.0 too, which its declarations have never named.
-    const published = versions.filter((one) => folder === 'view' || one !== '1.9.0');
-    assert.deepEqual(component['x-port'].supports, published, folder);
-    assert.deepEqual(port.supported_versions, published, folder);
+    assert.deepEqual(component['x-port'].supports, versions, folder);
+    assert.deepEqual(port.supported_versions, versions, folder);
     // The declared contract stays the pair's edition until a pair carries these.
     assert.equal(port.version, declared, folder);
   }
