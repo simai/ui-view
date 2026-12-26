@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.54.3",
+  "version": "1.54.4",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2321,6 +2321,13 @@
         "changes": [
           "index.js _dialog: no default place, the main button off until a choice, no node.move without one; docs.md. Contract test and probe view-move-no-default."
         ]
+      },
+      {
+        "from": "1.54.3",
+        "to": "1.54.4",
+        "changes": [
+          "first-paint.css: the compact list's toolbar shows the actions' block. Contract test table-list-toolbar-actions, probe data-view-skeleton-optional-controls."
+        ]
       }
     ]
   },
@@ -2350,7 +2357,7 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "74104786d01dbba1013533ce44cd164d3fb386359041a5b9008b2e67ec2855c1"
+        "sha256": "3182ee5a06afd79b03e52eca3ba1452b0e8cfeac7063e06b8997512ec56d9eee"
       },
       {
         "path": "src/smart/view/js/cards.js",

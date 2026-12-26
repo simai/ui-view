@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.2",
+  "version": "1.46.3",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3258,6 +3258,13 @@
         "changes": [
           "index.js openReferenceFromCell; js/templates/default.js: data-key on the title and the values of a list row. Contract test view-list-reference, probe view-reference-refused at 390."
         ]
+      },
+      {
+        "from": "1.46.2",
+        "to": "1.46.3",
+        "changes": [
+          "default.js renderListToolbar: «Создать» and the view's actions are one group; default.css gives it the toolbar's 1/3. Contract test table-list-toolbar-actions, probe view-list-phone."
+        ]
       }
     ]
   },
@@ -3271,11 +3278,11 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "e249ec766c96b11d2df1045cd79df7188b663b28d66660a88068607690e8b37f"
+        "sha256": "8d5eaa4a9c3e1b1067fdcdbee5f42ce9ddade24f0698fd0067408c0e882ce419"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "d3e98b9a4496aeee47b7f6fdf92f5662e04b93850810898c48701e8e221526b5"
+        "sha256": "dbb2901a8cca8a85344086e0def1f2993b41fa46abf7528b2e0f6442d803c3cd"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
@@ -3287,7 +3294,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "46e930d140326158fc4cd1c09c3d171e64128e5fe9151d8eb15c3b1bc17eb025"
+        "sha256": "2747ee8d4fca8e4345eb3b5f241f918f50549d8d93c62d2665d8b077605d49ec"
       },
       {
         "path": "src/smart/pagination/index.js",

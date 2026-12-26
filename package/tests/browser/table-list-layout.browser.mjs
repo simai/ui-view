@@ -66,9 +66,10 @@ try {
     const toolbar = table.querySelector('.sf-table-toolbar--list');
     const row = toolbar?.firstElementChild;
     // The view buttons (filter and sort) are one group of their own (C144,
-    // sf-view-table 1.20.1): the group is measured, its first child may be a
+    // sf-view-table 1.20.1), «Создать» with the view's actions another
+    // (1.46.3): the group is measured, its first child may be a
     // display: contents host.
-    const drawn = (child) => (child.matches('.sf-table-list-view-buttons') ? child : (child.firstElementChild ?? child));
+    const drawn = (child) => (child.matches('.sf-table-list-view-buttons, .sf-table-list-end-buttons') ? child : (child.firstElementChild ?? child));
     const tops = row ? [...row.children].map((child) => Math.round(drawn(child).getBoundingClientRect().top)) : [];
     const heights = row ? [...row.children].map((child) => Math.round(drawn(child).getBoundingClientRect().height)) : [];
     const box = toolbar?.getBoundingClientRect();

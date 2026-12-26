@@ -23,7 +23,7 @@ test('sf-view-table list toolbar: field, view buttons and «Создать» are
   // Filter and sort sit inside the view-buttons group; «Создать» after it.
   const group = list.slice(list.indexOf('<div class="sf-table-list-view-buttons flex items-cross-center gap-1/3">'));
   assert.ok(group.length < list.length, 'the view buttons group');
-  const close = group.indexOf('</div>` : nothing}\n                ${context.actions && context.creatable');
+  const close = group.indexOf('</div>` : nothing}\n                ${creatable || viewActions');
   assert.ok(close > 0, 'the group closes before «Создать»');
   const inside = group.slice(0, close);
   assert.match(inside, /sf-table-list-filter/);

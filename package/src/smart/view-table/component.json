@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.2",
+  "version": "1.46.3",
   "x-history": [
+    {
+      "version": "1.46.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-26",
+      "consumer": "The host's toolbar actions (setToolbarActions) have their «⋯» in the compact list too, last after «Создать», with the same menu and sf-view-table-toolbar-action. The list on a phone drew no button for them (Larena, 2026-12-26). Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.46.2",
       "kind": "patch",
@@ -3559,6 +3566,13 @@
           "to": "1.46.2",
           "changes": [
             "index.js openReferenceFromCell; js/templates/default.js: data-key on the title and the values of a list row. Contract test view-list-reference, probe view-reference-refused at 390."
+          ]
+        },
+        {
+          "from": "1.46.2",
+          "to": "1.46.3",
+          "changes": [
+            "default.js renderListToolbar: «Создать» and the view's actions are one group; default.css gives it the toolbar's 1/3. Contract test table-list-toolbar-actions, probe view-list-phone."
           ]
         }
       ]

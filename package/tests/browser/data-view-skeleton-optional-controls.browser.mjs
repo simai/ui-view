@@ -6,7 +6,8 @@
 // and the toolbar actions' button the page gave its table -- have their
 // place from the first paint: each held block is the control the table then
 // draws, and the search field does not move (1440 normal and compact, 390,
-// light and dark; at 390 the compact list's toolbar holds none of them). The
+// light and dark; at 390 the compact list's toolbar holds the actions' button
+// alone, since sf-view 1.54.4). The
 // list's sort button is not held (its column is the port's answer): the
 // probe records how far the field moves for it and does not fail on it.
 import {resolve, join} from 'node:path';

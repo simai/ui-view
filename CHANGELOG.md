@@ -193,6 +193,12 @@ pair; no port change. Evidence: ui-control
   comes from them; a modifier, the middle button and a refused or unavailable
   `record.open` act as in the table. Contract test `view-list-reference`, probe
   `view-reference-refused` at 390.
+- `sf-view-table` 1.46.3, `sf-view` 1.54.4: the host's toolbar actions
+  (`setToolbarActions`) have their «⋯» in the compact list too (Larena: «Опубликовать
+  всё» was drawn at 1440 and not at 390). The same button after «Создать», the same menu
+  and `sf-view-table-toolbar-action`; no button without actions. The first paint of the
+  list holds its place when the page gave the actions before it. Contract test
+  `table-list-toolbar-actions`, probe `view-list-phone`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).
