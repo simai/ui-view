@@ -6,7 +6,9 @@ import {DataView, FakeChild, connect, json, tick} from './fixtures/view-harness.
 // 1.54.3): the first place was chosen and the button was on, so a chance press
 // moved the record there. By real clicks and keys:
 // tests/browser/view-move-no-default.browser.mjs.
-const page = Object.getPrototypeOf(DataView.prototype.openMoveDialog).constructor('return globalThis')();
+// The global object the view's code runs over: a method that is not async, for
+// an async one's constructor makes a promise of it.
+const page = DataView.prototype.setHostPort.constructor('return globalThis')();
 const PARENTS = [{id: 'blog', label: 'Blog'}, {id: 'catalog', label: 'Catalog', path: ['Site']}];
 
 // The parts of the window, with what the view uses of them.
