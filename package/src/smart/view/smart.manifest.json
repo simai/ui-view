@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.54.4",
+  "version": "1.55.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2328,6 +2328,13 @@
         "changes": [
           "first-paint.css: the compact list's toolbar shows the actions' block. Contract test table-list-toolbar-actions, probe data-view-skeleton-optional-controls."
         ]
+      },
+      {
+        "from": "1.54.4",
+        "to": "1.55.0",
+        "changes": [
+          "index.js _raise; ../view-common/answer-warning.js; docs.md; contracts/ports/answer-message-status.md. Contract test and probe view-answer-warning."
+        ]
       }
     ]
   },
@@ -2337,7 +2344,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "db2ea2e5f0d51e7e40276c0e849d1e244bd7a4f45a726a54818f1ce560d96853"
+        "sha256": "8f30ada83540c2e708c8dc2eaa1be7c964ed3b33f3d47f71148ed307571f3e84"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2345,7 +2352,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "d1adf892b32c80d8f135e4f0147d0dba6d70361eac7c9b1e59fe8ed723a00df3"
+        "sha256": "d2e3e151de04acfab2699410cd088257a109a72ff6b8de34c6da406bd26e8cfd"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

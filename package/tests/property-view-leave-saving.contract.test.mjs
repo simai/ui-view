@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {warnOfAnswer} from '../src/smart/view-common/answer-warning.js';
 import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
@@ -29,9 +30,9 @@ const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
   'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
   '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)', '_leaveFor(id, go)'];
-const Card = new Function('pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
+const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
 ${HEADS.filter(has).map(method).join('\n')}
-}`)((_pack, key) => key, structuredClone, class { constructor(name, init) { Object.assign(this, {type: name}, init); } }, {}, () => true, 800, ['1.24.0']);
+}`)(warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(name, init) { Object.assign(this, {type: name}, init); } }, {}, () => true, 800, ['1.24.0']);
 
 const tick = async () => { for (let turn = 0; turn < 3; turn += 1) await new Promise((done) => { setImmediate(done); }); };
 const FORMS = ['create', 'whole', 'all', 'group', 'window'];

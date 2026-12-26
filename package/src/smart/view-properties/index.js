@@ -17,6 +17,7 @@
 import SfBaseElement from "../../core/js/smart-base";
 import {elementFromManifest} from "../../core/js/element-manifest";
 import {answerActions, settingSetters} from "../view-common/manifest-actions.js";
+import {warnOfAnswer} from "../view-common/answer-warning.js";
 import manifest from "./component.json";
 import aliases from "./aliases.json";
 import en from "./lang/en.json";
@@ -3831,6 +3832,9 @@ class SfPropertyView extends PropertyViewElement {
         }
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {});
+            // Before the check under it: a write already done is told of even
+            // when the person has left this record.
+            warnOfAnswer(intent, answer, "sf-view-properties");
             // A late answer is dropped rather than rendered: what it describes is
             // not what is on screen any more.
             if (!this.isConnected || stale()) return null;

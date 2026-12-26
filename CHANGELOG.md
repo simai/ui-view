@@ -43,6 +43,9 @@ pair; no port change. Evidence: ui-control
   does; the 10-second limit after which a press went again is gone.
 - **`sf-view-properties-close` waits for a save on its way** and comes with
   `unsaved_fields` 0 once it applies; it does not come if the save is refused.
+- **A page that shows the message of an applied answer itself** (a listener of
+  `sf-view-answer`) must leave out the answers with `message_status: "warning"`, or the
+  person sees two messages. Only a host that sends the field meets it.
 
 ### Known behaviour
 
@@ -205,6 +208,12 @@ pair; no port change. Evidence: ui-control
   ellipsis, the gaps are the Framework's row of tags, and there is no «+N»; a row with
   one value keeps its height. The table's cells are as they were. Contract test
   `table-list-values-wrap`, probe `view-list-phone`.
+- `sf-view` 1.55.0, `sf-view-properties` 1.46.0: an applied answer with `message` and
+  `message_status: "warning"` is shown as a warning of the page's notification area, which
+  stays until it is closed (Larena: the write is done, something is left to do). Every
+  write of both ports; without the field, or with another word in it, nothing changes.
+  The contract: `contracts/ports/answer-message-status.md`. Contract test and probe
+  `view-answer-warning`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

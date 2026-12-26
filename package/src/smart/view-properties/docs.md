@@ -315,6 +315,14 @@ button back, with the focus if nothing else took it.
 Probes: `tests/browser/property-view-save-busy.browser.mjs`,
 `tests/browser/property-view-leave-saving.browser.mjs`.
 
+## Done, with something left to do (since 1.46.0)
+
+A host that did the write and leaves the person a step answers `applied` with `message` and
+`message_status: "warning"`. The card shows the message as a warning in the page's one
+notification area, where it stays until it is closed; the same for a save, a create, a
+delete, an upload and the card's settings. Without the field, or with another word in it,
+the card says nothing, as before. The contract: `contracts/ports/answer-message-status.md`.
+
 ## Save never disabled (since 1.17.0, C289 (7), C182)
 
 Save is never disabled. A Save over required fields left empty, or over

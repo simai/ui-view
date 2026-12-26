@@ -19,6 +19,7 @@ import {installAliases} from "../../core/js/aliases.js";
 import {isDestructiveAction, orderActions} from "../pagination/js/actions.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {answerActions, settingSetters} from "../view-common/manifest-actions.js";
+import {warnOfAnswer} from "../view-common/answer-warning.js";
 import manifest from "./component.json";
 import aliases from "./aliases.json";
 import en from "./lang/en.json";
@@ -3526,6 +3527,10 @@ class SfDataView extends DataViewElement {
         this._noteViewAsked(intent, payload);
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
+            // Before the checks under it: a write already done is told of even
+            // when the person has left this list. The view's own messages are
+            // cleared by the next answer; this one is not among them.
+            if (quiet !== true) warnOfAnswer(intent, answer, "sf-view");
             if (!this.isConnected || epoch !== this.epoch || (sequence !== null && sequence !== this.sequence)) return null;
             if (!answer || !["applied", "conflict", "refused", "unavailable"].includes(answer.answer)) {
                 throw new TypeError("Host answer is not a declared port answer");
