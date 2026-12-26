@@ -265,7 +265,8 @@ the pair that carries them; the declared contracts are as they were. Evidence: u
   question in the section not on screen; the edited group's section opens with it now,
   and the answer opens the section of the group asked for. «Настроить вид» over unsaved
   entries dropped them without a word; it asks the same question first: «Сохранить» saves
-  and arranges, «Отмена» drops and arranges, Esc stays. On a card open whole (`mode`
+  and arranges, «Отмена» drops and arranges, Esc stays; a save on its way is waited for,
+  however often it is pressed. On a card open whole (`mode`
   `edit` or `create`) arranging no longer asks the page to close the panel. Contract test
   and probe `property-view-ask-seen`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in

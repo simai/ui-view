@@ -3340,6 +3340,13 @@ class SfPropertyView extends PropertyViewElement {
         const now = Date.now();
         const held = {outcome: "refused", reason: "saving"};
         const was = this.leaving;
+        // Arranging keeps the card open, so nobody is locked in: pressed again it
+        // goes on waiting. Entered over a save without an answer it would drop what a
+        // refusal has to give back. «Отмена» of the edit is the way out.
+        if (was?.kind === "configure" && way.kind === "configure") {
+            was.then = way.then;
+            return held;
+        }
         const again = was?.kind === way.kind && was.direction === way.direction && was.group === way.group && was.id === way.id;
         const since = now - this._leaveAt;
         this._leaveAt = now;

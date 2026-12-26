@@ -137,6 +137,49 @@ test('a save already on its way is waited for without a question', async () => {
   assert.equal(one.sent.length, 1);
 });
 
+for (const mode of ['auto', 'edit', 'create']) {
+  for (const end of ['refused', 'unavailable', 'broken', 'applied', 'never']) {
+    test(`${mode}: «Настроить вид» pressed again over a long save waits for its answer (${end})`, async () => {
+      const one = card({mode});
+      const clock = Date.now;
+      let now = clock();
+      Date.now = () => now;
+      try {
+        type(one);
+        if (one.openAll) one.saveAll(); else one.saveGroup();
+        for (let press = 0; press < 3; press += 1) {
+          assert.equal(one.chooseMenuItem('configure'), false);
+          now += 60000;
+        }
+        assert.equal(one.configuring, false, 'not entered over a save without an answer');
+        assert.deepEqual(Object.fromEntries(one.changed), {name: 'A'}, 'what is entered stays');
+        if (end === 'never') {
+          await settle();
+          assert.equal(one.configuring, false);
+          // The person's own way out: «Отмена» of the edit, then arranging.
+          if (mode !== 'auto') return;
+          one.cancelEdit();
+          assert.equal(one.chooseMenuItem('configure'), true);
+          assert.equal(one.configuring, true);
+          return;
+        }
+        one.waiting[0](end === 'applied' ? applied : end === 'broken' ? Promise.reject(new TypeError('Failed to fetch')) : {answer: end, message: 'No'});
+        await settle();
+        assert.equal(one.configuring, end === 'applied');
+        assert.equal(one.sent.length, 1, 'sent once');
+        assert.deepEqual(Object.fromEntries(one.changed), end === 'applied' ? {} : {name: 'A'});
+        if (end === 'applied') return;
+        // Pressed after the refusal it asks, as over any unsaved entry.
+        one.chooseMenuItem('configure');
+        assert.equal(one.leaveAsk?.kind, 'configure');
+        assert.equal(one.configuring, false);
+      } finally {
+        Date.now = clock;
+      }
+    });
+  }
+}
+
 test('nothing entered: arranging opens at once', () => {
   const one = card();
   assert.equal(one.startConfiguringView(), true);

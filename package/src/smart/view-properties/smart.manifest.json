@@ -2374,7 +2374,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "89745658830dc19be21b8344cba246b9667849829728ff6ca1b714b48c8eecbe"
+        "sha256": "3eb2158609cccff8cdaf9b12bb48dc8c0466ea4247cc7873fd680621d0953550"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2442,7 +2442,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "03b247cae6741ba0ce23b2042f33b6fea110ea636810197e6b63536776846ef0"
+        "sha256": "e70b1ef9b5dbcc690a67f7b0a6737b23314aaa906006f5f8e1329952c0dab08c"
       }
     ],
     "generated_runtime": []
