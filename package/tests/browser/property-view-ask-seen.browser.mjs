@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// Build output root is required: the free output with the set laid into
+// smart/smart (scripts/run-browser-probes.mjs makes it).
+//
+// «Сохранить изменения?» of the record card, asked where it is seen (sf-view-
+// properties 1.47.1). Real presses: a page with sections-as="tabs" and a side
+// panel, 1440, 768 and 390 (touch), light and dark, each three times (36 scenes).
+// 1. A group is edited and typed in, another section is opened, «Изменить» is
+//    pressed there. In 1.47.0 the question stood in the section left, not on
+//    screen, and the press did nothing to be seen. What has to hold: the section
+//    of the edited group opens with the question in the window and the focus on
+//    «Сохранить»; Esc stays there with the text, the focus on the group's
+//    «Сохранить»; «Отмена» and «Сохранить» open the group asked for, in its section.
+// 2. «⋯», «Настроить вид» over unsaved entries. In 1.47.0 they were dropped
+//    without a word. What has to hold: the same question, in the window, and no
+//    arranging yet; Esc stays with the text; «Отмена» drops and arranges, nothing
+//    saved; «Сохранить» saves once and arranges.
+import {resolve, join, extname, sep} from 'node:path';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {chromium} from 'playwright';
+
+if (!process.argv[2]) throw new Error('Build output root is required');
+const out = resolve(process.argv[2]);
+const mounts = [['/distr/core/', join(out, 'core', 'core')], ['/distr/rule/', join(out, 'core', 'rule')],
+  ['/distr/component/', join(out, 'component', 'component')], ['/distr/utility/', join(out, 'utility', 'utility')],
+  ['/distr/smart/', join(out, 'smart', 'smart')]];
+const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.html': 'text/html', '.png': 'image/png'};
+const file = (path) => {
+  for (const [prefix, root] of mounts) {
+    if (!path.startsWith(prefix)) continue;
+    const target = resolve(root, path.slice(prefix.length));
+    if (target.startsWith(root + sep) && existsSync(target) && statSync(target).isFile()) return target;
+  }
+  return null;
+};
+
+const PAGE = (theme, stand) => `<!doctype html>
+<html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/distr/core/css/core.css">
+<script>
+window.sfPath = '/distr/'; window.sfSmartPath = '/distr/';
+window.SF_BOOT_CONFIG = {cacheVersion: 'asks', pluginListVersion: 'asks', preloader: {enabled: false}, packages: {view: {base: '/distr/smart/'}}};
+</script>
+<script src="/distr/core/lang/ru.js"></script>
+<script src="/distr/core/js/core.js"></script>
+<style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
+</head><body><main id="root"><p>Заказы</p>
+<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="auto" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
+</main>
+<script>
+(function(){
+  var values={address:'Москва, Тверская 1',method:'Картой'};
+  var rev=1;
+  window.__saves=[];
+  var field=function(key,label){return {key:key,label:label,propertyType:'string',value:values[key]}};
+  var record=function(){return {record_id:'o1',collection:'orders',revision:String(rev),label:'Заказ 1042',title:'Заказ 1042',actions:['record.edit'],
+    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[field('address','Адрес')]}]},
+      {key:'money',label:'Расчёт',groups:[{key:'payment',label:'Оплата',columns:1,fields:[field('method','Способ')]}]}],
+    view:{target:'personal',editable:['personal'],layers:{personal:{revision:'p1',view:{schema_version:1,sections:{},groups:{},fields:{}}}}}}};
+  var card=document.getElementById('c');
+  card.setAttribute('record-id','o1');
+  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:['view-settings'],
+    raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
+      return new Promise(function(done){setTimeout(function(){
+        if(intent==='record.load')return done({answer:'applied',record:record()});
+        if(intent==='group.save'){window.__saves.push(p);for(var k in p.values)values[k]=p.values[k];rev+=1;return done({answer:'applied',record:record(),revision:String(rev)})}
+        done({answer:'applied'})},80)})}})});
+})();
+</script></body></html>`;
+
+const browser = await chromium.launch({headless: true, ignoreDefaultArgs: ['--hide-scrollbars']});
+const failures = [];
+const results = [];
+const LOADS = Number(process.env.ASK_LOADS) || 3;
+const DRAFT = ' ЧЕРНОВИК';
+
+// What a person sees: the groups drawn, the question and whether it is in the window.
+const state = (page) => page.evaluate(() => {
+  const drawn = (node) => node.getClientRects().length > 0;
+  const ask = [...document.querySelectorAll('[data-switching], [data-leaving]')].find(drawn);
+  const rect = ask?.getBoundingClientRect();
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  const input = [...document.querySelectorAll('[data-group] :is(input, textarea)')].find(drawn);
+  return {
+    groups: [...document.querySelectorAll('[data-group]')].filter(drawn).map((node) => node.dataset.group),
+    editing: [...document.querySelectorAll('.sf-property-view-group--editing')].filter(drawn).map((node) => node.dataset.group),
+    ask: ask ? {
+      in: ask.closest('[data-group]')?.dataset.group ?? 'foot',
+      text: ask.querySelector('.sf-property-view-switch-question')?.textContent.trim(),
+      answers: [...ask.querySelectorAll('[data-action]')].map((node) => (node.querySelector('button') ?? node).textContent.trim()).join('|'),
+      seen: rect.top >= -1 && rect.left >= -1 && rect.bottom <= innerHeight + 1 && rect.right <= innerWidth + 1,
+    } : null,
+    focus: active?.closest?.('[data-action]')?.dataset.action ?? (active?.closest?.('.sf-form-submit') ? 'save' : null),
+    value: input?.value ?? null,
+    text: [...document.querySelectorAll('[data-group] dd')].filter(drawn).map((node) => node.textContent.trim()).join(' / '),
+    arranging: [...document.querySelectorAll('[data-arranging]')].some(drawn),
+    saves: window.__saves.map((one) => one.values),
+  };
+});
+
+try {
+  for (let load = 1; load <= LOADS; load += 1) for (const stand of ['page', 'panel']) for (const theme of ['light', 'dark']) for (const width of [1440, 768, 390]) {
+    const phone = width < 768;
+    const entry = {stand, width, theme, load};
+    let at = 'opening';
+    const want = (cond, text, got) => { if (!cond) failures.push({...entry, said: `${at}: ${text}`, got}); };
+    const context = await browser.newContext({viewport: {width, height: phone ? 844 : 900}, colorScheme: theme, hasTouch: phone, isMobile: phone});
+    await context.route('http://probe.test/**', (route) => {
+      const path = decodeURIComponent(new URL(route.request().url()).pathname);
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(theme, stand)});
+      const target = file(path);
+      if (!target) return route.fulfill({status: 404, body: ''});
+      const type = TYPES[extname(target)] ?? 'application/octet-stream';
+      return route.fulfill({status: 200, contentType: /^(text|application\/json)/u.test(type) ? `${type}; charset=utf-8` : type, body: readFileSync(target)});
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+    page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) errors.push(`${message.type()}: ${message.text().slice(0, 200)}`); });
+    page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
+    const shown = (locator) => locator.filter({visible: true}).first();
+    const press = async (locator) => {
+      const one = shown(locator);
+      await one.waitFor({state: 'visible', timeout: 8000});
+      await one.scrollIntoViewIfNeeded();
+      if (phone) await one.tap(); else await one.click();
+    };
+    // Waits for what is expected, then reads once more: a miss is said by want().
+    const until = async (ready) => {
+      let got = await state(page);
+      for (let turn = 0; turn < 80 && !ready(got); turn += 1) { await page.waitForTimeout(100); got = await state(page); }
+      await page.waitForTimeout(300);
+      return state(page);
+    };
+    const open = async () => {
+      await page.goto('http://probe.test/');
+      await page.waitForFunction(() => customElements.get('sf-form') && document.getElementById('c')?.record, null, {timeout: 15000});
+      await page.waitForTimeout(1000);
+    };
+    const section = async (label, group) => {
+      const got = await state(page);
+      if (got.groups.includes(group)) return;
+      const back = shown(page.locator('[data-action="phone-back"]'));
+      if (await back.count()) await press(page.locator('[data-action="phone-back"]'));
+      await press(page.getByText(label, {exact: true}));
+      const turned = await until((one) => one.groups.includes(group));
+      want(turned.groups.includes(group), `the section «${label}» opens`, turned);
+    };
+    const edit = (group) => press(page.locator(`[data-group="${group}"] [data-action="edit"]`));
+    const type = async (group) => {
+      await edit(group);
+      await until((one) => one.editing.includes(group) && one.value !== null);
+      await press(page.locator(`[data-group="${group}"] :is(input, textarea)`));
+      await page.keyboard.press('End');
+      await page.keyboard.type(DRAFT);
+    };
+    const asked = (got, where) => {
+      want(got.ask?.in === where && got.ask?.text === 'Сохранить изменения?' && got.ask?.answers === 'Сохранить|Отмена', `the question, in ${where}`, got);
+      want(got.ask?.seen === true, 'the question is in the window', got);
+    };
+    const answer = (name) => press(page.locator(`:is([data-switching], [data-leaving]) [data-action$="-${name}"]`));
+    try {
+      await open();
+      at = 'other section';
+      await section('Состав', 'delivery');
+      await type('delivery');
+      const away = async () => {
+        await section('Расчёт', 'payment');
+        await edit('payment');
+        const got = await until((one) => one.ask);
+        asked(got, 'delivery');
+        want(got.focus === 'switch-save' && got.saves.length === 0, 'the focus on Save, nothing sent', got);
+      };
+      await away();
+      await page.keyboard.press('Escape');
+      let got = await until((one) => !one.ask);
+      want(!got.ask && got.editing.join() === 'delivery' && got.value?.endsWith(DRAFT) && got.saves.length === 0, 'Esc stays with the text', got);
+      want(got.focus === 'save', 'the focus on Save of the group', got);
+      await away();
+      await answer('cancel');
+      got = await until((one) => one.editing.includes('payment'));
+      want(got.editing.join() === 'payment' && got.saves.length === 0, '«Отмена» opens the group asked for, on screen', got);
+      await press(page.locator('[data-group="payment"] :is(input, textarea)'));
+      await page.keyboard.press('End');
+      await page.keyboard.type(DRAFT);
+      await section('Состав', 'delivery');
+      got = await state(page);
+      want(!got.text.includes('ЧЕРНОВИК'), 'what was dropped is not read', got);
+      await edit('delivery');
+      asked(await until((one) => one.ask), 'payment');
+      await answer('save');
+      got = await until((one) => one.editing.includes('delivery'));
+      want(got.editing.join() === 'delivery' && got.saves.length === 1 && got.saves[0].method === `Картой${DRAFT}`, '«Сохранить» saves once and opens the group asked for', got);
+
+      at = 'arranging';
+      const arrange = async () => {
+        await press(page.locator('[data-action="menu"]'));
+        await press(page.locator('.sf-context-menu-item').filter({hasText: 'Настроить вид'}));
+        got = await until((one) => one.ask);
+        asked(got, 'foot');
+        want(!got.arranging && got.focus === 'leave-save', 'not arranging yet, the focus on Save', got);
+      };
+      await open();
+      await section('Состав', 'delivery');
+      await type('delivery');
+      await arrange();
+      await page.keyboard.press('Escape');
+      got = await until((one) => !one.ask);
+      want(!got.ask && !got.arranging && got.editing.join() === 'delivery' && got.value?.endsWith(DRAFT), 'Esc stays with the text', got);
+      await arrange();
+      await answer('cancel');
+      got = await until((one) => one.arranging);
+      want(got.arranging && !got.ask && got.saves.length === 0, '«Отмена» drops and arranges', got);
+      await open();
+      await section('Состав', 'delivery');
+      await type('delivery');
+      await arrange();
+      await answer('save');
+      got = await until((one) => one.arranging);
+      want(got.arranging && !got.ask && got.saves.length === 1 && got.saves[0].address?.endsWith(DRAFT), '«Сохранить» saves once and arranges', got);
+      want(errors.length === 0, 'console not clean', errors);
+    } catch (error) {
+      failures.push({...entry, said: `probe error at ${at}: ${error.message.split('\n')[0]}`, errors, got: await state(page).catch(() => null)});
+    }
+    results.push(entry);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+console.log(JSON.stringify({scenes: results.length, failed: failures.length, failures}, null, 1));
+if (failures.length || results.length !== LOADS * 12) process.exitCode = 1;

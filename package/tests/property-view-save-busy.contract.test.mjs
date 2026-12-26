@@ -48,7 +48,7 @@ function card(form) {
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, sfEmit(name) { this.events.push(name); },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this._dropEntries(); },
     _askFields() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
-    _resetReason() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
+    _resetReason() {}, _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     editGroup(section, group) { this.opened.push(group); this.editing = {section, group}; }, _focusSaveOfEdit() {},
     closePanel(reason) { this.closed.push(reason); }, _emitStep() {}, panel: false,

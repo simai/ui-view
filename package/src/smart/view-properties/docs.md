@@ -455,7 +455,10 @@ Probe: `tests/browser/save-asks-fields.browser.mjs`.
   unavailable, its confirmation declined) the focus is on the «Сохранить» of
   the group still edited. The question spans its group in the card's own
   form as after an `sf-form`. Nothing typed, nothing is asked: the other
-  group opens at once. `answerSwitch("save" | "discard" | "cancel")` answers
+  group opens at once. Since 1.47.1 the question is asked where it is seen:
+  pressed in another section, the section of the edited group opens with it, and
+  either answer opens the section of the group asked for; after Esc the focus is
+  on the edited group's «Сохранить». `answerSwitch("save" | "discard" | "cancel")` answers
   it from a script («Отмена» is `discard`; `cancel` is Esc). The SIMAI
   Framework `sf-confirm`'s «no» stays put, so the two answers are the card's
   own markup in the inline question's look (C166). 1.37.0 asked «Сохранить
@@ -834,7 +837,11 @@ does not apply — a refusal, a conflict, the host's confirmation — keeps the
 panel and the entries); «Отмена» drops the entries and raises it, with
 `asked: true` and nothing unsaved. Esc on the question stays. A host that
 asked itself before does not ask again. Stepping to another record asks the
-same way and steps after either answer. While a save is on its way see «A save
+same way and steps after either answer. Arranging the view («Настроить вид», the
+view's name in «⋯», `startConfiguringView()`) asks the same way since 1.47.1 — it
+dropped the entries without a word before: both answers arrange, Esc stays, and
+`startConfiguringView()` answers false while it is asked or a save is waited for.
+While a save is on its way see «A save
 on its way» above. `answerLeave("save" | "discard" |
 "stay")` answers it from a script. Until 1.37.0 the question was «Есть
 несохранённые изменения» with «Закрыть без сохранения» and «Вернуться к

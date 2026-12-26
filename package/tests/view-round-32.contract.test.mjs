@@ -76,8 +76,8 @@ test('3: versions journalled; the three probes are in the suite', () => {
 // Since view 1.26.1 (owner decision C462) the question has two answers and no block name: test 4 reads that.
 test('4: another group\'s Edit over unsaved entries asks Save or Cancel (C462)', () => {
   const card = read('src/smart/view-properties/index.js');
-  assert.match(card, /editGroup\(section, group, \{focus = null\} = \{\}\) \{[\s\S]{0,1200}?this\._commitFocusedEntry\(\);\n\s+if \(this\._laterFields\(\)\) \{\n\s+this\.leaving = null;\n\s+this\.switchAsk = target;/u);
-  assert.match(card, /async answerSwitch\(answer\) \{[\s\S]{0,400}?if \(answer === "save"\)[\s\S]{0,300}?if \(answer === "discard"\) \{[\s\S]{0,300}?\n\s+this\.cancelEdit\(\);\n\s+this\.editGroup\(ask\.section, ask\.group/u);
+  assert.match(card, /editGroup\(section, group, \{focus = null\} = \{\}\) \{[\s\S]{0,1200}?this\._commitFocusedEntry\(\);\n\s+if \(this\._laterFields\(\)\) \{\n\s+this\.leaving = null;\n[^\n]*\n\s+this\._showSection\(this\.editing\.section\);\n\s+this\.switchAsk = target;/u);
+  assert.match(card, /async answerSwitch\(answer\) \{[\s\S]{0,400}?if \(answer === "save"\)[\s\S]{0,300}?if \(answer === "discard"\) \{[\s\S]{0,300}?\n\s+this\.cancelEdit\(\);\n\s+this\._showSection\(ask\.section\);\n\s+this\.editGroup\(ask\.section, ask\.group/u);
   assert.match(card, /switchAsk: this\.switchAsk,/u);
   const template = read('src/smart/view-properties/js/templates/default.js');
   assert.match(template, /function renderGroupEditBar\(context\) \{\n\s+if \(context\.confirmation\) return[^\n]*\n\s+if \(context\.switchAsk\) return/u);
@@ -97,7 +97,7 @@ test('4b: the question spans a group of the card\'s own form; a save that did no
   const css = read('src/smart/view-properties/js/templates/default.css');
   assert.match(css, /\.sf-property-view-group > \.sf-property-view-switch \{\n\s+grid-column: 1 \/ -1;\n  \}/u);
   const card = read('src/smart/view-properties/index.js');
-  assert.match(card, /_openSwitchTarget\(\) \{[\s\S]{0,500}?if \(!this\.editing\) \{\n\s+this\.editGroup\(target\.section, target\.group, \{focus: target\.focus\}\);\n\s+return;\n\s+\}\n\s+this\._focusSaveOfEdit\(\);/u);
+  assert.match(card, /_openSwitchTarget\(\) \{[\s\S]{0,500}?if \(!this\.editing\) \{\n\s+this\._showSection\(target\.section\);\n\s+this\.editGroup\(target\.section, target\.group, \{focus: target\.focus\}\);\n\s+return;\n\s+\}\n\s+this\._focusSaveOfEdit\(\);/u);
   assert.match(card, /cancelConfirmation\(\) \{\n\s+const switching = Boolean\(this\._switchAfterSave\);[\s\S]{0,250}?if \(switching\) this\._focusSaveOfEdit\(\);/u);
   assert.match(card, /_focusSaveOfEdit\(\) \{\n\s+if \(!this\.editing \|\| this\.switchAsk\) return;\n\s+this\._focusSwitchAfterRender = \{save: this\.editing\.group\};/u);
   assert.match(card, /\.sf-property-view-actions--group \[data-action='save'\], \.sf-form-submit/u);

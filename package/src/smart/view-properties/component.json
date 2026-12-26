@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.0",
+  "version": "1.47.1",
   "x-history": [
+    {
+      "version": "1.47.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-26",
+      "consumer": "Nothing to change. A press on «Изменить» in another section over unsaved entries opens the section of the edited group with the question; either answer opens the section of the group asked for. «Настроить вид» over unsaved entries asks «Сохранить изменения?» first; startConfiguringView() answers false while it is asked. On a card open whole, arranging no longer raises sf-view-properties-cancel and sf-view-properties-close.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.47.0",
       "kind": "minor",
@@ -3095,6 +3102,13 @@
           "to": "1.47.0",
           "changes": [
             "port simai.property-view-port 1.25.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; docs.md; contracts/ports/answer-message-status.md. Contract test view-dataview-1-19. x-port.supports and host_port.supported_versions name 1.9.0 too, which the code has accepted since the component came into the set."
+          ]
+        },
+        {
+          "from": "1.47.0",
+          "to": "1.47.1",
+          "changes": [
+            "index.js _showSection, editGroup, answerSwitch, startConfiguringView, _enterConfiguring, answerLeave; docs.md. Contract test and probe property-view-ask-seen."
           ]
         }
       ]

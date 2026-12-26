@@ -2396,11 +2396,12 @@ class SfPropertyView extends PropertyViewElement {
         if (id === "configure") return this.startConfiguringView();
         if (id === "save-as-mine") return this.saveAsMine();
         if (id === "view-profile-picker") {
-            if (!this.configuring && !this.startConfiguringView()) return false;
-            this.whenRendered?.(() => requestAnimationFrame(() => {
+            const pick = () => this.whenRendered?.(() => requestAnimationFrame(() => {
                 const picker = (this.panelContent?.() ?? this).querySelector?.('sf-profile-picker[data-action="view-profile"]');
                 (picker?.querySelector?.("button") ?? picker)?.click?.();
             }), {next: true});
+            if (!this.configuring) return this.startConfiguringView(pick);
+            pick();
             return true;
         }
         if (id === "reset") return this.resetView();
@@ -3234,6 +3235,7 @@ class SfPropertyView extends PropertyViewElement {
             this._focusAfterStep = true;
             return ask.go();
         }
+        if (ask.kind === "configure") return this._enterConfiguring(ask.then);
         return this.closePanel(ask.reason, {asked: true});
     }
 
@@ -3363,7 +3365,10 @@ class SfPropertyView extends PropertyViewElement {
         // typed since: the card stays with it, and leaving is asked for again.
         if (answer?.answer !== "applied" || this.unsavedFields || this.conflict || this.confirmation) return;
         if (way.kind === "step") await this._emitStep(way.direction);
-        else if (way.kind === "switch") this.editGroup(way.section, way.group, {focus: way.focus});
+        else if (way.kind === "switch") {
+            this._showSection(way.section);
+            this.editGroup(way.section, way.group, {focus: way.focus});
+        } else if (way.kind === "configure") this._enterConfiguring(way.then);
         else if (way.kind === "record") way.go();
         else if (way.kind === "close") this.closePanel(way.reason);
     }
@@ -4753,6 +4758,8 @@ class SfPropertyView extends PropertyViewElement {
             this._commitFocusedEntry();
             if (this._laterFields()) {
                 this.leaving = null;
+                // Asked under the group, which may be in a section not open now.
+                this._showSection(this.editing.section);
                 this.switchAsk = target;
                 this.confirmation = null;
                 this._focusSwitchAfterRender = "ask";
@@ -5047,10 +5054,13 @@ class SfPropertyView extends PropertyViewElement {
                 return null;
             }
             this.cancelEdit();
+            this._showSection(ask.section);
             this.editGroup(ask.section, ask.group, {focus: ask.focus});
             return null;
         }
-        this._focusSwitchAfterRender = {group: ask.group};
+        // The pressed «Изменить» is in another section, not on screen now.
+        const away = !this.sectionsFeed && this.editing && ask.section !== this.editing.section;
+        this._focusSwitchAfterRender = away ? {save: this.editing.group} : {group: ask.group};
         this.requestComponentUpdate("switch");
         return null;
     }
@@ -5067,6 +5077,15 @@ class SfPropertyView extends PropertyViewElement {
         return this.unsavedFields ? this.saveGroup() : answer;
     }
 
+    // The section a question or its answer is about, when it is not the one on
+    // screen: a tab, or a level of the narrow panel. The feed draws them all.
+    _showSection(key) {
+        if (this.sectionsFeed) return;
+        if (this.sectionsLayout === "level") {
+            if (this.phoneSection !== key) this.openPhoneSection(key);
+        } else if (this.selectedSection !== key) this.selectSection(key);
+    }
+
     _openSwitchTarget() {
         const target = this._switchAfterSave;
         if (!target) return;
@@ -5074,6 +5093,7 @@ class SfPropertyView extends PropertyViewElement {
         if (this.editing && this.confirmation) return;
         this._switchAfterSave = null;
         if (!this.editing) {
+            this._showSection(target.section);
             this.editGroup(target.section, target.group, {focus: target.focus});
             return;
         }
@@ -5868,7 +5888,25 @@ class SfPropertyView extends PropertyViewElement {
             || Boolean(view.head);
     }
 
-    startConfiguringView() {
+    // Arranging drops what is typed in the record, so it is asked about first, as
+    // on closing (since 1.47.1): «Сохранить» saves, «Отмена» drops, both arrange;
+    // Esc stays. A save on its way is waited for. False: not entered now.
+    // `then` runs once it is.
+    startConfiguringView(then = null) {
+        if (!this.canConfigureView) return false;
+        if (!this.configuring) {
+            this._commitFocusedEntry();
+            const way = {kind: "configure", then};
+            if (this._laterFields()) {
+                this._askLeave(way);
+                return false;
+            }
+            if (this._holdLeave(way)) return false;
+        }
+        return this._enterConfiguring(then);
+    }
+
+    _enterConfiguring(then = null) {
         if (!this.canConfigureView) return false;
         this.configuring = true;
         this.layerDirty = false;
@@ -5886,11 +5924,14 @@ class SfPropertyView extends PropertyViewElement {
         this.layerDraft = this._layerCopy(this.viewTarget);
         this._bindSectionDropTarget();
         this.entryErrors = new Map();
-        this.cancelEdit();
+        // A whole form is left without its «Отмена»: that asks the page to close.
+        if (this.openAll && !this.editAll && !this.quick) this._dropEntries();
+        else this.cancelEdit();
         this.requestComponentUpdate("configuring");
         // Arranging shows every group; those not read yet are read now.
         this._readShownGroups("started");
         this._focusAfterRender(['.sf-property-view-configure-top [data-action="view-profile"]', ".sf-property-view-configure-bar"]);
+        if (typeof then === "function") then();
         return true;
     }
 
