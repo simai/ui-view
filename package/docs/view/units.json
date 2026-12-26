@@ -653,6 +653,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.4",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "Several values in a row of the phone list (tags, badges) wrap onto the next line, each no wider than the line, a longer one with an ellipsis; no «+N» there. They ran out of the row on one line, and a long badge's text was drawn over the one before it (Larena, 2026-12-26). A row with one value is as tall as it was. Nothing to change for a host.",
+      "summary": "default.css: .sf-table-list-value .sf-table-cell-values wraps with the gaps of the Framework's row of tags; the table's flex: none no longer reaches inside a value of the list. Contract test table-list-values-wrap, probe view-list-phone.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.3",
       "recorded_on": "2026-12-26",
       "change": "patch",

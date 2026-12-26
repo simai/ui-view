@@ -637,7 +637,8 @@ function renderColgroup(context) {
 // rest (owner, 2026-10-13). Wrapped, three tags made a row three lines tall in
 // a list of one-line rows. The folded values stay in the text, visually hidden,
 // so a screen reader still reads them all; the table's afterRender does the
-// folding (fitCellValues), because only the laid-out row knows what fits.
+// folding (fitCellValues), because only the laid-out row knows what fits. In
+// the phone list they wrap instead (default.css, .sf-table-list-value).
 function renderCellValues(items, owner) {
     return html`
         <div class="sf-table-cell-values flex items-cross-center gap-1/3">

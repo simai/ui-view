@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.3",
+  "version": "1.46.4",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3265,6 +3265,13 @@
         "changes": [
           "default.js renderListToolbar: «Создать» and the view's actions are one group; default.css gives it the toolbar's 1/3. Contract test table-list-toolbar-actions, probe view-list-phone."
         ]
+      },
+      {
+        "from": "1.46.3",
+        "to": "1.46.4",
+        "changes": [
+          "default.css: .sf-table-list-value .sf-table-cell-values wraps with the gaps of the Framework's row of tags; the table's flex: none no longer reaches inside a value of the list. Contract test table-list-values-wrap, probe view-list-phone."
+        ]
       }
     ]
   },
@@ -3278,11 +3285,11 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "8d5eaa4a9c3e1b1067fdcdbee5f42ce9ddade24f0698fd0067408c0e882ce419"
+        "sha256": "21e74a7e39d5b59c6f64f61eedecf617e1399b03d548a6d673b770769105de9e"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "dbb2901a8cca8a85344086e0def1f2993b41fa46abf7528b2e0f6442d803c3cd"
+        "sha256": "c065c1455a29ce5a4f144940983ee0c492fc0742a5604de1517e1c8801323cb8"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

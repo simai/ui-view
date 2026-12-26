@@ -199,6 +199,12 @@ pair; no port change. Evidence: ui-control
   and `sf-view-table-toolbar-action`; no button without actions. The first paint of the
   list holds its place when the page gave the actions before it. Contract test
   `table-list-toolbar-actions`, probe `view-list-phone`.
+- `sf-view-table` 1.46.4: several values in a row of the phone list wrap onto the next
+  line (Larena: a page's publication badges were cut at 390, and the text of a long one
+  lay over the one before it). Each is no wider than the line, a longer one ends in an
+  ellipsis, the gaps are the Framework's row of tags, and there is no «+N»; a row with
+  one value keeps its height. The table's cells are as they were. Contract test
+  `table-list-values-wrap`, probe `view-list-phone`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

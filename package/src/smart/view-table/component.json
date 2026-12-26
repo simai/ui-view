@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.3",
+  "version": "1.46.4",
   "x-history": [
+    {
+      "version": "1.46.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-26",
+      "consumer": "Several values in a row of the phone list (tags, badges) wrap onto the next line, each no wider than the line, a longer one with an ellipsis; no «+N» there. They ran out of the row on one line, and a long badge's text was drawn over the one before it (Larena, 2026-12-26). A row with one value is as tall as it was. Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.46.3",
       "kind": "patch",
@@ -3573,6 +3580,13 @@
           "to": "1.46.3",
           "changes": [
             "default.js renderListToolbar: «Создать» and the view's actions are one group; default.css gives it the toolbar's 1/3. Contract test table-list-toolbar-actions, probe view-list-phone."
+          ]
+        },
+        {
+          "from": "1.46.3",
+          "to": "1.46.4",
+          "changes": [
+            "default.css: .sf-table-list-value .sf-table-cell-values wraps with the gaps of the Framework's row of tags; the table's flex: none no longer reaches inside a value of the list. Contract test table-list-values-wrap, probe view-list-phone."
           ]
         }
       ]
