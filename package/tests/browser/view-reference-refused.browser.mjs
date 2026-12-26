@@ -15,7 +15,11 @@
 // - Enter on the link: as the click.
 // The host is told the record, the field and the address. 1440 and 1024, where the
 // rows are a table, and 390, where they are a list (sf-view-table 1.46.2; Larena, a
-// file's preview on a phone); three loads; the console clean.
+// file's preview on a phone; the page names no layout, layout="table" would keep the
+// table there); three loads; the console clean.
+// A new-tab scene writes down, green or red, the tab's address at once and after the
+// wait, whether it loaded, what it asked, and the press: was it cancelled.
+// PROBE_ONLY="middle 1440 load 1" runs the scenes whose name holds that text.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -39,6 +43,7 @@ const file = (path) => {
 
 
 const HREF = '/files/7';
+const ONLY = process.env.PROBE_ONLY ?? '';
 const REFUSED = 'Файл не найден: его удалили. Обновите список.';
 const CASES = [
   {type: 'refused', said: REFUSED}, {type: 'silent', said: 'Действие отклонено.'},
@@ -57,7 +62,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 <script src="/distr/core/js/core.js"></script>
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root">
-<sf-view id="v" aria-label="Файлы" heading="Файлы" head="list" collection="files" size="1/2" layout="table">
+<sf-view id="v" aria-label="Файлы" heading="Файлы" head="list" collection="files" size="1/2">
   <sf-view-table slot="content" aria-label="Файлы"></sf-view-table>
 </sf-view></main>
 <script>
@@ -88,12 +93,16 @@ const browser = await chromium.launch(process.env.PROBE_CHANNEL
 try {
   for (const width of [1440, 1024, 390]) for (let load = 1; load <= 3; load += 1) for (const want of CASES) {
     const scene = `${want.type}${want.enter ? ' by Enter' : ''} ${width} load ${load}`;
+    if (!scene.includes(ONLY)) continue;
+    const result = {scene};
     // Below 44rem the rows are a list: a value, not a cell.
     const place = (key) => (width < 704 ? (key === 'title' ? '#v .sf-table-list-title' : `#v .sf-table-list-value[data-key="${key}"]`) : `#v td[data-key="${key}"]`);
     const fail = (check, got = null) => failures.push({scene, check, got});
     const context = await browser.newContext({viewport: {width, height: 900}});
+    const served = [];
     await context.route('http://probe.test/**', (route) => {
       const path = decodeURIComponent(new URL(route.request().url()).pathname);
+      if (path === HREF) served.push(path);
       if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE});
       if (path === HREF) return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><link rel="icon" href="data:,"><p id="file">file</p>'});
       const target = file(path);
@@ -124,10 +133,27 @@ try {
       await page.waitForTimeout(400);
       await page.evaluate((mode) => { window.__mode = mode; }, want.type);
       if (want.tab) {
+        // Read after every listener has had the press.
+        await page.evaluate(() => {
+          window.__press = [];
+          for (const type of ['click', 'auxclick']) window.addEventListener(type, (event) => {
+            const on = event.composedPath()[0]?.closest?.('a[href]')?.getAttribute('href') ?? null;
+            setTimeout(() => window.__press.push({type, button: event.button, ctrl: event.ctrlKey, meta: event.metaKey, cancelled: event.defaultPrevented, on}));
+          }, true);
+        });
+        const requests = [];
+        context.on('request', (request) => { if (new URL(request.url()).pathname === HREF) requests.push(request.url()); });
+        context.on('requestfailed', (request) => { if (new URL(request.url()).pathname === HREF) requests.push(`failed: ${request.failure()?.errorText}`); });
         const opened = context.waitForEvent('page');
         await link.click(want.type === 'middle' ? {button: 'middle'} : {modifiers: ['ControlOrMeta']});
         const tab = await opened;
-        await tab.waitForURL(`**${HREF}`);
+        const record = result.tab = {at_once: tab.url()};
+        try { await tab.waitForURL(`**${HREF}`); } finally {
+          const soon = (promise) => Promise.race([promise.catch((error) => `error: ${String(error.message).split('\n')[0]}`),
+            new Promise((done) => setTimeout(done, 3000, 'no answer in 3 s'))]);
+          Object.assign(record, {after: tab.url(), state: await soon(tab.evaluate(() => `${document.readyState}, ${document.visibilityState}`)),
+            requests, served: served.length, press: await soon(page.evaluate(() => window.__press))});
+        }
         if ((await page.evaluate(() => window.__asked)).length) fail('the host is not asked');
         if (path() !== '/') fail('the list stays', page.url());
       } else if (want.leaves) {
@@ -157,7 +183,7 @@ try {
       }
     } catch (error) { fail(`probe error: ${String(error.message).split('\n')[0]}`); }
     if (errors.length) fail('the console is clean', errors);
-    results.push({scene});
+    results.push(result);
     await context.close();
   }
 } finally {
