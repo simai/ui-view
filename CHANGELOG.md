@@ -177,6 +177,12 @@ pair; no port change. Evidence: ui-control
   went to the link's address, and neither the list nor the words were left. The address
   is still followed when the host is unavailable, gives no answer or the call breaks.
   Contract test and probe `view-reference-refused`.
+- `sf-view` 1.54.3: the window «Переместить» chooses no place for the person
+  (Larena). The first place was chosen and the button was on, so a chance press moved
+  the record there. «Переместить» is off until a place is chosen, also when there is
+  only one, and without a choice `node.move` is not raised. A page test that pressed
+  «Переместить» at once must choose a place first. Contract test and probe
+  `view-move-no-default`.
 - `sf-view-properties` 1.45.3: an empty required reason says «Укажите причину
   изменения» in a group `sf-form` draws too (Larena). The form said its own
   «Заполните поле «Причина изменения»» there, so the card had two sentences for one

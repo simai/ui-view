@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.54.2",
+  "version": "1.54.3",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2314,6 +2314,13 @@
         "changes": [
           "index.js _openReference; docs.md. Contract test and probe view-reference-refused."
         ]
+      },
+      {
+        "from": "1.54.2",
+        "to": "1.54.3",
+        "changes": [
+          "index.js _dialog: no default place, the main button off until a choice, no node.move without one; docs.md. Contract test and probe view-move-no-default."
+        ]
       }
     ]
   },
@@ -2323,7 +2330,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "39ac45d7d6d5cb0f1ec9c9142ce64791cd16d697967792731ef01b46310232b3"
+        "sha256": "db2ea2e5f0d51e7e40276c0e849d1e244bd7a4f45a726a54818f1ce560d96853"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2331,7 +2338,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "1df09dc5b93172139322324066aba7570674e1fd48a45921b5ad539e562a16af"
+        "sha256": "d1adf892b32c80d8f135e4f0147d0dba6d70361eac7c9b1e59fe8ed723a00df3"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

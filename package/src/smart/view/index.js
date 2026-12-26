@@ -4849,13 +4849,14 @@ class SfDataView extends DataViewElement {
             // the top level was the value "", which sf-input-choice does not
             // draw, so «На верхний уровень» was chosen by default and never
             // shown -- «Переместить» pressed without a choice moved the node
-            // to the top level.
+            // to the top level. No place is chosen for the person, not even
+            // the only one: a chance press would move the record (Larena,
+            // 2026-12-26).
             parentChoice.items = options.map((option, index) => ({
                 value: String(index),
                 label: String(option.label),
                 ...(Array.isArray(option.path) && option.path.length ? {caption: option.path.join(" / ")} : {}),
             }));
-            parentChoice.value = "0";
             content.append(parentChoice);
             if (reorder) {
                 placeChoice = document.createElement("sf-input-choice");
@@ -4891,13 +4892,27 @@ class SfDataView extends DataViewElement {
             const value = Array.isArray(choice?.value) ? choice.value[0] : choice?.value;
             return value === undefined || value === null ? fallback : String(value);
         };
+        // The place the person chose, or null. The empty value is no place:
+        // Number("") is 0, the first one.
+        const chosenPlace = () => {
+            const value = chosenValue(parentChoice, "");
+            return value === "" ? null : options[Number(value)] ?? null;
+        };
+        // The main button is off until a place is chosen; Enter in the window
+        // presses this same button, so it is off with it.
+        if (options) {
+            const follow = () => confirm.toggleAttribute("disabled", chosenPlace() === null);
+            follow();
+            parentChoice.addEventListener("change", follow);
+        }
         let chosen = null;
         cancel.addEventListener("click", () => modal.close({reason: "cancelled"}));
         confirm.addEventListener("click", () => {
             if (!options) {
                 chosen = true;
             } else {
-                const option = options[Number(chosenValue(parentChoice, "0"))] ?? options[0];
+                const option = chosenPlace();
+                if (!option) return;
                 const place = reorder ? chosenValue(placeChoice, "last") : "last";
                 chosen = {parent: option.id, index: place === "first" ? 0 : null};
             }

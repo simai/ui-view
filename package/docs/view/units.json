@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.54.3",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "The window «Переместить» chooses no place for the person: the first one was chosen and the button was on, so a chance press moved the record there (Larena, 2026-12-26).",
+      "summary": "index.js _dialog: no default place, the main button off until a choice, no node.move without one; docs.md. Contract test and probe view-move-no-default.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.54.2",
       "recorded_on": "2026-12-25",
       "change": "patch",

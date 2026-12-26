@@ -225,6 +225,8 @@ try {
       await page.evaluate(() => { window.__move = document.getElementById('v').openMoveDialog({id: 'status', title: 'STATUS'}); });
       await until(page, () => [...document.querySelectorAll('[role="dialog"]')].some((node) => /Переместить/u.test(node.textContent ?? '')));
       await page.waitForTimeout(300);
+      // No place is chosen for the person (sf-view 1.54.3).
+      await press(page.locator(`${DIALOG} .sf-radio-button`).filter({hasText: 'CODE', visible: true}).first(), phone);
       await press(page.locator(`${DIALOG} button`).filter({hasText: 'Переместить', visible: true}).last(), phone);
       await until(page, () => document.querySelector('sf-modal.sf-data-view-confirm-window'));
       await page.waitForTimeout(400);

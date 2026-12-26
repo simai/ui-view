@@ -25,9 +25,9 @@
 //   (node.targets), the window lists them, the choice goes as node.move
 //   {id, parent, index}; the list is read again, the open branches stay
 //   open and the node stands under its new parent; the top level is drawn
-//   among the places, chosen by default, and a node can be moved to it
-//   (it was the value "", which sf-input-choice does not draw: fixed in
-//   this round);
+//   among the places and a node can be moved to it (it was the value "",
+//   which sf-input-choice does not draw: fixed in this round); no place is
+//   chosen for the person (sf-view 1.54.3);
 // - «Добавить вложенную» of a row asks view.create_record with the parent;
 // - the head keeps working over the tree: the search asks the host, the
 //   head's «Создать» asks view.create_record with no parent;
@@ -225,9 +225,9 @@ try {
       await dialog.waitFor({state: 'visible', timeout: 10000}).catch(() => fail('the move window did not open'));
       await page.waitForTimeout(400);
       const places = await drawnPlaces(page);
-      // Every place the host offers is drawn, the top level too, and the first is the one chosen.
+      // Every place the host offers is drawn, the top level too, and none is chosen.
       if (JSON.stringify(places.drawn) !== JSON.stringify([TOP, 'Блог', 'Каталог'])) fail('the move window does not draw the host\'s places, the top level first', {places});
-      if (JSON.stringify(places.checked) !== JSON.stringify([TOP])) fail('the place chosen by default is not the first one drawn', {places});
+      if (places.checked.length) fail('a place is chosen before the person chose one', {places});
       if ((await asked(page, 'node.targets')).length !== 1) fail('the places were not asked from the host once');
       await press(dialog.locator('.sf-radio-button').filter({hasText: 'Блог'}).first(), '«Блог» in the move window');
       await press(dialog.locator('button[data-apply]').first(), 'the move window\'s main button');

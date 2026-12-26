@@ -205,10 +205,9 @@ test('2: settings-open {id: record-fields} always and first, cancelable', async 
 
 test('3: a tree\'s move window draws the top level (found by the tree probe)', () => {
   // The top level was the value "", which sf-input-choice does not draw: it
-  // was the default and invisible. A place is its number in the list.
+  // was the default and invisible. A place is its number in the list. Since
+  // 1.54.3 no place is the default: tests/view-move-no-default.contract.test.mjs.
   assert.match(view, /parentChoice\.items = options\.map\(\(option, index\) => \(\{\n\s+value: String\(index\),/u);
-  assert.match(view, /parentChoice\.value = "0";/u);
-  assert.match(view, /const option = options\[Number\(chosenValue\(parentChoice, "0"\)\)\] \?\? options\[0\];/u);
   assert.doesNotMatch(view, /option\.id === null \? "" : String\(option\.id\)/u);
   // A branch open inside another is asked for again as its level arrives after a re-read.
   assert.match(view, /for \(const record of data\.records\) \{\n\s+const id = String\(record\?\.id\);\n\s+if \(this\.tree\.expanded\.has\(id\) && record\?\.has_children === true && !hasLevel\(this\.tree, id\)\) this\.expandNode\(id\);/u);
@@ -268,7 +267,7 @@ test('5: sf-view 1.50.0 and sf-view-table 1.44.0 declared, journalled, described
   // «Сбросить» to the default columns to 1.53.3 and 1.45.7, «Очистить» after a refused filter to 1.53.4,
   // no retry under a refusal to 1.53.5 and 1.45.8, no write over
   // a filter that did not open to 1.53.6, nor over a view to 1.53.7, the set as opened to 1.53.8.
-  for (const [folder, version, current] of [['view', '1.50.0', '1.54.2'], ['view-table', '1.44.0', '1.46.2']]) {
+  for (const [folder, version, current] of [['view', '1.50.0', '1.54.3'], ['view-table', '1.44.0', '1.46.2']]) {
     const component = json(`src/smart/${folder}/component.json`);
     const manifest = json(`src/smart/${folder}/smart.manifest.json`);
     assert.equal(component.version, current);
