@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.1",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "view.save and view.save_shared come from a press on «Сохранить», from a new view, from a new name and from the page's own saveView() only. Choosing another saved view in the filter window of the table's own toolbar, its order, its pin and its default mark sent one for every view they touched, with the order, the page size and the columns on screen: views people switched between may hold each other's settings. A rename sends query, roles, layout and settings as the host listed them in saved_views and leaves out what it did not list. Lists with head=\"list\" are as they were.",
+      "summary": "index.js _saveTemplates, _renameView, _openTemplate, _showInTable, _syncTableView; docs.md. Contract tests view-choice-writes-nothing, view-round-33, view-saved-view-overwrite; probe view-choice-writes-nothing.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.0",
       "recorded_on": "2026-12-26",
       "change": "minor",
@@ -671,6 +680,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.5",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "Nothing to change: template-save and template-select come as before. Inside sf-view the choice, the order, the pin, the default mark and a new name no longer write the screen into the saved views, and the filter window names the view that is on screen.",
+      "summary": "index.js _emitTemplateChange tells sf-view whether marks or a name changed; _showTemplate; _leftTemplateKey. Contract test and probe view-choice-writes-nothing.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.4",
       "recorded_on": "2026-12-26",
       "change": "patch",
@@ -1172,6 +1190,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.1",
+      "recorded_on": "2026-12-26",
+      "change": "patch",
+      "consumer": "Nothing to change. A press on «Изменить» in another section over unsaved entries opens the section of the edited group with the question; either answer opens the section of the group asked for. «Настроить вид» over unsaved entries asks «Сохранить изменения?» first; startConfiguringView() answers false while it is asked. On a card open whole, arranging no longer raises sf-view-properties-cancel and sf-view-properties-close.",
+      "summary": "index.js _showSection, editGroup, answerSwitch, startConfiguringView, _enterConfiguring, answerLeave; docs.md. Contract test and probe property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
     },
     {
       "unit": "smart.view-properties",

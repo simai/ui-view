@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.4",
+  "version": "1.46.5",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3272,6 +3272,13 @@
         "changes": [
           "default.css: .sf-table-list-value .sf-table-cell-values wraps with the gaps of the Framework's row of tags; the table's flex: none no longer reaches inside a value of the list. Contract test table-list-values-wrap, probe view-list-phone."
         ]
+      },
+      {
+        "from": "1.46.4",
+        "to": "1.46.5",
+        "changes": [
+          "index.js _emitTemplateChange tells sf-view whether marks or a name changed; _showTemplate; _leftTemplateKey. Contract test and probe view-choice-writes-nothing."
+        ]
       }
     ]
   },
@@ -3281,7 +3288,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "8bc86de1314b263ca5fe0a043a9ea0313d5476cc82c50ac1274e51522a22587d"
+        "sha256": "abe274333d74ee05e64b32960b0b34238fe62f2b7ad360d54faec7278ee58165"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

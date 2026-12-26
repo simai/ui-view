@@ -58,6 +58,15 @@ the pair that carries them; the declared contracts are as they were. Evidence: u
   ignored it would make that filter the default again. A host that stays on 1.18.0 or
   earlier changes nothing and is never sent it.
 
+- **`view.save` and `view.save_shared` come from a press on «Сохранить», from a new
+  view, from a new name and from the page's own `saveView()` only.** Choosing another saved view in the filter window
+  of the table's own toolbar, its order, its pin and its default mark sent one for
+  every view they touched, with the order, the page size and the columns on screen.
+  Views people switched between may already hold each other's settings: a host that
+  keeps the history of its saved views can put them back. Lists with `head="list"`
+  are not affected. A rename sends `query`, `roles`, `layout` and `settings` as the
+  host listed them, and leaves out what it did not list.
+
 ### Known behaviour
 
 - A new view saved from the views list is not opened: the view it was made from
@@ -241,6 +250,24 @@ the pair that carries them; the declared contracts are as they were. Evidence: u
 - `sf-view-properties` 1.47.0: `simai.property-view-port` 1.25.0 is accepted; it names
   `message_status`. The declarations name 1.9.0 too: the code accepted it, they left it
   out. Contract test `view-dataview-1-19`.
+- `sf-view` 1.56.1, `sf-view-table` 1.46.5: a saved view is written by «Сохранить»
+  alone. Choosing another view in the filter window of the table's own toolbar wrote the
+  order, the page size and the columns on screen over the view left and the view chosen,
+  a shared one too; its order, its pin and its default mark wrote them over the view
+  touched, and a new name over the view renamed. A view the host did not open is no
+  longer the one the window names, so «Сохранить» does not write over it; a view opened
+  by the page or kept from the last visit is. The events of the table are as they were.
+  Contract tests `view-choice-writes-nothing` and `property-view-typed-is-kept` (the
+  record card loses nothing typed while it saves: as since 1.42.0), probe
+  `view-choice-writes-nothing`.
+- `sf-view-properties` 1.47.1: «Сохранить изменения?» is asked where it is seen. With
+  the sections as tabs, a rail or levels, «Изменить» pressed in another section left the
+  question in the section not on screen; the edited group's section opens with it now,
+  and the answer opens the section of the group asked for. «Настроить вид» over unsaved
+  entries dropped them without a word; it asks the same question first: «Сохранить» saves
+  and arranges, «Отмена» drops and arranges, Esc stays. On a card open whole (`mode`
+  `edit` or `create`) arranging no longer asks the page to close the panel. Contract test
+  and probe `property-view-ask-seen`.
 - `scripts/run-browser-probes.mjs` keeps everything a failed probe said in
   `<logs>/<probe>.log` (`--logs`, default `package/.probe-logs/`) and names the
   probes whose pages ask the live icon service (`live_icons`).

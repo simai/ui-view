@@ -2795,9 +2795,28 @@ class SfTable extends TableElement {
             return this;
         }
 
-        this.emitTableEvent('template-save', {templates: this.withFilterFieldSettings(filteredTemplates)});
+        this._emitTemplateChange('marks', filteredTemplates);
 
         return this;
+    }
+
+    // The order, the pin, the default mark, the choice ('marks') or the name
+    // ('name') changed, not what the view shows: while the event is out sf-view
+    // reads which, and does not write the screen into views it does not belong
+    // to. The event itself is as before.
+    _emitTemplateChange(changed, templates, filter = this.state?.filter || {}) {
+        this._templateChange = changed;
+        try {
+            this.emitTableEvent('template-save', {templates: this.withFilterFieldSettings(templates, filter)});
+        } finally {
+            this._templateChange = null;
+        }
+    }
+
+    // sf-view: the saved view on screen, when it is another than the one chosen
+    // here (not opened by the host, or opened by the page).
+    _showTemplate(key) {
+        if (this.getFilterTemplateByKey(key)) this.selectFilterTemplate(key);
     }
 
     saveFilterTemplatePatch(
@@ -2817,7 +2836,10 @@ class SfTable extends TableElement {
         return this.set(
             () => this.createFilterTemplatePatchState(nextFilter, options),
             () => {
-                if (options.dispatch !== false) {
+                if (options.dispatch === false || !this.keepsFilterTemplates()) return;
+                if (!Object.hasOwn(props, 'data') && patched.template) {
+                    this._emitTemplateChange('name', [patched.template], nextFilter);
+                } else {
                     this.dispatchFilterTemplateSave(
                         key,
                         nextFilter,
@@ -5593,6 +5615,7 @@ class SfTable extends TableElement {
                                 let changedTemplates = [];
                                 let deletedKeys = [];
                                 let selectedKey = null;
+                                let leftKey = null;
                                 this.set((prevState) => {
                                     const hasDataChanges =
                                             this.hasPendingFilterDataChanges(
@@ -5617,6 +5640,7 @@ class SfTable extends TableElement {
                                     filter.templates = filter.templates.filter(el => !el.deleted)
                                     const previousKey =
                                             this.getSelectedFilterTemplate(prevState.filter || {})?.key || null;
+                                    leftKey = previousKey;
                                     selectedKey = selectedTemplate?.key && selectedTemplate.key !== previousKey
                                             ? selectedTemplate.key
                                             : null;
@@ -5636,6 +5660,7 @@ class SfTable extends TableElement {
                                         this.emitTableEvent('template-delete', Object.freeze({key}));
                                     }
                                     if (selectedKey) {
+                                        this._leftTemplateKey = leftKey;
                                         this.emitTableEvent('template-select',
                                                 Object.freeze({key: selectedKey}));
                                     }

@@ -409,6 +409,12 @@ class SfDataView extends DataViewElement {
         this._givenView = undefined;
         this._awaitedView = null;
         this._awaitedOpening = false;
+        // The view on screen as the table's own picker is told it, the name the
+        // host gave last, the view the picker waits for, «Сохранить» meanwhile.
+        this._shownView = null;
+        this._namedView = "";
+        this._tableOpening = null;
+        this._unsavedPress = false;
         this._unnamedView = null;
         // That view as it was opened: {key, revision, fields, kind, print}.
         this._openedLook = null;
@@ -2036,6 +2042,10 @@ class SfDataView extends DataViewElement {
         this._bindFileDrop();
         this.epoch += 1;
         this._unnamedView = null;
+        this._shownView = null;
+        this._namedView = "";
+        this._tableOpening = null;
+        this._unsavedPress = false;
         this._openedLook = null;
         this._openedFilter = null;
         // The key reaches the table before its first paint.
@@ -2752,6 +2762,10 @@ class SfDataView extends DataViewElement {
     _askPortAgain() {
         this.epoch += 1;
         this._unnamedView = null;
+        this._shownView = null;
+        this._namedView = "";
+        this._tableOpening = null;
+        this._unsavedPress = false;
         this._openedLook = null;
         this._openedFilter = null;
         this.hostPort = null;
@@ -3332,6 +3346,7 @@ class SfDataView extends DataViewElement {
     // is gone, the next one in its place was not given.
     _noteViewGiven(intent, payload, data) {
         if (intent === "view.open") {
+            this._showInTable(String(payload?.key ?? ""));
             if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = "opened";
             this._openedLook = null;
             return;
@@ -3339,6 +3354,10 @@ class SfDataView extends DataViewElement {
         if (intent !== "query.change") return;
         const views = Array.isArray(data?.saved_views) ? data.saved_views : this.savedViews;
         const named = viewId(data?.echo) || viewId(payload.query);
+        // Only a name that changed: a host may go on naming the view before
+        // the one opened in the table's picker.
+        if (named !== "" && named !== this._namedView) this._showInTable(named);
+        this._namedView = named;
         if (named !== "") this._unnamedView = null;
         else if (this._awaitedOpening === "opened") this._unnamedView = this._awaitedView;
         else this._unnamedView ||= String(views?.[0]?.key ?? "");
@@ -3361,6 +3380,20 @@ class SfDataView extends DataViewElement {
         this._openedLook = back ?? (view ? openedLook(view) : null);
         if (listed) this._lookWritten = false;
         if (this._openedLook && !this.continuing) this._writeHistory();
+    }
+
+    // The table's own views picker names the view on screen, whoever opened it
+    // (the picker, openView() of a page, the view kept from the last visit):
+    // its «Сохранить» writes the screen into the view it names.
+    _showInTable(key) {
+        if (key === "") return;
+        this._shownView = key;
+        this._syncTableView();
+    }
+
+    _syncTableView() {
+        if (this.listHead || this._shownView == null || this._tableOpening != null) return;
+        this.table?._showTemplate?.(this._shownView);
     }
 
     // The host's list of saved views: the open one with the same contents
@@ -5328,6 +5361,7 @@ class SfDataView extends DataViewElement {
             if (table._sfViewTemplates !== templates) {
                 table._sfViewTemplates = templates;
                 table.setTemplates?.(Object.fromEntries(this.savedViews.map((view) => [view.key, view])));
+                this._syncTableView();
             }
         }
         const pagination = this.pagination;
@@ -5453,6 +5487,59 @@ class SfDataView extends DataViewElement {
                 ...(this.table?.hasLayoutSwitch && this.table.chosenLayout ? {layout: this.table.chosenLayout} : {})}),
             ...(level === "shared" ? {target: "shared"} : {}),
         });
+    }
+
+    // A new name for a saved view: it goes back as the host holds it. What the
+    // host did not list is left out, not filled in from the screen.
+    _renameView(stored, label, level) {
+        if (!label) throw new TypeError("Saved view needs key and label");
+        if (!["personal", "shared"].includes(level)) throw new TypeError("Only personal and shared views can be written");
+        const {key, revision, query, roles, layout, settings} = stored;
+        const own = Object.fromEntries(Object.entries({query, roles, layout, settings}).filter(([, value]) => value != null));
+        return this._raise(level === "shared" ? "view.save_shared" : "view.save", {key, label, revision, ...copy(own),
+            ...(level === "shared" ? {target: "shared"} : {})});
+    }
+
+    // What the table's «template-save» asks for. A press on «Сохранить» writes
+    // the screen. The other saves do not (`changed`): Apply on the templates
+    // tab changes the choice, the order, the pin and the default mark, which
+    // view.save carries no field for, so nothing is written; a new name goes
+    // with what the host holds of the view. Choosing view B wrote the screen
+    // over both A and B (2026-12-26).
+    _saveTemplates(templates, changed) {
+        if (changed === "marks") return Promise.resolve([]);
+        return Promise.all(templates.map((view) => {
+            const label = view.label ?? view.name ?? view.key;
+            const level = view.level ?? "personal";
+            const key = String(view.key);
+            const stored = this.savedViews.find((one) => String(one?.key) === key);
+            if (changed === "name" && stored) return this._renameView(stored, label, level);
+            // Its opening is not answered yet: the screen is another view's.
+            if (stored && this._tableOpening === key) {
+                this._unsavedPress = true;
+                return null;
+            }
+            return this.saveView({key: view.key, label, revision: view.revision, level,
+                roles: view.roles, layout: view.layout, settings: view.settings});
+        }));
+    }
+
+    // The view chosen in the table's picker. Until the host opens it the rows,
+    // the order and the columns are those of the view left; not opened, the
+    // picker goes back to that one, and «Сохранить» writes into it.
+    async _openTemplate(detail) {
+        const key = String(detail.key ?? "");
+        if (this._tableOpening == null) this._shownView ??= this.table?._leftTemplateKey ?? null;
+        this._tableOpening = key;
+        this._keepView(detail.key);
+        const answer = await this._raise("view.open", detail);
+        if (this._tableOpening !== key) return answer;
+        this._tableOpening = null;
+        const pressed = this._unsavedPress;
+        this._unsavedPress = false;
+        this._syncTableView();
+        if (pressed && answer && answer.answer !== "applied") this.table?.set?.({filterDataDirty: true});
+        return answer;
     }
 
     deleteView(key) {
@@ -6175,16 +6262,15 @@ class SfDataView extends DataViewElement {
             // Reordering or pinning on the templates tab sends every changed
             // template at once, as an array: each one is its own save (it threw
             // «Saved view needs key and label» on the array itself).
-            const save = (view = {}) => this.saveView({key: view.key, label: view.label ?? view.name ?? view.key, revision: view.revision,
-                level: view.level ?? "personal", roles: view.roles, layout: view.layout, settings: view.settings});
             // sf-view-table 1.16.0 carries {templates}; a bare template or an
             // array of them, from a table before it, is read until 2027-01-01.
             const detail = event.detail ?? {};
             const templates = Array.isArray(detail.templates) ? detail.templates : detail;
-            return Array.isArray(templates) ? Promise.all(templates.filter((view) => view?.key).map(save)) : save(templates);
+            return this._saveTemplates((Array.isArray(templates) ? templates : [templates]).filter((view) => view?.key),
+                event.target?._templateChange);
         }
         // The table's own views picker: the view opened is kept, a deleted one forgotten.
-        if (intent === "view.open") this._keepView(event.detail?.key);
+        if (intent === "view.open") return this._openTemplate(copy(event.detail ?? {}));
         if (intent === "view.delete") this._forgetView(event.detail?.key);
         if (intent) return this._raise(intent, copy(event.detail ?? {}));
     }

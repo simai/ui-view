@@ -14,7 +14,7 @@ const view = read('src/smart/view/index.js');
 const method = (name) => { const at = view.indexOf(`    ${name}`); assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
 const viewId = (query) => String(query?.view?.id ?? '');
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
-const notes = new Function('viewId', 'copy', 'canonical', 'openedLook', `return ({${['_noteViewAsked(intent, payload) {', '_noteViewGiven(intent, payload, data) {', '_takeSavedViews(list) {', '_noteViewWritten(payload, answer) {'].map(method).join(',')}, query: {}, _writeHistory() {}})`)(viewId, copy, (value) => JSON.stringify(value), openedLook);
+const notes = new Function('viewId', 'copy', 'canonical', 'openedLook', `return ({${['_noteViewAsked(intent, payload) {', '_noteViewGiven(intent, payload, data) {', '_takeSavedViews(list) {', '_noteViewWritten(payload, answer) {'].map(method).join(',')}, query: {}, _writeHistory() {}, _showInTable() {}})`)(viewId, copy, (value) => JSON.stringify(value), openedLook);
 
 const VIEWS = [{key: 'all', label: 'All', level: 'shared', settings: {filter_fields: ['status']}},
   {key: 'pay', label: 'Pay', level: 'shared', settings: {filter_fields: ['status', 'salary']}, layout: {columns: [{key: 'salary'}]}}];
