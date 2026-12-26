@@ -70,7 +70,10 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   var ST=[{value:'new',label:'Новый'},{value:'work',label:'Работает'}];
   var FIELDS=[{key:'status',label:'Состояние',propertyType:'choice',filter:{options:ST}},{key:'city',label:'Город',propertyType:'string'}];
   var COLS=[{key:'title',label:'Сотрудник',role:'title'},{key:'status',label:'Состояние',property_type:'choice',options:ST},{key:'city',label:'Город'},{key:'day',label:'День',property_type:'date'}];
-  var ROWS=[1,2,3,4].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Сотрудник '+i,status:ST[i%2].value,city:'Город '+i,day:new Date().toISOString().slice(0,10)}});
+  // Today as the page's calendar has it: toISOString() is the day in UTC, which
+  // from 00:00 to 03:00 in Moscow is yesterday, and the day list of a phone was empty.
+  var NOW=new Date(),DAY=[NOW.getFullYear(),String(NOW.getMonth()+1).padStart(2,'0'),String(NOW.getDate()).padStart(2,'0')].join('-');
+  var ROWS=[1,2,3,4].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Сотрудник '+i,status:ST[i%2].value,city:'Город '+i,day:DAY}});
   window.__intents=[];
   var view=document.getElementById('v'),table=view.querySelector('sf-view-table');
   var port={version:'1.18.0',capabilities:['row-actions','saved-filters'],
