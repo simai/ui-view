@@ -434,6 +434,43 @@ test('7: «Сбросить» that meets a conflict after another view opened do
   assert.equal(page.said.length, 1);
 });
 
+const lang = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view/lang/${name}.json`, import.meta.url), 'utf8')).runtime;
+test('9: columns that were not saved are told of in words of their own', async () => {
+  const words = lang('en');
+  assert.equal(lang('ru')['notice-columns-not-saved'], 'Столбцы не сохранены.');
+  assert.equal(words['notice-columns-not-saved'], 'The columns were not saved.');
+  for (const [name, answer, said] of [
+    ['breaks off', () => Promise.reject(new Error('network')), 'noticeColumnsNotSaved'],
+    ['refused without a reason', async () => ({answer: 'refused'}), 'noticeColumnsNotSaved'],
+    ['unavailable', async () => ({answer: 'unavailable'}), 'noticeColumnsNotSaved'],
+    ['the host\'s own sentence', async () => ({answer: 'refused', message: 'Not today'}), 'Not today'],
+    ['a reason with its own words', async () => ({answer: 'refused', reason: 'forbidden'}), 'noticeForbidden'],
+    ['a conflict', async () => ({answer: 'conflict', current_revision: 9}), 'noticeConflict'],
+  ]) {
+    const page = await open();
+    const {raise} = page.host.hostPort;
+    page.host.hostPort.raise = (intent, ...rest) => (intent === 'settings.save_personal' ? answer() : raise(intent, ...rest));
+    await page.edit('b', {visible: false});
+    const text = words[said.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`)];
+    assert.equal(page.said.length, 1, name);
+    assert.ok([said, text].includes(page.said[0]), `${name}: ${page.said[0]}`);
+    assert.equal(page.hidden(), 'b', `${name}: the change stays on screen`);
+  }
+});
+
+test('9: a change dropped because another view was opened is told of in the same words', async () => {
+  const page = await open();
+  await page.go('A');
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  page.host.openView('B');
+  await page.edit('c', {visible: false});
+  page.hold(null);
+  await page.release();
+  assert.equal(page.said.length, 1);
+  assert.ok(['noticeColumnsNotSaved', lang('en')['notice-columns-not-saved']].includes(page.said[0]), page.said[0]);
+});
+
 // The list head's setting table.columns, not saved yet (R19). «Вид» offers no
 // row for it since view round 14 (_lookItems): the column window saves at once.
 // What is held here is the head's own code for it, over the host's columns.

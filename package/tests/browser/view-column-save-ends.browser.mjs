@@ -7,7 +7,9 @@
 // host answering a save after 1.2 s:
 // - reset: another window changed the columns meanwhile, the person presses
 //   «Сбросить» and hides a column before the conflict comes: the column stays
-//   hidden on screen, on the host and after a reload, and nothing is said.
+//   hidden on screen, on the host and after a reload, and nothing is said;
+// - broken: the save breaks off: «Столбцы не сохранены.», the column stays
+//   hidden on screen.
 import {probe, SCENES} from '../fixtures/probe-stand.mjs';
 
 const BODY = ({name}) => `<main>
@@ -27,6 +29,7 @@ const BODY = ({name}) => `<main>
     raise:function(intent,p){
       if(intent==='query.change')return Promise.resolve({answer:'applied',sequence:p.sequence,data:Object.assign(data(),{records:ROWS,total:1,echo:{sort:[],per_page:20}})});
       if(intent!=='settings.save_personal')return Promise.resolve({answer:'applied'});
+      if(NAME==='broken')return Promise.reject(new Error('network'));
       var answer;window.saves.push(p.columnSettings);
       if(p.base_revision!==window.layer.revision)answer={answer:'conflict',current_revision:window.layer.revision};
       else{window.layer={revision:window.layer.revision+1,columns:p.columnSettings};sessionStorage.setItem('layer',JSON.stringify(window.layer));answer={answer:'applied',data:data()}}
@@ -36,7 +39,7 @@ const BODY = ({name}) => `<main>
 </script>`;
 const PANEL = 'sf-settings[data-table-settings] .sf-settings-panel:not([hidden])';
 
-await probe({ok: 'VIEW_COLUMN_SAVE_ENDS_OK', body: BODY, scenes: ['reset'].flatMap((name) => SCENES.map((scene) => ({...scene, name}))), steps: async ({page, scene, want, press}) => {
+await probe({ok: 'VIEW_COLUMN_SAVE_ENDS_OK', body: BODY, scenes: ['reset', 'broken'].flatMap((name) => SCENES.map((scene) => ({...scene, name}))), steps: async ({page, scene, want, press}) => {
   const ready = async () => { await page.locator('#t').getByText('Сайт 1').first().waitFor({state: 'visible', timeout: 20000}); await page.waitForTimeout(600); };
   const hidden = () => page.evaluate(() => { const on = document.getElementById('t').getColumns().filter((one) => one.visible !== false).map((one) => one.key); return ['title', 'domain', 'state'].filter((key) => !on.includes(key)).join(); });
   const said = () => page.evaluate(() => [...document.querySelectorAll('.sf-notify, sf-notification, [data-sf-notify], .sf-alert')].filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()).filter(Boolean));
@@ -61,5 +64,10 @@ await probe({ok: 'VIEW_COLUMN_SAVE_ENDS_OK', body: BODY, scenes: ['reset'].flatM
     await page.reload();
     await ready();
     want(await hidden() === 'state', 'another set of columns after a reload', await hidden());
+  } else {
+    await hide('state');
+    await page.waitForTimeout(600);
+    want((await said()).some((text) => text.includes('Столбцы не сохранены.')), 'it is not said that the columns are not saved', await said());
+    want(await hidden() === 'domain,state', 'the column came back', await hidden());
   }
 }});

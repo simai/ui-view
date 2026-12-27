@@ -309,6 +309,8 @@ const preferences = () => globalThis.SF?.Preferences || BundledPreferences;
 const viewPreferenceKey = (key) => `sf-table/${String(key).replace(/[^\w.:-]+/gu, "-")}`;
 // The list of resources (owner decision C31): what the view passes to its
 // table, and the columns' places in a list row.
+// The saves of the columns: a failure of theirs has its own words.
+const COLUMN_SAVES = new Set(["settings.save_personal", "settings.save_shared"]);
 // What the host-port request names besides the element (owner, record, group).
 const PORT_CONTEXT = ["port-owner", "port-record", "port-group"];
 const LIST_ATTRIBUTES = ["layout", "layout-switch", "list-below", "quick-actions", "row-open", "list-roles"];
@@ -1381,7 +1383,7 @@ class SfDataView extends DataViewElement {
     // is a plain sentence, with the code kept in the title for the people who
     // read codes. A code is never the message: the consumer saw
     // `minimal_cms_action_rejected` where a sentence belonged.
-    _noticeText(answer = {}, {filterGone = false} = {}) {
+    _noticeText(answer = {}, {filterGone = false, intent = ""} = {}) {
         const message = hostMessage(answer);
         if (message) return message;
         // A saved filter deleted meanwhile: there is nothing to repeat the
@@ -1404,6 +1406,9 @@ class SfDataView extends DataViewElement {
             "stale-revision": "noticeStaleRevision",
         };
         if (keys[answer.reason]) return pageText(DATA_VIEW_TEXT, keys[answer.reason], this);
+        // The columns stay on screen as the person set them: that they are not
+        // kept is what has to be said, not that some action is unavailable.
+        if (COLUMN_SAVES.has(intent) && answer.answer !== "conflict") return pageText(DATA_VIEW_TEXT, "noticeColumnsNotSaved", this);
         const byAnswer = {
             conflict: "noticeConflict",
             refused: "noticeRefused",
@@ -3781,7 +3786,7 @@ class SfDataView extends DataViewElement {
             && (REASON_REFUSALS.has(String(answer.reason ?? "")) || answer.reason === "confirm_required");
         if (!quiet && !inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer)
             || (answer.answer === "unavailable" && intent !== "query.change"))) {
-            const text = this._noticeText(answer, {filterGone});
+            const text = this._noticeText(answer, {filterGone, intent});
             this._setState(this.records.length ? "populated" : "empty", text);
             this.notify(text, {kind: answer.answer === "conflict" ? "warning" : "error", code: answer.reason || ""});
             // The notice of a conflict on a saved filter is remembered as the
@@ -6024,7 +6029,7 @@ class SfDataView extends DataViewElement {
             // columns are not written with this one's, and the person is told.
             const answer = {answer: "unavailable", reason: "view-changed"};
             // Of a list that is gone: said without a word on the state of the new one.
-            if (scope.gone) this.notify(this._noticeText(answer), {kind: "error", code: answer.reason});
+            if (scope.gone) this.notify(this._noticeText(answer, {intent: "settings.save_personal"}), {kind: "error", code: answer.reason});
             else this._showAnswer("settings.save_personal", answer);
             waiting.answer(answer);
         });
