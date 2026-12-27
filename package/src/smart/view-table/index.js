@@ -219,6 +219,13 @@ function contentStep(width) {
     return Math.ceil(width * 64) / 64;
 }
 
+// The same width in whole pixels, as a column's setting keeps it: up, never to
+// the nearest. A column is as wide as its content to 1/64 of a pixel, and one
+// kept 0.4 px narrower wrapped its longest value onto a second line.
+function wholePixels(width) {
+    return Math.ceil(width - 0.01);
+}
+
 // The measuring moment (sf-table-measuring: auto layout at max-content, its
 // cells on one line; -least sets the rows aside) makes the table shorter, and
 // the widths are read in that layout: the page (or a table that scrolls
@@ -7161,8 +7168,14 @@ class SfTable extends TableElement {
     freezeColumnsWidthForResize(table) {
         const frozenWidths = {};
         const columns = this.getColumns();
+        // The column holding the spare room goes last and gives back what the
+        // rounding up of the others took, so the table grows by nothing.
+        const spare = this._contentSurplus ? this.spareRoomColumnKey() : null;
+        const order = spare === null ? columns
+            : [...columns.filter((column) => column?.key !== spare), ...columns.filter((column) => column?.key === spare)];
+        let taken = 0;
 
-        columns.forEach((column) => {
+        order.forEach((column) => {
             if (!column?.key) {
                 return;
             }
@@ -7177,7 +7190,11 @@ class SfTable extends TableElement {
                 return;
             }
 
-            const nextWidth = `${Math.round(width)}px`;
+            const whole = column.key === spare
+                ? Math.max(Math.floor(width - taken), wholePixels(Math.min(width, this._contentWidths?.get(column.key) ?? 0)))
+                : wholePixels(width);
+            taken += whole - width;
+            const nextWidth = `${whole}px`;
 
             if (col) {
                 col.style.width = nextWidth;
@@ -9716,7 +9733,7 @@ class SfTable extends TableElement {
         const {minWidth, maxWidth} = this.getColumnResizeLimits(column, width);
         const fitted = Math.min(Math.max(contentStep(width), minWidth), maxWidth, Math.max(minWidth, this.columnWidthCap()));
         const frozen = this.freezeColumnsWidthForResize(table);
-        return this.applyColumnResizeWidths(key, fitted, frozen);
+        return this.applyColumnResizeWidths(key, wholePixels(fitted), frozen);
     }
 
     // ─── the list's keyboard (VT-3; C146 (8) as in the grid) ────────────────
