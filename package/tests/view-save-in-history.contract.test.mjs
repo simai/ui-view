@@ -135,39 +135,19 @@ test('«Показать ещё», then the open filter renamed or written: its 
   }
 });
 
-test('a conflict that named the revision, said before a reload, is not said again after it: the next press writes', async () => {
-  const host = site();
-  const first = await host.page();
-  await first.do(() => first.head._query({filters_chosen: ['status']}));
-  Object.assign(host.views[0], {revision: 2, settings: {layout: 'table', filter_fields: ['other']}});
-  await first.do(() => first.head._saveOpenView());
-  assert.equal(host.views[0].revision, 2, 'a conflict');
-  const again = await host.page();
-  assert.deepEqual(again.state(), [true, true]);
-  await again.do(() => again.head._saveOpenView());
-  assert.equal(host.views[0].revision, 3);
-  await again.do(() => again.head._useSaved('f'));
-  await again.do(() => again.head._query({filters: copy(OLD)}));
-  Object.assign(host.filters[0], {revision: 2, filters: {status: {operator: 'in', values: ['third']}}});
-  await again.do(() => again.head._writeFilter('f'));
-  assert.equal(host.filters[0].revision, 2, 'a conflict');
-  const third = await host.page();
-  await third.do(() => third.head._writeFilter('f'));
-  assert.equal(host.filters[0].revision, 3);
-  assert.deepEqual(host.filters[0].filters, OLD);
-});
-
 // Another writes, the conflict is said, another writes once more or not, the page
-// is reloaded, the person presses «Сохранить» once. Said twice is allowed, a
-// change nobody told of written over is not.
+// is reloaded, the person presses «Сохранить» once: the conflict is said again,
+// whatever the host, and the press after it writes. Between them the list may be
+// asked anew («asked again»), which writes the entry and brings the revision of
+// a view the conflict did not name; an entry may be of a version that kept told.
 const HOSTS = {
   'names its revision': {},
   'names none in the conflict': {mute: true},
   'keeps no revisions': {revision: null},
   'gives a changed one the same revision': {still: true},
 };
-for (const kind of ['view', 'filter']) for (const [name, {mute = false, still = false, revision = 1}] of Object.entries(HOSTS)) for (const third of [true, false]) {
-  test(`a conflict, ${third ? 'one more change by another, ' : ''}a reload, one press; ${kind}, the host ${name}`, async () => {
+for (const kind of ['view', 'filter']) for (const [name, {mute = false, still = false, revision = 1}] of Object.entries(HOSTS)) for (const third of [true, false]) for (const between of ['', 'asked again', 'an entry with told']) {
+  test(`a conflict, ${third ? 'one more change by another, ' : ''}${between && `${between}, `}a reload, one press; ${kind}, the host ${name}`, async () => {
     const host = site({mute});
     const item = kind === 'view' ? host.views[0] : host.filters[0];
     item.revision = revision;
@@ -184,12 +164,15 @@ for (const kind of ['view', 'filter']) for (const [name, {mute = false, still = 
     await press(first);
     assert.equal(holds(), 'second', 'a conflict');
     if (third) other('third');
+    if (between === 'asked again') await first.do(() => first.view.refresh());
+    const kept = host.entry()[`opened_${kind}`];
+    assert.equal(Object.hasOwn(kept, 'told'), false, 'not kept');
+    if (between === 'an entry with told') Object.assign(kept, {told: true, revision: item.revision});
     const again = await host.page();
     await press(again);
     // A field the page does not know stays beside the person's own.
     const mine = () => holds().split(',').includes(kind === 'view' ? 'status' : 'old');
-    if (third) assert.equal(holds(), 'third', 'the person was not told of it');
-    else if (name === 'names its revision') assert.ok(mine(), 'said once is enough');
+    assert.equal(holds(), third ? 'third' : 'second', 'said again, not written');
     // A filter's conflict that names no revision is said at every press, as before.
     if (kind === 'filter' && mute) return;
     await press(again);

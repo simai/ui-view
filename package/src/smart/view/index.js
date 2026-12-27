@@ -3467,9 +3467,8 @@ class SfDataView extends DataViewElement {
     // is, and the next press writes.
     _sayMoved(intent, payload) {
         const answer = {answer: "conflict", reason: "changed-elsewhere"};
-        if (intent === "filter.update") this._openedFilter = {...this._openedFilter, told: "here"};
-        else this._openedLook = {...this._openedLook, told: "here"};
-        this._writeHistory();
+        if (intent === "filter.update") this._openedFilter = {...this._openedFilter, told: true};
+        else this._openedLook = {...this._openedLook, told: true};
         this._showAnswer(intent, answer);
         return Promise.resolve({...answer, ...payload});
     }
@@ -3669,9 +3668,6 @@ class SfDataView extends DataViewElement {
             // carries the host's current revision, so the next «Сохранить»
             // sends that one and not the stale one of the list again.
             if (intent === "filter.update" && answer.answer === "conflict") this._takeSavedFilterRevision(payload?.id, answer);
-            // Said once where the host named its revision: after a reload the
-            // next press writes, as it does here.
-            if (!query && answer.answer === "conflict") this._writeHistory();
             if (answer.answer === "applied") {
                 const given = this._ownColumns(intent, answer.data, columnScope, columnWrites);
                 // Where a node may go is an answer to a question, not a view of
@@ -3861,6 +3857,8 @@ class SfDataView extends DataViewElement {
         this._historyLook = kept.opened_view && typeof kept.opened_view === "object" ? copy(kept.opened_view) : null;
         this._historyChosen = kept.filters_chosen;
         this._historyFilter = kept.opened_filter && typeof kept.opened_filter === "object" ? copy(kept.opened_filter) : null;
+        // An entry of a version before may hold it (_writeHistory).
+        for (const one of [this._historyLook, this._historyFilter]) delete one?.told;
         const out = {};
         for (const key of HISTORY_KEYS) if (kept[key] !== undefined) out[key] = copy(kept[key]);
         if (out.page !== undefined && !(Number.isInteger(out.page) && out.page >= 1)) delete out.page;
@@ -3895,10 +3893,9 @@ class SfDataView extends DataViewElement {
         // reload it tells the person's change from the filter's own contents.
         if (this._openedFilter && this._openedFilter.id === filterId(this.query)) query.opened_filter = copy(this._openedFilter);
         if (this._openedLook ?? this._historyLook) query.opened_view = copy(this._openedLook ?? this._historyLook);
-        // That the person was told of a conflict is kept with the revision the
-        // host named, which it checks at the next write. Without one a change
-        // made since would be written over in silence: better said twice.
-        for (const one of [query.opened_filter, query.opened_view]) if (one && (one.told !== true || one.revision == null)) delete one.told;
+        // That the person was told of a conflict is not kept: what changed since
+        // would be written over in silence. After a reload it is said again.
+        for (const one of [query.opened_filter, query.opened_view]) delete one?.told;
         try {
             const state = history.state && typeof history.state === "object" ? history.state : {};
             const lists = state.sfView && typeof state.sfView === "object" ? state.sfView : {};
