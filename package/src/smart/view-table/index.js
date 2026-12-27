@@ -3650,6 +3650,10 @@ class SfTable extends TableElement {
         // and a write between two reads laid it out again for each column
         // (stand 25: 17 columns, the larger part of the rows' first draw).
         const cols = [...table.querySelectorAll(':scope > colgroup > col[data-key]')];
+        // Worked out anew below, unless the person sized every column: then
+        // nobody asks, and the fit of the columns before their widths came
+        // stayed as the table's least width.
+        if (!this._layoutReads) this._fittedInlineSize = null;
         const styles = this.readingLayout(() => cols.map((col) => {
             const column = columns.get(col.dataset.key);
             return column ? columnStyle(this, column) : null;
@@ -3898,17 +3902,53 @@ class SfTable extends TableElement {
 
     // The column that takes the spare room: the last data column nobody sized.
     // One the person sized is passed over, so the column that holds the room
-    // goes on holding it when a sized one is moved after it.
-    spareRoomColumnKey() {
+    // goes on holding it when a sized one is moved after it. Where the person
+    // sized them all, one of those (keptRoomColumnKey). `resized` is the column
+    // being given a width now: it takes no room, the next one does.
+    spareRoomColumnKey(resized = this._columnResizeState?.key ?? null) {
         const columns = this.getColumns?.() ?? [];
+        const kept = [];
         for (let at = columns.length - 1; at >= 0; at -= 1) {
             const column = columns[at];
-            if (!column?.key || SYSTEM_COLUMN_KEYS.has(column.key)) continue;
-            if (column.colWidth != null) continue;
+            if (!column?.key || SYSTEM_COLUMN_KEYS.has(column.key) || column.key === resized) continue;
+            if (column.colWidth != null) { kept.push(column); continue; }
             if (column.width ?? column.size) return null;
             return column.key;
         }
-        return null;
+        return this.keptRoomColumnKey(kept, resized);
+    }
+
+    // Every width is the person's: the last data column takes what they leave of
+    // the box, and is never narrower than its own, which stays as kept. The
+    // others stand exactly on theirs; shared by all, as a fixed table does, the
+    // room moved every column beside the one dragged. Narrower than their sum,
+    // the box scrolls (the table's least width). Dragged itself, the column
+    // gives the room to the one before it and is passed over from then on
+    // (_sizedRoom, for as long as the page is open). One with a most width has
+    // no use for the room. `kept` goes from the last to the first.
+    keptRoomColumnKey(kept, resized = null) {
+        if (!this.contentSized || kept.some((column) => this.parseColumnSize(column.colWidth, null) === null)) return null;
+        const free = kept.filter((column) => column.key !== resized && (column.maxWidth ?? '') === '');
+        return (free.find((column) => !this.passedOver(column)) ?? free[0])?.key ?? null;
+    }
+
+    // Whether the person sized the column while it held the room, and it still
+    // has that width: another one -- a reset, another view -- starts anew.
+    passedOver(column) {
+        const width = this._sizedRoom?.get(column?.key);
+        return width !== undefined && width === this.parseColumnSize(column.colWidth, null);
+    }
+
+    // A width given to the column that holds the room: from now on another holds
+    // it. With none left to pass it to, the round starts again from the last.
+    // One passed over before stays so at its new width.
+    passSpareRoom(key, width) {
+        const columns = new Map(this.getColumns().map((column) => [column?.key, column]));
+        const holds = this.spareRoomColumnKey(null) === key;
+        if (!holds && !this.passedOver(columns.get(key))) return;
+        const next = holds ? this.spareRoomColumnKey(key) : null;
+        const again = holds && (next === null || this.passedOver(columns.get(next)));
+        this._sizedRoom = new Map(again ? [] : this._sizedRoom).set(key, this.parseColumnSize(width, null));
     }
 
     // The same column where the person's widths are all the others have: it
@@ -7192,12 +7232,13 @@ class SfTable extends TableElement {
     // The widths the columns nobody sized are kept at when `resized` gets a new
     // one. The column that takes the spare room is not kept: it gives the room
     // to the one that grows. Kept at the whole of the room, it made the table
-    // wider than its box by every pixel another column grew. It is kept where
-    // it is the one resized, and where it has no room to give (the columns are
-    // fitted and it is narrower than its content).
+    // wider than its box by every pixel another column grew. Where it is the
+    // one resized, the next one takes the room and is not kept. It is kept
+    // where it has no room to give (the columns are fitted and it is narrower
+    // than its content).
     freezeColumnsWidthForResize(table, resized = null) {
         const frozenWidths = {};
-        const spare = this.spareRoomColumnKey();
+        const spare = this.spareRoomColumnKey(resized);
 
         // Every width read before one is written: a width written between two
         // reads laid the table out again and the next column was read narrower.
@@ -7208,7 +7249,7 @@ class SfTable extends TableElement {
         for (const [column, width] of drawn) {
             if (!width) continue;
             const key = String(column.key);
-            const gives = column.key === spare && key !== String(resized) && width > this.spareRoomContent(spare) - 1;
+            const gives = column.key === spare && width > this.spareRoomContent(spare) - 1;
             const nextWidth = gives ? '' : `${wholePixels(width)}px`;
             const col = cell('col', column);
             if (col) col.style.width = nextWidth;
@@ -7218,18 +7259,22 @@ class SfTable extends TableElement {
         return frozenWidths;
     }
 
+    // The least the column of the spare room is: its own width where the person
+    // gave it one, else its content.
     spareRoomContent(key) {
+        const kept = this.parseColumnSize(this.getColumns().find((column) => column?.key === key)?.colWidth, null);
+        if (kept !== null) return kept;
         const width = this._contentWidths?.get(key);
         return width ? Math.min(width, this.columnWidthCap()) : Infinity;
     }
 
     // While a column is resized, what the table is wide without it when the
-    // column of the spare room is down to its content; null where that column
-    // is kept or is the one resized. With it the table's least width follows
+    // column of the spare room is down to its least; null where that column
+    // is kept or there is none. With it the table's least width follows
     // the pointer, as measureContentWidths answers once the width is kept.
     widthBesideResized(table, resized, frozenWidths) {
-        const spare = this.spareRoomColumnKey();
-        if (spare === null || String(spare) === String(resized) || String(spare) in frozenWidths) return null;
+        const spare = this.spareRoomColumnKey(resized);
+        if (spare === null || String(spare) in frozenWidths) return null;
         return this.getColumns().reduce((sum, column) => {
             if (!column?.key || String(column.key) === String(resized)) return sum;
             if (column.key === spare) return sum + this.spareRoomContent(spare);
@@ -7247,6 +7292,7 @@ class SfTable extends TableElement {
             ...(frozenWidths || {}),
             [key]: `${Math.round(width)}px`,
         };
+        this.passSpareRoom(key, nextWidths[key]);
         this.storeRememberedWidths(nextWidths);
         const settingsPatch = Object.fromEntries(
             Object.entries(nextWidths).map(([columnKey, columnWidth]) => [

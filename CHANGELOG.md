@@ -65,6 +65,12 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   narrow when the room came back: its content was measured with the values still shown.
   It is measured with all of them. A value wider than the room left in its cell is folded
   whole, as before.
+- `sf-view-table` 1.46.12: with a width kept for every column and room to spare, a drag of
+  one edge moved the columns beside it, for the room was shared by all of them. The last
+  data column takes it now and is never narrower than its kept width, which is not written
+  over; the others stand on theirs. Dragged itself, before a host's column of actions, it
+  gives the room to the one before it, until the page is loaded anew. One with `maxWidth`
+  is passed over.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 

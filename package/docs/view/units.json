@@ -707,6 +707,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.12",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. Where the person kept a width for every column shown and together they are narrower than the table, the last data column takes the room that is left; its kept width is not written over and is the least it has. The other columns stand exactly on theirs. The room was shared by all of them, so a drag of one edge moved the columns beside it (150 px kept and drawn at 252), and an edge did not stay where it was let go. The last column dragged itself, where a host's column of actions stands after it, gives the room to the one before it; that is remembered while the page is open. A last column with maxWidth is passed over. Widths the host declared, or kept in other units than pixels, are laid out as before.",
+      "summary": "index.js spareRoomColumnKey, keptRoomColumnKey, passedOver, passSpareRoom, freezeColumnsWidthForResize, spareRoomContent, widthBesideResized, applyColumnWidths; js/templates/default.js columnStyle. Contract test and probe table-spare-room.",
+      "evidence": "control/evidence/2026-12-27-view-resize-spare-room/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.10",
       "recorded_on": "2026-12-27",
       "change": "patch",

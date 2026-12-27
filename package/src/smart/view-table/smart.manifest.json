@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.10",
+  "version": "1.46.12",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3314,6 +3314,13 @@
         "changes": [
           "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold."
         ]
+      },
+      {
+        "from": "1.46.10",
+        "to": "1.46.12",
+        "changes": [
+          "index.js spareRoomColumnKey, keptRoomColumnKey, passedOver, passSpareRoom, freezeColumnsWidthForResize, spareRoomContent, widthBesideResized, applyColumnWidths; js/templates/default.js columnStyle. Contract test and probe table-spare-room."
+        ]
       }
     ]
   },
@@ -3323,11 +3330,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "c9169a5e2bf510cd3b0133432c4691cf48a84c50d3225e845b55bd88ddf11109"
+        "sha256": "29716e2242e5982a2e2e36dbbb2e1acbcb348cd7ecdf0bd2f8927f6abc5dfc16"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "21e74a7e39d5b59c6f64f61eedecf617e1399b03d548a6d673b770769105de9e"
+        "sha256": "928ab4d1595cd82e1fe6f1d0cf440c053b71f61f6a12308dbb7466356c2d4b48"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
