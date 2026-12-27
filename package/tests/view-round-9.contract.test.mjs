@@ -54,7 +54,7 @@ test('L-2: the host\'s answer is the bar\'s result line', () => {
   assert.match(result, /\["refused", "conflict", "unavailable"\]/u);
   assert.match(result, /\["not-confirmed", "total-counted"\]\.includes\(answer\.reason\)/u, 'a question not confirmed or an estimate counted first says nothing');
   assert.match(result, /stale\.has\(String\(key\)\) \? staleText : reason/u, 'the rows a conflict names say they changed');
-  assert.match(body('_recordText'), /column\?\.role === "title"/u, 'a row is named by its title column');
+  assert.match(body('_recordName'), /column\?\.role === "title"/u, 'a row is named by its title column');
   // The refusal is said once: in the bar, not also as a corner notice.
   assert.match(body('_showAnswer'), /const inBar = intent === "bulk\.apply_selected" && this\._bulkBarRaising === true/u);
 });

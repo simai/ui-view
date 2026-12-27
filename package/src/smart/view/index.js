@@ -2770,6 +2770,7 @@ class SfDataView extends DataViewElement {
         this._placeBefore = null;
         this._openedFilter = null;
         this.hostPort = null;
+        this._seenRecords = null;
         // The columns, their revision and a save still waiting are the old
         // list's: none of it goes to the new port, nor holds its answer back.
         this._columnScope.gone = true;
@@ -4228,6 +4229,7 @@ class SfDataView extends DataViewElement {
                 cursor: tree.cursor ?? null, append: this._treeAppend.delete(parent),
             });
             this.records = knownRecords(this.tree);
+            this._noteSeen(data.records);
             this._renderProjection();
             // A branch that was open inside this one before the list was read
             // again (view round 35): the re-read asked only for the open
@@ -4292,6 +4294,7 @@ class SfDataView extends DataViewElement {
         if (Number.isSafeInteger(data.total)) this.totalExact = data.total_exact !== false;
         if (Array.isArray(data.records)) this._dropGoneMarks();
         this._acceptBoard(data);
+        this._noteSeen(this.records);
         acceptCards(this, data);
         acceptCalendar(this, data);
         this._answered = true;
@@ -4660,9 +4663,13 @@ class SfDataView extends DataViewElement {
     // A record's name for a line that lists it: its title column's value, or its id.
     _recordText(id) {
         const record = this.records.find((item) => String(item?.id) === String(id));
+        return (record ? this._recordName(record) : this._seenRecords?.get(String(id))?.name) ?? String(id);
+    }
+
+    _recordName(record) {
         const title = (this.columns ?? []).find((column) => column?.role === "title");
-        const value = title ? record?.[title.key] : undefined;
-        return value === undefined || value === null || typeof value === "object" ? String(id) : String(value);
+        const value = title ? record[title.key] : undefined;
+        return value === undefined || value === null || typeof value === "object" ? undefined : String(value);
     }
 
     // Apply is the band's only write, and it goes the same way it went from the
@@ -4714,6 +4721,20 @@ class SfDataView extends DataViewElement {
         for (const [text, id] of on) this._marks.ids.set(text, id);
     }
 
+    // What the browser last saw of every record of this list: its own id, its
+    // revision and its name. The marks are kept over the pages, and an action
+    // over them names each with its revision (simai.dataview-port,
+    // bulk.apply_selected: «the revision the browser last saw»), also of a page
+    // not shown any more. A record changed since is the host's conflict to say.
+    _noteSeen(records) {
+        const seen = this._seenRecords ??= new Map();
+        for (const record of records ?? []) {
+            if (record?.id == null) continue;
+            const key = String(record.id);
+            seen.set(key, {id: record.id, revision: record.revision, name: this._recordName(record) ?? seen.get(key)?.name});
+        }
+    }
+
     get markedIds() {
         if (!this._marks || this._marks.key !== this._markKey()) return [];
         return [...this._marks.ids.values()];
@@ -4727,7 +4748,7 @@ class SfDataView extends DataViewElement {
         if (!this.markedIds.length || this.treeMode === "tree" || this.countKnown === false || !this.totalExact) return null;
         const on = intent === "bulk.apply_under_filter" ? null : new Set((payload?.record_ids ?? []).map(String));
         const ids = this.markedIds.map(String).filter((id) => !on || on.has(id));
-        return ids.length ? {ids, total: this.total, key: this._markKey()} : null;
+        return ids.length ? {ids, total: this.total, key: this._markKey(), chosen: on !== null} : null;
     }
 
     // An action keeps the marks (C441), for the person to act on the same rows
@@ -4736,6 +4757,11 @@ class SfDataView extends DataViewElement {
     // (Larena, 2026-12-27). Taken out are the rows acted on that the first list
     // read after it does not hold, when its number fell by as many at least;
     // with the number as it was they may stand on another page, and stay marked.
+    // Where it fell by fewer, some of them went and the number does not say
+    // which: all stay marked until the pages read next tell. A row seen again
+    // is not gone; when no more are left unseen than went, those are the ones
+    // (only after an action over the marked rows: one over all under the filter
+    // may have taken others). With the whole list read, the unseen are gone.
     // A list with nothing in it has no marked rows, whoever emptied it: an
     // action the host does in the background ends after that first read.
     _dropGoneMarks() {
@@ -4746,8 +4772,15 @@ class SfDataView extends DataViewElement {
         if (this.total === 0 && !this.records.length) gone = this.markedIds.map(String);
         else if (acted?.key === this._markKey()) {
             const here = new Set(this.records.map((record) => String(record?.id)));
+            const first = acted.fell === undefined;
+            const fell = acted.fell ?? acted.total - this.total;
             gone = acted.ids.filter((id) => !here.has(id));
-            if (acted.total - this.total < gone.length) return;
+            const whole = this.treeMode !== "tree" && !this.appended && this.records.length === this.total;
+            if (fell > 0 && !whole && (fell < gone.length || !(first || acted.chosen))) {
+                this._acted = {...acted, ids: gone, fell};
+                return;
+            }
+            if (fell <= 0) return;
         }
         if (!gone.length) return;
         this._noteMarks(gone, []);
@@ -5214,7 +5247,10 @@ class SfDataView extends DataViewElement {
     _applyRecordPatch(records = []) {
         let applied = 0;
         for (const record of records) {
-            if (record && record.id != null && this.updateRecord(record.id, record)) applied += 1;
+            if (!record || record.id == null) continue;
+            // A marked row of another page the write changed: its new revision.
+            if (record.revision !== undefined && this._seenRecords?.has(String(record.id))) this._noteSeen([record]);
+            if (this.updateRecord(record.id, record)) applied += 1;
         }
         // A record the page does not hold cannot be patched into it; that is a
         // new row, and only a query knows where it belongs.
@@ -5579,6 +5615,10 @@ class SfDataView extends DataViewElement {
             canCount: this.knownCapability("count-on-request"),
             counting: false,
         });
+        // «Выбраны все N» says the number the list has now, also where the rows
+        // of the page stayed the same and drew no bar.
+        const said = this._bulkBar?.getAttribute?.("total");
+        if (said && said !== String(pagination?.total)) this._renderBulkBand();
         // The parts a consumer left out. Hidden rather than removed, so turning one
         // back on does not rebuild the shadow tree and lose what a host slotted
         // into it.
@@ -6363,7 +6403,10 @@ class SfDataView extends DataViewElement {
     _action(detail, {selectedBulk = false} = {}) {
         const ids = detail?.record_ids;
         if (!Array.isArray(ids) || !ids.length || typeof detail.action_id !== "string") return;
-        const chosen = ids.map((id) => this.records.find((record) => record.id === id));
+        // An action over several records goes to every marked one, of the pages
+        // not shown too: those by what the browser last saw of them.
+        const bulk = selectedBulk || ids.length > 1;
+        const chosen = ids.map((id) => this.records.find((record) => record.id === id) ?? (bulk ? this._seenRecords?.get(String(id)) : undefined));
         // In a tree, and in a search over it (where «Переместить…» went to the
         // host as a plain record.mutate and was refused, Larena 2026-12-27),
         // two of a record's actions are the view's own: move opens
@@ -6385,7 +6428,7 @@ class SfDataView extends DataViewElement {
         // record.open unless a listener refused it (preventDefault).
         if (!selectedBulk && ids.length === 1 && detail.action_id === "view") return this._openRecord(ids[0], detail);
         const revisions = Object.fromEntries(chosen.map((record) => [String(record.id), record.revision]));
-        const written = this._raise(selectedBulk || ids.length > 1 ? "bulk.apply_selected" : "record.mutate", {...detail, revisions});
+        const written = this._raise(bulk ? "bulk.apply_selected" : "record.mutate", {...detail, record_ids: chosen.map((record) => record.id), revisions});
         // The fact a screen closes a deleted record on (vocabulary §4: a
         // fact after applied): sf-data-view-deleted {ids}.
         if (detail.action_id === "delete") {

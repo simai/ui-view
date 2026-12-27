@@ -20,6 +20,14 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view` 1.56.8:
+  - A group action over marked records of more than one page goes to the host with all of
+    them, each with the revision the browser last saw. The bar counted them, and the view
+    refused the action itself, without asking the host: «Это действие недоступно для
+    выбранной записи.» A record changed since is the host's conflict, and the bar names the records of other pages by title.
+  - Where only some of the marked rows left the list, their marks go once the pages read
+    tell which they were; until then all are counted, for the number does not say which.
+  - «Выбраны все N» follows the number of the list after such an action.
 - `sf-view` 1.56.7: a saved view or filter changed elsewhere once more after the notice is
   told of again, by its contents, where the host keeps no revisions or its conflict named
   none; the next press wrote over it without a word. A saved filter whose conflict named no
@@ -102,7 +110,7 @@ Repairs reported by Larena, over the round below. A host changes nothing.
 
 Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
 `table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside`,
-`table-first-width` and `table-values-fold`.
+`table-first-width`, `table-values-fold` and `view-marks-over-pages`.
 
 ## Unreleased, the round after 1.29.0
 
