@@ -4649,6 +4649,10 @@ class SfDataView extends DataViewElement {
         return true;
     }
 
+    // The records are nodes of a tree: its levels, or a search or a filter over
+    // it ("flattened", each record with its path). A flat list ("flat") is not.
+    get _ofTree() { return this.treeMode === "tree" || this.treeMode === "flattened"; }
+
     // ─── the tree (port 1.8.0) ───────────────────────────────────────────────
     // Opening a node shows the children the view already has, or asks the host
     // for them; closing it is the view's own business. A node is opened only
@@ -5203,7 +5207,7 @@ class SfDataView extends DataViewElement {
             // window at the gear (C406); it opened «Настроить вид» before.
             table.removeAttribute?.("data-sf-view-columns");
             table.setAttribute("creatable", this.hostOffers("create-record") && !refused ? "true" : "false");
-            table.setAttribute("row-reorder", this.hostOffers("row-reorder") && this.treeMode !== "tree" ? "true" : "false");
+            table.setAttribute("row-reorder", this.hostOffers("row-reorder") && !this._ofTree ? "true" : "false");
             table.setAttribute("inline-edit", this.hostOffers("inline-edit") ? "true" : "false");
             // A filter template is a saved view the table keeps by itself; in a
             // view it went nowhere, so it is offered where the host keeps views.
@@ -5258,9 +5262,9 @@ class SfDataView extends DataViewElement {
             // the group, with a submenu of the members a record allows. Which
             // members a row shows is still that record's actions alone.
             const catalog = new Map(this.rowActionCatalog.map((entry) => [entry.id, entry]));
-            // In a tree, move and create are the view's own actions and named
-            // by it, unless the host's catalogue names them.
-            const treeActions = this.treeMode === "tree"
+            // In a tree, and in a search over it, move and create are the
+            // view's own actions and named by it, unless the host's catalogue names them.
+            const treeActions = this._ofTree
                 ? {
                     move: pageText(DATA_VIEW_TEXT, "moveAction", this),
                     ...(this.hostOffers("create-record") ? {create: pageText(DATA_VIEW_TEXT, "createChildAction", this)} : {}),
@@ -6130,10 +6134,12 @@ class SfDataView extends DataViewElement {
         const ids = detail?.record_ids;
         if (!Array.isArray(ids) || !ids.length || typeof detail.action_id !== "string") return;
         const chosen = ids.map((id) => this.records.find((record) => record.id === id));
-        // In a tree two of a record's actions are the view's own: move opens
+        // In a tree, and in a search over it (where «Переместить…» went to the
+        // host as a plain record.mutate and was refused, Larena 2026-12-27),
+        // two of a record's actions are the view's own: move opens
         // the choice of the places the host offers, create makes a node under
         // it. Each is offered only when the record lists it.
-        if (this.treeMode === "tree" && !selectedBulk && ids.length === 1 && chosen[0]?.actions?.includes(detail.action_id)) {
+        if (this._ofTree && !selectedBulk && ids.length === 1 && chosen[0]?.actions?.includes(detail.action_id)) {
             if (detail.action_id === "move") return this.openMoveDialog(chosen[0]);
             if (detail.action_id === "create") return this._raise("view.create_record", {item: null, parent: chosen[0].id});
         }
