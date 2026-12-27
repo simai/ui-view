@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.11",
+  "version": "1.46.12",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3321,6 +3321,13 @@
         "changes": [
           "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside."
         ]
+      },
+      {
+        "from": "1.46.11",
+        "to": "1.46.12",
+        "changes": [
+          "index.js spareRoomColumnKey, keptRoomColumnKey, passedOver, passSpareRoom, freezeColumnsWidthForResize, spareRoomContent, widthBesideResized, applyColumnWidths; js/templates/default.js columnStyle. Contract test and probe table-spare-room."
+        ]
       }
     ]
   },
@@ -3330,11 +3337,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "769417f8c875e15959c039e6badd3663e71ac0c4ec5519fa513f30e3c02db818"
+        "sha256": "573f1dfe8a0d3c5b8741d56e8860bcde9ddf83dc4a98ecfdf3b7a28d42e4edbe"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "21e74a7e39d5b59c6f64f61eedecf617e1399b03d548a6d673b770769105de9e"
+        "sha256": "928ab4d1595cd82e1fe6f1d0cf440c053b71f61f6a12308dbb7466356c2d4b48"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",

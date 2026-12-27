@@ -115,6 +115,21 @@ for (const [what, layer] of [['every column', kept(WIDTHS)], ['every column but 
   });
 }
 
+// With table-spare-room (sf-view-table 1.46.12): where every column has a width
+// the same page, whatever came first, has the others exactly on theirs, the
+// room in the last one and the system column at its own.
+test('every column kept: in any order, at any room, the last takes the room and the others stand on theirs', () => {
+  const own = Object.fromEntries(Object.entries(WIDTHS).map(([key, width]) => [key, Number.parseFloat(width)]));
+  const all = Object.values(own).reduce((sum, width) => sum + width, SYSTEM);
+  for (const box of [900, 1136, 1500]) for (const order of ORDERS) {
+    const page = opening({content: CONTENT, layer: kept(WIDTHS), box: 1300, font: FONT});
+    for (const what of order) page.come(what);
+    assert.deepEqual(page.come('room', box), {settings: SYSTEM, ...own, pages: own.pages + Math.max(0, box - all)}, `${box} ${order}`);
+    assert.equal(page.least(), `${all}px`);
+    assert.equal(page.again(), false);
+  }
+});
+
 // Larena's page, 1.7.143: the seven columns shown all have a width, and it comes
 // with the list answer alone, in the columns and in the person's layer. The page
 // itself is printed either without the widths, with other columns shown, or with them.

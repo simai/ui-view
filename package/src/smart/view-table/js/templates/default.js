@@ -563,8 +563,10 @@ const skeletonBar = (row, column) => html`<div class="sf-skeleton sf-skeleton--a
 export function columnStyle(component, column) {
     // A width the host declared gives back what it holds above the column's
     // content before the box scrolls (fittedWidth); the person's own width
-    // (colWidth) stays as set.
-    const width = (column.colWidth == null ? component?.fittedWidth?.(column) : '')
+    // (colWidth) stays as set. Where every column has one, the one that takes
+    // the spare room is drawn without: the table's least width counts it in,
+    // so it is never narrower (keptRoomColumnKey).
+    const width = column.colWidth != null && column.key === component?.spareRoomColumnKey?.() ? '' : (column.colWidth == null ? component?.fittedWidth?.(column) : '')
             || toColumnSize(column.colWidth ?? column.width ?? column.size)
             || (column.key === 'actions' ? (component?.actionsColumnWidth || 'var(--sf-table--actions-column-width, var(--sf-f0))') : '')
             || component?.contentWidth?.(column)

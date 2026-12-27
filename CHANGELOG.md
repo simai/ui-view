@@ -67,6 +67,12 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   - The menu of the page sizes opens through `SF.menu.open`, so it stays beside its button
     on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet
     (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
+- `sf-view-table` 1.46.12: with a width kept for every column and room to spare, a drag of
+  one edge moved the columns beside it, for the room was shared by all of them. The last
+  data column takes it now and is never narrower than its kept width, which is not written
+  over; the others stand on theirs. Dragged itself, before a host's column of actions, it
+  gives the room to the one before it, until the page is loaded anew. One with `maxWidth`
+  is passed over.
 - `sf-view-table` 1.46.11: the widths a person kept are the same on every opening of the
   page. They came out by what came first, the rows, the host's `column_settings` or the
   font: in 1.29.1 the least width of the table was counted from the content of the columns
