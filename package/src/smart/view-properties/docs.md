@@ -858,6 +858,14 @@ typed and not yet left is counted. «Отменить» keeps what was entered
 until the host removes the panel, so a «no» to the host's question loses
 nothing.
 
+## What the host did not do (since 1.47.3)
+
+A reference that did not open (`record.open`), a group that was not read
+(`group.load`) and a save refused without a word are said to the person: the
+answer's `message`, else the card's own words, never its `reason` code. The first
+two stand in the page's notification area, the save's beside Save. A host that
+opens records itself answers `record.open` with `applied`.
+
 ## Coming back to the same section (since 1.39.0)
 
 The card says which section the person is on, and opens on the one the host

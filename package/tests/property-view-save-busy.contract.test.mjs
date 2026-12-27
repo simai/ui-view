@@ -30,7 +30,7 @@ ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {
     'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_saveUnanswered(answer)',
     '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
     'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', 'async deleteRecord()',
-    'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', ...NEW.filter((head) => head && has(head))].map(method).join('\n')}
+    'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', '_hostWords(answer)', ...NEW.filter((head) => head && has(head))].map(method).join('\n')}
 }`)(warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {}, () => true, 800);
 
 const tick = () => new Promise((done) => { setImmediate(done); });

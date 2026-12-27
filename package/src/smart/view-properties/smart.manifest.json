@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.2",
+  "version": "1.47.4",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2372,6 +2372,20 @@
         "changes": [
           "js/templates/default.js renderAskLine in renderSwitchAsk and renderLeaveAsk, default.css .sf-property-view-switch-line; index.js answerLeave. Contract test property-view-ask-cross, probes property-view-leave-dirty and property-view-switch-dirty."
         ]
+      },
+      {
+        "from": "1.47.2",
+        "to": "1.47.3",
+        "changes": [
+          "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal."
+        ]
+      },
+      {
+        "from": "1.47.3",
+        "to": "1.47.4",
+        "changes": [
+          "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer. No new text keys. Contract test property-view-says-refusal."
+        ]
       }
     ]
   },
@@ -2381,7 +2395,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "739147d42d3056e60ee2e6e0213607655c6c6245e803d9ef9ca1d8d84c1948bb"
+        "sha256": "e0fe7692c528bd9e560d5457ca6312bef7cf83eb8c321e560ab154a54cc73a7d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2449,7 +2463,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "ed3ceeebc6267bf9d41aaa321028fb38a959151f7b3aef232033f123cd8b1e38"
+        "sha256": "22472af9e73f9874233107cbe5f2768b875fd8e6d73b85d396303b663471d34d"
       }
     ],
     "generated_runtime": []

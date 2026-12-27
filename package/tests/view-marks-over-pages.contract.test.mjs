@@ -203,7 +203,7 @@ test('a revision the page gave through updateRecord() goes from another page too
   assert.equal(sent(one)[0][1]['1'], '5');
 });
 
-for (const [from, to] of [['1.56.7', '1.56.8'], ['1.56.8', '1.56.9']]) test(`sf-view ${to} is a patch, journalled`, () => {
+for (const [from, to] of [['1.56.7', '1.56.8'], ['1.56.8', '1.56.9'], ['1.56.9', '1.56.10']]) test(`sf-view ${to} is a patch, journalled`, () => {
   const component = json('src/smart/view/component.json');
   assert.equal(component['x-history'].find((entry) => entry.version === to)?.kind, 'patch');
   for (const one of [component['x-registry'], json('src/smart/view/smart.manifest.json')]) assert.ok(one.compatibility.migrations.some((entry) => entry.from === from && entry.to === to));

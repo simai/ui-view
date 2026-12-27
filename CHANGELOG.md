@@ -20,6 +20,8 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view` 1.56.10: an event of the calendar the host did not move could show a machine
+  code of one word (`forbidden`); now the calendar's words for it, else «Сюда нельзя».
 - `sf-view` 1.56.9: after an action over all under the filter that took only some of the rows,
   the marks of rows still there stay (C441). They went when as many rows were gone as were
   marked and not shown, though the gone were others. The marks of the gone go once the whole
@@ -110,12 +112,18 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-properties` 1.47.4: a delete or an upload refused without a message showed the
+  host's machine code; now «Не удалось удалить» and the file's own «Не загрузился».
+- `sf-view-properties` 1.47.3: the record card says what the host did not do for it. A
+  reference that did not open, a group that was not read and a save refused without a
+  message were silent; now the host's words are said, else the card's own.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 
 Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
 `table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside`,
-`table-first-width`, `table-values-fold` and `view-marks-over-pages`.
+`table-first-width`, `table-values-fold`, `view-marks-over-pages` and
+`property-view-says-refusal`.
 
 ## Unreleased, the round after 1.29.0
 

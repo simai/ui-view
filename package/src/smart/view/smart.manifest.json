@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.56.9",
+  "version": "1.56.10",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2405,6 +2405,13 @@
         "to": "1.56.9",
         "changes": [
           "index.js _dropGoneMarks, updateRecord. Contract test view-marks-over-pages."
+        ]
+      },
+      {
+        "from": "1.56.9",
+        "to": "1.56.10",
+        "changes": [
+          "js/calendar.js onCalendarEvent. Contract test property-view-says-refusal."
         ]
       }
     ]

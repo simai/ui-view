@@ -779,8 +779,7 @@ class SfPropertyView extends PropertyViewElement {
         }
         // Given with the state: _setState writes the line, and the words set
         // before it were wiped at once, so no delete ever said why.
-        this._setState("ready", String(answer.message || (answer.answer === "unavailable"
-            ? pageText(PROPERTY_VIEW_TEXT, "deleteFailedText", this) : answer.reason || this.viewDeniedText)));
+        this._setState("ready", this._hostWords(answer) || pageText(PROPERTY_VIEW_TEXT, "deleteFailedText", this));
         this.requestComponentUpdate("delete-refused");
         return false;
     }
@@ -3817,6 +3816,26 @@ class SfPropertyView extends PropertyViewElement {
         return key ? pageText(PROPERTY_VIEW_TEXT, key, this) : fallback;
     }
 
+    // The host's own sentence, else "": its reason is a code and is never said.
+    _hostWords(answer) {
+        return typeof answer?.message === "string" ? answer.message.trim() : "";
+    }
+
+    // What was asked for did not come and nothing on the card says so: the host's
+    // words, else the card's own (word), in the page's notification area, where
+    // sf-view says an answer of its list. The line over the record is out of
+    // sight on a long card; it serves a Framework without SF.notify.
+    _sayAnswer(answer, word) {
+        const title = this._hostWords(answer) || pageText(PROPERTY_VIEW_TEXT, word, this);
+        if (typeof globalThis.SF?.notify === "function") {
+            const source = answer.reason ? `sf-view-properties:${answer.reason}` : "sf-view-properties";
+            globalThis.SF.notify({status: "error", title, duration: 7000, source, key: `${source}:${title}`});
+            return;
+        }
+        this.message = title;
+        this.requestComponentUpdate("answer");
+    }
+
     // cause: the technical text of a raise that threw, for the page alone.
     _setState(state, message = "", {cause = ""} = {}) {
         // Loading again while loading draws nothing new: the skeleton is already
@@ -4075,13 +4094,18 @@ class SfPropertyView extends PropertyViewElement {
         if (!answer) return null;
         if (answer.answer === "refused" && answer.reason === "unknown-group") {
             const refusedAt = this.revision;
-            if (this.groupsRefused.get(group) === refusedAt) return answer;
+            if (this.groupsRefused.get(group) === refusedAt) {
+                this._sayAnswer(answer, "historyMoreFailedText");
+                return answer;
+            }
             this.groupsRefused.set(group, refusedAt);
             await this.load("requested");
             return answer;
         }
         if (answer.answer !== "applied") {
             this.requestComponentUpdate("group-reading");
+            // A call that broke is said by _raise already.
+            if (answer.reason !== "host-threw") this._sayAnswer(answer, "historyMoreFailedText");
             return answer;
         }
         const revision = answer.revision ?? answer.record?.revision ?? this.record?.revision ?? null;
@@ -4161,11 +4185,15 @@ class SfPropertyView extends PropertyViewElement {
                 this.uploads.set(key, current.filter((entry) => entry !== item));
                 this.errors.delete(key);
             } else {
+                // Without the host's words the file's line says its own («Не
+                // загрузился»), and nothing stands under the field.
+                const words = this._hostWords(answer);
                 this.uploads.set(key, current.map((entry) => (entry === item
-                    ? {...entry, state: "error", errorMessage: answer.message || (answer.reason === "host-threw" ? "" : answer.reason) || ""}
+                    ? {...entry, state: "error", errorMessage: words}
                     : entry)));
-                if (answer.answer === "refused" && answer.reason) {
-                    this.errors.set(key, String(answer.message || answer.reason));
+                if (answer.answer === "refused") {
+                    if (words) this.errors.set(key, words);
+                    else this.errors.delete(key);
                 }
             }
             this.requestComponentUpdate("uploads");
@@ -4195,6 +4223,11 @@ class SfPropertyView extends PropertyViewElement {
         }, {stale: () => !this.isConnected});
         // Vocabulary §5 open; sf-property-view-open-record follows once (aliases.json).
         this.sfEmit("open", {field: String(field.key ?? ""), value, answer: answer?.answer ?? null});
+        if (answer && answer.answer !== "applied" && answer.reason !== "port-not-connected") {
+            // A record that did not open is no state of this one: it stays ready.
+            if (answer.reason === "host-threw" && this.record) this._setState("ready");
+            this._sayAnswer(answer, "stateUnavailable");
+        }
         return answer;
     }
 
@@ -4972,7 +5005,7 @@ class SfPropertyView extends PropertyViewElement {
         const beside = only ? this._saidElsewhere({key: only[0], label: drawn.get(only[0]).label ?? only[0], message: only[1]}) : null;
         if (beside) rest.push(beside);
         const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
-        this.conflict = [...new Set(said)].join(" ") || null;
+        this.conflict = [...new Set(said)].join(" ") || (this.errors.size ? null : pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this));
     }
 
     // The errors of the surface in the order their fields stand.
