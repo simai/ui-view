@@ -15,7 +15,10 @@
 //
 // A table draws no path at a found row today; a list and cards do. Whether it
 // should is the owner's to say, so the path is only printed here (`path`), and
-// nothing is asked of it.
+// nothing is asked of it. The host writes the place into the name of the found
+// row, «Команда (Блог)»: by it, and by the row's parent in the list's own
+// records, the answer that came after the move is known to be drawn. The row
+// itself stood there before.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -53,7 +56,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'search-move', pluginListVersion: 'search
 (function(){
   var NAMES={site:'Сайт',blog:'Блог',team:'Команда'};
   window.parent_=['site'];window.sent=[];
-  var row=function(id,path){return {id:id,revision:String(window.sent.length),parent:path[path.length-1]||null,path:path.map(function(k){return NAMES[k]}),actions:['view','move','create'],title:NAMES[id],has_children:false}};
+  var row=function(id,path){return {id:id,revision:String(window.sent.length),parent:path[path.length-1]||null,path:path.map(function(k){return NAMES[k]}),actions:['view','move','create'],title:NAMES[id]+(path.length?' ('+NAMES[path[path.length-1]]+')':''),has_children:false}};
   var port={version:'1.18.0',capabilities:['row-actions','tree','tree-move','create-record','search'],
     describe:function(){return {fields:[],layouts:['table'],permissions:{}}},
     raise:function(intent,p){
@@ -65,6 +68,15 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'search-move', pluginListVersion: 'search
   customElements.whenDefined('sf-view').then(function(){document.getElementById('v').setHostPort(port)});
 })();
 </script></body></html>`;
+
+// In the page. The list was asked again after the move, and the row it holds and
+// draws is the one of that answer, under its new parent.
+const answerDrawn = ({parent, name}) => {
+  const last = (intent) => window.sent.map((one) => one.intent).lastIndexOf(intent);
+  return window.sent[last('node.move')]?.confirm === 'd1' && last('query.change') > last('node.move')
+    && document.getElementById('v').records?.[0]?.parent === parent
+    && document.querySelector('#v [data-row-id="team"]')?.textContent.includes(`Команда (${name})`) === true;
+};
 
 const failures = [];
 const results = [];
@@ -107,16 +119,13 @@ try {
     // The list after a move: asked anew with the same search, in the field too, and the found row in it.
     const moved = async (when, parent, name) => {
       want(await closed(), `${when}: a window stayed open`);
-      const ok = await page.waitForFunction(() => {
-        const last = (intent) => window.sent.map((one) => one.intent).lastIndexOf(intent);
-        return window.sent[last('node.move')]?.confirm === 'd1' && last('query.change') > last('node.move') && document.querySelector('#v [data-row-id="team"]');
-      }, null, {timeout: 8000}).then(() => true, () => false);
-      const state = await page.evaluate(() => ({parent: window.parent_, row: document.querySelector('#v [data-row-id="team"]')?.textContent, rows: document.querySelectorAll('#v [data-row-id]').length,
+      const ok = await page.waitForFunction(answerDrawn, {parent, name}, {timeout: 8000}).then(() => true, () => false);
+      const state = await page.evaluate(() => ({parent: window.parent_, held: document.getElementById('v').records?.[0]?.parent, row: document.querySelector('#v [data-row-id="team"]')?.textContent, rows: document.querySelectorAll('#v [data-row-id]').length,
         asked: window.sent.filter((one) => one.intent === 'query.change').at(-1)?.search, field: [...document.querySelectorAll('#v [data-search]')].map((node) => node.value ?? node.querySelector('input')?.value),
         moves: window.sent.filter((one) => one.intent === 'node.move')}));
-      want(ok && state.rows === 1 && state.row?.includes('Команда'), `${when}: the list was not asked again, or lost its row`, state);
+      want(ok && state.rows === 1 && state.row?.includes('Команда'), `${when}: the list was not asked again, or the new answer is not on screen`, state);
       want(state.parent.join() === parent, `${when}: the row is not under its new parent`, state);
-      (label.path ??= []).push(state.row?.includes(name) === true);
+      (label.path ??= []).push(state.row?.replace(`(${name})`, '').includes(name) === true);
       want(state.asked === 'ком' && state.field.includes('ком'), `${when}: the search is gone`, state);
       want(JSON.stringify(state.moves.slice(-2).map(({parent: to, confirm}) => [to, confirm ?? null])) === JSON.stringify([[parent, null], [parent, 'd1']]), `${when}: another move was sent`, state.moves);
       want(await count('record.mutate') === 0, `${when}: a plain action went to the host`);

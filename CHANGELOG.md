@@ -23,7 +23,8 @@ Repairs reported by Larena, over the round below. A host changes nothing.
 - `sf-view` 1.56.5: a saved view stays saved after a reload of the page. «Сохранить» and
   «Сбросить изменения» showed again, and the first press met a conflict with the person's
   own save (in 1.29.1 too, for a view's filter fields and its kind). Nothing was lost, and
-  saved filters were not touched. Escape in a saved filter's menu keeps the focus at its
+  saved filters were not touched. The same after «Показать ещё», and a reload opens the
+  page the list began at. A conflict said before a reload is not said again after it. Escape in a saved filter's menu keeps the focus at its
   button when the filter window was drawn anew meanwhile.
 - `sf-view` 1.56.3:
   - A node found by a search over a tree is moved from its row: «Переместить…» has its own

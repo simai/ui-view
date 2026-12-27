@@ -53,7 +53,7 @@ function site({level = 'shared', list = true} = {}) {
     await settle();
     return {view, head, do: async (act) => { await act(); await settle(); }, state: () => [head.viewChanged, head.viewSavable]};
   };
-  return {page, sent, views, filters, entry: () => history.state.sfView.list, last: (intent) => sent.filter((one) => one.intent === intent).at(-1)};
+  return {page, sent, views, filters, history, entry: () => history.state.sfView.list, last: (intent) => sent.filter((one) => one.intent === intent).at(-1)};
 }
 
 for (const list of [true, false]) {
@@ -93,6 +93,94 @@ test('the open filter renamed: a condition not saved yet goes over the new revis
   assert.equal(again.head.savable(again.head.openFilter), true);
   await again.do(() => again.head._writeFilter('f'));
   assert.equal(host.last('filter.update').revision, 2);
+  assert.deepEqual(host.filters[0].filters, OLD);
+});
+
+// «Показать ещё» goes on with the list: its page is not the entry's, which a
+// reload opens, and what a write changed is written all the same.
+test('«Показать ещё», then a view saved: nothing to save after a reload, which opens the page the list began at', async () => {
+  for (const [start, lost] of [[1, false], [3, false], [3, true]]) {
+    const host = site();
+    const first = await host.page();
+    await first.do(() => first.head._query({filters_chosen: ['status']}));
+    if (start > 1) await first.do(() => first.view.changeQuery({page: start}, 'page-change'));
+    await first.do(() => first.view.changeQuery({page: start + 1}, 'show-more'));
+    assert.equal(host.entry().page, start);
+    // The page of the host put a state of its own in place of the list's.
+    if (lost) host.history.state = {own: true};
+    await first.do(() => first.head._saveOpenView());
+    assert.equal(host.entry().opened_view.revision, 2);
+    assert.equal(host.entry().page, start);
+    assert.equal(first.view.query.page, start + 1, 'the list goes on from where it is');
+    const again = await host.page();
+    assert.deepEqual(again.state(), [false, false]);
+    assert.equal(host.last('query.change').query.page, start);
+    await again.do(() => again.head._query({filters_chosen: []}));
+    await again.do(() => again.head._saveOpenView());
+    assert.equal(host.views[0].revision, 3, 'written at the first press');
+  }
+});
+
+test('«Показать ещё», then the open filter renamed or written: its new revision is in the entry, the page is not', async () => {
+  for (const write of ['rename', 'update']) {
+    const host = site();
+    const first = await host.page();
+    await first.do(() => first.head._useSaved('f'));
+    if (write === 'update') await first.do(() => first.head._query({filters: copy(OLD)}));
+    await first.do(() => first.view.changeQuery({page: 2}, 'show-more'));
+    await first.do(() => (write === 'rename' ? first.view._raise('filter.rename', {id: 'f', name: 'G'}) : first.head._writeFilter('f')));
+    assert.equal(host.filters[0].revision, 2, write);
+    assert.equal(host.entry().opened_filter.revision, 2, write);
+    assert.equal(host.entry().page, 1, write);
+  }
+});
+
+test('a conflict said before a reload is not said again after it: the next press writes', async () => {
+  const host = site();
+  const first = await host.page();
+  await first.do(() => first.head._query({filters_chosen: ['status']}));
+  Object.assign(host.views[0], {revision: 2, settings: {layout: 'table', filter_fields: ['other']}});
+  await first.do(() => first.head._saveOpenView());
+  assert.equal(host.views[0].revision, 2, 'a conflict');
+  const again = await host.page();
+  assert.deepEqual(again.state(), [true, true]);
+  await again.do(() => again.head._saveOpenView());
+  assert.equal(host.views[0].revision, 3);
+  await again.do(() => again.head._useSaved('f'));
+  await again.do(() => again.head._query({filters: copy(OLD)}));
+  Object.assign(host.filters[0], {revision: 2, filters: {status: {operator: 'in', values: ['third']}}});
+  await again.do(() => again.head._writeFilter('f'));
+  assert.equal(host.filters[0].revision, 2, 'a conflict');
+  const third = await host.page();
+  await third.do(() => third.head._writeFilter('f'));
+  assert.equal(host.filters[0].revision, 3);
+  assert.deepEqual(host.filters[0].filters, OLD);
+});
+
+test('one who changed it after the conflict was said is not written over in silence', async () => {
+  const host = site();
+  const first = await host.page();
+  await first.do(() => first.head._query({filters_chosen: ['status']}));
+  Object.assign(host.views[0], {revision: 2, settings: {layout: 'table', filter_fields: ['other']}});
+  await first.do(() => first.head._saveOpenView());
+  Object.assign(host.views[0], {revision: 3, settings: {layout: 'table', filter_fields: ['third']}});
+  const again = await host.page();
+  await again.do(() => again.head._saveOpenView());
+  assert.equal(host.views[0].revision, 3, 'a conflict');
+});
+
+test('a conflict the view says itself, for a host without revisions, is not said again after a reload either', async () => {
+  const host = site();
+  host.views[0].revision = host.filters[0].revision = null;
+  const first = await host.page();
+  await first.do(() => first.head._useSaved('f'));
+  await first.do(() => first.head._query({filters: copy(OLD)}));
+  host.filters[0].filters = {status: {operator: 'in', values: ['third']}};
+  await first.do(() => first.view.refresh());
+  await first.do(() => first.head._writeFilter('f'));
+  assert.equal(host.last('filter.update'), undefined, 'said, not sent');
+  const again = await host.page();
+  await again.do(() => again.head._writeFilter('f'));
   assert.deepEqual(host.filters[0].filters, OLD);
 });
 

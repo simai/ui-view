@@ -3469,6 +3469,7 @@ class SfDataView extends DataViewElement {
         const answer = {answer: "conflict", reason: "changed-elsewhere"};
         if (intent === "filter.update") this._openedFilter = {...this._openedFilter, told: true};
         else this._openedLook = {...this._openedLook, told: true};
+        this._writeHistory();
         this._showAnswer(intent, answer);
         return Promise.resolve({...answer, ...payload});
     }
@@ -3668,6 +3669,8 @@ class SfDataView extends DataViewElement {
             // carries the host's current revision, so the next «Сохранить»
             // sends that one and not the stale one of the list again.
             if (intent === "filter.update" && answer.answer === "conflict") this._takeSavedFilterRevision(payload?.id, answer);
+            // Said once: after a reload the next press writes, as it does here.
+            if (!query && answer.answer === "conflict") this._writeHistory();
             if (answer.answer === "applied") {
                 const given = this._ownColumns(intent, answer.data, columnScope, columnWrites);
                 // Where a node may go is an answer to a question, not a view of
@@ -3689,7 +3692,7 @@ class SfDataView extends DataViewElement {
                 // its revision -- goes into the history entry as well: a reload
                 // compared the list with the view as it was before «Сохранить»,
                 // showed the save again and sent it over the old revision.
-                if (!query && !lane && !this.continuing) this._writeHistory();
+                if (!query && !lane) this._writeHistory();
                 if (intent === "view.open") this.refresh("view-switch");
                 // A write that changed no record cannot have changed the rows.
                 // Column settings — order, width, visibility, pinning — used to
@@ -3895,6 +3898,9 @@ class SfDataView extends DataViewElement {
             const state = history.state && typeof history.state === "object" ? history.state : {};
             const lists = state.sfView && typeof state.sfView === "object" ? state.sfView : {};
             const key = this.historyKey;
+            // «Показать ещё» goes on with the list: the entry keeps the page
+            // it began at, which a reload opens.
+            if (this.continuing) query.page = lists[key]?.page ?? this._runStart ?? 1;
             if (canonical(lists[key] ?? null) === canonical(query)) return;
             history.replaceState({...state, sfView: {...lists, [key]: query}}, "");
         } catch {

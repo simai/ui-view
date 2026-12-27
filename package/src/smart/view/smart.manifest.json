@@ -2369,7 +2369,7 @@
         "from": "1.56.3",
         "to": "1.56.5",
         "changes": [
-          "index.js _raise writes the history entry after every applied write; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views."
+          "index.js _raise writes the history entry after every applied write and every conflict, _sayMoved after its own; _writeHistory keeps the page of the entry after «Показать ещё»; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views."
         ]
       }
     ]
@@ -2380,7 +2380,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "d5b3ddd676784834d8a6a0c7b0a7e619a907124bba0544eea57fe4a2091f10b8"
+        "sha256": "dacb47eed6292ea66dc34335942d7970bee7383863701b568bb7fffcfe9d214c"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
