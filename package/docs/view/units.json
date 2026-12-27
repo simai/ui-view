@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.5",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "The group actions bar over «Выбраны все N» says the bar's own words with the number of all: a host's count word (selected-label of sf-pagination, «Отмечено:») stood there with the number of the page's marked rows; it still says how many rows are marked, by the count the bar has. The marks of rows an applied action took out of the list go with them, so no bar stands over an empty list; the marks of rows still in the list are kept, as before. An action over all under the filter says «Готово: N» with the number confirmed, not the number left. No name, value, event or look changes.",
+      "summary": "index.js _renderBulkBar, _raise, applyProjection, _markedActed, _dropGoneMarks, _onBulkBarAction, _bulkResult. Contract test and probe view-bulk-bar-390.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-bar-390/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.4",
       "recorded_on": "2026-12-27",
       "change": "patch",

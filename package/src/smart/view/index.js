@@ -3615,6 +3615,8 @@ class SfDataView extends DataViewElement {
         // Another saved filter is asked for: the one before is left.
         if (query && filterId(payload.query) !== this._openedFilter?.id) this._openedFilter = null;
         this._noteViewAsked(intent, payload);
+        // The marked rows an action goes to, and the list's number before it.
+        const acted = this._markedActed(intent, payload);
         try {
             const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
             // Before the checks under it: a write already done is told of even
@@ -3628,6 +3630,7 @@ class SfDataView extends DataViewElement {
             if (query && answer.sequence != null && answer.sequence !== sequence) return null;
             if (query) this.pending = null;
             if (query) this._noteFilterAnswer(payload.query, answer);
+            if (acted && answer.answer === "applied") this._acted = acted;
             if (answer.answer === "applied") this._noteViewGiven(intent, payload, answer.data);
             if (intent === "filter.update" && answer.answer === "applied") this._noteFilterWritten(payload, answer);
             if (intent === "view.save" || intent === "view.save_shared") this._noteViewWritten(payload, answer);
@@ -3674,8 +3677,11 @@ class SfDataView extends DataViewElement {
                 // the list: it is read by the move dialog and changes no rows.
                 if (ANSWER_ONLY.has(intent)) {
                     // nothing to project
-                } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);
-                else if (answer.data) {
+                } else if (!query && this._isRecordPatch(answer.data)) {
+                    // Written in place: no list is read after it.
+                    this._acted = null;
+                    this._applyRecordPatch(answer.data.records);
+                } else if (answer.data) {
                     this._laneMore = lane ? payload.query.window.lane : null;
                     this.applyProjection(given);
                 }
@@ -4238,6 +4244,7 @@ class SfDataView extends DataViewElement {
             this.countKnown = this.countedQuery !== null && this.countedQuery === this._countKey();
         }
         if (Number.isSafeInteger(data.total)) this.totalExact = data.total_exact !== false;
+        if (Array.isArray(data.records)) this._dropGoneMarks();
         this._acceptBoard(data);
         acceptCards(this, data);
         acceptCalendar(this, data);
@@ -4481,10 +4488,16 @@ class SfDataView extends DataViewElement {
         // SIMAI Framework's.
         chosen("size", this.controlSize || "1/2");
         chosen("label", pagination?.actionsRegionLabel);
-        chosen("count-text", selected.length ? pagination?.bulkCountText : "");
+        // The host's word for the count (selected-label) says how many rows are
+        // marked, by the count the bar has. All under the filter is another
+        // thing, said in the bar's own words, «Выбраны все 22» (C441): the
+        // host's stood over them with the number of the page's rows.
+        const all = forAll && Boolean(pagination?.actionForAll);
+        const counted = selected.length && !all && pagination?.bulkCountText;
+        chosen("count-text", counted ? `${pagination.selectedLabel} ${selected.length}` : "");
         chosen("page-count", pagination?.bulkPageCount ?? this.records.length);
         chosen("total", forAll ? pagination.total : null);
-        chosen("all-selected", forAll && Boolean(pagination?.actionForAll));
+        chosen("all-selected", all);
         chosen("count", String(selected.length));
         bar.actions = list;
         this._syncBulkRow(bar);
@@ -4539,8 +4552,10 @@ class SfDataView extends DataViewElement {
         if (id === undefined || id === null || id === "") return undefined;
         const scope = event.detail?.scope === "all" ? "all" : "selection";
         const ids = this._bulkIds();
+        // The number confirmed: the list read after the action has another.
+        const total = this.total;
         let answer;
-        if (scope === "all") answer = await this.applyUnderFilter(String(id), this.total);
+        if (scope === "all") answer = await this.applyUnderFilter(String(id), total);
         else {
             this._bulkBarRaising = true;
             try {
@@ -4549,7 +4564,7 @@ class SfDataView extends DataViewElement {
                 this._bulkBarRaising = false;
             }
         }
-        this._bulkResult(answer, {ids, scope, id: String(id)});
+        this._bulkResult(answer, {ids, scope, id: String(id), total});
         return answer;
     }
 
@@ -4561,7 +4576,7 @@ class SfDataView extends DataViewElement {
     // them marked and offers to try again. A question not confirmed, an
     // estimate counted first or an action under the filter the host refused
     // says nothing here: the notice of the view says it.
-    _bulkResult(answer, {ids, scope, id}) {
+    _bulkResult(answer, {ids, scope, id, total}) {
         const bar = this._bulkBar;
         if (!answer || !bar?.isConnected || typeof bar.result !== "function") return;
         if (answer.answer === "applied") {
@@ -4573,7 +4588,7 @@ class SfDataView extends DataViewElement {
             // (C441, view round 23 V3): the person may act on the same rows
             // again; the row says what was done in a notice and the count
             // stays (sf-bulk-actions place="row").
-            const ok = scope === "all" ? this.total : ids.length;
+            const ok = scope === "all" ? total : ids.length;
             const action = (bar.actions ?? []).find((item) => String(item?.id) === String(id));
             if (!bar.getAttribute?.("place") || bar.getAttribute("place") !== "row" || isDestructiveAction(action ?? {id})) this.clearSelection();
             // The host's own words are the only ones said (Larena, 2026-12-27): the
@@ -4656,6 +4671,47 @@ class SfDataView extends DataViewElement {
     get markedIds() {
         if (!this._marks || this._marks.key !== this._markKey()) return [];
         return [...this._marks.ids.values()];
+    }
+
+    // The marked rows an action goes to and the list's number before it, for
+    // _dropGoneMarks; null where nothing marked is acted on or no exact number
+    // is known. A tree counts its own levels: left out.
+    _markedActed(intent, payload) {
+        if (!["bulk.apply_selected", "bulk.apply_under_filter", "record.mutate"].includes(intent)) return null;
+        if (!this.markedIds.length || this.treeMode === "tree" || this.countKnown === false || !this.totalExact) return null;
+        const on = intent === "bulk.apply_under_filter" ? null : new Set((payload?.record_ids ?? []).map(String));
+        const ids = this.markedIds.map(String).filter((id) => !on || on.has(id));
+        return ids.length ? {ids, total: this.total, key: this._markKey()} : null;
+    }
+
+    // An action keeps the marks (C441), for the person to act on the same rows
+    // again; not those of rows it took out of the list. Archived, they stayed
+    // marked with no row to show it, and the bar stood over an empty list
+    // (Larena, 2026-12-27). Taken out are the rows acted on that the first list
+    // read after it does not hold, when its number fell by as many at least;
+    // with the number as it was they may stand on another page, and stay marked.
+    // A list with nothing in it has no marked rows, whoever emptied it: an
+    // action the host does in the background ends after that first read.
+    _dropGoneMarks() {
+        const acted = this._acted;
+        this._acted = null;
+        if (this.countKnown === false || !this.totalExact) return;
+        let gone = [];
+        if (this.total === 0 && !this.records.length) gone = this.markedIds.map(String);
+        else if (acted?.key === this._markKey()) {
+            const here = new Set(this.records.map((record) => String(record?.id)));
+            gone = acted.ids.filter((id) => !here.has(id));
+            if (acted.total - this.total < gone.length) return;
+        }
+        if (!gone.length) return;
+        this._noteMarks(gone, []);
+        // The cards hold their own list of marks, of every page.
+        if (this._layoutTag() === "sf-view-cards" && this.cards) {
+            this.cards.selected = this.markedIds.map(String);
+            this._cardsSelection = this.cards.selected;
+        }
+        this.pagination?.setState?.({selectedCount: this.markedIds.length});
+        if (this._bulkBar || this._bulkBand) this._renderBulkBand();
     }
 
     // The records a bulk action is for: every marked one, else the table's
