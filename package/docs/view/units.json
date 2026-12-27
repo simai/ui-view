@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.7",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. A saved view or filter changed elsewhere is told of before it is written over, and what the person was told of is known by its contents: changed once more after the notice, it is told of again. Where the host keeps no revisions, or its conflict named none, the next «Сохранить» wrote over the later change without a word. A conflict on a saved filter that names no revision was said at every press, and the filter could not be saved: after such a conflict the list asks the host for its saved views and filters (query.change with the query on screen, its rows not taken), says what changed and then writes. A host that names current_revision is asked nothing more.",
+      "summary": "index.js _toldOf, _askListsAgain, _sayMoved, _takeSavedViews, _noteViewWritten, _takeSavedFilterRevision; js/head.js quietlyMoved, setPrint, _writeFilter, _viewMoved. Contract test view-told-content.",
+      "evidence": "control/evidence/2026-12-27-view-told-content/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.6",
       "recorded_on": "2026-12-27",
       "change": "patch",

@@ -14,7 +14,7 @@ const view = read('src/smart/view/index.js');
 const method = (name) => { const at = view.indexOf(`    ${name}`); assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
 const viewId = (query) => String(query?.view?.id ?? '');
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
-const notes = new Function('viewId', 'copy', 'canonical', 'openedLook', `return ({${['_noteViewAsked(intent, payload) {', '_noteViewGiven(intent, payload, data) {', '_takeSavedViews(list) {', '_noteViewWritten(payload, answer) {'].map(method).join(',')}, query: {}, _writeHistory() {}, _showInTable() {}})`)(viewId, copy, (value) => JSON.stringify(value), openedLook);
+const notes = new Function('viewId', 'copy', 'canonical', 'openedLook', `return ({${['_noteViewAsked(intent, payload) {', '_noteViewGiven(intent, payload, data) {', '_takeSavedViews(list) {', '_noteViewWritten(payload, answer) {', '_toldOf(opened, listed, known, answer, print) {'].map(method).join(',')}, query: {}, _writeHistory() {}, _showInTable() {}})`)(viewId, copy, (value) => JSON.stringify(value), openedLook);
 
 const VIEWS = [{key: 'all', label: 'All', level: 'shared', settings: {filter_fields: ['status']}},
   {key: 'pay', label: 'Pay', level: 'shared', settings: {filter_fields: ['status', 'salary']}, layout: {columns: [{key: 'salary'}]}}];
@@ -91,7 +91,7 @@ test('the view as it was opened, not what another tab wrote since', () => {
   assert.deepEqual([list._openedLook.revision, list._openedLook.told], [7, true]);
   const bare = opened();
   bare._noteViewWritten({key: 'pay'}, {answer: 'conflict'});
-  assert.deepEqual([bare._openedLook.revision, bare._openedLook.told], [7, true], 'the revision the list names');
+  assert.deepEqual([bare._openedLook.revision, bare._openedLook.told], [7, openedLook(OTHER).print], 'the one the list has, by its contents');
   bare._noteViewWritten({key: 'pay'}, {answer: 'applied', data: {saved_views: [{...OTHER, revision: 8}]}});
   assert.deepEqual([bare._openedLook.revision, bare._openedLook.fields], [8, ['status', 'city']]);
 });

@@ -20,6 +20,10 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view` 1.56.7: a saved view or filter changed elsewhere once more after the notice is
+  told of again, by its contents, where the host keeps no revisions or its conflict named
+  none; the next press wrote over it without a word. A saved filter whose conflict named no
+  revision could not be saved at all: the lists are asked for after it, and it can.
 - `sf-view` 1.56.6:
   - «Выбраны все 22» stands over all under the filter also where the page gives its own
     word for the count (`selected-label`): «Отмечено: 20» stood there, the number of the

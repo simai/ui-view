@@ -214,6 +214,7 @@ export const sameFilters = (a, b) => sameCondition(activeOnly(a), activeOnly(b))
 export const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(setFields(a).sort(), setFields(b).sort());
 
 // The copy of a saved filter as it was opened (sf-view _openedFilter).
+export const setPrint = (set) => conditionText({fields: setFields(set).sort(), filters: activeOnly(set?.filters)});
 export const openedSet = (item) => ({id: String(item.id), fields: setFields(item), filters: copy(item.filters ?? {}), revision: item.revision ?? null});
 
 // An order as {key, direction}, by the port's names or view-config's (field,
@@ -240,8 +241,11 @@ export const openedLook = (view) => {
 
 // Whether a set or a view changed elsewhere since it was opened and no other
 // revision says so: the host cannot answer a conflict, so the view does.
-const quietlyMoved = (opened, item, differs) => !opened.told && differs
-    && (opened.revision === null || String(item.revision ?? "") === String(opened.revision));
+// told is what the person was told of (sf-view _toldOf): the contents, by their
+// print, so other contents are told of again; true, the revision the host named,
+// which it checks itself; "unnamed", a conflict that named neither.
+const quietlyMoved = (opened, item, differs, print) => differs && opened.told !== true && opened.told !== print
+    && (opened.told === "unnamed" || opened.revision === null || String(item.revision ?? "") === String(opened.revision));
 
 export class ListHead {
     // view: the sf-view; text(key): its words; raise(intent, payload): its port.
@@ -794,7 +798,7 @@ export class ListHead {
         const item = this.savedFilter(id);
         if (!this.savable(item)) return undefined;
         const opened = this.openedFilter;
-        if (quietlyMoved(opened, item, !sameSet(item, opened))) return this.view._sayMoved("filter.update", {id: item.id});
+        if (quietlyMoved(opened, item, !sameSet(item, opened), setPrint(item))) return this.view._sayMoved("filter.update", {id: item.id}, item);
         const {fields, filters} = this._setOnScreen(opened);
         // Written over what another tab wrote, after the conflict was said:
         // its conditions the person cannot see stay.
@@ -2433,8 +2437,8 @@ export class ListHead {
         if (!opened) return false;
         const now = openedLook(view);
         if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields)
-            || (opened.order !== undefined && !same(now.order, opened.order)))) return false;
-        this.view._sayMoved(intent, {key: view.key});
+            || (opened.order !== undefined && !same(now.order, opened.order)), now.print)) return false;
+        this.view._sayMoved(intent, {key: view.key}, view);
         return true;
     }
 

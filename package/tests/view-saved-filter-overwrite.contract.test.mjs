@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const headSource = read('src/smart/view/js/head.js');
-const {ListHead, conditionActive, openedSet, sameFilters, sameSet} = await import(`data:text/javascript;base64,${Buffer.from(headSource.replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
+const {ListHead, conditionActive, openedSet, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource.replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
 const view = read('src/smart/view/index.js');
 
 const PAY = {salary: {operator: 'gt', value: '100'}};
@@ -74,8 +74,8 @@ test('a late answer to «Сохранить как новый» does not choose 
 
 const method = (name) => { const at = view.indexOf(`\n    ${name}`) + 1; assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
-const notes = new Function('filterId', 'copy', 'conditionActive', 'openedSet', 'sameFilters', 'sameSet', `return ({${['_noteFilterAnswer(asked, answer) {', '_takeSavedFilters(list) {', '_noteFilterWritten(payload, answer) {', '_openHistoryFilter() {', '_takeSavedFilterRevision(id, answer) {'].map(method).join(',')}, _writeHistory() {}})`)(
-  (query) => (query?.saved_filter == null ? null : String(query.saved_filter)), copy, conditionActive, openedSet, sameFilters, sameSet);
+const notes = new Function('filterId', 'copy', 'conditionActive', 'openedSet', 'sameFilters', 'sameSet', 'setPrint', `return ({${['_noteFilterAnswer(asked, answer) {', '_takeSavedFilters(list) {', '_noteFilterWritten(payload, answer) {', '_openHistoryFilter() {', '_takeSavedFilterRevision(id, answer) {', '_toldOf(opened, listed, known, answer, print) {'].map(method).join(',')}, _writeHistory() {}})`)(
+  (query) => (query?.saved_filter == null ? null : String(query.saved_filter)), copy, conditionActive, openedSet, sameFilters, sameSet, setPrint);
 const selfOf = (over = {}) => Object.assign(Object.create(notes), {savedFilters: copy(SAVED), _openedFilter: null, _unopenedFilter: null, query: {}}, over);
 const walk = (...steps) => { const self = selfOf(); for (const step of steps) self._noteFilterAnswer(...step); return self._openedFilter?.id ?? null; };
 
