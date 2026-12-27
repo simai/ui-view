@@ -8,7 +8,7 @@
       "version": "1.46.9",
       "kind": "patch",
       "recorded_on": "2026-12-27",
-      "consumer": "Nothing to change. In an sf-view given another port (port-owner, port-record, port-group) whose host names no columns, the table reads and writes columnSettings and widths under preferences-key again; it had stopped for good after the first list whose host kept them, so a change was kept nowhere. A column widened by its edge, or fitted to its content, keeps whole pixels rounded up: the columns nobody touched were kept up to half a pixel narrower than they were, and a name went onto two lines.",
+      "consumer": "Nothing to change. In an sf-view given another port (port-owner, port-record, port-group) whose host names no columns, the table reads and writes columnSettings and widths under preferences-key again; it had stopped for good after the first list whose host kept them, so a change was kept nowhere. A column widened by its edge, or fitted to its content, keeps whole pixels rounded up: the columns nobody touched were kept up to half a pixel narrower than they were, and a name went onto two lines. Then the last data column nobody sized keeps no width: it gives its spare room to the one that grows, so the table does not scroll sideways while there is any, and settings.save_personal and the browser's record carry no width for it. Widths kept before are drawn as they were, the last column's too.",
       "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
     },
     {
@@ -3656,7 +3656,7 @@
           "from": "1.46.8",
           "to": "1.46.9",
           "changes": [
-            "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
+            "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, widthBesideResized, heldSpareRoomKey, spareRoomColumnKey, readFittedWidths, measureContentWidths, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
           ]
         }
       ]

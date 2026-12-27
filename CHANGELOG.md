@@ -39,7 +39,8 @@ Repairs reported by Larena, over the round below. A host changes nothing.
 - `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
   list whose host names no columns, the browser keeps them again. A column widened by its
   edge leaves the others as wide as they were: a name could lose a fraction of a pixel and
-  go onto two lines.
+  go onto two lines. The last column gives it the spare room, so nothing scrolls sideways
+  while there is any, and no width is kept for it. Widths kept before stay as they are.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 

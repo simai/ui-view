@@ -3305,7 +3305,7 @@
         "from": "1.46.8",
         "to": "1.46.9",
         "changes": [
-          "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
+          "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, widthBesideResized, heldSpareRoomKey, spareRoomColumnKey, readFittedWidths, measureContentWidths, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
         ]
       }
     ]
@@ -3316,7 +3316,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "0734fc89273a9c046c173850051ffa7ad953a26f1117fe24b6b9714f5875f4be"
+        "sha256": "e64bcf5ced2486aa1d63ebb55b623bfe8e44150b8dbc79955ea447270e672292"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
