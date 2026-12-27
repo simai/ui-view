@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.5",
+  "version": "1.46.8",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -1665,7 +1665,7 @@
               "properties": {
                 "key": {
                   "type": "string",
-                  "description": "The template's key; a new template gets filter_template_<n>."
+                  "description": "The template's key; a new template gets filter_template_<n>, n the time in milliseconds."
                 },
                 "label": {
                   "type": "string",
@@ -3279,6 +3279,27 @@
         "changes": [
           "index.js _emitTemplateChange tells sf-view whether marks or a name changed; _showTemplate; _leftTemplateKey. Contract test and probe view-choice-writes-nothing."
         ]
+      },
+      {
+        "from": "1.46.5",
+        "to": "1.46.6",
+        "changes": [
+          "index.js newFilterTemplateKey, saveFilterTemplate; normalizeFilterTemplates: views without a key get stand-in keys no other view holds. Contract test and probe view-new-key."
+        ]
+      },
+      {
+        "from": "1.46.6",
+        "to": "1.46.7",
+        "changes": [
+          "index.js setTemplates forgets the key given to a new view once a view with that key is listed, not by its name alone. Contract test view-new-key."
+        ]
+      },
+      {
+        "from": "1.46.7",
+        "to": "1.46.8",
+        "changes": [
+          "index.js _takeHostColumns; the browser's columnSettings and widths are left alone after it. Contract test and probe view-columns-per-view."
+        ]
       }
     ]
   },
@@ -3288,7 +3309,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "abe274333d74ee05e64b32960b0b34238fe62f2b7ad360d54faec7278ee58165"
+        "sha256": "952ce2a02e988fc1536362fef31145f6d16ac3b27ac0492c7a4979eb91b3b815"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

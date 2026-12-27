@@ -481,7 +481,10 @@ const DATA_STATES = {
 }; // A value as text with its keys in order, so two answers that say the same
 // thing compare equal whatever order a server wrote the keys in.
 
-const canonical = value => JSON.stringify(value, (key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map(name => [name, item[name]])) : item); // What a port offers, as the projection drew it.
+const canonical = value => JSON.stringify(value, (key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map(name => [name, item[name]])) : item); // Whether an answer is not said: every one (true), a conflict alone, or those a function names.
+
+
+const quietAbout = (quiet, answer) => typeof quiet === "function" ? quiet(answer) : quiet === "conflict" ? answer.answer === "conflict" : quiet; // What a port offers, as the projection drew it.
 
 
 const capabilitiesKey = port => canonical([...(port?.capabilities ?? [])].map(String).sort()); // Whether the port's answer is the one the page printed: the same revision
@@ -569,7 +572,16 @@ class SfDataView extends DataViewElement {
     this._openedLook = null;
     this.viewConfig = null;
     this.lockedSettings = [];
-    this.columnSettings = null;
+    this.columnSettings = null; // The host's personal column layer (_takeColumnSettings), null until
+    // it sends one, and the saves of the view that is open.
+
+    this._columnLayer = null;
+    this._columnScope = {
+      writes: 0,
+      sending: false,
+      next: null,
+      idle: null
+    };
     this.sequence = 0;
     this.epoch = 0;
     this.pending = null;
@@ -3261,7 +3273,19 @@ class SfDataView extends DataViewElement {
     this._unsavedPress = false;
     this._openedLook = null;
     this._openedFilter = null;
-    this.hostPort = null;
+    this.hostPort = null; // The columns, their revision and a save still waiting are the old
+    // list's: none of it goes to the new port, nor holds its answer back.
+
+    this._columnScope.gone = true;
+    this._columnScope = {
+      writes: 0,
+      sending: false,
+      next: null,
+      idle: null
+    };
+    this.columnSettings = null;
+    this._columnLayer = null;
+    this._columnLayerGiven = null;
     this._portRequested = false;
     const query = { ...this.query,
       ...copy(HISTORY_EMPTY)
@@ -4195,6 +4219,18 @@ class SfDataView extends DataViewElement {
     query = false,
     quiet = false
   } = {}) {
+    // A column change still waiting for the save before it belongs to the
+    // view being left: it goes first, while that view is the open one.
+    while (intent === "view.open" && this._columnScope.next) {
+      const left = this._columnScope;
+      await left.idle; // The list itself changed meanwhile (_askPortAgain): the view asked for was the old one's.
+
+      if (left.gone) return null;
+    }
+
+    const columnScope = this._columnScope;
+    const columnWrites = columnScope.writes;
+
     if (!this.hostPort) {
       if (query) this._queryMessage = "";
       if (query) this._queryDeclined = false;
@@ -4333,12 +4369,14 @@ class SfDataView extends DataViewElement {
       if (intent === "filter.update" && answer.answer === "conflict") this._takeSavedFilterRevision(payload?.id, answer);
 
       if (answer.answer === "applied") {
-        // Where a node may go is an answer to a question, not a view of
+        const given = this._ownColumns(intent, answer.data, columnScope, columnWrites); // Where a node may go is an answer to a question, not a view of
         // the list: it is read by the move dialog and changes no rows.
+
+
         if (ANSWER_ONLY.has(intent)) {// nothing to project
         } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);else if (answer.data) {
           this._laneMore = lane ? payload.query.window.lane : null;
-          this.applyProjection(answer.data);
+          this.applyProjection(given);
         }
 
         if (this._reopenFilter) {
@@ -4412,7 +4450,7 @@ class SfDataView extends DataViewElement {
 
       this._showAnswer(intent, answer, {
         filterGone,
-        quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet
+        quiet: quietAbout(quiet, answer)
       });
 
       return answer;
@@ -4442,6 +4480,8 @@ class SfDataView extends DataViewElement {
           code: answer.reason || ""
         });
       }
+
+      quiet = quietAbout(quiet, answer);
 
       this._showAnswer(intent, answer, {
         quiet
@@ -4964,6 +5004,10 @@ class SfDataView extends DataViewElement {
         // person's layer are read whatever the rows say (round 33
         // returns R2, R3).
 
+        this._takeColumnSettings(data.column_settings);
+
+        this._giveColumnLayer(this.table);
+
         if (Array.isArray(data.saved_views)) {
           this._takeSavedViews(data.saved_views);
 
@@ -5094,7 +5138,8 @@ class SfDataView extends DataViewElement {
 
     if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);
     if (Array.isArray(data.locked)) this.lockedSettings = copy(data.locked);
-    if (data.column_settings) this.columnSettings = copy(data.column_settings);
+
+    this._takeColumnSettings(data.column_settings);
 
     if (data.echo) {
       const echo = data.echo; // filters_chosen is two things: the conditions as chosen (port
@@ -6497,7 +6542,10 @@ class SfDataView extends DataViewElement {
 
       const held = table.getTableData?.()?.rows ?? [];
       const unchanged = given !== null && table._sfViewGiven === given && held.length === this.cappedRecords.length && held.every((row, index) => String(row?.id) === String(this.cappedRecords[index]?.id));
-      table._sfViewGiven = given;
+      table._sfViewGiven = given; // Before the columns: the table reads no width of the browser's then.
+
+      this._giveColumnLayer(table);
+
       if (!unchanged) table.setColumns?.(listColumns);
 
       if (unchanged) {
@@ -7180,13 +7228,195 @@ class SfDataView extends DataViewElement {
     }
 
     return this._listRolesColumns;
+  } // Whether the host keeps this person's columns: it offers to
+  // (personal-column-settings) and has sent column_settings.
+
+
+  get _hostKeepsColumns() {
+    return this._columnLayer !== null && this.hostOffers("personal-column-settings");
+  } // The columns of an answer, or the answer without them where they are not
+  // of the view that is open: a save answered after another view opened, or
+  // a list read before a change of the columns that has been sent since.
+
+
+  _ownColumns(intent, data, scope, writes) {
+    if (intent === "view.open") {
+      // Another view, so other columns and another revision. The port
+      // lists column_settings in the answer to view.open: without them
+      // the view has no layer the host names, and the one of the view
+      // left is not its own.
+      this._columnScope = {
+        writes: 0,
+        sending: false,
+        next: null,
+        idle: null
+      };
+      if (this._hostKeepsColumns && !data?.column_settings) this._takeColumnSettings({});
+      return data;
+    }
+
+    if (!data || !this._hostKeepsColumns || !data.column_settings && !data.columns) return data;
+    const left = scope !== this._columnScope;
+    const save = intent === "settings.save_personal" || intent === "settings.save_shared";
+    if (!left && (intent === "settings.save_personal" || !scope.sending && scope.writes === writes)) return data;
+    const {
+      column_settings: settings,
+      columns,
+      ...rest
+    } = data; // The view was left and opened again meanwhile, and read before this
+    // save: the list is read once more.
+
+    const [saved, open] = [settings?.target, this.columnSettings?.target];
+    if (left && save && saved && open && saved.kind === open.kind && (saved.key ?? null) === (open.key ?? null) && saved.revision !== open.revision) this.refresh("settings-late"); // The columns a list came with are drawn under the person's change.
+
+    return columns && !(left && save) ? { ...rest,
+      columns
+    } : rest;
+  } // An answer's column_settings. The personal layer in it is the whole of
+  // what the person set in the view that is open; an empty object (PHP sends
+  // an empty list) says there is none. Not sent: nothing is said, the layer
+  // stays -- the port names them in no answer to query.change or to a save.
+
+
+  _takeColumnSettings(settings) {
+    if (!settings) return;
+    const before = this.columnSettings?.target;
+    this.columnSettings = copy(settings); // The revision is told: a conflict from here on is somebody else's change.
+
+    this._columnScope.bare = null;
+    const layers = settings.layers; // Of another shape than the port's: taken as before, no layer read.
+
+    if (typeof settings !== "object" || !layers && Object.keys(settings).length) return;
+    const target = settings.target;
+
+    if (before && target && (before.kind !== target.kind || (before.key ?? null) !== (target.key ?? null))) {
+      this._columnScope = {
+        writes: 0,
+        sending: false,
+        next: null,
+        idle: null
+      };
+    } // A newer change of the person's waits to be saved: it stays on screen.
+
+
+    if (this._columnScope.next) return; // A layer named without its columns (the port requires them) says nothing of them.
+
+    if (layers?.personal && !layers.personal.columns) return;
+    const columns = layers?.personal?.columns;
+    this._columnLayer = columns && typeof columns === "object" && !Array.isArray(columns) ? copy(columns) : {};
+    this._columnLayerGiven = null;
+  } // The layer goes to the table once per answer: what the person changes
+  // after it is the table's.
+
+
+  _giveColumnLayer(table) {
+    if (!this._hostKeepsColumns || this._columnLayerGiven === table || typeof table?._takeHostColumns !== "function") return;
+    this._columnLayerGiven = table;
+
+    table._takeHostColumns(this._columnLayer);
+
+    this._head?._showPendingColumns?.();
+  } // One save of the person's columns at a time, each against the revision
+  // the one before was answered with. A change made meanwhile waits; only
+  // the newest does, each being the whole layer.
+
+
+  _saveOwnColumns(columnSettings, options) {
+    const scope = this._columnScope;
+
+    if (scope.sending) {
+      const waiting = scope.next ?? {};
+
+      if (!scope.next) {
+        waiting.answered = new Promise(resolve => {
+          waiting.answer = resolve;
+        });
+        scope.next = waiting;
+        scope.idle = waiting.answered.catch(() => {});
+      }
+
+      Object.assign(waiting, {
+        columnSettings: copy(columnSettings),
+        options
+      });
+      return waiting.answered;
+    }
+
+    scope.sending = true;
+    scope.writes += 1;
+
+    const send = async () => {
+      // The save before was answered «applied» alone, as the port
+      // allows: the revision it made is not known here, and the conflict
+      // may be this view's own doing. It is only when it names the next
+      // revision and the very columns that save sent: then nothing of
+      // anybody's is written over, and the change goes once more. The
+      // number alone does not tell: a host may answer «applied» and make
+      // no revision (the same columns again), and the next one is then
+      // another tab's. Any other conflict is said, not written over.
+      const {
+        bare
+      } = scope;
+
+      const ours = answer => {
+        if (!bare || answer?.answer !== "conflict") return false;
+        const current = answer.current_revision ?? answer.data?.current_revision;
+        const held = answer.columns ?? answer.data?.columns ?? answer.data?.column_settings?.layers?.personal?.columns;
+        return Number.isInteger(bare.revision) && current === bare.revision + 1 && canonical(held) === canonical(bare.columns);
+      };
+
+      let answer = await this._sendColumnSettings(columnSettings, { ...options,
+        quiet: options.quiet || ours
+      });
+
+      if (ours(answer)) {
+        if (scope === this._columnScope) answer = await this._sendColumnSettings(columnSettings, options);else if (!options.quiet) this._showAnswer("settings.save_personal", answer);
+      }
+
+      if (answer?.answer === "conflict") scope.bare = null;
+
+      if (answer?.answer === "applied") {
+        scope.bare = answer.data?.column_settings ? null : {
+          revision: this.columnSettings?.layers?.personal?.revision ?? this.columnSettings?.target?.revision,
+          columns: copy(columnSettings)
+        };
+      }
+
+      return answer;
+    };
+
+    return send().finally(() => {
+      scope.sending = false;
+      scope.writes += 1;
+      const waiting = scope.next;
+      scope.next = null;
+      if (!waiting) return;
+      if (scope === this._columnScope) return void waiting.answer(this._saveOwnColumns(waiting.columnSettings, waiting.options)); // Changed after the other view was already asked for: that view's
+      // columns are not written with this one's, and the person is told.
+
+      const answer = {
+        answer: "unavailable",
+        reason: "view-changed"
+      }; // Of a list that is gone: said without a word on the state of the new one.
+
+      if (scope.gone) this.notify(this._noticeText(answer), {
+        kind: "error",
+        code: answer.reason
+      });else this._showAnswer("settings.save_personal", answer);
+      waiting.answer(answer);
+    });
   }
 
-  saveColumnSettings(columnSettings, {
+  saveColumnSettings(columnSettings, options = {}) {
+    return !options.shared && options.base_revision == null && this._hostKeepsColumns ? this._saveOwnColumns(columnSettings, options) : this._sendColumnSettings(columnSettings, options);
+  }
+
+  _sendColumnSettings(columnSettings, {
     shared = false,
     base_revision,
     quiet = false
   } = {}) {
+    const scope = this._columnScope;
     const layer = shared ? "shared" : "personal"; // The port's target.revision is the base when the host sent no layer of
     // that kind yet: the first personal save had none, and a column drag
     // threw an uncaught TypeError that never reached the host (docs trial 4).
@@ -7237,7 +7467,8 @@ class SfDataView extends DataViewElement {
       // The conflict carries current_revision (and the layer's columns)
       // beside answer, as port 1.12.0 states and every host gives it;
       // data.* is read too, for a host that followed 1.10.0's words.
-      if (answer?.answer === "conflict") {
+      // Of a view already left: its revision is not the open one's.
+      if (answer?.answer === "conflict" && !(this._hostKeepsColumns && scope !== this._columnScope)) {
         const current = answer.current_revision ?? answer.data?.current_revision;
         const columns = answer.columns ?? answer.data?.columns;
         if (answer.data?.column_settings) this.columnSettings = copy(answer.data.column_settings);else if (current != null) {
@@ -11824,6 +12055,13 @@ class ListHead {
 
       return next;
     }, "view-customize", false);
+  } // The host's columns were given to the table: the ones chosen in «Вид» and
+  // not saved yet show over them again.
+
+
+  _showPendingColumns() {
+    const keys = this._settings?.table?.columns;
+    if (keys) this._showColumns(keys);
   }
 
   _saveSettings(layer, patch) {
@@ -12508,7 +12746,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view 
 /***/ "7086146c00cc"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.56.1","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}},"reason":{"type":"string","schema":{"type":"string"},"optional":true}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view","tag":"sf-view","version":"1.56.2","kind":"leaf","settings":{"chrome":{"type":"string","default":"toolbar pagination select settings"},"head":{"type":"enum","values":["","list"],"default":""},"heading":{"type":"string","default":""},"no-heading":{"type":"boolean","default":false},"row-cap":{"type":"number","default":0,"integer":true,"min":0},"expected-columns":{"type":"number","default":4,"integer":true,"min":1},"list-shape":{"type":"string","default":""},"port-owner":{"type":"string","default":""},"port-record":{"type":"string","default":""},"port-group":{"type":"string","default":""},"size":{"type":"enum","values":["1/2","1"],"default":"1"},"layout":{"type":"enum","values":["auto","table","list","board","cards","calendar"],"default":"auto"},"layout-switch":{"type":"boolean","default":false},"list-below":{"type":"number","default":600},"quick-actions":{"type":"string","default":""},"row-open":{"type":"enum","values":["title","row"],"default":"title"},"list-roles":{"type":"string","default":""},"column-search-placeholder":{"type":"string"},"column-search-empty-text":{"type":"string"},"column-move-label":{"type":"string"},"filter-apply-text":{"type":"string"},"show-more-text":{"type":"string"},"selected-label":{"type":"string"},"total-label":{"type":"string"},"pages-label":{"type":"string"},"first-label":{"type":"string"},"previous-label":{"type":"string"},"page-label":{"type":"string"},"next-label":{"type":"string"},"last-label":{"type":"string"},"page-field-label":{"type":"string"},"action-choose-label":{"type":"string"},"actions-label":{"type":"string"},"actions-region-label":{"type":"string"},"clear-selection-label":{"type":"string"},"page-size-label":{"type":"string"},"pagination-aria-label":{"type":"string"},"paging":{"type":"enum","values":["pages","more","both","endless"],"default":"both"},"preferences-key":{"type":"string","default":""},"accept-files":{"type":"boolean","default":false},"collection":{"type":"string","default":""},"current":{"type":"string","default":""},"record-card":{"type":"string","default":""},"bulk-actions":{"type":"list","of":{"id":"string","label":"string","icon":{"type":"icon","optional":true}}},"page-sizes":{"type":"string","default":""},"first-answer":{"type":"object","optional":true}},"values":{"state":{"type":"state"},"total":{"type":"number","nullable":true},"selected":{"type":"id","optional":true},"selection":{"type":"list"}},"events":{"open":{"carries":{"id":"id","picture":"number","picture_src":"string"},"cancelable":true},"deleted":{"carries":{"ids":"list"}},"answer":{"carries":{"intent":{"type":"string"},"answer":{"type":"enum","values":["applied","conflict","refused","unavailable"],"schema":{"type":"string"}},"reason":{"type":"string","optional":true},"message":{"type":"string","optional":true},"data":{"type":"object","optional":true},"sequence":{"type":"number","integer":true,"optional":true},"effects":{"type":"list","optional":true},"instance_id":{"type":"string"}},"own-verb":true},"state":{"carries":{"state":{"type":"enum","values":["loading","populated","empty","error","no-access"],"schema":{"type":"string"}},"message":{"type":"string"},"instance_id":{"type":"string"}},"own-verb":true},"tree":{"carries":{"intent":"string","payload":{"type":"object","optional":true}},"own-verb":true},"files-drop":{"carries":{"files":{"type":"list","schema":{"items":{"type":"object"},"minItems":1}}},"own-verb":true},"pagination-count":{"shared":"count-on-request@1","carries":{"component":{"type":"object"},"tagName":{"type":"string"},"template":{"type":"string"},"reason":{"type":"enum","values":["total","last-page","action-for-all"],"schema":{"type":"string"}},"current":{"type":"number","integer":true},"pageSize":{"type":"number","integer":true}}},"save":{"carries":{"kind":{"type":"enum","values":["view"],"optional":true},"key":{"type":"string"},"label":{"type":"string"},"revision":{"type":"string","schema":{"type":["string","integer"]},"optional":true},"roles":{"type":"object","optional":true}}},"table-action-intent":{"shared":"table-intents@1","carries":{"action_id":{"type":"string","schema":{"minLength":1}},"record_ids":{"type":"list","schema":{"items":{"type":["string","integer"]},"minItems":1}}}},"table-column-settings-change":{"shared":"table-intents@1","carries":{"reason":{"type":"string"},"columnSettings":{"type":"object"},"tableSettingsKey":{"type":"string"},"target":{"type":"enum","values":["personal","shared"],"schema":{"type":"string"},"optional":true},"base_revision":{"type":"string","schema":{"type":["string","number"]},"optional":true}}},"table-column-settings-reset":{"shared":"table-intents@1","carries":{"target":{"type":"enum","values":["personal"],"schema":{"type":"string"}},"tableSettingsKey":{"type":"string","schema":{"type":["string","null"]}},"reason":{"type":"string","schema":{"type":"string"},"optional":true}}},"table-create-intent":{"shared":"table-intents@1","carries":{"item":{"type":"string","schema":{"type":["string","null"]}}}},"table-query-intent":{"shared":"table-intents@1","carries":{"reason":{"type":"enum","values":["context"]},"context":{"type":"object"},"sequence":{"type":"number","integer":true,"schema":{"minimum":1}}}},"table-template-delete":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"table-template-save":{"shared":"table-intents@1","carries":{"templates":{"type":"list","of":{"key":"string","label":"string","selected":"boolean","data":"object","settings":"object"},"schema":{"items":{"type":"object","required":["key","label","settings"],"properties":{"key":{"type":"string"},"label":{"type":"string"},"selected":{"type":"boolean"},"data":{"type":"object"},"settings":{"type":"object","properties":{"filter_fields":{"type":"array","items":{"type":"string"}}}}}},"minItems":1}}},"x-decision":"Event detail that is not a flat object (decision 2026-11-09, control/evidence/2026-11-09-pro-queue): a non-flat detail is a flat carries map whose fields carry the nesting -- §4.2 types, `of` for a list\'s entries and `schema` for what the manifest checks; a detail that is not an object (§8) is carried in a named field, and its old shape stays on the dated alias names with mode split and the element\'s adapter. template-save carries templates, a list of one or more templates; sf-table-template-save and onTemplateSave keep the 1.3 detail (the template object, or the array of them) through sfAliasAdapters. sf-view reads detail.templates and, until 2027-01-01, a bare template or array from a table before sf-view-table 1.16.0."},"table-template-select":{"shared":"table-intents@1","carries":{"key":{"type":"string","schema":{"minLength":1}}}},"host-port-request":{"shared":"host-port@1","carries":{"component":{"type":"object","optional":true},"context":{"type":"object","optional":true}}},"list-open":{"carries":{"reason":{"type":"id","schema":{"enum":["row-cap"]}},"query":{"type":"object"}}},"table-cell-set":{"shared":"table-intents@1","carries":{"id":{"type":"string","schema":{"type":["string","integer"]}},"key":{"type":"string"},"value":{"type":"id"},"revision":{"type":"string","schema":{"type":["string","integer","null"]}}}},"table-rows-reorder":{"shared":"table-intents@1","carries":{"ids":{"type":"list","schema":{"items":{"type":"string"},"minItems":1}},"before":{"type":"string","schema":{"type":["string","null"]}},"order":{"type":"list","schema":{"items":{"type":"string"}}}}},"display-change":{"carries":{"kind":{"type":"enum","values":["table","board","cards","calendar","list","tree"]},"previous":{"type":"string"}},"cancelable":true},"settings-open":{"carries":{"id":{"type":"enum","values":["record-fields","rights","export","record-field-add"]}},"cancelable":true}},"actions":{"refresh":{"with":{"reason":{"type":"string","optional":true}}},"change-query":{"with":{"patch":"object","reason":{"type":"string","optional":true}},"concurrency":"latest"},"open-view":{"with":{"key":"string"}},"save-view":{"with":{"view":{"type":"object"}},"concurrency":"drop"},"delete-view":{"with":{"key":"string"},"concurrency":"drop"},"apply-under-filter":{"with":{"action-id":"string","confirmed-total":"number"},"concurrency":"drop"},"reset-column-settings":{},"clear-selection":{},"notify":{"with":{"text":"string","options":{"type":"object","optional":true}}}},"port":{"id":"simai.dataview-port","version":"1.15.0","contract":"src/core/contracts/ports/simai.dataview-port/1.15.0/port.json"},"presentation":{"skeleton":{"late":[]}},"css-variables":{"--sf-data-view-gap":{"type":"length","state":"default"},"--sf-data-view-drop-border-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-background-color":{"type":"color","state":"dragged-over"},"--sf-data-view-drop-color":{"type":"color","state":"dragged-over"},"--sf-data-view-toolbar-gap":{"type":"length","state":"default"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 
