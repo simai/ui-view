@@ -44,16 +44,22 @@ Repairs reported by Larena, over the round below. A host changes nothing.
     fails does not stop the save.
   - Columns that were not saved are told of as «Столбцы не сохранены.», not «Действие
     недоступно.»
+  - The menu of the page sizes opens through `SF.menu.open`, so it stays beside its button
+    on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet
+    (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
 - `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
   list whose host names no columns, the browser keeps them again. A column widened by its
   edge leaves the others as wide as they were: a name could lose a fraction of a pixel and
   go onto two lines. The last column gives it the spare room, so nothing scrolls sideways
   while there is any, and no width is kept for it. Widths kept before stay as they are.
+  The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
+  the table's own, at the point. A head drawn anew while its menu is open gets the choice
+  and the focus.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 
 Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
-`table-resize-keeps-widths` and `property-view-ask-cross`.
+`table-resize-keeps-widths`, `property-view-ask-cross` and `view-menus-beside`.
 
 ## Unreleased, the round after 1.29.0
 

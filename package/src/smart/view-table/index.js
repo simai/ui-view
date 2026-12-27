@@ -9647,17 +9647,45 @@ class SfTable extends TableElement {
         if (!column || column.system) return null;
         const entries = this.columnMenuEntries(column, cell);
         if (!entries.length) return null;
+        const context = {key, cell, anchor, column};
+        const label = `${this.text("columnMenuLabel")}: ${column.label || column.key}`;
+        // From the head it is the page's one menu of actions (SF.menu.open),
+        // beside the head on a phone too.
+        if (!point) {
+            const choice = await menuOpen({anchor, entries, label, size: this.menuSize});
+            const id = choice?.id ?? choice?.entry?.id ?? null;
+            if (id === null) this.returnToHead(context);
+            else this.chooseColumnMenu(String(id), context);
+            return choice;
+        }
+        // At the pointer it is the table's own menu, with no object named:
+        // SF.menu.open takes the object of a point for a row's, whose menu is
+        // the sheet on a phone, and without one it stands on <body>, dead under
+        // an open modal dialog.
         await globalThis.SF?.Loader?.ensure?.(["sf-menu-context"]);
         await customElements.whenDefined?.("sf-menu-context");
         const menu = this.columnMenu();
         menu.setAttribute("size", this.menuSize);
         followDensity(menu, this);
-        const label = column.label || column.key;
-        menu.setAttribute("aria-label", `${this.text("columnMenuLabel")}: ${label}`);
+        menu.setAttribute("aria-label", label);
         menu.entries = entries;
-        this._columnMenuContext = {key, cell, anchor, column};
-        if (point) return menu.openAt?.(point.x, point.y);
-        return typeof menu.toggleFor === "function" ? menu.toggleFor(anchor, {align: "start"}) : menu.openFor?.(anchor, {align: "start"});
+        this._columnMenuContext = context;
+        return menu.openAt?.(point.x, point.y);
+    }
+
+    headCellOf(key) {
+        return this.refs.table?.value?.querySelector(`thead th[data-key="${this.escapeColumnKey(key)}"]`) ?? null;
+    }
+
+    // The menu closed without a choice and gave the focus to the head it was
+    // opened from. A head drawn anew meanwhile is another element: the focus
+    // goes to the one that stands now, unless the person is somewhere already.
+    returnToHead({key, anchor}) {
+        if (anchor?.isConnected) return;
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== document.documentElement) return;
+        const stop = this.headStopOf(this.headCellOf(key));
+        if (stop) this.focusHeadStop(stop);
     }
 
     // A choice of the column menu: the sort goes out as a person's sort
@@ -9705,39 +9733,41 @@ class SfTable extends TableElement {
         menu.addEventListener("sf-menu-context-select", (event) => {
             const context = this._columnMenuContext;
             if (!context) return;
-            const id = event.detail?.id ?? event.detail?.entry?.id;
-            const stop = this.headStopOf(context.cell) ?? context.anchor;
             menu.close?.();
-            if (id !== "all" && this.applyColumnMenuChoice(id, context)) {
-                requestAnimationFrame(() => {
-                    const cell = this.refs.table?.value?.querySelector(`thead th[data-key="${this.escapeColumnKey(context.key)}"]`);
-                    const again = this.headStopOf(cell) ?? (cell?.isConnected ? null : null);
-                    if (again?.isConnected) this.focusHeadStop(again);
-                });
-                return;
-            }
-            if (id === "all") {
-                // After the menu has closed and given the focus back.
-                requestAnimationFrame(() => this.applyColumnMenuChoice(id, context));
-                return;
-            }
-            if (id === "resize") {
-                const edge = context.cell.querySelector("[data-sf-column-resizer]");
-                // After the menu has given the focus back to its opener.
-                requestAnimationFrame(() => edge?.focus({preventScroll: true}));
-                return;
-            }
-            if (id === "fit") this.fitColumnToContent(context.key);
-            else if (id === "default") this.resetColumnWidth(context.key);
-            requestAnimationFrame(() => {
-                const cell = this.refs.table?.value?.querySelector(`thead th[data-key="${this.escapeColumnKey(context.key)}"]`);
-                const again = this.headStopOf(cell) ?? stop;
-                if (again?.isConnected) this.focusHeadStop(again);
-            });
+            this.chooseColumnMenu(event.detail?.id ?? event.detail?.entry?.id, context);
+        });
+        menu.addEventListener("sf-menu-context-closed", () => {
+            if (this._columnMenuContext) this.returnToHead(this._columnMenuContext);
         });
         (this.closest("dialog[open]") || document.body).append(menu);
         this._columnMenu = menu;
         return menu;
+    }
+
+    // The row chosen, once the menu has closed and given the focus back. The
+    // head may have been drawn anew while the menu was open, so the column and
+    // its cell are the ones that stand now.
+    chooseColumnMenu(id, opened) {
+        const {key} = opened;
+        const cell = this.headCellOf(key) ?? opened.cell;
+        const column = this.getColumns().find((item) => String(item?.key) === key) ?? opened.column;
+        const context = {...opened, cell, column};
+        const stop = this.headStopOf(cell) ?? opened.anchor;
+        if (id === "all") {
+            requestAnimationFrame(() => this.applyColumnMenuChoice(id, context));
+            return;
+        }
+        if (id === "resize") {
+            requestAnimationFrame(() => cell.querySelector("[data-sf-column-resizer]")?.focus({preventScroll: true}));
+            return;
+        }
+        const applied = this.applyColumnMenuChoice(id, context);
+        if (id === "fit") this.fitColumnToContent(key);
+        else if (id === "default") this.resetColumnWidth(key);
+        requestAnimationFrame(() => {
+            const again = this.headStopOf(this.headCellOf(key)) ?? (applied ? null : stop);
+            if (again?.isConnected) this.focusHeadStop(again);
+        });
     }
 
     // «По содержимому»: the column as wide as its head and the values shown

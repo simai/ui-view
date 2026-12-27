@@ -20,6 +20,7 @@ import {isDestructiveAction, orderActions} from "../pagination/js/actions.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {answerActions, settingSetters} from "../view-common/manifest-actions.js";
 import {warnOfAnswer} from "../view-common/answer-warning.js";
+import {menuOpen} from "../view-common/menu-open.js";
 import manifest from "./component.json";
 import aliases from "./aliases.json";
 import en from "./lang/en.json";
@@ -1560,7 +1561,6 @@ class SfDataView extends DataViewElement {
             count: start.querySelector(".sf-view-footer-count"),
             counting: start.querySelector(".sf-view-footer-counting"),
             size: start.querySelector(".sf-view-footer-size"),
-            menu: null,
         };
         parts.count?.addEventListener("click", () => this.pagination?.requestCount?.("total"));
         parts.size?.addEventListener("click", () => this._togglePageSizeMenu(parts.size));
@@ -1661,9 +1661,6 @@ class SfDataView extends DataViewElement {
         // A host that names the footer's parts without page-size (VR5-6)
         // keeps the range and the pages, not the size choice.
         if (button) button.hidden = pagination.showPageSize === false || !hasPages || !this.renders("page-size");
-        const menu = part("menu");
-        sized(menu);
-        write(menu, "aria-label", pagination.pageSizeLabel ?? "");
     }
 
     // A board and cards (view round 7, C388): no page row -- each lane and the
@@ -1878,41 +1875,28 @@ class SfDataView extends DataViewElement {
         globalThis.addEventListener?.("scroll", this._endlessScroll, {capture: true, passive: true});
     }
 
-    // The menu of page sizes is made when it is first opened: a list nobody
-    // opens carries no menu element.
-    _pageSizeMenu() {
-        const parts = this.footerStart && this._footerParts;
-        if (!parts) return null;
-        if (parts.menu?.isConnected) return parts.menu;
-        const menu = document.createElement("sf-menu-context");
-        menu.className = "sf-view-footer-size-menu";
-        menu.setAttribute("popup", "");
-        menu.addEventListener("sf-menu-context-select", (event) => {
-            event.currentTarget?.close?.();
-            this._setPageSize(event.detail?.id ?? event.detail?.entry?.id);
-        });
-        this._footerStart.append(menu);
-        parts.menu = menu;
-        this._drawFooter();
-        return menu;
-    }
-
-    _togglePageSizeMenu(button) {
+    // The sizes are the page's one menu of actions (SF.menu.open), as the list
+    // head's menus are: beside its button on a phone too, closed by a second
+    // press, by Escape or a press outside, the focus back on the button.
+    async _togglePageSizeMenu(button) {
         const pagination = this.pagination;
-        const menu = pagination ? this._pageSizeMenu() : null;
-        if (!pagination || !menu) return;
+        if (!pagination || !this.footerStart) return;
         const sizes = Array.isArray(pagination.pageSizes) ? pagination.pageSizes : [];
-        menu.entries = sizes.map((size) => ({
-            id: String(size),
-            text: pagination.sfWord?.("page-size-text", {vars: {size}}) ?? String(size),
-            kind: "radio",
-            checked: size === pagination.pageSize,
-        }));
-        // sf-button's host is display: contents: the menu is placed against
-        // the button it draws.
-        const anchor = button?.querySelector?.("button") ?? button;
-        if (typeof menu.toggleFor === "function") menu.toggleFor(anchor, {align: "end", width: "content"});
-        else menu.openFor?.(anchor, {align: "end"});
+        const choice = await menuOpen({
+            // sf-button's host is display: contents: the menu is placed against
+            // the button it draws.
+            anchor: button?.querySelector?.("button") ?? button,
+            align: "end",
+            label: pagination.pageSizeLabel ?? "",
+            size: this.controlSize ?? "",
+            entries: sizes.map((size) => ({
+                id: String(size),
+                text: pagination.sfWord?.("page-size-text", {vars: {size}}) ?? String(size),
+                kind: "radio",
+                checked: size === pagination.pageSize,
+            })),
+        });
+        if (choice && this.isConnected) this._setPageSize(choice.id ?? choice.entry?.id);
     }
 
     // Another page size reads the list from its first page; the person keeps
