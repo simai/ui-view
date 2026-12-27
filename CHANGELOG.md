@@ -20,6 +20,14 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view` 1.56.6:
+  - «Выбраны все 22» stands over all under the filter also where the page gives its own
+    word for the count (`selected-label`): «Отмечено: 20» stood there, the number of the
+    page's rows. The word goes on saying how many rows are marked.
+  - Rows an action took out of the list are no longer marked: after the archive of all
+    the bar stood over an empty list with «Отмечено: 0» and its button. The marks of rows
+    still in the list are kept (C441).
+  - «Готово: N» of an action over all is the number confirmed, not the number left.
 - `sf-view` 1.56.5: a saved view stays saved after a reload of the page. «Сохранить» and
   «Сбросить изменения» showed again, and the first press met a conflict with the person's
   own save (in 1.29.1 too, for a view's filter fields and its kind). Nothing was lost, and

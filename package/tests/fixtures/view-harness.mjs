@@ -136,7 +136,7 @@ vm.runInNewContext(source, {
   customElements: {get: (name) => elements.get(name), define: (name, value) => elements.set(name, value)},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
   Option: class { constructor(label, value) { this.label = label; this.value = value; } },
-  AbortController, WeakSet, Promise, Set, Map,
+  AbortController, WeakSet, Promise, Set, Map, setTimeout, clearTimeout,
   // The import lines are stripped above, so anything the element imports has to
   // be supplied here. `pageText` resolves a word against the page language; the
   // English table is what this fake answers with, which is enough for a test
