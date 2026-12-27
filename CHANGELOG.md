@@ -27,6 +27,11 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   page the list began at. A conflict not settled before a reload is said once more after
   it, so a change made since is not written over in silence. Escape in a saved filter's
   menu keeps the focus at its button when the filter window was drawn anew meanwhile.
+- `sf-view` 1.56.4:
+  - A group action answered `applied` with the host's own `message` is said once, in those
+    words: the bar no longer adds «Готово: N», whose number was that of the marked rows even
+    when the host did some of them. The page says the words from `sf-view-answer`, the view
+    itself those of `message_status: "warning"`. Without a message all is as before.
 - `sf-view` 1.56.3:
   - A node found by a search over a tree is moved from its row: «Переместить…» has its own
     words there and goes as `node.move`; it went as `record.mutate` and was refused. Rows

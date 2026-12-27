@@ -50,7 +50,7 @@ test('L-2: the host\'s answer is the bar\'s result line', () => {
   // so «Готово N из N» is the bar's last word, not «Выбор снят».
   // View round 23 (V3, C441): an applied delete clears the marks before the
   // result is said; any other action on the row keeps them.
-  assert.match(result, /const ok = scope === "all" \? this\.total : ids\.length;[\s\S]*isDestructiveAction\(action \?\? \{id\}\)\) this\.clearSelection\(\);\s*bar\.result\(\{id, ok, failed: \[\]\}\)/u, 'applied: done, the marks kept but for a delete');
+  assert.match(result, /const ok = scope === "all" \? this\.total : ids\.length;[\s\S]*isDestructiveAction\(action \?\? \{id\}\)\) this\.clearSelection\(\);[\s\S]*if \(hostMessage\(answer\)\) return;\s*bar\.result\(\{id, ok, failed: \[\]\}\)/u, 'applied: done, the marks kept but for a delete');
   assert.match(result, /\["refused", "conflict", "unavailable"\]/u);
   assert.match(result, /\["not-confirmed", "total-counted"\]\.includes\(answer\.reason\)/u, 'a question not confirmed or an estimate counted first says nothing');
   assert.match(result, /stale\.has\(String\(key\)\) \? staleText : reason/u, 'the rows a conflict names say they changed');

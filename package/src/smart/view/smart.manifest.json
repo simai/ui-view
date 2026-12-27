@@ -2367,6 +2367,13 @@
       },
       {
         "from": "1.56.3",
+        "to": "1.56.4",
+        "changes": [
+          "index.js _bulkResult. Contract test and probe view-bulk-host-words."
+        ]
+      },
+      {
+        "from": "1.56.4",
         "to": "1.56.5",
         "changes": [
           "index.js _raise writes the history entry after every applied write; _writeHistory keeps the page of the entry after «Показать ещё» and, with _readHistoryQuery, leaves told out; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views."
@@ -2380,7 +2387,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "9e1fc0d2695f4ba0ba0bf22e0734b6640e882488341f293d5204a2d94fcbf7e9"
+        "sha256": "33a59cf00f28496ffdf6b463ceace670b39931b812417e814a23cf6865899912"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2388,7 +2395,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "abcea44036eca8fec47ef4f62edcdcabaa592891bebc770bfb47c9c4c58db498"
+        "sha256": "116c0be645a9d568d5c4ce45ca51ff4fb103f167ad2d38f77b395320727a1dc0"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

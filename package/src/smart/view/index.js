@@ -4568,7 +4568,8 @@ class SfDataView extends DataViewElement {
 
     // The host's answer, said in the bar. A batch is applied or refused as a
     // whole (simai.dataview-port): applied is «Готово N из N» in the live
-    // region and the bar goes back; refused or a conflict names every marked
+    // region and the bar goes back, or nothing where the host sent its own
+    // message; refused or a conflict names every marked
     // row with the reason (the stale ones the conflict lists say so), keeps
     // them marked and offers to try again. A question not confirmed, an
     // estimate counted first or an action under the filter the host refused
@@ -4588,6 +4589,13 @@ class SfDataView extends DataViewElement {
             const ok = scope === "all" ? this.total : ids.length;
             const action = (bar.actions ?? []).find((item) => String(item?.id) === String(id));
             if (!bar.getAttribute?.("place") || bar.getAttribute("place") !== "row" || isDestructiveAction(action ?? {id})) this.clearSelection();
+            // The host's own words are the only ones said (Larena, 2026-12-27): the
+            // page says them, or the view those of a warning (answer-warning.js).
+            // «Готово: N» beside them was a second message, and N, the number of
+            // the marked rows, is false when the host did some of them. The bar
+            // waits for nothing: it runs only between progress() calls, which
+            // the view never makes.
+            if (hostMessage(answer)) return;
             bar.result({id, ok, failed: []});
             return;
         }

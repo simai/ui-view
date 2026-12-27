@@ -184,6 +184,6 @@ test('the version: sf-view 1.56.5 (patch), journalled', () => {
   const component = json('src/smart/view/component.json');
   assert.equal(component['x-history'].find((entry) => entry.version === '1.56.5')?.kind, 'patch');
   for (const {migrations} of [component['x-registry'].compatibility, json('src/smart/view/smart.manifest.json').compatibility]) {
-    assert.ok(migrations.some((entry) => entry.from === '1.56.3' && entry.to === '1.56.5'));
+    assert.ok(migrations.some((entry) => entry.from === '1.56.4' && entry.to === '1.56.5'));
   }
 });
