@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.9",
+  "version": "1.46.11",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3307,6 +3307,13 @@
         "changes": [
           "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, widthBesideResized, heldSpareRoomKey, spareRoomColumnKey, readFittedWidths, measureContentWidths, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
         ]
+      },
+      {
+        "from": "1.46.9",
+        "to": "1.46.11",
+        "changes": [
+          "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths or the column of the spare room do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width."
+        ]
       }
     ]
   },
@@ -3316,7 +3323,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "c9169a5e2bf510cd3b0133432c4691cf48a84c50d3225e845b55bd88ddf11109"
+        "sha256": "cc497d447c670a15c022fae4ae460f502936cdf29278ee1f16ae7be1b62aef47"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

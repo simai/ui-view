@@ -3413,6 +3413,28 @@ class SfTable extends TableElement {
             + ` + ${inline - 1} * var(--sf-space-1\\/3) + var(--sf-b6))`;
     }
 
+    // The system columns' widths. Where every column has a width the table shares
+    // its spare room between all of them, the system ones too. Read so, they were
+    // counted wider than they are, and by how much was the matter of what came
+    // first, the rows, a font or the person's widths: the least width, and with it
+    // every column, came out another on each load. So the room is taken away while
+    // they are read.
+    readSystemWidths(table) {
+        const cols = [...table.querySelectorAll(':scope > colgroup > col[data-key]')];
+        const shared = cols.length > 0 && !cols.some((col) => !SYSTEM_COLUMN_KEYS.has(col.dataset.key) && !/(?:^|;\s*)width:/u.test(col.getAttribute('style') ?? ''));
+        const letGo = shared ? holdBlockSize(table) : null;
+        if (shared) table.style.setProperty('min-inline-size', '0');
+        const widths = new Map();
+        for (const cell of table.querySelectorAll('thead th[data-key]')) {
+            if (SYSTEM_COLUMN_KEYS.has(cell.dataset.key)) widths.set(cell, Math.ceil(cell.getBoundingClientRect().width));
+        }
+        if (shared) {
+            table.style.removeProperty('min-inline-size');
+            letGo();
+        }
+        return widths;
+    }
+
     // Each data column as wide as its content wants on one line -- the heading
     // and the values shown -- up to a cap, read from the laid-out table: for a
     // moment the table is laid out by its content at its widest (auto layout,
@@ -3438,10 +3460,8 @@ class SfTable extends TableElement {
         // stand 25). The box scrolls, so the measuring does not change it.
         const cap = this.columnWidthCap();
         const box = table.parentElement?.clientWidth ?? 0;
-        const systemWidths = new Map();
-        for (const cell of table.querySelectorAll('thead th[data-key]')) {
-            if (SYSTEM_COLUMN_KEYS.has(cell.dataset.key)) systemWidths.set(cell, Math.ceil(cell.getBoundingClientRect().width));
-        }
+        const systemWidths = this.readSystemWidths(table);
+        const systemInlineSize = [...systemWidths.values()].reduce((sum, width) => sum + width, 0);
         const letGo = holdBlockSize(table);
         table.classList.add('sf-table-measuring');
         // Measured before the table's own stylesheet has come, the measuring
@@ -3481,7 +3501,14 @@ class SfTable extends TableElement {
             content += SYSTEM_COLUMN_KEYS.has(key) ? (systemWidths.get(cell) ?? 0)
                 : personal.get(key) ?? Math.min(measured.get(key) ?? 0, cap);
         }
-        const contentChanged = content !== (this._contentInlineSize ?? 0);
+        // The person's widths came or went and the sum is the same: the columns
+        // are written all the same, since a render leaves alone a width that is
+        // the one it drew itself, whatever was written over it since.
+        const sizes = JSON.stringify([[...personal], this.spareRoomColumnKey()]);
+        const contentChanged = content !== (this._contentInlineSize ?? 0) || sizes !== this._measuredSizes
+            || systemInlineSize !== this._systemInlineSize;
+        this._measuredSizes = sizes;
+        this._systemInlineSize = systemInlineSize;
         this._contentInlineSize = content;
         // Room to spare: the content is narrower than the box. A fixed table
         // shares the spare room between every column with a width, the box and
@@ -3650,6 +3677,10 @@ class SfTable extends TableElement {
         // and a write between two reads laid it out again for each column
         // (stand 25: 17 columns, the larger part of the rows' first draw).
         const cols = [...table.querySelectorAll(':scope > colgroup > col[data-key]')];
+        // Worked out anew below, unless the person sized every column: then
+        // nobody asks, and the fit of the columns before their widths came
+        // stayed as the table's least width.
+        if (!this._layoutReads) this._fittedInlineSize = null;
         const styles = this.readingLayout(() => cols.map((col) => {
             const column = columns.get(col.dataset.key);
             return column ? columnStyle(this, column) : null;
@@ -3746,7 +3777,10 @@ class SfTable extends TableElement {
         // A width is written in whole pixels: a column is never given less
         // than its floor rounded up, or its heading wrapped by a fraction
         // (users, «Последний вход»: 139.875 measured, 139 given).
-        for (const cell of this.querySelectorAll('thead th[data-key]')) {
+        // The system columns as they were measured: drawn, they may hold a share
+        // of the spare room.
+        if (this._systemInlineSize !== undefined) total += this._systemInlineSize;
+        else for (const cell of this.querySelectorAll('thead th[data-key]')) {
             if (SYSTEM_COLUMN_KEYS.has(cell.dataset.key)) total += cell.getBoundingClientRect().width;
         }
         const cap = this.columnWidthCap();

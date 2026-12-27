@@ -29,9 +29,9 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 /**
  * Runs `steps({page, scene, phone, want, press})` over `body` in every scene and
  * exits 1 with what was not as wanted, or prints `ok`. `body` is the markup, or
- * a function of the scene.
+ * a function of the scene. `delay(path, scene)` holds a file back by that many ms.
  */
-export async function probe({ok, body, steps, scenes = SCENES}) {
+export async function probe({ok, body, steps, scenes = SCENES, delay = () => 0}) {
   if (!process.argv[2]) throw new Error('Build output root is required');
   const out = resolve(process.argv[2]);
   const mounts = [['/distr/core/', join(out, 'core', 'core')], ['/distr/rule/', join(out, 'core', 'rule')],
@@ -53,8 +53,10 @@ export async function probe({ok, body, steps, scenes = SCENES}) {
       const phone = scene.width < 600;
       const want = (good, check, got = null) => { if (!good) failures.push({scene: `${scene.name ?? ''} ${scene.width} ${scene.theme} load ${load}`.trim(), check, got}); };
       const context = await browser.newContext({viewport: {width: scene.width, height: phone ? 844 : 900}, colorScheme: scene.theme, hasTouch: phone, isMobile: phone});
-      await context.route('http://probe.test/**', (route) => {
+      await context.route('http://probe.test/**', async (route) => {
         const path = decodeURIComponent(new URL(route.request().url()).pathname);
+        const wait = delay(path, scene);
+        if (wait) await new Promise((done) => { setTimeout(done, wait); });
         if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: document_(scene.theme, typeof body === 'function' ? body(scene) : body)});
         const target = file(path);
         if (!target) return route.fulfill({status: 404, body: ''});

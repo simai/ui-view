@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {fromSource, tableClass} from './fixtures/class-harness.mjs';
+
+// The widths a person kept are drawn the same whatever comes first when the
+// page opens: the rows, the host's layer of columns (column_settings) or the
+// font (Larena, 2026-12-27: the right edge of «Название» at 670, 681, 872 px on
+// the same data). By a real page: tests/browser/table-first-width.browser.mjs.
+const columnStyle = fromSource('src/smart/view-table/js/templates/default.js', 'columnStyle', {Directive: class {}, AsyncDirective: class {}});
+const Table = tableClass({columnStyle});
+globalThis.HTMLTableElement ??= class {};
+globalThis.document ??= {documentElement: {hasAttribute: () => false}};
+globalThis.CSS ??= {escape: String};
+globalThis.getComputedStyle ??= () => ({tableLayout: 'auto', getPropertyValue: () => ''});
+const LEAST = '--sf-table--content-inline-size';
+const SYSTEM = 48;
+
+// A page being opened. The layout goes by the rules of a table of fixed layout:
+// as wide as its box, its least width or its columns together, whichever is
+// most; a column without a width takes what is left, and where every column has
+// one they all share it, the system one too. Before the least width is known
+// the layout is automatic. As lit does, a render writes a <col> style only when
+// it is another than the one it drew before.
+function opening({content, layer, box, font = {}, columns = null, page = null}) {
+  const keys = Object.keys(content);
+  const answered = columns ?? keys.map((key) => ({key}));
+  let told = page ?? answered;
+  let natural = {...content};
+  const one = new Table();
+  one.state = {...one.state, columnSettings: {}};
+  one.getTableData = () => ({columns: told, rows: told === answered ? [{id: 1}] : []});
+  one.getSystemColumns = () => [{key: 'settings', system: true, width: SYSTEM}];
+  Object.assign(one, {columnWidthCap: () => 320, toggleAttribute() {}, remeasureWhenDrawn() {}, fitCellValues() {}, measurePinnedColumns() {},
+    longTextFloor: () => 40, leastContentWidths: () => new Map(keys.map((key) => [key, 40])), getColumnResizeLimits: () => ({minWidth: 24, maxWidth: Infinity})});
+  const [cols, drawn, vars, cells] = [new Map(), new Map(), new Map(), new Map()];
+  let measuring = false;
+  const shown = () => one.getColumns().map(({key}) => key);
+  const sum = (values) => Object.values(values).reduce((all, value) => all + value, 0);
+  const layout = () => {
+    const all = shown();
+    if (measuring) return Object.fromEntries(all.map((key) => [key, natural[key] ?? SYSTEM]));
+    const automatic = !vars.has(LEAST);
+    const given = Object.fromEntries(all.map((key) => {
+      const width = Number.parseFloat(/(?:^|; )width: ([^;]+)/u.exec(cols.get(key) ?? '')?.[1]) || 0;
+      return [key, automatic ? Math.max(width, natural[key] ?? SYSTEM) : width];
+    }));
+    const least = vars.has('min-inline-size') ? 0 : Math.max(box, Number.parseFloat(vars.get(LEAST)) || 0);
+    const left = Math.max(least, sum(given)) - sum(given);
+    const open = automatic ? [one.spareRoomColumnKey() ?? all.at(-1)] : all.filter((key) => !given[key]);
+    return Object.fromEntries(all.map((key) => [key, open.length
+      ? given[key] + (open.includes(key) ? left / open.length : 0) : given[key] * (1 + left / sum(given))]));
+  };
+  const cell = (key) => cells.get(key) ?? cells.set(key, {dataset: {key}, getBoundingClientRect: () => ({width: layout()[key]})}).get(key);
+  const col = (key) => ({dataset: {key}, getAttribute: () => cols.get(key) ?? null, setAttribute: (_name, text) => cols.set(key, text), removeAttribute: () => cols.delete(key)});
+  one.refs.table.value = Object.setPrototypeOf({
+    isConnected: true, parentElement: {clientWidth: box},
+    classList: {add: () => { measuring = true; }, remove: () => { measuring = false; }, toggle() {}},
+    style: {getPropertyValue: (name) => vars.get(name) ?? '', setProperty: (name, value) => vars.set(name, value), removeProperty: (name) => vars.delete(name)},
+    getBoundingClientRect: () => ({height: 100, width: sum(layout())}),
+    querySelector: (selector) => (selector === 'tbody tr td' && told === answered ? {} : null),
+    querySelectorAll: (selector) => (selector.startsWith('thead') ? shown().map(cell) : selector.includes('colgroup') ? shown().map(col) : []),
+  }, HTMLTableElement.prototype);
+  one.refs.scroll.value = {clientWidth: box};
+  one.querySelectorAll = (selector) => (selector.startsWith('thead') ? shown().map(cell) : []);
+  const render = () => {
+    one._fitCache = null;
+    for (const column of one.getColumns()) {
+      const text = columnStyle(one, column);
+      if (drawn.get(column.key) === text) continue;
+      drawn.set(column.key, text);
+      if (text) cols.set(column.key, text); else cols.delete(column.key);
+    }
+  };
+  const measure = () => {
+    one._fitCache = null;
+    if (one.measureContentWidths()) one.applyColumnWidths();
+    one._fitCache = null;
+  };
+  let rows = false;
+  const come = {
+    layer: () => { one.state = {...one.state, columnSettings: structuredClone(layer)}; if (rows) { render(); measure(); } },
+    // The head the page is printed with: its columns, no rows yet.
+    page: () => { render(); measure(); },
+    rows: () => { rows = true; told = answered; render(); measure(); },
+    font: () => { natural = {...natural, ...font}; if (rows) measure(); },
+  };
+  return {
+    come: (what) => { come[what](); return Object.fromEntries(Object.entries(layout()).map(([key, width]) => [key, Math.round(width * 100) / 100])); },
+    least: () => vars.get(LEAST),
+  };
+}
+
+const ORDERS = [['layer', 'rows', 'font'], ['layer', 'font', 'rows'], ['font', 'layer', 'rows'], ['font', 'rows', 'layer'], ['rows', 'layer', 'font'], ['rows', 'font', 'layer']];
+const kept = (widths) => Object.fromEntries(Object.entries(widths).map(([key, width]) => [key, {width}]));
+const ends = (page) => ORDERS.map((order) => { const one = opening(page); const widths = order.map(one.come).at(-1); return {widths, least: one.least()}; });
+
+const CONTENT = {title: 320, code: 160, status: 150, kind: 220, date: 160, owner: 240, pages: 320};
+const FONT = {title: 319, code: 163};
+const WIDTHS = {title: '217px', code: '128px', status: '130px', kind: '150px', date: '120px', owner: '140px', pages: '160px'};
+const {pages: _last, ...BUT_LAST} = WIDTHS;
+
+for (const [what, layer] of [['every column', kept(WIDTHS)], ['every column but the last', kept(BUT_LAST)], ['two columns', kept({title: '217px', code: '128px'})]]) {
+  test(`${what} kept: the rows, the host's layer and the font in any order end at the same widths`, () => {
+    const [first, ...others] = ends({content: CONTENT, layer, box: 1136, font: FONT});
+    for (const [at, other] of others.entries()) assert.deepEqual(other, first, `${ORDERS[at + 1]} against ${ORDERS[0]}`);
+  });
+}
+
+// Larena's page, 1.7.143: the seven columns shown all have a width, and it comes
+// with the list answer alone, in the columns and in the person's layer. The page
+// itself is printed either without the widths, with other columns shown, or with them.
+test('the page prints the columns without the widths kept, with them, or not at all: the same widths', () => {
+  const content = {title: 320, code: 190, section: 160, version: 170, status: 130, modules: 260, author: 210};
+  const widths = {title: '217px', code: '128px', version: '166px', status: '116px', modules: '140px', author: '140px'};
+  const layer = {...kept(widths), section: {visible: false}};
+  const columns = Object.keys(content).map((key) => ({key, visible: key !== 'section', ...(widths[key] ? {width: widths[key]} : {})}));
+  const plain = Object.keys(content).map((key) => ({key, visible: !['modules', 'author'].includes(key)}));
+  for (const box of [900, 1112, 1400]) {
+    const all = [null, plain, columns].flatMap((page) => ORDERS.map((order) => {
+      const one = opening({content, layer, box, font: {title: 318, code: 194}, columns, page});
+      return {widths: ['page', ...order].map(one.come).at(-1), least: one.least()};
+    }));
+    for (const one of all) assert.deepEqual(one, all[0], `${box}`);
+    assert.deepEqual(Object.keys(all[0].widths), ['settings', 'title', 'code', 'version', 'status', 'modules', 'author']);
+  }
+});
+
+test('a kept width is the one drawn, and the font that comes later moves nothing', () => {
+  const page = opening({content: CONTENT, layer: kept(BUT_LAST), box: 1136, font: FONT});
+  page.come('layer');
+  const before = page.come('rows');
+  for (const [key, width] of Object.entries(BUT_LAST)) assert.equal(before[key], Number.parseFloat(width), key);
+  assert.deepEqual(page.come('font'), before);
+});
+
+test('any columns, widths and box: the order of events does not matter', () => {
+  let seed = 3;
+  const next = (below) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % below; };
+  for (let round = 0; round < 400; round += 1) {
+    const keys = ['a', 'b', 'c', 'd', 'e'].slice(0, 2 + next(4));
+    const content = Object.fromEntries(keys.map((key) => [key, 60 + next(260)]));
+    const font = Object.fromEntries(keys.filter(() => next(2)).map((key) => [key, Math.max(60, content[key] + next(9) - 4)]));
+    const every = next(3) === 0;
+    const layer = kept(Object.fromEntries(keys.filter(() => every || next(2)).map((key) => [key, `${next(4) ? 60 + next(300) : content[key]}px`])));
+    const page = {content, layer, box: 500 + next(900), font};
+    const [first, ...others] = ends(page);
+    for (const [at, other] of others.entries()) assert.deepEqual(other, first, `${ORDERS[at + 1]}: ${JSON.stringify(page)}`);
+  }
+});
+
+test('the version: sf-view-table 1.46.11 (patch), journalled', () => {
+  const json = (path) => JSON.parse(readFileSync(new URL(`../src/smart/view-table/${path}`, import.meta.url), 'utf8'));
+  assert.equal(json('component.json')['x-history'].find((entry) => entry.version === '1.46.11')?.kind, 'patch');
+  for (const {migrations} of [json('component.json')['x-registry'].compatibility, json('smart.manifest.json').compatibility]) assert.ok(migrations.some((entry) => entry.to === '1.46.11'));
+});

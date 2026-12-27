@@ -55,11 +55,17 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-table` 1.46.11: the widths a person kept are the same on every opening of the
+  page. They came out by what came first, the rows, the host's `column_settings` or the
+  font: in 1.29.1 the least width of the table was counted from the content of the columns
+  and not from the widths kept (repaired in 1.46.9), and where every column has a width
+  the system columns were counted with their share of the spare room.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 
 Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
-`table-resize-keeps-widths`, `property-view-ask-cross` and `view-menus-beside`.
+`table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside` and
+`table-first-width`.
 
 ## Unreleased, the round after 1.29.0
 
