@@ -64,5 +64,5 @@ test('one revision per record: group.save sends it, a conflict reads the shown g
 
 test('unknown-group reads the arrangement again, once per group and revision', () => {
   const read = body('    async _readGroup(section, group, reason) {');
-  assert.match(read, /answer\.reason === "unknown-group"[\s\S]*?if \(this\.groupsRefused\.get\(group\) === refusedAt\) return answer;[\s\S]*?await this\.load\("requested"\);/u);
+  assert.match(read, /answer\.reason === "unknown-group"[\s\S]*?if \(this\.groupsRefused\.get\(group\) === refusedAt\) \{[\s\S]*?return answer;[\s\S]*?await this\.load\("requested"\);/u);
 });

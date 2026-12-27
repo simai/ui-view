@@ -20,6 +20,9 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view-properties` 1.47.3: the record card says what the host did not do for it. A
+  reference that did not open, a group that was not read and a save refused without a
+  message were silent; now the host's words are said, else the card's own.
 - `sf-view` 1.56.8:
   - A group action over marked records of more than one page goes to the host with all of
     them, each with the revision the browser last saw. The bar counted them, and the view

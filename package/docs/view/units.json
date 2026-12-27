@@ -1319,6 +1319,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.3",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A host that opens records itself answers record.open with applied. A reference whose call broke no longer leaves the card in the state error.",
+      "summary": "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.2",
       "recorded_on": "2026-12-27",
       "change": "patch",
