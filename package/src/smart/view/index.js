@@ -5556,16 +5556,21 @@ class SfDataView extends DataViewElement {
         // view-config 1.1.0): the query it is saved with has no conditions,
         // no saved filter, no search and no page -- the order and the page
         // size stay. A saved filter is its own object (filter.save).
-        const how = copy(this.query ?? {});
+        // What the host holds of the view and the screen does not show goes back
+        // as it is: its roles, the other fields of its layout and its query.
+        // Left out, they were written over with nothing.
+        const held = this.savedViews.find((view) => String(view?.key) === String(key));
+        const how = {...copy(held?.query ?? {}), ...copy(this.query ?? {})};
         // A view that did not open is not on screen: the columns there are
         // another view's, so it is written with its own, or with none.
         if (layout === undefined && String(key) === this._awaitedView) {
-            layout = this.savedViews.find((view) => String(view?.key) === String(key))?.layout ?? {};
+            layout = held?.layout ?? {};
         }
         for (const key of ["filters", "filters_chosen", "saved_filter", "search", "page"]) delete how[key];
         return this._raise(level === "shared" ? "view.save_shared" : "view.save", {
             key, label, revision, query: how,
-            roles: copy(roles ?? {}), layout: copy(layout ?? {columns: this.columns}),
+            roles: copy(roles ?? held?.roles ?? {}),
+            layout: copy(layout ?? {...(held?.layout && typeof held.layout === "object" ? held.layout : {}), columns: this.columns}),
             // With the layout switch the view's list or table rides with it (C31).
             settings: copy(settings ?? {...(this.columnSettings ?? {}),
                 ...(this.table?.hasLayoutSwitch && this.table.chosenLayout ? {layout: this.table.chosenLayout} : {})}),

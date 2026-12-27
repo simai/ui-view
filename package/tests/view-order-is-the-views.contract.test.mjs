@@ -21,10 +21,10 @@ DataView.prototype.setHostPort.constructor('return globalThis')().SF = {Preferen
 }};
 
 /** `own`: the open view's saved query; `level` its level; `bare`: saves are answered without the list. */
-async function open({own, settings, level = 'personal', bare = false, views = true, capabilities = ['saved-views'], kept} = {}) {
+async function open({own, settings, level = 'personal', bare = false, views = true, stored, permissions = {}, capabilities = ['saved-views'], kept} = {}) {
   store.clear();
   if (kept) store.set('sf-table/list', {v: 1, ...kept});
-  const list = views ? [{key: 'A', label: 'A', level, revision: 1, ...(own ? {query: copy(own)} : {}), ...(settings ? {settings} : {})}, {key: 'B', label: 'B', level, revision: 1, query: {sort: NAME}}] : [];
+  const list = views ? [{key: 'A', label: 'A', level, revision: 1, ...(own ? {query: copy(own)} : {}), ...(settings ? {settings} : {}), ...copy(stored ?? {})}, {key: 'B', label: 'B', level, revision: 1, query: {sort: NAME}}] : [];
   const sent = [];
   const held = [];
   const page = {holding: null};
@@ -36,7 +36,7 @@ async function open({own, settings, level = 'personal', bare = false, views = tr
   view.setAttribute('head', 'list');
   const head = new ListHead(view, {text: (key) => key, raise: (intent, payload) => view._raise(intent, payload)});
   head.render = () => {};
-  head.description = {fields: [{key: 'status', label: 'Status', propertyType: 'choice'}], layouts: ['table'], permissions: {}};
+  head.description = {fields: [{key: 'status', label: 'Status', propertyType: 'choice'}], layouts: ['table'], permissions};
   view._head = head;
   view.setHostPort({version: '1.18.0', capabilities, raise: async (intent, payload) => {
     sent.push({intent, ...copy(payload)});
@@ -198,3 +198,23 @@ test('a list with no view: a new one is saved with the order on screen', async (
   assert.deepEqual(page.last('view.save').query.sort, DATE);
   assert.deepEqual(page.state(), [false, false]);
 });
+
+for (const level of ['personal', 'shared']) {
+  test(`a sorted ${level} view goes back with everything the host holds of it`, async () => {
+    const intent = level === 'shared' ? 'view.save_shared' : 'view.save';
+    const page = await open({level, permissions: {shared_settings: true}, capabilities: ['saved-views', 'shared-saved-views'],
+      stored: {roles: {title: 'name', status: 'state'}, layout: {columns: [{key: 'old'}], frozen: 2}, settings: {layout: 'table', layouts: {board: {lane_field: 'status'}}},
+        query: {sort: NAME, group: 'status', filters: {status: {operator: 'in', values: ['new']}}, search: 'x'}}});
+    await page.view.openView('A');
+    await settle();
+    await page.sort('date', 'desc');
+    await page.press('_saveOpenView');
+    const {roles, layout, settings, query} = copy(page.last(intent));
+    assert.deepEqual(roles, {title: 'name', status: 'state'});
+    assert.equal(layout.frozen, 2);
+    assert.deepEqual(layout.columns, copy(page.view.columns), 'the columns are those on screen');
+    assert.deepEqual(settings.layouts, {board: {lane_field: 'status'}});
+    assert.deepEqual([query.sort, query.group], [DATE, 'status']);
+    assert.deepEqual([query.filters, query.search], [undefined, undefined], 'the conditions are not the view\'s (C414)');
+  });
+}
