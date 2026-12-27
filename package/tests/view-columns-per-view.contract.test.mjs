@@ -25,7 +25,7 @@ const FIELDS = ['visible', 'order', 'width', 'pinned'];
 const server = (layers = {}) => Object.fromEntries(['', 'A', 'B'].map((key) => [key, {revision: 1, columns: copy(layers[key] ?? {})}]));
 
 /** A window: `shape` changes what an answer carries, by intent. */
-async function open(layers = server(), {kept, shape = (intent, data) => data, capabilities = ['personal-column-settings', 'saved-views']} = {}) {
+async function open(layers = server(), {kept, shape = (intent, data) => data, capabilities = ['personal-column-settings', 'saved-views'], conflict = () => ({}), same = false} = {}) {
   store.clear();
   if (kept) store.set(RECORD, copy(kept));
   let current = '';
@@ -59,18 +59,21 @@ async function open(layers = server(), {kept, shape = (intent, data) => data, ca
     } else if (intent === 'settings.save_personal') {
       sent.push({view: at, columns: copy(payload.columnSettings), revision: payload.base_revision});
       const layer = layers[at];
-      if (payload.base_revision !== layer.revision) answer = {answer: 'conflict', current_revision: layer.revision};
+      if (payload.base_revision !== layer.revision) answer = {answer: 'conflict', current_revision: layer.revision, ...conflict(layer)};
       else {
-        layers[at] = {revision: layer.revision + 1, columns: copy(payload.columnSettings)};
+        layers[at] = {revision: layer.revision + (same && JSON.stringify(layer.columns) === JSON.stringify(payload.columnSettings) ? 0 : 1), columns: copy(payload.columnSettings)};
         answer = {answer: 'applied', data: shape(intent, data(at))};
       }
     } else answer = {answer: 'applied'};
     if (holding === intent) await new Promise((done) => held.push(done));
     return answer;
   }});
+  const said = [];
+  const {notify} = host;
+  host.notify = function (text, ...more) { if (text) said.push(text); return notify.call(this, text, ...more); };
   await settle();
   const own = () => Object.fromEntries(KEYS.map((key) => [key, copy(table.getColumnSetting(key))]));
-  return {host, table, layers, sent, own, settle,
+  return {host, table, layers, sent, own, settle, said,
     go: async (key) => { const answered = host.openView(key || 'all'); await settle(); return answered; },
     edit: async (key, patch) => { table.patchColumnSettings(key, patch); await settle(); },
     hidden: () => table.getTableData().columns.filter((column) => !table.isColumnVisible(column)).map((column) => column.key).join(),
@@ -142,12 +145,15 @@ for (const [name, empty] of [['{}', {}], ['[] (PHP)', []], ['layers with empty c
   });
 }
 
+/** A conflict that carries the layer as it is, as the port lets it. */
+const named = (layer) => ({columns: copy(layer.columns)});
+
 // simai.dataview-port: the answer_data of query.change names records, total,
 // echo, columns, row_actions and tree, not column_settings, and a save's names
 // nothing: such an answer says nothing of the layer, so what is there stays.
 test('4: a list or a save answered without column_settings leaves the layer', async () => {
   let bare = false;
-  const page = await open(server({'': {a: {visible: false}}}), {shape: (intent, {column_settings: settings, ...data}) => (bare ? data : {...data, column_settings: settings})});
+  const page = await open(server({'': {a: {visible: false}}}), {conflict: named, shape: (intent, {column_settings: settings, ...data}) => (bare ? data : {...data, column_settings: settings})});
   bare = true;
   await page.host.refresh('retry');
   await settle();
@@ -155,7 +161,8 @@ test('4: a list or a save answered without column_settings leaves the layer', as
   await page.edit('b', {visible: false});
   assert.deepEqual(page.sent.at(-1).columns, {a: {visible: false}, b: {visible: false}});
   assert.deepEqual(page.own(), {a: {visible: false}, b: {visible: false}, c: {}});
-  // The revision that save made was not told: the next one is saved all the same.
+  // The revision that save made was not told, but the conflict names it with
+  // the columns of that save: the next one is saved all the same.
   await page.edit('c', {width: '90px'});
   assert.deepEqual(page.layers[''], {revision: 3, columns: {a: {visible: false}, b: {visible: false}, c: {width: '90px'}}});
 });
@@ -170,6 +177,98 @@ test('4: a view opened without column_settings does not keep the layer of the vi
   await page.go('B');
   assert.deepEqual(page.own(), {a: {}, b: {}, c: {}});
 });
+
+// A save answered «applied» alone, then a change made in another tab: the next
+// edit here meets a conflict that is not this view's own (desk return B1).
+const bareSave = (intent, data) => (intent === 'settings.save_personal' ? {} : data);
+const elsewhere = {a: {visible: false}, c: {width: '300px'}};
+for (const [name, {options, saves = 1, read = false, revision}] of Object.entries({
+  'the next revision but one': {options: {}, revision: 3},
+  'the same, its columns named': {options: {conflict: named}, revision: 3},
+  'a list read in between': {options: {conflict: named}, read: true, revision: 3},
+  // The save here made no revision, so the next one is the other tab's.
+  'the next revision, its columns named': {options: {conflict: named, same: true}, saves: 2, revision: 3},
+  'the next revision, its columns not named': {options: {same: true}, saves: 2, revision: 3},
+  'no revision named': {options: {conflict: () => ({current_revision: undefined})}, revision: 3},
+})) {
+  test(`B1: after a bare «applied» a change of another tab is not written over in silence: ${name}`, async () => {
+    const page = await open(server(), {shape: bareSave, ...options});
+    await page.edit('a', {visible: false});
+    if (saves === 2) {
+      await page.host.refresh('retry');
+      await page.edit('a', {visible: false});
+    }
+    if (read) await page.host.refresh('retry');
+    await settle();
+    page.layers[''] = {revision, columns: copy(elsewhere)};
+    await page.edit('b', {visible: false});
+    assert.deepEqual(page.layers[''], {revision, columns: elsewhere});
+    assert.equal(page.said.length, 1);
+  });
+}
+
+test('B1: columns answered without column_settings for one save, a list read, another tab', async () => {
+  let broken = false;
+  const page = await open(server(), {conflict: named, shape: (intent, {column_settings: settings, ...data}) => (broken && intent === 'settings.save_personal' ? {columns: data.columns} : {...data, column_settings: settings})});
+  await page.go('A');
+  broken = true;
+  await page.edit('a', {visible: false});
+  broken = false;
+  await page.host.refresh('retry');
+  await settle();
+  page.layers.A = {revision: 3, columns: copy(elsewhere)};
+  await page.edit('b', {visible: false});
+  assert.deepEqual(page.layers.A, {revision: 3, columns: elsewhere});
+  assert.equal(page.said.length, 1);
+});
+
+test('B1: a save that breaks off after a bare «applied» is told of', async () => {
+  const page = await open(server(), {shape: bareSave, conflict: named});
+  await page.edit('a', {visible: false});
+  const {raise} = page.host.hostPort;
+  page.host.hostPort.raise = (intent, ...rest) => (intent === 'settings.save_personal' ? Promise.reject(new Error('network')) : raise(intent, ...rest));
+  await page.edit('b', {visible: false});
+  assert.equal(page.said.length, 1);
+});
+
+test('B1: «Сбросить» after a bare «applied» is done without a word', async () => {
+  const page = await open(server(), {shape: bareSave});
+  await page.edit('a', {visible: false});
+  page.table.resetColumnSettings();
+  await settle();
+  assert.deepEqual(page.layers[''].columns, {});
+  assert.deepEqual(page.said, []);
+});
+
+// port-owner, port-record or port-group changed on a live list (_askPortAgain, desk F1).
+for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one more waiting', ['a', 'b'], false], ['one more waiting and a view asked for', ['a', 'b'], true]]) {
+  test(`F1: another port, ${name}: nothing of the old list goes to it, and its columns are drawn`, async () => {
+    const page = await open();
+    page.hold('settings.save_personal');
+    for (const key of edits) await page.edit(key, {visible: false});
+    if (opens) page.host.openView('B');
+    await settle();
+    const got = [];
+    let layer = {revision: 1, columns: {c: {visible: false}}};
+    const data = () => ({columns: KEYS.map((key) => ({key})), column_settings: {layers: {personal: copy(layer)}, target: {kind: 'personal', key: null, revision: layer.revision}}});
+    page.host._askPortAgain();
+    page.host.setHostPort({version: '1.18.0', capabilities: ['personal-column-settings', 'saved-views'], raise: async (intent, payload) => {
+      if (intent !== 'query.change') got.push(intent);
+      if (intent === 'settings.save_personal') layer = {revision: layer.revision + 1, columns: copy(payload.columnSettings)};
+      return {answer: 'applied', sequence: payload.sequence, data: {...(intent === 'query.change' ? {records: [], total: 0, echo: {sort: [], per_page: 20}} : {}), ...data()}};
+    }});
+    await settle();
+    assert.equal(page.hidden(), 'c');
+    page.hold(null);
+    await page.release();
+    await settle();
+    assert.deepEqual(got, []);
+    assert.equal(page.hidden(), 'c');
+    assert.equal(page.said.length, edits.length - 1, 'the change that was not sent is told of');
+    await page.edit('b', {width: '90px'});
+    assert.deepEqual(layer, {revision: 2, columns: {c: {visible: false}, b: {width: '90px'}}});
+  });
+}
 
 test('5: a save answered after another view opened leaves that view as it is', async () => {
   const page = await open(server({B: {b: {visible: false}}}));

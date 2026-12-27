@@ -50,7 +50,11 @@ Over the round below, released as 1.29.0.
   there, saved into them; with an empty record a change of one column erased the view's
   others; a record of widths alone asked for a save nobody made. The table takes the
   host's layer with every answer, a change sends the whole of it, saves go one at a time,
-  and an answer of a view already left changes nothing. The browser's record is neither
+  and an answer of a view already left changes nothing. After a save answered
+  «applied» alone, a conflict is taken for the view's own only when it names that save's
+  columns under the next revision; any other is said, so another tab's change is not
+  written over in silence. Another `port-owner`, `port-record` or `port-group` on a live
+  view leaves the old list's columns and waiting save behind. The browser's record is neither
   read nor written for such a host, and not cleared. Contract test and probe
   `view-columns-per-view`.
 

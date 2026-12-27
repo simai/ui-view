@@ -345,6 +345,9 @@ const canonical = (value) => JSON.stringify(value, (key, item) => (item && typeo
     ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))
     : item));
 
+// Whether an answer is not said: every one (true), a conflict alone, or those a function names.
+const quietAbout = (quiet, answer) => (typeof quiet === "function" ? quiet(answer) : quiet === "conflict" ? answer.answer === "conflict" : quiet);
+
 // What a port offers, as the projection drew it.
 const capabilitiesKey = (port) => canonical([...(port?.capabilities ?? [])].map(String).sort());
 
@@ -2773,6 +2776,13 @@ class SfDataView extends DataViewElement {
         this._openedLook = null;
         this._openedFilter = null;
         this.hostPort = null;
+        // The columns, their revision and a save still waiting are the old
+        // list's: none of it goes to the new port, nor holds its answer back.
+        this._columnScope.gone = true;
+        this._columnScope = {writes: 0, sending: false, next: null, idle: null};
+        this.columnSettings = null;
+        this._columnLayer = null;
+        this._columnLayerGiven = null;
         this._portRequested = false;
         const query = {...this.query, ...copy(HISTORY_EMPTY)};
         delete query.filters_chosen;
@@ -3530,7 +3540,12 @@ class SfDataView extends DataViewElement {
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
         // A column change still waiting for the save before it belongs to the
         // view being left: it goes first, while that view is the open one.
-        while (intent === "view.open" && this._columnScope.next) await this._columnScope.idle;
+        while (intent === "view.open" && this._columnScope.next) {
+            const left = this._columnScope;
+            await left.idle;
+            // The list itself changed meanwhile (_askPortAgain): the view asked for was the old one's.
+            if (left.gone) return null;
+        }
         const columnScope = this._columnScope;
         const columnWrites = columnScope.writes;
         if (!this.hostPort) {
@@ -3690,7 +3705,7 @@ class SfDataView extends DataViewElement {
             // filter written into (_takeSavedFilterRevision).
             const listed = intent === "filter.update" && answer.answer === "conflict" ? answer.data?.saved_filters : null;
             const filterGone = Array.isArray(listed) && !listed.some((one) => String(one?.id) === String(payload?.id));
-            this._showAnswer(intent, answer, {filterGone, quiet: quiet === "conflict" ? answer.answer === "conflict" : quiet});
+            this._showAnswer(intent, answer, {filterGone, quiet: quietAbout(quiet, answer)});
             return answer;
         } catch (error) {
             if (!this.isConnected || epoch !== this.epoch || (more && sequence !== this.sequence)) return null;
@@ -3709,6 +3724,7 @@ class SfDataView extends DataViewElement {
                 this._setState("error", pageText(DATA_VIEW_TEXT, "stateLoadFailed", this));
                 this.notify(pageText(DATA_VIEW_TEXT, "noticeLoadFailed", this), {code: answer.reason || ""});
             }
+            quiet = quietAbout(quiet, answer);
             this._showAnswer(intent, answer, {quiet});
             return answer;
         }
@@ -5876,6 +5892,8 @@ class SfDataView extends DataViewElement {
         if (!settings) return;
         const before = this.columnSettings?.target;
         this.columnSettings = copy(settings);
+        // The revision is told: a conflict from here on is somebody else's change.
+        this._columnScope.bare = null;
         const layers = settings.layers;
         // Of another shape than the port's: taken as before, no layer read.
         if (typeof settings !== "object" || (!layers && Object.keys(settings).length)) return;
@@ -5920,12 +5938,30 @@ class SfDataView extends DataViewElement {
         scope.writes += 1;
         const send = async () => {
             // The save before was answered «applied» alone, as the port
-            // allows: the revision it made is not known here. The conflict
-            // that names it is this view's own doing, so it goes once more.
-            const unknown = scope.unknown === true;
-            let answer = await this._sendColumnSettings(columnSettings, unknown ? {...options, quiet: options.quiet || "conflict"} : options);
-            if (unknown && answer?.answer === "conflict" && scope === this._columnScope) answer = await this._sendColumnSettings(columnSettings, options);
-            if (answer?.answer === "applied") scope.unknown = !answer.data?.column_settings;
+            // allows: the revision it made is not known here, and the conflict
+            // may be this view's own doing. It is only when it names the next
+            // revision and the very columns that save sent: then nothing of
+            // anybody's is written over, and the change goes once more. The
+            // number alone does not tell: a host may answer «applied» and make
+            // no revision (the same columns again), and the next one is then
+            // another tab's. Any other conflict is said, not written over.
+            const {bare} = scope;
+            const ours = (answer) => {
+                if (!bare || answer?.answer !== "conflict") return false;
+                const current = answer.current_revision ?? answer.data?.current_revision;
+                const held = answer.columns ?? answer.data?.columns ?? answer.data?.column_settings?.layers?.personal?.columns;
+                return Number.isInteger(bare.revision) && current === bare.revision + 1 && canonical(held) === canonical(bare.columns);
+            };
+            let answer = await this._sendColumnSettings(columnSettings, {...options, quiet: options.quiet || ours});
+            if (ours(answer)) {
+                if (scope === this._columnScope) answer = await this._sendColumnSettings(columnSettings, options);
+                else if (!options.quiet) this._showAnswer("settings.save_personal", answer);
+            }
+            if (answer?.answer === "conflict") scope.bare = null;
+            if (answer?.answer === "applied") {
+                scope.bare = answer.data?.column_settings ? null
+                    : {revision: this.columnSettings?.layers?.personal?.revision ?? this.columnSettings?.target?.revision, columns: copy(columnSettings)};
+            }
             return answer;
         };
         return send().finally(() => {
@@ -5938,7 +5974,9 @@ class SfDataView extends DataViewElement {
             // Changed after the other view was already asked for: that view's
             // columns are not written with this one's, and the person is told.
             const answer = {answer: "unavailable", reason: "view-changed"};
-            this._showAnswer("settings.save_personal", answer);
+            // Of a list that is gone: said without a word on the state of the new one.
+            if (scope.gone) this.notify(this._noticeText(answer), {kind: "error", code: answer.reason});
+            else this._showAnswer("settings.save_personal", answer);
             waiting.answer(answer);
         });
     }
