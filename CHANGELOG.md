@@ -55,11 +55,17 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-table` 1.46.10: a column of several values (badges, tags) that was narrow once,
+  in a small window or beside a docked panel, folded values into «+N» and stayed that
+  narrow when the room came back: its content was measured with the values still shown.
+  It is measured with all of them. A value wider than the room left in its cell is folded
+  whole, as before.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 
 Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
-`table-resize-keeps-widths`, `property-view-ask-cross` and `view-menus-beside`.
+`table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside` and
+`table-values-fold`.
 
 ## Unreleased, the round after 1.29.0
 

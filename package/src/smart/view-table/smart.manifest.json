@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.9",
+  "version": "1.46.10",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3307,6 +3307,13 @@
         "changes": [
           "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, widthBesideResized, heldSpareRoomKey, spareRoomColumnKey, readFittedWidths, measureContentWidths, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
         ]
+      },
+      {
+        "from": "1.46.9",
+        "to": "1.46.10",
+        "changes": [
+          "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold."
+        ]
       }
     ]
   },
@@ -3324,7 +3331,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "c065c1455a29ce5a4f144940983ee0c492fc0742a5604de1517e1c8801323cb8"
+        "sha256": "9053d6d55d0161b9a6ddc8b8785ad50d3b2b2d5cebd3ef4fad0f69f91b2681d0"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

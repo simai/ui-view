@@ -698,6 +698,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.10",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. A column of several values (badges, tags) that was narrow once -- a window or a docked panel made it fold values into «+N» -- gets its width back with the room: its content is measured with all its values, not with those still shown. A value wider than the room left in its cell is folded whole, as before.",
+      "summary": "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold.",
+      "evidence": "control/evidence/2026-12-27-view-badges-fold/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.9",
       "recorded_on": "2026-12-27",
       "change": "patch",

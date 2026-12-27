@@ -533,6 +533,17 @@
   :is(sf-view-table, sf-table) .sf-table-cell-more[hidden] {
     display: none;
   }
+  /* Measured (measureContentWidths), a line is as wide as all its values: read
+     folded, a column that was narrow once asked for no more than the values it
+     still showed and «+N», and stayed that narrow when the room came back. */
+  :is(sf-view-table, sf-table) table.sf-table-measuring .sf-table-cell-values .sf-table-cell-folded {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+  }
+  :is(sf-view-table, sf-table) table.sf-table-measuring .sf-table-cell-more {
+    display: none;
+  }
 
   :is(sf-view-table, sf-table) .sf-table-cell-clip {
     display: block;
