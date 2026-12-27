@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.56.8",
+  "version": "1.56.9",
   "x-history": [
+    {
+      "version": "1.56.9",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change for a host. (1) After an action over all under the filter that took only some of the rows, no mark goes by the number alone: the rows gone may be others than the marked. The marks of the gone go once the whole list is on the page; they went before with those of rows still there (C441). (2) A revision given through updateRecord() is kept for an action over the marks when the record's page is not shown any more.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
     {
       "version": "1.56.8",
       "kind": "patch",
@@ -2917,6 +2924,13 @@
           "to": "1.56.8",
           "changes": [
             "index.js _action, _noteSeen, _recordName, _recordText, _applyRecordPatch, _markedActed, _dropGoneMarks, _askPortAgain, applyProjection, _renderProjection. Contract test and probe view-marks-over-pages."
+          ]
+        },
+        {
+          "from": "1.56.8",
+          "to": "1.56.9",
+          "changes": [
+            "index.js _dropGoneMarks, updateRecord. Contract test view-marks-over-pages."
           ]
         }
       ]

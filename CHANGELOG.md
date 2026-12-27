@@ -20,6 +20,11 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view` 1.56.9: after an action over all under the filter that took only some of the rows,
+  the marks of rows still there stay (C441). They went when as many rows were gone as were
+  marked and not shown, though the gone were others. The marks of the gone go once the whole
+  list is on the page. A revision given through `updateRecord()` is kept for an action over
+  the marks from another page.
 - `sf-view` 1.56.8:
   - A group action over marked records of more than one page goes to the host with all of
     them, each with the revision the browser last saw. The bar counted them, and the view

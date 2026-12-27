@@ -161,8 +161,50 @@ test('all under the filter, some went, more pages: the bar says the number of al
   assert.equal(one.said().marks, 4, 'the rows gone were others');
 });
 
-test('sf-view 1.56.8 is a patch, journalled', () => {
+// C441; the desk, 2026-12-27 (1.56.6 to 1.56.8): the number fell by as many as
+// were marked and not shown, and the marks of rows still there went.
+for (const kind of ['table', 'cards']) for (const [name, gone] of [['others', ['51', '52', '53']], ['one of the marked and others', ['3', '51', '52', '53']]]) {
+  test(`${kind}: all under the filter, ${name} went, as many as are marked and not shown: every mark stays`, async () => {
+    const one = await twoPages({kind, size: kind === 'cards' ? 24 : 20});
+    one.host._setBulkForAll(true);
+    await settle();
+    // «Выбрать все» in the cards marks those shown as well.
+    const marked = () => [...one.host.markedIds].sort();
+    const before = marked();
+    for (const id of ['1', '2', '3', one.own]) assert.ok(before.includes(id));
+    remove(one, gone);
+    await one.press('all');
+    assert.deepEqual(marked(), before, 'nothing says which rows went');
+    if (one.cards) assert.deepEqual([...one.cards.selected].sort(), before);
+    one.store.act = () => {};
+    for (const page of [3, 1]) await one.read({page});
+    assert.deepEqual(marked(), before, 'nor do other pages');
+  });
+}
+
+test('all under the filter, all the marked went: their marks go with the whole list read', async () => {
+  const one = await list({total: 26});
+  await one.mark(['1', '2', '3']);
+  await one.read({page: 2});
+  one.host._setBulkForAll(true);
+  remove(one, ['1', '2', '3', '4', '5', '6', '7']);
+  await one.press('all');
+  assert.equal(one.said().marks, 3);
+  await one.read({page: 1});
+  assert.deepEqual([one.host.records.length, one.said().marks, one.said().shown], [19, 0, false]);
+});
+
+test('a revision the page gave through updateRecord() goes from another page too', async () => {
+  const one = await list({total: 60});
+  await one.mark(['1']);
+  one.host.updateRecord('1', {revision: '5'});
+  await one.read({page: 2});
+  await one.press('selection');
+  assert.equal(sent(one)[0][1]['1'], '5');
+});
+
+for (const [from, to] of [['1.56.7', '1.56.8'], ['1.56.8', '1.56.9']]) test(`sf-view ${to} is a patch, journalled`, () => {
   const component = json('src/smart/view/component.json');
-  assert.equal(component['x-history'].find((entry) => entry.version === '1.56.8')?.kind, 'patch');
-  for (const one of [component['x-registry'], json('src/smart/view/smart.manifest.json')]) assert.ok(one.compatibility.migrations.some((entry) => entry.from === '1.56.7' && entry.to === '1.56.8'));
+  assert.equal(component['x-history'].find((entry) => entry.version === to)?.kind, 'patch');
+  for (const one of [component['x-registry'], json('src/smart/view/smart.manifest.json')]) assert.ok(one.compatibility.migrations.some((entry) => entry.from === from && entry.to === to));
 });

@@ -4754,14 +4754,15 @@ class SfDataView extends DataViewElement {
     // An action keeps the marks (C441), for the person to act on the same rows
     // again; not those of rows it took out of the list. Archived, they stayed
     // marked with no row to show it, and the bar stood over an empty list
-    // (Larena, 2026-12-27). Taken out are the rows acted on that the first list
+    // (Larena, 2026-12-27). Taken out are the marked rows acted on that the first list
     // read after it does not hold, when its number fell by as many at least;
     // with the number as it was they may stand on another page, and stay marked.
     // Where it fell by fewer, some of them went and the number does not say
     // which: all stay marked until the pages read next tell. A row seen again
-    // is not gone; when no more are left unseen than went, those are the ones
-    // (only after an action over the marked rows: one over all under the filter
-    // may have taken others). With the whole list read, the unseen are gone.
+    // is not gone; when no more are left unseen than went, those are the ones.
+    // An action over all under the filter may have taken rows not marked: its
+    // number says nothing of the marks, at the first read either. Theirs go
+    // with the whole list read: the unseen are gone.
     // A list with nothing in it has no marked rows, whoever emptied it: an
     // action the host does in the background ends after that first read.
     _dropGoneMarks() {
@@ -4772,11 +4773,10 @@ class SfDataView extends DataViewElement {
         if (this.total === 0 && !this.records.length) gone = this.markedIds.map(String);
         else if (acted?.key === this._markKey()) {
             const here = new Set(this.records.map((record) => String(record?.id)));
-            const first = acted.fell === undefined;
             const fell = acted.fell ?? acted.total - this.total;
             gone = acted.ids.filter((id) => !here.has(id));
             const whole = this.treeMode !== "tree" && !this.appended && this.records.length === this.total;
-            if (fell > 0 && !whole && (fell < gone.length || !(first || acted.chosen))) {
+            if (fell > 0 && !whole && (fell < gone.length || !acted.chosen)) {
                 this._acted = {...acted, ids: gone, fell};
                 return;
             }
@@ -4814,6 +4814,7 @@ class SfDataView extends DataViewElement {
             const known = this.tree.nodes.get(key);
             if (!known || !patch || typeof patch !== "object") return false;
             this.tree.nodes.set(key, {...known, ...copy(patch), id: known.id});
+            this._noteSeen([this.tree.nodes.get(key)]);
             this.records = knownRecords(this.tree);
             this.table?.setRows?.(visibleRows(this.tree));
             this._renderBulkBand();
@@ -4822,6 +4823,7 @@ class SfDataView extends DataViewElement {
         const index = this.records.findIndex((record) => String(record?.id) === key);
         if (index < 0 || !patch || typeof patch !== "object") return false;
         const next = {...this.records[index], ...copy(patch), id: this.records[index].id};
+        this._noteSeen([next]);
         this.records = [...this.records.slice(0, index), next, ...this.records.slice(index + 1)];
         this.table?.updateRowByKey?.("id", this.records[index].id, {...next}, "record-update");
         this._renderBulkBand();

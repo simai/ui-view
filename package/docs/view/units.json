@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.9",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. (1) After an action over all under the filter that took only some of the rows, no mark goes by the number alone: the rows gone may be others than the marked. The marks of the gone go once the whole list is on the page; they went before with those of rows still there (C441). (2) A revision given through updateRecord() is kept for an action over the marks when the record's page is not shown any more.",
+      "summary": "index.js _dropGoneMarks, updateRecord. Contract test view-marks-over-pages.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.8",
       "recorded_on": "2026-12-27",
       "change": "patch",
