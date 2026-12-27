@@ -2362,7 +2362,7 @@
         "from": "1.56.2",
         "to": "1.56.3",
         "changes": [
-          "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView; js/head.js placeChanges, viewChanged, saveLevel, _saveOpenView, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
+          "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
         ]
       }
     ]
@@ -2381,7 +2381,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "c9df43129c7b9e854ecd2bef5c6c3d139261f2efb5ebea66d99cba58f475edde"
+        "sha256": "6e3cc85beab8bd08e58f6d622d08af3bdb159a3fdb4e05217710e8b444375b7e"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

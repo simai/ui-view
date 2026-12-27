@@ -1286,17 +1286,13 @@ export class ListHead {
 
     // The level «Сохранить» writes the open view at, or null when the host
     // declares no write for it (view round 25): a shared view is saved for
-    // everyone where the person may and the host can (sharesViews); a shared
-    // one without the right or without the host's write, or a personal one, as
-    // the person's own version (view.save personal, the capability
-    // saved-views). A system view is never written (port 1.16.0; the host
-    // answers system_readonly): what was changed in it is saved as a view of
-    // the person's own, «Сохранить как моё» ("copy"). With neither, there is
-    // no «Сохранить».
+    // everyone where the person may and the host can (sharesViews); a system
+    // view, a shared one without the right or without the host's write, or a
+    // personal one as the person's own version (view.save personal, the
+    // capability saved-views). With neither, there is no «Сохранить».
     get saveLevel() {
         const view = this.currentView;
         if (!view) return null;
-        if (this.viewLevel(view) === "system") return this.view.hostOffers("saved-views") ? "copy" : null;
         if (this.viewLevel(view) === "shared" && this.sharesViews) return "shared";
         return this.view.hostOffers("saved-views") ? "personal" : null;
     }
@@ -1410,13 +1406,12 @@ export class ListHead {
         // «Сохранить» only where the host declares the write it would make
         // (view round 25, saveLevel); «Сбросить изменения» writes nothing and
         // stays with every change.
-        const saveText = this.text(this.saveLevel === "copy" ? "headViewSaveMine" : "headViewChanged");
         const saves = this.viewSavable;
         for (const node of this.root.querySelectorAll(".sf-view-head-changed")) {
             const host = node.closest("sf-popover[data-pop]") ?? node;
             set(host, "hidden", saves ? null : "");
-            set(node, "text", saveText);
-            set(node, "title", saveText);
+            set(node, "text", this.text("headViewChanged"));
+            set(node, "title", this.text("headViewChanged"));
         }
         for (const node of this.root.querySelectorAll(".sf-view-head-reset")) {
             set(node, "hidden", changed ? null : "");
@@ -1596,9 +1591,7 @@ export class ListHead {
         // A window opened in another's popover (a new view, a rename) keeps
         // its own kind: the popover's open event named the popover's, so
         // «Сохранить представление» opened the filter window (VL-48).
-        // «Сохранить как моё» asks for a name in the window it stands on.
-        const borrowed = popover.__sfViewHeadKind
-            ?? (popover.getAttribute("data-pop") === "state" && this.saveLevel === "copy" && this.viewSavable ? "view-new" : null);
+        const borrowed = popover.__sfViewHeadKind;
         popover.__sfViewHeadKind = null;
         // A press on «Сохранить» saves the view at once (R6, C440): no window.
         if (!borrowed && popover.getAttribute("data-pop") === "state") {
@@ -2409,9 +2402,9 @@ export class ListHead {
     // «Сохранить» of a changed view (R6 / C440, VL-105; VL-80 and VL-99
     // superseded): the open view saved as it is shown, at once, at the level
     // the person may write -- a shared view with the right to change shared
-    // views for everyone; a shared one without the right, or a personal one as
-    // the person's own version of it (view.save personal under its key); a
-    // system view as a new one, once it has a name. The settings changed here and waiting for this press go
+    // views for everyone; a system view, a shared one without the right, or a
+    // personal one as the person's own version of it (view.save personal
+    // under its key). The settings changed here and waiting for this press go
     // with it (R19, _commitSettings). A new view is the views list's «+».
     _saveOpenView() {
         if (!this.viewChanged) return;
@@ -2419,7 +2412,6 @@ export class ListHead {
         const level = this.saveLevel;
         if (!view || !level) return;
         if (!this.viewSavable) return;
-        if (level === "copy") return this._openKind("view-new");
         if (level === "shared") return this._saveViewForAll();
         if (this._viewMoved(view, "view.save")) return;
         const pending = this._settings;
@@ -2831,14 +2823,7 @@ export class ListHead {
             }
             const level = this._checked(body.querySelector("[data-shared]")) ? "shared" : "personal";
             this._closeOpen();
-            // Made from a system view, it takes what that one holds beside
-            // what is on screen: its roles and its settings.
-            const from = this.saveLevel === "copy" && this._viewGiven(String(this.currentView.key)) ? this.currentView : null;
-            const own = copy(from?.settings ?? {});
-            const pending = this._settings?.[this.kind];
-            this.view.saveView?.({key: `view-${Date.now().toString(36)}`, label, level, ...(from?.roles ? {roles: from.roles} : {}),
-                settings: {...own, filter_fields: this.chosen, layout: this.kind,
-                    ...(pending ? {layouts: {...own.layouts, [this.kind]: {...own.layouts?.[this.kind], ...copy(pending)}}} : {})}});
+            this.view.saveView?.({key: `view-${Date.now().toString(36)}`, label, level, settings: {filter_fields: this.chosen, layout: this.kind, ...(this._settings?.[this.kind] ? {layouts: {[this.kind]: copy(this._settings[this.kind])}} : {})}});
             // R19: the look waiting for «Сохранить» went into the new view;
             // the table keeps it as the person's, nothing waits any more.
             this.view.table?.commitPendingView?.();

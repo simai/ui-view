@@ -827,10 +827,9 @@ current stays 1.15.0 until the pinned pair carries 1.16.0. Two things, both addi
 - **Levels of saved views.** `saved_views[].level` is `system`, `shared` or
   `personal`; the list head's views menu groups them so. `package`, the 1.15.0 name
   of `system`, is read as `system` until 2027-01-01. A system view is never written:
-  its change is saved as a new view. In the list head the button of a changed system
-  view is «Сохранить как моё» (from 1.56.3): it asks for a name and raises `view.save`
-  with a new key. A view that is written over goes back with what the host sent of it and
-  the screen does not show: `roles`, the other fields of `layout` and of `query`.
+  its change is saved as a new view. A view that is written over goes back with
+  what the host sent of it and the screen does not show: `roles`, the other fields of
+  `layout` and of `query`.
 - **The person's layer.** A host that announces `personal-preferences` (a signed-in
   person) sends `data.preferences` `{revision, page_size?, view_zone?, view?}` with
   its first answer. The view takes the page size from it (asking once more if the

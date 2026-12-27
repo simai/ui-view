@@ -11,13 +11,11 @@
 // - a sort, then «Сохранить»: view.save carries the order and no conditions,
 //   the buttons go, and after a reload the list has that order and no buttons;
 // - another page size: the same buttons, and back.
-// The save carries the roles the host holds of the view. A system view (scenes
-// "system") is never written: the button says «Сохранить как моё», asks for a
-// name in its window and makes a personal view; the system one stays as it was.
+// The save carries the roles the host holds of the view.
 // On a phone the head has no column to press: the sort goes by the table's event.
-import {probe, SCENES} from '../fixtures/probe-stand.mjs';
+import {probe} from '../fixtures/probe-stand.mjs';
 
-const body = ({system}) => `<main>
+const BODY = `<main>
 <sf-view id="v" aria-label="Заказы" heading="Заказы" head="list" collection="orders" preferences-key="orders" size="1/2">
   <sf-view-table slot="content" aria-label="Заказы"></sf-view-table>
   <sf-pagination slot="pagination" top="false" page-size="20" page-sizes="20,50"></sf-pagination>
@@ -27,15 +25,13 @@ const body = ({system}) => `<main>
   var COLS=[{key:'title',label:'Заказ',role:'title',sortable:true},{key:'sum',label:'Сумма',sortable:true}];
   var ROWS=[1,2,3].map(function(i){return {id:'o'+i,revision:'1',actions:['view'],title:'Заказ '+i,sum:String(10-i)}});
   var kept=sessionStorage.getItem('views');
-  var VIEWS=kept?JSON.parse(kept):[{key:'mine',label:'Мои',level:'${system ? 'system' : 'personal'}',revision:1,roles:{title:'title'},settings:{},query:{sort:[{key:'title',direction:'asc'}],per_page:20}}];
+  var VIEWS=kept?JSON.parse(kept):[{key:'mine',label:'Мои',level:'personal',revision:1,roles:{title:'title'},settings:{},query:{sort:[{key:'title',direction:'asc'}],per_page:20}}];
   window.sent=[];
   var port={version:'1.18.0',capabilities:['row-actions','saved-views'],
     describe:function(){return {fields:[],layouts:['table'],permissions:{}}},
     raise:function(intent,p){window.sent.push({intent:intent,payload:JSON.parse(JSON.stringify(p||{}))});
       if(intent==='view.open')return Promise.resolve({answer:'applied',data:{saved_views:VIEWS,echo:VIEWS[0].query}});
-      if(intent==='view.save'){
-        if(VIEWS[0].level==='system'){if(p.key==='mine')return Promise.resolve({answer:'refused',reason:'system_readonly'});VIEWS=VIEWS.concat({key:p.key,label:p.label,level:'personal',revision:1,settings:p.settings,query:p.query});return Promise.resolve({answer:'applied',data:{saved_views:VIEWS}})}
-        VIEWS=[{key:p.key,label:p.label,level:'personal',revision:VIEWS[0].revision+1,roles:p.roles,settings:p.settings,query:p.query}];sessionStorage.setItem('views',JSON.stringify(VIEWS));return Promise.resolve({answer:'applied',data:{saved_views:VIEWS}})}
+      if(intent==='view.save'){VIEWS=[{key:p.key,label:p.label,level:'personal',revision:VIEWS[0].revision+1,roles:p.roles,settings:p.settings,query:p.query}];sessionStorage.setItem('views',JSON.stringify(VIEWS));return Promise.resolve({answer:'applied',data:{saved_views:VIEWS}})}
       if(intent!=='query.change')return Promise.resolve({answer:'applied'});
       var q=p.query,sort=q.sort&&q.sort.length?q.sort:VIEWS[0].query.sort;
       return Promise.resolve({answer:'applied',sequence:p.sequence,data:{saved_views:VIEWS,columns:COLS,records:ROWS,total:120,
@@ -44,7 +40,7 @@ const body = ({system}) => `<main>
 })();
 </script>`;
 
-await probe({ok: 'VIEW_ORDER_IS_THE_VIEWS_OK', body, scenes: [...SCENES, ...SCENES.filter(({theme}) => theme === 'light').map((scene) => ({...scene, loads: 1, name: 'system', system: true}))], steps: async ({page, scene, phone, want, press}) => {
+await probe({ok: 'VIEW_ORDER_IS_THE_VIEWS_OK', body: BODY, steps: async ({page, phone, want, press}) => {
   const seen = (selector) => page.locator(`#v ${selector}`).filter({visible: true});
   const ready = async () => {
     await page.waitForFunction(() => document.querySelectorAll('#v [data-row-id]').length > 0, null, {timeout: 20000});
@@ -68,23 +64,6 @@ await probe({ok: 'VIEW_ORDER_IS_THE_VIEWS_OK', body, scenes: [...SCENES, ...SCEN
   };
   await ready();
   await buttons(false, 'nothing pressed');
-  if (scene.system) {
-    await sort('sum', 'desc');
-    await buttons(true, 'a sort in a system view');
-    const said = (await seen('.sf-view-head-changed button').first().textContent()).trim();
-    want(said.includes('Сохранить как моё'), 'the button of a system view says something else', said);
-    await press(seen('.sf-view-head-changed button'));
-    const name = page.locator('[data-name] input').filter({visible: true}).first();
-    await name.waitFor({state: 'visible'});
-    want((await written()).length === 0, 'something is written before there is a name', await written());
-    await name.fill('Моё');
-    await press(page.locator('[data-act="view-save-new"] button, button[data-act="view-save-new"]').filter({visible: true}));
-    await page.waitForTimeout(500);
-    const made = await written();
-    want(made.length === 1 && made[0].intent === 'view.save' && made[0].payload.key !== 'mine' && made[0].payload.label === 'Моё'
-      && made[0].payload.query.sort?.[0]?.key === 'sum' && made[0].payload.roles?.title === 'title', 'what was made of the system view', made);
-    return;
-  }
   await page.locator('#v [data-search] input').first().fill('зак');
   await page.waitForTimeout(700);
   await buttons(false, 'a search');
