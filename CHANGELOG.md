@@ -20,6 +20,10 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view-properties` 1.47.4: a delete or an upload refused without a message showed the
+  host's machine code; now «Не удалось удалить» and the file's own «Не загрузился».
+- `sf-view` 1.56.10: an event of the calendar the host did not move could show a machine
+  code of one word (`forbidden`); now the calendar's words for it, else «Сюда нельзя».
 - `sf-view-properties` 1.47.3: the record card says what the host did not do for it. A
   reference that did not open, a group that was not read and a save refused without a
   message were silent; now the host's words are said, else the card's own.

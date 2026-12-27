@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.3",
+  "version": "1.47.4",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2379,6 +2379,13 @@
         "changes": [
           "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal."
         ]
+      },
+      {
+        "from": "1.47.3",
+        "to": "1.47.4",
+        "changes": [
+          "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer. No new text keys. Contract test property-view-says-refusal."
+        ]
       }
     ]
   },
@@ -2388,7 +2395,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "1cd9bb0e64524e5f3027decb8fa4f8ae9dd761d8ec46c570952ef449ab0c2660"
+        "sha256": "e0fe7692c528bd9e560d5457ca6312bef7cf83eb8c321e560ab154a54cc73a7d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

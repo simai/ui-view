@@ -779,8 +779,7 @@ class SfPropertyView extends PropertyViewElement {
         }
         // Given with the state: _setState writes the line, and the words set
         // before it were wiped at once, so no delete ever said why.
-        this._setState("ready", String(answer.message || (answer.answer === "unavailable"
-            ? pageText(PROPERTY_VIEW_TEXT, "deleteFailedText", this) : answer.reason || this.viewDeniedText)));
+        this._setState("ready", this._hostWords(answer) || pageText(PROPERTY_VIEW_TEXT, "deleteFailedText", this));
         this.requestComponentUpdate("delete-refused");
         return false;
     }
@@ -3817,12 +3816,17 @@ class SfPropertyView extends PropertyViewElement {
         return key ? pageText(PROPERTY_VIEW_TEXT, key, this) : fallback;
     }
 
+    // The host's own sentence, else "": its reason is a code and is never said.
+    _hostWords(answer) {
+        return typeof answer?.message === "string" ? answer.message.trim() : "";
+    }
+
     // What was asked for did not come and nothing on the card says so: the host's
     // words, else the card's own (word), in the page's notification area, where
     // sf-view says an answer of its list. The line over the record is out of
     // sight on a long card; it serves a Framework without SF.notify.
     _sayAnswer(answer, word) {
-        const title = (typeof answer.message === "string" ? answer.message.trim() : "") || pageText(PROPERTY_VIEW_TEXT, word, this);
+        const title = this._hostWords(answer) || pageText(PROPERTY_VIEW_TEXT, word, this);
         if (typeof globalThis.SF?.notify === "function") {
             const source = answer.reason ? `sf-view-properties:${answer.reason}` : "sf-view-properties";
             globalThis.SF.notify({status: "error", title, duration: 7000, source, key: `${source}:${title}`});
@@ -4181,11 +4185,15 @@ class SfPropertyView extends PropertyViewElement {
                 this.uploads.set(key, current.filter((entry) => entry !== item));
                 this.errors.delete(key);
             } else {
+                // Without the host's words the file's line says its own («Не
+                // загрузился»), and nothing stands under the field.
+                const words = this._hostWords(answer);
                 this.uploads.set(key, current.map((entry) => (entry === item
-                    ? {...entry, state: "error", errorMessage: answer.message || (answer.reason === "host-threw" ? "" : answer.reason) || ""}
+                    ? {...entry, state: "error", errorMessage: words}
                     : entry)));
-                if (answer.answer === "refused" && answer.reason) {
-                    this.errors.set(key, String(answer.message || answer.reason));
+                if (answer.answer === "refused") {
+                    if (words) this.errors.set(key, words);
+                    else this.errors.delete(key);
                 }
             }
             this.requestComponentUpdate("uploads");

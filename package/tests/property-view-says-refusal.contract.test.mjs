@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {FieldAsking} from '../src/smart/view-common/field-validity.js';
-import {cardClass} from './fixtures/class-harness.mjs';
+import {cardClass, fromSource} from './fixtures/class-harness.mjs';
+import {refusalWord} from '../src/smart/view-calendar/js/calendar.js';
 
 // What the host did not do for the record card is said (sf-view-properties
 // 1.47.3): a reference that did not open, a group that was not read, a save
@@ -95,11 +96,52 @@ test('a save refused without words and without fields is said beside Save', () =
   assert.equal(one.conflict, null, 'the field says it');
 });
 
-test('the version: sf-view-properties 1.47.3 (patch), journalled', () => {
+const CODES = ['E_CLOSED_17', 'forbidden', 'record_locked'];
+test('a delete refused: the host\'s words, else «Не удалось удалить», never the code (1.47.4)', () => {
+  const said = (answer) => { const one = new Card(); one._deleteAnswered(answer); return [one.getAttribute('data-state'), one.message]; };
+  for (const answer of ['refused', 'unavailable']) {
+    assert.deepEqual(said({answer, reason: 'E_CLOSED_17', message: WORDS}), ['ready', WORDS]);
+    for (const reason of [...CODES, undefined]) assert.deepEqual(said({answer, reason}), ['ready', 'Не удалось удалить'], `${answer} ${reason}`);
+  }
+  assert.deepEqual(said({answer: 'refused', reason: 'cancelled'}), ['ready', '']);
+});
+
+test('an upload refused: the host\'s words, else the file\'s own line, never the code (1.47.4)', async () => {
+  const field = {key: 'doc'};
+  const send = (answer) => cardOf(() => answer, async (one) => { one.errors.set('doc', 'Said before'); await one.startFieldUpload(field, [{name: 'a.pdf'}]); });
+  const shown = ({one}) => [one.getFieldUploads(field).map((item) => [item.state, item.errorMessage]), one.errors.get('doc') ?? null];
+  assert.deepEqual(shown(await send({answer: 'refused', reason: 'E_CLOSED_17', message: WORDS})), [[['error', WORDS]], WORDS]);
+  for (const reason of CODES) {
+    assert.deepEqual(shown(await send({answer: 'refused', reason})), [[['error', '']], null], reason);
+    assert.deepEqual(shown(await send({answer: 'unavailable', reason})), [[['error', '']], 'Said before'], reason);
+  }
+});
+
+test('an event the host does not move: the calendar\'s words for the code, never the code (sf-view 1.56.10)', async () => {
+  const words = JSON.parse(readFileSync(new URL('../src/smart/view-calendar/lang/ru.json', import.meta.url), 'utf8')).runtime;
+  const Calendar = fromSource('src/smart/view-calendar/index.js', 'SfViewCalendar', {refusalWord});
+  const move = async (answer) => {
+    let said = null;
+    const calendar = {settleMove: (_id, result) => {
+      said = Calendar.prototype.refusalText.call({word: (key) => words[key]}, result.message || result.reason || '', result.code ?? result.reason ?? '');
+    }};
+    const onCalendarEvent = fromSource('src/smart/view/js/calendar.js', 'onCalendarEvent', {calendarOptionsOf: () => ({date_field: 'day'}), copy: structuredClone});
+    await onCalendarEvent({querySelector: () => calendar, _raise: async () => answer}, {type: 'sf-view-calendar-move', target: {closest: () => calendar}, detail: {id: '1', patch: {day: '2026-12-30'}}});
+    return said;
+  };
+  assert.equal(await move({answer: 'refused', reason: 'forbidden', message: WORDS}), WORDS);
+  assert.equal(await move({answer: 'refused', reason: 'denied'}), 'Нет права менять');
+  assert.equal(await move({answer: 'refused', reason: 'storage_calendar_update_past'}), 'Дата уже прошла');
+  for (const reason of CODES) assert.equal(await move({answer: 'refused', reason}), 'Сюда нельзя', reason);
+});
+
+test('the versions: sf-view-properties 1.47.3 and 1.47.4 (patch), journalled', () => {
   const read_ = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
   const component = read_('component.json');
-  assert.equal(component['x-history'].find((one) => one.version === '1.47.3')?.kind, 'patch');
-  for (const {migrations} of [component['x-registry'].compatibility, read_('smart.manifest.json').compatibility]) {
-    assert.ok(migrations.some((one) => one.from === '1.47.2' && one.to === '1.47.3'));
+  for (const [from, to] of [['1.47.2', '1.47.3'], ['1.47.3', '1.47.4']]) {
+    assert.equal(component['x-history'].find((one) => one.version === to)?.kind, 'patch');
+    for (const {migrations} of [component['x-registry'].compatibility, read_('smart.manifest.json').compatibility]) {
+      assert.ok(migrations.some((one) => one.from === from && one.to === to));
+    }
   }
 });

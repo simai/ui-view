@@ -25,7 +25,7 @@ const setState = ['_setState(state, message = "", {cause = ""} = {})', '_setStat
 // The card's own save, over a card without a page.
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', 'VIEW_REFUSALS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', setState,
-    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_deleteAnswered(answer)',
+    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_deleteAnswered(answer)', '_hostWords(answer)',
     'async startFieldUpload(field, items)', 'getFieldUploads(field)', 'async _viewProfileIntent(intent, payload)', 'async selectViewProfile(id)',
     'viewRefusalText(answer, fallback = this.viewDeniedText)',
     '_takeRefusal(answer)', 'visible(entries, {conditions = true} = {})', 'fieldValues()', 'get errorList()',
