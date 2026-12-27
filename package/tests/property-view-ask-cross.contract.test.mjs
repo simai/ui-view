@@ -44,3 +44,10 @@ test('the cross is a part the card asks for, its word is in every language', () 
   assert.match(read('index.js'), /"sf-button-close"/u);
   for (const lang of ['en', 'ru']) assert.ok(JSON.parse(read(`lang/${lang}.json`)).runtime['close-label'], lang);
 });
+
+test('the version: sf-view-properties 1.47.2 (patch), journalled', () => {
+  const read = (file) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${file}`, import.meta.url), 'utf8'));
+  const component = read('component.json');
+  assert.equal(component['x-history'].find((one) => one.version === '1.47.2')?.kind, 'patch');
+  for (const {migrations} of [component['x-registry'].compatibility, read('smart.manifest.json').compatibility]) assert.ok(migrations.some((one) => one.from === '1.47.1' && one.to === '1.47.2'));
+});

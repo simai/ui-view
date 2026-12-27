@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.56.2",
+  "version": "1.56.3",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2357,6 +2357,13 @@
         "changes": [
           "index.js _takeColumnSettings, _ownColumns, _giveColumnLayer, _saveOwnColumns; js/head.js _showPendingColumns. Contract test and probe view-columns-per-view."
         ]
+      },
+      {
+        "from": "1.56.2",
+        "to": "1.56.3",
+        "changes": [
+          "index.js _ofTree, _action, _notePlace, _leaveSettings, resetColumnSettings, _noticeText, applyProjection; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns and view-column-save-ends."
+        ]
       }
     ]
   },
@@ -2366,7 +2373,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "af6eb5a40b9be5b12b6c22e271b597f25215cd4f1517c272ab23b74f60e753ee"
+        "sha256": "54335bfaa035edcf356f69f3850307bd883213bcb04bc94bd64170485a8d114c"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2374,7 +2381,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "0484ca2e5064c755feef2c5c4bde325d7114d9d28997c871f10b72af48cf347d"
+        "sha256": "bdd45cb83c94b29ff87e84feb3d34e54fda0f483968100ab632202ca6fabb953"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

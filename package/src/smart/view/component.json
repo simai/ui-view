@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.56.2",
+  "version": "1.56.3",
   "x-history": [
+    {
+      "version": "1.56.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change for a host that answers as before. (1) A node found by a search over a tree (tree.mode flattened) is moved from its row: «Переместить…» has its own words and goes as node.move with its question; it went as record.mutate and was refused. Row reorder is off in such a list, its rows being nodes of different parents. (2) An order or a page size pressed in the open saved view counts as a change of that view: «Сохранить» writes it with the query view.save has always carried, «Сбросить изменения» brings back the view's own order, or the one before the press where the view keeps none. Conditions and the search still change no view (C414). (3) A personal view whose filter fields or kind the person changed can be saved, as a shared one could; only its settings could before. (4) What was changed in the list head and not saved goes when a page (openView, a query that names a view) or the table's picker opens another view; it was laid over that view and written into it. (5) port-owner, port-record or port-group changed to a list whose host sends no column_settings: the browser keeps its columns again. (6) «Сбросить» of the columns that meets a conflict keeps a change made right after it, and never empties another view opened meanwhile. (7) Columns that were not saved are told of as «Столбцы не сохранены.» (new word notice-columns-not-saved) where «Действие недоступно.» stood; a host's own message is said as before.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
     {
       "version": "1.56.2",
       "kind": "patch",
@@ -2833,6 +2840,13 @@
           "to": "1.56.2",
           "changes": [
             "index.js _takeColumnSettings, _ownColumns, _giveColumnLayer, _saveOwnColumns; js/head.js _showPendingColumns. Contract test and probe view-columns-per-view."
+          ]
+        },
+        {
+          "from": "1.56.2",
+          "to": "1.56.3",
+          "changes": [
+            "index.js _ofTree, _action, _notePlace, _leaveSettings, resetColumnSettings, _noticeText, applyProjection; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns and view-column-save-ends."
           ]
         }
       ]

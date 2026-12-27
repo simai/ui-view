@@ -16,6 +16,31 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased, the round after 1.29.1
+
+Repairs reported by Larena, over the round below. A host changes nothing.
+
+- `sf-view` 1.56.3:
+  - A node found by a search over a tree is moved from its row: «Переместить…» has its own
+    words there and goes as `node.move`; it went as `record.mutate` and was refused. Rows
+    of such a search are not reordered by hand.
+  - An order or a page size pressed in the open view is a change of it: «Сохранить» writes
+    it, «Сбросить изменения» brings back what was. Conditions and the search are not (C414).
+  - A personal view whose filter fields or kind changed can be saved, at every width.
+  - What was changed and not saved in one view no longer goes over to a view opened by a
+    page or by the table's picker.
+  - «Сбросить» of the columns that meets a conflict keeps a change made right after it, and
+    does not empty another view opened meanwhile.
+  - Columns that were not saved are told of as «Столбцы не сохранены.», not «Действие
+    недоступно.»
+- `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
+  list whose host names no columns, the browser keeps them again.
+- `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
+  a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
+
+Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`
+and `property-view-ask-cross`.
+
 ## Unreleased, the round after 1.29.0
 
 Over the round below, released as 1.29.0.

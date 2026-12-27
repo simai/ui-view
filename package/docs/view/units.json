@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.3",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change for a host that answers as before. (1) A node found by a search over a tree (tree.mode flattened) is moved from its row: «Переместить…» has its own words and goes as node.move with its question; it went as record.mutate and was refused. Row reorder is off in such a list, its rows being nodes of different parents. (2) An order or a page size pressed in the open saved view counts as a change of that view: «Сохранить» writes it with the query view.save has always carried, «Сбросить изменения» brings back the view's own order, or the one before the press where the view keeps none. Conditions and the search still change no view (C414). (3) A personal view whose filter fields or kind the person changed can be saved, as a shared one could; only its settings could before. (4) What was changed in the list head and not saved goes when a page (openView, a query that names a view) or the table's picker opens another view; it was laid over that view and written into it. (5) port-owner, port-record or port-group changed to a list whose host sends no column_settings: the browser keeps its columns again. (6) «Сбросить» of the columns that meets a conflict keeps a change made right after it, and never empties another view opened meanwhile. (7) Columns that were not saved are told of as «Столбцы не сохранены.» (new word notice-columns-not-saved) where «Действие недоступно.» stood; a host's own message is said as before.",
+      "summary": "index.js _ofTree, _action, _notePlace, _leaveSettings, resetColumnSettings, _noticeText, applyProjection; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns and view-column-save-ends.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.2",
       "recorded_on": "2026-12-27",
       "change": "patch",
@@ -689,6 +698,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.9",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. In an sf-view given another port (port-owner, port-record, port-group) whose host names no columns, the table reads and writes columnSettings and widths under preferences-key again; it had stopped for good after the first list whose host kept them, so a change was kept nowhere.",
+      "summary": "index.js _releaseHostColumns, called by sf-view. Contract test view-columns-per-view, probe view-another-port-columns.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.8",
       "recorded_on": "2026-12-27",
       "change": "patch",
@@ -1226,6 +1244,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.2",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. The question over unsaved entries («Сохранить изменения?»), on another group's «Изменить» and on leaving the card, has the SIMAI Framework's close at the end of its line: pressed, the person stays, as by Esc (owner decision C464); a phone has no Esc. The two answers are as they were (C462). After staying from the question on leaving, the focus is on the «Сохранить» of the edit, not on the page.",
+      "summary": "js/templates/default.js renderAskLine in renderSwitchAsk and renderLeaveAsk, default.css .sf-property-view-switch-line; index.js answerLeave. Contract test property-view-ask-cross, probes property-view-leave-dirty and property-view-switch-dirty.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
     },
     {
       "unit": "smart.view-properties",

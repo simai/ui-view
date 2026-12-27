@@ -566,8 +566,8 @@ test('8: «Сбросить изменения» drops the unsaved choice, for t
   assert.deepEqual(page.layers.A, {revision: 1, columns: {c: {visible: false}}});
 });
 
-test('the versions: sf-view 1.56.2 and sf-view-table 1.46.8 (patch), journalled', () => {
-  for (const [folder, from, to] of [['view', '1.56.1', '1.56.2'], ['view-table', '1.46.7', '1.46.8']]) {
+test('the versions: sf-view 1.56.2, 1.56.3 and sf-view-table 1.46.8, 1.46.9 (patch), journalled', () => {
+  for (const [folder, from, to] of [['view', '1.56.1', '1.56.2'], ['view-table', '1.46.7', '1.46.8'], ['view', '1.56.2', '1.56.3'], ['view-table', '1.46.8', '1.46.9']]) {
     const component = json(`src/smart/${folder}/component.json`);
     assert.equal(component['x-history'].find((entry) => entry.version === to)?.kind, 'patch');
     assert.ok(component['x-registry'].compatibility.migrations.some((entry) => entry.from === from && entry.to === to));
