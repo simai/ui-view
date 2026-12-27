@@ -40,7 +40,8 @@ Repairs reported by Larena, over the round below. A host changes nothing.
     with «applied» alone and names no columns in a conflict; the second was refused and
     gone after a reload (since 1.56.2). The list is read before the next save, for its
     `column_settings` only. Columns other than those saved are another tab's: a conflict,
-    as before. A host that answers with `column_settings` is not read again.
+    as before. A host that answers with `column_settings` is not read again; a read that
+    fails does not stop the save.
   - Columns that were not saved are told of as «Столбцы не сохранены.», not «Действие
     недоступно.»
 - `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a

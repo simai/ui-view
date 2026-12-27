@@ -334,13 +334,29 @@ for (const [name, fail] of Object.entries({
   'is unavailable': () => ({answer: 'unavailable', reason: 'busy'}),
   'is no answer': () => null,
 })) {
-  test(`bare saves: a read that ${name} is said once, not repeated; the next change saves both`, async () => {
+  test(`bare saves: a read that ${name} does not stop the save: a conflict that names its columns is the view's own`, async () => {
+    const page = await open(server(), {shape: bareSave, conflict: named});
+    const asked = reads(page, fail);
+    for (const key of KEYS) await page.edit(key, HIDE);
+    assert.deepEqual([page.layers[''].columns, page.said, asked.length], [{a: HIDE, b: HIDE, c: HIDE}, [], 2]);
+  });
+
+  test(`bare saves: a read that ${name}, another tab's change: told of, not written over`, async () => {
+    const page = await open(server(), {shape: bareSave, conflict: named});
+    await page.edit('a', HIDE);
+    reads(page, fail);
+    page.layers[''] = {revision: 3, columns: copy(elsewhere)};
+    await page.edit('b', HIDE);
+    assert.deepEqual([page.layers[''], page.said.length, page.hidden()], [{revision: 3, columns: elsewhere}, 1, 'a,b']);
+  });
+
+  test(`bare saves: a read that ${name}, a conflict that names the revision only: told of once, the next change saves both`, async () => {
     const page = await open(server(), {shape: bareSave});
     await page.edit('a', HIDE);
     const asked = reads(page, (answer, count) => (count === 1 ? fail() : answer));
     await page.edit('b', HIDE);
     await settle();
-    assert.deepEqual([asked.length, page.said.length, page.sent.length, page.hidden()], [1, 1, 1, 'a,b']);
+    assert.deepEqual([asked.length, page.said.length, page.sent.length, page.hidden()], [1, 1, 2, 'a,b']);
     await page.edit('c', HIDE);
     assert.deepEqual(page.layers[''].columns, {a: HIDE, b: HIDE, c: HIDE});
     assert.equal(page.said.length, 1);
@@ -399,12 +415,20 @@ test('bare saves: «Сбросить» and a change right after it: the change a
 
 // The desk's random walk (D9), over a host whose saves are bare; and with
 // another tab writing: its change is there, or the person was told.
-for (const [name, options, tab] of [['answers with the columns', {}, false], ['is bare', {shape: bareSave}, false], ['is bare, another tab writes', {shape: bareSave}, true], ['is bare and names its columns, another tab writes', {shape: bareSave, conflict: named}, true]]) {
+for (const [name, options, tab] of [['answers with the columns', {}, false], ['is bare, one read of three failing', {shape: bareSave, conflict: named, failing: true}, false], ['is bare, one read of three failing, another tab writes', {shape: bareSave, conflict: named, failing: true}, true], ['is bare', {shape: bareSave}, false], ['is bare, another tab writes', {shape: bareSave}, true], ['is bare and names its columns, another tab writes', {shape: bareSave, conflict: named}, true]]) {
   test(`random walk: a host that ${name}`, async () => {
     let seed = 7;
     const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
     for (let walk = 0; walk < 40; walk += 1) {
       const page = await open(server({A: {a: {width: '101px'}}, B: {b: {width: '202px'}}}), options);
+      if (options.failing) {
+        const {raise} = page.host.hostPort;
+        let count = 0;
+        page.host.hostPort.raise = async (intent, payload, ...rest) => {
+          if (intent === 'query.change' && payload.reason === 'settings-late' && (count += 1) % 3 === 0) throw new Error('network');
+          return raise(intent, payload, ...rest);
+        };
+      }
       const want = {'': {}, A: {a: {width: '101px'}}, B: {b: {width: '202px'}}};
       let at = '';
       let marks = 0;

@@ -6078,26 +6078,21 @@ class SfDataView extends DataViewElement {
     // state, no window or focus touched. The columns that save sent: the next
     // one goes against the revision named here (null). Any others are somebody
     // else's change: a conflict, said as one, with the person's change left on
-    // screen. A read that fails is said and not tried again; the next change
-    // reads anew. A list that does not name the layer is not asked twice.
+    // screen. A read that is refused or fails says nothing and stops nothing:
+    // the save goes as before it, by the rule above (_saveOwnColumns), and the
+    // next change reads anew. A list that does not name the layer is not asked twice.
     async _readColumnsHeld(scope, {quiet = false} = {}) {
         const {bare} = scope;
         const asked = this.columnSettings?.target;
-        const stop = (answer) => {
-            this._showAnswer("settings.save_personal", answer, {quiet: quietAbout(quiet, answer)});
-            return answer;
-        };
-        let answer;
+        let answer = null;
         try {
             answer = await this.hostPort.raise("query.change", {sequence: this.sequence, query: copy(this._layoutQuery()), reason: "settings-late"}, {signal: this._controller?.signal});
-        } catch (error) {
-            answer = {answer: "unavailable", reason: error?.message || "port-error"};
+        } catch {
+            // As a refused one.
         }
         // The view or the list was left: a newer change waiting says it for both.
         if (scope !== this._columnScope) return scope.next ? {answer: "unavailable", reason: "view-changed"} : this._columnsLeft(scope);
-        if (answer?.answer !== "applied") {
-            return stop(["refused", "unavailable"].includes(answer?.answer) ? {answer: answer.answer, reason: answer.reason} : {answer: "unavailable", reason: "port-error"});
-        }
+        if (answer?.answer !== "applied") return null;
         const settings = answer.data?.column_settings;
         const layer = settings?.layers?.personal;
         const target = settings?.target;
@@ -6111,8 +6106,10 @@ class SfDataView extends DataViewElement {
         scope.bare = null;
         // An empty layer may come as an empty list (PHP).
         const plain = (columns) => canonical(Array.isArray(columns) ? {} : columns);
-        return plain(layer.columns) === plain(bare.columns) ? null
-            : stop({answer: "conflict", current_revision: revision, columns: copy(layer.columns)});
+        if (plain(layer.columns) === plain(bare.columns)) return null;
+        const conflict = {answer: "conflict", current_revision: revision, columns: copy(layer.columns)};
+        this._showAnswer("settings.save_personal", conflict, {quiet: quietAbout(quiet, conflict)});
+        return conflict;
     }
 
     saveColumnSettings(columnSettings, options = {}) {
