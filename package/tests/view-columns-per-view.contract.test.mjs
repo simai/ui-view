@@ -338,6 +338,83 @@ test('5: another view opened with a change still waiting: the change goes to its
   assert.equal(page.hidden(), 'b');
 });
 
+// The host holds the first save, the second change waits, view B is asked for.
+async function waiting(end) {
+  const page = await open(server({B: {b: {visible: false}}}));
+  await page.go('A');
+  assert.notEqual(page.host._dataState, 'loading');
+  const {raise} = page.host.hostPort;
+  let first = true;
+  let done;
+  const states = [];
+  page.host.hostPort.raise = (intent, ...rest) => {
+    if (intent === 'view.open') return raise(intent, ...rest).finally(() => states.push('answered'));
+    if (intent !== 'settings.save_personal' || !first) return raise(intent, ...rest);
+    first = false;
+    return new Promise((answer, fail) => { done = () => end({answer, fail, go: () => answer(raise(intent, ...rest))}); });
+  };
+  await page.edit('a', {visible: false});
+  await page.edit('c', {visible: false});
+  const {_setState} = page.host;
+  page.host._setState = function (...args) { _setState.apply(this, args); states.push(this._dataState); };
+  const early = () => states.slice(0, states.indexOf('answered')).filter((state) => state !== 'loading');
+  const opened = page.host.openView('B');
+  await page.settle();
+  return {...page, early, opened, finish: async () => { done(); await opened; await page.settle(); }};
+}
+
+test('5: while a view waits for the columns to be saved the list is loading, until it is there', async () => {
+  const page = await waiting(({go}) => go());
+  assert.equal(page.host._dataState, 'loading');
+  assert.equal(page.hidden(), 'a,c');
+  await page.host.refresh('retry');
+  await page.settle();
+  assert.equal(page.host._dataState, 'loading', 'another answer does not end it');
+  await page.finish();
+  assert.notEqual(page.host._dataState, 'loading');
+  assert.equal(page.hidden(), 'b');
+  assert.deepEqual(page.layers.A.columns, {a: {visible: false}, c: {visible: false}});
+  assert.deepEqual(page.early(), [], 'no other state before view.open is answered');
+});
+
+test('5: the save breaks off while a view waits: it is said, the list stays loading until the view is there', async () => {
+  const page = await waiting(({fail}) => fail(new Error('network')));
+  await page.finish();
+  assert.equal(page.said.length, 1, 'the notice of the save is not lost');
+  assert.deepEqual(page.early(), [], 'no other state before view.open is answered');
+  assert.notEqual(page.host._dataState, 'loading');
+  assert.equal(page.hidden(), 'b');
+});
+
+for (const [name, quiet] of [['by the person', false], ['the kept view, quietly', true]]) {
+  test(`5: a view that waited and will not open (${name}) leaves no loading behind`, async () => {
+    const page = await open(server());
+    await page.go('A');
+    page.hold('settings.save_personal');
+    await page.edit('a', {visible: false});
+    await page.edit('c', {visible: false});
+    const {raise} = page.host.hostPort;
+    page.host.hostPort.raise = (intent, ...rest) => (intent === 'view.open' ? Promise.resolve({answer: 'refused'}) : raise(intent, ...rest));
+    if (quiet) page.host._keptOpening = 'B';
+    page.host.openView('B');
+    await page.settle();
+    assert.equal(page.host._dataState, 'loading');
+    page.hold(null);
+    await page.release();
+    assert.notEqual(page.host._dataState, 'loading');
+    assert.equal(page.hidden(), 'a,c');
+    assert.equal(page.said.length, quiet ? 0 : 1);
+  });
+}
+
+test('5: another port while a view waits: the new list does not stay loading for the old one', async () => {
+  const page = await waiting(({go}) => go());
+  page.host._askPortAgain();
+  page.host.setHostPort({version: '1.18.0', capabilities: [], raise: async (intent, payload) => ({answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: [], per_page: 20}, columns: KEYS.map((key) => ({key}))}})});
+  await page.settle();
+  assert.notEqual(page.host._dataState, 'loading');
+});
+
 test('5: a list read before a save does not take the saved change away', async () => {
   const page = await open();
   page.hold('query.change');

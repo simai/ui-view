@@ -3191,6 +3191,13 @@ class SfDataView extends DataViewElement {
 
     // `message` is for the live region only: it is announced, never laid out.
     _setState(state, message = "") {
+        // A view asked for waits for a save of the columns (_raise): another
+        // answer in between -- that save refused, a list read -- does not end
+        // the loading. What it says is said all the same.
+        if (this._columnScope?.opens && ["populated", "empty"].includes(state)) {
+            state = "loading";
+            message ||= pageText(DATA_VIEW_TEXT, "stateLoading", this);
+        }
         this._dataState = state;
         if (state !== "loading") this._endFirstPaint();
         this.setAttribute("data-state", state);
@@ -3568,9 +3575,15 @@ class SfDataView extends DataViewElement {
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
         // A column change still waiting for the save before it belongs to the
         // view being left: it goes first, while that view is the open one.
+        // The list is loading meanwhile: the head names the view asked for, and
+        // the rows and columns under it are still those of the view left. No
+        // limit: it ends when the host answers or the connection breaks.
         while (intent === "view.open" && this._columnScope.next) {
             const left = this._columnScope;
+            left.opens = (left.opens ?? 0) + 1;
+            this._setState("loading", pageText(DATA_VIEW_TEXT, "stateLoading", this));
             await left.idle;
+            left.opens -= 1;
             // The list itself changed meanwhile (_askPortAgain): the view asked for was the old one's.
             if (left.gone) return null;
         }
@@ -3777,6 +3790,11 @@ class SfDataView extends DataViewElement {
         // bar's result line, next to the rows it names: a notice in the
         // corner said it a second time and, on a phone, covered the bar's
         // «Подробнее» and «Повторить» (L-2).
+        // The kept view that waited (_raise) and will not open: nothing is
+        // said, but the list is not loading any more.
+        if (quiet && intent === "view.open" && answer.answer !== "applied" && this._dataState === "loading" && this.pending === null) {
+            this._setState(this.records.length ? "populated" : "empty");
+        }
         const inBar = intent === "bulk.apply_selected" && this._bulkBarRaising === true
             && answer.reason !== "not-confirmed" && typeof this._bulkBar?.result === "function";
         // A refusal the C39 reason window states under its field, or a new
