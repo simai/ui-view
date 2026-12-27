@@ -44,8 +44,9 @@ ui-control `control/evidence/2026-12-26-view-new-key-accept`,
 ### Known behaviour
 
 - **A host that answers `settings.save_personal` with «applied» alone and names no columns in
-  its conflict** shows one conflict message at the next change of a column. The change stays on
-  screen, and the change after it saves everything.
+  its conflict** does not get the second of two column changes made in a row: the person sees
+  a message, the change stays on screen and is gone after a reload, unless another change of
+  a column follows and saves everything. Answer the save with `column_settings` to avoid it.
 - **While a save of the columns gets no answer and another change waits behind it**, another
   view does not open, and nothing says so. It opens once the request ends or breaks.
 - A second change of a column that could not be saved because the person went to another view is
