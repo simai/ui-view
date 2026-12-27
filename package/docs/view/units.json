@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.4",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "A group action answered applied with a non-empty message (blank ones do not count) leaves the group actions bar without a result, on screen and in its live region, for the marked rows and for all under the filter: «Готово: N» stood beside the host's words, and N was the number of the marked rows whatever the host did. A page that relied on the bar for such an answer shows message itself, from sf-view-answer; with message_status \"warning\" the view says it, as before. The marks are kept or cleared as before. Nothing else changes: applied without a message, refused, conflict and unavailable are said in the bar.",
+      "summary": "index.js _bulkResult. Contract test and probe view-bulk-host-words.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-host-words/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.3",
       "recorded_on": "2026-12-27",
       "change": "patch",

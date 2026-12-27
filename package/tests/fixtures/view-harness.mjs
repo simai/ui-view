@@ -12,6 +12,7 @@ import * as cardsWiring from '../../src/smart/view/js/cards.js';
 import * as calendarAdapter from '../../src/smart/view/js/calendar.js';
 import {answerActions, settingSetters} from '../../src/smart/view-table/js/manifest-actions.js';
 import {warnOfAnswer} from '../../src/smart/view-common/answer-warning.js';
+import {isDestructiveAction, orderActions} from '../../src/smart/pagination/js/actions.js';
 
 // What index.js imports since it is made from its component.json (standard
 // 1.3.8): the manifest, its aliases and words, and a stand-in for the core's
@@ -33,6 +34,8 @@ const manifestImports = {
   paginationEn: json('src/smart/pagination/lang/en.json'),
   paginationRu: json('src/smart/pagination/lang/ru.json'),
   answerActions,
+  isDestructiveAction,
+  orderActions,
   warnOfAnswer,
   settingSetters,
   installAliases: () => ({uninstall() {}}),

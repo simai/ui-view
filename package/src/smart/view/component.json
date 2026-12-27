@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.56.3",
+  "version": "1.56.4",
   "x-history": [
+    {
+      "version": "1.56.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "A group action answered applied with a non-empty message (blank ones do not count) leaves the group actions bar without a result, on screen and in its live region, for the marked rows and for all under the filter: «Готово: N» stood beside the host's words, and N was the number of the marked rows whatever the host did. A page that relied on the bar for such an answer shows message itself, from sf-view-answer; with message_status \"warning\" the view says it, as before. The marks are kept or cleared as before. Nothing else changes: applied without a message, refused, conflict and unavailable are said in the bar.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-host-words/README.md"
+    },
     {
       "version": "1.56.3",
       "kind": "patch",
@@ -2847,6 +2854,13 @@
           "to": "1.56.3",
           "changes": [
             "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView, _saveOwnColumns, _readColumnsHeld, _columnsLeft; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
+          ]
+        },
+        {
+          "from": "1.56.3",
+          "to": "1.56.4",
+          "changes": [
+            "index.js _bulkResult. Contract test and probe view-bulk-host-words."
           ]
         }
       ]
