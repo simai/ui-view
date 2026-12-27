@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as barActions from '../src/smart/bulk-actions/js/actions.js';
+import * as cardParts from '../src/smart/view-cards/js/cards.js';
 import {fromSource, tableClass} from './fixtures/class-harness.mjs';
 import {loadPagination} from './fixtures/pagination-harness.mjs';
 import {connect, DataView, json, tick} from './fixtures/view-harness.mjs';
@@ -14,11 +15,13 @@ import {connect, DataView, json, tick} from './fixtures/view-harness.mjs';
 const Bar = fromSource('src/smart/bulk-actions/index.js', 'SfBulkActions', {...barActions});
 const Table = tableClass();
 const {SfPagination} = await loadPagination();
+const Cards = fromSource('src/smart/view-cards/index.js', 'SfViewCards', {...cardParts});
 globalThis.SF = {...globalThis.SF, notify: () => ({close() {}}), Preferences: {read: () => null, write() {}, subscribe: () => () => {}}};
 const settle = async () => { for (let turn = 0; turn < 40; turn += 1) await tick(); };
 
-async function list({label = 'Отмечено:', total = 22, size = 20, place = 'row', answers = {answer: 'applied'}} = {}) {
+async function list({label = 'Отмечено:', total = 22, size = 20, place = 'row', answers = {answer: 'applied'}, kind = 'table'} = {}) {
   const host = new DataView();
+  if (kind === 'cards') host.setAttribute('layout', 'cards');
   connect(host);
   // The footer needs the page's DOM and says nothing of the bar.
   host._drawFooter = () => {};
@@ -40,6 +43,16 @@ async function list({label = 'Отмечено:', total = 22, size = 20, place =
   table.set = (...change) => { const done = set(...change); queueMicrotask(() => table.syncSelectionPort()); return done; };
   Object.defineProperty(host, 'table', {configurable: true, value: table});
   Object.defineProperty(host, 'pagination', {configurable: true, value: pagination});
+
+  // The gallery stands in the content slot beside the table.
+  const cards = kind === 'cards' ? new Cards() : null;
+  if (cards) {
+    Object.assign(cards, {localName: 'sf-view-cards', closest: () => cards, _say() {}, word: (key) => key, parseJsonAttribute: (_name, fallback) => fallback,
+      toggleAttribute: (name, on) => (on ? cards.setAttribute(name, '') : cards.removeAttribute(name)),
+      onEmit: (verb, detail) => host._onEvent({type: `sf-view-cards-${verb}`, detail, target: cards, currentTarget: null})});
+    const query = host.querySelector.bind(host);
+    host.querySelector = (selector) => (selector.includes('sf-view-cards') ? cards : query(selector));
+  }
 
   const store = {ids: Array.from({length: total}, (_, index) => String(index + 1)), exact: true, asked: [], act: () => {}};
   host.setHostPort({version: '1.18.0', capabilities: ['row-actions', 'bulk-under-filter'], raise: async (intent, payload) => {
@@ -79,7 +92,7 @@ async function list({label = 'Отмечено:', total = 22, size = 20, place =
   };
   const press = async (scope) => { await host._onBulkBarAction({detail: {id: 'archive', scope}}); await settle(); };
   const read = async (query = {}) => { host.changeQuery(query, 'page'); await settle(); };
-  return {host, table, pagination, store, results, mark, said, press, read, page: Array.from({length: size}, (_, index) => String(index + 1))};
+  return {host, table, cards, pagination, store, results, mark, said, press, read, page: Array.from({length: size}, (_, index) => String(index + 1))};
 }
 
 for (const [label, page, some] of [['Отмечено:', 'Отмечено: 20', 'Отмечено: 3'], ['', 'count-text 20', 'count-text 3']]) {
@@ -140,6 +153,36 @@ test('a list emptied later, by an action done in the background, holds no marks'
   assert.deepEqual([one.said().shown, one.said().marks], [false, 0]);
 });
 
+test('the cards, all archived: no card is marked, nor any that comes to the list later', async () => {
+  const one = await list({kind: 'cards', total: 30, size: 24});
+  for (const id of one.page) one.cards._setSelected(id, true);
+  await settle();
+  assert.deepEqual(one.said(), {shown: true, words: 'Отмечено: 24', offer: 'select-all-text 30', marks: 24});
+  one.host._setBulkForAll(true);
+  await settle();
+  assert.deepEqual([one.cards.allSelected, one.said().words], [true, 'all-text 30']);
+  one.store.act = () => { one.store.ids = []; };
+  await one.press('all');
+  assert.deepEqual([one.cards.selected, one.cards.allSelected, one.said().shown, one.said().marks], [[], false, false, 0]);
+  assert.deepEqual(one.results, [30]);
+  one.store.ids = ['91'];
+  await one.read({page: 1});
+  assert.deepEqual([one.cards.selected, one.cards.allSelected, one.said().shown], [[], false, false]);
+});
+
+test('the cards, some archived: their marks go, the marks of cards still there and of another page stay', async () => {
+  const one = await list({kind: 'cards', total: 30, size: 24});
+  for (const id of ['1', '2', '3']) one.cards._setSelected(id, true);
+  await one.read({page: 2});
+  one.cards._setSelected('30', true);
+  await settle();
+  assert.equal(one.said().marks, 4, 'kept over the pages');
+  one.store.act = () => { one.store.ids = one.store.ids.filter((id) => !['1', '2'].includes(id)); };
+  await one.host._action({action_id: 'archive', record_ids: ['1', '2']});
+  await settle();
+  assert.deepEqual([[...one.cards.selected].sort(), one.said().words, one.said().marks], [['3', '30'], 'Отмечено: 2', 2]);
+});
+
 test('an estimated number takes no marks', async () => {
   const one = await list();
   await one.mark(['1', '2']);
@@ -158,8 +201,8 @@ test('a refused action takes no marks', async () => {
   assert.equal(one.said().marks, 2, 'the rows went by another hand, as before');
 });
 
-test('sf-view 1.56.5 is a patch, journalled', () => {
+test('sf-view 1.56.6 is a patch, journalled', () => {
   const component = json('src/smart/view/component.json');
-  assert.equal(component['x-history'].find((entry) => entry.version === '1.56.5')?.kind, 'patch');
-  for (const one of [component['x-registry'], json('src/smart/view/smart.manifest.json')]) assert.ok(one.compatibility.migrations.some((entry) => entry.from === '1.56.4' && entry.to === '1.56.5'));
+  assert.equal(component['x-history'].find((entry) => entry.version === '1.56.6')?.kind, 'patch');
+  for (const one of [component['x-registry'], json('src/smart/view/smart.manifest.json')]) assert.ok(one.compatibility.migrations.some((entry) => entry.from === '1.56.4' && entry.to === '1.56.6'));
 });

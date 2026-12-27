@@ -20,7 +20,7 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
-- `sf-view` 1.56.5:
+- `sf-view` 1.56.6:
   - «Выбраны все 22» stands over all under the filter also where the page gives its own
     word for the count (`selected-label`): «Отмечено: 20» stood there, the number of the
     page's rows. The word goes on saying how many rows are marked.

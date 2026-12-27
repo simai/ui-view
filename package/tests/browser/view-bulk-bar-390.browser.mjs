@@ -3,7 +3,7 @@
 // Build output root is required: the free output with the set laid into
 // smart/smart (scripts/run-browser-probes.mjs makes it).
 //
-// The group actions bar over all under the filter (sf-view 1.56.5; Larena at
+// The group actions bar over all under the filter (sf-view 1.56.6; Larena at
 // 390): 22 records by 20, the host's count word «Отмечено:», the bar as a row
 // under the head. By real presses:
 // - the page marked: «Отмечено: 20» and the offer «Выбрать все 22»; all:

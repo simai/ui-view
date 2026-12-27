@@ -4705,8 +4705,10 @@ class SfDataView extends DataViewElement {
         }
         if (!gone.length) return;
         this._noteMarks(gone, []);
-        // The cards hold their own list of marks, of every page.
+        // The cards hold their own list of marks, of every page, and their own
+        // «Выбраны все N»: left on, it marks every card that comes later.
         if (this._layoutTag() === "sf-view-cards" && this.cards) {
+            this.cards.removeAttribute("all-selected");
             this.cards.selected = this.markedIds.map(String);
             this._cardsSelection = this.cards.selected;
         }
