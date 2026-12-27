@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.56.5",
+  "version": "1.56.7",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2371,6 +2371,13 @@
         "changes": [
           "index.js _raise writes the history entry after every applied write; _writeHistory keeps the page of the entry after «Показать ещё» and, with _readHistoryQuery, leaves told out; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views."
         ]
+      },
+      {
+        "from": "1.56.5",
+        "to": "1.56.7",
+        "changes": [
+          "index.js _toldOf, _askListsAgain, _sayMoved, _takeSavedViews, _noteViewWritten, _takeSavedFilterRevision; js/head.js quietlyMoved, setPrint, _writeFilter, _viewMoved. Contract test view-told-content."
+        ]
       }
     ]
   },
@@ -2380,7 +2387,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "9e1fc0d2695f4ba0ba0bf22e0734b6640e882488341f293d5204a2d94fcbf7e9"
+        "sha256": "d8551c68f4cfebd212500750e6e44ed98088f9832664ef6ee7f6f1d23abaee1f"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

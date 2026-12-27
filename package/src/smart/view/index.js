@@ -30,7 +30,7 @@ import paginationEn from "../pagination/lang/en.json";
 import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
-import {ListHead, conditionActive, openedLook, openedSet, orderOf, sameFilters, sameSet} from "./js/head.js";
+import {ListHead, conditionActive, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, dropCalendar, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
@@ -3316,20 +3316,22 @@ class SfDataView extends DataViewElement {
     // «Сохранить фильтр» offers them as a new set. The notice stays.
     _takeSavedFilterRevision(id, answer) {
         // The open one goes on as it was opened, at the revision the host holds
-        // now: the person was told (told).
-        const told = (revision) => {
-            if (revision != null && this._openedFilter?.id === String(id)) this._openedFilter = {...this._openedFilter, revision, told: true};
+        // now: the person was told (_toldOf).
+        const find = () => this.savedFilters.find((one) => String(one?.id) === String(id));
+        const told = (listed) => {
+            if (this._openedFilter?.id === String(id)) this._openedFilter = this._toldOf(this._openedFilter, listed, find(), answer, setPrint);
         };
         if (Array.isArray(answer?.data?.saved_filters)) {
             this._takeSavedFilters(answer.data.saved_filters);
-            const item = this.savedFilters.find((one) => String(one?.id) === String(id));
-            if (item) told(item.revision);
+            const item = find();
+            if (item) told(item);
             else if (id != null) this._head?.render?.();
             return;
         }
         const current = answer?.current_revision ?? answer?.data?.current_revision;
-        if (id == null || current == null) return;
-        told(current);
+        if (id == null) return;
+        told();
+        if (current == null) return;
         const list = Array.isArray(this.savedFilters) ? this.savedFilters : [];
         if (!list.some((item) => String(item?.id) === String(id))) return;
         this.savedFilters = list.map((item) => (String(item?.id) === String(id) ? {...item, revision: current} : item));
@@ -3432,8 +3434,7 @@ class SfDataView extends DataViewElement {
         const item = opened ? this.savedViews.find((one) => String(one?.key) === opened.key) : null;
         if (!item) return;
         const now = openedLook(item);
-        if (opened.told === "wait") this._openedLook = {...opened, revision: now.revision, told: true};
-        else if (now.print === opened.print) this._openedLook = opened.from ? {...now, from: opened.from} : now;
+        if (now.print === opened.print) this._openedLook = opened.from ? {...now, from: opened.from} : now;
     }
 
     // A write of the open view: applied, it is opened anew as the host lists
@@ -3453,22 +3454,54 @@ class SfDataView extends DataViewElement {
                 if (sort && canonical(orderOf(sort)) !== canonical(orderOf(this.query.sort))) this._notePlace({sort}, payload.query);
                 if (size && Number(size) !== Number(this.query.per_page)) this._notePlace({per_page: size}, payload.query);
             } else if (answer.answer === "conflict") {
-                const known = listed ?? this.savedViews.find((one) => String(one?.key) === opened.key);
-                const moved = known && String(known.revision ?? "") !== String(opened.revision ?? "") ? known.revision : null;
-                const revision = listed?.revision ?? answer.current_revision ?? answer.data?.current_revision ?? moved;
-                this._openedLook = revision == null ? {...opened, told: "wait"} : {...opened, revision, told: true};
+                this._openedLook = this._toldOf(opened, listed, this.savedViews.find((one) => String(one?.key) === opened.key), answer, (one) => openedLook(one).print);
             }
         }
         if (answer.answer === "conflict" && Array.isArray(views)) this._takeSavedViews(views);
     }
 
+    // A conflict of the host over the open filter or view: what the person is
+    // told of by it (told, ListHead quietlyMoved), and the revision the next
+    // press goes over. The contents where they are known -- listed with the
+    // answer, or on the page already under another revision -- else the revision
+    // the host named, else neither: the lists are asked for, and what they
+    // bring is told of before it is written over.
+    _toldOf(opened, listed, known, answer, print) {
+        const named = answer.current_revision ?? answer.data?.current_revision ?? null;
+        const item = listed ?? (named === null && known && String(known.revision ?? "") !== String(opened.revision ?? "") ? known : null);
+        if (item) return {...opened, revision: item.revision ?? named, told: print(item)};
+        if (named !== null) return {...opened, revision: named, told: true};
+        this._askListsAgain();
+        return {...opened, told: "unnamed"};
+    }
+
+    // The saved views and filters as the host has them now, without the rows:
+    // those on screen, the page and «Показать ещё» stay as they are.
+    async _askListsAgain() {
+        const {epoch, sequence} = this;
+        let data = null;
+        try {
+            data = (await this.hostPort.raise("query.change", {sequence, query: copy(this._layoutQuery()), reason: "refresh"}, {signal: this._controller?.signal}))?.data;
+        } catch {
+            // The next conflict asks again.
+        }
+        if (!this.isConnected || epoch !== this.epoch || sequence !== this.sequence) return;
+        if (Array.isArray(data?.saved_views)) this._takeSavedViews(data.saved_views);
+        if (!Array.isArray(data?.saved_filters)) return;
+        this._takeSavedFilters(data.saved_filters);
+        // Deleted meanwhile: «Сохранить» beside it goes (_takeSavedFilterRevision).
+        const opened = this._openedFilter?.id;
+        if (opened != null && !this.savedFilters.some((one) => String(one?.id) === opened)) this._head?.render?.();
+    }
+
     // The conflict the host cannot answer: the open filter or view changed
     // elsewhere and no revision tells the two apart. Said as the host's one
-    // is, and the next press writes.
-    _sayMoved(intent, payload) {
+    // is, and the next press writes over what it was said of (item).
+    _sayMoved(intent, payload, item) {
         const answer = {answer: "conflict", reason: "changed-elsewhere"};
-        if (intent === "filter.update") this._openedFilter = {...this._openedFilter, told: true};
-        else this._openedLook = {...this._openedLook, told: true};
+        const revision = item.revision ?? null;
+        if (intent === "filter.update") this._openedFilter = {...this._openedFilter, revision, told: setPrint(item)};
+        else this._openedLook = {...this._openedLook, revision, told: openedLook(item).print};
         this._showAnswer(intent, answer);
         return Promise.resolve({...answer, ...payload});
     }

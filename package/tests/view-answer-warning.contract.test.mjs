@@ -127,10 +127,12 @@ test('a write the view makes unasked stays silent; a page without SF.notify does
 });
 
 test('one way to the host: no write goes past it but the preferences kept unasked', () => {
-  assert.equal(read('view/index.js').match(/hostPort\.raise\(/gu).length, 3);
+  assert.equal(read('view/index.js').match(/hostPort\.raise\(/gu).length, 4);
   assert.match(read('view/index.js'), /hostPort\.raise\("preferences\.save"/u);
   // A read, not a write: the columns the host holds after a bare «applied».
   assert.match(read('view/index.js'), /hostPort\.raise\("query\.change", [^\n]*reason: "settings-late"/u);
+  // Another: the saved views and filters after a conflict that named no revision.
+  assert.match(read('view/index.js'), /hostPort\.raise\("query\.change", [^\n]*reason: "refresh"/u);
   assert.match(read('view/js/calendar.js'), /hostPort\.raise\("query\.change"/u);
   assert.equal(read('view-properties/index.js').match(/hostPort\.raise\(/gu).length, 1);
 });
