@@ -1217,8 +1217,9 @@ export class ListHead {
     // The open view differs from what is saved for everyone: its filter
     // fields, its display kind, its order, the page size, or a setting the
     // person changed here and has not saved yet (R19: a change shows at once
-    // and waits for «Сохранить»). A personal view is «changed» only by the
-    // order, the page size and such a setting.
+    // and waits for «Сохранить»). A personal view too, by any of them: a
+    // filter field added to it or another kind could be saved nowhere, at any
+    // width (Larena, 2026-12-27; VL-115).
     get viewChanged() {
         const view = this.currentView;
         if (!view) return false;
@@ -1231,7 +1232,6 @@ export class ListHead {
         // R19: a setting waiting for «Сохранить» is a change in every view, a
         // personal one too (it saved at once before, C298).
         if (this._settings && Object.values(this._settings).some((entry) => entry && Object.keys(entry).length)) return true;
-        if (this.viewLevel(view) === "personal") return false;
         // The conditions are not the view's (owner decision C414): a view
         // keeps the look, the conditions are the filter's, so choosing a
         // saved filter or a condition leaves the view as it is (it showed

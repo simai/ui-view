@@ -21,10 +21,10 @@ DataView.prototype.setHostPort.constructor('return globalThis')().SF = {Preferen
 }};
 
 /** `own`: the open view's saved query; `level` its level; `bare`: saves are answered without the list. */
-async function open({own, level = 'personal', bare = false, views = true, capabilities = ['saved-views'], kept} = {}) {
+async function open({own, settings, level = 'personal', bare = false, views = true, capabilities = ['saved-views'], kept} = {}) {
   store.clear();
   if (kept) store.set('sf-table/list', {v: 1, ...kept});
-  const list = views ? [{key: 'A', label: 'A', level, revision: 1, ...(own ? {query: copy(own)} : {})}, {key: 'B', label: 'B', level, revision: 1, query: {sort: NAME}}] : [];
+  const list = views ? [{key: 'A', label: 'A', level, revision: 1, ...(own ? {query: copy(own)} : {}), ...(settings ? {settings} : {})}, {key: 'B', label: 'B', level, revision: 1, query: {sort: NAME}}] : [];
   const sent = [];
   const held = [];
   const page = {holding: null};
@@ -139,6 +139,22 @@ test('an order nobody pressed here is no change: the browser\'s, kept from the l
   const page = await open({own: {sort: NAME, per_page: 20}, kept: {sort: DATE, pageSize: 50}});
   assert.deepEqual([page.order(), page.view.query.per_page], [DATE, 50]);
   assert.deepEqual(page.state(), [false, false]);
+});
+
+test('a filter field added is a change of a personal view too, saved and brought back', async () => {
+  for (const level of ['personal', 'shared']) {
+    const page = await open({level, settings: {filter_fields: [], layout: 'table'}});
+    assert.deepEqual(page.state(), [false, false]);
+    page.head._query({filters_chosen: ['status']});
+    await settle();
+    assert.deepEqual(page.state(), [true, true], level);
+    await page.press('_resetView');
+    assert.deepEqual([[...page.head.chosen], page.state()], [[], [false, false]]);
+    page.head._query({filters_chosen: ['status']});
+    await page.press('_saveOpenView');
+    assert.deepEqual([...page.last('view.save').settings.filter_fields], ['status']);
+    assert.deepEqual(page.state(), [false, false]);
+  }
 });
 
 test('another view opened: the order of the one left is no change of it', async () => {
