@@ -408,7 +408,9 @@ payload}`, стандарт §4.9), или из `capabilities` рядом с о�
   `column_settings` — как раньше: колонки помнит браузер, одни на список; то же
   после смены `port-owner`, `port-record` или `port-group` на список такого
   хоста (с 1.56.3). Если колонки не сохранились, а хост не прислал своих слов,
-  человек видит «Столбцы не сохранены.» (с 1.56.3).
+  человек видит «Столбцы не сохранены.» (с 1.56.3). Если другой вид выбран,
+  пока правка колонок ждёт предыдущего сохранения, список показывает обычную
+  загрузку, пока хост не ответит или связь не оборвётся (с 1.56.3).
 - Действия записи берутся только из `record.actions`. Для изменения
   передаётся ревизия записи; пакет выбранных записей передаёт все ревизии.
   Действие под фильтром требует подтверждённого `total` и применённых фильтров.
@@ -916,8 +918,9 @@ filter fields: opening a view puts its `settings.filter_fields` on the head row
 `filters_chosen`, and the default view's fields are on the row from the first
 answer. A view that keeps none starts with the fields its conditions name, never
 the fields the person had on the view they left. Adding or removing a field of a
-view that keeps its fields (a system or shared one; a personal view saves at
-once) marks it changed («Изменено»), as a changed condition does.
+view that keeps its fields marks it changed («Изменено») and waits for «Сохранить»;
+so does another kind. A personal view does the same (from 1.56.3; it was never marked,
+and nothing saved it).
 
 ## Back and Forward: the list as it was left (from 1.51.0)
 

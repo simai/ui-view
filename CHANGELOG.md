@@ -31,15 +31,20 @@ Repairs reported by Larena, over the round below. A host changes nothing.
     page or by the table's picker.
   - «Сбросить» of the columns that meets a conflict keeps a change made right after it, and
     does not empty another view opened meanwhile.
+  - A view picked while a change of the columns waits for the save before it: the list is
+    loading until the host answers or the connection breaks. The head named the new view
+    over the old one's columns.
   - Columns that were not saved are told of as «Столбцы не сохранены.», not «Действие
     недоступно.»
 - `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
-  list whose host names no columns, the browser keeps them again.
+  list whose host names no columns, the browser keeps them again. A column widened by its
+  edge leaves the others as wide as they were: a name could lose a fraction of a pixel and
+  go onto two lines.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 
-Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`
-and `property-view-ask-cross`.
+Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
+`table-resize-keeps-widths` and `property-view-ask-cross`.
 
 ## Unreleased, the round after 1.29.0
 
