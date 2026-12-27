@@ -3310,6 +3310,13 @@
       },
       {
         "from": "1.46.9",
+        "to": "1.46.10",
+        "changes": [
+          "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold."
+        ]
+      },
+      {
+        "from": "1.46.10",
         "to": "1.46.11",
         "changes": [
           "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside."
@@ -3331,7 +3338,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "c065c1455a29ce5a4f144940983ee0c492fc0742a5604de1517e1c8801323cb8"
+        "sha256": "9053d6d55d0161b9a6ddc8b8785ad50d3b2b2d5cebd3ef4fad0f69f91b2681d0"
       },
       {
         "path": "src/smart/helpers/option-badge.js",

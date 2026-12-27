@@ -12,6 +12,13 @@
       "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
     },
     {
+      "version": "1.46.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. A column of several values (badges, tags) that was narrow once -- a window or a docked panel made it fold values into «+N» -- gets its width back with the room: its content is measured with all its values, not with those still shown. A value wider than the room left in its cell is folded whole, as before.",
+      "evidence": "control/evidence/2026-12-27-view-badges-fold/README.md"
+    },
+    {
       "version": "1.46.9",
       "kind": "patch",
       "recorded_on": "2026-12-27",
@@ -3668,6 +3675,13 @@
         },
         {
           "from": "1.46.9",
+          "to": "1.46.10",
+          "changes": [
+            "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold."
+          ]
+        },
+        {
+          "from": "1.46.10",
           "to": "1.46.11",
           "changes": [
             "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside."

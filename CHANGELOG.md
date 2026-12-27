@@ -54,6 +54,18 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   - The menu of the page sizes opens through `SF.menu.open`, so it stays beside its button
     on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet
     (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
+- `sf-view-table` 1.46.11: the widths a person kept are the same on every opening of the
+  page. They came out by what came first, the rows, the host's `column_settings` or the
+  font: in 1.29.1 the least width of the table was counted from the content of the columns
+  and not from the widths kept (repaired in 1.46.9), and where every column has a width
+  the system columns were counted with their share of the spare room. A list whose room
+  alone changes is measured as one opened in that room. A head or a cell drawn anew under
+  its own open menu, column window or editor gets the focus back.
+- `sf-view-table` 1.46.10: a column of several values (badges, tags) that was narrow once,
+  in a small window or beside a docked panel, folded values into «+N» and stayed that
+  narrow when the room came back: its content was measured with the values still shown.
+  It is measured with all of them. A value wider than the room left in its cell is folded
+  whole, as before.
 - `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
   list whose host names no columns, the browser keeps them again. A column widened by its
   edge leaves the others as wide as they were: a name could lose a fraction of a pixel and
@@ -62,19 +74,12 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
-- `sf-view-table` 1.46.11: the widths a person kept are the same on every opening of the
-  page. They came out by what came first, the rows, the host's `column_settings` or the
-  font: in 1.29.1 the least width of the table was counted from the content of the columns
-  and not from the widths kept (repaired in 1.46.9), and where every column has a width
-  the system columns were counted with their share of the spare room. A list whose room
-  alone changes is measured as one opened in that room. A head or a cell drawn anew under
-  its own open menu, column window or editor gets the focus back.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 
 Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
-`table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside` and
-`table-first-width`.
+`table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside`,
+`table-first-width` and `table-values-fold`.
 
 ## Unreleased, the round after 1.29.0
 
