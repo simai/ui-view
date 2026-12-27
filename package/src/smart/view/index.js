@@ -3578,7 +3578,7 @@ class SfDataView extends DataViewElement {
         // The list is loading meanwhile: the head names the view asked for, and
         // the rows and columns under it are still those of the view left. No
         // limit: it ends when the host answers or the connection breaks.
-        while (intent === "view.open" && this._columnScope.next) {
+        while (intent === "view.open" && (this._columnScope.next || this._columnScope.reading)) {
             const left = this._columnScope;
             left.opens = (left.opens ?? 0) + 1;
             this._setState("loading", pageText(DATA_VIEW_TEXT, "stateLoading", this));
@@ -6022,6 +6022,13 @@ class SfDataView extends DataViewElement {
             // number alone does not tell: a host may answer «applied» and make
             // no revision (the same columns again), and the next one is then
             // another tab's. Any other conflict is said, not written over.
+            // So the list is read first (_readColumnsHeld), and only a host
+            // whose list does not say comes to the test above.
+            if (scope.bare && !scope.unsaid) {
+                scope.reading = true;
+                const stop = await this._readColumnsHeld(scope, options).finally(() => { scope.reading = false; });
+                if (stop) return stop;
+            }
             const {bare} = scope;
             const ours = (answer) => {
                 if (!bare || answer?.answer !== "conflict") return false;
@@ -6041,21 +6048,71 @@ class SfDataView extends DataViewElement {
             }
             return answer;
         };
-        return send().finally(() => {
+        const sent = send();
+        // Another view asked for during that read waits for this change (_raise).
+        if (scope.reading) scope.idle = sent.catch(() => {});
+        return sent.finally(() => {
             scope.sending = false;
             scope.writes += 1;
             const waiting = scope.next;
             scope.next = null;
             if (!waiting) return;
             if (scope === this._columnScope) return void waiting.answer(this._saveOwnColumns(waiting.columnSettings, waiting.options));
-            // Changed after the other view was already asked for: that view's
-            // columns are not written with this one's, and the person is told.
-            const answer = {answer: "unavailable", reason: "view-changed"};
-            // Of a list that is gone: said without a word on the state of the new one.
-            if (scope.gone) this.notify(this._noticeText(answer, {intent: "settings.save_personal"}), {kind: "error", code: answer.reason});
-            else this._showAnswer("settings.save_personal", answer);
-            waiting.answer(answer);
+            waiting.answer(this._columnsLeft(scope));
         });
+    }
+
+    // Changed after the other view was already asked for: that view's columns
+    // are not written with this one's, and the person is told.
+    _columnsLeft(scope) {
+        const answer = {answer: "unavailable", reason: "view-changed"};
+        // Of a list that is gone: said without a word on the state of the new one.
+        if (scope.gone) this.notify(this._noticeText(answer, {intent: "settings.save_personal"}), {kind: "error", code: answer.reason});
+        else this._showAnswer("settings.save_personal", answer);
+        return answer;
+    }
+
+    // What the host holds of the person's columns now, after a save answered
+    // «applied» alone: the ordinary read of the list as it is on screen, of
+    // which nothing but column_settings is taken -- no rows drawn, no loading
+    // state, no window or focus touched. The columns that save sent: the next
+    // one goes against the revision named here (null). Any others are somebody
+    // else's change: a conflict, said as one, with the person's change left on
+    // screen. A read that fails is said and not tried again; the next change
+    // reads anew. A list that does not name the layer is not asked twice.
+    async _readColumnsHeld(scope, {quiet = false} = {}) {
+        const {bare} = scope;
+        const asked = this.columnSettings?.target;
+        const stop = (answer) => {
+            this._showAnswer("settings.save_personal", answer, {quiet: quietAbout(quiet, answer)});
+            return answer;
+        };
+        let answer;
+        try {
+            answer = await this.hostPort.raise("query.change", {sequence: this.sequence, query: copy(this._layoutQuery()), reason: "settings-late"}, {signal: this._controller?.signal});
+        } catch (error) {
+            answer = {answer: "unavailable", reason: error?.message || "port-error"};
+        }
+        // The view or the list was left: a newer change waiting says it for both.
+        if (scope !== this._columnScope) return scope.next ? {answer: "unavailable", reason: "view-changed"} : this._columnsLeft(scope);
+        if (answer?.answer !== "applied") {
+            return stop(["refused", "unavailable"].includes(answer?.answer) ? {answer: answer.answer, reason: answer.reason} : {answer: "unavailable", reason: "port-error"});
+        }
+        const settings = answer.data?.column_settings;
+        const layer = settings?.layers?.personal;
+        const target = settings?.target;
+        const revision = layer?.revision ?? target?.revision;
+        if (!layer?.columns || revision == null) {
+            scope.unsaid = true;
+            return null;
+        }
+        if (asked && target && (asked.kind !== target.kind || (asked.key ?? null) !== (target.key ?? null))) return this._columnsLeft(scope);
+        this.columnSettings = copy(settings);
+        scope.bare = null;
+        // An empty layer may come as an empty list (PHP).
+        const plain = (columns) => canonical(Array.isArray(columns) ? {} : columns);
+        return plain(layer.columns) === plain(bare.columns) ? null
+            : stop({answer: "conflict", current_revision: revision, columns: copy(layer.columns)});
     }
 
     saveColumnSettings(columnSettings, options = {}) {

@@ -36,6 +36,11 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   - A view picked while a change of the columns waits for the save before it: the list is
     loading until the host answers or the connection breaks. The head named the new view
     over the old one's columns.
+  - Two changes of the columns in a row are both saved under a host that answers a save
+    with «applied» alone and names no columns in a conflict; the second was refused and
+    gone after a reload (since 1.56.2). The list is read before the next save, for its
+    `column_settings` only. Columns other than those saved are another tab's: a conflict,
+    as before. A host that answers with `column_settings` is not read again.
   - Columns that were not saved are told of as «Столбцы не сохранены.», not «Действие
     недоступно.»
 - `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
