@@ -216,16 +216,25 @@ export const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(set
 // The copy of a saved filter as it was opened (sf-view _openedFilter).
 export const openedSet = (item) => ({id: String(item.id), fields: setFields(item), filters: copy(item.filters ?? {}), revision: item.revision ?? null});
 
+// An order as {key, direction}, by the port's names or view-config's (field,
+// dir).
+export const orderOf = (sort) => (Array.isArray(sort) ? sort : [])
+    .filter((one) => one && (one.key ?? one.field) != null)
+    .map((one) => ({key: String(one.key ?? one.field), direction: String(one.direction ?? one.dir ?? "asc").toLowerCase()}));
+
 // The copy of a saved view as it was opened (sf-view _openedLook): its filter
-// fields and display kind, which «Изменено» compares with, its revision, and a
-// print of its contents, which tells whether it was changed elsewhere.
+// fields and display kind, which «Изменено» compares with, its order, null
+// where it keeps none, its revision, and a print of its contents, which tells
+// whether it was changed elsewhere.
 const keptFields = (view) => (Array.isArray(view?.settings?.filter_fields) ? view.settings.filter_fields.filter((key) => typeof key === "string") : null);
 export const openedLook = (view) => {
     const kind = view?.settings?.layout ?? view?.layout;
+    const order = orderOf(view?.query?.sort);
     let print = 5381;
-    for (const letter of conditionText({settings: view?.settings ?? {}, layout: view?.layout ?? {}})) print = (print * 33 + letter.codePointAt(0)) % 4294967296;
+    for (const letter of conditionText({settings: view?.settings ?? {}, layout: view?.layout ?? {}, ...(order.length ? {order} : {})})) print = (print * 33 + letter.codePointAt(0)) % 4294967296;
     return {key: String(view.key), revision: view.revision ?? null, print,
         fields: keptFields(view),
+        order: order.length ? order : null,
         kind: typeof kind === "string" && kind ? kind : null};
 };
 
@@ -1185,13 +1194,40 @@ export class ListHead {
         return "";
     }
 
+    // The order and the page size the person changed in the open view, each
+    // with what «Сбросить изменения» brings back. A view keeps its order
+    // (C414), so another one is a change to save, in a personal view too
+    // (Larena, 2026-12-27). It is compared with the view's own order, and
+    // where the view keeps none, with the one before the person's first press
+    // (sf-view _notePlace); the page size, a preference of the person's, with
+    // the one before that press alone. So nothing is a change that nobody
+    // pressed: an order the page or the browser opened the list with. Where
+    // no save is possible there is nothing to wait for.
+    get placeChanges() {
+        const opened = this.lookOf(this.currentView);
+        const from = opened?.from;
+        if (!from || this.saveLevel === null) return {};
+        const sort = opened.order ?? from.sort;
+        return {
+            ...(from.sort && !same(orderOf(this.query.sort), sort) ? {sort: copy(sort)} : {}),
+            ...(from.per_page && Number(this.query.per_page) !== from.per_page ? {per_page: from.per_page} : {}),
+        };
+    }
+
     // The open view differs from what is saved for everyone: its filter
-    // fields, its display kind, or a setting the person changed here and has
-    // not saved yet (R19: a change shows at once and waits for «Сохранить»).
-    // A personal view is «changed» only by such a setting.
+    // fields, its display kind, its order, the page size, or a setting the
+    // person changed here and has not saved yet (R19: a change shows at once
+    // and waits for «Сохранить»). A personal view is «changed» only by the
+    // order, the page size and such a setting.
     get viewChanged() {
         const view = this.currentView;
         if (!view) return false;
+        return Object.keys(this.placeChanges).length > 0 || this.lookChanged;
+    }
+
+    // The same without the order and the page size.
+    get lookChanged() {
+        const view = this.currentView;
         // R19: a setting waiting for «Сохранить» is a change in every view, a
         // personal one too (it saved at once before, C298).
         if (this._settings && Object.values(this._settings).some((entry) => entry && Object.keys(entry).length)) return true;
@@ -2396,7 +2432,8 @@ export class ListHead {
         const opened = this.lookOf(view);
         if (!opened) return false;
         const now = openedLook(view);
-        if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields))) return false;
+        if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields)
+            || (opened.order !== undefined && !same(now.order, opened.order)))) return false;
         this.view._sayMoved(intent, {key: view.key});
         return true;
     }
@@ -2811,11 +2848,20 @@ export class ListHead {
     _resetView() {
         const view = this.currentView;
         if (!view) return;
+        const place = this.placeChanges;
+        const look = this.lookChanged;
         // R19 (VL-115): nothing was written before «Сохранить», so the reset
         // writes nothing either; the saved state is drawn again.
         if (this._dropPending()) this.render();
         // Drawn again, it is opened anew, with what the list holds now.
         if (this.lookOf(view)) this.view._openedLook = openedLook(view);
+        // The order and the page size are kept for the person's next visit as
+        // they are pressed; so are the ones brought back.
+        if (place.sort) this.view._keepPreference?.({sort: place.sort});
+        if (place.per_page) this.view._keepPreference?.({pageSize: place.per_page});
+        // Nothing else was changed: the conditions are not the view's (C414)
+        // and stay as they are.
+        if (!look && Object.keys(place).length) return this._query({...place, page: 1});
         const filters = copy(view.query?.filters ?? view.filters ?? {});
         // R6: a view that keeps no filter fields of its own leaves the
         // person's fields as they are (they were never its change, VS-8): the
@@ -2823,7 +2869,7 @@ export class ListHead {
         const fields = Array.isArray(view.settings?.filter_fields) ? view.settings.filter_fields.map(String) : [...new Set([...this.chosen, ...Object.keys(filters)])];
         const layout = this.viewKind(view);
         if (typeof layout === "string" && layout !== this.kind && this.kinds.includes(layout)) this._setKind(layout);
-        this._query({filters, filters_chosen: fields});
+        this._query({filters, filters_chosen: fields, ...place});
     }
 
     // C440 (VL-119): the name a new set is offered -- its conditions in

@@ -29,7 +29,7 @@ import paginationEn from "../pagination/lang/en.json";
 import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
-import {ListHead, conditionActive, openedLook, openedSet, sameFilters, sameSet} from "./js/head.js";
+import {ListHead, conditionActive, openedLook, openedSet, orderOf, sameFilters, sameSet} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, dropCalendar, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
@@ -419,8 +419,10 @@ class SfDataView extends DataViewElement {
         this._tableOpening = null;
         this._unsavedPress = false;
         this._unnamedView = null;
-        // That view as it was opened: {key, revision, fields, kind, print}.
+        // That view as it was opened: {key, revision, fields, kind, order,
+        // print}, and `from`, _notePlace's {sort, per_page}.
         this._openedLook = null;
+        this._placeBefore = null;
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
@@ -1915,6 +1917,7 @@ class SfDataView extends DataViewElement {
         if (!Number.isInteger(size) || size <= 0) return undefined;
         if (size === Number(this.query.per_page) && this.pagination?.pageSize === size) return undefined;
         this.pagination?.setState?.({pageSize: size, current: 1});
+        this._notePlace({per_page: size});
         this._keepPreference({pageSize: size});
         return this.changeQuery({per_page: size, page: 1}, "page-size-change");
     }
@@ -2054,6 +2057,7 @@ class SfDataView extends DataViewElement {
         this._tableOpening = null;
         this._unsavedPress = false;
         this._openedLook = null;
+        this._placeBefore = null;
         this._openedFilter = null;
         // The key reaches the table before its first paint.
         this._applyPreferences();
@@ -2774,6 +2778,7 @@ class SfDataView extends DataViewElement {
         this._tableOpening = null;
         this._unsavedPress = false;
         this._openedLook = null;
+        this._placeBefore = null;
         this._openedFilter = null;
         this.hostPort = null;
         // The columns, their revision and a save still waiting are the old
@@ -3363,6 +3368,7 @@ class SfDataView extends DataViewElement {
             this._showInTable(String(payload?.key ?? ""));
             if (String(payload?.key ?? "") === this._awaitedView) this._awaitedOpening = "opened";
             this._openedLook = null;
+            this._placeBefore = null;
             return;
         }
         if (intent !== "query.change") return;
@@ -3391,9 +3397,21 @@ class SfDataView extends DataViewElement {
         const view = this._lookWritten ? listed ?? find(this.savedViews) : find(this.savedViews) ?? listed;
         const back = this._historyLook?.key === key && canonical(this._historyChosen ?? null) === canonical(this.query.filters_chosen ?? null) ? this._historyLook : null;
         this._historyLook = back ? null : this._historyLook;
-        this._openedLook = back ?? (view ? openedLook(view) : null);
+        this._openedLook = back ?? (view ? {...openedLook(view), ...(this._placeBefore ? {from: this._placeBefore} : {})} : null);
+        this._placeBefore = null;
         if (listed) this._lookWritten = false;
         if (this._openedLook && !this.continuing) this._writeHistory();
+    }
+
+    // The order or the page size as it was before the person's first press in
+    // the open view: what the head compares with (ListHead placeChanges). A
+    // press before the view's rows are in is kept until they are.
+    _notePlace(patch, before = this.query) {
+        const from = {...(this._openedLook ? this._openedLook.from : this._placeBefore)};
+        if (patch.sort) from.sort ??= orderOf(before.sort);
+        if (patch.per_page) from.per_page ??= Number(before.per_page) || VIEW_DEFAULT_PAGE_SIZE;
+        if (this._openedLook) this._openedLook = {...this._openedLook, from};
+        else this._placeBefore = from;
     }
 
     // The table's own views picker names the view on screen, whoever opened it
@@ -3419,7 +3437,7 @@ class SfDataView extends DataViewElement {
         if (!item) return;
         const now = openedLook(item);
         if (opened.told === "wait") this._openedLook = {...opened, revision: now.revision, told: true};
-        else if (now.print === opened.print) this._openedLook = now;
+        else if (now.print === opened.print) this._openedLook = opened.from ? {...now, from: opened.from} : now;
     }
 
     // A write of the open view: applied, it is opened anew as the host lists
@@ -3428,11 +3446,16 @@ class SfDataView extends DataViewElement {
     _noteViewWritten(payload, answer) {
         const views = answer.data?.saved_views;
         const opened = this._openedLook;
+        if (answer.answer === "applied") this._placeBefore = null;
         if (opened && opened.key === String(payload?.key)) {
             const listed = Array.isArray(views) ? views.find((one) => String(one?.key) === opened.key) : null;
             if (answer.answer === "applied") {
                 this._openedLook = listed ? openedLook(listed) : null;
                 this._lookWritten = !listed;
+                // Pressed again while the save was on its way: still to save.
+                const {sort, per_page: size} = payload.query ?? {};
+                if (sort && canonical(orderOf(sort)) !== canonical(orderOf(this.query.sort))) this._notePlace({sort}, payload.query);
+                if (size && Number(size) !== Number(this.query.per_page)) this._notePlace({per_page: size}, payload.query);
             } else if (answer.answer === "conflict") {
                 const known = listed ?? this.savedViews.find((one) => String(one?.key) === opened.key);
                 const moved = known && String(known.revision ?? "") !== String(opened.revision ?? "") ? known.revision : null;
@@ -6363,12 +6386,14 @@ class SfDataView extends DataViewElement {
         }
         if (event.type === "sf-view-table-sort-change") {
             const sort = event.detail?.direction ? [copy(event.detail)] : [];
+            this._notePlace({sort});
             this._keepPreference({sort});
             return this.changeQuery({sort}, "sort");
         }
         if (event.type === "sf-pagination-change") return this.changeQuery({page: event.detail?.current}, "page-change");
         if (event.type === "sf-pagination-size-change") {
             const size = event.detail?.["page-size"];
+            this._notePlace({per_page: size});
             if (Number.isInteger(size)) this._keepPreference({pageSize: size});
             // Another page size reads the list from its first page.
             return this.changeQuery({per_page: size, page: 1}, "page-size-change");
