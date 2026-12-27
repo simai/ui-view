@@ -68,7 +68,7 @@ async function open({own, settings, level = 'personal', bare = false, views = tr
     last: (intent) => sent.filter((one) => one.intent === intent).at(-1)});
 }
 
-for (const level of ['personal', 'shared', 'system']) {
+for (const level of ['personal', 'shared']) {
   test(`a sorted ${level} view is saved with its order`, async () => {
     const page = await open({own: {sort: NAME, per_page: 20}, level});
     await page.press('_resetView');
@@ -218,3 +218,53 @@ for (const level of ['personal', 'shared']) {
     assert.deepEqual([query.filters, query.search], [undefined, undefined], 'the conditions are not the view\'s (C414)');
   });
 }
+
+// The guide «Представления» and port 1.16.0: a system view is never written, what
+// was changed in it is saved as the person's own.
+for (const level of ['system', 'package']) {
+  test(`a sorted ${level} view is not written: «Сохранить как моё» asks for a name and makes a view of the person's own`, async () => {
+    const page = await open({level, stored: {roles: {title: 'name'}, settings: {layout: 'table', layouts: {board: {lane_field: 'status'}, table: {lines: true}}}, query: {sort: NAME}}});
+    await page.view.openView('A');
+    await settle();
+    assert.deepEqual([page.state(), page.head.saveLevel], [[false, false], 'copy']);
+    await page.sort('date', 'desc');
+    assert.deepEqual(page.state(), [true, true]);
+    const asked = [];
+    page.head._openKind = (kind) => { asked.push(kind); };
+    await page.press('_saveOpenView');
+    assert.deepEqual([asked, page.last('view.save')], [['view-new'], undefined]);
+    const fields = {'[data-name]': {value: 'Моё'}, '[data-shared]': null};
+    page.head._settings = {table: {density: 'compact'}};
+    const press = {closest: (selector) => (selector === '[data-act]' ? press : null), getAttribute: () => 'view-save-new'};
+    page.head._onPanelClick({target: press}, {querySelector: (selector) => fields[selector] ?? null, querySelectorAll: () => []});
+    await settle();
+    const made = copy(page.last('view.save'));
+    assert.notEqual(made.key, 'A');
+    assert.deepEqual([made.label, made.revision, made.query.sort, made.roles], ['Моё', undefined, DATE, {title: 'name'}]);
+    assert.deepEqual(made.settings.layouts, {board: {lane_field: 'status'}, table: {lines: true, density: 'compact'}});
+    assert.deepEqual(copy(page.list[0].query.sort), NAME, 'the system view is as it was');
+    await page.press('_resetView');
+    assert.deepEqual([page.order(), page.state()], [NAME, [false, false]]);
+  });
+}
+
+test('the button of a changed system view names what it does and opens the name window', () => {
+  assert.match(headSource, /this\.saveLevel === "copy" \? "headViewSaveMine" : "headViewChanged"/u);
+  const view = {savedViews: [{key: 'A', level: 'system'}], query: {}, hostOffers: () => true, _givenView: 'A', _openedLook: {key: 'A', fields: null, order: NAME, from: {sort: NAME}}, layoutKind: 'table'};
+  view.query = {view: {id: 'A'}, sort: DATE};
+  const head = new ListHead(view, {text: (key) => key});
+  const shown = [];
+  head._show = (kind) => { shown.push(kind); };
+  const popover = {__sfViewHeadKind: null, getAttribute: () => 'state', setAttribute: () => {}, querySelector: () => null, closest() { return this; }};
+  head.root = {contains: () => true, querySelectorAll: () => []};
+  head._markTrigger = () => {};
+  let held = false;
+  head._onPopoverOpen({target: popover, preventDefault: () => { held = true; }});
+  assert.deepEqual([shown, held], [['view-new'], false]);
+});
+
+test('a host that keeps no views offers no copy of a system view', async () => {
+  const page = await open({level: 'system', own: {sort: NAME}, capabilities: []});
+  await page.sort('date', 'desc');
+  assert.deepEqual([page.head.saveLevel, page.state()], [null, [false, false]]);
+});
