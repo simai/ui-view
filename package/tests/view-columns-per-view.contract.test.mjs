@@ -1,0 +1,280 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {tableClass} from './fixtures/class-harness.mjs';
+import {connect, DataView, json, tick} from './fixtures/view-harness.mjs';
+
+// Larena, 2026-12-27: a column hidden in one saved view was hidden in the
+// others, and the next change there wrote the first one's columns into them.
+// The real table under the real sf-view; the host keeps its columns as Larena's
+// does: a save replaces the open view's whole layout against its revision, and
+// the view it goes to is the one open as the save is sent. By real presses:
+// tests/browser/view-columns-per-view.browser.mjs.
+const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const settle = async () => { for (let turn = 0; turn < 12; turn += 1) await tick(); };
+const store = new Map();
+globalThis.SF = {...globalThis.SF, Preferences: {
+  read: (key) => copy(store.get(key)) ?? null, write: (key, value) => { store.set(key, copy(value)); }, subscribe: () => () => {},
+}};
+const Table = tableClass();
+const RECORD = 'sf-table/list';
+const KEYS = ['a', 'b', 'c'];
+const FIELDS = ['visible', 'order', 'width', 'pinned'];
+
+/** The host's store: '' is the list without a view. It outlives a window. */
+const server = (layers = {}) => Object.fromEntries(['', 'A', 'B'].map((key) => [key, {revision: 1, columns: copy(layers[key] ?? {})}]));
+
+/** A window: `shape` changes what an answer carries, by intent. */
+async function open(layers = server(), {kept, shape = (intent, data) => data, capabilities = ['personal-column-settings', 'saved-views']} = {}) {
+  store.clear();
+  if (kept) store.set(RECORD, copy(kept));
+  let current = '';
+  const sent = [];
+  const held = [];
+  let holding = null;
+  const data = (key) => ({
+    columns: KEYS.map((name) => ({key: name, visible: true, ...layers[key].columns[name]})),
+    column_settings: {layers: {personal: copy(layers[key])}, target: {kind: key ? 'saved_view' : 'personal', key: key || null, revision: layers[key].revision}},
+    saved_views: ['A', 'B'].map((name) => ({key: name, label: name, level: 'personal', revision: layers[name].revision})),
+  });
+  const host = new DataView();
+  connect(host);
+  const table = new Table();
+  Object.assign(table, {setDataState() {}, setRows() {}, setSort() {}, setTemplates() {}, syncSelectionPort() {}, matches: () => false, closest: () => host});
+  table.setAttribute('preferences-key', 'list');
+  table.connectTablePreference();
+  Object.defineProperty(host, 'table', {configurable: true, value: table});
+  table.onEmit = (verb, detail) => host._onEvent({type: `sf-view-table-${verb}`, detail, target: table, currentTarget: null});
+  host.setHostPort({version: '1.18.0', capabilities, raise: async (intent, payload) => {
+    const at = current;
+    let answer;
+    if (intent === 'query.change') {
+      answer = {answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: [], per_page: 20}, ...shape(intent, data(at))}};
+    } else if (intent === 'view.open') {
+      const to = payload.key === 'all' ? '' : payload.key;
+      answer = {answer: 'applied', data: shape(intent, {echo: {sort: []}, ...data(to)})};
+      if (holding === intent) await new Promise((done) => held.push(done));
+      current = to;
+      return answer;
+    } else if (intent === 'settings.save_personal') {
+      sent.push({view: at, columns: copy(payload.columnSettings), revision: payload.base_revision});
+      const layer = layers[at];
+      if (payload.base_revision !== layer.revision) answer = {answer: 'conflict', current_revision: layer.revision};
+      else {
+        layers[at] = {revision: layer.revision + 1, columns: copy(payload.columnSettings)};
+        answer = {answer: 'applied', data: shape(intent, data(at))};
+      }
+    } else answer = {answer: 'applied'};
+    if (holding === intent) await new Promise((done) => held.push(done));
+    return answer;
+  }});
+  await settle();
+  const own = () => Object.fromEntries(KEYS.map((key) => [key, copy(table.getColumnSetting(key))]));
+  return {host, table, layers, sent, own, settle,
+    go: async (key) => { const answered = host.openView(key || 'all'); await settle(); return answered; },
+    edit: async (key, patch) => { table.patchColumnSettings(key, patch); await settle(); },
+    hidden: () => table.getTableData().columns.filter((column) => !table.isColumnVisible(column)).map((column) => column.key).join(),
+    hold: (intent) => { holding = intent; }, release: async (count = Infinity) => { for (const done of held.splice(0, count)) done(); await settle(); },
+  };
+}
+
+test('1: visibility, order, width and pinning are each view\'s own, in a new window too', async () => {
+  const page = await open();
+  await page.edit('a', {visible: false});
+  await page.go('A');
+  assert.equal(page.hidden(), '');
+  await page.edit('b', {visible: false, order: 5, width: '120px', pinned: true});
+  await page.go('B');
+  assert.equal(page.hidden(), '');
+  assert.deepEqual(page.own(), {a: {}, b: {}, c: {}});
+  await page.edit('c', {visible: false});
+  const check = async (one) => {
+    await one.go('A');
+    assert.deepEqual(one.own(), {a: {}, b: {visible: false, order: 5, width: '120px', pinned: true}, c: {}});
+    await one.go('B');
+    assert.equal(one.hidden(), 'c');
+    await one.go('');
+    assert.equal(one.hidden(), 'a');
+  };
+  await check(page);
+  await check(await open(page.layers));
+  assert.deepEqual(Object.values(page.layers).map((layer) => Object.keys(layer.columns).join()), ['a', 'b', 'c']);
+});
+
+test('2: a change sends the whole layer the host holds, with an empty browser record', async () => {
+  const page = await open(server({B: {a: {visible: false}, b: {width: '120px', order: 7, pinned: true}}}));
+  await page.go('B');
+  await page.edit('c', {visible: false});
+  assert.deepEqual(page.sent.at(-1), {view: 'B', revision: 1, columns: {a: {visible: false}, b: {width: '120px', order: 7, pinned: true}, c: {visible: false}}});
+});
+
+for (const [name, kept] of [
+  ['only widths', {v: 1, widths: {a: '77px'}, view: {density: 'compact'}}],
+  ['columns and widths', {v: 1, columnSettings: {a: {visible: false, order: 9}, c: {width: '55px'}}, widths: {a: '77px'}, view: {density: 'compact'}}],
+]) {
+  test(`3: an old browser record (${name}) reaches neither the screen nor a save, and stays as it is`, async () => {
+    const page = await open(server({B: {b: {visible: false}}}), {kept});
+    const none = {a: {}, b: {}, c: {}};
+    assert.equal(page.sent.length, 0, 'receiving the columns asks for no save');
+    assert.deepEqual(page.own(), none);
+    await page.go('B');
+    assert.equal(page.sent.length, 0);
+    assert.deepEqual(page.own(), {...none, b: {visible: false}});
+    page.table.applyColumnResizeWidths('c', 140);
+    await settle();
+    assert.deepEqual(page.sent, [{view: 'B', revision: 1, columns: {b: {visible: false}, c: {width: '140px'}}}]);
+    page.table.resetColumnWidth('c');
+    await settle();
+    assert.deepEqual(store.get(RECORD), kept, 'the record is neither written nor cleared');
+    page.table.setTableView({density: 'normal'}, {everywhere: false});
+    assert.deepEqual(store.get(RECORD), {...kept, view: {density: 'normal'}}, 'its other fields are in use');
+  });
+}
+
+for (const [name, empty] of [['{}', {}], ['[] (PHP)', []], ['layers with empty columns as []', {layers: {personal: {revision: 1, columns: []}}, target: {kind: 'saved_view', key: 'B', revision: 1}}]]) {
+  test(`4: an empty column_settings, ${name}, is no personal layer`, async () => {
+    const page = await open(server({B: {b: {visible: false}}}), {shape: (intent, data) => (intent === 'view.open' ? {...data, column_settings: empty} : data)});
+    await page.edit('a', {visible: false});
+    assert.equal(page.hidden(), 'a');
+    page.host.refresh = () => Promise.resolve(null);
+    await page.go('B');
+    assert.deepEqual(page.own(), {a: {}, b: {}, c: {}});
+  });
+}
+
+// simai.dataview-port: the answer_data of query.change names records, total,
+// echo, columns, row_actions and tree, not column_settings, and a save's names
+// nothing: such an answer says nothing of the layer, so what is there stays.
+test('4: a list or a save answered without column_settings leaves the layer', async () => {
+  let bare = false;
+  const page = await open(server({'': {a: {visible: false}}}), {shape: (intent, {column_settings: settings, ...data}) => (bare ? data : {...data, column_settings: settings})});
+  bare = true;
+  await page.host.refresh('retry');
+  await settle();
+  assert.deepEqual(page.own().a, {visible: false});
+  await page.edit('b', {visible: false});
+  assert.deepEqual(page.sent.at(-1).columns, {a: {visible: false}, b: {visible: false}});
+  assert.deepEqual(page.own(), {a: {visible: false}, b: {visible: false}, c: {}});
+  // The revision that save made was not told: the next one is saved all the same.
+  await page.edit('c', {width: '90px'});
+  assert.deepEqual(page.layers[''], {revision: 3, columns: {a: {visible: false}, b: {visible: false}, c: {width: '90px'}}});
+});
+
+// simai.dataview-port: view.open's answer_data does name column_settings, and
+// its kit case view-open-carries-everything asks for them: another view opened
+// without them has no layer, and the one of the view left is not its own.
+test('4: a view opened without column_settings does not keep the layer of the view left', async () => {
+  const page = await open(server(), {shape: (intent, {column_settings: settings, ...data}) => (intent === 'view.open' ? data : {...data, column_settings: settings})});
+  await page.edit('a', {visible: false});
+  page.host.refresh = () => Promise.resolve(null);
+  await page.go('B');
+  assert.deepEqual(page.own(), {a: {}, b: {}, c: {}});
+});
+
+test('5: a save answered after another view opened leaves that view as it is', async () => {
+  const page = await open(server({B: {b: {visible: false}}}));
+  await page.go('A');
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  page.hold(null);
+  await page.go('B');
+  await page.release();
+  assert.deepEqual(page.own(), {a: {}, b: {visible: false}, c: {}});
+  assert.equal(page.hidden(), 'b');
+  await page.edit('c', {width: '90px'});
+  assert.deepEqual(page.sent.at(-1), {view: 'B', revision: 1, columns: {b: {visible: false}, c: {width: '90px'}}});
+  assert.deepEqual(page.layers.A.columns, {a: {visible: false}});
+});
+
+test('5: changes made while a save is on its way are all saved, one after another', async () => {
+  const page = await open();
+  await page.go('A');
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  await page.edit('b', {width: '90px'});
+  await page.edit('c', {order: 3});
+  assert.equal(page.sent.length, 1);
+  page.hold(null);
+  await page.release();
+  const all = {a: {visible: false}, b: {width: '90px'}, c: {order: 3}};
+  assert.deepEqual(page.layers.A, {revision: 3, columns: all});
+  assert.deepEqual(page.own(), all);
+});
+
+test('5: another view opened with a change still waiting: the change goes to its own view first', async () => {
+  const page = await open(server({B: {b: {visible: false}}}));
+  await page.go('A');
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  await page.edit('c', {visible: false});
+  const opened = page.go('B');
+  await settle();
+  page.hold(null);
+  await page.release();
+  await opened;
+  await settle();
+  assert.deepEqual(page.layers.A.columns, {a: {visible: false}, c: {visible: false}});
+  assert.deepEqual(page.layers.B, {revision: 1, columns: {b: {visible: false}}});
+  assert.equal(page.hidden(), 'b');
+});
+
+test('5: a list read before a save does not take the saved change away', async () => {
+  const page = await open();
+  page.hold('query.change');
+  const read = page.host.refresh('retry');
+  await settle();
+  page.hold(null);
+  await page.edit('a', {visible: false});
+  await page.release();
+  await read;
+  assert.equal(page.hidden(), 'a');
+  await page.edit('b', {visible: false});
+  assert.deepEqual(page.layers[''].columns, {a: {visible: false}, b: {visible: false}});
+});
+
+test('5: a conflict keeps the change on screen and the next one is saved with it, as before', async () => {
+  const page = await open();
+  page.layers[''].revision = 8;
+  await page.edit('a', {visible: false});
+  assert.equal(page.hidden(), 'a');
+  await page.edit('b', {visible: false});
+  assert.deepEqual(page.sent.map((one) => one.revision), [1, 8]);
+  assert.deepEqual(page.layers[''].columns, {a: {visible: false}, b: {visible: false}});
+});
+
+for (const [name, options] of [
+  ['sends no column_settings', {shape: (intent, {column_settings: gone, ...data}) => data}],
+  ['does not keep a person\'s columns', {capabilities: ['saved-views']}],
+]) {
+  test(`6: a host that ${name}: the browser's record is read and written as before`, async () => {
+    const kept = {v: 1, columnSettings: {a: {visible: false}}, widths: {b: '88px'}};
+    const page = await open(server(), {...options, kept});
+    assert.deepEqual(page.own(), {a: {visible: false}, b: {width: '88px'}, c: {}});
+    await page.edit('c', {visible: false});
+    assert.deepEqual(store.get(RECORD).columnSettings, {a: {visible: false}, b: {width: '88px'}, c: {visible: false}});
+    page.table.storeRememberedWidths({c: '60px'});
+    assert.deepEqual(store.get(RECORD).widths, {b: '88px', c: '60px'});
+  });
+}
+
+test('7: «Сбросить» in a view empties that view\'s layer and brings nothing back from the browser', async () => {
+  const kept = {v: 1, columnSettings: {c: {visible: false}}, widths: {c: '77px'}};
+  const page = await open(server({'': {b: {visible: false}}, A: {a: {visible: false}}}), {kept});
+  await page.go('A');
+  page.table.resetColumnSettings();
+  await settle();
+  assert.deepEqual(page.sent, [{view: 'A', revision: 1, columns: {}}]);
+  assert.deepEqual(page.own(), {a: {}, b: {}, c: {}});
+  assert.equal(page.hidden(), '');
+  assert.deepEqual(store.get(RECORD), kept);
+  await page.go('');
+  assert.equal(page.hidden(), 'b');
+});
+
+test('the versions: sf-view 1.56.2 and sf-view-table 1.46.8 (patch), journalled', () => {
+  for (const [folder, from, to] of [['view', '1.56.1', '1.56.2'], ['view-table', '1.46.7', '1.46.8']]) {
+    const component = json(`src/smart/${folder}/component.json`);
+    assert.equal(component['x-history'].find((entry) => entry.version === to)?.kind, 'patch');
+    assert.ok(component['x-registry'].compatibility.migrations.some((entry) => entry.from === from && entry.to === to));
+    assert.ok(json(`src/smart/${folder}/smart.manifest.json`).compatibility.migrations.some((entry) => entry.from === from && entry.to === to));
+  }
+});

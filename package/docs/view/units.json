@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.2",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "The columns of a saved view are its own. For a host that keeps a person's columns (personal-column-settings) and sends column_settings, the personal layer of every answer takes the place of what the table held, so a column hidden, moved, sized or pinned in one view no longer shows in another and is not written into it, and a change sends the whole layer of the open view with that one change (it used to send what this browser had collected, which also erased a view's columns where the browser had none). Saves of columns go one at a time against the revision the one before was answered with; an answer that comes after another view opened leaves that view as it is; a view is opened after a column change still waiting to be saved. An empty column_settings is no personal layer. An answer without it leaves the layer, except view.open's. A host that keeps the columns for this page alone (demo hosts) now shows its own after a reload, not the browser's copy. Nothing to change for a host; one without column_settings sees what it did.",
+      "summary": "index.js _takeColumnSettings, _ownColumns, _giveColumnLayer, _saveOwnColumns; js/head.js _showPendingColumns. Contract test and probe view-columns-per-view.",
+      "evidence": "control/evidence/2026-12-27-view-columns-per-view/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.1",
       "recorded_on": "2026-12-26",
       "change": "patch",
@@ -677,6 +686,15 @@
       "consumer": "Nothing to change for a host: the compact list toolbar keeps its spacing when the list comes.",
       "summary": "C144: the skeleton's compact list toolbar holds the field, filter and Создать --sf-space-1 apart, as sf-view-table 1.20.1 draws them (the field no longer moves 8 when the list comes)",
       "evidence": "https://github.com/simai/ui-view/commit/961bdae11e2749f69ac7fbb744b197b74e8c4a23"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.8",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "In an sf-view whose host keeps the person's columns, the table takes them from the host's answer and neither reads nor writes columnSettings and widths under preferences-key: that record is one per list, so one saved view's columns came up in the others, and widths kept alone asked for a save nobody made. The record is not cleared; its other fields (density, layout, sort, page size) are used as before. A table alone, or under a host without column_settings, is as it was.",
+      "summary": "index.js _takeHostColumns; the browser's columnSettings and widths are left alone after it. Contract test and probe view-columns-per-view.",
+      "evidence": "control/evidence/2026-12-27-view-columns-per-view/README.md"
     },
     {
       "unit": "smart.view-table",

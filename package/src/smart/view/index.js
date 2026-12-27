@@ -421,6 +421,10 @@ class SfDataView extends DataViewElement {
         this.viewConfig = null;
         this.lockedSettings = [];
         this.columnSettings = null;
+        // The host's personal column layer (_takeColumnSettings), null until
+        // it sends one, and the saves of the view that is open.
+        this._columnLayer = null;
+        this._columnScope = {writes: 0, sending: false, next: null, idle: null};
         this.sequence = 0;
         this.epoch = 0;
         this.pending = null;
@@ -3524,6 +3528,11 @@ class SfDataView extends DataViewElement {
     }
 
     async _raise(intent, payload, {query = false, quiet = false} = {}) {
+        // A column change still waiting for the save before it belongs to the
+        // view being left: it goes first, while that view is the open one.
+        while (intent === "view.open" && this._columnScope.next) await this._columnScope.idle;
+        const columnScope = this._columnScope;
+        const columnWrites = columnScope.writes;
         if (!this.hostPort) {
             if (query) this._queryMessage = "";
             if (query) this._queryDeclined = false;
@@ -3620,6 +3629,7 @@ class SfDataView extends DataViewElement {
             // sends that one and not the stale one of the list again.
             if (intent === "filter.update" && answer.answer === "conflict") this._takeSavedFilterRevision(payload?.id, answer);
             if (answer.answer === "applied") {
+                const given = this._ownColumns(intent, answer.data, columnScope, columnWrites);
                 // Where a node may go is an answer to a question, not a view of
                 // the list: it is read by the move dialog and changes no rows.
                 if (ANSWER_ONLY.has(intent)) {
@@ -3627,7 +3637,7 @@ class SfDataView extends DataViewElement {
                 } else if (!query && this._isRecordPatch(answer.data)) this._applyRecordPatch(answer.data.records);
                 else if (answer.data) {
                     this._laneMore = lane ? payload.query.window.lane : null;
-                    this.applyProjection(answer.data);
+                    this.applyProjection(given);
                 }
                 if (this._reopenFilter) {
                     const id = this._reopenFilter;
@@ -4096,6 +4106,8 @@ class SfDataView extends DataViewElement {
                 // opened last is still to open: the port's views and the
                 // person's layer are read whatever the rows say (round 33
                 // returns R2, R3).
+                this._takeColumnSettings(data.column_settings);
+                this._giveColumnLayer(this.table);
                 if (Array.isArray(data.saved_views)) {
                     this._takeSavedViews(data.saved_views);
                     this._viewsArrived = true;
@@ -4198,7 +4210,7 @@ class SfDataView extends DataViewElement {
         }
         if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);
         if (Array.isArray(data.locked)) this.lockedSettings = copy(data.locked);
-        if (data.column_settings) this.columnSettings = copy(data.column_settings);
+        this._takeColumnSettings(data.column_settings);
         if (data.echo) {
             const echo = data.echo;
             // filters_chosen is two things: the conditions as chosen (port
@@ -5301,6 +5313,8 @@ class SfDataView extends DataViewElement {
             const unchanged = given !== null && table._sfViewGiven === given && held.length === this.cappedRecords.length
                 && held.every((row, index) => String(row?.id) === String(this.cappedRecords[index]?.id));
             table._sfViewGiven = given;
+            // Before the columns: the table reads no width of the browser's then.
+            this._giveColumnLayer(table);
             if (!unchanged) table.setColumns?.(listColumns);
             if (unchanged) {
                 this._newResult = false;
@@ -5821,7 +5835,121 @@ class SfDataView extends DataViewElement {
         }
         return this._listRolesColumns;
     }
-    saveColumnSettings(columnSettings, {shared = false, base_revision, quiet = false} = {}) {
+    // Whether the host keeps this person's columns: it offers to
+    // (personal-column-settings) and has sent column_settings.
+    get _hostKeepsColumns() {
+        return this._columnLayer !== null && this.hostOffers("personal-column-settings");
+    }
+
+    // The columns of an answer, or the answer without them where they are not
+    // of the view that is open: a save answered after another view opened, or
+    // a list read before a change of the columns that has been sent since.
+    _ownColumns(intent, data, scope, writes) {
+        if (intent === "view.open") {
+            // Another view, so other columns and another revision. The port
+            // lists column_settings in the answer to view.open: without them
+            // the view has no layer the host names, and the one of the view
+            // left is not its own.
+            this._columnScope = {writes: 0, sending: false, next: null, idle: null};
+            if (this._hostKeepsColumns && !data?.column_settings) this._takeColumnSettings({});
+            return data;
+        }
+        if (!data || !this._hostKeepsColumns || (!data.column_settings && !data.columns)) return data;
+        const left = scope !== this._columnScope;
+        const save = intent === "settings.save_personal" || intent === "settings.save_shared";
+        if (!left && (intent === "settings.save_personal" || (!scope.sending && scope.writes === writes))) return data;
+        const {column_settings: settings, columns, ...rest} = data;
+        // The view was left and opened again meanwhile, and read before this
+        // save: the list is read once more.
+        const [saved, open] = [settings?.target, this.columnSettings?.target];
+        if (left && save && saved && open && saved.kind === open.kind && (saved.key ?? null) === (open.key ?? null)
+            && saved.revision !== open.revision) this.refresh("settings-late");
+        // The columns a list came with are drawn under the person's change.
+        return columns && !(left && save) ? {...rest, columns} : rest;
+    }
+
+    // An answer's column_settings. The personal layer in it is the whole of
+    // what the person set in the view that is open; an empty object (PHP sends
+    // an empty list) says there is none. Not sent: nothing is said, the layer
+    // stays -- the port names them in no answer to query.change or to a save.
+    _takeColumnSettings(settings) {
+        if (!settings) return;
+        const before = this.columnSettings?.target;
+        this.columnSettings = copy(settings);
+        const layers = settings.layers;
+        // Of another shape than the port's: taken as before, no layer read.
+        if (typeof settings !== "object" || (!layers && Object.keys(settings).length)) return;
+        const target = settings.target;
+        if (before && target && (before.kind !== target.kind || (before.key ?? null) !== (target.key ?? null))) {
+            this._columnScope = {writes: 0, sending: false, next: null, idle: null};
+        }
+        // A newer change of the person's waits to be saved: it stays on screen.
+        if (this._columnScope.next) return;
+        // A layer named without its columns (the port requires them) says nothing of them.
+        if (layers?.personal && !layers.personal.columns) return;
+        const columns = layers?.personal?.columns;
+        this._columnLayer = columns && typeof columns === "object" && !Array.isArray(columns) ? copy(columns) : {};
+        this._columnLayerGiven = null;
+    }
+
+    // The layer goes to the table once per answer: what the person changes
+    // after it is the table's.
+    _giveColumnLayer(table) {
+        if (!this._hostKeepsColumns || this._columnLayerGiven === table || typeof table?._takeHostColumns !== "function") return;
+        this._columnLayerGiven = table;
+        table._takeHostColumns(this._columnLayer);
+        this._head?._showPendingColumns?.();
+    }
+
+    // One save of the person's columns at a time, each against the revision
+    // the one before was answered with. A change made meanwhile waits; only
+    // the newest does, each being the whole layer.
+    _saveOwnColumns(columnSettings, options) {
+        const scope = this._columnScope;
+        if (scope.sending) {
+            const waiting = scope.next ?? {};
+            if (!scope.next) {
+                waiting.answered = new Promise((resolve) => { waiting.answer = resolve; });
+                scope.next = waiting;
+                scope.idle = waiting.answered.catch(() => {});
+            }
+            Object.assign(waiting, {columnSettings: copy(columnSettings), options});
+            return waiting.answered;
+        }
+        scope.sending = true;
+        scope.writes += 1;
+        const send = async () => {
+            // The save before was answered «applied» alone, as the port
+            // allows: the revision it made is not known here. The conflict
+            // that names it is this view's own doing, so it goes once more.
+            const unknown = scope.unknown === true;
+            let answer = await this._sendColumnSettings(columnSettings, unknown ? {...options, quiet: options.quiet || "conflict"} : options);
+            if (unknown && answer?.answer === "conflict" && scope === this._columnScope) answer = await this._sendColumnSettings(columnSettings, options);
+            if (answer?.answer === "applied") scope.unknown = !answer.data?.column_settings;
+            return answer;
+        };
+        return send().finally(() => {
+            scope.sending = false;
+            scope.writes += 1;
+            const waiting = scope.next;
+            scope.next = null;
+            if (!waiting) return;
+            if (scope === this._columnScope) return void waiting.answer(this._saveOwnColumns(waiting.columnSettings, waiting.options));
+            // Changed after the other view was already asked for: that view's
+            // columns are not written with this one's, and the person is told.
+            const answer = {answer: "unavailable", reason: "view-changed"};
+            this._showAnswer("settings.save_personal", answer);
+            waiting.answer(answer);
+        });
+    }
+
+    saveColumnSettings(columnSettings, options = {}) {
+        return !options.shared && options.base_revision == null && this._hostKeepsColumns
+            ? this._saveOwnColumns(columnSettings, options) : this._sendColumnSettings(columnSettings, options);
+    }
+
+    _sendColumnSettings(columnSettings, {shared = false, base_revision, quiet = false} = {}) {
+        const scope = this._columnScope;
         const layer = shared ? "shared" : "personal";
         // The port's target.revision is the base when the host sent no layer of
         // that kind yet: the first personal save had none, and a column drag
@@ -5853,7 +5981,8 @@ class SfDataView extends DataViewElement {
             // The conflict carries current_revision (and the layer's columns)
             // beside answer, as port 1.12.0 states and every host gives it;
             // data.* is read too, for a host that followed 1.10.0's words.
-            if (answer?.answer === "conflict") {
+            // Of a view already left: its revision is not the open one's.
+            if (answer?.answer === "conflict" && !(this._hostKeepsColumns && scope !== this._columnScope)) {
                 const current = answer.current_revision ?? answer.data?.current_revision;
                 const columns = answer.columns ?? answer.data?.columns;
                 if (answer.data?.column_settings) this.columnSettings = copy(answer.data.column_settings);

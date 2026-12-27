@@ -25,6 +25,12 @@ Over the round below, released as 1.29.0.
 - **The key of a new view from the table's own toolbar is longer.** Still
   `filter_template_<n>`, with `<n>` the time in milliseconds: 29 characters in all,
   beyond a 32-bit number. A host that gives views keys of its own changes nothing.
+- **A host that sends `column_settings` is the source of the columns.** For a host with
+  `personal-column-settings`, `layers.personal.columns` of each answer is taken as the whole
+  personal layer of the open view, and the copy in the browser (`columnSettings`, `widths`) is
+  not used after the first answer. A host that keeps the layer in the page's memory only
+  loses it on a reload; the browser's copy no longer hides that. Views already saved with
+  another view's columns are not repaired: set their columns again.
 
 ### Changes by component
 
@@ -38,6 +44,15 @@ Over the round below, released as 1.29.0.
   key is listed, by whatever name. A host that kept the key and cut a space off the name
   could have that view, renamed since, written over by a second save under the first
   name. Contract test `view-new-key`.
+- `sf-view` 1.56.2, `sf-view-table` 1.46.8: the columns of a saved view are its own
+  (Larena, 2026-12-27). What a person set in one view stayed in the table and in the
+  browser's one record of the list, was drawn in the other views and, with the next change
+  there, saved into them; with an empty record a change of one column erased the view's
+  others; a record of widths alone asked for a save nobody made. The table takes the
+  host's layer with every answer, a change sends the whole of it, saves go one at a time,
+  and an answer of a view already left changes nothing. The browser's record is neither
+  read nor written for such a host, and not cleared. Contract test and probe
+  `view-columns-per-view`.
 
 ## Unreleased, the round after 1.28.4
 
