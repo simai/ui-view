@@ -3685,6 +3685,11 @@ class SfDataView extends DataViewElement {
                     if (filterId(this.query) === id) this._head?._useSaved?.(id, {quiet: true});
                 }
                 if (query && !answer.data) throw new TypeError("Applied query has no data");
+                // What a write changed of the open view or filter -- its contents,
+                // its revision -- goes into the history entry as well: a reload
+                // compared the list with the view as it was before «Сохранить»,
+                // showed the save again and sent it over the old revision.
+                if (!query && !lane && !this.continuing) this._writeHistory();
                 if (intent === "view.open") this.refresh("view-switch");
                 // A write that changed no record cannot have changed the rows.
                 // Column settings — order, width, visibility, pinning — used to

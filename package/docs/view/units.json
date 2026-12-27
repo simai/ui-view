@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.56.5",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. After «Сохранить» of a view the browser's history entry holds the view as saved. It kept the view as it was opened, so after a reload of the page «Сохранить» and «Сбросить изменения» showed again over a saved view, and that save, sent over the revision before, met a conflict once. Seen where the host answers the save with saved_views; one that answers «applied» alone was not touched, and saved filters were not either. The menu of a saved filter in the filter window, closed without a choice after the window was drawn anew under it, gives the focus to the same filter's button.",
+      "summary": "index.js _raise writes the history entry after every applied write; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views.",
+      "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.3",
       "recorded_on": "2026-12-27",
       "change": "patch",
@@ -701,8 +710,8 @@
       "version": "1.46.11",
       "recorded_on": "2026-12-27",
       "change": "patch",
-      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing.",
-      "summary": "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width.",
+      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing. The focus is not lost to the page where a head or a cell was drawn anew under its own open menu, the window of the columns or the cell's editor: it goes to the head or the row that stands there now.",
+      "summary": "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside.",
       "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
     },
     {

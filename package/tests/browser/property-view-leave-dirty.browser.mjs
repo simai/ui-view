@@ -126,7 +126,8 @@ const state = (page) => page.evaluate(() => {
     ask: ask ? {question: (ask.querySelector('.sf-property-view-switch-question') ?? ask.querySelector('sf-confirm'))?.getAttribute?.('question') ?? ask.querySelector('.sf-property-view-switch-question')?.textContent.trim(),
       buttons: buttons.length ? buttons : [...ask.querySelectorAll('sf-confirm button')].filter(shown).map((button) => ({action: null, text: button.textContent.trim(), box: box(button)}))} : null,
     confirm: [...document.querySelectorAll('[data-leaving] sf-confirm')].some(shown),
-    focus: active?.closest?.('[data-action]')?.dataset.action ?? null,
+    // The Save of the edit is the form's own button: it submits, with no action named.
+    focus: active?.closest?.('[data-action]')?.dataset.action ?? (active?.matches?.('.sf-property-view-group--editing button[type="submit"]') ? 'save' : null),
     address: input ? input.value : null,
     open: Boolean(card?.panelOpen),
     viewport: innerWidth,

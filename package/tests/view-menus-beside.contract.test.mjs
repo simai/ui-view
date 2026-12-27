@@ -137,7 +137,7 @@ test('a column head: «Изменить ширину» takes the focus to the ed
 });
 
 test('a head drawn anew while its menu is open: a choice and Escape go to the head that stands now', async () => {
-  const {one, opened, draw, redraw, done, run} = table();
+  const {one, opened, page, draw, redraw, done, run} = table();
   const first = draw('sum');
   one.openColumnMenu(first, first.stop);
   const second = redraw(first);
@@ -151,12 +151,51 @@ test('a head drawn anew while its menu is open: a choice and Escape go to the he
   assert.deepEqual([second.edge.focused, third.edge.focused], [0, 1]);
   one.openColumnMenu(third, third.stop);
   const fourth = redraw(third);
+  // The menu answers while its row still holds the focus; the focus falls to the page after that.
+  page.activeElement = new Node('BUTTON');
   await opened.asked[2].answer(null);
+  assert.equal(fourth.stop.focused, 0);
+  page.activeElement = page.body;
+  run();
   assert.equal(fourth.stop.focused, 1);
 });
 
+test('the window of the columns, opened from a head they drew anew: the focus goes to the head that stands now', () => {
+  const {one, page, draw, redraw, run} = table();
+  page.activeElement = page.body;
+  for (const quiet of ['stopContextMenuPositions', 'getPortalContainer', 'hidePortal', 'unbindContextEvent', 'unbindContextViewport']) one[quiet] = () => {};
+  const cell = draw('sum');
+  cell.stop.closest = () => cell;
+  cell.stop.classList = {remove() {}};
+  for (const [restore, times] of [[false, 0], [true, 1]]) {
+    one.contextTarget = cell.stop;
+    const next = redraw(cell);
+    one.closeContextMenu(restore);
+    run();
+    assert.equal(next.stop.focused, times);
+  }
+});
+
+test('a cell edited from a menu, its row drawn anew meanwhile: the focus goes to the row that stands now', async () => {
+  const {one, opened, page, run} = table();
+  page.activeElement = page.body;
+  const now = new Node('TR');
+  const asked = [];
+  Object.assign(one, {cellShortEditable: () => true, cellPending: () => false, setCellValue() {}, querySelector: (selector) => { asked.push(selector); return now; }});
+  const column = {key: 'paid', label: 'Оплачен', type: 'boolean'};
+  for (const [id, stands, times] of [[null, true, 0], [null, false, 1], ['0', false, 2]]) {
+    const cell = new Node('TD');
+    one.openCellEditor({id: 'o"1', paid: false}, column, cell);
+    cell.isConnected = stands;
+    await opened.asked.at(-1).answer(id);
+    run();
+    assert.equal(now.focused, times);
+  }
+  assert.equal(asked[0], 'tbody tr[data-row-id="o\\"1"]');
+});
+
 test('closed without a choice: the focus is left to the menu, and to a person who is elsewhere', async () => {
-  const {one, opened, page, draw, redraw} = table();
+  const {one, opened, page, draw, redraw, run} = table();
   const cell = draw('sum');
   one.openColumnMenu(cell, cell.stop);
   await opened.asked[0].answer(null);
@@ -165,6 +204,7 @@ test('closed without a choice: the focus is left to the menu, and to a person wh
   const next = redraw(cell);
   page.activeElement = new Node('INPUT');
   await opened.asked[1].answer(null);
+  run();
   assert.equal(next.stop.focused, 0);
 });
 
@@ -181,7 +221,27 @@ test('a right click on a head: the menu stands at the point and names no object'
   await one.openColumnMenu(cell, cell.stop, {x: 41, y: 12});
   const next = redraw(cell);
   own.close();
+  run();
   assert.equal(next.stop.focused, 1, 'the focus came back to the head that stands now');
+});
+
+test('a saved filter\'s menu, the panel drawn anew under it: Escape gives the focus to the same «⋯» that stands now', async () => {
+  const opened = menu();
+  const frames = [];
+  const page = {activeElement: null, body: {}, documentElement: {}};
+  const Head = fromSource('src/smart/view/js/head.js', 'ListHead', {menuOpen: opened.open, document: page, requestAnimationFrame: (act) => frames.push(act)});
+  const mark = (id) => { const inner = new Node(); return Object.assign(new Node('SF-BUTTON-ICON'), {inner, found: {button: inner}, getAttribute: () => id, closest() { return this; }}); };
+  const first = mark('f1');
+  const others = [mark('f2'), mark('f1')];
+  const one = Object.create(Head.prototype);
+  for (const [name, value] of Object.entries({mode: 'desktop', size: '1/2', open: {}, savedFilter: (id) => ({id}), text: (key) => key, _savedMenu: () => []})) Object.defineProperty(one, name, {value, writable: true, configurable: true});
+  one._onPanelClick({target: first}, {querySelectorAll: () => others});
+  first.isConnected = false;
+  page.activeElement = new Node();
+  await opened.asked[0].answer(null);
+  page.activeElement = page.body;
+  frames.splice(0).forEach((act) => act());
+  assert.deepEqual(others.map((node) => node.inner.focused), [0, 1]);
 });
 
 test('no internal mark of the Framework is written by the set', () => {

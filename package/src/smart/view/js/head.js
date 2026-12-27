@@ -2698,6 +2698,18 @@ export class ListHead {
         this.raise("settings.save", {layer, view, type: this.kind, patch, ...(config?.revision != null ? {base_revision: config.revision} : {})});
     }
 
+    // The menu of a saved filter closed without a choice, and the panel was drawn
+    // anew under it: the focus goes to the same filter's «⋯» that stands now,
+    // unless the person is somewhere already.
+    _returnToSaved(id, body) {
+        requestAnimationFrame(() => {
+            const active = document.activeElement;
+            if (active && active !== document.body && active !== document.documentElement) return;
+            const again = [...body.querySelectorAll("[data-saved-menu]")].find((node) => node.getAttribute("data-saved-menu") === String(id));
+            (again?.querySelector?.("button") ?? again)?.focus?.();
+        });
+    }
+
     _onPanelClick(event, body) {
         const target = event.target;
         if (!target?.closest) return;
@@ -2712,6 +2724,7 @@ export class ListHead {
             // умолчанию»). A rename opens its own window.
             this._menu(menu, this.text("headFilterActions").replace("{name}", item.name ?? item.id), this._savedMenu(item))
                 .then((id) => {
+                    if (!id && !menu.isConnected) this._returnToSaved(item.id, body);
                     if (id) this._savedAction(id, item);
                     if (id && id !== "rename" && !this.open) {
                         this.tab.filter = "saved";

@@ -59,7 +59,7 @@ await probe({ok: 'VIEW_OPEN_WAITS_OK', body: BODY, scenes: ['answers', 'breaks']
   await page.evaluate(() => window.finish());
   await page.waitForTimeout(500);
   if (scene.name === 'breaks') {
-    const said = await page.evaluate(() => [...document.querySelectorAll('.sf-notify, sf-notification, [data-sf-notify], .sf-alert')].filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()).join(' '));
+    const said = await page.evaluate(() => [...document.querySelectorAll('.sf-notifications .sf-toast')].filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()).join(' '));
     want(said.includes('Столбцы не сохранены.'), 'the notice of the save is not seen', said);
   }
   want((await look()).state === 'loading', 'the loading ended before the second save', await look());

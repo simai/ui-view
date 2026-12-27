@@ -54,7 +54,7 @@ const island = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 const headOf = (widths, head) => data(null).columns.map((column) => ({...column,
   ...(head === 'whole' ? (widths[column.key] ? {width: `${widths[column.key]}px`} : {}) : {visible: !['owner', 'pages'].includes(column.key)})}));
 
-const body = ({widths, printed, head, host = 0}) => `<main><sf-view id="v" aria-label="Каталог решений">
+const body = ({widths, printed, head, host = 0}) => `<main><script>document.querySelector('main').style.paddingInlineEnd=sessionStorage.getItem('dock')||''</script><sf-view id="v" aria-label="Каталог решений">
 ${printed ? `<script type="application/json" data-sf-settings>${island({'first-answer': {...data(printed === 'whole' ? widths : null), capabilities: ['row-actions', 'personal-column-settings']}})}</script>` : ''}
   <sf-view-table id="t" slot="content" aria-label="Каталог решений"></sf-view-table>
   <sf-pagination slot="pagination" page-size="8" current="1" total="0"></sf-pagination>
@@ -118,9 +118,14 @@ await probe({ok: 'TABLE_FIRST_WIDTH_OK', body, scenes,
       await window_(scene.narrow);
       await page.reload();
       await ready();
-      const opened = await look();
-      same(narrower, opened, 'the window made narrower: not as a page opened so');
-      same(docked, opened, 'a panel docked: not as a page opened in that room');
+      same(narrower, await look(), 'the window made narrower: not as a page opened so');
+      // The panel's page is opened with the panel there: a window under 60rem
+      // has the text and the paddings of a small screen, a panel beside does not.
+      await window_(1440);
+      await page.evaluate((one) => sessionStorage.setItem('dock', one), `${1440 - scene.narrow}px`);
+      await page.reload();
+      await ready();
+      same(docked, await look(), 'a panel docked: not as a page opened in that room');
       return;
     }
     const frames = await page.evaluate(() => window.__frames);

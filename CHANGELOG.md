@@ -20,6 +20,11 @@ up). Each component.json says the same under `x-decisions`
 
 Repairs reported by Larena, over the round below. A host changes nothing.
 
+- `sf-view` 1.56.5: a saved view stays saved after a reload of the page. «Сохранить» and
+  «Сбросить изменения» showed again, and the first press met a conflict with the person's
+  own save (in 1.29.1 too, for a view's filter fields and its kind). Nothing was lost, and
+  saved filters were not touched. Escape in a saved filter's menu keeps the focus at its
+  button when the filter window was drawn anew meanwhile.
 - `sf-view` 1.56.3:
   - A node found by a search over a tree is moved from its row: «Переместить…» has its own
     words there and goes as `node.move`; it went as `record.mutate` and was refused. Rows
@@ -60,7 +65,8 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   font: in 1.29.1 the least width of the table was counted from the content of the columns
   and not from the widths kept (repaired in 1.46.9), and where every column has a width
   the system columns were counted with their share of the spare room. A list whose room
-  alone changes is measured as one opened in that room.
+  alone changes is measured as one opened in that room. A head or a cell drawn anew under
+  its own open menu, column window or editor gets the focus back.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 

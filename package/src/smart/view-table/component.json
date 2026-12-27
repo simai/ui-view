@@ -8,7 +8,7 @@
       "version": "1.46.11",
       "kind": "patch",
       "recorded_on": "2026-12-27",
-      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing.",
+      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing. The focus is not lost to the page where a head or a cell was drawn anew under its own open menu, the window of the columns or the cell's editor: it goes to the head or the row that stands there now.",
       "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
     },
     {
@@ -3670,7 +3670,7 @@
           "from": "1.46.9",
           "to": "1.46.11",
           "changes": [
-            "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width."
+            "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside."
           ]
         }
       ]

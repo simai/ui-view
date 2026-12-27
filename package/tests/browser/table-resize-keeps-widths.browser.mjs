@@ -12,16 +12,16 @@
 // than its content, left to right and right to left, with a pinned column and
 // with the last one moved or hidden; then it stays at its content and the table
 // scrolls. Widths kept before, the last one's too, are drawn as they were; and
-// where the row's actions stand after it, a drag of its own edge is kept.
+// where a host's own column of actions stands after it, a drag of its own edge is kept.
 import {probe, SCENES} from '../fixtures/probe-stand.mjs';
 
 const body = ({rtl, right}) => `<main>${rtl ? '<script>document.documentElement.dir="rtl"</script>' : ''}
 <sf-view id="v" aria-label="Сайты" preferences-key="resize-keeps">
-  <sf-view-table id="t" slot="content" aria-label="Сайты"${right ? ' actions row-actions' : ''}></sf-view-table>
+  <sf-view-table id="t" slot="content" aria-label="Сайты"></sf-view-table>
 </sf-view></main>
 <script>
 (function(){
-  var COLS=[{key:'title',label:'Сайт',role:'title'},{key:'owner',label:'Владелец'},{key:'state',label:'Состояние'},{key:'plan',label:'Тариф'}];
+  var COLS=[{key:'title',label:'Сайт',role:'title'},{key:'owner',label:'Владелец'},{key:'state',label:'Состояние'},{key:'plan',label:'Тариф'}${right ? ",{key:'actions',label:'Действия'}" : ''}];
   var ROWS=[1,2,3].map(function(i){return {id:'s'+i,revision:'1',actions:['view'],title:'Сайт '+i,owner:'Имя '+i,state:'ок',plan:'План '+i}});
   var port={version:'1.18.0',capabilities:['row-actions'],describe:function(){return {fields:COLS}},
     raise:function(intent,p){return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:3,echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
@@ -95,14 +95,17 @@ await probe({ok: 'TABLE_RESIZE_KEEPS_WIDTHS_OK', body, scenes: [...SCENES.filter
   const pinned = await look();
   fits(pinned, 'narrowed again, with a pinned column');
   await set({plan: {order: -1}});
-  await drag('state', 60);
+  await drag('owner', 60);
   const moved = await look();
   fits(moved, 'the last column moved to the front');
-  want(Math.abs(moved.widths.owner - 120) <= 1 && Math.abs(moved.widths.title - 90) <= 1, 'the columns beside changed their widths', moved);
+  want(Math.abs(moved.widths.owner - 180) <= 1 && Math.abs(moved.widths.state - 140) <= 1 && Math.abs(moved.widths.title - 90) <= 1, 'the columns beside changed their widths', moved);
   await set({owner: {visible: false}});
   fits(await look(), 'a column hidden');
   // Widths kept before the last column gave its room.
-  await set({title: {width: '68px', pinned: false}, owner: {width: '93px', visible: true}, state: {width: '162px'}, plan: {width: '1200px', order: 9}});
+  await set({title: {pinned: false}, owner: {visible: true}, plan: {order: 9}});
+  // Written the way a drag writes them: the browser remembers no others.
+  await page.evaluate(() => { document.getElementById('t').applyColumnResizeWidths('plan', 1200, {title: '68px', owner: '93px', state: '162px'}); });
+  await page.waitForTimeout(600);
   const old = await look();
   await page.reload();
   await ready();

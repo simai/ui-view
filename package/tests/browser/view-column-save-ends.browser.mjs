@@ -42,7 +42,7 @@ const PANEL = 'sf-settings[data-table-settings] .sf-settings-panel:not([hidden])
 await probe({ok: 'VIEW_COLUMN_SAVE_ENDS_OK', body: BODY, scenes: ['reset', 'broken'].flatMap((name) => SCENES.map((scene) => ({...scene, name}))), steps: async ({page, scene, want, press}) => {
   const ready = async () => { await page.locator('#t').getByText('Сайт 1').first().waitFor({state: 'visible', timeout: 20000}); await page.waitForTimeout(600); };
   const hidden = () => page.evaluate(() => { const on = document.getElementById('t').getColumns().filter((one) => one.visible !== false).map((one) => one.key); return ['title', 'domain', 'state'].filter((key) => !on.includes(key)).join(); });
-  const said = () => page.evaluate(() => [...document.querySelectorAll('.sf-notify, sf-notification, [data-sf-notify], .sf-alert')].filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()).filter(Boolean));
+  const said = () => page.evaluate(() => [...document.querySelectorAll('.sf-notifications .sf-toast')].filter((node) => node.getClientRects().length).map((node) => node.textContent.trim()).filter(Boolean));
   const hide = async (key) => { await press(page.locator(`${PANEL} .sf-settings-row-main[data-sf-option="${key}"]`).filter({visible: true})); await page.waitForTimeout(150); };
   await ready();
   await press(page.locator('#t sf-button-icon[icon="settings"] button, #t .sf-table-list-settings button').filter({visible: true}));

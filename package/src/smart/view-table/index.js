@@ -5197,6 +5197,7 @@ class SfTable extends TableElement {
                 checked: String(option?.value) === String(current),
             }));
             const choice = await menuOpen({anchor: cell, entries, label: `${this.text("cellEditLabel")}: ${label}`, size: this.menuSize});
+            this.returnToRow(row, cell);
             if (choice?.id === undefined || choice?.id === null) return null;
             const picked = options[Number(choice.id)];
             if (!picked || String(picked.value) === String(current)) return null;
@@ -5242,6 +5243,7 @@ class SfTable extends TableElement {
             this.closeCellPopover();
             if (apply && changed) this.setCellValue(row, column, draft);
             cell.closest("tr")?.focus?.({preventScroll: true});
+            if (cell.isConnected === false) this.returnToRow(row, cell);
         };
         const draw = () => render(html`<form class="sf-table-cell-editor-form" @submit=${(event) => { event.preventDefault(); finish(true); }}
                 @keydown=${(event) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); finish(false); } }}>
@@ -8972,6 +8974,11 @@ class SfTable extends TableElement {
 
         if (restoreFocus && trigger?.isConnected && typeof trigger.focus === 'function') {
             requestAnimationFrame(() => trigger.focus());
+        } else if (restoreFocus && trigger) {
+            // The window of the columns opened from a head, which their new
+            // order drew anew.
+            const key = trigger.closest?.("th")?.dataset?.key;
+            if (key) this.returnToHead({key, anchor: trigger});
         }
     }
 
@@ -9719,11 +9726,29 @@ class SfTable extends TableElement {
     // opened from. A head drawn anew meanwhile is another element: the focus
     // goes to the one that stands now, unless the person is somewhere already.
     returnToHead({key, anchor}) {
-        if (anchor?.isConnected) return;
-        const active = document.activeElement;
-        if (active && active !== document.body && active !== document.documentElement) return;
-        const stop = this.headStopOf(this.headCellOf(key));
-        if (stop) this.focusHeadStop(stop);
+        this.returnFocus(anchor, () => {
+            const stop = this.headStopOf(this.headCellOf(key));
+            if (stop) this.focusHeadStop(stop);
+        });
+    }
+
+    // The focus back to what stands now in the place of an opener drawn anew
+    // meanwhile. A frame later: the answer of a menu comes while its row still
+    // holds the focus, which then falls to the page.
+    returnFocus(opener, give) {
+        if (opener?.isConnected) return;
+        requestAnimationFrame(() => {
+            const active = document.activeElement;
+            if (active && active !== document.body && active !== document.documentElement) return;
+            give();
+        });
+    }
+
+    // The row a cell was edited in, as it stands now.
+    returnToRow(row, cell) {
+        this.returnFocus(cell, () => {
+            this.querySelector(`tbody tr[data-row-id="${this.escapeColumnKey(this.getRowKey(row))}"]`)?.focus?.({preventScroll: true});
+        });
     }
 
     // A choice of the column menu: the sort goes out as a person's sort
