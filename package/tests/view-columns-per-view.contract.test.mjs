@@ -270,6 +270,27 @@ for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one
   });
 }
 
+for (const [name, kept, own, port] of [
+  ['with a browser record', {v: 1, columnSettings: {b: {visible: false}}, widths: {c: '88px'}}, {a: {}, b: {visible: false}, c: {width: '88px'}}, {}],
+  ['without one', null, {a: {}, b: {}, c: {}}, {}],
+  ['that offers to keep them and sends none', null, {a: {}, b: {}, c: {}}, {capabilities: ['personal-column-settings']}],
+]) {
+  test(`7: another port to a list ${name}: the browser keeps the columns again`, async () => {
+    const page = await open(server({'': {a: {visible: false}}}), kept ? {kept} : {});
+    assert.equal(page.hidden(), 'a');
+    page.host._askPortAgain();
+    page.host.setHostPort({version: '1.18.0', capabilities: ['row-actions'], ...port, raise: async (intent, payload) => ({
+      answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: [], per_page: 20}, columns: KEYS.map((key) => ({key}))}})});
+    await settle();
+    assert.deepEqual(page.own(), own, 'nothing of the old list\'s columns');
+    page.table.patchColumnSettings('a', {width: '90px'});
+    await settle();
+    assert.equal(store.get(RECORD)?.columnSettings?.a?.width, '90px');
+    page.table.storeRememberedWidths({b: '60px'});
+    assert.equal(store.get(RECORD).widths.b, '60px');
+  });
+}
+
 test('5: a save answered after another view opened leaves that view as it is', async () => {
   const page = await open(server({B: {b: {visible: false}}}));
   await page.go('A');

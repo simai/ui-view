@@ -4490,6 +4490,18 @@ class SfTable extends TableElement {
         return this.setColumnSettings(next, "host-columns", false);
     }
 
+    // The list the host kept the columns of is gone, and the one in its place
+    // keeps none: the browser's record is read and written again. Without it
+    // the old list's columns stayed on screen and a change was kept nowhere.
+    _releaseHostColumns() {
+        if (!this._hostColumns) return this;
+        this._hostColumns = false;
+        const key = this.viewPreferenceKey;
+        if (key && this.applyTablePreference(preferences()?.read(key), {render: true})) return this;
+        const host = this.getTableData().columnSettings;
+        return this.setColumnSettings(host && typeof host === "object" && !Array.isArray(host) ? {...host} : {}, "preferences", false);
+    }
+
     emitColumnSettingsChange(reason = "column-settings") {
         if (reason !== "preferences" && this.viewPreferenceKey && !this._hostColumns) {
             this._columnsKept = true;

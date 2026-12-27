@@ -4251,6 +4251,9 @@ class SfDataView extends DataViewElement {
         if (data.view_config && typeof data.view_config === "object") this.viewConfig = copy(data.view_config);
         if (Array.isArray(data.locked)) this.lockedSettings = copy(data.locked);
         this._takeColumnSettings(data.column_settings);
+        // A list given another port (_askPortAgain) whose host names no
+        // columns: they are the browser's again.
+        if (this._columnLayer === null) this.table?._releaseHostColumns?.();
         if (data.echo) {
             const echo = data.echo;
             // filters_chosen is two things: the conditions as chosen (port
