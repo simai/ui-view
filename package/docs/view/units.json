@@ -701,8 +701,8 @@
       "version": "1.46.11",
       "recorded_on": "2026-12-27",
       "change": "patch",
-      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not.",
-      "summary": "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths or the column of the spare room do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width.",
+      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing.",
+      "summary": "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width.",
       "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
     },
     {

@@ -16,6 +16,10 @@
 // - From the first frame that shows rows on they do not move. Only where the
 //   printed answer names no columns of the person may they, once: the host's
 //   answer is the first to say them.
+// - The room changes after the opening: the window made narrower, then a panel's
+//   width taken from the list, each back again. Without widths kept, and with
+//   them, the columns are as in a page opened in that room, and the list does
+//   not scroll sideways where that page does not.
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const EVERY = {title: 217, code: 128, status: 130, kind: 150, date: 120, owner: 140, pages: 160};
@@ -31,7 +35,9 @@ const ORDERS = [
   {name: 'head printed with the widths', head: 'whole', host: 700, font: 400}, {name: 'head printed with the widths, font last', head: 'whole', host: 400, font: 1000},
 ];
 const scenes = [['every', EVERY], ['but the last', BUT_LAST]].flatMap(([set, widths]) => ORDERS.map((order) => ({
-  ...order, order: order.name, name: `${set} kept, ${order.name}`, set, widths, width: 1440, theme: 'light', loads: 2})));
+  ...order, order: order.name, name: `${set} kept, ${order.name}`, set, widths, width: 1440, theme: 'light', loads: 2})))
+  .concat([['none', {}], ['but the last', BUT_LAST], ['every', EVERY]].flatMap(([set, widths]) => [1240, 1100, 900].map((narrow) => (
+    {name: `${set} kept, narrower to ${narrow}`, set, widths, narrow, width: 1440, theme: 'light', loads: 1}))));
 
 const LABELS = {title: 'Название', code: 'Код', status: 'Статус', kind: 'Вид решения', date: 'Дата', owner: 'Ответственный', pages: 'Страницы сайта'};
 const data = (widths) => ({
@@ -80,10 +86,43 @@ const ends = {};
 await probe({ok: 'TABLE_FIRST_WIDTH_OK', body, scenes,
   delay: (path, {font = 0, sheet = 0}) => (/\.woff2?$/u.test(path) ? font : /\/smart\/view-table\/.*\.css$/u.test(path) ? sheet : 0),
   steps: async ({page, scene, want}) => {
-    await page.locator('#t').getByText('номер 3').first().waitFor({state: 'visible', timeout: 20000});
-    await page.waitForFunction(() => window.__answered);
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1500);
+    const ready = async () => {
+      await page.locator('#t').getByText('номер 3').first().waitFor({state: 'visible', timeout: 20000});
+      await page.waitForFunction(() => window.__answered);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(1500);
+    };
+    await ready();
+    if (scene.narrow) {
+      const look = async () => {
+        await page.waitForTimeout(500);
+        return page.evaluate(() => {
+          const box = document.querySelector('#t thead').closest('table').parentElement;
+          return {over: box.scrollWidth - box.clientWidth,
+            widths: Object.fromEntries([...document.querySelectorAll('#t thead th[data-key]')].map((head) => [head.dataset.key, Math.round(head.getBoundingClientRect().width * 10) / 10]))};
+        });
+      };
+      const same = (now, then, what) => want(Math.abs(now.over - then.over) <= 1
+        && Object.keys(then.widths).every((key) => Math.abs(now.widths[key] - then.widths[key]) <= 0.5), what, {now, then});
+      const window_ = (width) => page.setViewportSize({width, height: 900});
+      const dock = (width) => page.evaluate((one) => { document.querySelector('main').style.paddingInlineEnd = one; }, width ? `${width}px` : '');
+      const wide = await look();
+      await window_(scene.narrow);
+      const narrower = await look();
+      await window_(1440);
+      same(await look(), wide, 'the window narrower and wide again: other widths than before');
+      await dock(1440 - scene.narrow);
+      const docked = await look();
+      await dock(0);
+      same(await look(), wide, 'the panel docked and closed: other widths than before');
+      await window_(scene.narrow);
+      await page.reload();
+      await ready();
+      const opened = await look();
+      same(narrower, opened, 'the window made narrower: not as a page opened so');
+      same(docked, opened, 'a panel docked: not as a page opened in that room');
+      return;
+    }
     const frames = await page.evaluate(() => window.__frames);
     const keys = Object.keys(scene.widths);
     const kept = (widths) => Object.fromEntries(keys.map((key) => [key, widths[key]]));

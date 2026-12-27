@@ -59,7 +59,8 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   page. They came out by what came first, the rows, the host's `column_settings` or the
   font: in 1.29.1 the least width of the table was counted from the content of the columns
   and not from the widths kept (repaired in 1.46.9), and where every column has a width
-  the system columns were counted with their share of the spare room.
+  the system columns were counted with their share of the spare room. A list whose room
+  alone changes is measured as one opened in that room.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 

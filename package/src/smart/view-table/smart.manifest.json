@@ -3312,7 +3312,7 @@
         "from": "1.46.9",
         "to": "1.46.11",
         "changes": [
-          "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths or the column of the spare room do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width."
+          "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width."
         ]
       }
     ]
@@ -3323,7 +3323,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "cc497d447c670a15c022fae4ae460f502936cdf29278ee1f16ae7be1b62aef47"
+        "sha256": "6a5bd3329bd4cbaaa978d527f293d9aeac736c9aa36b80b1d2d5b457c515268b"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

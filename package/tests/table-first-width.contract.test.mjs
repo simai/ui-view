@@ -35,6 +35,7 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
     longTextFloor: () => 40, leastContentWidths: () => new Map(keys.map((key) => [key, 40])), getColumnResizeLimits: () => ({minWidth: 24, maxWidth: Infinity})});
   const [cols, drawn, vars, cells] = [new Map(), new Map(), new Map(), new Map()];
   let measuring = false;
+  let writes = 0;
   const shown = () => one.getColumns().map(({key}) => key);
   const sum = (values) => Object.values(values).reduce((all, value) => all + value, 0);
   const layout = () => {
@@ -52,11 +53,11 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
       ? given[key] + (open.includes(key) ? left / open.length : 0) : given[key] * (1 + left / sum(given))]));
   };
   const cell = (key) => cells.get(key) ?? cells.set(key, {dataset: {key}, getBoundingClientRect: () => ({width: layout()[key]})}).get(key);
-  const col = (key) => ({dataset: {key}, getAttribute: () => cols.get(key) ?? null, setAttribute: (_name, text) => cols.set(key, text), removeAttribute: () => cols.delete(key)});
+  const col = (key) => ({dataset: {key}, getAttribute: () => cols.get(key) ?? null, setAttribute: (_name, text) => { writes += 1; cols.set(key, text); }, removeAttribute: () => cols.delete(key)});
   one.refs.table.value = Object.setPrototypeOf({
     isConnected: true, parentElement: {clientWidth: box},
     classList: {add: () => { measuring = true; }, remove: () => { measuring = false; }, toggle() {}},
-    style: {getPropertyValue: (name) => vars.get(name) ?? '', setProperty: (name, value) => vars.set(name, value), removeProperty: (name) => vars.delete(name)},
+    style: {getPropertyValue: (name) => vars.get(name) ?? '', setProperty: (name, value) => { if (name === LEAST) writes += 1; vars.set(name, value); }, removeProperty: (name) => vars.delete(name)},
     getBoundingClientRect: () => ({height: 100, width: sum(layout())}),
     querySelector: (selector) => (selector === 'tbody tr td' && told === answered ? {} : null),
     querySelectorAll: (selector) => (selector.startsWith('thead') ? shown().map(cell) : selector.includes('colgroup') ? shown().map(col) : []),
@@ -74,8 +75,10 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
   };
   const measure = () => {
     one._fitCache = null;
-    if (one.measureContentWidths()) one.applyColumnWidths();
+    const changed = one.measureContentWidths();
+    if (changed) one.applyColumnWidths();
     one._fitCache = null;
+    return changed;
   };
   let rows = false;
   const come = {
@@ -83,17 +86,22 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
     // The head the page is printed with: its columns, no rows yet.
     page: () => { render(); measure(); },
     rows: () => { rows = true; told = answered; render(); measure(); },
+    // The table is drawn anew at another width: the window, a panel docked beside it.
+    room: (to) => { box = one.refs.table.value.parentElement.clientWidth = one.refs.scroll.value.clientWidth = to; render(); measure(); },
     font: () => { natural = {...natural, ...font}; if (rows) measure(); },
   };
   return {
-    come: (what) => { come[what](); return Object.fromEntries(Object.entries(layout()).map(([key, width]) => [key, Math.round(width * 100) / 100])); },
+    come: (what, to) => { come[what](to); return Object.fromEntries(Object.entries(layout()).map(([key, width]) => [key, Math.round(width * 100) / 100])); },
     least: () => vars.get(LEAST),
+    // Whether one more measuring finds anything new, and what was written so far.
+    again: measure,
+    writes: () => writes,
   };
 }
 
 const ORDERS = [['layer', 'rows', 'font'], ['layer', 'font', 'rows'], ['font', 'layer', 'rows'], ['font', 'rows', 'layer'], ['rows', 'layer', 'font'], ['rows', 'font', 'layer']];
 const kept = (widths) => Object.fromEntries(Object.entries(widths).map(([key, width]) => [key, {width}]));
-const ends = (page) => ORDERS.map((order) => { const one = opening(page); const widths = order.map(one.come).at(-1); return {widths, least: one.least()}; });
+const ends = (page) => ORDERS.map((order) => { const one = opening(page); const widths = order.map((what) => one.come(what)).at(-1); return {widths, least: one.least()}; });
 
 const CONTENT = {title: 320, code: 160, status: 150, kind: 220, date: 160, owner: 240, pages: 320};
 const FONT = {title: 319, code: 163};
@@ -119,7 +127,7 @@ test('the page prints the columns without the widths kept, with them, or not at 
   for (const box of [900, 1112, 1400]) {
     const all = [null, plain, columns].flatMap((page) => ORDERS.map((order) => {
       const one = opening({content, layer, box, font: {title: 318, code: 194}, columns, page});
-      return {widths: ['page', ...order].map(one.come).at(-1), least: one.least()};
+      return {widths: ['page', ...order].map((what) => one.come(what)).at(-1), least: one.least()};
     }));
     for (const one of all) assert.deepEqual(one, all[0], `${box}`);
     assert.deepEqual(Object.keys(all[0].widths), ['settings', 'title', 'code', 'version', 'status', 'modules', 'author']);
@@ -147,6 +155,46 @@ test('any columns, widths and box: the order of events does not matter', () => {
     const [first, ...others] = ends(page);
     for (const [at, other] of others.entries()) assert.deepEqual(other, first, `${ORDERS[at + 1]}: ${JSON.stringify(page)}`);
   }
+});
+
+// Desk B1, 2026-12-27: the columns were fitted to a narrower room and the least
+// width of the table was not, so the list scrolled sideways for nothing.
+for (const [set, share] of [['none', () => false], ['some', (next) => next(2)], ['every', () => true]]) {
+  test(`the room changes alone, ${set} kept: narrower, wider, a panel docked and closed, as if opened so`, () => {
+    let seed = 17;
+    const next = (below) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % below; };
+    for (let round = 0; round < 300; round += 1) {
+      const keys = ['a', 'b', 'c', 'd', 'e', 'f'].slice(0, 2 + next(5));
+      const content = Object.fromEntries(keys.map((key) => [key, 60 + next(260)]));
+      const layer = kept(Object.fromEntries(keys.filter(() => share(next)).map((key) => [key, `${60 + next(300)}px`])));
+      const [narrow, wide] = [400 + next(1100), 400 + next(1100)].sort((a, b) => a - b);
+      const fresh = (box) => { const page = opening({content, layer, box}); page.come('layer'); return {widths: page.come('rows'), least: page.least()}; };
+      const page = opening({content, layer, box: wide});
+      page.come('layer');
+      page.come('rows');
+      for (const box of [narrow, wide, narrow, wide - 360, wide].filter((one) => one >= 300)) {
+        assert.deepEqual({widths: page.come('room', box), least: page.least()}, fresh(box), `${box}: ${JSON.stringify({content, layer, narrow, wide})}`);
+        assert.equal(page.again(), false, 'measured once more it finds nothing new, so nothing goes round');
+      }
+    }
+  });
+}
+
+test('a window dragged writes nothing while nothing changes, and settles', () => {
+  const page = opening({content: {title: 200, code: 120, status: 100}, layer: {}, box: 1400});
+  page.come('layer');
+  page.come('rows');
+  const before = page.writes();
+  for (let box = 1399; box >= 700; box -= 1) page.come('room', box);
+  assert.equal(page.writes(), before);
+  // Where the columns have to give way every step has a width of its own.
+  const tight = opening({content: {title: 320, code: 300, status: 280}, layer: {}, box: 900});
+  tight.come('layer');
+  tight.come('rows');
+  tight.come('room', 800);
+  const settled = tight.writes();
+  tight.come('room', 800);
+  assert.deepEqual([tight.writes(), tight.again()], [settled, false]);
 });
 
 test('the version: sf-view-table 1.46.11 (patch), journalled', () => {

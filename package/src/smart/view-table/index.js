@@ -3503,8 +3503,10 @@ class SfTable extends TableElement {
         }
         // The person's widths came or went and the sum is the same: the columns
         // are written all the same, since a render leaves alone a width that is
-        // the one it drew itself, whatever was written over it since.
-        const sizes = JSON.stringify([[...personal], this.spareRoomColumnKey()]);
+        // the one it drew itself, whatever was written over it since. So does the
+        // room alone (the window, a panel docked beside the list): the columns
+        // are fitted to it, and so is the least width of the table.
+        const sizes = JSON.stringify([[...personal], this.spareRoomColumnKey(), box]);
         const contentChanged = content !== (this._contentInlineSize ?? 0) || sizes !== this._measuredSizes
             || systemInlineSize !== this._systemInlineSize;
         this._measuredSizes = sizes;
@@ -3701,8 +3703,10 @@ class SfTable extends TableElement {
         // A column given less than its content holds its values on one line
         // with an ellipsis (default.css).
         this.toggleAttribute('data-sf-columns-fitted', Boolean(this._fittedInlineSize));
-        if (this.hasContentWidths && least) table.style.setProperty('--sf-table--content-inline-size', `${least}px`);
-        else table.style.removeProperty('--sf-table--content-inline-size');
+        // Written only when it is another: a window dragged comes here every frame.
+        if (this.hasContentWidths && least) {
+            if (table.style.getPropertyValue('--sf-table--content-inline-size') !== `${least}px`) table.style.setProperty('--sf-table--content-inline-size', `${least}px`);
+        } else table.style.removeProperty('--sf-table--content-inline-size');
     }
 
     // The host's declared widths are where it would like its columns, not a
