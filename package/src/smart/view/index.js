@@ -6096,9 +6096,16 @@ class SfDataView extends DataViewElement {
         this.table?.forgetColumnSettings?.();
         // The layer may have moved on since the list was read (each change of
         // a column does it): empty is empty whatever it held, so the current
-        // revision the conflict named is used once, without a word.
+        // revision the conflict named is used once, without a word. Sent the
+        // second time is what the table holds by then: nothing, or the change
+        // made since the press, which an empty layer wrote over in silence
+        // (desk D8). Another view opened meanwhile is not reset: it is said.
+        const scope = this._columnScope;
         let answer = await this.saveColumnSettings({}, {quiet: "conflict"});
-        if (answer?.answer === "conflict") answer = await this.saveColumnSettings({}, {});
+        if (answer?.answer === "conflict") {
+            if (scope === this._columnScope) answer = await this.saveColumnSettings(this.table?.getColumnSettings?.() ?? {}, {});
+            else this._showAnswer("settings.save_personal", answer);
+        }
         if (answer?.answer === "applied" && !Array.isArray(answer.data?.columns)) this.refresh("settings-reset");
         return answer;
     }

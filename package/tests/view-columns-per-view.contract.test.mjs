@@ -391,6 +391,49 @@ test('7: «Сбросить» in a view empties that view\'s layer and brings no
   assert.equal(page.hidden(), 'b');
 });
 
+// Desk D8: the second try of a reset came after an edit made meanwhile.
+for (const [name, options] of [['named by its number', {}], ['named with the columns', {conflict: named}]]) {
+  for (const before of [false, true]) {
+    test(`7: «Сбросить» that meets a conflict keeps an edit made right after it: ${name}${before ? ', a save on its way before it' : ''}`, async () => {
+      const page = await open(server({'': {a: {visible: false}}}), options);
+      page.hold('settings.save_personal');
+      if (before) await page.edit('c', {order: 3});
+      page.layers[''] = {revision: before ? 8 : 7, columns: {a: {visible: false}, c: {width: '300px'}}};
+      page.table.resetColumnSettings();
+      await settle();
+      await page.edit('b', {visible: false});
+      page.hold(null);
+      await page.release();
+      assert.equal(page.hidden(), 'b');
+      assert.deepEqual(page.layers[''].columns, {b: {visible: false}});
+    });
+  }
+}
+
+test('7: «Сбросить» that meets a conflict alone empties the layer, without a word', async () => {
+  const page = await open(server({'': {a: {visible: false}}}));
+  page.layers[''].revision = 7;
+  page.table.resetColumnSettings();
+  await settle();
+  assert.deepEqual(page.layers[''], {revision: 8, columns: {}});
+  assert.deepEqual(page.said, []);
+});
+
+test('7: «Сбросить» that meets a conflict after another view opened does not touch that view, and is told of', async () => {
+  const page = await open(server({A: {a: {visible: false}}, B: {b: {visible: false}}}));
+  await page.go('A');
+  page.layers.A.revision = 7;
+  page.hold('settings.save_personal');
+  page.table.resetColumnSettings();
+  await settle();
+  page.hold(null);
+  await page.go('B');
+  await page.release();
+  assert.deepEqual(page.layers.B, {revision: 1, columns: {b: {visible: false}}});
+  assert.equal(page.hidden(), 'b');
+  assert.equal(page.said.length, 1);
+});
+
 // The list head's setting table.columns, not saved yet (R19). «Вид» offers no
 // row for it since view round 14 (_lookItems): the column window saves at once.
 // What is held here is the head's own code for it, over the host's columns.
