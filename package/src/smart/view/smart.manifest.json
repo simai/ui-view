@@ -2362,7 +2362,7 @@
         "from": "1.56.2",
         "to": "1.56.3",
         "changes": [
-          "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
+          "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView; js/head.js placeChanges, viewChanged, saveLevel, _saveOpenView, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
         ]
       }
     ]
@@ -2373,7 +2373,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "67af79fbb58c25a89e08313c5de2e2d85856919d9e0bddf85550c489ef8a5403"
+        "sha256": "081fae02e6ee640943f6527d2f5bcc726dd78ef947cdb113bc1afc7e61c63788"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2381,7 +2381,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "0c1ab998375a38d043f949b0528e0ddd6d4f8687fa2d161438dd63514e8b5680"
+        "sha256": "c9df43129c7b9e854ecd2bef5c6c3d139261f2efb5ebea66d99cba58f475edde"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

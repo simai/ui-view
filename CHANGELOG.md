@@ -26,6 +26,10 @@ Repairs reported by Larena, over the round below. A host changes nothing.
     of such a search are not reordered by hand.
   - An order or a page size pressed in the open view is a change of it: «Сохранить» writes
     it, «Сбросить изменения» brings back what was. Conditions and the search are not (C414).
+  - A changed system view is saved with «Сохранить как моё», as a personal view with a name;
+    «Сохранить» wrote over it and the host refused.
+  - A view written over keeps the roles, layout and query fields the host holds of it; a
+    personal save emptied its roles.
   - A personal view whose filter fields or kind changed can be saved, at every width.
   - What was changed and not saved in one view no longer goes over to a view opened by a
     page or by the table's picker.
