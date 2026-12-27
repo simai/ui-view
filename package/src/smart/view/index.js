@@ -4110,6 +4110,7 @@ class SfDataView extends DataViewElement {
         // are not dimmed under a loader while it goes (that state, and its
         // end, each drew the whole table again).
         const before = this.query;
+        this._leaveSettingsFor(patch);
         // The page the list goes back to if the next one does not come.
         if (reason === "show-more" && !(this.continuing && this.pending !== null)) this._pageBefore = before.page;
         this._quietQuery = Object.hasOwn(patch, "filters_chosen") && (Number(before.page) || 1) === 1
@@ -5586,6 +5587,7 @@ class SfDataView extends DataViewElement {
     // picker goes back to that one, and «Сохранить» writes into it.
     async _openTemplate(detail) {
         const key = String(detail.key ?? "");
+        this._leaveSettings();
         if (this._tableOpening == null) this._shownView ??= this.table?._leftTemplateKey ?? null;
         this._tableOpening = key;
         this._keepView(detail.key);
@@ -5603,12 +5605,29 @@ class SfDataView extends DataViewElement {
         this._forgetView(key);
         return this._raise("view.delete", {key});
     }
+    // The settings changed in the list head and not saved belong to the view
+    // being left, whoever opens another: the head's menu, the table's picker, a
+    // page (openView, a query that names a view). They are dropped as the menu
+    // does it (ListHead _dropPending); kept, they were laid over the view
+    // opened and written into it with its next change (desk D4b, 2026-12-27).
+    _leaveSettings() {
+        if (this._head?._dropPending?.()) this._head.render?.();
+    }
+
+    // The same where the view is asked for by the query: only another one.
+    _leaveSettingsFor(query) {
+        const key = viewId(query);
+        const open = this._head?.currentView?.key;
+        if (key !== "" && open != null && key !== String(open)) this._leaveSettings();
+    }
+
     // Which view was opened, so its own settings can be put back when the
     // answer arrives: the fields the filter was showing are saved with it.
     // Where the host keeps the person's layer (port 1.16.0) the view opened
     // goes to it (preferences.save {view}), so the next visit opens it again;
     // the browser keeps it too (_keepView), for a host with no such layer.
     openView(key) {
+        this._leaveSettings();
         this._openedView = key;
         this._keepView(key);
         if (this.personalLayer && key != null && String(this._personalLayer.view ?? "") !== String(key)) {

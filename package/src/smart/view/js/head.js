@@ -2440,10 +2440,12 @@ export class ListHead {
 
     // After a conflict the settings changed here still wait for «Сохранить»,
     // so it can be pressed again.
+    // Not once the view was left or reset meanwhile (_dropPending).
     _keepPending(pending, view, writing) {
+        const drops = this._drops;
         Promise.resolve(writing).then((answer) => {
             if (answer?.answer !== "conflict") return;
-            if (pending && !this._settings && String(this.currentView?.key) === String(view.key)) this._settings = pending;
+            if (pending && drops === this._drops && !this._settings && String(this.currentView?.key) === String(view.key)) this._settings = pending;
             this.render();
         });
     }
@@ -2652,6 +2654,7 @@ export class ListHead {
         const had = Boolean(this._settings || this._baseline);
         this._settings = null;
         this._baseline = null;
+        this._drops = (this._drops ?? 0) + 1;
         this.view.table?.clearPendingView?.();
         for (const [kind, entry] of Object.entries(baseline)) {
             for (const [key, value] of Object.entries(entry)) {

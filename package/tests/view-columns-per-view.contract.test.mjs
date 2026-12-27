@@ -404,6 +404,53 @@ test('8: columns chosen in the head and not saved stay over the next answer, in 
   assert.deepEqual(page.layers.A, {revision: 1, columns: {}});
 });
 
+// A page and the table's own picker open a view past the head's menu (desk D4b).
+for (const [name, way] of [
+  ['openView() of a page', (page) => page.host.openView('B')],
+  ['the table\'s picker', (page) => page.host._openTemplate({key: 'B'})],
+]) {
+  test(`8: columns chosen in view A and not saved are left with it: ${name}`, async () => {
+    const page = await openWithHead(server({B: {b: {visible: false}}}));
+    page.head._applySetting('table', 'columns', ['b', 'c']);
+    assert.equal(page.hidden(), 'a');
+    way(page);
+    await settle();
+    assert.equal(page.hidden(), 'b');
+    assert.equal(page.head._settings, null);
+    assert.equal(page.sent.length, 0, 'the choice is written nowhere');
+    await page.edit('c', {width: '90px'});
+    assert.deepEqual(page.sent, [{view: 'B', revision: 1, columns: {b: {visible: false}, c: {width: '90px'}}}]);
+    assert.deepEqual(page.layers.A, {revision: 1, columns: {}});
+  });
+}
+
+test('8: a query that names another view leaves the choice too; one that names the same or none does not', async () => {
+  const page = await openWithHead(server());
+  page.head._applySetting('table', 'columns', ['b', 'c']);
+  for (const patch of [{search: 'x'}, {view: {id: 'A', type: 'table'}}]) {
+    page.host.changeQuery(patch);
+    await settle();
+    assert.equal(page.hidden(), 'a');
+  }
+  page.host.changeQuery({view: {id: 'B', type: 'table'}});
+  assert.equal(page.head._settings, null);
+  assert.equal(page.hidden(), '');
+  assert.equal(page.sent.length, 0);
+});
+
+test('8: a save of view A that meets a conflict does not bring the choice back over view B', async () => {
+  const page = await openWithHead(server());
+  page.head._applySetting('table', 'columns', ['b', 'c']);
+  const pending = page.head._settings;
+  let answer;
+  page.head._keepPending(pending, {key: 'A'}, new Promise((done) => { answer = done; }));
+  page.head._settings = null;
+  page.host.openView('B');
+  answer({answer: 'conflict'});
+  await settle();
+  assert.equal(page.head._settings, null);
+});
+
 test('8: «Сбросить изменения» drops the unsaved choice, for the next answer too', async () => {
   const page = await openWithHead(server({A: {c: {visible: false}}}));
   page.head._applySetting('table', 'columns', ['b']);
