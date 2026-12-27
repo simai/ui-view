@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {tableClass} from './fixtures/class-harness.mjs';
 import {connect, DataView, json, tick} from './fixtures/view-harness.mjs';
@@ -268,6 +269,54 @@ test('7: «Сбросить» in a view empties that view\'s layer and brings no
   assert.deepEqual(store.get(RECORD), kept);
   await page.go('');
   assert.equal(page.hidden(), 'b');
+});
+
+// The list head's setting table.columns, not saved yet (R19). «Вид» offers no
+// row for it since view round 14 (_lookItems): the column window saves at once.
+// What is held here is the head's own code for it, over the host's columns.
+const headSource = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
+async function openWithHead(layers) {
+  const page = await open(layers);
+  const head = new ListHead(page.host, {text: (key) => key, raise: (intent, payload) => page.host._raise(intent, payload)});
+  head.render = () => {};
+  page.host._syncHead = () => {};
+  page.host.setAttribute('head', 'list');
+  page.host._head = head;
+  const pick = async (key) => { head._openSavedView(key); await settle(); };
+  await pick('A');
+  return {...page, head, pick};
+}
+
+test('8: columns chosen in the head and not saved stay over the next answer, in their view alone', async () => {
+  const page = await openWithHead(server({B: {b: {visible: false}}}));
+  page.head._applySetting('table', 'columns', ['b', 'c']);
+  assert.equal(page.hidden(), 'a');
+  await page.host.refresh('retry');
+  await settle();
+  assert.equal(page.hidden(), 'a', 'the answer\'s columns do not take the choice away');
+  await page.pick('B');
+  assert.equal(page.hidden(), 'b');
+  assert.equal(page.sent.length, 0, 'the choice is written nowhere');
+  await page.edit('c', {width: '90px'});
+  assert.deepEqual(page.sent, [{view: 'B', revision: 1, columns: {b: {visible: false}, c: {width: '90px'}}}]);
+  await page.pick('A');
+  assert.equal(page.hidden(), '');
+  assert.deepEqual(page.layers.A, {revision: 1, columns: {}});
+});
+
+test('8: «Сбросить изменения» drops the unsaved choice, for the next answer too', async () => {
+  const page = await openWithHead(server({A: {c: {visible: false}}}));
+  page.head._applySetting('table', 'columns', ['b']);
+  assert.equal(page.hidden(), 'a,c');
+  page.head._resetView();
+  await settle();
+  assert.equal(page.hidden(), 'c');
+  await page.host.refresh('retry');
+  await settle();
+  assert.equal(page.hidden(), 'c');
+  assert.equal(page.sent.length, 0);
+  assert.deepEqual(page.layers.A, {revision: 1, columns: {c: {visible: false}}});
 });
 
 test('the versions: sf-view 1.56.2 and sf-view-table 1.46.8 (patch), journalled', () => {
