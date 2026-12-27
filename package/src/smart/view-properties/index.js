@@ -3195,8 +3195,8 @@ class SfPropertyView extends PropertyViewElement {
     // The way out of unsaved entries asks first (C159 (6)); since C462 with
     // two answers: "save" saves and goes on once the save applies (a
     // refusal, a conflict or the host's confirmation keeps the entries
-    // where they are), "discard" drops them and goes on; "stay" (Esc) keeps
-    // editing. true and false are read as "discard" and "stay", the answers
+    // where they are), "discard" drops them and goes on; "stay" (Esc, the
+    // cross) keeps editing. true and false are read as "discard" and "stay", the answers
     // of the sf-confirm this question was before.
     async answerLeave(answer) {
         const ask = this.leaveAsk;
@@ -3226,6 +3226,8 @@ class SfPropertyView extends PropertyViewElement {
             }
             this._dropEntries();
         } else {
+            // The question goes with the focus in it: back to the Save that stays.
+            this._focusSwitchAfterRender = {save: this.editing && !this.openAll ? this.editing.group : null};
             this.requestComponentUpdate("leave");
             return null;
         }
@@ -5042,7 +5044,8 @@ class SfPropertyView extends PropertyViewElement {
     // one once the save applies (a refusal, a conflict or a host's
     // confirmation keeps the edit where it is); "discard" («Отмена») drops
     // the entries as Cancel does -- the same sf-view-properties-cancel event
-    // -- and opens it; "cancel" (Esc only, no button) keeps editing.
+    // -- and opens it; "cancel" (Esc or the cross, no
+    // third answer) keeps editing.
     async answerSwitch(answer) {
         const ask = this.switchAsk;
         this.switchAsk = null;

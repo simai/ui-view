@@ -1277,17 +1277,35 @@ function renderReasonButton(context) {
     ></sf-button></span>`;
 }
 
+// The line of a question over unsaved entries: its words and the cross at the
+// end, the SIMAI Framework's close as the panel's head draws it. To stay is Esc
+// or the cross (C464), never a third answer: a phone has no Esc. Named by the
+// word itself, not by the page's close-label, which names the card's close.
+function renderAskLine(context, question, action, stay) {
+    return html`
+        <div class="sf-property-view-switch-line">
+            <p class="sf-property-view-switch-question" aria-hidden="true">${question}</p>
+            <sf-button-close
+                    size="1/2"
+                    aria-label=${context.word('closeLabel')}
+                    data-action=${action}
+                    @click=${stay}
+            ></sf-button-close>
+        </div>
+    `;
+}
+
 // «Изменить» of another group over unsaved entries: the edited group asks in
 // place of its bar, where its Save stood. Owner decision C462 (2026-12-08,
 // with its detail in C464): «Сохранить изменения?» without the block's name
 // and two answers only, never a third -- «Сохранить» saves and «Отмена»
-// drops the entries, and both go on to the group asked for; Esc stays where
-// it is. It replaces the three answers of view round 32, item 4. The look of
+// drops the entries, and both go on to the group asked for; Esc and the
+// cross stay where it is. It replaces the three answers of view round 32, item 4. The look of
 // the card's inline question (sf-confirm appearance="inline", C166): a
 // quiet plate, the question, the answers at the start; sf-confirm's own
 // decline stays put, so the two are drawn here with the Framework's
 // buttons. The focus comes to Save when it is asked and goes back to the
-// pressed «Изменить» on Esc.
+// pressed «Изменить» on Esc and the cross.
 function renderSwitchAsk(context) {
     return html`
         <section class="sf-property-view-switch" role="group" aria-label=${context.switchQuestion} data-switching="true"
@@ -1298,7 +1316,7 @@ function renderSwitchAsk(context) {
                      event.stopPropagation();
                      context.component.answerSwitch('cancel');
                  }}>
-            <p class="sf-property-view-switch-question" aria-hidden="true">${context.switchQuestion}</p>
+            ${renderAskLine(context, context.switchQuestion, 'switch-stay', () => context.component.answerSwitch('cancel'))}
             <div class="sf-property-view-switch-actions">
                 <sf-button
                         appearance="default"
@@ -1394,7 +1412,7 @@ function renderOpenAllBar(context) {
 // (C159 (6)), in the foot. Owner decision C462 (2026-12-08, detail in C464):
 // the same two answers as everywhere in the family, no block name and never
 // a third -- «Сохранить» saves and then closes (or steps), «Отмена» drops
-// the entries and closes (or steps); Esc stays. Drawn as the switch's
+// the entries and closes (or steps); Esc and the cross stay. Drawn as the switch's
 // question, with the Framework's buttons, the look of sf-confirm inline.
 function renderLeaveAsk(context) {
     const question = context.word('switchUnsavedPlainText');
@@ -1407,7 +1425,7 @@ function renderLeaveAsk(context) {
                          event.stopPropagation();
                          context.component.answerLeave('stay');
                      }}>
-                <p class="sf-property-view-switch-question" aria-hidden="true">${question}</p>
+                ${renderAskLine(context, question, 'leave-stay', () => context.component.answerLeave('stay'))}
                 <div class="sf-property-view-switch-actions">
                     <sf-button
                             appearance="default"

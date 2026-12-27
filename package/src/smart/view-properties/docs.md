@@ -449,8 +449,8 @@ Probe: `tests/browser/save-asks-fields.browser.mjs`.
   «Сохранить» saves the group and opens the other one once the save applies
   (a refusal, a conflict or the host's confirmation keeps the edit where it
   is); «Отмена» drops the entries with the group's `cancel` event (`scope:
-  "group"`) and opens the other group. To stay is Esc: it keeps editing and
-  gives the focus back to the pressed «Изменить». The question takes the
+  "group"`) and opens the other group. To stay is Esc or the cross at the question's end (the cross since
+  1.47.2): it keeps editing and gives the focus back to the pressed «Изменить». The question takes the
   focus on «Сохранить»; after a save that did not apply (a conflict, the host
   unavailable, its confirmation declined) the focus is on the «Сохранить» of
   the group still edited. The question spans its group in the card's own
@@ -459,7 +459,7 @@ Probe: `tests/browser/save-asks-fields.browser.mjs`.
   pressed in another section, the section of the edited group opens with it, and
   either answer opens the section of the group asked for; after Esc the focus is
   on the edited group's «Сохранить». `answerSwitch("save" | "discard" | "cancel")` answers
-  it from a script («Отмена» is `discard`; `cancel` is Esc). The SIMAI
+  it from a script («Отмена» is `discard`; `cancel` is Esc or the cross). The SIMAI
   Framework `sf-confirm`'s «no» stays put, so the two answers are the card's
   own markup in the inline question's look (C166). 1.37.0 asked «Сохранить
   изменения в «Доставка»?» with «Сохранить», «Не сохранять» and «Отмена»
@@ -835,7 +835,8 @@ with the family's one question (owner decision C462, detail in C464):
 «Сохранить» saves and then raises the event with `asked: true` (a save that
 does not apply — a refusal, a conflict, the host's confirmation — keeps the
 panel and the entries); «Отмена» drops the entries and raises it, with
-`asked: true` and nothing unsaved. Esc on the question stays. A host that
+`asked: true` and nothing unsaved. Esc on the question, or its cross (since 1.47.2), stays, and the focus goes back to
+the «Сохранить» of what is edited. A host that
 asked itself before does not ask again. Stepping to another record asks the
 same way and steps after either answer. Arranging the view («Настроить вид», the
 view's name in «⋯», `startConfiguringView()`) asks the same way since 1.47.1 — it

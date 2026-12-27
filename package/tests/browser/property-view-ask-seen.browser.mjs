@@ -90,7 +90,7 @@ const state = (page) => page.evaluate(() => {
     ask: ask ? {
       in: ask.closest('[data-group]')?.dataset.group ?? 'foot',
       text: ask.querySelector('.sf-property-view-switch-question')?.textContent.trim(),
-      answers: [...ask.querySelectorAll('[data-action]')].map((node) => (node.querySelector('button') ?? node).textContent.trim()).join('|'),
+      answers: [...ask.querySelectorAll('.sf-property-view-switch-actions [data-action]')].map((node) => (node.querySelector('button') ?? node).textContent.trim()).join('|'),
       seen: rect.top >= -1 && rect.left >= -1 && rect.bottom <= innerHeight + 1 && rect.right <= innerWidth + 1,
     } : null,
     focus: active?.closest?.('[data-action]')?.dataset.action ?? (active?.closest?.('.sf-form-submit') ? 'save' : null),

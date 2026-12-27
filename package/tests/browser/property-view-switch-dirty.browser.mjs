@@ -118,7 +118,7 @@ const state = (page) => page.evaluate(() => {
   const box = (node) => { const rect = node?.getBoundingClientRect(); return rect ? {left: Math.round(rect.left), right: Math.round(rect.right), top: Math.round(rect.top), bottom: Math.round(rect.bottom)} : null; };
   let active = document.activeElement;
   while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-  const buttons = ask ? [...ask.querySelectorAll('[data-action]')].map((host) => {
+  const buttons = ask ? [...ask.querySelectorAll('.sf-property-view-switch-actions [data-action]')].map((host) => {
     const button = host.localName === 'button' ? host : host.querySelector('button');
     return {action: host.dataset.action, text: button?.textContent.trim(), box: box(button)};
   }) : [];
@@ -206,6 +206,16 @@ try {
       want(!entry.escaped.ask && entry.escaped.editing.join() === 'delivery' && entry.escaped.address === 'Москва, Тверская 1 ЧЕРНОВИК'
         && entry.escaped.panelOpen && entry.escaped.cancel.length === 0 && entry.escaped.saves.length === 0, `Esc keeps the edit and the text, sends nothing: ${JSON.stringify(entry.escaped)}`);
       want(entry.escaped.focus.action === 'edit' && entry.escaped.focus.group === 'payment', `the focus back on the pressed Edit: ${JSON.stringify(entry.escaped.focus)}`);
+
+      // The cross stays as Esc does: a phone has no Esc.
+      await press(page, edit('payment'), phone);
+      await until(page, () => document.querySelector('[data-switching]'));
+      await press(page, visible(page, '[data-switching] :is([data-action="switch-stay"] button, button[data-action="switch-stay"])'), phone);
+      await until(page, () => !document.querySelector('[data-switching]'));
+      await page.waitForTimeout(300);
+      entry.crossed = {editing: await editing(page), ...(await state(page))};
+      want(!entry.crossed.ask && entry.crossed.editing.join() === 'delivery' && entry.crossed.address === 'Москва, Тверская 1 ЧЕРНОВИК'
+        && entry.crossed.cancel.length === 0 && entry.crossed.saves.length === 0 && entry.crossed.focus.action === 'edit', `the cross keeps the edit and the text, sends nothing: ${JSON.stringify(entry.crossed)}`);
 
       // Keyboard: Tab to «Отмена», Enter.
       await press(page, edit('payment'), phone);
@@ -332,7 +342,7 @@ try {
       inner: round(group.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd)),
       box: box(ask), actions: box(actions), gap: [getComputedStyle(actions).columnGap, getComputedStyle(actions).rowGap],
       questionLines: lines(question),
-      buttons: [...ask.querySelectorAll('[data-action]')].map((host) => {
+      buttons: [...ask.querySelectorAll('.sf-property-view-switch-actions [data-action]')].map((host) => {
         const button = host.localName === 'button' ? host : host.querySelector('button');
         return {action: host.dataset.action, ...box(button), lines: lines(button)};
       }),
