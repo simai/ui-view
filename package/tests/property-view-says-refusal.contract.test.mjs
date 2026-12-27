@@ -135,6 +135,71 @@ test('an event the host does not move: the calendar\'s words for the code, never
   for (const reason of CODES) assert.equal(await move({answer: 'refused', reason}), 'Сюда нельзя', reason);
 });
 
+// The person said no to the host's own question: no failure (as of a delete before).
+for (const answer of ['refused', 'unavailable']) {
+  const cancelled = {answer, reason: 'cancelled'};
+  for (const [what, run] of [['a reference', open], ['a group', read]]) test(`${what} ${answer}, cancelled: silent, the host's words are said`, async () => {
+    const {one, said, got} = await cardOf(() => cancelled, run);
+    assert.deepEqual([said, one.getAttribute('data-state'), got.answer], [[], 'ready', answer]);
+    assert.deepEqual((await cardOf(() => ({...cancelled, message: WORDS}), run)).said.map(({title}) => title), [WORDS]);
+  });
+
+  test(`an upload ${answer}, cancelled: the file leaves the list, the others stay`, async () => {
+    const field = {key: 'doc'};
+    const send = (given) => cardOf(() => given, async (one) => {
+      one.uploads.set('doc', [{name: 'b.pdf', state: 'done'}]);
+      await one.startFieldUpload(field, [{name: 'a.pdf'}]);
+    });
+    const names = ({one}) => one.getFieldUploads(field).map((item) => [item.name, item.state, item.errorMessage]);
+    const bare = await send(cancelled);
+    assert.deepEqual([names(bare), bare.one.errors.size], [[['b.pdf', 'done', undefined]], 0]);
+    assert.deepEqual(names(await send({...cancelled, message: WORDS}))[1], ['a.pdf', 'error', WORDS]);
+  });
+
+  test(`a save ${answer}, cancelled: nothing beside Save, the edit stays`, async () => {
+    const save = (given) => cardOf(() => given, async (one) => {
+      Object.assign(one, {editing: {section: 's', group: 'g'}, conflict: 'Said before'});
+      one.changed = new Map([['company', 'x']]);
+      // The controls on the page are asked, and there is no page.
+      Object.assign(one, {_askFields() {}, _missingRequired: () => new Map(), _focusSaveAgain() {}});
+      return one.saveGroup();
+    });
+    const {one} = await save(cancelled);
+    assert.deepEqual([one.conflict, one.getAttribute('data-state'), one.changed.get('company'), one.editing?.group], [null, 'ready', 'x', 'g']);
+    assert.equal((await save({...cancelled, message: WORDS})).one.conflict, WORDS);
+  });
+
+  test(`a delete ${answer}, cancelled: silent, the host's words are said`, () => {
+    const said = (given) => { const one = new Card(); one._deleteAnswered(given); return [one.getAttribute('data-state'), one.message]; };
+    assert.deepEqual([said(cancelled), said({...cancelled, message: WORDS})], [['ready', ''], ['ready', WORDS]]);
+  });
+
+  test(`a move in the calendar ${answer}, cancelled: the event goes back, no error`, async () => {
+    const Calendar = fromSource('src/smart/view-calendar/index.js', 'SfViewCalendar', {refusalWord, copy: structuredClone, applied: () => ({answer: 'applied'}), refused: (reason) => ({answer: 'refused', reason})});
+    const onCalendarEvent = fromSource('src/smart/view/js/calendar.js', 'onCalendarEvent', {calendarOptionsOf: () => ({date_field: 'day'}), copy: structuredClone});
+    const move = async (given) => {
+      const got = {written: null, said: [], errors: [], quiet: null};
+      const calendar = {_pending: new Map([['1', {before: {day: '2026-12-29'}, title: 'Call'}]]), _write: (_id, patch) => { got.written = patch; },
+        word: (key, vars) => (vars ? `${key}: ${vars.reason}` : key), refusalText: Calendar.prototype.refusalText,
+        _say: (text) => got.said.push(text), _refuse: (text) => got.errors.push(text), requestComponentUpdate() {}};
+      calendar.settleMove = Calendar.prototype.settleMove;
+      await onCalendarEvent({querySelector: () => calendar, _raise: async (_intent, _payload, {quiet} = {}) => { got.quiet = Boolean(quiet?.(given)); return given; }},
+        {type: 'sf-view-calendar-move', target: {closest: () => calendar}, detail: {id: '1', patch: {day: '2026-12-30'}}});
+      return got;
+    };
+    assert.deepEqual(await move(cancelled), {written: {day: '2026-12-29'}, said: ['drop-cancelled-text'], errors: [], quiet: true});
+    assert.deepEqual(await move({...cancelled, message: WORDS}), {written: {day: '2026-12-29'}, said: [], errors: [`not-moved-text: ${WORDS}`], quiet: false});
+    assert.equal((await move({answer, reason: 'forbidden'})).quiet, false);
+  });
+}
+
+test('sf-view-calendar 1.4.1 is a patch, journalled', () => {
+  const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-calendar/${name}`, import.meta.url), 'utf8'));
+  const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
+  assert.deepEqual([component.version, manifest.version, component['x-history'][0].kind], ['1.4.1', '1.4.1', 'patch']);
+  for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === '1.4.0' && one.to === '1.4.1'));
+});
+
 test('the versions: sf-view-properties 1.47.3 and 1.47.4 (patch), journalled', () => {
   const read_ = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
   const component = read_('component.json');

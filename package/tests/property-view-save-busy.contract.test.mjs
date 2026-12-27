@@ -27,7 +27,7 @@ const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_keepEntries(left)'
   '_saveOnItsWay()', '_laterFields()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
-    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_saveUnanswered(answer)',
+    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_cancelled(answer)', '_saveUnanswered(answer)',
     '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
     'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', 'async deleteRecord()',
     'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', '_hostWords(answer)', ...NEW.filter((head) => head && has(head))].map(method).join('\n')}

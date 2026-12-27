@@ -773,7 +773,7 @@ class SfPropertyView extends PropertyViewElement {
             return true;
         }
         // The person said no to the host's question: nothing to report.
-        if (answer.reason === "cancelled") {
+        if (this._cancelled(answer)) {
             this._setState("ready");
             return false;
         }
@@ -3821,11 +3821,18 @@ class SfPropertyView extends PropertyViewElement {
         return typeof answer?.message === "string" ? answer.message.trim() : "";
     }
 
+    // The person said no to the host's own question (reason cancelled): no
+    // failure, and nothing is said but the host's words, if it sent any.
+    _cancelled(answer) {
+        return answer?.reason === "cancelled" && ["refused", "unavailable"].includes(answer.answer) && !this._hostWords(answer);
+    }
+
     // What was asked for did not come and nothing on the card says so: the host's
     // words, else the card's own (word), in the page's notification area, where
     // sf-view says an answer of its list. The line over the record is out of
     // sight on a long card; it serves a Framework without SF.notify.
     _sayAnswer(answer, word) {
+        if (this._cancelled(answer)) return;
         const title = this._hostWords(answer) || pageText(PROPERTY_VIEW_TEXT, word, this);
         if (typeof globalThis.SF?.notify === "function") {
             const source = answer.reason ? `sf-view-properties:${answer.reason}` : "sf-view-properties";
@@ -4182,6 +4189,10 @@ class SfPropertyView extends PropertyViewElement {
                 const held = this.changed.has(key) ? this.changed.get(key) : field.value;
                 const list = Array.isArray(held) ? held : held ? [held] : [];
                 this.changed.set(key, [...list, answer.file]);
+                this.uploads.set(key, current.filter((entry) => entry !== item));
+                this.errors.delete(key);
+            } else if (this._cancelled(answer)) {
+                // The file the person changed their mind about is not in the list.
                 this.uploads.set(key, current.filter((entry) => entry !== item));
                 this.errors.delete(key);
             } else {
@@ -5005,7 +5016,7 @@ class SfPropertyView extends PropertyViewElement {
         const beside = only ? this._saidElsewhere({key: only[0], label: drawn.get(only[0]).label ?? only[0], message: only[1]}) : null;
         if (beside) rest.push(beside);
         const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
-        this.conflict = [...new Set(said)].join(" ") || (this.errors.size ? null : pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this));
+        this.conflict = [...new Set(said)].join(" ") || (this.errors.size || this._cancelled(answer) ? null : pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this));
     }
 
     // The errors of the surface in the order their fields stand.
@@ -5467,6 +5478,11 @@ class SfPropertyView extends PropertyViewElement {
     // sight, and the save looked as if nothing had been pressed. The state
     // event carries them as before.
     _saveUnanswered(answer) {
+        if (this._cancelled(answer)) {
+            this.conflict = null;
+            this._focusSaveAgain();
+            return answer;
+        }
         const words = answer.message || pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this);
         this._setState("error", words);
         this.message = "";

@@ -8,7 +8,7 @@
       "version": "1.56.10",
       "kind": "patch",
       "recorded_on": "2026-12-28",
-      "consumer": "Nothing to change. An event of the calendar the host does not move, answered without a message, says the calendar's own words for the reason, else «Сюда нельзя»: a code of one word (forbidden, denied) was said as it came.",
+      "consumer": "Nothing to change. An event of the calendar the host does not move, answered without a message, says the calendar's own words for the reason, else «Сюда нельзя»: a code of one word (forbidden, denied) was said as it came. A move answered cancelled without a message raises no notice.",
       "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
     },
     {

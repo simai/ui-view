@@ -2,8 +2,15 @@
   "$comment": "sf-view-calendar, standard simai.smart-component 1.4 (vocabulary 1.1.5): the calendar layout of the view set (owner decision C307, after the board and the cards, C298). Study: ui-control control/research/2026-11-18-calendar-view. Modes month, week, day and list; the month and time grids are the calendar's own; the bar, menus, toasts, the «Перенести на…» window and the event fields are SIMAI Framework parts.",
   "id": "smart.view-calendar",
   "tag": "sf-view-calendar",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "x-history": [
+    {
+      "version": "1.4.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. settleMove given refused or unavailable with the code or reason cancelled and no message puts the event back without an error: the person said no to the host's own question.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
     {
       "version": "1.4.0",
       "kind": "minor",
@@ -811,6 +818,13 @@
           "to": "1.4.0",
           "changes": [
             "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
+          ]
+        },
+        {
+          "from": "1.4.0",
+          "to": "1.4.1",
+          "changes": [
+            "index.js settleMove. Contract test property-view-says-refusal."
           ]
         }
       ]

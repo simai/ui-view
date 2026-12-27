@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-calendar",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "title": "Calendar",
   "summary": "The calendar layout of the view set: month, week, day and list; records on the days of their date field, a move or a stretch is a change of the date fields the host settles. sf-view layout=\"calendar\" draws it over the date window.",
   "kind": "smart",
@@ -332,12 +332,7 @@
           "from": {
             "type": "object"
           },
-          "revision": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
+          "revision": {},
           "how": {
             "type": "string"
           }
@@ -575,8 +570,8 @@
       "version": 2
     },
     "runtime_pair": {
-      "ui_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad",
-      "ui_smart_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad"
+      "ui_revision": "0000000000000000000000000000000000000000",
+      "ui_smart_revision": "0000000000000000000000000000000000000000"
     },
     "aliases": [],
     "deprecations": [],
@@ -665,6 +660,13 @@
         "changes": [
           "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
         ]
+      },
+      {
+        "from": "1.4.0",
+        "to": "1.4.1",
+        "changes": [
+          "index.js settleMove. Contract test property-view-says-refusal."
+        ]
       }
     ]
   },
@@ -674,7 +676,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-calendar/index.js",
-        "sha256": "8c4056bba5ceca282bdd09df42622378b2f74c6ac41b2a7b7fa9c8f619be036c"
+        "sha256": "29d414c72b2807ca39c35c5c123984c1dd97ad926c32747e91ea47f8c8960473"
       },
       {
         "path": "src/smart/view-calendar/js/calendar.js",

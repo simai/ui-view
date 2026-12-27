@@ -18,7 +18,8 @@ up). Each component.json says the same under `x-decisions`
 
 ## Unreleased, the round after 1.29.1
 
-Repairs reported by Larena, over the round below. A host changes nothing.
+Repairs reported by Larena, over the round below. A host that opens records itself has one
+thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
 - `sf-view` 1.56.10: an event of the calendar the host did not move could show a machine
   code of one word (`forbidden`); now the calendar's words for it, else «Сюда нельзя».
@@ -86,6 +87,8 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   - The menu of the page sizes opens through `SF.menu.open`, so it stays beside its button
     on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet
     (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
+- `sf-view-calendar` 1.4.1: a move the host answers with the reason `cancelled` and no
+  `message` puts the event back without an error; a screen reader hears «Перенос отменён».
 - `sf-view-table` 1.46.12: with a width kept for every column and room to spare, a drag of
   one edge moved the columns beside it, for the room was shared by all of them. The last
   data column takes it now and is never narrower than its kept width, which is not written
@@ -114,9 +117,15 @@ Repairs reported by Larena, over the round below. A host changes nothing.
   and the focus.
 - `sf-view-properties` 1.47.4: a delete or an upload refused without a message showed the
   host's machine code; now «Не удалось удалить» and the file's own «Не загрузился».
+  The reason `cancelled`, the person's own no to a question of the host, is not told as a
+  failure any more: not of a reference, a group, a save or a file, as already not of a
+  delete. The host's `message` is said.
 - `sf-view-properties` 1.47.3: the record card says what the host did not do for it. A
   reference that did not open, a group that was not read and a save refused without a
   message were silent; now the host's words are said, else the card's own.
+  **Check before the update:** a host that opens the record itself has to answer
+  `record.open` with `applied`. With `refused` or `unavailable` the person now reads
+  «Запись недоступна», though the record is open.
 - `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
   a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
 

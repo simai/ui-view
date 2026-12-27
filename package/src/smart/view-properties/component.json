@@ -8,14 +8,14 @@
       "version": "1.47.4",
       "kind": "patch",
       "recorded_on": "2026-12-28",
-      "consumer": "Nothing to change. A delete or an upload the host refuses without a message no longer shows the answer's reason, a machine code: a delete says «Не удалось удалить», a file its own «Не загрузился», with nothing under the field. The host's message is said as before.",
+      "consumer": "Nothing to change. A delete or an upload the host refuses without a message no longer shows the answer's reason, a machine code: a delete says «Не удалось удалить», a file its own «Не загрузился», with nothing under the field. The host's message is said as before. The reason cancelled, the person's own no to a question of the host, is not told as a failure: a reference, a group and a save say nothing, a file leaves the list; a message sent with it is said, of a delete too.",
       "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
     },
     {
       "version": "1.47.3",
       "kind": "patch",
       "recorded_on": "2026-12-28",
-      "consumer": "Nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A host that opens records itself answers record.open with applied. A reference whose call broke no longer leaves the card in the state error.",
+      "consumer": "A host that opens records itself has to answer record.open with applied; any other has nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A reference whose call broke no longer leaves the card in the state error.",
       "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
     },
     {
@@ -3150,7 +3150,7 @@
           "from": "1.47.3",
           "to": "1.47.4",
           "changes": [
-            "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer. No new text keys. Contract test property-view-says-refusal."
+            "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal."
           ]
         }
       ]

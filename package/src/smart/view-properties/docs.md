@@ -864,7 +864,10 @@ A reference that did not open (`record.open`), a group that was not read
 (`group.load`) and a save refused without a word are said to the person: the
 answer's `message`, else the card's own words, never its `reason` code. The first
 two stand in the page's notification area, the save's beside Save. A host that
-opens records itself answers `record.open` with `applied`.
+opens records itself answers `record.open` with `applied`; with another answer the
+person reads «Запись недоступна» beside the open record. The reason `cancelled`
+(the person said no to the host's own question) is no failure: without a `message`
+nothing is said, and a file so refused leaves the list (since 1.47.4).
 
 ## Coming back to the same section (since 1.39.0)
 

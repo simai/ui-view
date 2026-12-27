@@ -1160,8 +1160,12 @@ class SfViewCalendar extends CalendarElement {
             this._say(this._movedText(key, move));
         } else {
             this._write(key, move.before);
+            // The person said no to the host's own question: the event goes back,
+            // and it is said as a drag let go of, not as a refusal.
+            const cancelled = (result.code || result.reason) === "cancelled" && !result.message;
             const reason = this.refusalText(result.message || result.reason || "", result.code ?? result.reason ?? "");
-            this._refuse(this.word("not-moved-text", {title: move.title, reason}));
+            if (cancelled) this._say(this.word("drop-cancelled-text"));
+            else this._refuse(this.word("not-moved-text", {title: move.title, reason}));
         }
         this.requestComponentUpdate("settled");
         this.whenRendered?.(() => {

@@ -8,7 +8,7 @@
       "version": "1.56.10",
       "recorded_on": "2026-12-28",
       "change": "patch",
-      "consumer": "Nothing to change. An event of the calendar the host does not move, answered without a message, says the calendar's own words for the reason, else «Сюда нельзя»: a code of one word (forbidden, denied) was said as it came.",
+      "consumer": "Nothing to change. An event of the calendar the host does not move, answered without a message, says the calendar's own words for the reason, else «Сюда нельзя»: a code of one word (forbidden, denied) was said as it came. A move answered cancelled without a message raises no notice.",
       "summary": "js/calendar.js onCalendarEvent. Contract test property-view-says-refusal.",
       "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
     },
@@ -1340,8 +1340,8 @@
       "version": "1.47.4",
       "recorded_on": "2026-12-28",
       "change": "patch",
-      "consumer": "Nothing to change. A delete or an upload the host refuses without a message no longer shows the answer's reason, a machine code: a delete says «Не удалось удалить», a file its own «Не загрузился», with nothing under the field. The host's message is said as before.",
-      "summary": "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer. No new text keys. Contract test property-view-says-refusal.",
+      "consumer": "Nothing to change. A delete or an upload the host refuses without a message no longer shows the answer's reason, a machine code: a delete says «Не удалось удалить», a file its own «Не загрузился», with nothing under the field. The host's message is said as before. The reason cancelled, the person's own no to a question of the host, is not told as a failure: a reference, a group and a save say nothing, a file leaves the list; a message sent with it is said, of a delete too.",
+      "summary": "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal.",
       "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
     },
     {
@@ -1349,7 +1349,7 @@
       "version": "1.47.3",
       "recorded_on": "2026-12-28",
       "change": "patch",
-      "consumer": "Nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A host that opens records itself answers record.open with applied. A reference whose call broke no longer leaves the card in the state error.",
+      "consumer": "A host that opens records itself has to answer record.open with applied; any other has nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A reference whose call broke no longer leaves the card in the state error.",
       "summary": "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal.",
       "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
     },
@@ -2432,6 +2432,15 @@
       "consumer": "New: sf-view layout=\"cards\" draws it, where the author turned cards on (C297); a host answers the window {page, per_page: 24} with {records, total, has_next}.",
       "summary": "New: the cards layout (owner decisions C297, C306): records as .sf-card in a grid whose columns follow its width (sizes S, M, L), a cover in a frame of one ratio drawn by the layout (cover or contain, lazy), the title in two lines and up to four fields in the «Кратко» place, «Показать ещё» over the window {page, per_page: 24}, one Tab stop with the arrows by rows, a selection for sf-bulk-actions, empty states by sf-empty-state.",
       "evidence": "control/evidence/2026-11-18-view-cards"
+    },
+    {
+      "unit": "smart.view-calendar",
+      "version": "1.4.1",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. settleMove given refused or unavailable with the code or reason cancelled and no message puts the event back without an error: the person said no to the host's own question.",
+      "summary": "index.js settleMove. Contract test property-view-says-refusal.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
     },
     {
       "unit": "smart.view-calendar",

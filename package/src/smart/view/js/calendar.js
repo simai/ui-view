@@ -199,7 +199,7 @@ export async function onCalendarEvent(view, event) {
         const key = options.date_field ?? Object.keys(detail.patch ?? {})[0];
         const answer = await view._raise("record.set", {
             record_id: detail.id, key, value: detail.patch?.[key] ?? null, patch: copy(detail.patch ?? {}), revision: detail.revision ?? null,
-        });
+        }, {quiet: (given) => given.reason === "cancelled" && !given.message});
         const record = answer?.data?.records?.find?.((entry) => String(entry.id) === String(detail.id));
         const message = answer?.message ?? answer?.data?.message ?? "";
         calendar.settleMove(detail.id, answer?.answer === "applied"

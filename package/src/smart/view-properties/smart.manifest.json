@@ -2384,7 +2384,7 @@
         "from": "1.47.3",
         "to": "1.47.4",
         "changes": [
-          "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer. No new text keys. Contract test property-view-says-refusal."
+          "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal."
         ]
       }
     ]
@@ -2395,7 +2395,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "e0fe7692c528bd9e560d5457ca6312bef7cf83eb8c321e560ab154a54cc73a7d"
+        "sha256": "acaca4069d9ddd4fc6608bf4d892d9c81f4191da93e357a28419d88682833502"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2463,7 +2463,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "22472af9e73f9874233107cbe5f2768b875fd8e6d73b85d396303b663471d34d"
+        "sha256": "c96c577b5341407af9969983538e219d851b754892ac2f7bc4039a79299fe5c9"
       }
     ],
     "generated_runtime": []
