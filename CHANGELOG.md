@@ -16,6 +16,76 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## 1.29.1 — 2026-12-27
+
+Over view 1.29.0 (`release/view-1.29.0`, tag view-d0581b49e665), the same SIMAI Framework
+pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.56.2, `sf-view-table` 1.46.8; the
+other components and the accepted port editions are as in 1.29.0. Evidence: acceptance
+ui-control `control/evidence/2026-12-26-view-new-key-accept`,
+`control/evidence/2026-12-27-view-columns-per-view-accept` and
+`control/evidence/2026-12-27-view-columns-per-view-r2-accept`; release
+`control/evidence/2026-12-27-view-1.29.1-release`.
+
+### What a host must know before it updates
+
+- **The key of a new view from the table's own toolbar is longer.** Still
+  `filter_template_<n>`, with `<n>` the time in milliseconds: 29 characters in all,
+  beyond a 32-bit number. A host that gives views keys of its own changes nothing.
+- **A host that sends `column_settings` is the source of the columns.** For a host with
+  `personal-column-settings`, `layers.personal.columns` of each answer is taken as the whole
+  personal layer of the open view, and the copy in the browser (`columnSettings`, `widths`) is
+  not used after the first answer. A host that keeps the layer in the page's memory only
+  loses it on a reload; the browser's copy no longer hides that. Views already saved with
+  another view's columns are not repaired: set their columns again.
+- **Columns saved into the wrong view stay as they are.** The update stops it and repairs
+  nothing already written, nor a view that 1.29.0 or an earlier release wrote over another
+  one after a deletion.
+
+### Known behaviour
+
+- **A host that answers `settings.save_personal` with «applied» alone and names no columns in
+  its conflict** shows one conflict message at the next change of a column. The change stays on
+  screen, and the change after it saves everything.
+- **While a save of the columns gets no answer and another change waits behind it**, another
+  view does not open, and nothing says so. It opens once the request ends or breaks.
+- A second change of a column that could not be saved because the person went to another view is
+  told as «Действие недоступно.», which does not say that it was about the columns.
+- «Сбросить» in the column window that meets a conflict erases, without a word, a change made
+  right after it.
+- A page that calls `openView()` itself while a choice of columns is not saved carries that
+  choice into the view it opens. A person cannot reach it.
+- After another `port-owner`, `port-record` or `port-group` on a live view, a list whose host
+  sends no `column_settings` does not write its columns to the browser. Found in the sources,
+  not tested.
+- The rest is as listed under 1.29.0, but for the new view written over another one after a
+  deletion: that is repaired here.
+
+### Changes by component
+
+- `sf-view-table` 1.46.6: a new view is written over no other. Its key was the number of
+  views + 1: of 2, 3 and 4 the 2 deleted, the new view took 4 and replaced the one that
+  held it. The key is new now, also for two saved one after another before the host
+  answers and for two tabs; saving under the name of a view writes into that view, as
+  before. Views listed without a key get stand-in keys that no other view holds; one of
+  them could disappear behind another. Contract test and probe `view-new-key`.
+- `sf-view-table` 1.46.7: the key given to a new view is forgotten once a view with that
+  key is listed, by whatever name. A host that kept the key and cut a space off the name
+  could have that view, renamed since, written over by a second save under the first
+  name. Contract test `view-new-key`.
+- `sf-view` 1.56.2, `sf-view-table` 1.46.8: the columns of a saved view are its own
+  (Larena, 2026-12-27). What a person set in one view stayed in the table and in the
+  browser's one record of the list, was drawn in the other views and, with the next change
+  there, saved into them; with an empty record a change of one column erased the view's
+  others; a record of widths alone asked for a save nobody made. The table takes the
+  host's layer with every answer, a change sends the whole of it, saves go one at a time,
+  and an answer of a view already left changes nothing. After a save answered
+  «applied» alone, a conflict is taken for the view's own only when it names that save's
+  columns under the next revision; any other is said, so another tab's change is not
+  written over in silence. Another `port-owner`, `port-record` or `port-group` on a live
+  view leaves the old list's columns and waiting save behind. The browser's record is neither
+  read nor written for such a host, and not cleared. Contract test and probe
+  `view-columns-per-view`.
+
 ## 1.29.0 — 2026-12-27
 
 Over view 1.28.4 (`release/view-1.28.4`, tag view-09476f4276ec), the same SIMAI Framework

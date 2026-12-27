@@ -181,6 +181,9 @@ function checkedRecordIds(value) {
 // portal are all derived from this counter, never from the component name.
 let tableInstances = 0;
 
+// The number last given to a new view on this page (newFilterTemplateKey).
+let NEW_TEMPLATE_NUMBER = 0;
+
 
 // Many entries (standard simai.smart-component 1.3.8 §18.4; the quality
 // profile 1.3.6-1, gate 17): from this many rows the table draws only the rows
@@ -637,6 +640,8 @@ class SfTable extends TableElement {
         this._responsiveObserver = null;
         this._rowAreaId = `sf-view-table-rows-${++ROW_AREA_COUNT}`;
         this._filterTemplatesLoaded = false;
+        // The new views asked for and not listed yet: label -> key.
+        this._newTemplateKeys = new Map();
         this.tempSettings = null;
         this.state = {
             settingsChecked: false,
@@ -2367,6 +2372,38 @@ class SfTable extends TableElement {
         };
     }
 
+    // A list of views, each under a key of its own. A view without a key is
+    // called by its place; where another view holds that key, by a number past
+    // the list: under one key the two were one.
+    normalizeFilterTemplates(list = []) {
+        const held = new Set(list.map((template) => template?.key).filter(Boolean));
+        let next = list.length;
+
+        return list.map((template, index) => {
+            if (template?.key) return this.normalizeFilterTemplate(template, index);
+            let place = index;
+            while (held.has(`filter_template_${place + 1}`)) place = next++;
+            held.add(`filter_template_${place + 1}`);
+            return this.normalizeFilterTemplate(template, place);
+        });
+    }
+
+    // The key of a view not saved before: filter_template_<n>, n the time in
+    // milliseconds. The number of views + 1 was the key of another view once one
+    // had been deleted, and the new view was written over it. The time is also
+    // not the number a second tab gives, nor one of a view this list does not
+    // show. The same name again before the host lists it is the same view.
+    newFilterTemplateKey(label) {
+        const asked = this._newTemplateKeys.get(label);
+        if (asked) return asked;
+        const held = new Set(this.getFilterTemplates().map((template) => String(template.key)));
+        do NEW_TEMPLATE_NUMBER = Math.max(Date.now(), NEW_TEMPLATE_NUMBER + 1);
+        while (held.has(`filter_template_${NEW_TEMPLATE_NUMBER}`));
+        const key = `filter_template_${NEW_TEMPLATE_NUMBER}`;
+        this._newTemplateKeys.set(label, key);
+        return key;
+    }
+
     // Whether a saved filter sets conditions: its tags, its values, or the
     // query a saved view of sf-view carries (query.filters).
     filterTemplateHolds(template) {
@@ -2381,9 +2418,7 @@ class SfTable extends TableElement {
     }
 
     getFilterTemplates(filter = this.state?.filter || {}) {
-        const templates = (filter.templates || []).map((template, index) =>
-            this.normalizeFilterTemplate(template, index),
-        );
+        const templates = this.normalizeFilterTemplates(filter.templates || []);
 
         if (templates.length) {
             return templates;
@@ -3968,10 +4003,15 @@ class SfTable extends TableElement {
     }
 
     setTemplates(data) {
-        const nextTemplates = Object.values(data || {}).map((template, index) =>
-            this.normalizeFilterTemplate(template, index),
-        );
+        const nextTemplates = this.normalizeFilterTemplates(Object.values(data || {}));
         if (nextTemplates.length) this._templatesGiven = true;
+        // Listed, by its name or by its key: the host may keep the key and write
+        // the name its own way.
+        const names = new Set(nextTemplates.map((template) => template.label));
+        const keys = new Set(nextTemplates.map((template) => String(template.key)));
+        for (const [label, key] of [...this._newTemplateKeys]) {
+            if (names.has(label) || keys.has(key)) this._newTemplateKeys.delete(label);
+        }
 
         return this.set((prevState) => {
             const currentFilter = prevState.filter || {};
@@ -4213,7 +4253,7 @@ class SfTable extends TableElement {
         const values = this.getCurrentFilterValues();
         const tags = this.getCurrentFilterTags();
         let template = {
-            key: prevTemplate ? prevTemplate.key : `filter_template_${templates.length + 1}`,
+            key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(formData.template_name),
             label: formData.template_name,
             selected: true,
             data: {
@@ -4391,7 +4431,7 @@ class SfTable extends TableElement {
     // with whatever it considers default for this view.
     requestColumnSettingsReset() {
         // The person's arrangement goes from the preference too.
-        if (this.viewPreferenceKey) {
+        if (this.viewPreferenceKey && !this._hostColumns) {
             const {columnSettings, widths, ...rest} = preferences()?.read(this.viewPreferenceKey) ?? {};
             preferences()?.write(this.viewPreferenceKey, rest);
         }
@@ -4412,7 +4452,7 @@ class SfTable extends TableElement {
     // drawn now. Says nothing to the host.
     forgetColumnSettings() {
         this.tempSettings = null;
-        const key = this.rememberedWidthsKey;
+        const key = this._hostColumns ? "" : this.rememberedWidthsKey;
         const kept = key ? preferences()?.read(key) : null;
         if (kept && (kept.columnSettings || kept.widths)) {
             const {columnSettings, widths, ...rest} = kept;
@@ -4435,8 +4475,23 @@ class SfTable extends TableElement {
         return this;
     }
 
+    // The columns are kept by the host (sf-view, an answer with
+    // column_settings): `layer` is the whole personal layer of the view that is
+    // open, and it takes the place of what the table held. Kept from one view
+    // to the next, view A's columns were drawn in view B and, with the next
+    // change there, written into it (Larena, 2026-12-27). From here on the
+    // browser's columnSettings and widths are neither read nor written; the
+    // record stays as it is, with its other fields in use.
+    _takeHostColumns(layer) {
+        this._hostColumns = true;
+        this._columnsKept = false;
+        const next = this.mergeColumnSettings({}, layer);
+        if (JSON.stringify(next) === JSON.stringify(this.state.columnSettings ?? {})) return this;
+        return this.setColumnSettings(next, "host-columns", false);
+    }
+
     emitColumnSettingsChange(reason = "column-settings") {
-        if (reason !== "preferences" && this.viewPreferenceKey) {
+        if (reason !== "preferences" && this.viewPreferenceKey && !this._hostColumns) {
             this._columnsKept = true;
             this.writeTablePreference(this.viewPreferenceKey, {columnSettings: this.getColumnSettings()});
         }
@@ -6489,7 +6544,7 @@ class SfTable extends TableElement {
 
     readRememberedWidths() {
         const key = this.rememberedWidthsKey;
-        if (!key) return {};
+        if (!key || this._hostColumns) return {};
         const widths = preferences()?.read(key)?.widths;
         return widths && typeof widths === "object" ? widths : {};
     }
@@ -6500,10 +6555,12 @@ class SfTable extends TableElement {
     }
 
     storeRememberedWidths(widths = {}) {
+        if (this._hostColumns) return;
         this.writeTablePreference(this.rememberedWidthsKey, {widths: {...this.readRememberedWidths(), ...widths}});
     }
 
     forgetRememberedWidth(column) {
+        if (this._hostColumns) return;
         const widths = this.readRememberedWidths();
         delete widths[column];
         this.writeTablePreference(this.rememberedWidthsKey, {widths});
@@ -6521,7 +6578,7 @@ class SfTable extends TableElement {
 
     applyTablePreference(value, {render = false} = {}) {
         const kept = value?.columnSettings;
-        if (!kept || typeof kept !== "object") return false;
+        if (this._hostColumns || !kept || typeof kept !== "object") return false;
         // On the host's columns, not on what is drawn: a value that no longer
         // names a column returns it to the host's settings. Merged onto the
         // drawn state, a dropped key kept its old width or visibility on this
@@ -6553,7 +6610,7 @@ class SfTable extends TableElement {
             // SF.Preferences.remove() from page code: back to the columns as the
             // host gave them, drawn now (docs trial 4: the table kept the
             // removed arrangement until a reload).
-            else {
+            else if (!this._hostColumns) {
                 const host = this.getTableData().columnSettings;
                 this.setColumnSettings(host && typeof host === "object" && !Array.isArray(host) ? {...host} : {}, "preferences", false);
             }

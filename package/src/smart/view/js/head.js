@@ -2645,6 +2645,13 @@ export class ListHead {
         }, "view-customize", false);
     }
 
+    // The host's columns were given to the table: the ones chosen in «Вид» and
+    // not saved yet show over them again.
+    _showPendingColumns() {
+        const keys = this._settings?.table?.columns;
+        if (keys) this._showColumns(keys);
+    }
+
     _saveSettings(layer, patch) {
         const view = this.currentView?.key ?? null;
         const config = this.view.viewConfig;

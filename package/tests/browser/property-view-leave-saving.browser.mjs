@@ -239,7 +239,10 @@ for (const layout of ['table', 'cards', 'board', 'calendar']) for (const what of
       await window.SF?.Loader?.ensure?.(['sf-view', 'sf-view-properties', 'sf-form']);
       await Promise.all(['sf-view', 'sf-view-properties'].map((tag) => customElements.whenDefined(tag)));
       const states = [{value: 'a', label: 'Новый'}, {value: 'b', label: 'Готов'}];
-      const day = new Date().toISOString().slice(0, 10);
+      // Today as the page's calendar has it, not in UTC: at night on the 1st that
+      // is a day of the month before, which the grid may not show.
+      const now = new Date();
+      const day = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
       const rows = [1, 2, 3].map((n) => ({id: `r${n}`, revision: '1', actions: ['view'], title: `Запись ${n}`, status: states[n % 2].value, day}));
       window.sent = [];
       window.opened = [];
