@@ -22,8 +22,9 @@ Over view 1.29.0 (`release/view-1.29.0`, tag view-d0581b49e665), the same SIMAI 
 pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.56.2, `sf-view-table` 1.46.8; the
 other components and the accepted port editions are as in 1.29.0. Evidence: acceptance
 ui-control `control/evidence/2026-12-26-view-new-key-accept`,
-`control/evidence/2026-12-27-view-columns-per-view-accept` and
-`control/evidence/2026-12-27-view-columns-per-view-r2-accept`; release
+`control/evidence/2026-12-27-view-columns-per-view-accept`,
+`control/evidence/2026-12-27-view-columns-per-view-r2-accept` and
+`control/evidence/2026-12-27-view-1.29.1-browser`; release
 `control/evidence/2026-12-27-view-1.29.1-release`.
 
 ### What a host must know before it updates
@@ -44,9 +45,10 @@ ui-control `control/evidence/2026-12-26-view-new-key-accept`,
 ### Known behaviour
 
 - **A host that answers `settings.save_personal` with «applied» alone and names no columns in
-  its conflict** does not get the second of two column changes made in a row: the person sees
-  a message, the change stays on screen and is gone after a reload, unless another change of
-  a column follows and saves everything. Answer the save with `column_settings` to avoid it.
+  its conflict**: the second of two quick column changes may be refused and has to be repeated.
+  The person sees a message; the change stays on screen, but it is not saved and is gone after
+  a reload. Answer the save with `column_settings` to avoid it. The repair is for the next
+  release.
 - **While a save of the columns gets no answer and another change waits behind it**, another
   view does not open, and nothing says so. It opens once the request ends or breaks.
 - A second change of a column that could not be saved because the person went to another view is
