@@ -21,6 +21,13 @@ up). Each component.json says the same under `x-decisions`
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view` 1.57.0: **wrong records**: under a search «Для всех (N)» sent the filters without the
+  search. The host answered with the number of the whole list, and the next press acted on all
+  of it. The search now goes along, `search` in `bulk.apply_under_filter`, to a host that
+  declares `simai.dataview-port` 1.20.0 (a draft, `contracts/ports/`). To a host of an earlier
+  edition the action is not offered and not sent while there is a search. A page that adds the
+  search itself has to declare 1.20.0, or its people lose the action under a search. A number
+  of the query before is not taken for the one on screen: it is counted again and shown first.
 - `sf-view` 1.56.10: an event of the calendar the host did not move could show a machine
   code of one word (`forbidden`); now the calendar's words for it, else «Сюда нельзя».
 - `sf-view` 1.56.9: after an action over all under the filter that took only some of the rows,

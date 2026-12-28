@@ -477,7 +477,7 @@ SIMAI Framework `sf-bulk-actions` (решение C295; пара ui-b654460cad2a
 | Человек делает | Хост получает |
 |:---|:---|
 | нажал действие при отмеченных строках | `bulk.apply_selected` {`action_id`, `record_ids`, `revisions`} |
-| «Выбрать все N», затем действие | `bulk.apply_under_filter` {`action_id`, `filters`, `confirmed_total`} (оценку «~N» вид сначала уточняет через `query.count`) |
+| «Выбрать все N», затем действие | `bulk.apply_under_filter` {`action_id`, `filters`, `confirmed_total`; с порта 1.20.0 ещё `search`} (оценку «~N» вид сначала уточняет через `query.count`; хосту на более раннем порте под поиском действие не предлагается) |
 | крестик или Escape в списке или в полосе | ничего: вид снимает отметки сам |
 
 Ответ хоста вид показывает в самой полосе:

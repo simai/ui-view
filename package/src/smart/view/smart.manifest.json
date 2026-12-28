@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.56.10",
+  "version": "1.57.0",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -194,7 +194,8 @@
           "1.16.0",
           "1.17.0",
           "1.18.0",
-          "1.19.0"
+          "1.19.0",
+          "1.20.0"
         ]
       }
     }
@@ -2413,6 +2414,13 @@
         "changes": [
           "js/calendar.js onCalendarEvent. Contract test property-view-says-refusal."
         ]
+      },
+      {
+        "from": "1.56.10",
+        "to": "1.57.0",
+        "changes": [
+          "index.js searchHidesForAll, _applyForAll, applyUnderFilter, count, SUPPORTED_PORT_VERSIONS; docs.md. No new text keys. Contract test view-for-all-search."
+        ]
       }
     ]
   },
@@ -2422,7 +2430,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "b3946ffe10d8d69727220dd6f85df675750506c282c8c06fe059fc5cb5bae7cd"
+        "sha256": "44b8d324905826c9a9b8dd6784330bd400595592b4bb9015b3e38baa6e884696"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2430,7 +2438,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "fde209b716190ab4cdb12ab1788b5e12d9fa3c1e0b9ace5e0fb3bf2baadcc69f"
+        "sha256": "c97a8906a532590810b122cb8466a3da9d97b1c1d5febd17aed98e512f57e18b"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

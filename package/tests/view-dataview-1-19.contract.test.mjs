@@ -14,7 +14,7 @@ const read = (path) => readFileSync(new URL(`../src/smart/${path}`, import.meta.
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(read('view/js/head.js').replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
 const versionsOf = (folder) => JSON.parse(read(`${folder}/index.js`).match(/const SUPPORTED_PORT_VERSIONS = (\[[^\]]+\]);/u)[1]);
 const VERSIONS = versionsOf('view');
-const EARLIER = VERSIONS.filter((one) => one !== '1.19.0');
+const EARLIER = VERSIONS.slice(0, VERSIONS.indexOf('1.19.0'));
 const SAVED = [{id: 7, name: 'Mine', kind: 'own', revision: 'r1', fields: ['status'], filters: {}, default: true},
   {id: 'team', name: 'Team', kind: 'shared', fields: ['status'], filters: {}},
   {id: 'base', name: 'Base', kind: 'system', fields: ['status'], filters: {}}];
@@ -86,7 +86,7 @@ test('the version is compared by its numbers; without a host nothing is offered'
 });
 
 test('both editions are accepted in the code, component.json and the manifest; none is dropped', () => {
-  assert.deepEqual(VERSIONS, Array.from({length: 20}, (_, minor) => `1.${minor}.0`));
+  assert.deepEqual(VERSIONS, Array.from({length: 21}, (_, minor) => `1.${minor}.0`));
   const card = versionsOf('view-properties');
   assert.deepEqual(card.slice(-2), ['1.24.0', '1.25.0']);
   for (const [folder, versions, declared] of [['view', VERSIONS, '1.15.0'], ['view-properties', card, '1.18.0']]) {

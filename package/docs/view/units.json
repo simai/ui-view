@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.0",
+      "recorded_on": "2026-12-28",
+      "change": "minor",
+      "consumer": "Wrong records: «Для всех (N)» under a search went to the host with the filters alone, and after its conflict acted on records the search hides. It is now offered and sent under a search only to a host that declares simai.dataview-port 1.20.0 (a draft), with search in bulk.apply_under_filter. A host of an earlier edition is offered it without a search, as before; one whose page adds the search itself has to declare 1.20.0 to keep it under a search.",
+      "summary": "index.js searchHidesForAll, _applyForAll, applyUnderFilter, count, SUPPORTED_PORT_VERSIONS; docs.md. No new text keys. Contract test view-for-all-search.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.10",
       "recorded_on": "2026-12-28",
       "change": "patch",
