@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -566,6 +566,13 @@
         "changes": [
           "index.js _ofBlockBefore, changeField, reportFieldError, _leaveBlock; js/templates/default.js renderField gives a field drawn for editing the seat of its block (entrySeat). No new text keys. Contract test view-flow-another-block; probe view-another-list."
         ]
+      },
+      {
+        "from": "1.5.3",
+        "to": "1.5.4",
+        "changes": [
+          "js/templates/default.js renderGroup. No new text keys. Contract test view-flow-another-block."
+        ]
       }
     ]
   },
@@ -583,7 +590,7 @@
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "903811cad4f1fd458ea3de5c6b9cd53c3974ade8b2ffc28caf014187bc2469a3"
+        "sha256": "4ec9f9f3e74bc966e89e36671ca41873f1aad4d88706d2383e2895074aaa6a15"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",

@@ -26,6 +26,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-flow` 1.5.4: a date half typed stays under its own label when the fields of the question change, or a
+  condition shows another one above.
 - `sf-view-properties` 1.47.18: a name typed for a field or a section while the card is arranged is not written
   into the arrangement of another collection the page turned the card to meanwhile.
 - `sf-view-properties` 1.47.17: a record just made, where the host answers `record.create` with its number

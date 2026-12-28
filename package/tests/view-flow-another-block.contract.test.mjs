@@ -145,3 +145,19 @@ test('the same block given other fields goes on taking what its fields say', () 
   one.changeField(old, 'Omsk');
   assert.deepEqual({...one.values}, {city: 'Omsk'});
 });
+
+// Controls are found by their field, not by their place: a date half typed stood under
+// another date's label (sf-view-flow 1.5.4).
+test('a control belongs to its field: other fields of the same block, or one shown above, do not take it', () => {
+  const draw = fromSource('src/smart/view-flow/js/templates/default.js', 'renderGroup', {...answer,
+    keyed: (key) => key, renderFieldValue: () => null, fieldError: () => null,
+    shownFields: (fields) => fields.filter((field) => !field.hidden)});
+  const places = (fields) => {
+    const lists = [];
+    const walk = (one) => { if (Array.isArray(one)) lists.push(one); else one?.values?.forEach(walk); };
+    walk(draw({component: {groupCollapsed: () => false, shownValue: () => null}, errors: new Map(), controlErrors: new Map(), headingId: 'x--heading', values: new Map()}, {key: 'g', fields}, 0));
+    return lists[0].map((one) => (typeof one === 'string' ? one : null));
+  };
+  assert.deepEqual(places([{key: 'why', hidden: true}, {key: 'from'}]), [null, 'from']);
+  assert.deepEqual(places([{key: 'why'}, {key: 'from'}]), ['why', 'from'], 'the one shown above moves nobody');
+});

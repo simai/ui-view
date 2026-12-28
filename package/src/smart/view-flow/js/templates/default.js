@@ -52,15 +52,17 @@ function renderField(context, field) {
         </div>`;
 }
 
+// A control is its field's own: by place, a date half typed stood under the label of
+// another. A field not shown keeps its place, so one shown above moves no other.
 function renderGroup(context, group, index) {
-    const fields = shownFields(group.fields, context.values);
-    if (!fields.length) return nothing;
+    const fields = new Set(shownFields(group.fields, context.values));
+    if (!fields.size) return nothing;
     const component = context.component;
     const collapsed = component.groupCollapsed(group);
     const bodyId = `${context.headingId.replace(/--heading$/u, "")}--group-${index + 1}`;
     const body = html`
         <div class="sf-view-flow__fields" id=${bodyId} ?hidden=${collapsed}>
-            ${fields.map((field) => renderField(context, field))}
+            ${group.fields.map((field) => (fields.has(field) ? keyed(String(field.key), renderField(context, field)) : nothing))}
         </div>`;
     if (!group.label) return html`<div class="sf-view-flow__group" data-group=${group.key}>${body}</div>`;
     return html`

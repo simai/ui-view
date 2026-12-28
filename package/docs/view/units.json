@@ -2291,6 +2291,15 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.5.4",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The control of a field is its own when the fields of one block change: a date half typed does not stand under another date's label. Nothing to change in a page.",
+      "summary": "js/templates/default.js renderGroup. No new text keys. Contract test view-flow-another-block.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.5.3",
       "recorded_on": "2026-12-29",
       "change": "patch",
