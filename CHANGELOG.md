@@ -21,6 +21,11 @@ up). Each component.json says the same under `x-decisions`
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view-properties` 1.47.14: what a control holds that is no entry yet (a comma, a currency
+  chosen before its amount, a wrong cell of rows) no longer stands in the next record, nor
+  after Cancel. «Сохранить изменения?» is asked at the foot where the edited group is not on
+  screen; it stood nowhere. Asked over an entry made during a save and taken back, the asked
+  group opens. «⋯» no longer stands where it would open an empty menu.
 - `sf-view-flow` 1.5.1: **a wrong answer**: another `block-id` is another question, and what the
   person had typed for the one before was sent as the answer to it. The typed text, the errors
   and the values sent go with the block they were for; a `block-id` given for the first time

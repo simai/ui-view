@@ -657,6 +657,13 @@ class SfPropertyView extends PropertyViewElement {
         return this.getAttribute("collection") || String(this.record?.collection ?? "");
     }
 
+    // What a control holds that is no entry yet (a comma half typed, a currency
+    // without its amount) is kept under this object, a new one for every seat.
+    get entriesKey() {
+        if (this._entriesKey?.seat !== this.entrySeat) this._entriesKey = {seat: this.entrySeat};
+        return this._entriesKey;
+    }
+
     // Another record is asked for and the one before is still drawn: what it shows
     // is read and nothing of it is written, for the card names the other already.
     get recordOnItsWay() {
@@ -3102,6 +3109,7 @@ class SfPropertyView extends PropertyViewElement {
         // The window held for its save on its way (holdQuick).
         if (this.quick && this.quick.key !== String(key) && this._saveOnItsWay()) return false;
         this.quick = {section: String(section), group: String(group), key: String(key)};
+        this.entrySeat += 1;
         this.changed.clear();
         this._clearInputs();
         this.errors.clear();
@@ -3116,6 +3124,7 @@ class SfPropertyView extends PropertyViewElement {
         this._releaseSave();
         this.quick = null;
         this._resetReason();
+        this.entrySeat += 1;
         this.changed.clear();
         this._clearInputs();
         this.errors.clear();
@@ -3364,6 +3373,7 @@ class SfPropertyView extends PropertyViewElement {
 
     // The later entries go, those on their way stand as they were sent.
     _dropLater() {
+        this.entrySeat += 1;
         if (!this._filesWait) this.changed = new Map(this._sentEntries);
         const {uploads} = this;
         this._clearInputs();
@@ -3639,6 +3649,9 @@ class SfPropertyView extends PropertyViewElement {
             ...props,
             component: this,
             entrySeat: this.entrySeat,
+            entriesKey: this.entriesKey,
+            collection: this.collection,
+            switchAtFoot: this.switchAtFoot,
             recordOnItsWay: this.recordOnItsWay,
             hostPort: this.hostPort,
             viewHost: this.viewHost,
@@ -4551,6 +4564,19 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     // «Сохранить изменения?» -- no block's name (owner decision C462).
+    // The edited group asks. Where it is not drawn -- another section chosen since,
+    // the list of sections in a side panel, a view without it, a rare one hidden
+    // again -- the question was nowhere: the foot asks.
+    get switchAtFoot() {
+        if (!this.switchAsk || !this.editing || this.openAll || this.configuring) return false;
+        const {section: key, group} = this.editing;
+        const sections = this.visible(this.sections);
+        const section = sections.find((entry) => String(entry.key) === key);
+        if (!section || !this.visible(section.groups).some((entry) => String(entry.key) === group)) return true;
+        if (this.sectionsFeed || sections.length < 2) return false;
+        return (this.sectionsLayout === "level" ? this.phoneSection : this.selectedSection) !== key;
+    }
+
     get switchQuestion() {
         if (!this.switchAsk || !this.editing) return "";
         return pageText(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
@@ -5021,6 +5047,7 @@ class SfPropertyView extends PropertyViewElement {
         this._takeReason();
         this.formEdit = this._formEditOf(section, group);
         this._focusFieldAfterRender = focus === null || focus === undefined ? null : String(focus);
+        this.entrySeat += 1;
         this.changed.clear();
         this._clearInputs();
         this._keepFormEntries();
@@ -5070,6 +5097,7 @@ class SfPropertyView extends PropertyViewElement {
                 return this;
             }
             this._releaseSave();
+            this.entrySeat += 1;
             this.changed.clear();
             this._clearInputs();
             this.errors.clear();
@@ -5091,6 +5119,7 @@ class SfPropertyView extends PropertyViewElement {
         this.editing = null;
         this.formEdit = null;
         this._resetReason();
+        this.entrySeat += 1;
         this.changed.clear();
         this._clearInputs();
         this.errors.clear();
@@ -5283,9 +5312,12 @@ class SfPropertyView extends PropertyViewElement {
     // third answer) keeps editing.
     async answerSwitch(answer) {
         const ask = this.switchAsk;
+        const atFoot = this.switchAtFoot;
         this.switchAsk = null;
         if (!ask) return null;
         if (answer === "save") {
+            // Asked at the foot: what a refusal has to say stands at the group.
+            if (atFoot) this._showSection(this.editing.section);
             this._switchAfterSave = ask;
             const result = await this._saveOrWait();
             this._openSwitchTarget();
@@ -5495,11 +5527,17 @@ class SfPropertyView extends PropertyViewElement {
                 : {...this.record, revision: answer.revision ?? this.record?.revision ?? null};
             this._takeSections(this.record);
             const written = Object.keys(values);
+            // Asked over what was entered during this save and taken back since:
+            // nothing is left to ask about, and what was asked for opens.
+            let asked = null;
             if (kept) {
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
                 if (!left.size && !this._filesComing.length) {
                     if (this.quick) this._quickPopover(this.quick.key)?.close?.();
+                    asked = this.switchAsk;
+                    this.switchAsk = null;
+                    this.entrySeat += 1;
                     this.editing = null;
                     this.quick = null;
                     this.formEdit = null;
@@ -5514,6 +5552,10 @@ class SfPropertyView extends PropertyViewElement {
             // The history the panel holds is older than this save.
             if (this.historyFeed) this.historyFeed = {...this.historyFeed, record: null};
             if (this.historySide) this.loadHistory();
+            if (asked) {
+                this._showSection(asked.section);
+                this.editGroup(asked.section, asked.group, {focus: asked.focus});
+            }
             return answer;
         }
         if (answer.answer === "conflict") {
@@ -6081,6 +6123,8 @@ class SfPropertyView extends PropertyViewElement {
         } else if (!(this.configuring && this.openAll)) {
             if (this.editing) this[asked ? "_holdReason" : "_resetReason"]();
             this.editing = null;
+            this.switchAsk = null;
+            this.entrySeat += 1;
             this.changed.clear();
             this._clearInputs();
         }

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.13",
+  "version": "1.47.14",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2449,6 +2449,13 @@
         "changes": [
           "index.js recordOnItsWay, recordTurn, observedAttributes, attributeChangedCallback, load, _raise, _askDelete, _raiseDelete and the acts of the card; js/templates/default.js inert; docs.md. No new text keys. Contract test property-view-late-value."
         ]
+      },
+      {
+        "from": "1.47.13",
+        "to": "1.47.14",
+        "changes": [
+          "index.js entriesKey, switchAtFoot, answerSwitch, saveGroup; js/set-fields.js; js/templates/default.js. No new text keys. Contract test property-view-half-typed."
+        ]
       }
     ]
   },
@@ -2458,11 +2465,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "380158e23d35b296be35724e96da33e16863505934eb2f531574cd99c70f8b3a"
+        "sha256": "dc73f79f76a4ea5c3abc17860848c880e16301a24fd3d2ca0a560d4212b608bd"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "560c128c33755250cea498105af5ba241a1475738ab46996cc2e51591071ced0"
+        "sha256": "21010f81a2570326827a044d2de19f1d7a0639b93d56f6b20821e33e960015db"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2514,7 +2521,7 @@
       },
       {
         "path": "src/smart/view-properties/js/set-fields.js",
-        "sha256": "16780c76ff0f22e35e7708d3bca9a157a9c132b23badc5c137f1788665fdd11b"
+        "sha256": "8fa9944aeae25976b7c3b5115efc9e7504bfb09a2588304ebc5dd439d5cd3ef3"
       },
       {
         "path": "src/smart/view-properties/rule.js",

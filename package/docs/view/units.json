@@ -1391,6 +1391,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.14",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "What a control holds that is no entry yet (a comma, a currency chosen before its amount, a wrong cell of rows, a part left wrong) stays with the entries it was typed among: it stood in the next record and after Cancel. «Сохранить изменения?» is asked at the foot where the edited group is not drawn (another section, the list of sections in a side panel, a view without the group); before, it stood nowhere. Asked over an entry made during a save and taken back, the asked group opens. «⋯» is not drawn for several views where it could open none of them. A related list follows the collection as it follows the record. Nothing to change in a page.",
+      "summary": "index.js entriesKey, switchAtFoot, answerSwitch, saveGroup; js/set-fields.js; js/templates/default.js. No new text keys. Contract test property-view-half-typed.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.13",
       "recorded_on": "2026-12-28",
       "change": "patch",

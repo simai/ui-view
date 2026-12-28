@@ -433,7 +433,7 @@ function renderEditRow(context, field) {
                                          label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>`
                     : nothing}</div>
             <div class="sf-list-description-value">
-                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, forEntries(context, field), true, {disabled})}</div>
+                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true, {disabled}))}</div>
                 ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
             </div>
         </div>
@@ -479,7 +479,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                  }
              }}>
             <span class="sf-property-view-quick-label">${label}</span>
-            ${open ? renderFieldValue(context, forEntries(context, field), true) : nothing}
+            ${open ? keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true)) : nothing}
             ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
             ${conflict ? html`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : nothing}
             ${open && context.confirmation ? html`<sf-confirm
@@ -558,7 +558,10 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                         : nothing}
             </div>
             ${editing || context.configuring || field.readonly === true || !context.mayEdit || context.openAll
-                    ? html`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, forEntries(context, field), editing, {disabled})}</div>`
+                    ? html`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${editing
+                            // Other entries, another control: one kept would show what was half typed before.
+                            ? keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true, {disabled}))
+                            : renderFieldValue(context, forEntries(context, field), false, {disabled})}</div>`
                     : html`
                         <button
                                 type="button"
@@ -610,13 +613,13 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
 // fence was right and the clever fix was wrong: this component does render a table,
 // so it fetches cl-view-table.
 //
-// One element per record and group (Larena, record card tabs): every section
+// One element per record (of its collection) and group (Larena, record card tabs): every section
 // draws its related group in this one template spot, so lit kept the element
 // and wrote only port-group on it -- «Сайты» went on listing the licences
 // through the port it was given for them, and «Показать все» opened them.
 // Keyed, another group is another sf-view, which asks for its own port.
 function renderRelatedList(context, group, groupKey) {
-    return keyed(`${context.recordId || ''}:${groupKey}`, html`
+    return keyed(`${context.collection || ''}:${context.recordId || ''}:${groupKey}`, html`
         <sf-view
                 class="sf-property-view-related"
                 chrome=""
@@ -1460,6 +1463,7 @@ function renderLeaveAsk(context) {
 
 function renderActions(context, {panel = false} = {}) {
     if (context.leaveAsk) return renderLeaveAsk(context);
+    if (context.switchAtFoot) return html`${renderReasonField(context)}${renderSwitchAsk(context)}`;
     // A surface placed to show the object has no footer of its own (owner,
     // 2026-10-14): a reader sees values, not controls that would refuse.
     if (context.mode === 'view') return nothing;
@@ -1590,9 +1594,9 @@ function renderUnplaced(context) {
 function renderMenuControl(context) {
     const items = context.panelMenuItems;
     const host = context.hasHostSlot('menu') ? context.hostSlot('menu') : null;
-    // The views are chosen from this menu too, so more than one of them is a
-    // reason for it to stand even with nothing else in it.
-    const views = !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
+    // «Вид: …» is a row of this menu for a person who arranges the view (others
+    // choose above the fields, C311 (5)): without it «⋯» opened nothing.
+    const views = context.canConfigureView && !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
     const record = (context.recordMenuItems?.length ?? 0) > 0 || context.canDeleteRecord;
     if (!items.length && !host && !views && !record && !context.menuOnTheWay) return nothing;
 
