@@ -29,7 +29,7 @@ package/                              the set (standard simai.component-set)
   scripts/overlay.mjs                 generic* PACKAGE_NAME is the only literal (could read set.json id)
   scripts/test.mjs                    generic the CROSS_CUTTING list is the Framework's, not the set's
   scripts/run-manifest-probes.mjs     generic --set <id>=<output> per required set
-  scripts/run-browser-probes.mjs      generic* the needsLab list names this set's lab probes; --set <id>=<output>
+  scripts/run-browser-probes.mjs      generic every probe, none left out; --set <id>=<output>
   scripts/probe-run.mjs               generic one probe: its full log, whether it asks the live icon service
   scripts/run-first-paint.mjs         generic
   scripts/check-registry.mjs          generic
@@ -131,8 +131,8 @@ release inventory), the release route (`publish-package-release.sh`, tag
 - The three components and their 60 browser probes and ~55 unit tests,
   copied from ui-pro with the package-wide tests narrowed to the set's
   folders.
-- The probe exceptions: four lab-driven probes skipped
-  (`composition-routing`, `loader-hidden-tab`, `table-intents`,
-  `table-search-caret`) and one `.cli.js`, as in ui-pro.
+- One probe exception, a `.cli.js`, as in ui-pro. Four probes that need a served
+  page (`composition-routing`, `loader-hidden-tab`, `table-intents`,
+  `table-search-caret`) serve it themselves (`tests/fixtures/probe-lab.mjs`).
 - The examples and the two demos (orders, staff).
 - `requires_sets` is empty; `admin` will require `view`.
