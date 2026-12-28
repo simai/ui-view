@@ -120,6 +120,8 @@ test('the answer to a save of the record left does not reach the next one', asyn
     save(one);
     type(one, 'name', 'AB');
     one.setAttribute('record-id', 'r2');
+    // Typed in the next record once it is here (1.47.13: not before).
+    one.record = record();
     if (mode === 'edit') type(one, 'note', 'for r2');
     one.waiting[0].answer(applied({name: 'A'}));
     await settle();

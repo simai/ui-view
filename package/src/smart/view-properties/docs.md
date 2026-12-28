@@ -866,9 +866,14 @@ the page turned `mode` meanwhile; a group goes alone, and what was entered elsew
 form stays (since 1.47.11).
 
 A page that writes `record-id` itself is not asked about unsaved entries: they go with the
-record they were typed for, and nothing of them reaches the next one (since 1.47.12). That
-holds for the field with the focus, for a card whose `record-id` is written while it is off
-the page, and for a value a control says later (a file chosen in the system's window).
+record they were typed for (since 1.47.12). `collection` written alone is another record too,
+and both written one after another are read once (since 1.47.13). Until the answer is here the
+card shows the record before, takes no text and no press in it and writes nothing: no save, no
+delete, no star, no file. The focus leaves the field and is not put back. An answer that
+fails is said as any failed read, and nothing is written until a read succeeds. A question
+«Удалить запись?» closes with its record. A value a control says later (a file chosen in the
+system's window) is written nowhere. `collection` written for the first time, over a record
+that names none, or with the name it says, reads nothing.
 
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
@@ -947,7 +952,7 @@ group and «Показать все» opened it.
 |:---|:---|
 | `record-id` | which object to read; changing it re-reads and keeps nothing from the previous one |
 | `section` | the section to open on, by key (since 1.39.0) |
-| `collection` | what kind of object, in the host's vocabulary; passed back, never interpreted |
+| `collection` | what kind of object, in the host's vocabulary; passed back, never interpreted; another one re-reads as another `record-id` does (since 1.47.13) |
 | `show-rare` | show what the host marked rare |
 | `empty-text` | what an empty value reads as; the host translates it |
 

@@ -118,13 +118,18 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
-- `sf-view-properties` 1.47.12: **wrong data**: the page turned the card to another record
-  while a person typed in a field; the field, taken off the page, could say its value once more,
-  and it became an unsaved entry of that record. In a card open all at once (`mode="edit"`)
-  «Сохранить» wrote it there; with a group edited, the next view chosen asked about an entry
-  nobody made. The value goes with its record now. So does what was typed in a card taken off
-  the page, given another `record-id` and put back, and what a control says after its entries
-  are gone. Older than this round: 1.29.1 has it too. A list's own card asks first, as before.
+- `sf-view-properties` 1.47.13: **wrong data**: the page turned the card to another record, and
+  until the answer the fields of the record before stood there live, under the new `record-id`.
+  What was typed or edited in them was saved in the new record, and «Удалить» pressed there
+  deleted it; so did the question «Удалить запись?» left open over the turn. Until the record
+  asked for is read, the card now shows the one before and writes nothing, and the question
+  closes. `collection` written alone, with the same `record-id`, is another record: the card
+  read nothing and saved the entries of the old one into it. 1.29.1 has both.
+- `sf-view-properties` 1.47.12: **wrong data**: a field drawn before the page turned the card to
+  another record could say its value once more as it left the page, or later (a file chosen in the
+  system's window), and the value became an unsaved entry of that record. With a group edited, the
+  next view chosen asked about an entry nobody made. The same for a card taken off the page, given
+  another `record-id` and put back. A list's own card asks first, as before.
 - `sf-view-properties` 1.47.11: a group saved while its file is on its way goes out as `group.save`
   though the page turns the card to `create` or `edit` meanwhile; it went out as `record.create`,
   a second record. The reason typed for a save goes with it, and what was entered elsewhere in

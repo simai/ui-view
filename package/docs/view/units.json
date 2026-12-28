@@ -1346,6 +1346,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.13",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that writes `collection` alone turns the card to another record: it reads anew, once, also when `record-id` is written beside it. Between another record-id and its answer the card shows the record before and writes nothing: what was typed, edited, saved or deleted then went to the record asked for. A question «Удалить запись?» closes with its record.",
+      "summary": "index.js recordOnItsWay, recordTurn, observedAttributes, attributeChangedCallback, load, _raise, _askDelete, _raiseDelete and the acts of the card; js/templates/default.js inert; docs.md. No new text keys. Contract test property-view-late-value.",
+      "evidence": "control/evidence/2026-12-28-view-late-value/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.12",
       "recorded_on": "2026-12-28",
       "change": "patch",
