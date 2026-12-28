@@ -75,7 +75,8 @@ export async function probe({ok, body, steps, scenes: given = SCENES, delay = ()
       const errors = [];
       page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
       page.on('console', (message) => {
-        if (message.type() === 'error' || (engine === 'chromium' && message.type() === 'warning' && !/preload/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
+        // The Framework's own dated note on sf-tab-change (sf-menu-context's) is not the set's.
+        if (message.type() === 'error' || (engine === 'chromium' && message.type() === 'warning' && !/preload|event sf-tab-change was due to leave/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
       });
       page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
       try {
