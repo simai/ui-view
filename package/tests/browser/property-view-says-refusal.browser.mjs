@@ -25,7 +25,7 @@ customElements.whenDefined('sf-view-properties').then(function () {
     if (intent === 'group.load' && !payload.group) return {answer: 'applied', revision: '1', record: {revision: '1', actions: [], sections: [
       {key: 's', label: 'Главное', groups: [{key: 'g', label: 'Сделка', fields: [
         {key: 'name', label: 'Название', type: 'string', value: 'Поставка'},
-        {key: 'company', label: 'Компания', type: 'record', propertyType: 'record', value: {id: '9', text: 'Орион', href: '/companies/9'}}]}]},
+        {key: 'company', label: 'Компания', type: 'record', propertyType: 'record', value: {value: '9', label: 'Орион', href: '/companies/9'}}]}]},
       {key: 't', label: 'Документы', groups: [{key: 'h', label: 'Файлы', field_count: 3, fields: []}]}]}};
     return Object.assign({answer: 'refused', reason: 'E_CLOSED_17'}, words ? {message: words} : {});
   }});
@@ -109,13 +109,13 @@ const CODELESS = {
   },
   async upload({page, want, press}) {
     await press(page.locator('#card [data-action="edit"]').filter({visible: true}));
-    const area = page.locator('#card sf-file-upload').filter({visible: true}).first();
+    const area = page.locator('#card .sf-file-preview-list-add').filter({visible: true}).first();
     await area.waitFor();
     let name = 0;
     await twice({page, want}, 'field.upload', async () => {
       name += 1;
       const chooser = page.waitForEvent('filechooser');
-      await press(area.locator('.sf-file-upload'));
+      await press(area.getByText('Выбрать файл'));
       await (await chooser).setFiles({name: `scan-${name}.pdf`, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4')});
     }, 'Не загрузился');
     want(await count(page, 'scan-2.pdf') >= 1, 'the file stays in the list');
