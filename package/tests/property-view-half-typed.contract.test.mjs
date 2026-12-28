@@ -41,7 +41,7 @@ const field = (one, section, at) => one.sections[section].groups[at].fields[0];
 // ── half typed ──
 
 const renderSetField = fromSource('src/smart/view-properties/js/set-fields.js', 'renderSetField',
-  {...decimals, ...money, ...requisites, ...rows, pageLocale: () => 'en', pageText: (_table, key) => key, renderEditField: () => null, renderViewField: () => null});
+  {keyed: (_key, one) => one, ...decimals, ...money, ...requisites, ...rows, pageLocale: () => 'en', pageText: (_table, key) => key, renderEditField: () => null, renderViewField: () => null});
 // Every value of the template by the word before it: @input=, value= and so on.
 function parts(one, name, found = []) {
   if (Array.isArray(one)) one.forEach((each) => parts(each, name, found));

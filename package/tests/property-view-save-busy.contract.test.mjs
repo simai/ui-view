@@ -45,7 +45,7 @@ function card(form) {
     record: {revision: '1', actions: ['record.edit', 'record.delete'], sections}, collection: 'c', changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: null, formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '',
     recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0,
-    getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, sfEmit(name) { this.events.push(name); },
+    getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, _forgetGoneEntries() {}, sfEmit(name) { this.events.push(name); },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this._dropEntries(); },
     _askFields() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
     _resetReason() {}, _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},

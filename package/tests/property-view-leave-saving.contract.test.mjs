@@ -47,7 +47,7 @@ function card(form) {
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'name'} : null, quickEdit: form === 'window',
     formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '', recordActions: ['record.edit'], mayEdit: true, reasonRequired: false,
     conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0, _switchAfterSave: null,
-    getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {},
+    getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {}, _forgetGoneEntries() {},
     // The page closes the card when it is asked to, as sf-view does.
     sfEmit(name, detail) {
       if (name !== 'close') return true;

@@ -709,6 +709,12 @@ function renderAddField(context, groupKey) {
     `;
 }
 
+// A field is drawn by its key, and one not shown keeps its place: a control kept for the place
+// held a half-typed date under the name of another, and one shown above took the focus.
+function byKey(all, shown, draw) {
+    return (all ?? []).map((field) => (shown.includes(field) ? keyed(String(field.key ?? ''), draw(field)) : nothing));
+}
+
 function renderGroup(context, section, group) {
     const groupKey = String(group.key ?? '');
     // On a surface open all at once (edit, create) every group is open; a
@@ -756,7 +762,7 @@ function renderGroup(context, section, group) {
     if (!editing && !configuring && group.kind !== 'related') {
         const readRows = waiting > 0
             ? html`${Array.from({length: waiting}, (_, at) => html`<div class="sf-list-description-row sf-property-view-row" aria-hidden="true"><dt class="sf-list-description-label"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 w-2/3"></div></div></dt><dd class="sf-list-description-value"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div></dd></div>`)}`
-            : html`${fields.map((field) => renderReadRow(context, field, String(section.key ?? ''), groupKey))}`;
+            : html`${byKey(group.fields, fields, (field) => renderReadRow(context, field, String(section.key ?? ''), groupKey))}`;
         return html`
             <section class="sf-property-view-group sf-property-view-group--list" data-group=${groupKey} aria-busy=${reading ? 'true' : nothing}>
                 ${titled || readEdit ? html`<div class="sf-list-description-head sf-property-view-group-header">
@@ -843,14 +849,16 @@ function renderGroup(context, section, group) {
                             ></sf-button></span>`
                             : nothing}
                 </div>` : nothing}
-                ${fields.length ? html`<div class="sf-list-description-part sf-property-view-group-fields" role="group" aria-label=${String(group.label ?? groupKey)}>${fields.map((field) => renderEditRow(context, field))}</div>` : nothing}
+                ${fields.length ? html`<div class="sf-list-description-part sf-property-view-group-fields" role="group" aria-label=${String(group.label ?? groupKey)}>${byKey(group.fields, fields, (field) => renderEditRow(context, field))}</div>` : nothing}
                 ${renderGroupEditBar(context)}
             </section>`;
     }
     const rows = waiting > 0
         ? html`${Array.from({length: waiting}, (_, at) => html`<div class="sf-skeleton sf-skeleton--animation-pulse" aria-hidden="true">
             <div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div>`)}`
-        : html`${fields.map((field) => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`;
+        // Arranged, nothing is typed, and the sortable moves the rows.
+        : configuring ? html`${fields.map((field) => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`
+            : html`${byKey(group.fields, fields, (field) => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`;
 
     return html`
         <section class="sf-property-view-group ${groupSurface(context)} flex flex-col gap-2 ${editing ? 'sf-property-view-group--editing' : ''} ${group.kind === 'related' && !editing && !configuring ? 'sf-property-view-group--related' : ''}"

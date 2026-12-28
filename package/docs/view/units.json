@@ -1535,6 +1535,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.19",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A date half typed stays under its own label when a field above it is hidden or shown by a condition, and a row of positions moved or removed leaves none in the next row. Nothing to change in a page.",
+      "summary": "js/templates/default.js byKey in renderGroup; js/set-fields.js renderItemsTable; index.js _forgetGoneEntries: the refusal of a text goes with the control it was typed in. No new text keys. Contract test and probe property-view-control-by-key.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.18",
       "recorded_on": "2026-12-29",
       "change": "patch",

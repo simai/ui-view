@@ -1,5 +1,6 @@
 import {html, nothing} from 'lit';
 import "./set-fields.css";
+import {keyed} from '../../view-common/lit-directives.js';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
 import {pageLocale, pageText} from '../../../core/js/page-language';
 import {compare, decimalString, editableDecimal, formatDecimal, fractionDigits, readDecimal, toDecimal} from './decimal.js';
@@ -461,8 +462,11 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
         writeRows(next.slice(0, Math.max(rows.length, index + 1)));
     };
     // Rows move: what was typed in a cell and is not a value yet goes with the
-    // cell's place, so the drafts of this field are dropped.
-    const reshape = (next) => {
+    // cell's place, so the drafts of this field are dropped. A row moved or taken out
+    // gives the cells other controls too: a date half typed stood in the next row.
+    const turn = `${key}#turn`;
+    const reshape = (next, moved = true) => {
+        if (moved) drafts.set(turn, (drafts.get(turn) ?? 0) + 1);
         for (const path of [...drafts.keys()]) if (path.startsWith(`${key}[`)) drafts.delete(path);
         for (const path of [...left]) if (path.startsWith(`${key}[`)) left.delete(path);
         errors.clear();
@@ -535,7 +539,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     ${columns.map((column) => html`
                         <span class="sf-view-items-cell ${NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
                             <span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${column.label || column.key}</span>
-                            ${cell(row, index, column)}
+                            ${keyed(drafts.get(turn) ?? 0, cell(row, index, column))}
                         </span>`)}
                     ${editing ? rowActions(index) : nothing}
                 </span>`)}
@@ -556,7 +560,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     <span class="sf-view-items-foot flex items-cross-center gap-1">
                         <sf-button appearance="outline" size=${ctx.size} icon="add" text=${word(node, 'addRow')}
                                 data-action="row-add" ?disabled=${drawn.length >= maxRows}
-                                @click=${() => reshape([...drawn, {}])}></sf-button>
+                                @click=${() => reshape([...drawn, {}], false)}></sf-button>
                     </span>`
                 : nothing}
         </span>
