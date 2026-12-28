@@ -1557,6 +1557,16 @@ export class ListHead {
 
     // ---------- windows ----------
 
+    // Another list under the view: a window that names a filter or a view, the
+    // conditions typed in it and the menu of a filter were of the list before.
+    _leaveList() {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        if (this._menuOpened) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        this._closeAll();
+        this.temp = {};
+        this._hideUndo();
+    }
+
     _closeAll() {
         this.open = null;
         for (const popover of this.root?.querySelectorAll("sf-popover") ?? []) {
@@ -2207,8 +2217,11 @@ export class ListHead {
 
     async _menu(anchor, label, entries) {
         const button = anchor?.querySelector?.("button") ?? anchor;
+        const turn = this._listTurns;
+        this._menuOpened = true;
         const choice = await menuOpen({anchor: button, label, entries, size: this.size});
-        return choice?.id ?? null;
+        this._menuOpened = false;
+        return turn === this._listTurns ? choice?.id ?? null : null;
     }
 
     // ---------- events ----------

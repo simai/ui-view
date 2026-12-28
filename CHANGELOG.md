@@ -26,6 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.3, `sf-view-table` 1.46.17, `sf-view-board` 1.6.2, `sf-view-calendar` 1.4.3:
+  another list under the view closes the windows where a filter or a view is named, and a row, a
+  card or an event held at that moment moves nowhere.
 - `sf-view-properties` 1.47.15: while the next record is on its way, a page that makes, renames
   or deletes a view no longer leaves the card loading for good, and after a view the host
   refused the record is read again. A record just made, whose create was answered with its

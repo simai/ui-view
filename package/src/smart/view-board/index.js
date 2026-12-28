@@ -635,6 +635,9 @@ class SfViewBoard extends BoardElement {
     _leaveList() {
         this._listTurns = (this._listTurns ?? 0) + 1;
         if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        // A card held is of the list before, and so is a move not answered yet.
+        this._leftHeld = this._held !== null;
+        this._pending.clear();
         this.clearSelection();
     }
 
@@ -839,6 +842,7 @@ class SfViewBoard extends BoardElement {
         const detail = event.detail ?? {};
         if (detail.state === "picked") {
             this._held = String(detail.item);
+            this._leftHeld = false;
             this._refusals = new Map();
             for (const lane of this.boardLanes) {
                 const check = this._check(this._held, lane.value);
@@ -856,7 +860,7 @@ class SfViewBoard extends BoardElement {
         const detail = event.detail ?? {};
         const to = this._listLane(detail.to);
         if (to === null) return;
-        const check = this._check(detail.item, to);
+        const check = this._leftHeld ? {ok: false, reason: ""} : this._check(detail.item, to);
         if (check.ok) return;
         event.preventDefault();
         try { detail.reason = check.reason; } catch { /* a frozen detail keeps the list's own word */ }
@@ -873,6 +877,7 @@ class SfViewBoard extends BoardElement {
         const to = this._listLane(detail.to);
         if (to === null) return;
         event.stopPropagation();
+        if (this._leftHeld) return;
         this.moveRecord(detail.item, to, {index: Number.isInteger(detail.index) ? detail.index : null, how: "drag"});
     }
 

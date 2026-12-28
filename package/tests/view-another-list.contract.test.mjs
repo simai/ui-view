@@ -266,3 +266,77 @@ test('another collection is another list, by the same host object too', async ()
   assert.deepEqual(plain(one.host.markedIds), []);
   assert.ok(one.closed > 0);
 });
+
+// ── what is named or held (sf-view 1.57.3) ──
+
+test('the windows that name a filter or a view close, a late choice of their menu is nobody\'s', async () => {
+  let choose;
+  const shared = {closed: 0, close() { this.closed += 1; }};
+  const Head = fromSource('src/smart/view/js/head.js', 'ListHead', {menuOpen: () => new Promise((next) => { choose = next; }), document: {querySelector: () => shared}});
+  globalThis.document = {querySelector: () => shared};
+  try {
+    const raised = [];
+    const head = new Head({}, {text: (key) => key, raise: (...asked) => { raised.push(asked); }});
+    const popover = {open: true, closed: 0, hasAttribute: () => true, close() { this.closed += 1; }};
+    head.root = {querySelectorAll: (selector) => (selector === 'sf-popover' ? [popover] : []), querySelector: () => null};
+    head.open = {kind: 'rename:7', host: popover, body: {}};
+    head.temp = {operator: 'eq'};
+    const chosen = head._menu(null, 'Filter', []);
+    head._leaveList();
+    choose({id: 'delete'});
+    assert.equal(await chosen, null);
+    assert.deepEqual([head.open, {...head.temp}, popover.closed, shared.closed, raised], [null, {}, 1, 1, []]);
+    const next = head._menu(null, 'Filter', []);
+    choose({id: 'rename'});
+    assert.equal(await next, 'rename');
+  } finally { delete globalThis.document; }
+});
+
+test('the view tells its head that the list is another', async () => {
+  const one = await start();
+  let left = 0;
+  one.host._head = {_leaveList() { left += 1; }, describe: () => Promise.resolve(), render() {}, attach() {}, detach() {}};
+  one.host._leaveList();
+  assert.equal(left, 1);
+});
+
+test('the table: its window of a named filter closes, a row held is let go', () => {
+  const table = new (tableClass())();
+  let closed = 0;
+  Object.assign(table, {clearSelection() {}, closeCellPopover() {}, closeContextMenu: () => { closed += 1; }, _reorderDrag: ['5'], tempSettings: {filter: {}}});
+  table.state.contextMenu = {open: true, menu: 'filter-favorites'};
+  table._leaveList();
+  assert.deepEqual([closed, table._reorderDrag, table.tempSettings], [1, null, null]);
+});
+
+test('the board: a card held over the turn moves nowhere, the next one does', () => {
+  const Board = fromSource('src/smart/view-board/index.js', 'SfViewBoard', {});
+  const one = Object.create(Board.prototype);
+  const moved = [];
+  Object.assign(one, {_held: null, _pending: new Map([['5', {}]]), _refusals: new Map(), lanes: [], clearSelection() {}, requestComponentUpdate() {},
+    _check: () => ({ok: true}), _listLane: () => 'done', moveRecord: (...asked) => { moved.push(asked[0]); }});
+  Object.defineProperty(one, 'boardLanes', {value: []});
+  const pick = () => one._onDragState({detail: {state: 'picked', item: '5'}});
+  const drop = () => {
+    let refused = false;
+    one._onCheck({detail: {item: '5', to: 'x'}, preventDefault() { refused = true; }});
+    one._onDragState({detail: {state: 'dropped', item: '5'}});
+    one._onSortableMove({detail: {item: '5', to: 'x'}, stopPropagation() {}});
+    return refused;
+  };
+  pick();
+  one._leaveList();
+  assert.deepEqual([drop(), moved, one._pending.size], [true, [], 0]);
+  pick();
+  assert.deepEqual([drop(), moved], [false, ['5']]);
+});
+
+test('the calendar: a record held over the turn is let go', () => {
+  const Calendar = fromSource('src/smart/view-calendar/index.js', 'SfViewCalendar', {});
+  const one = Object.create(Calendar.prototype);
+  const moved = [];
+  Object.assign(one, {_pending: new Map([['5', {}]]), _drag: {id: '5', pointer: 1, active: true}, clearSelection() {}, querySelector: () => null, querySelectorAll: () => [], moveRecord: (id) => { moved.push(id); }});
+  one._leaveList();
+  one._onPointerUp({pointerId: 1, type: 'pointerup'});
+  assert.deepEqual([one._drag, one._pending.size, moved], [null, 0, []]);
+});

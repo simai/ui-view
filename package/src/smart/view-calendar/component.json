@@ -2,8 +2,15 @@
   "$comment": "sf-view-calendar, standard simai.smart-component 1.4 (vocabulary 1.1.5): the calendar layout of the view set (owner decision C307, after the board and the cards, C298). Study: ui-control control/research/2026-11-18-calendar-view. Modes month, week, day and list; the month and time grids are the calendar's own; the bar, menus, toasts, the «Перенести на…» window and the event fields are SIMAI Framework parts.",
   "id": "smart.view-calendar",
   "tag": "sf-view-calendar",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "x-history": [
+    {
+      "version": "1.4.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.4.2",
       "kind": "patch",
@@ -839,6 +846,13 @@
           "to": "1.4.2",
           "changes": [
             "index.js _leaveList. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.4.2",
+          "to": "1.4.3",
+          "changes": [
+            "Another list: a record held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList. Nothing to change in a page."
           ]
         }
       ]

@@ -3159,7 +3159,7 @@ class SfDataView extends DataViewElement {
         if (!this.hostPort) return;
         for (const close of [...this._listWindows ?? []]) close();
         const calendar = this.querySelector(tagSelector("sf-view-calendar"));
-        for (const part of [this.table, this.cards, this.board, calendar]) part?._leaveList?.();
+        for (const part of [this._head, this.table, this.cards, this.board, calendar]) part?._leaveList?.();
         this._marksOf = null;
         this._allMarkedOf = null;
         this._acted = null;

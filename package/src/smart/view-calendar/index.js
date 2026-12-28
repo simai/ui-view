@@ -889,6 +889,10 @@ class SfViewCalendar extends CalendarElement {
         this._listTurns = (this._listTurns ?? 0) + 1;
         if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
         this._pick = null;
+        // A record held is of the list before, and so is a move not answered yet.
+        this._endDrag();
+        this._endRowHold();
+        this._pending.clear();
         this.clearSelection();
     }
 

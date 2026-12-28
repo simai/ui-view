@@ -5418,6 +5418,12 @@ class SfTable extends TableElement {
         this._rowMenu?.close?.({restoreFocus: false});
         this._rowMenuContext = null;
         this._pendingCells?.clear();
+        // The window that saves the filter under a name, the columns' and the
+        // filter's: what is set there is of the list before.
+        this.tempSettings = null;
+        if (this.state?.contextMenu?.open) this.closeContextMenu(false);
+        // A row taken and not yet dropped goes nowhere.
+        this._reorderDrag = null;
         this.clearSelection();
     }
 
