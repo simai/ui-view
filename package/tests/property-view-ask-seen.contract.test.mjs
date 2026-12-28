@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {FieldAsking} from '../src/smart/view-common/field-validity.js';
-import {cardClass} from './fixtures/class-harness.mjs';
+import {cardClass, drawn, fromSource} from './fixtures/class-harness.mjs';
 
 // «Сохранить изменения?» of the record card is asked where it is seen, and
 // before the view is arranged (sf-view-properties 1.47.1). The real card's
@@ -17,11 +17,11 @@ const record = (values = {}, revision = '1') => ({revision, actions: ['record.ed
   {key: 't', groups: [{key: 'h', fields: [{key: 'city', value: ''}]}]}]});
 const applied = {answer: 'applied', record_id: 'r1', revision: '2', record: record({name: 'A'}, '2')};
 
-function card({layout = 'tabs', feed = false, mode = 'auto'} = {}) {
+function card({layout = 'tabs', feed = false, mode = 'auto', profiles = []} = {}) {
   const one = new Card();
   Object.assign(one, {waiting: [], sent: [], entered: 0});
   Object.defineProperties(one, {sectionsLayout: {get: () => layout}, sectionsFeed: {get: () => feed}, canConfigureView: {get: () => true},
-    viewProfiles: {get: () => []}});
+    viewProfiles: {get: () => profiles}});
   one._layerRevision = () => '1';
   one._layerCopy = () => ({});
   one._focusAfterRender = () => {};
@@ -202,4 +202,67 @@ test('the version: sf-view-properties 1.47.1 (patch), journalled', () => {
   const component = JSON.parse(readFileSync(new URL('../src/smart/view-properties/component.json', import.meta.url), 'utf8'));
   assert.equal(component['x-history'].find((one) => one.version === '1.47.1')?.kind, 'patch');
   assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.47.0' && one.to === '1.47.1'));
+});
+
+// A card open all at once (sf-view-properties 1.47.5): its own foot stood before the foot of the
+// arranging, which then had neither of its two ways out, and the menu is hidden meanwhile.
+const TEMPLATE = 'src/smart/view-properties/js/templates/default.js';
+const [renderGroup, renderActions] = ['renderGroup', 'renderActions'].map((name) => fromSource(TEMPLATE, name));
+const look = (one, mode) => {
+  const context = {configuring: one.configuring, leaveAsk: one.leaveAsk, canConfigureView: true, openAll: one.openAll, mode, mayEdit: true, editing: one.editing, changed: one.changed, errors: new Map(),
+    hasHostSlot: () => false, visible: (list) => list ?? [], entryError: () => null, canChangeVisibility: () => true, fieldChoices: () => [], groupAt: () => 0, groupCount: 1,
+    word: (key) => key, saveText: 'save', createText: 'create', component: one};
+  const section = {key: 's', groups: [{key: 'g', fields: []}]};
+  return {foot: Array.from(drawn(renderActions(context)).matchAll(/data-action="?([a-z-]+)/gu), ([, name]) => name),
+    typing: /sf-property-view-group--editing/u.test(drawn(renderGroup(context, section, section.groups[0]))),
+    menu: one.panelMenuItems.some(({id}) => id === 'configure')};
+};
+const ARRANGED = {foot: ['done-configuring', 'cancel-configuring'], typing: false, menu: false};
+for (const mode of ['edit', 'create']) for (const leave of ['commitConfiguringView', 'cancelConfiguringView']) {
+  const open = {foot: [mode === 'create' ? 'create' : 'save', 'cancel'], typing: true, menu: true};
+  test(`${mode}: open all at once, arranged and left by ${leave}, the entry saved, dropped or none`, async () => {
+    for (const answer of [null, 'save', 'discard']) {
+      const one = card({mode});
+      if (answer) type(one);
+      assert.deepEqual(look(one, mode), open, 'before');
+      assert.equal(one.startConfiguringView(), !answer);
+      if (answer) {
+        assert.deepEqual(look(one, mode).foot, ['leave-stay', 'leave-save', 'leave-cancel'], 'the question alone');
+        assert.deepEqual(Object.fromEntries(one.changed), {name: 'A'});
+        one.answerLeave(answer);
+        await settle();
+        if (answer === 'save') { one.waiting[0](applied); await settle(); }
+      }
+      // A record just made is read: its groups are open one at a time.
+      const made = mode === 'create' && answer === 'save';
+      assert.deepEqual(look(one, one.mode), ARRANGED, `${answer}: arranged`);
+      await one[leave]();
+      assert.deepEqual([one.configuring, one.openAll, one.changed.size, one.sent.length], [false, !made, 0, answer === 'save' ? 1 : 0], `${answer}`);
+      assert.deepEqual(look(one, one.mode), made ? {foot: [], typing: false, menu: true} : open, `${answer}: after`);
+    }
+  });
+
+  test(`${mode}: a reason typed alone and a file that arrives while arranged are kept, ${leave}`, async () => {
+    const one = card({mode, profiles: [{id: 'a'}, {id: 'b'}]});
+    Object.assign(one, {reasonOpen: true, reasonText: 'Asked by the client'});
+    assert.equal(one.startConfiguringView(), true);
+    type(one, 'late');
+    const chosen = one.selectViewProfile('b');
+    one.waiting[0]({answer: 'applied', record: record()});
+    await chosen;
+    await one[leave]();
+    assert.deepEqual([one.reasonOpen, one.reasonText, Object.fromEntries(one.changed)], [true, 'Asked by the client', {name: 'late'}]);
+    // Dropped by the person, the reason goes with the entries.
+    one.startConfiguringView();
+    await one.answerLeave('discard');
+    assert.deepEqual([one.configuring, one.reasonText, one.changed.size], [true, '', 0]);
+  });
+}
+
+test('sf-view-properties 1.47.5 is a patch, journalled', () => {
+  const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
+  const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
+  assert.equal(component.version, manifest.version);
+  assert.equal(component['x-history'].find((one) => one.version === '1.47.5')?.kind, 'patch');
+  for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === '1.47.4' && one.to === '1.47.5'));
 });

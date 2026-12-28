@@ -695,8 +695,9 @@ function renderAddField(context, groupKey) {
 function renderGroup(context, section, group) {
     const groupKey = String(group.key ?? '');
     // On a surface open all at once (edit, create) every group is open; a
-    // group the host keeps closed stays shown.
-    const editing = (context.openAll && group.kind !== 'related' && group.editable !== false)
+    // group the host keeps closed stays shown. Arranged, it is read as any card
+    // is: there is no Save to what would be typed.
+    const editing = (context.openAll && !context.configuring && group.kind !== 'related' && group.editable !== false)
         || (context.editing?.group === groupKey
             && context.editing?.section === String(section.key ?? ''));
     const fields = listed(context, group.fields);
@@ -1454,11 +1455,12 @@ function renderActions(context, {panel = false} = {}) {
     // A surface placed to show the object has no footer of its own (owner,
     // 2026-10-14): a reader sees values, not controls that would refuse.
     if (context.mode === 'view') return nothing;
-    if (context.openAll) return renderOpenAllBar(context);
-    // While the view is arranged the foot carries that mode's controls instead:
-    // saving a record and arranging the view it is read in are two modes, and a
+    // While the view is arranged the foot carries that mode's controls instead,
+    // on a surface open all at once too: it had no way out of the mode. Saving
+    // a record and arranging the view it is read in are two modes, and a
     // bar holding both would offer a save for something nobody was editing.
     if (context.configuring) return renderConfigureBar(context);
+    if (context.openAll) return renderOpenAllBar(context);
     if (context.editing && context.confirmation && context.formEdit) return renderConfirmation(context);
     // A panel's foot holds the host's own actions, slotted as `footer`.
     // Deleting is a row of the head's «⋯» (C289 (3), C180 (2)): a foot stands

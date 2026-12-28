@@ -844,6 +844,9 @@ dropped the entries without a word before: both answers arrange, Esc stays, and
 `startConfiguringView()` answers false while it is asked or a save is waited for.
 Pressed again while the save has no answer it goes on waiting, however long: only
 an applied save or the person's own «Отмена» leads into arranging.
+A card open all at once (`mode="edit"`, `mode="create"`) shows its fields without
+controls while it is arranged, and every group is open again after «Сохранить» or
+«Отменить» of the arranging (since 1.47.5; before, the arranging had no way out there).
 While a save is on its way see «A save
 on its way» above. `answerLeave("save" | "discard" |
 "stay")` answers it from a script. Until 1.37.0 the question was «Есть

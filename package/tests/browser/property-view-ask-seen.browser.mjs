@@ -16,6 +16,11 @@
 //    without a word. What has to hold: the same question, in the window, and no
 //    arranging yet; Esc stays with the text; «Отмена» drops and arranges, nothing
 //    saved; «Сохранить» saves once and arranges.
+// 3. A card open all at once, an edit and a create, is arranged (1.47.5; before, the
+//    arranging had no way out there). What has to hold, for «Сохранить» and «Отменить»
+//    of the arranging each, with nothing typed and with an entry dropped by the question:
+//    no field to type into and no Save of the record while arranged; after, every group
+//    open, the Save of the record and «⋯» there, nothing sent. NOT RUN YET.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -36,7 +41,7 @@ const file = (path) => {
   return null;
 };
 
-const PAGE = (theme, stand) => `<!doctype html>
+const PAGE = (theme, stand, mode = 'auto') => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
@@ -47,7 +52,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'asks', pluginListVersion: 'asks', preloa
 <script src="/distr/core/js/core.js"></script>
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root"><p>Заказы</p>
-<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="auto" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
+<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${mode}" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
 </main>
 <script>
 (function(){
@@ -60,12 +65,12 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'asks', pluginListVersion: 'asks', preloa
       {key:'money',label:'Расчёт',groups:[{key:'payment',label:'Оплата',columns:1,fields:[field('method','Способ')]}]}],
     view:{target:'personal',editable:['personal'],layers:{personal:{revision:'p1',view:{schema_version:1,sections:{},groups:{},fields:{}}}}}}};
   var card=document.getElementById('c');
-  card.setAttribute('record-id','o1');
+  ${mode === 'create' ? '' : "card.setAttribute('record-id','o1');"}
   customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:['view-settings'],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
       return new Promise(function(done){setTimeout(function(){
         if(intent==='record.load')return done({answer:'applied',record:record()});
-        if(intent==='group.save'){window.__saves.push(p);for(var k in p.values)values[k]=p.values[k];rev+=1;return done({answer:'applied',record:record(),revision:String(rev)})}
+        if(intent==='record.save'||intent==='record.create'||intent==='group.save'){window.__saves.push(p);for(var k in p.values)values[k]=p.values[k];rev+=1;return done({answer:'applied',record:record(),revision:String(rev)})}
         done({answer:'applied'})},80)})}})});
 })();
 </script></body></html>`;
@@ -110,7 +115,7 @@ try {
     const context = await browser.newContext({viewport: {width, height: phone ? 844 : 900}, colorScheme: theme, hasTouch: phone, isMobile: phone});
     await context.route('http://probe.test/**', (route) => {
       const path = decodeURIComponent(new URL(route.request().url()).pathname);
-      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(theme, stand)});
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(theme, stand, new URL(route.request().url()).searchParams.get('mode') ?? 'auto')});
       const target = file(path);
       if (!target) return route.fulfill({status: 404, body: ''});
       const type = TYPES[extname(target)] ?? 'application/octet-stream';
@@ -135,8 +140,8 @@ try {
       await page.waitForTimeout(300);
       return state(page);
     };
-    const open = async () => {
-      await page.goto('http://probe.test/');
+    const open = async (mode = 'auto') => {
+      await page.goto(`http://probe.test/?mode=${mode}`);
       await page.waitForFunction(() => customElements.get('sf-form') && document.getElementById('c')?.record, null, {timeout: 15000});
       await page.waitForTimeout(1000);
     };
@@ -225,6 +230,34 @@ try {
       await answer('save');
       got = await until((one) => one.arranging);
       want(got.arranging && !got.ask && got.saves.length === 1 && got.saves[0].address?.endsWith(DRAFT), '«Сохранить» saves once and arranges', got);
+
+      const record = page.locator('#c :is([data-action="save"], [data-action="create"])').filter({visible: true});
+      const configure = async () => {
+        await press(page.locator('[data-action="menu"]'));
+        await press(page.locator('.sf-context-menu-item').filter({hasText: 'Настроить вид'}));
+      };
+      for (const mode of ['edit', 'create']) for (const exit of ['done-configuring', 'cancel-configuring']) {
+        at = `${mode}, ${exit}`;
+        await open(mode);
+        for (const entered of [false, true]) {
+          await section('Состав', 'delivery');
+          if (entered) await write('delivery');
+          await configure();
+          if (entered) {
+            asked(await until((one) => one.ask), 'foot');
+            await answer('cancel');
+          }
+          got = await until((one) => one.arranging);
+          want(got.arranging && !got.ask && got.editing.length === 0 && await record.count() === 0, 'arranged, no field to type into and no Save of the record', got);
+          await press(page.locator(`[data-action="${exit}"]`));
+          got = await until((one) => !one.arranging);
+          await section('Состав', 'delivery');
+          got = await until((one) => one.editing.includes('delivery'));
+          want(!got.arranging && got.editing.includes('delivery') && await record.count() > 0, 'left, the groups are open again with the Save of the record', got);
+          want(got.value === 'Москва, Тверская 1' && got.saves.length === 0, 'only what was dropped is gone, nothing sent', got);
+          want(await page.locator('[data-action="menu"]').filter({visible: true}).count() > 0, '«⋯» is there again', got);
+        }
+      }
       want(errors.length === 0, 'console not clean', errors);
     } catch (error) {
       failures.push({...entry, said: `probe error at ${at}: ${error.message.split('\n')[0]}`, errors, got: await state(page).catch(() => null)});

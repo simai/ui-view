@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.5",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. With mode=\"edit\" and mode=\"create\" the arranging of the view has its own bar at the foot, so it can be left; it was hidden behind the Save of the record. The fields are shown without controls meanwhile and every group is open again after. A reason typed alone and a file that arrives while the view is arranged stay.",
+      "summary": "js/templates/default.js renderActions and renderGroup look at configuring before openAll; index.js _enterConfiguring, selectViewProfile. Contract test and probe property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.4",
       "recorded_on": "2026-12-28",
       "change": "patch",

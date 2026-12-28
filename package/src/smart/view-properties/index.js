@@ -5829,9 +5829,12 @@ class SfPropertyView extends PropertyViewElement {
         this.record = answer.record ?? this.record;
         this._takeSections(answer.record);
         this.view = answer.record?.view ?? this.view;
-        this.editing = null;
-        this.changed.clear();
-        this._clearInputs();
+        // A whole form arranged is open again after: a file that came meanwhile stays.
+        if (!(this.configuring && this.openAll)) {
+            this.editing = null;
+            this.changed.clear();
+            this._clearInputs();
+        }
         this._setState("ready");
         if (this.configuring) this.setViewTarget(this._layerOfProfile());
         this.requestComponentUpdate("profile");
@@ -5984,8 +5987,12 @@ class SfPropertyView extends PropertyViewElement {
         this._bindSectionDropTarget();
         this.entryErrors = new Map();
         // A whole form is left without its «Отмена»: that asks the page to close.
-        if (this.openAll && !this.editAll && !this.quick) this._dropEntries();
-        else this.cancelEdit();
+        // It is open again after, so a reason typed before any field stays.
+        if (this.openAll && !this.editAll && !this.quick) {
+            const {reasonOpen, reasonText, reasonError} = this;
+            this._dropEntries();
+            Object.assign(this, {reasonOpen, reasonText, reasonError});
+        } else this.cancelEdit();
         this.requestComponentUpdate("configuring");
         // Arranging shows every group; those not read yet are read now.
         this._readShownGroups("started");

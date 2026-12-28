@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.4",
+  "version": "1.47.5",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2386,6 +2386,13 @@
         "changes": [
           "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal."
         ]
+      },
+      {
+        "from": "1.47.4",
+        "to": "1.47.5",
+        "changes": [
+          "js/templates/default.js renderActions and renderGroup look at configuring before openAll; index.js _enterConfiguring, selectViewProfile. Contract test and probe property-view-ask-seen."
+        ]
       }
     ]
   },
@@ -2395,11 +2402,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "acaca4069d9ddd4fc6608bf4d892d9c81f4191da93e357a28419d88682833502"
+        "sha256": "da712ee0d5776c12c5cd9665dd701bbf3f2fd00b971570a745635047cdea68a9"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "e39a3e5616cd2b9a29c0be60311a38e3f5e8227d3f3854caf7c51297c7adb87a"
+        "sha256": "b29b5abd3bacf67ebcb49b132dbbc9b79aca85bdae9c4a18f4cd159c5069344a"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2463,7 +2470,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "c96c577b5341407af9969983538e219d851b754892ac2f7bc4039a79299fe5c9"
+        "sha256": "18f541dccb828ee9af066c8aedcbd61fe5cc27a010b8cb94fe54d8b8f240dc5e"
       }
     ],
     "generated_runtime": []

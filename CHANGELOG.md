@@ -115,6 +115,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-properties` 1.47.5: a card open all at once (an edit, a create) had no way out of
+  «Настроить вид»: neither the save nor the cancel of the arranging was drawn, and «⋯» is
+  hidden meanwhile. Both are there now, the fields are shown without controls as on any card,
+  and every group is open again after. A typed reason, and a file that arrives while the view
+  is arranged, are kept.
 - `sf-view-properties` 1.47.4: a delete or an upload refused without a message showed the
   host's machine code; now «Не удалось удалить» and the file's own «Не загрузился».
   The reason `cancelled`, the person's own no to a question of the host, is not told as a
