@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// Build output root is required: the free output with the set laid into
+// smart/smart (scripts/run-browser-probes.mjs makes it).
+//
+// NOT RUN YET. sf-view-properties 1.47.14 and 1.47.15, real typing at 1440 and 390:
+// 1. half: a percent left as «12,» is not in the next record, nor in the group
+//    opened again after «Отмена»;
+// 2. foot: the group edited is on another tab when a second one is opened: the
+//    question is in sight, and its «Сохранить» saves the first group once;
+// 3. menu: two views to choose and nothing else: no «⋯» is drawn;
+// 4. made: a record made, its host answers with the number alone and is slow to give
+//    the record: what is typed meanwhile stays in the field and is unsaved;
+// 5. arranging: the record is on its way: «Сохранить» of the bar is disabled.
+import {probe} from '../fixtures/probe-stand.mjs';
+
+const body = ({act}) => `<main id="root"><sf-view-properties id="c" aria-label="Заказ" collection="orders" sections-as="tabs"
+  mode="${act === 'made' ? 'create' : 'auto'}"${act === 'made' ? '' : ' record-id="r1"'}></sf-view-properties></main>
+<script>
+(function(){
+  window.sent=[];window.slow=0;var values={};
+  var record=function(id){var own=values[id]||{};return {record_id:id,revision:'1',title:'Заказ '+(id||'новый'),actions:['record.edit'],
+    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[
+        {key:'address',label:'Адрес',propertyType:'string',value:own.address||(id?'Адрес '+id:'')},
+        {key:'share',label:'Скидка',propertyType:'percent',value:id==='r2'?'7':'5'}]}]},
+      {key:'more',label:'Прочее',groups:[{key:'notes',label:'Заметки',columns:1,fields:[{key:'note',label:'Заметка',propertyType:'string',value:'нет'}]}]}],
+    view:{editable:${act === 'arranging' ? "['personal','shared']" : '[]'},layers:{},profile:'full',profiles:[{id:'full',label:'Полный',shared:true},{id:'short',label:'Краткий',shared:true}]}}};
+  customElements.whenDefined('sf-view-properties').then(function(){document.getElementById('c').setHostPort({version:'1.23.0',capabilities:['view-settings'],
+    raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
+      if(intent!=='record.load')window.sent.push({intent:intent,record:p.record_id,values:p.values});
+      if(intent==='record.create'){values.r9=p.values;return Promise.resolve({answer:'applied',record_id:'r9'})}
+      if(p.values)values[p.record_id]=p.values;
+      var answer={answer:'applied',record:record(p.record_id||null),revision:'1'};
+      return new Promise(function(done){setTimeout(function(){done(answer)},intent==='record.load'?window.slow:0)})}})});
+})();
+</script>`;
+
+const scenes = [];
+for (const act of ['half', 'foot', 'menu', 'made', 'arranging']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
+
+await probe({ok: 'PROPERTY_VIEW_HALF_TYPED_OK', body, scenes, steps: async ({page, scene, phone, want, press}) => {
+  const seen = (selector) => page.locator(`#c ${selector}`).filter({visible: true});
+  const input = (key) => seen(`[data-field="${key}"] input`).first();
+  const edit = (group) => press(seen(`[data-group="${group}"] [data-action="edit"]`));
+  const sent = () => page.evaluate(() => window.sent);
+  const {act} = scene;
+  await page.waitForFunction((made) => customElements.get('sf-view-properties') && (made || document.getElementById('c')?.record), act === 'made', {timeout: 20000});
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1000);
+
+  if (act === 'half') {
+    await edit('delivery');
+    await input('share').fill('12,');
+    await press(seen('[data-action="cancel"]'));
+    await page.waitForTimeout(400);
+    await edit('delivery');
+    want(await input('share').inputValue() === '5', 'opened again after «Отмена», the field has its own value', await input('share').inputValue());
+    await input('share').fill('12,');
+    await page.evaluate(() => document.getElementById('c').setAttribute('record-id', 'r2'));
+    await page.waitForFunction(() => document.getElementById('c').record?.record_id === 'r2');
+    await page.waitForTimeout(500);
+    if (!await seen('[data-field="share"] input').count()) await edit('delivery');
+    want(await input('share').inputValue() === '7', 'the next record shows its own percent', await input('share').inputValue());
+    want((await sent()).length === 0, 'nothing is sent', await sent());
+  }
+  if (act === 'foot') {
+    await edit('delivery');
+    await input('address').fill('Новый адрес');
+    // The page opens the other group: on a phone and on another tab the first is out of sight.
+    await page.evaluate(() => { const card = document.getElementById('c'); card.selectedSection = 'more'; card.editGroup('more', 'notes'); });
+    await page.waitForTimeout(500);
+    const ask = seen('[data-switching]');
+    want(await ask.count() === 1, 'the question is in sight, once', await ask.count());
+    await press(ask.locator('[data-action="switch-save"]'));
+    await page.waitForTimeout(700);
+    const saves = await sent();
+    want(saves.length === 1 && saves[0].values?.address === 'Новый адрес', 'the first group is saved, once', saves);
+    want(await seen('[data-switching]').count() === 0, 'the question goes', null);
+  }
+  if (act === 'menu') {
+    want(await seen('[data-action="menu"]').count() === 0, 'no «⋯» that opens nothing', phone);
+    want(await seen('[data-action="view-profile"]').count() > 0, 'the views are chosen above the fields', null);
+  }
+  if (act === 'made') {
+    await page.evaluate(() => { window.slow = 1500; });
+    await input('address').fill('Казань');
+    await press(seen('[data-action="save"], .sf-form-submit'));
+    await page.waitForFunction(() => document.getElementById('c').recordId === 'r9');
+    await page.waitForTimeout(200);
+    await press(input('address'));
+    await page.keyboard.press('End');
+    await page.keyboard.type(', дом 1');
+    await page.waitForFunction(() => document.getElementById('c').recordOnItsWay === false);
+    await page.waitForTimeout(500);
+    const got = await page.evaluate(() => { const card = document.getElementById('c'); return Object.fromEntries(card.changed); });
+    want(got.address === 'Казань, дом 1', 'what was typed until the read is there, unsaved', got);
+    want((await sent()).length === 1, 'it is not saved by itself', await sent());
+  }
+  if (act === 'arranging') {
+    await page.evaluate(() => document.getElementById('c').startConfiguringView());
+    const save = seen('[data-action="done-configuring"]');
+    await save.first().waitFor();
+    await page.evaluate(() => { window.slow = 1500; document.getElementById('c').load('requested'); document.getElementById('c').setAttribute('record-id', 'r2'); });
+    await page.waitForTimeout(400);
+    // Where the turn closes the arranging there is no bar, and nothing to press.
+    const during = await page.evaluate(() => [...document.querySelectorAll('#c [data-action="done-configuring"], #c [data-action="publish-view"]')].map((one) => one.hasAttribute('disabled')));
+    want(during.every(Boolean), 'the saves of the bar are off until the record is here', during);
+    await page.waitForFunction(() => document.getElementById('c').recordOnItsWay === false);
+    await page.waitForTimeout(400);
+    want((await sent()).length === 0, 'nothing is sent', await sent());
+  }
+}});
