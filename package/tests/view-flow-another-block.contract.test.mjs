@@ -35,7 +35,7 @@ class Surface {
 }
 const Flow = fromSource('src/smart/view-flow/index.js', 'SfViewFlow', {...answer,
   elementFromManifest: () => class {}, confirmSurface: () => Surface, applied: () => 'applied', refused: (reason) => reason,
-  FieldAsking: class { askAll() {} has() { return false; } }});
+  FieldAsking: class { askAll() {} clear() {} has() { return false; } }});
 const TRIP = (value, more = {}) => [{key: 'city', value, propertyType: 'string', ...more}];
 function block() {
   const one = new Flow();
@@ -106,4 +106,42 @@ test('the same block keeps what is typed: its id again, its first id, its fields
   unnamed.changeField(unnamed.fields[0], 'Kazan');
   unnamed.setAttribute('block-id', 'trip-1');
   assert.deepEqual({...unnamed.values}, {city: 'Kazan'});
+});
+
+// sf-view-flow 1.5.3: Chrome sends the last `change` of the field typed in as the
+// render takes it off the page, when the next question is already the block's.
+const drawnFields = (one) => {
+  const drawn = [];
+  const draw = fromSource('src/smart/view-flow/js/templates/default.js', 'renderField', {...answer,
+    renderFieldValue: (_context, field) => { drawn.push(field); return null; }, fieldError: () => null});
+  const context = {component: one, editing: true, entriesKey: one.entriesKey, changed: new Map(), errors: new Map(), controlErrors: new Set(), values: new Map()};
+  for (const field of one.fields) draw(context, field);
+  return drawn;
+};
+
+test('a field of the block before writes nowhere, whenever it speaks', () => {
+  for (const late of [false, true]) {
+    const one = block();
+    const [old] = drawnFields(one);
+    one.changeField(old, 'Kazan!');
+    assert.deepEqual({...one.values}, {city: 'Kazan!'});
+    one.setAttribute('block-id', 'trip-2');
+    if (late) one.changeField(old, 'Kazan');
+    one.fields = TRIP('Sochi');
+    one.changeField(old, 'Kazan');
+    one.reportFieldError(old, 'not a city');
+    assert.deepEqual([{...one.values}, one._inputErrors.size], [{city: 'Sochi'}, 0]);
+    const [own] = drawnFields(one);
+    one.changeField(own, 'Omsk');
+    one.reportFieldError(own, 'half typed');
+    assert.deepEqual([{...one.values}, one._inputErrors.size], [{city: 'Omsk'}, 1]);
+  }
+});
+
+test('the same block given other fields goes on taking what its fields say', () => {
+  const one = block();
+  const [old] = drawnFields(one);
+  one.fields = TRIP('Moscow', {label: 'City'});
+  one.changeField(old, 'Omsk');
+  assert.deepEqual({...one.values}, {city: 'Omsk'});
 });

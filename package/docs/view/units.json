@@ -2228,6 +2228,15 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.5.3",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A block given another block-id while the person is in a field: what that field says as it is taken off the page (Chrome sends its last change then) is not written to the new block. Nothing to change in a page.",
+      "summary": "index.js _ofBlockBefore, changeField, reportFieldError, _leaveBlock; js/templates/default.js renderField gives a field drawn for editing the seat of its block (entrySeat). No new text keys. Contract test view-flow-another-block; probe view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.5.2",
       "recorded_on": "2026-12-28",
       "change": "patch",

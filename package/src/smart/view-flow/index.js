@@ -106,7 +106,7 @@ class SfViewFlow extends Surface {
     }
 
     _leaveBlock() {
-        for (const held of [this._changed, this._errors, this._inputErrors, this._controlErrors, this._toggled]) held.clear();
+        for (const held of [this._changed, this._errors, this._inputErrors, this._controlErrors, this._toggled, this._askedErrors]) held.clear();
         this._askedErrors = this._fieldAsking();
         this._message = "";
         this._sent = null;
@@ -195,8 +195,15 @@ class SfViewFlow extends Surface {
 
     // ── what the field renderers call (view-properties/js/field-value.js) ──
 
+    // A field speaks for the block it was drawn in, also as the render takes it off
+    // the page (Chrome sends its last change then): the next block takes nothing of it.
+    _ofBlockBefore(field) {
+        return field?.entrySeat !== undefined && field.entrySeat !== this.entriesKey;
+    }
+
     // `undefined` takes a change back; a value equal to the one given is no change.
     changeField(field, value) {
+        if (this._ofBlockBefore(field)) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
         const given = Object.hasOwn(field ?? {}, "value") && value !== undefined
@@ -211,6 +218,7 @@ class SfViewFlow extends Surface {
     }
 
     reportFieldError(field, message) {
+        if (this._ofBlockBefore(field)) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
         const before = this._inputErrors.get(key);

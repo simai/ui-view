@@ -230,7 +230,7 @@ test('a block in a flow: a Send is stopped the same way, by the same asking', as
   class Surface { answer() { this.sent.push(this._sent); return 'sent'; } }
   const Flow = new Function('Surface', 'FieldAsking', 'CSS', 'answers', 'refused', 'speakingControl', 'CONTROL', `const {answerValues, answeredFields, missingRequired, valuesOnScreen} = answers;
 return class extends Surface {
-${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
+${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', '_ofBlockBefore(field)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
 }`)(Surface, FieldAsking, {escape: String}, answers, (reason) => reason, () => null, '');
   const flowOf = (controls, fields = Object.keys(controls).map((key) => ({key, value: 5}))) => {
     const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),

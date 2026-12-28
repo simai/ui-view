@@ -31,7 +31,7 @@ function renderField(context, field) {
     const values = context.values;
     const editing = context.editing;
     const disabled = editing && fieldDisabled(field, values);
-    const shown = editing ? conditionedField(field, values) : {...field, value: context.component.shownValue(field)};
+    const shown = editing ? {...conditionedField(field, values), entrySeat: context.entriesKey} : {...field, value: context.component.shownValue(field)};
     // A message the control draws under itself (a mask not filled) is not drawn twice.
     const error = context.controlErrors.has(key) ? null : context.errors.get(key);
     const width = field.width === "full" ? "full" : "half";
