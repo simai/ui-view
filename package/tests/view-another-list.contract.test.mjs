@@ -171,7 +171,7 @@ for (const [folder, name] of [['view-cards', 'SfViewCards'], ['view-board', 'SfV
   test(`${name}: the menu open over the list left closes, and its choice is nobody's`, async () => {
     const Part = fromSource(`src/smart/${folder}/index.js`, name, {});
     const one = Object.create(Part.prototype);
-    Object.assign(one, {_selected: new Set(), clearSelection() {}});
+    Object.assign(one, {_selected: new Set(), _pending: new Map(), _held: null, clearSelection() {}});
     let choose;
     let closed = 0;
     globalThis.SF.menu = {open: () => new Promise((next) => { choose = next; })};
@@ -211,4 +211,58 @@ test('the choices of a cell open over the list left close, and a late one is not
     await stays;
     assert.deepEqual(written, [['5', 'b']]);
   } finally { delete globalThis.document; globalThis.Element = before; }
+});
+
+// ── a new host object for the same list (sf-view 1.57.2) ──
+
+// Larena's lists inside a card: she answers sf-host-port-request with a new object
+// every time (form-state.js), so the list is known by its owner, record and group.
+async function related(attributes) {
+  const one = await start();
+  for (const [name, value] of Object.entries(attributes)) one.host.setAttribute(name, value);
+  const given = one.host.hostPort;
+  const port = () => ({...given});
+  one.host.setHostPort(port());
+  await settle();
+  one.again = async () => { one.host.setHostPort(port()); await settle(); };
+  await one.mark(['5']);
+  one.closed = 0;
+  one.table.closeCellPopover = () => { one.closed += 1; };
+  one.host._listWindows = new Set([() => { one.closed += 1; }]);
+  return one;
+}
+const INSIDE = {'port-owner': 'property-view', 'port-record': 'r1', 'port-group': 'sites'};
+
+for (const [what, attributes] of [['a list inside a card', INSIDE], ['a list with its collection', {collection: 'orders'}]]) {
+  test(`${what}: a new host object for it keeps the marks, the open cell and the window`, async () => {
+    const one = await related(attributes);
+    await one.again();
+    assert.deepEqual([plain(one.host.markedIds), one.closed], [['5'], 0]);
+    await one.press('selection');
+    assert.deepEqual(one.store.asked.at(-1)[1].record_ids, ['5']);
+  });
+}
+
+test('the order of a card: another group is written, the port asked for, a new object given', async () => {
+  const one = await related(INSIDE);
+  one.host.dispatchEvent = (event) => { if (event.type === 'sf-host-port-request') one.asked = (one.asked ?? 0) + 1; return true; };
+  one.host.setAttribute('port-group', 'licences');
+  one.host.attributeChangedCallback('port-group', 'sites', 'licences');
+  assert.ok(one.closed > 0);
+  await one.again();
+  assert.deepEqual(plain(one.host.markedIds), []);
+  // The same group again, by another object: nothing goes.
+  await one.mark(['3']);
+  one.closed = 0;
+  await one.again();
+  assert.deepEqual([plain(one.host.markedIds), one.closed], [['3'], 0]);
+});
+
+test('another collection is another list, by the same host object too', async () => {
+  const one = await related({collection: 'orders'});
+  one.host.setAttribute('collection', 'products');
+  one.host.setHostPort(one.host.hostPort);
+  await settle();
+  assert.deepEqual(plain(one.host.markedIds), []);
+  assert.ok(one.closed > 0);
 });

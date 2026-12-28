@@ -8,9 +8,9 @@
 // 1. an action for all under a search: a host of 1.19.0 is not offered it and gets
 //    nothing, and is offered it again without the search; a host of 1.20.0 is offered
 //    the number found and gets the search with it;
-// 2. another list under the view (another host object, slow to answer, the same record
-//    numbers): the marks and the row's menu go, the host is sent nothing;
-// 3. the same list read again keeps the marks;
+// 2. another list under the view (another collection and host, slow to answer, the same
+//    record numbers): the marks and the row's menu go, the host is sent nothing;
+// 3. the same list read again, and given a new host object, keeps the marks;
 // 4. a block that asks: another block-id does not show or send what was typed.
 import {probe} from '../fixtures/probe-stand.mjs';
 
@@ -86,13 +86,16 @@ await probe({ok: 'VIEW_ANOTHER_LIST_OK', body, scenes, steps: async ({page, scen
   await page.evaluate(() => document.getElementById('v').refresh());
   await page.waitForTimeout(600);
   want((await bar()).count === marked, 'read again, the same list keeps its marks', await bar());
+  await page.evaluate(() => document.getElementById('v').setHostPort(window.host('Страница', 22)));
+  await page.waitForTimeout(600);
+  want((await bar()).count === marked, 'a new host object for the same collection keeps them too', await bar());
 
   // 2. another list, with the row's menu open where the table has one.
   await page.evaluate(() => { window.asked = []; });
   const menu = named('Страница 1').locator('[data-sf-row-menu]').filter({visible: true});
   const items = page.locator('.sf-context-menu-item').filter({visible: true});
   if (await menu.count()) { await press(menu); await page.waitForTimeout(500); want(await items.count() > 0, 'the menu of the row is open'); }
-  await page.evaluate(() => document.getElementById('v').setHostPort(window.host('Заказ', 30, 900)));
+  await page.evaluate(() => { const view = document.getElementById('v'); view.setAttribute('collection', 'orders'); view.setHostPort(window.host('Заказ', 30, 900)); });
   await page.waitForTimeout(400);
   want(await items.count() === 0, 'the menu of the row before closes', await items.count());
   want((await bar()).count === 0, 'its marks go before the new list answers', await bar());

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.1",
+  "version": "1.57.2",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2428,6 +2428,13 @@
         "changes": [
           "index.js _leaveList, setHostPort, _askPortAgain, _raise, _dialog, _askConfirm, reorderRows. No new text keys. Contract test view-another-list."
         ]
+      },
+      {
+        "from": "1.57.1",
+        "to": "1.57.2",
+        "changes": [
+          "Another list under the view is told by its name: collection, or port-owner, port-record and port-group. A new host object given with the same name keeps the marks, the open cell and the windows; the same object given with another name drops them. A list that names neither is known by its host object alone, so another object drops them there. index.js _listName, setHostPort. Nothing to change in a page that names its list. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -2437,7 +2444,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "76ce046458c266929216384314736671b239ffd5b04d8e4040eb7abc7971eb2a"
+        "sha256": "070547cee1652e88c0ea1cd593a295257378a5ffeb1f612e0febc2f22ac02f06"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

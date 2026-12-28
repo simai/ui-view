@@ -3144,6 +3144,13 @@ class SfDataView extends DataViewElement {
         this._head.render();
     }
 
+    // What names the list: the host's collection, and the owner, record and group
+    // a list inside a card was asked for. Empty where the page names none.
+    _listName() {
+        const parts = [this.getAttribute("collection"), this.portOwner, this.portRecord, this.portGroup].map((one) => one || "");
+        return parts[0] || parts[3] ? JSON.stringify(parts) : "";
+    }
+
     // The list under the view becomes another one: its records may have the same
     // numbers. What was marked and what stands open was meant for the records
     // before, so it goes, and nothing of it is sent. Until the new list answers,
@@ -3168,12 +3175,16 @@ class SfDataView extends DataViewElement {
                 `sf-view requires a declared dataview host port: ${SUPPORTED_PORT_VERSIONS.join(", ")}`,
             );
         }
-        // Another host in place of the one before is another list; the same one
-        // set again is the same list read anew.
-        if (this.hostPort && this.hostPort !== host) {
+        // Another list is told by its name, not by the host object: a host may give
+        // a new one for the same list. A list without a name is known by nothing
+        // else, so there another object is another list: a mark lost can be set
+        // again, a record of another list deleted cannot be brought back.
+        const name = this._listName();
+        if (this.hostPort && (name ? name !== this._namedList : this.hostPort !== host || this._namedList)) {
             this._leaveList();
             this.epoch += 1;
         }
+        this._namedList = name;
         this.hostPort = host;
         this._applyForAll();
         if (this.isConnected) this.refresh("host-connected");

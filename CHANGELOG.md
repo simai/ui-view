@@ -21,6 +21,9 @@ up). Each component.json says the same under `x-decisions`
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
+  is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
+  none and gives another object is taken to show another list.
 - `sf-view-properties` 1.47.15: while the next record is on its way, a page that makes, renames
   or deletes a view no longer leaves the card loading for good, and after a view the host
   refused the record is read again. A record just made, whose create was answered with its
