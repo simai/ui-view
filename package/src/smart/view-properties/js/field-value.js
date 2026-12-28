@@ -20,6 +20,8 @@ import {isRowChoice, renderChoiceRow} from './choice-row.js';
 //   canUploadFiles, canPickRecords   whether the host offers those
 export function renderFieldValue(context, field, editing, {disabled = false} = {}) {
     const key = String(field.key ?? '');
+    // What a create was sent stands for the value until the record is read.
+    field = context.component?.asDrawn?.(field) ?? field;
     const editHost = {
         setFieldValue: (target, value) => context.component.changeField(target, value),
         // A control that knows its entry is not a value yet says so here (port

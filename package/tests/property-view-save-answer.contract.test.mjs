@@ -29,6 +29,7 @@ ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {
     'async startFieldUpload(field, items)', 'getFieldUploads(field)', 'async _viewProfileIntent(intent, payload)', 'selectViewProfile(id)', 'async _readView(id, {asked = false} = {})',
     'viewRefusalText(answer, fallback = this.viewDeniedText)',
     '_takeRefusal(answer)', 'visible(entries, {conditions = true} = {})', 'fieldValues()', 'get errorList()',
+    ...(source.includes('asDrawn(field) {') ? ['get sentValues()', 'asDrawn(field)'] : []),
     ...(source.includes('_saveUnanswered(answer) {') ? ['_saveUnanswered(answer)'] : []),
     ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : []),
     ...(source.includes('_saidElsewhere({key, label, message}) {') ? ['_saidElsewhere({key, label, message})'] : [])].map(method).join('\n')}

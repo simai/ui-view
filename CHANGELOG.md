@@ -26,6 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-properties` 1.47.17: a record just made, where the host answers `record.create` with its number
+  alone, shows what was sent until the record is read, also when that read fails; until then every
+  value stood as «не заполнено» (in 1.29.1 too). What the host gives at the read replaces it.
 - `sf-view-properties` 1.47.16: who types on while a record is being made stays in the field, with the caret,
   when the host answers; the focus was lost and the field drawn anew (in 1.29.1 the form closed).
 - `sf-view-table` 1.46.22: «Фильтр» of a list without the view's own head opens on a phone; it opened nothing

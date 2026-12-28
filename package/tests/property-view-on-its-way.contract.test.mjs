@@ -153,3 +153,93 @@ test('a create with nothing typed since lets its fields go, and so does another 
   try { typed.setAttribute('record-id', 'r2'); } finally { page.activeElement = null; }
   assert.deepEqual([typed.entrySeat === kept, left], [false, 1]);
 });
+
+// 1.47.17: a create answered with the number alone draws what was sent until the
+// record is read, and nothing of it is taken for the record.
+const drawn = (one, key = 'name') => {
+  const draw = fromSource('src/smart/view-properties/js/field-value.js', 'renderFieldValue', {
+    html: (strings, ...values) => ({strings, values}), nothing: null, renderSetField: () => null, isRowChoice: () => false,
+    renderViewField: (_field, value) => (value === null || value === undefined || value === '' ? null : {shown: value}),
+    renderEditField: (_field, value) => ({typed: value}),
+  });
+  const at = one.sections[0].groups[0].fields.find((entry) => entry.key === key);
+  const context = {component: one, changed: one.changed, emptyText: 'not filled in'};
+  const read = (editing) => { const told = draw(context, at, editing); return told.shown ?? told.typed ?? told.values?.[0]; };
+  return {view: read(false), edit: read(true)};
+};
+const EMPTY = [{key: 's', groups: [{key: 'g', fields: [{key: 'name', value: null}, {key: 'city', value: null}, {key: 'files', type: 'file', value: null}, {key: 'extra', value: null, when: {}}]}]}];
+async function numbered(values = {name: 'Казань'}, given = {answer: 'applied', record_id: 'r9'}, meanwhile = () => {}) {
+  const one = card('create');
+  one.sections = structuredClone(EMPTY);
+  for (const [key, value] of Object.entries(values)) one.changeField({key, value: null}, value);
+  one.saveAll();
+  await settle();
+  meanwhile(one);
+  await answer(one, 'record.create', given);
+  return one;
+}
+const read9 = (name, city = null) => ({answer: 'applied', record: {...record('r9'), sections: [{key: 's', groups: [{key: 'g', fields: [{key: 'name', value: name}, {key: 'city', value: city}]}]}]}});
+
+test('made: what was sent is drawn until the record is read, then what the server gave', async () => {
+  for (const [given, city] of [['Казань', null], ['КАЗАНЬ', 'by the server'], [null, null]]) {
+    const one = await numbered();
+    assert.equal(one.recordOnItsWay, true);
+    assert.equal(drawn(one).view, 'Казань');
+    assert.equal(drawn(one, 'city').view, 'not filled in', 'what was not sent is not invented');
+    assert.equal(one.fieldValues().get('name'), 'Казань');
+    await answer(one, 'record.load', read9(given, city));
+    assert.equal(drawn(one).view, given ?? 'not filled in');
+    assert.equal(drawn(one, 'city').view, city ?? 'not filled in');
+    assert.equal(one.changed.size, 0);
+  }
+});
+
+test('made: an answer with a record of no sections is the number alone too', async () => {
+  const one = await numbered({name: 'Казань'}, {answer: 'applied', record_id: 'r9', record: {record_id: 'r9', revision: 'r9-1'}});
+  assert.equal(drawn(one).view, 'Казань');
+  await answer(one, 'record.load', read9('from the server'));
+  assert.equal(drawn(one).view, 'from the server');
+});
+
+test('made: a read that fails keeps it and says its error; the next read takes over', async () => {
+  const one = await numbered();
+  await answer(one, 'record.load', {answer: 'unavailable', message: 'no answer'});
+  assert.deepEqual([drawn(one).view, one.getAttribute('data-state'), one.loadFailure.text], ['Казань', 'error', 'no answer']);
+  one.load('retry');
+  await settle();
+  assert.equal(drawn(one).view, 'Казань');
+  await answer(one, 'record.load', read9('from the server'));
+  assert.equal(drawn(one).view, 'from the server');
+});
+
+test('made: it is not the record: nothing unsaved, no revision, the fields as they were', async () => {
+  const one = await numbered();
+  assert.equal(one.changed.size, 0);
+  assert.equal(one.sections[0].groups[0].fields[0].value, null);
+  assert.notEqual(one.record.record_id, 'r9');
+  one.setAttribute('record-id', 'r2');
+  await settle();
+  assert.equal(drawn(one).view, 'not filled in', 'another record does not take it');
+});
+
+test('made: what is typed meanwhile stands above it, back to the sent value and cleared too', async () => {
+  const one = await numbered({name: 'Казань', city: 'sent'}, undefined, (card) => card.changeField({key: 'name', value: null}, 'Уфа'));
+  const type = (value) => one.changeField({key: 'name', value: 'Казань', entrySeat: one.entrySeat}, value);
+  assert.deepEqual([drawn(one).edit, drawn(one, 'city').edit], ['Уфа', 'sent']);
+  type(null);
+  assert.deepEqual([one.changed.has('name'), one.changed.get('name')], [true, null]);
+  type('Казань');
+  assert.equal(one.changed.get('name'), 'Казань');
+  await answer(one, 'record.load', read9('from the server', 'sent'));
+  assert.equal(drawn(one).edit, 'Казань');
+});
+
+test('made: a file and a reference look as in the form; a file that lands later joins the sent one', async () => {
+  const [first, second] = [{id: 'f1', name: 'one.pdf'}, {id: 'f2', name: 'two.pdf'}];
+  const item = {name: 'two.pdf', file: {name: 'two.pdf'}};
+  const city = {value: 16, label: 'Казань'};
+  const one = await numbered({files: [first], city}, undefined, (card) => { card.startFieldUpload({key: 'files', value: null}, [item]); });
+  assert.deepEqual([drawn(one, 'files').view, drawn(one, 'city').view], [[first], city]);
+  await answer(one, 'field.upload', {answer: 'applied', file: second});
+  assert.deepEqual(one.changed.get('files'), [first, second]);
+});

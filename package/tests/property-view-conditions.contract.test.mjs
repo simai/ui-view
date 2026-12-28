@@ -53,7 +53,7 @@ test('a field is as declared where its conditions say nothing', () => {
 
 test('the component reads the values on screen, hides by condition only outside arranging, and does not save what it hides', () => {
   const view = read('src/smart/view-properties/index.js');
-  assert.match(view, /values\.set\(key, this\.changed\.has\(key\) \? this\.changed\.get\(key\) : field\.value\);/u);
+  assert.match(view, /values\.set\(key, this\.changed\.has\(key\) \? this\.changed\.get\(key\) : this\.asDrawn\(field\)\.value\);/u);
   assert.match(view, /\.filter\(\(entry\) => !values \|\| !entry\.when \|\| fieldConditions\(entry, values\)\.visible\);/u);
   assert.match(view, /readonly: field\.readonly === true \|\| !decided\.enabled,/u);
   assert.match(view, /required: decided\.required,/u);

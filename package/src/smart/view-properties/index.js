@@ -499,6 +499,9 @@ class SfPropertyView extends PropertyViewElement {
         this.groupsReading = new Set();
         // The record record.create answered whole, until its own read answers.
         this._madeRecord = null;
+        // What record.create was sent, {id, values}, until the record it made is
+        // read (sentValues).
+        this._made = null;
         // Entries made while a create was on its way, held as an edit of the
         // record it made until that record's own read answers.
         this._carriedOver = false;
@@ -674,6 +677,19 @@ class SfPropertyView extends PropertyViewElement {
     // is read and nothing of it is written, for the card names the other already.
     get recordOnItsWay() {
         return Boolean(this._recordBefore) && this.record === this._recordBefore;
+    }
+
+    // A create answered with its number alone gives no record to draw, and the
+    // empty object still drawn called every value just sent missing. What was sent
+    // is drawn over it until the record is read, also after a read that failed.
+    // Drawn only: the record, its revision and what is unsaved know nothing of it.
+    get sentValues() {
+        return this._made && this._made.id === String(this.recordId ?? "") ? this._made.values : null;
+    }
+
+    asDrawn(field) {
+        const key = String(field?.key ?? "");
+        return this.sentValues?.has(key) ? {...field, value: this.sentValues.get(key)} : field;
     }
 
     get showRare() {
@@ -3027,7 +3043,7 @@ class SfPropertyView extends PropertyViewElement {
         const take = (field) => {
             if (!field || field.key === undefined || field.key === null) return;
             const key = String(field.key);
-            values.set(key, this.changed.has(key) ? this.changed.get(key) : field.value);
+            values.set(key, this.changed.has(key) ? this.changed.get(key) : this.asDrawn(field).value);
         };
         for (const section of this.sections ?? []) {
             for (const group of section?.groups ?? []) (group?.fields ?? []).forEach(take);
@@ -4072,6 +4088,7 @@ class SfPropertyView extends PropertyViewElement {
         // It is here: what was drawn of the record before writes nothing into it.
         if (this.entriesWait) this.entrySeat += 1;
         this._recordBefore = null;
+        this._made = null;
         this.record = byGroup ? {...(answer.record ?? {}), revision: answer.revision ?? answer.record?.revision ?? null} : answer.record ?? null;
         this._takeChangeReason(answer);
         // Copied, not held by reference. Configuring moves a field between groups
@@ -4145,6 +4162,7 @@ class SfPropertyView extends PropertyViewElement {
     // is read again when it is next shown.
     _takeSections(record) {
         if (!Array.isArray(record?.sections)) return;
+        this._made = null;
         const incoming = copy(record.sections);
         if (!this.readsByGroup) {
             this.sections = incoming;
@@ -4311,7 +4329,7 @@ class SfPropertyView extends PropertyViewElement {
                 // the person has changed and waits for the save button. Nothing
                 // about the record is written here. The field as it is now: a
                 // save may have written another file meanwhile.
-                const held = this.changed.has(key) ? this.changed.get(key) : (this.fieldAt(key)?.field ?? field).value;
+                const held = this.changed.has(key) ? this.changed.get(key) : this.asDrawn(this.fieldAt(key)?.field ?? field).value;
                 const list = Array.isArray(held) ? held : held ? [held] : [];
                 const own = this._chosenHere(key, item);
                 if (!own) this.changed.set(key, [...list, answer.file]);
@@ -4918,7 +4936,8 @@ class SfPropertyView extends PropertyViewElement {
         // Back to what the record holds is no change. A control is drawn with
         // the change it made, so it compares a later entry with that and not
         // with the record: a time put back to the stored one was written.
-        const stored = Object.hasOwn(field ?? {}, "value") && value !== undefined
+        // Nor with what a create was sent, drawn until the record is read.
+        const stored = !this.sentValues?.has(key) && Object.hasOwn(field ?? {}, "value") && value !== undefined
             && JSON.stringify(value) === JSON.stringify(field.value ?? null);
         const held = this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined;
         if (value === undefined || stored) this.changed.delete(key);
@@ -5674,6 +5693,7 @@ class SfPropertyView extends PropertyViewElement {
                     // late answer replaced the created record (no edit, no id).
                     // Closing asked for meanwhile is of this record too.
                     const {leaving} = this;
+                    this._made = {id: String(id), values: new Map(Object.entries(values))};
                     this.setAttribute("mode", "auto");
                     this.setAttribute("record-id", String(id));
                     this.leaving = leaving;
@@ -7133,13 +7153,13 @@ class SfPropertyView extends PropertyViewElement {
     get headLine() {
         const head = this.viewHead;
         const subtitle = head.subtitle.map((key) => {
-            const field = this.headField(key);
+            const field = this.asDrawn(this.headField(key));
             const value = this.changed?.has?.(key) ? this.changed.get(key) : field?.value;
             const text = field ? valueText(field, value, this.viewHost) : "";
             return text ? {key, text} : null;
         }).filter(Boolean);
         let status = null;
-        const stage = head.status ? this.headField(head.status) : null;
+        const stage = head.status ? this.asDrawn(this.headField(head.status)) : null;
         if (stage) {
             const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
             const option = (stage.options ?? []).find((item) => String(item?.value ?? item?.id ?? item) === String(value ?? ""));

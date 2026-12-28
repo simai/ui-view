@@ -591,7 +591,7 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "ce2fe34deddb8dcd2a0a770295ac6641acec633f373ed1e007d0e8c4b3cdbd3e"
+        "sha256": "dfd0ff23b4623413e366246a8621cc990fd08da43ccf5b84789b1d37aef5b748"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
