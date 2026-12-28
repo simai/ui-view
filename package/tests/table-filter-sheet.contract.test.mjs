@@ -81,3 +81,19 @@ test('nothing is stretched over the screen any more', () => {
   const relations = JSON.parse(read('src/smart/view-table/component.json'));
   assert.ok(JSON.stringify(relations).includes('"cl-drawer"'));
 });
+
+test('what the sheet holds is drawn again as its elements arrive', () => {
+  // The sheet moves its content to a portal of its own; the body is remembered.
+  const next = [];
+  const one = new (tableClass({requestAnimationFrame: (step) => next.push(step)}))();
+  const body = {};
+  let held = true;
+  const seen = [];
+  Object.assign(one, {redrawWhenComponentsUpgrade: (root) => seen.push(root), openFilterSheet() {},
+    getPortalContainer: () => ({querySelector: (selector) => (selector === 'sf-drawer' ? {} : held ? body : null)})});
+  one.drawFilterSheet({menu: 'filter-settings'});
+  held = false;
+  one.drawFilterSheet({menu: 'filter-settings'});
+  for (const step of next) step();
+  assert.deepEqual(seen.map((root) => root === body), [true, true]);
+});

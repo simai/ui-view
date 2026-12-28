@@ -6466,6 +6466,10 @@ class SfTable extends TableElement {
         render(data.menu === "tag-settings"
             ? this.renderTagsSettingsContextMenu(data, {sheet: true})
             : this.renderFilterSettingsContextMenu(data, {sheet: true}), portal);
+        // The sheet takes its content into a portal of its own as it is defined.
+        this._filterSheetBody = portal.querySelector(".sf-table-filter-sheet") ?? this._filterSheetBody;
+        const body = this._filterSheetBody;
+        requestAnimationFrame(() => this.redrawWhenComponentsUpgrade(body));
         const sheet = portal.querySelector("sf-drawer");
         if (sheet && sheet !== this._filterSheet) {
             this._filterSheet = sheet;
