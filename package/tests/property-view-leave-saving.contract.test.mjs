@@ -28,7 +28,7 @@ const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm
   'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept)',
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
-  'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
+  'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_reasonAlone()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
   '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)', '_leaveFor(id, go)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
 ${HEADS.filter(has).map(method).join('\n')}

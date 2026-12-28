@@ -847,6 +847,9 @@ an applied save or the person's own «Отмена» leads into arranging.
 A card open all at once (`mode="edit"`, `mode="create"`) shows its fields without
 controls while it is arranged, and every group is open again after «Сохранить» or
 «Отменить» of the arranging (since 1.47.5; before, the arranging had no way out there).
+A reason of the change typed with no field changed is asked about too, where the edit
+ends with the arranging (a group, «Изменить всё»; since 1.47.6). There is no change to
+save it with: «Сохранить» keeps the edit open and says «Не удалось сохранить».
 While a save is on its way see «A save
 on its way» above. `answerLeave("save" | "discard" |
 "stay")` answers it from a script. Until 1.37.0 the question was «Есть

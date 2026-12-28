@@ -3203,6 +3203,14 @@ class SfPropertyView extends PropertyViewElement {
         if (!ask) return null;
         const said = answer === true ? "discard" : answer === false ? "stay" : String(answer ?? "stay");
         if (said === "save") {
+            if (!this._laterFields() && this._reasonAlone()) {
+                // A reason goes with a change and there is none: it stays, and
+                // the card says so beside Save.
+                this.conflict = pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+                this.requestComponentUpdate("conflict");
+                this._focusSaveAgain();
+                return null;
+            }
             const releases = this.saveKeys.releases;
             this.leaving = ask;
             this._leaveAt = Date.now();
@@ -3311,6 +3319,12 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     // «Сохранить изменения?» on closing and on a step.
+    // A reason typed with no field changed, in an edit that ends when the view is
+    // arranged. A whole form is open again after, and keeps it.
+    _reasonAlone() {
+        return Boolean((this.editing || this.editAll) && !this._saveOnItsWay() && this.reasonOffered && this._reasonValue());
+    }
+
     _askLeave(ask) {
         this.leaving = null;
         this.leaveAsk = ask;
@@ -5959,7 +5973,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!this.configuring) {
             this._commitFocusedEntry();
             const way = {kind: "configure", then};
-            if (this._laterFields()) {
+            if (this._laterFields() || this._reasonAlone()) {
                 this._askLeave(way);
                 return false;
             }

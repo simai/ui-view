@@ -259,10 +259,64 @@ for (const mode of ['edit', 'create']) for (const leave of ['commitConfiguringVi
   });
 }
 
-test('sf-view-properties 1.47.5 is a patch, journalled', () => {
+// A reason typed with no field changed (1.47.6): the group's edit, or «Изменить всё», ends with the arranging.
+const reasoned = (form) => {
+  const one = card();
+  one.hostPort.capabilities = ['change-reason'];
+  if (form === 'all') { one.cancelEdit(); one.chooseMenuItem('edit-all'); }
+  one.openReason();
+  one.setReason('  Asked by the client ');
+  return one;
+};
+for (const form of ['group', 'all']) {
+  test(`${form}: a reason typed alone is asked about before arranging`, async () => {
+    for (const answer of ['stay', 'discard', 'save']) {
+      const one = reasoned(form);
+      assert.equal(one.chooseMenuItem('configure'), false);
+      assert.deepEqual([one.configuring, one.leaveAsk?.kind, one.reasonText], [false, 'configure', '  Asked by the client '], 'asked');
+      await one.answerLeave(answer);
+      await settle();
+      const left = answer === 'discard';
+      assert.deepEqual([one.configuring, Boolean(one.editing || one.editAll), one.reasonText, one.sent.length], [left, !left, left ? '' : '  Asked by the client ', 0], answer);
+      // Nothing to save the reason with: said, with the words of a save not made.
+      assert.equal(Boolean(one.conflict), answer === 'save', answer);
+      if (answer !== 'save') continue;
+      type(one);
+      one.chooseMenuItem('configure');
+      one.answerLeave('save');
+      await settle();
+      assert.equal(one.sent[0].reason, 'Asked by the client');
+      one.waiting[0](applied);
+      await settle();
+      assert.deepEqual([one.configuring, one.reasonText, one.conflict], [true, '', null], 'saved with a change');
+    }
+  });
+
+  test(`${form}: no reason to ask about: blank, sent with a save on its way, or left of an edit that is closed`, async () => {
+    const blank = reasoned(form);
+    blank.setReason(' \n ');
+    assert.equal(blank.chooseMenuItem('configure'), true);
+    const sent = reasoned(form);
+    type(sent);
+    if (form === 'all') sent.saveAll(); else sent.saveGroup();
+    assert.equal(sent.chooseMenuItem('configure'), false);
+    assert.equal(sent.leaveAsk ?? null, null, 'waited for');
+    sent.waiting[0](applied);
+    await settle();
+    assert.equal(sent.configuring, true);
+    const closed = reasoned('group');
+    closed.saveGroup();
+    assert.equal(closed.editing, null);
+    assert.equal(closed.chooseMenuItem('configure'), true);
+  });
+}
+
+test('sf-view-properties 1.47.5 to 1.47.6 are patches, journalled', () => {
   const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
   const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
   assert.equal(component.version, manifest.version);
-  assert.equal(component['x-history'].find((one) => one.version === '1.47.5')?.kind, 'patch');
-  for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === '1.47.4' && one.to === '1.47.5'));
+  for (const [from, to] of [['1.47.4', '1.47.5'], ['1.47.5', '1.47.6']]) {
+    assert.equal(component['x-history'].find((one) => one.version === to)?.kind, 'patch');
+    for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === from && one.to === to));
+  }
 });

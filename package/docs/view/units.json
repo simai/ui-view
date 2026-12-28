@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.6",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A reason of the change typed with no field changed, in a group or in «Изменить всё», is unsaved work when the view is arranged: the same question «Сохранить изменения?» is asked. «Сохранить» has no change to send the reason with, so the edit stays open with it and «Не удалось сохранить» stands beside Save; nothing is sent.",
+      "summary": "index.js _reasonAlone in startConfiguringView and answerLeave; docs.md. No new text keys. Contract test property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.5",
       "recorded_on": "2026-12-28",
       "change": "patch",

@@ -115,6 +115,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-properties` 1.47.6: a reason of the change typed with no field changed was dropped
+  without a word when the view was arranged from a group or from «Изменить всё». The same
+  «Сохранить изменения?» is asked. There is no change to save it with, so «Сохранить» keeps the
+  edit open with the reason and says «Не удалось сохранить».
 - `sf-view-properties` 1.47.5: a card open all at once (an edit, a create) had no way out of
   «Настроить вид»: neither the save nor the cancel of the arranging was drawn, and «⋯» is
   hidden meanwhile. Both are there now, the fields are shown without controls as on any card,
