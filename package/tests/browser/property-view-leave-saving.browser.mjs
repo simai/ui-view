@@ -14,6 +14,11 @@
 // - window of one value: a press outside keeps it, a refusal is seen in it, and it
 //   closes with the save;
 // - another group's «Изменить» opens once the save applies;
+// - a file on its way (sf-view-properties 1.47.10; not run in the browser yet): the cross,
+//   Escape or another view pressed while «Сохранить» waits for it is taken once the file is
+//   in and the save applies; a file that does not load keeps the card and the text; one that
+//   never comes: the cross or Escape pressed again closes the card, «Отменить» is the way
+//   out of the wait for another view, and nothing is sent when it lands after all;
 // - list (1440, the table, the cards, the board, the calendar with a record card
 //   beside them): another record pressed over an entry: the question, Escape keeps
 //   the card and the marked record, «Отмена» opens the other; over a save on its
@@ -66,24 +71,27 @@ const browser = await chromium.launch({headless: true, channel: process.env.PROB
 for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, height: 1024, theme: 'dark'}, {width: 390, height: 844, theme: 'light'}]) {
   const at = `${view.width} ${view.theme}`;
   theme = view.theme;
-  const open = async (attributes) => {
+  const open = async (attributes, file = false) => {
     const page = await browser.newPage({viewport: {width: view.width, height: view.height}});
     page.setDefaultTimeout(15000);
     page.on('pageerror', (error) => failures.push(`${at}: page error ${error.message}`));
     page.on('console', (message) => { if (message.type() === 'error') failures.push(`${at}: console ${message.text().slice(0, 200)}`); });
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    await page.evaluate(async (attributes) => {
+    await page.evaluate(async ({attributes, file}) => {
       await window.SF?.Loader?.ensure?.(['sf-view-properties', 'sf-form', 'sf-popover', 'sf-drawer']);
       await customElements.whenDefined('sf-view-properties');
-      const values = {name: '', note: '', city: ''};
+      const values = {name: '', note: '', city: '', doc: null};
+      let profile = 'full';
       const field = (key, label) => ({key, label, propertyType: key === 'name' && attributes.edit === 'group+quick' ? 'number' : 'string', value: values[key]});
       let revision = 1;
       const record = () => ({record_id: 'r1', title: 'Запись', revision: String(revision), actions: ['record.edit'],
+        ...(file ? {view: {editable: [], layers: {}, profile, profiles: [{id: 'full', label: 'Полный', shared: true}, {id: 'short', label: 'Краткий', shared: true}]}} : {}),
         sections: [{key: 's', label: 'Основное', groups: [
-          {key: 'g', label: 'Группа', columns: 1, fields: [field('name', 'Название'), field('note', 'Заметка')]},
+          {key: 'g', label: 'Группа', columns: 1, fields: [field('name', 'Название'), field('note', 'Заметка'), ...(file ? [{key: 'doc', label: 'Документ', propertyType: 'file', value: values.doc}] : [])]},
           {key: 'h', label: 'Адрес', columns: 1, fields: [field('city', 'Город')]}]}]});
       window.sent = [];
       window.closes = [];
+      window.uploads = [];
       window.reply = (how) => {
         const one = window.sent.findLast((entry) => entry.done);
         const {done} = one;
@@ -104,12 +112,14 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
       });
       document.body.append(card);
       window.card = card;
-      card.setHostPort({version: '1.24.0', capabilities: [], raise(intent, payload) {
+      card.setHostPort({version: '1.24.0', capabilities: file ? ['view-settings', 'field-upload'] : [], raise(intent, payload) {
         if (intent === 'record.load') return Promise.resolve({answer: 'applied', record: record()});
+        if (intent === 'field.upload') return new Promise((done) => { window.uploads.push(done); });
+        if (intent === 'view.profile') { profile = payload.profile; return Promise.resolve({answer: 'applied', record: record()}); }
         if (!/save/u.test(intent)) return Promise.resolve({answer: 'applied', items: []});
         return new Promise((done) => { window.sent.push({intent, values: payload.values, done}); });
       }});
-    }, attributes);
+    }, {attributes, file});
     await page.locator('[data-field]:visible, [data-quick]:visible').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(800);
@@ -220,6 +230,67 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
     await reply(page, 'applied');
     says('it opens with the answer', await seen(page, '[data-group="h"] [data-key="city"] input').count() === 1);
   });
+  for (const way of ['cross', 'escape', 'another view']) for (const how of ['lands', 'fails', 'never']) {
+    const page = await open({edit: 'group'}, true);
+    const says = (words, ok, got = '') => {
+      checks += 1;
+      if (!ok) failures.push(`${at}: a file on its way, ${way}, ${how}: ${words}${got === '' ? '' : ` -- ${JSON.stringify(got)}`}`);
+    };
+    const now = () => page.evaluate(() => ({sent: window.sent.map(({values}) => values), closes: window.closes.length, unsaved: window.closes.at(-1)?.unsaved_fields ?? null, view: window.card.viewProfile}));
+    const land = async (answer) => { await page.evaluate((answer) => { window.uploads.pop()(answer); }, answer); await page.waitForTimeout(500); };
+    const leave = async () => {
+      if (way === 'cross') await press(page, CROSS);
+      else if (way === 'escape') await page.keyboard.press('Escape');
+      else {
+        await press(page, 'sf-profile-picker[data-action="view-profile"] button');
+        await page.getByText('Краткий', {exact: true}).filter({visible: true}).first().click();
+      }
+      await page.waitForTimeout(300);
+    };
+    const FILE = {value: 'f1', label: 'a.txt'};
+    try {
+      await FORMS.group.open(page);
+      await page.waitForTimeout(500);
+      const name = seen(page, '[data-group="g"] :is([data-field="name"], [data-key="name"]) input').last();
+      await name.click();
+      await page.keyboard.type('Первое');
+      await page.locator('[data-group="g"] input[type="file"]').first().setInputFiles({name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('text')});
+      await page.waitForFunction(() => window.uploads.length === 1);
+      await press(page, '[data-group="g"] :is(.sf-form-submit, [data-action="save"]) button');
+      await leave();
+      says('no question', await seen(page, QUESTION).count() === 0);
+      let is = await now();
+      says('nothing is sent and the card stays', is.sent.length === 0 && is.closes === 0 && is.view === 'full', is);
+      if (how === 'lands') {
+        await land({answer: 'applied', file: FILE});
+        is = await now();
+        says('the save goes with the file, the card still there', is.sent.length === 1 && is.sent[0].name === 'Первое' && is.sent[0].doc?.[0]?.value === 'f1' && is.closes === 0 && is.view === 'full', is);
+        await reply(page, 'applied');
+        is = await now();
+        says('taken with the answer', is.sent.length === 1 && (way === 'another view' ? is.view === 'short' && is.closes === 0 : is.closes === 1 && is.unsaved === 0), is);
+      } else if (how === 'fails') {
+        await land({answer: 'refused', reason: 'too_big', message: 'Файл слишком большой'});
+        is = await now();
+        says('nothing is sent and the card stays', is.sent.length === 0 && is.closes === 0 && is.view === 'full', is);
+        says('with the text', await name.inputValue() === 'Первое');
+        says('and the words of the host', await page.getByText('Файл слишком большой').filter({visible: true}).count() > 0);
+      } else {
+        await page.waitForTimeout(1000);
+        if (way === 'another view') {
+          await press(page, '[data-group="g"] [data-action="cancel"] button');
+          says('«Отменить» ends the edit', await seen(page, '[data-group="g"] :is([data-field="name"], [data-key="name"]) input').count() === 0);
+        } else {
+          await leave();
+          is = await now();
+          says('pressed again, it closes', is.closes === 1, is);
+        }
+        await land({answer: 'applied', file: FILE});
+        is = await now();
+        says('nothing is sent later', is.sent.length === 0 && is.view === 'full', is);
+      }
+    } catch (error) { failures.push(`${at}: a file on its way, ${way}, ${how}: stopped: ${String(error.message).split('\n')[0]}`); }
+    await page.close();
+  }
 }
 for (const layout of ['table', 'cards', 'board', 'calendar']) for (const what of ['clean', 'question', 'applied', 'refused']) {
   theme = 'light';
