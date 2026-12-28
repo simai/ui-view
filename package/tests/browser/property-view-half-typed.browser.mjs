@@ -13,6 +13,9 @@
 //    answers with the number alone and is slow to give the record: the form stays open and
 //    takes what is typed until the read is there, and all of it is left unsaved;
 //    made and read: nothing typed after «Создать», the card turns to reading;
+//    made and shown: it reads what was sent at every frame until the record is there, never
+//    «не заполнено», then what the host gave; made, no record: the read fails, what was sent
+//    stays and the host's words are in sight (1.47.17);
 // 5. arranging: the record is on its way: «Сохранить» of the bar is disabled.
 import {probe} from '../fixtures/probe-stand.mjs';
 
@@ -20,7 +23,7 @@ const body = ({act}) => `<main id="root"><sf-view-properties id="c" aria-label="
   mode="${act.startsWith('made') ? 'create' : 'auto'}"${act.startsWith('made') ? '' : ' record-id="r1"'}></sf-view-properties></main>
 <script>
 (function(){
-  window.sent=[];window.slow=0;window.making=0;var values={};
+  window.sent=[];window.slow=0;window.making=0;window.fails=false;window.given=null;var values={};
   var record=function(id){var own=values[id]||{};return {record_id:id,revision:'1',title:'Заказ '+(id||'новый'),actions:['record.edit'],
     sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[
         {key:'address',label:'Адрес',propertyType:'string',value:own.address||(id?'Адрес '+id:'')},
@@ -30,15 +33,15 @@ const body = ({act}) => `<main id="root"><sf-view-properties id="c" aria-label="
   customElements.whenDefined('sf-view-properties').then(function(){document.getElementById('c').setHostPort({version:'1.23.0',capabilities:['view-settings'],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
       if(intent!=='record.load')window.sent.push({intent:intent,record:p.record_id,values:p.values});
-      if(intent==='record.create'){values.r9=p.values;return new Promise(function(done){setTimeout(function(){done({answer:'applied',record_id:'r9'})},window.making)})}
+      if(intent==='record.create'){values.r9=window.given||p.values;return new Promise(function(done){setTimeout(function(){done({answer:'applied',record_id:'r9'})},window.making)})}
       if(p.values)values[p.record_id]=p.values;
-      var answer={answer:'applied',record:record(p.record_id||null),revision:'1'};
+      var answer=window.fails&&intent==='record.load'?{answer:'unavailable',message:'Сервер не отвечает'}:{answer:'applied',record:record(p.record_id||null),revision:'1'};
       return new Promise(function(done){setTimeout(function(){done(answer)},intent==='record.load'?window.slow:0)})}})});
 })();
 </script>`;
 
 const scenes = [];
-for (const act of ['half', 'foot', 'menu', 'made', 'made and read', 'arranging']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
+for (const act of ['half', 'foot', 'menu', 'made', 'made and read', 'made and shown', 'made, no record', 'arranging']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
 
 await probe({ok: 'PROPERTY_VIEW_HALF_TYPED_OK', body, scenes, steps: async ({page, scene, phone, want, press}) => {
   const seen = (selector) => page.locator(`#c ${selector}`).filter({visible: true});
@@ -117,6 +120,33 @@ await probe({ok: 'PROPERTY_VIEW_HALF_TYPED_OK', body, scenes, steps: async ({pag
     want(await seen('[data-field] input').count() === 0, 'nothing is typed on: the card reads', await seen('[data-field] input').count());
     want(/Казань/u.test(await seen('[data-field="address"]').first().innerText()), 'it shows what was sent', await seen('[data-field="address"]').first().innerText());
     want((await sent()).length === 1 && await page.evaluate(() => document.getElementById('c').changed.size) === 0, 'one record is made and nothing is unsaved', await sent());
+  }
+  if (act === 'made and shown' || act === 'made, no record') {
+    const fails = act === 'made, no record';
+    await page.evaluate((no) => { window.slow = 1500; window.fails = no; window.given = {address: 'г. Казань'}; }, fails);
+    await input('address').fill('Казань');
+    // Every frame of the reading card from the answer to the create on.
+    await page.evaluate(() => {
+      window.frames = [];
+      const card = document.getElementById('c');
+      const look = () => {
+        const at = card.querySelector('[data-field="address"]');
+        if (card.recordId === 'r9' && at && !at.querySelector('input')) window.frames.push([card.recordOnItsWay, at.innerText.replace(/\s+/gu, ' ').trim()]);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await press(seen('[data-action="create"]'));
+    await page.waitForFunction((no) => { const card = document.getElementById('c'); return card.recordId === 'r9' && (no ? card.getAttribute('data-state') === 'error' : card.recordOnItsWay === false); }, fails);
+    await page.waitForTimeout(500);
+    const frames = await page.evaluate(() => window.frames);
+    const waiting = frames.filter(([waits]) => waits);
+    want(waiting.length > 5, 'the card was seen before the record was there (else the scene says nothing)', waiting.length);
+    want(waiting.every(([, text]) => /Казань/u.test(text) && !/г\. Казань/u.test(text)), 'what was sent is read until the record is there', [...new Set(waiting.map(([, text]) => text))]);
+    const end = frames.at(-1)[1];
+    if (fails) want(await page.locator('#c').getByText('Сервер не отвечает').first().isVisible(), 'the read failed, and the host’s words are in sight');
+    else want(/г\. Казань/u.test(end), 'then what the host gave', end);
+    want(await page.evaluate(() => document.getElementById('c').changed.size) === 0 && (await sent()).length === 1, 'nothing is unsaved, one record is made', await sent());
   }
   if (act === 'arranging') {
     await page.evaluate(() => document.getElementById('c').startConfiguringView());
