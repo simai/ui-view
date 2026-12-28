@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.14",
+  "version": "1.47.15",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2456,6 +2456,13 @@
         "changes": [
           "index.js entriesKey, switchAtFoot, answerSwitch, saveGroup; js/set-fields.js; js/templates/default.js. No new text keys. Contract test property-view-half-typed."
         ]
+      },
+      {
+        "from": "1.47.14",
+        "to": "1.47.15",
+        "changes": [
+          "index.js _viewProfileIntent, _readView, entriesWait, load; js/templates/default.js renderConfigureBar. No new text keys. Contract test property-view-on-its-way."
+        ]
       }
     ]
   },
@@ -2465,11 +2472,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "dc73f79f76a4ea5c3abc17860848c880e16301a24fd3d2ca0a560d4212b608bd"
+        "sha256": "08a2e34210665d00230db51aa6e46db2578f5e583cc3fa951184cbd802f53341"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "21010f81a2570326827a044d2de19f1d7a0639b93d56f6b20821e33e960015db"
+        "sha256": "64a941985b872005987bc04679b46e617ef18bb98e74bf3f097771eebf68438d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",

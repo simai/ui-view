@@ -664,6 +664,12 @@ class SfPropertyView extends PropertyViewElement {
         return this._entriesKey;
     }
 
+    // Typing waits with the rest, but not in a record just made whose create was
+    // answered with its number alone: the form on screen is its own.
+    get entriesWait() {
+        return this.recordOnItsWay && !this._carriedOver;
+    }
+
     // Another record is asked for and the one before is still drawn: what it shows
     // is read and nothing of it is written, for the card names the other already.
     get recordOnItsWay() {
@@ -3653,6 +3659,7 @@ class SfPropertyView extends PropertyViewElement {
             collection: this.collection,
             switchAtFoot: this.switchAtFoot,
             recordOnItsWay: this.recordOnItsWay,
+            entriesWait: this.entriesWait,
             hostPort: this.hostPort,
             viewHost: this.viewHost,
             size: this.size,
@@ -4002,6 +4009,7 @@ class SfPropertyView extends PropertyViewElement {
         if (turned) {
             this.recordTurn = (this.recordTurn ?? 0) + 1;
             this._recordBefore = this.record ?? null;
+            this._carriedOver = false;
             this._standardMenu?.close?.({restoreFocus: false});
             this._deleteWindow?.close?.();
             this._deleteWindow = null;
@@ -4061,7 +4069,7 @@ class SfPropertyView extends PropertyViewElement {
             return answer;
         }
         // It is here: what was drawn of the record before writes nothing into it.
-        if (this.recordOnItsWay) this.entrySeat += 1;
+        if (this.entriesWait) this.entrySeat += 1;
         this._recordBefore = null;
         this.record = byGroup ? {...(answer.record ?? {}), revision: answer.revision ?? answer.record?.revision ?? null} : answer.record ?? null;
         this._takeChangeReason(answer);
@@ -4904,7 +4912,7 @@ class SfPropertyView extends PropertyViewElement {
     // write-only field (a password), and a save must carry nothing for it --
     // not an empty value that would clear what the host keeps.
     changeField(field, value) {
-        if (this.recordOnItsWay || (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat)) return this;
+        if (this.entriesWait || (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat)) return this;
         const key = String(field.key ?? "");
         // Back to what the record holds is no change. A control is drawn with
         // the change it made, so it compares a later entry with that and not
@@ -4953,7 +4961,7 @@ class SfPropertyView extends PropertyViewElement {
     // field completed does not release another still incomplete. What was typed
     // is the change itself (the set writes the text as shown) and is kept.
     reportFieldError(field, message) {
-        if (this.recordOnItsWay || (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat)) return this;
+        if (this.entriesWait || (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat)) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
         const before = this.inputErrors.get(key);
@@ -6040,6 +6048,8 @@ class SfPropertyView extends PropertyViewElement {
     // The three acts answer the way a read answers, so they are taken the same
     // way: whatever the host sends back is the arrangement from now on.
     async _viewProfileIntent(intent, payload) {
+        // Refused before the count: that drops the answer of the record on its way.
+        if (this.recordOnItsWay) return null;
         const epoch = ++this.epoch;
         const answer = await this._raise(intent, {
             record_id: this.recordId || null,
@@ -6100,6 +6110,12 @@ class SfPropertyView extends PropertyViewElement {
         }, {stale: () => epoch !== this.epoch});
         if (!answer) return null;
         if (answer.answer !== "applied") {
+            // Chosen by the page while a record was on its way: its answer was
+            // dropped for this one, so the record is read again.
+            if (this.recordOnItsWay) {
+                await this.load("requested");
+                return answer;
+            }
             this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable"
                 ? pageText(PROPERTY_VIEW_TEXT, "stateLoadFailed", this) : undefined));
             return answer;

@@ -1391,6 +1391,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.15",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "While the record asked for is on its way: createViewProfile, renameViewProfile and deleteViewProfile are refused (null) without dropping its answer, which left the card loading for good; after selectViewProfile the host refused, the record is read again. A record just made whose record.create was answered with record_id alone takes what is typed until it is read; saving waits. The saves of the arranging bar are off. Nothing to change in a page.",
+      "summary": "index.js _viewProfileIntent, _readView, entriesWait, load; js/templates/default.js renderConfigureBar. No new text keys. Contract test property-view-on-its-way.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.14",
       "recorded_on": "2026-12-28",
       "change": "patch",

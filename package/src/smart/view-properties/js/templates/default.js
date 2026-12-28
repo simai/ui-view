@@ -124,6 +124,7 @@ function renderConfigureBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${context.doneConfiguringText}
                     data-action="done-configuring"
+                    ?disabled=${context.recordOnItsWay}
                     @click=${() => context.component.commitConfiguringView()}
             ></sf-button>
             ${publish ? html`<sf-button
@@ -132,6 +133,7 @@ function renderConfigureBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${context.word('publishViewText')}
                     data-action="publish-view"
+                    ?disabled=${context.recordOnItsWay}
                     @click=${() => context.component.publishConfiguringView()}
             ></sf-button>` : nothing}
             <sf-button
@@ -2209,7 +2211,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         ${lineTabsDrawn(context, sections) ? renderSectionTabs(context, sections) : nothing}
         ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
-             ?inert=${context.recordOnItsWay}
+             ?inert=${context.entriesWait}
              @pointerdown=${(event) => context.component.sectionSwipeStart(event)}
              data-section-swipe=${context.sectionsLayout === 'phone' ? 'true' : nothing}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}

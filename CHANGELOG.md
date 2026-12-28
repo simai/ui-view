@@ -21,6 +21,11 @@ up). Each component.json says the same under `x-decisions`
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view-properties` 1.47.15: while the next record is on its way, a page that makes, renames
+  or deletes a view no longer leaves the card loading for good, and after a view the host
+  refused the record is read again. A record just made, whose create was answered with its
+  number alone, takes what is typed until it is read. «Сохранить» and «Сохранить для всех» of
+  the arranging bar are off until the record is here; they looked live and did nothing.
 - `sf-view-properties` 1.47.14: what a control holds that is no entry yet (a comma, a currency
   chosen before its amount, a wrong cell of rows) no longer stands in the next record, nor
   after Cancel. «Сохранить изменения?» is asked at the foot where the edited group is not on

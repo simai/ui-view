@@ -466,11 +466,11 @@ test('the view changed by the page, not by the person: as it was, nothing is ask
   assert.deepEqual([reading.leaveAsk ?? null, reading.viewProfile, Object.fromEntries(reading.changed), reading.editing?.group], [null, 'b', {name: 'A'}, 'g']);
 });
 
-test('sf-view-properties 1.47.5 to 1.47.14 are patches, journalled', () => {
+test('sf-view-properties 1.47.5 to 1.47.15 are patches, journalled', () => {
   const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
   const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
   assert.equal(component.version, manifest.version);
-  for (const [from, to] of [['1.47.4', '1.47.5'], ['1.47.5', '1.47.6'], ['1.47.6', '1.47.7'], ['1.47.7', '1.47.8'], ['1.47.8', '1.47.9'], ['1.47.9', '1.47.10'], ['1.47.10', '1.47.11'], ['1.47.11', '1.47.12'], ['1.47.12', '1.47.13'], ['1.47.13', '1.47.14']]) {
+  for (const [from, to] of [['1.47.4', '1.47.5'], ['1.47.5', '1.47.6'], ['1.47.6', '1.47.7'], ['1.47.7', '1.47.8'], ['1.47.8', '1.47.9'], ['1.47.9', '1.47.10'], ['1.47.10', '1.47.11'], ['1.47.11', '1.47.12'], ['1.47.12', '1.47.13'], ['1.47.13', '1.47.14'], ['1.47.14', '1.47.15']]) {
     assert.equal(component['x-history'].find((one) => one.version === to)?.kind, 'patch');
     for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === from && one.to === to));
   }

@@ -318,8 +318,8 @@ test('off the page and back with another collection: read as another record', as
 
 test('what cannot take a text does not seem to: inert while the record is on its way', () => {
   const template = readFileSync(new URL('../src/smart/view-properties/js/templates/default.js', import.meta.url), 'utf8');
-  assert.match(template, /class="sf-property-view-layout [^>]*\n +\?inert=\$\{context\.recordOnItsWay\}/u);
-  assert.ok(template.match(/\?inert=\$\{context\.recordOnItsWay\}/gu).length >= 6);
+  assert.match(template, /class="sf-property-view-layout [^>]*\n +\?inert=\$\{context\.entriesWait\}/u);
+  assert.ok(template.match(/\?inert=\$\{context\.recordOnItsWay\}/gu).length >= 5);
 });
 
 // The window «Удалить запись?» stands outside the card and outlives a turn of it.
