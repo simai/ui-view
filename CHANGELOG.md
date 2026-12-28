@@ -95,7 +95,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   A list drawn wide by `layout="list"` opens the window at its button, as a table does. A table
   is as it was. In a table cell the first of several values, wider than the cell by itself, ends
   in an ellipsis; it was cut at both ends. Folding into «+N» lays the page out twice, not once
-  for each value folded.
+  for each value folded. The two buttons of a view renamed in its row of the filter window have
+  names for a screen reader, «Отмена: …» and «Сохранить: …».
 - `sf-view-table` 1.46.13: words only. The reference says what `applyQueryResult` answers,
   `{outcome: "applied"}` or `{outcome: "refused", reason: "stale"}`; it said a boolean. A host
   that reads the answer as true or false takes a refusal for an applied answer.

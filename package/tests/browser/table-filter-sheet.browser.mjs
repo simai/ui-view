@@ -11,6 +11,7 @@
 //   the focus back to the filter's button; it opens again, and the page can be
 //   pressed after it;
 // - «Сбросить» drops what was marked, asks the host once and leaves it open;
+// - a view is renamed in its row; both buttons there have names;
 // - at 768 and 1440 it is the window at its button, not a sheet.
 import {probe} from '../fixtures/probe-stand.mjs';
 
@@ -21,9 +22,12 @@ const BODY = `<main><sf-view id="v" aria-label="Страницы сайта">
 (function(){
   window.raised=[];
   var COLS=[{key:'title',label:'Страница',role:'title'},{key:'path',label:'Адрес'}];
+  var VIEWS=['mine','late'].map(function(key,i){return {key:key,label:['Мои','Просроченные'][i],level:'personal',revision:'1',query:{},settings:{}}});
   var ROWS=[1,2,3].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Страница '+i,path:'/p'+i}});
-  var port={version:'1.18.0',capabilities:['row-actions','personal-column-settings'],describe:function(){return {fields:COLS}},
-    raise:function(intent,p){window.raised.push(Object.assign({intent:intent},JSON.parse(JSON.stringify(p))));return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:3,column_settings:{layers:{personal:{revision:'p1',columns:{}}},target:{kind:'personal',revision:'p1'}},echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
+  var port={version:'1.18.0',capabilities:['row-actions','personal-column-settings','saved-views'],describe:function(){return {fields:COLS}},
+    raise:function(intent,p){window.raised.push(Object.assign({intent:intent},JSON.parse(JSON.stringify(p))));
+      if(intent==='view.save')VIEWS=VIEWS.map(function(one){return one.key===p.key?Object.assign({},one,{label:p.label,revision:'2'}):one});
+      return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,saved_views:VIEWS,total:3,column_settings:{layers:{personal:{revision:'p1',columns:{}}},target:{kind:'personal',revision:'p1'}},echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
   Promise.all(['sf-view','sf-view-table'].map(function(name){return customElements.whenDefined(name)})).then(function(){
     document.getElementById('t').setFilterFields([{key:'path',label:'Адрес',filter:{control:'text'}},{key:'title',label:'Страница',filter:{control:'text'}}]);
     document.getElementById('v').setHostPort(port)});
@@ -56,6 +60,27 @@ await probe({ok: 'TABLE_FILTER_SHEET_OK', body: BODY, steps: async ({page, phone
   };
   const raised = (intent) => page.evaluate((name) => window.raised.filter((one) => one.intent === name), intent);
   await open('at first');
+  // A view renamed in its row: both buttons are found by their names.
+  const row = dialog.locator('[data-filter-template-key="late"]');
+  const rename = async () => {
+    await press(row.getByRole('button', {name: /^Действия с представлением/u}));
+    await press(page.getByRole('menuitem').filter({hasText: 'Переименовать'}));
+    await row.locator('sf-input input').waitFor({state: 'visible'}).catch(() => want(false, 'the name is not edited in its row'));
+    await page.waitForTimeout(300);
+  };
+  await press(dialog.getByRole('tab').first());
+  await rename();
+  await press(row.getByRole('button', {name: 'Отмена: Просроченные'}));
+  await row.getByText('Просроченные').first().waitFor({state: 'visible'}).catch(() => want(false, '«Отмена» did not end the renaming'));
+  want((await raised('view.save')).length === 0, '«Отмена» saved the view');
+  await rename();
+  await row.locator('sf-input input').fill('Сроки вышли');
+  await press(row.getByRole('button', {name: 'Сохранить: Просроченные'}));
+  await row.getByText('Сроки вышли').first().waitFor({state: 'visible'}).catch(() => want(false, 'the new name is not in the row'));
+  await page.waitForTimeout(400);
+  const saves = await raised('view.save');
+  want(saves.length === 1 && saves[0].key === 'late' && saves[0].label === 'Сроки вышли', 'the new name did not go to the host once', saves);
+  await press(dialog.getByRole('tab').nth(1));
   const look = await page.evaluate(() => {
     const panel = [...document.querySelectorAll('[data-sf-drawer-panel]')].find((one) => one.getBoundingClientRect().height);
     const box = panel.getBoundingClientRect();

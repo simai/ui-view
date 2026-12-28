@@ -5654,7 +5654,8 @@ class SfTable extends TableElement {
                         <sf-input size=${this.size} ${ref(this.refs.renameInput)} root-class="flex-1"
                                   default-value="${col.label}"></sf-input>
                         <div class="flex items-cross-center flex-none">
-                            <sf-button-icon size=${this.size} segment="start" appearance="outline" scheme="on-surface" @click="${() => {
+                            <sf-button-icon size=${this.size} segment="start" appearance="outline" scheme="on-surface"
+                                            aria-label=${`${this.text("cellEditCancel")}: ${col.label}`} @click="${() => {
                                 this.set((prevState) => ({
                                     filter: {
                                         ...(prevState.filter || {}),
@@ -5663,7 +5664,8 @@ class SfTable extends TableElement {
                                 }));
                             }}"
                                             icon="close"></sf-button-icon>
-                            <sf-button-icon size=${this.size} segment="end" icon="check" @click="${() => {
+                            <sf-button-icon size=${this.size} segment="end" icon="check"
+                                            aria-label=${`${this.text("cellEditApply")}: ${col.label}`} @click="${() => {
                                 const name = this.refs.renameInput.value?.value;
                                 this.saveFilterTemplatePatch(col.key, {
                                     label: name,

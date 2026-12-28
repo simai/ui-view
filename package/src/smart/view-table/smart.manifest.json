@@ -3341,7 +3341,7 @@
         "from": "1.46.13",
         "to": "1.46.14",
         "changes": [
-          "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold."
+          "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. aria-label on the two buttons of a rename (cellEditCancel, cellEditApply). Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold."
         ]
       }
     ]
@@ -3352,7 +3352,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "df1e6f78c40e6a661a1a1dcf2cdd1184eb2d685a82470150df806ecb11869112"
+        "sha256": "6ffc03167402fe6405053ec62638b8f6595d15719123ea86280735a89f657a04"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
