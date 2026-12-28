@@ -3,7 +3,7 @@
 // Build output root is required: the free output with the set laid into
 // smart/smart (scripts/run-browser-probes.mjs makes it).
 //
-// NOT RUN YET. sf-view 1.57.7 and 1.57.8, in Chromium, Firefox and WebKit (which gives a
+// sf-view 1.57.7 and 1.57.8, in Chromium, Firefox and WebKit (which gives a
 // pressed button no focus of its own). The filter of the list head changed by real presses
 // on the buttons as they are drawn, the host slow to answer: when the read has ended the
 // focus is on the button of that field, after «Применить» and after «Сбросить», and Enter
@@ -38,7 +38,8 @@ await probe({ok: 'VIEW_HEAD_FOCUS_BACK_OK', body: BODY, scenes, engines: ['chrom
   const seen = (selector) => page.locator(selector).filter({visible: true});
   const pause = (ms) => page.waitForTimeout(ms);
   const chip = seen('#v .sf-view-head-fields :is(button[data-field="status"], [data-field="status"] button)');
-  const act = (name) => seen(`:is(button[data-act="${name}"], [data-act="${name}"] button)`);
+  // By its words: the window of a field is the Framework's own where the pair has one.
+  const act = (name) => page.getByRole('button', {name, exact: false}).filter({visible: true});
   const reads = () => page.evaluate(() => window.reads);
   const focus = () => page.evaluate(() => {
     const at = document.activeElement;
@@ -62,21 +63,32 @@ await probe({ok: 'VIEW_HEAD_FOCUS_BACK_OK', body: BODY, scenes, engines: ['chrom
   want(await chip.count() === 1, 'the filter is set to begin with', await chip.count());
 
   await press(chip);
-  await press(seen('.sf-view-head-value label').filter({hasText: 'В работе'}));
-  const applied = await read('«Применить»', 'value-apply');
+  await press(page.getByText('В работе', {exact: true}).filter({visible: true}));
+  const applied = await read('«Применить»', /^Применить/u);
   want(applied.filters.status?.values?.includes('work'), '«Применить»: the condition is asked with', applied);
   want(await focus() === 'status', '«Применить»: the focus is on the field’s button', await focus());
 
   await page.keyboard.press('Enter');
-  await act('value-reset').first().waitFor().catch(() => {});
-  want(await act('value-reset').count() > 0, 'Enter there opens the window of the field');
-  const reset = await read('«Сбросить»', 'value-reset');
+  await act(/^Сбросить/u).first().waitFor().catch(() => {});
+  want(await act(/^Сбросить/u).count() > 0, 'Enter there opens the window of the field');
+  const reset = await read('«Сбросить»', /^Сбросить/u);
   want(!reset.filters.status, '«Сбросить»: the condition is gone', reset);
   want(await chip.count() === 1 && await focus() === 'status', '«Сбросить»: the field stays and the focus is on its button', await focus());
 
   await press(seen(phone ? '#v .sf-view-head-filter-icon button' : '#v .sf-view-head-filter button'));
   await press(seen('sf-checkbox[data-choose="status"] label, label[data-choose="status"]'));
-  const off = await read('the field unticked', 'fields-apply');
+  const off = await read('the field unticked', /^Применить/u);
   want(!off.chosen.includes('status') && await chip.count() === 0, 'the field unticked: it is gone', off);
   want(await focus() === 'filter', 'the field unticked: the focus is on «Фильтр»', await focus());
+
+  // «Очистить» on the same list, not refused: the condition set anew, then all of it taken away.
+  await page.evaluate(() => document.getElementById('v').changeQuery({filters_chosen: ['status'], filters: {status: {operator: 'in', values: ['new']}}}));
+  await chip.first().waitFor();
+  await pause(900);
+  const before = (await reads()).length;
+  await press(page.locator('#v .sf-view-head').getByRole('button', {name: 'Очистить', exact: true}).filter({visible: true}));
+  await page.waitForFunction((count) => window.reads.length > count && window.answered === window.reads.length, before);
+  await pause(1300);
+  want(!(await reads()).at(-1).filters.status, '«Очистить»: the condition is gone', (await reads()).at(-1));
+  want(await focus() === 'filter', '«Очистить»: the focus is on «Фильтр»', await focus());
 }});
