@@ -98,6 +98,33 @@ class SfViewFlow extends Surface {
         }
     }
 
+    // Another block-id is another question: what was typed, said and sent for the
+    // one before is not its. A block given its first name keeps what it holds.
+    attributeChangedCallback(name, previous, next) {
+        super.attributeChangedCallback?.(name, previous, next);
+        if (name === "block-id" && previous && previous !== next) this._leaveBlock();
+    }
+
+    _leaveBlock() {
+        for (const held of [this._changed, this._errors, this._inputErrors, this._controlErrors, this._toggled]) held.clear();
+        this._askedErrors = this._fieldAsking();
+        this._message = "";
+        this._sent = null;
+        this._answered = null;
+        this._answer = null;
+        // The controls are drawn anew: they hold half-typed text themselves.
+        this._entriesKey = {};
+        this.settleAsks({accepted: false, reason: "cancelled"});
+        // Its own Send was on the way: the answer to it is not this question's.
+        if (this.state === "pending" && this._pressed !== null) this.setAttribute("state", "open");
+        this.requestComponentUpdate("block");
+    }
+
+    /** One set of controls and of what is half typed in them. */
+    get entriesKey() {
+        return (this._entriesKey ??= {});
+    }
+
     // ── data ───────────────────────────────────────────────────────────────
 
     get fields() {
@@ -348,6 +375,7 @@ class SfViewFlow extends Surface {
             // the block is disabled, inert rather than redrawn as text.
             fieldsLocked: editing && (state === "pending" || Boolean(this.getProp("disabled"))),
             groups: this.blockGroups,
+            entriesKey: this.entriesKey,
             changed: this._changed,
             errors,
             controlErrors: this._controlErrors,

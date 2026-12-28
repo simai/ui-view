@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -545,6 +545,13 @@
         "changes": [
           "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields."
         ]
+      },
+      {
+        "from": "1.5.0",
+        "to": "1.5.1",
+        "changes": [
+          "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block."
+        ]
       }
     ]
   },
@@ -554,7 +561,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "a7c097e17931e6b27c7df50a909a389504df7ab97fba73c52b99aa072633810f"
+        "sha256": "97239e087897d24825d347adeb638faf6c5e5ac2a0a7b6492c8ba22529554e26"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
@@ -562,7 +569,7 @@
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "8ac3023ad8c560f58b9ce31235e842ac9fdb8a865a4e6f9e112ddfc820890644"
+        "sha256": "9d7cab0148727328d1c7e265e7c3b789b0880a86bbb97593521595aa7020362c"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",

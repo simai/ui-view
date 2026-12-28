@@ -1,5 +1,6 @@
 import {html, nothing} from "lit";
 import "./default.css";
+import {keyed} from "../../../view-common/lit-directives.js";
 import {renderFieldValue} from "../../../view-properties/js/field-value.js";
 import {fieldError} from "../../../view-properties/js/field-error.js";
 import {allFields, conditionedField, fieldDisabled, shownFields, valuesOnScreen} from "../answer.js";
@@ -133,7 +134,7 @@ export function renderViewFlowTemplate(context) {
                 : nothing}
             ${context.fieldsShown
                 ? html`<div class="sf-view-flow__groups" ?inert=${context.fieldsLocked}>
-                        ${context.groups.map((group, index) => renderGroup(scoped, group, index))}
+                        ${keyed(context.entriesKey, context.groups.map((group, index) => renderGroup(scoped, group, index)))}
                     </div>`
                 : nothing}
             ${renderFoot(context)}

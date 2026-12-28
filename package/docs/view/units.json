@@ -2102,6 +2102,15 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.5.1",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Another block-id is another question: what was typed, the errors, the sentence and the values sent for the block before no longer go to it or show in it; before, the text typed for one was sent as the answer to the next. The block's own Send still on the way does not hold the next one back; a pending the host sets stays. The same block-id again, or the first one, keeps what is typed.",
+      "summary": "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.5.0",
       "recorded_on": "2026-12-24",
       "change": "minor",

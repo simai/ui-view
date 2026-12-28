@@ -21,6 +21,10 @@ up). Each component.json says the same under `x-decisions`
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view-flow` 1.5.1: **a wrong answer**: another `block-id` is another question, and what the
+  person had typed for the one before was sent as the answer to it. The typed text, the errors
+  and the values sent go with the block they were for; a `block-id` given for the first time
+  keeps them.
 - `sf-view` 1.57.1, `sf-view-table` 1.46.16, `sf-view-cards` 1.7.4, `sf-view-board` 1.6.1,
   `sf-view-calendar` 1.4.2: **wrong records**: the list under the view became another one
   (`port-owner`, `port-record`, `port-group`, or another port through `setHostPort`), and what
