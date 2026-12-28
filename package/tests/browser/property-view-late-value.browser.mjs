@@ -155,8 +155,9 @@ async function slowly(page, {scene, press, write, want, input}) {
 }
 
 // The window of a delete stands outside the card and outlives a turn of it.
+// sf-modal draws its window beside its own tag, so the window is found by its role.
 async function overTheTurn(page, {press, want}) {
-  const windows = page.locator('.sf-property-view-delete-window [role="dialog"]').filter({visible: true});
+  const windows = page.getByRole('dialog').filter({hasText: 'Удалить запись'}).filter({visible: true});
   const yes = windows.locator('button', {hasText: /^\s*Удалить\s*$/u});
   const ask = async (record) => {
     await press(page.locator('#c [data-action="menu"]'));

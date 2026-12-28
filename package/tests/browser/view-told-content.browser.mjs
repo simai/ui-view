@@ -109,6 +109,9 @@ await probe({ok: 'VIEW_TOLD_CONTENT_OK', body, scenes, steps: async ({page, scen
   };
   // The saved one opened and the person's own change made in it: «Город» taken off.
   const open = async () => {
+    // The same address again is a reload, which opens the list as it was left
+    // (history.state), over a host that has begun anew: each part begins afresh.
+    await page.goto('about:blank');
     await page.goto('http://probe.test/');
     words = 0;
     await page.waitForFunction(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length > 0, null, {timeout: 20000});

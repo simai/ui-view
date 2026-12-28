@@ -14,7 +14,7 @@
 // - window of one value: a press outside keeps it, a refusal is seen in it, and it
 //   closes with the save;
 // - another group's «Изменить» opens once the save applies;
-// - a file on its way (sf-view-properties 1.47.10; not run in the browser yet): the cross,
+// - a file on its way (sf-view-properties 1.47.10): the cross,
 //   Escape or another view pressed while «Сохранить» waits for it is taken once the file is
 //   in and the save applies; a file that does not load keeps the card and the text; one that
 //   never comes: the cross or Escape pressed again closes the card, «Отменить» is the way
@@ -256,7 +256,7 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
       await page.keyboard.type('Первое');
       await page.locator('[data-group="g"] input[type="file"]').first().setInputFiles({name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('text')});
       await page.waitForFunction(() => window.uploads.length === 1);
-      await press(page, '[data-group="g"] :is(.sf-form-submit, [data-action="save"]) button');
+      await press(page, '[data-group="g"] button[data-action="save"]');
       await leave();
       says('no question', await seen(page, QUESTION).count() === 0);
       let is = await now();
@@ -277,7 +277,7 @@ for (const view of [{width: 1440, height: 900, theme: 'light'}, {width: 768, hei
       } else {
         await page.waitForTimeout(1000);
         if (way === 'another view') {
-          await press(page, '[data-group="g"] [data-action="cancel"] button');
+          await press(page, '[data-group="g"] button[data-action="cancel"]');
           says('«Отменить» ends the edit', await seen(page, '[data-group="g"] :is([data-field="name"], [data-key="name"]) input').count() === 0);
         } else {
           await leave();

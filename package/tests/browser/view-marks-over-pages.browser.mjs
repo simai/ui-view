@@ -81,6 +81,9 @@ await probe({ok: 'VIEW_MARKS_OVER_PAGES_OK', body, scenes, steps: async ({page, 
   };
   // Two records of the first part and the first of the second, by presses.
   const start = async () => {
+    // The same address again is a reload, and a reload opens the page and the
+    // search the list was left at (history.state); each part begins afresh.
+    await page.goto('about:blank');
     await page.goto('http://probe.test/');
     await records.first().waitFor({timeout: 20000});
     await page.evaluate(() => document.fonts.ready);
@@ -116,14 +119,19 @@ await probe({ok: 'VIEW_MARKS_OVER_PAGES_OK', body, scenes, steps: async ({page, 
   if (await more.count()) {
     await press(more);
     await page.waitForTimeout(400);
-    want(await page.getByText('Страница 2', {exact: false}).filter({visible: true}).count() > 0, 'the records of the other page are named', await bar.innerText());
-    await press(more.or(bar.getByRole('button', {name: 'Скрыть'})).filter({visible: true}));
+    // They stand in a window of their own; its cross closes it.
+    const list = page.getByRole('dialog').filter({hasText: 'Не удалось: '});
+    want(await list.getByText('Страница 2', {exact: true}).filter({visible: true}).count() > 0, 'the records of the other page are named', await list.innerText().catch(() => null));
+    await press(list.locator('.sf-modal-close-button').filter({visible: true}));
+    await list.waitFor({state: 'hidden'});
   } else want(false, 'the bar says what was not done', await bar.innerText().catch(() => null));
   if (by === 'page') {
     await turn('prev');
     await shown('Страница 1');
     want(await count() === 3, 'the first page again: the marks stand', await count());
-    await archive();
+    // The bar still says the refusal; the action is offered as «Повторить для 3».
+    await press(bar.getByRole('button', {name: 'Повторить для 3'}).filter({visible: true}));
+    await page.waitForTimeout(900);
     sent = await writes();
     want(sent.at(-1)?.done === true && sent.at(-1).revisions.p1 === '2', 'the page read again: the new revision goes and the action is done', sent);
   }
