@@ -1590,6 +1590,41 @@ export class ListHead {
         const lay = (selector, on) => { for (const node of this.root?.querySelectorAll?.(selector) ?? []) holdPresses(node, on); };
         lay(LIST_READ, this.view._listHeld?.() === true);
         lay(LIST_KEPT, this.view._rowsLeft === true);
+        this._returnFocus();
+    }
+
+    // A press that changes the filter. Its button is drawn anew with the
+    // conditions, or shut while the list is read, so the focus is lost with it.
+    // Once the read has ended it goes to the same field's button, or to the
+    // filter's where the field is gone. A focus that stands anywhere is left.
+    _queryFrom(key, patch) {
+        this._focusBack = {key, tries: 20};
+        this._query(patch);
+    }
+
+    _returnFocus() {
+        const back = this._focusBack;
+        const page = globalThis.document;
+        if (!back || back.waits || !page || this.view._dataState === "loading") return;
+        // The window closes and the buttons draw over a few frames.
+        const again = () => {
+            if (this._focusBack !== back) return;
+            back.waits = false;
+            if (!this.root?.isConnected || (back.tries -= 1) < 0) this._focusBack = null;
+            else this._returnFocus();
+        };
+        if (!page.activeElement || page.activeElement === page.body) {
+            const field = back.key && [...this.root?.querySelectorAll?.("[data-fields] [data-field]") ?? []].find((node) => node.getAttribute("data-field") === back.key);
+            const node = field || this.root?.querySelector?.(".sf-view-head-filter, .sf-view-head-filter-icon");
+            const button = node?.querySelector?.("button");
+            if (button?.getClientRects().length) {
+                this._focusBack = null;
+                button.focus({preventScroll: true});
+                return;
+            }
+        }
+        back.waits = true;
+        globalThis.setTimeout(again, 50);
     }
 
     _closeAll() {
@@ -2157,7 +2192,7 @@ export class ListHead {
         if (answer.action === "apply" && answer.value && typeof answer.value === "object" && this._active(key, answer.value)) filters[key] = copy(answer.value);
         else delete filters[key];
         if (same(filters, this.filters)) return answer;
-        this._query({filters});
+        this._queryFrom(key, {filters});
         return answer;
     }
 
@@ -2287,7 +2322,7 @@ export class ListHead {
             const key = unchoose.getAttribute("data-unchoose");
             const filters = {...this.filters};
             delete filters[key];
-            this._query({filters_chosen: this.allChosen.filter((name) => name !== key), filters});
+            this._queryFrom("", {filters_chosen: this.allChosen.filter((name) => name !== key), filters});
             return;
         }
         if (target.closest("[data-clear]")) {
@@ -2299,7 +2334,7 @@ export class ListHead {
             const strays = Array.isArray(asked) && this.fields.length > 0 && asked.some((key) => !this.field(String(key)));
             // V-R54-2: one reset path -- clearing the conditions leaves the
             // saved filter too (the table's «Сбросить фильтры» does the same).
-            this._query({filters, saved_filter: null, ...(strays ? {filters_chosen: this.chosen} : {})});
+            this._queryFrom("", {filters, saved_filter: null, ...(strays ? {filters_chosen: this.chosen} : {})});
             return;
         }
         const field = target.closest("[data-field]");
@@ -2813,7 +2848,7 @@ export class ListHead {
             keys.push(...this.allChosen.filter((key) => !this.field(key)));
             const filters = Object.fromEntries(Object.entries(this.filters).filter(([key]) => keys.includes(key) || !this.field(key)));
             this._closeOpen();
-            this._query({filters_chosen: keys, filters});
+            this._queryFrom("", {filters_chosen: keys, filters});
             return;
         }
         case "value-reset": {
@@ -2821,7 +2856,7 @@ export class ListHead {
             const filters = {...this.filters};
             delete filters[key];
             this._closeOpen();
-            this._query({filters});
+            this._queryFrom(key, {filters});
             return;
         }
         case "value-apply": {
@@ -2830,7 +2865,7 @@ export class ListHead {
             if (conditionActive(this.temp)) filters[key] = copy(this.temp);
             else delete filters[key];
             this._closeOpen();
-            this._query({filters});
+            this._queryFrom(key, {filters});
             return;
         }
         case "filter-save": {

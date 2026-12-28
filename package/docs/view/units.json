@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.7",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list with head=\"list\" and filters used from the keyboard.",
+      "summary": "The buttons of the filter fields are drawn anew with every condition, and shut while another list is read, so the focus fell to the page. Once the read has ended it goes to the same field's button, or to the filter's. js/head.js _queryFrom, _returnFocus. Nothing to change in a page. Contract test view-head-focus-back.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.6",
       "recorded_on": "2026-12-28",
       "change": "patch",

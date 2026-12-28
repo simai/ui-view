@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.6",
+  "version": "1.57.7",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2462,6 +2462,13 @@
         "to": "1.57.6",
         "changes": [
           "One mark (_rowsLeft) says the list on screen is still the one before; what it forbids is worked out from it at each use. Presses on the old rows and the filters are held only while the new list is read (_listHeld), so a query refused for the filters carried over can be corrected; the views and the saves stay shut and nothing of the old list is sent until the first applied answer. The turn and the answer are told to parts put aside too. Only an inert the view set is taken off (js/head.js holdPresses). Limit: openView right after setHostPort, of a key the list before had too, is refused (list-loading); open a view after the first answer. Contract test view-list-left."
+        ]
+      },
+      {
+        "from": "1.57.6",
+        "to": "1.57.7",
+        "changes": [
+          "The buttons of the filter fields are drawn anew with every condition, and shut while another list is read, so the focus fell to the page. Once the read has ended it goes to the same field's button, or to the filter's. js/head.js _queryFrom, _returnFocus. Nothing to change in a page. Contract test view-head-focus-back."
         ]
       }
     ]

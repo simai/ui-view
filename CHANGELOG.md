@@ -26,6 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.7: after a press that changes the filter in the list head the focus returns to the
+  button of that field, or to «Фильтр» where the field is gone, once the list has been read. It was
+  lost to the page. A focus that stands elsewhere is left.
 - `sf-view` 1.57.6, `sf-view-table` 1.46.19, `sf-view-board` 1.6.4: a new list that refuses the
   query, or could not be read, leaves the search and the filters open, so the person can change
   them; the views and the saves stay shut until it answers. A board, cards or a table put aside
