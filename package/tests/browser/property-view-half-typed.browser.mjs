@@ -9,16 +9,18 @@
 // 2. foot: the group edited is on another tab when a second one is opened: the
 //    question is in sight, and its «Сохранить» saves the first group once;
 // 3. menu: two views to choose and nothing else: no «⋯» is drawn;
-// 4. made: a record made, its host answers with the number alone and is slow to give
-//    the record: what is typed meanwhile stays in the field and is unsaved;
+// 4. made: «Создать», and the person goes on typing while the host makes the record. It
+//    answers with the number alone and is slow to give the record: the form stays open and
+//    takes what is typed until the read is there, and all of it is left unsaved;
+//    made and read: nothing typed after «Создать», the card turns to reading;
 // 5. arranging: the record is on its way: «Сохранить» of the bar is disabled.
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const body = ({act}) => `<main id="root"><sf-view-properties id="c" aria-label="Заказ" collection="orders" sections-as="tabs"
-  mode="${act === 'made' ? 'create' : 'auto'}"${act === 'made' ? '' : ' record-id="r1"'}></sf-view-properties></main>
+  mode="${act.startsWith('made') ? 'create' : 'auto'}"${act.startsWith('made') ? '' : ' record-id="r1"'}></sf-view-properties></main>
 <script>
 (function(){
-  window.sent=[];window.slow=0;var values={};
+  window.sent=[];window.slow=0;window.making=0;var values={};
   var record=function(id){var own=values[id]||{};return {record_id:id,revision:'1',title:'Заказ '+(id||'новый'),actions:['record.edit'],
     sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[
         {key:'address',label:'Адрес',propertyType:'string',value:own.address||(id?'Адрес '+id:'')},
@@ -28,7 +30,7 @@ const body = ({act}) => `<main id="root"><sf-view-properties id="c" aria-label="
   customElements.whenDefined('sf-view-properties').then(function(){document.getElementById('c').setHostPort({version:'1.23.0',capabilities:['view-settings'],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
       if(intent!=='record.load')window.sent.push({intent:intent,record:p.record_id,values:p.values});
-      if(intent==='record.create'){values.r9=p.values;return Promise.resolve({answer:'applied',record_id:'r9'})}
+      if(intent==='record.create'){values.r9=p.values;return new Promise(function(done){setTimeout(function(){done({answer:'applied',record_id:'r9'})},window.making)})}
       if(p.values)values[p.record_id]=p.values;
       var answer={answer:'applied',record:record(p.record_id||null),revision:'1'};
       return new Promise(function(done){setTimeout(function(){done(answer)},intent==='record.load'?window.slow:0)})}})});
@@ -36,7 +38,7 @@ const body = ({act}) => `<main id="root"><sf-view-properties id="c" aria-label="
 </script>`;
 
 const scenes = [];
-for (const act of ['half', 'foot', 'menu', 'made', 'arranging']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
+for (const act of ['half', 'foot', 'menu', 'made', 'made and read', 'arranging']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
 
 await probe({ok: 'PROPERTY_VIEW_HALF_TYPED_OK', body, scenes, steps: async ({page, scene, phone, want, press}) => {
   const seen = (selector) => page.locator(`#c ${selector}`).filter({visible: true});
@@ -44,7 +46,7 @@ await probe({ok: 'PROPERTY_VIEW_HALF_TYPED_OK', body, scenes, steps: async ({pag
   const edit = (group) => press(seen(`[data-group="${group}"] [data-action="edit"]`));
   const sent = () => page.evaluate(() => window.sent);
   const {act} = scene;
-  await page.waitForFunction((made) => customElements.get('sf-view-properties') && (made || document.getElementById('c')?.record), act === 'made', {timeout: 20000});
+  await page.waitForFunction((made) => customElements.get('sf-view-properties') && (made || document.getElementById('c')?.record), act.startsWith('made'), {timeout: 20000});
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1000);
 
@@ -82,19 +84,39 @@ await probe({ok: 'PROPERTY_VIEW_HALF_TYPED_OK', body, scenes, steps: async ({pag
     want(await seen('[data-action="view-profile"]').count() > 0, 'the views are chosen above the fields', null);
   }
   if (act === 'made') {
-    await page.evaluate(() => { window.slow = 1500; });
+    await page.evaluate(() => { window.slow = 2500; window.making = 2500; });
     await input('address').fill('Казань');
-    await press(seen('[data-action="save"], .sf-form-submit'));
-    await page.waitForFunction(() => document.getElementById('c').recordId === 'r9');
-    await page.waitForTimeout(200);
+    await press(seen('[data-action="create"]'));
+    await page.waitForFunction(() => window.sent.length === 1);
     await press(input('address'));
     await page.keyboard.press('End');
-    await page.keyboard.type(', дом 1');
+    await page.keyboard.type(', дом');
+    want(await page.evaluate(() => !document.getElementById('c').recordId), 'typed before the host answered (else the scene says nothing)');
+    await page.waitForFunction(() => document.getElementById('c').recordId === 'r9');
+    await page.waitForTimeout(200);
+    const open = await page.evaluate(() => ({waits: document.getElementById('c').recordOnItsWay, typing: Boolean(document.activeElement?.closest('[data-field="address"]'))}));
+    want(open.waits && await input('address').count() === 1, 'made, the record not read yet: the form is still open', open);
+    want(open.typing, 'the person is still in the field', open);
+    if (!open.typing) { await press(input('address')); await page.keyboard.press('End'); }
+    await page.keyboard.type(' 1');
     await page.waitForFunction(() => document.getElementById('c').recordOnItsWay === false);
     await page.waitForTimeout(500);
+    want(await input('address').inputValue() === 'Казань, дом 1', 'the field shows all that was typed', await input('address').inputValue());
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(300);
     const got = await page.evaluate(() => { const card = document.getElementById('c'); return Object.fromEntries(card.changed); });
     want(got.address === 'Казань, дом 1', 'what was typed until the read is there, unsaved', got);
     want((await sent()).length === 1, 'it is not saved by itself', await sent());
+  }
+  if (act === 'made and read') {
+    await page.evaluate(() => { window.slow = 1500; });
+    await input('address').fill('Казань');
+    await press(seen('[data-action="create"]'));
+    await page.waitForFunction(() => document.getElementById('c').recordId === 'r9' && document.getElementById('c').recordOnItsWay === false);
+    await page.waitForTimeout(500);
+    want(await seen('[data-field] input').count() === 0, 'nothing is typed on: the card reads', await seen('[data-field] input').count());
+    want(/Казань/u.test(await seen('[data-field="address"]').first().innerText()), 'it shows what was sent', await seen('[data-field="address"]').first().innerText());
+    want((await sent()).length === 1 && await page.evaluate(() => document.getElementById('c').changed.size) === 0, 'one record is made and nothing is unsaved', await sent());
   }
   if (act === 'arranging') {
     await page.evaluate(() => document.getElementById('c').startConfiguringView());
