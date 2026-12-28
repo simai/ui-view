@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.9",
+  "version": "1.57.10",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2484,6 +2484,13 @@
         "changes": [
           "The focus given back after a change of the filter waits for a button still shut over a list left: it is dropped only when the button took it, tried again at the next render, and given up where the focus stands elsewhere by then."
         ]
+      },
+      {
+        "from": "1.57.9",
+        "to": "1.57.10",
+        "changes": [
+          "index.js _syncSearchBoxes; js/head.js _leaveSearch. No new text keys. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -2493,7 +2500,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "f6640afa2d960029b62777e96055965bcacd67e1c8e03d0eebd67d78c4c4213c"
+        "sha256": "9badcbacaf4147a02fd65b65a0686adba4aead5ed276b56728b2fc907f94bc6f"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

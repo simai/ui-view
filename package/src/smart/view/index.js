@@ -4275,6 +4275,7 @@ class SfDataView extends DataViewElement {
         if (table?.updateSearchState && (table.state?.search?.value ?? "") !== text && (focused || !table.contains(document.activeElement))) {
             table.updateSearchState({value: text}, false);
         }
+        if (focused) for (const part of [this._head, table]) part?._leaveSearch?.(text);
     }
 
     changeQuery(patch, reason = "query-change") {

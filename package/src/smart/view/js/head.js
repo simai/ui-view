@@ -2625,6 +2625,14 @@ export class ListHead {
         this._query({search: ""});
     }
 
+    // The search typed for the list before does not wait for the next one.
+    _leaveSearch(text) {
+        clearTimeout(this._searchTimer);
+        this._searchTimer = null;
+        const search = this.root?.querySelector("[data-search]");
+        if (search) search.value = text;
+    }
+
     _onSearchReset(event) {
         if (!event.target?.closest?.("[data-search]")) return;
         clearTimeout(this._searchTimer);

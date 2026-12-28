@@ -967,6 +967,14 @@ class SfTable extends TableElement {
         return this;
     }
 
+    // The search typed for the list before does not wait for the next one.
+    _leaveSearch(text) {
+        this.clearSearchDebounce();
+        this._searchPendingProps = null;
+        const box = this.querySelector('[name="sf_table_search"]');
+        if (box) box.value = text;
+    }
+
     updateSearchState(props = {}, isActiveState = true) {
         const currentSearch = this.state.search || {};
 
@@ -5443,8 +5451,10 @@ class SfTable extends TableElement {
         this._pendingCells?.clear();
         // The window that saves the filter under a name, the columns' and the
         // filter's: what is set there is of the list before.
-        this.tempSettings = null;
+        // Dropped after the window: Chrome sends the last change of a field in it
+        // as it is taken off the page.
         if (this.state?.contextMenu?.open) this.closeContextMenu(false);
+        this.tempSettings = null;
         // A row taken and not yet dropped goes nowhere.
         this._reorderDrag = null;
         this.clearSelection();

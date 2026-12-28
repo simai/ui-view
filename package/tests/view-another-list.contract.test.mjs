@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {fromSource, tableClass} from './fixtures/class-harness.mjs';
 import {list, settle} from './fixtures/marked-list.mjs';
@@ -55,6 +56,8 @@ function windows(one) {
   page.requestAnimationFrame = (run) => queueMicrotask(run);
   return {of: (tag) => made.filter((node) => node.localName === tag), restore: () => Object.assign(page, held)};
 }
+const headModule = () => import(`data:text/javascript;base64,${Buffer.from(readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8')
+  .replace(/^import .*$/gmu, 'const menuOpen = null;')).toString('base64')}`);
 // The view's own arrays are of the page's realm.
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -340,4 +343,40 @@ test('the calendar: a record held over the turn is let go', () => {
   one._leaveList();
   one._onPointerUp({pointerId: 1, type: 'pointerup'});
   assert.deepEqual([one._drag, one._pending.size, moved], [null, 0, []]);
+});
+
+// sf-view-table 1.46.21, sf-view 1.57.10: Chrome sends the last `change` of a field as its
+// window is taken off the page, and a search typed waits for a pause: both were of the list before.
+test('the table: a condition said as its window closes is not a condition of the new list', () => {
+  const table = new (tableClass())();
+  Object.assign(table, {clearSelection() {}, closeCellPopover() {},
+    closeContextMenu() { this.patchTempFilterValue('city', {value: 'Kazan', operator: 'contains'}); }});
+  table.state.contextMenu = {open: true, menu: 'tag-settings'};
+  table._leaveList();
+  assert.equal(table.tempSettings, null);
+});
+
+test('a search typed for the group before does not go to the next one, in the head and in the table', async () => {
+  const box = () => ({value: 'Kazan'});
+  const table = new (tableClass())();
+  const [own, headBox, said] = [box(), box(), []];
+  Object.assign(table, {querySelector: (selector) => (selector.includes('sf_table_search') ? own : null), emitTableEvent: (name, detail) => said.push([name, detail])});
+  table.searchChange({value: 'Kazan'});
+  const {ListHead} = await headModule();
+  const head = new ListHead({query: {}, changeQuery: (patch) => said.push(patch)}, {text: String, raise() {}});
+  head.root = {querySelector: (selector) => (selector === '[data-search]' ? headBox : null)};
+  head.render = () => {};
+  headBox.closest = () => headBox;
+  head._onInput({target: headBox});
+  const one = {table, _head: head};
+  page.document = {activeElement: null};
+  try { DataView.prototype._syncSearchBoxes.call(one, 'given', {focused: true}); } finally { Object.assign(page, held); }
+  await new Promise((done) => { setTimeout(done, 650); });
+  assert.deepEqual([own.value, headBox.value, said], ['given', 'given', []]);
+  // Any other answer leaves a box typed in alone.
+  own.value = 'Omsk';
+  table.contains = () => true;
+  page.document = {activeElement: own};
+  try { DataView.prototype._syncSearchBoxes.call(one, 'other'); } finally { Object.assign(page, held); }
+  assert.equal(own.value, 'Omsk');
 });

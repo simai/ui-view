@@ -26,6 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.10, `sf-view-table` 1.46.21: what was typed for one list is not asked of the next: a search
+  still waiting for its pause when the group changed, and a condition left unapplied in the table's own
+  filter window.
 - `sf-view-flow` 1.5.3: a field of the question before writes nothing into the next one. In Chrome the text
   typed in a field that still had the focus became the answer to the new `block-id` (in 1.29.1 in any browser).
 - `sf-view` 1.57.9: the focus given back after a change of the filter is not lost where another list has
