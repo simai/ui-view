@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.4",
+  "version": "1.57.5",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2449,6 +2449,13 @@
         "changes": [
           "Another list set by setHostPort alone drops the column settings, their revision and a waiting save of the list before, as another port-group did; the person is told (view-changed). The same list by a new host object keeps the change and saves it. index.js _leaveColumns, setHostPort, _askPortAgain. Nothing to change in a page. Contract test view-columns-per-view."
         ]
+      },
+      {
+        "from": "1.57.4",
+        "to": "1.57.5",
+        "changes": [
+          "Between another list set under the view and its first applied answer: the parts and the head let go again at that answer (_takeList), so nothing opened over the old rows acts on the new ones; intents that name a record, a saved filter, a view or the columns are refused (list-loading), view.open only for a view of the list left; the old rows and the head's filters and views are inert, after a failed read the head only. collection written after the port, with the same host object, is the first name of the list. Limit: collection written alone, without setHostPort, is not observed. Nothing to change in a page. Contract test view-list-left."
+        ]
       }
     ]
   },
@@ -2458,7 +2465,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "59cdbb37e3912d24792dccde86412b15d35d1412bc05882d55812b1aaf1b99e3"
+        "sha256": "87dd24d0a4bdb8724c1d3b871297c14cbc4435d4e2727f1f33f55c5519716251"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

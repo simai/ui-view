@@ -26,6 +26,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.5, `sf-view-table` 1.46.18, `sf-view-board` 1.6.3: until another list has answered,
+  the rows, the saved filters and the views of the one before take no press, and nothing that names
+  them is sent; what was opened over them meanwhile closes with the answer. After a failed read
+  «Повторить» reads the new list, and the ban goes with its first answer. A `collection` written
+  after the port was given is the list's first name, not another list.
 - `sf-view` 1.57.4: a change of the columns not saved yet is never sent to the host of another
   list set by `setHostPort` alone; the person is told that it was not saved. A new host object for
   the same list keeps the change and saves it.

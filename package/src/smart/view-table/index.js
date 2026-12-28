@@ -5411,8 +5411,11 @@ class SfTable extends TableElement {
 
     // The list becomes another one (sf-view): the open cell, the menus and the
     // marks were of its records, and nothing of them is asked of the new one.
-    _leaveList() {
+    // At the turn, and again (landed) with the first answer of the new list:
+    // between the two the rows on screen are the old ones and take no press.
+    _leaveList({landed = false} = {}) {
         this._listTurns = (this._listTurns ?? 0) + 1;
+        this._rowsLeft = !landed;
         this.closeCellPopover();
         if (this._cellChoice) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
         this._rowMenu?.close?.({restoreFocus: false});
@@ -5425,6 +5428,7 @@ class SfTable extends TableElement {
         // A row taken and not yet dropped goes nowhere.
         this._reorderDrag = null;
         this.clearSelection();
+        this.requestComponentUpdate?.();
     }
 
     closeCellPopover(only = null) {
@@ -9450,6 +9454,7 @@ class SfTable extends TableElement {
             layoutSwitch: this.hasLayoutSwitch && !this.isNarrow,
             shownLayout: this._renderedList ? "list" : "table",
             quickActionIds: this.quickActionIds,
+            rowsLeft: this._rowsLeft === true,
             // The row menu's areas (C164) and the phone's keyed table (C259).
             rowAreaId: this.rowAreaId,
             keyedNarrow: this.isKeyedNarrow,

@@ -50,6 +50,13 @@ can stop adding it once it declares 1.20.0.
 Until it declares 1.20.0 its people are not offered the action under a search. So it takes
 the edition together with the release of the set, not after it.
 
+## Another list under the same view
+
+Not a change of the edition, a rule of the set that a host meets. A page that shows another
+list in the same element writes `collection` (or the owner, record and group of a list in a
+card) and calls `setHostPort`. `collection` written alone is not observed: the view goes on
+showing the list it has, with its marks, until `setHostPort` is called.
+
 ## Kit cases the edition needs
 
 - `bulk-under-filter-search`: 22 records, 3 found by the search; `confirmed_total` 3 is

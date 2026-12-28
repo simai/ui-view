@@ -99,7 +99,10 @@ await probe({ok: 'VIEW_ANOTHER_LIST_OK', body, scenes, steps: async ({page, scen
   await page.waitForTimeout(400);
   want(await items.count() === 0, 'the menu of the row before closes', await items.count());
   want((await bar()).count === 0, 'its marks go before the new list answers', await bar());
+  const held = await page.evaluate(() => { const row = document.querySelector('#v .sf-view-cards__card, #v sf-view-table [data-row-id]'); return [Boolean(row?.closest('[inert]')), Boolean(document.querySelector('#v [data-filter-group][inert], #v .sf-view-head-filter-icon[inert]'))]; });
+  want(held.every(Boolean), 'the old rows and the saved filters take no press while the new list loads', held);
   await shown('Заказ 1');
+  want(await page.locator('#v [inert]').count() === 0, 'the new list takes presses', await page.locator('#v [inert]').count());
   want((await bar()).count === 0, 'no record of the new list is marked', await bar());
   sent = await asked();
   want(sent.length === 0, 'the new host is asked for nothing', sent);

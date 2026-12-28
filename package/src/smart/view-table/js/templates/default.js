@@ -947,7 +947,8 @@ export function renderTableTemplate(context) {
         const record = !context.quickActionIds?.length;
         return html`${renderListHead(select)}
             <ul class="sf-table-list" role="list" id=${`${context.rowAreaId}-list`} aria-label=${context.ariaLabel || nothing}
-                aria-busy=${dataState === 'loading' ? 'true' : nothing}>
+                aria-busy=${dataState === 'loading' ? 'true' : nothing}
+                ?inert=${dataState === 'loading' && context.rowsLeft === true}>
                 ${rows.map((row, rowIndex) => row.__tree?.more
                     ? keyed(`item:${row.id}`, html`
                         <li class="sf-table-list-more" style=${`--sf-table-tree--level: ${row.__tree.level}`}>
@@ -1055,6 +1056,7 @@ export function renderTableTemplate(context) {
         return html`${renderListHead(select)}
             <ul class="sf-table-list sf-table-list--resource" role="list" id=${`${context.rowAreaId}-list`} aria-label=${context.ariaLabel || nothing}
                 aria-busy=${dataState === 'loading' ? 'true' : nothing}
+                ?inert=${dataState === 'loading' && context.rowsLeft === true}
                 style=${`--sf-table-resource--actions: ${Math.max(1, (context.quickActionIds?.length ?? 0) + (menu ? 1 : 0))}`}>
                 ${rows.map((row, rowIndex) => {
                     if (row.__tree?.more) return keyed(`item:${row.id}`, html`
@@ -1329,7 +1331,7 @@ export function renderTableTemplate(context) {
             });
             return html(rowStrings(kinds), ...values);
         };
-        return html`<tbody data-busy=${busy ? '' : nothing} data-sf-window=${slice ? `${slice.first}-${slice.last}` : nothing}>${slice ? spacer(slice.before, 'before') : nothing}${slice && slice.first % 2 === 0 ? spacer(0, 'parity') : nothing}${repeat(shown, (row, at) => (row.__tree?.more ? `more:${row.id}` : `row:${component.rowsGeneration?.() ?? 0}:${row.id ?? row.value ?? (at + offset)}`), (row, at) => (row.__tree?.more ? renderMoreRow(context, columns, row) : renderRow(row, at)))}${slice ? spacer(slice.after, 'after') : nothing}</tbody>`;
+        return html`<tbody data-busy=${busy ? '' : nothing} ?inert=${busy && context.rowsLeft === true} data-sf-window=${slice ? `${slice.first}-${slice.last}` : nothing}>${slice ? spacer(slice.before, 'before') : nothing}${slice && slice.first % 2 === 0 ? spacer(0, 'parity') : nothing}${repeat(shown, (row, at) => (row.__tree?.more ? `more:${row.id}` : `row:${component.rowsGeneration?.() ?? 0}:${row.id ?? row.value ?? (at + offset)}`), (row, at) => (row.__tree?.more ? renderMoreRow(context, columns, row) : renderRow(row, at)))}${slice ? spacer(slice.after, 'after') : nothing}</tbody>`;
     }
 
     // The first cell of a tree row: indented by its level, with the button that
