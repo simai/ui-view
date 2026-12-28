@@ -667,6 +667,12 @@ class SfPropertyView extends PropertyViewElement {
         return this._entriesKey;
     }
 
+    // Asked where a control is drawn; the answer says whether its entries are still the card's.
+    drawnFor() {
+        const seat = this.entrySeat;
+        return () => this.entrySeat === seat;
+    }
+
     // Typing waits with the rest, but not in a record just made whose create was
     // answered with its number alone: the form on screen is its own.
     get entriesWait() {

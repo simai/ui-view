@@ -155,8 +155,12 @@ function renderConfigureBar(context) {
 function renderFieldSettings(context, field, key) {
     // The template (variant) is chosen once in the field (C302 (2), C311 (6),
     // RC-9): the card view no longer offers it.
+    // Of one field of one record: a field typed in says its last change as the
+    // render takes it off the page (Chrome), the record of another collection there.
+    const still = context.component.drawnFor();
+    const set = (patch) => (still() ? context.component.setFieldView(key, patch) : false);
 
-    return html`
+    return keyed(context.entriesKey, keyed(key, html`
         <sf-popover placement="bottom-end" width="16rem" label=${context.fieldSettingsText}
                     data-settings-for=${key}>
             <sf-button-icon
@@ -179,7 +183,7 @@ function renderFieldSettings(context, field, key) {
                             aria-label=${context.fieldLabelText}
                             placeholder=${String(field.label ?? key)}
                             value=${String(field.label ?? '')}
-                            @change=${(event) => context.component.setFieldView(key, {
+                            @change=${(event) => set({
                                 label: String(event.target?.value ?? '').trim() || null,
                             })}
                     ></sf-input>
@@ -193,7 +197,7 @@ function renderFieldSettings(context, field, key) {
                             aria-label=${context.hintText}
                             placeholder=${context.hintText}
                             value=${String(field.hint ?? '')}
-                            @change=${(event) => context.component.setFieldView(key, {hint: event.target?.value ?? ''})}
+                            @change=${(event) => set({hint: event.target?.value ?? ''})}
                     ></sf-input>
                 </label>
                 <label class="sf-property-view-settings-row flex items-cross-center justify-between gap-1">
@@ -202,14 +206,14 @@ function renderFieldSettings(context, field, key) {
                             size="1/2"
                             data-action="width"
                             ?checked=${field.width === 'full'}
-                            @change=${(event) => context.component.setFieldView(key, {
+                            @change=${(event) => set({
                                 width: event.target?.checked ? 'full' : 'half',
                             })}
                     ></sf-switch>
                 </label>
             </div>
         </sf-popover>
-    `;
+    `));
 }
 
 // The two controls a field carries while the view is arranged: taking it out of
@@ -309,12 +313,14 @@ function renderEntryName(context, kind, key, label, titleClass) {
         `;
     }
 
+    const still = context.component.drawnFor();
     const commit = (event) => {
+        if (!still()) return;
         const input = event.target?.closest?.('.sf-property-view-rename')?.querySelector('sf-input');
         context.component.renameEntry(kind, key, input?.value ?? label);
     };
 
-    return html`
+    return keyed(context.entriesKey, html`
         <span class="sf-property-view-rename flex items-cross-center gap-1/4 grow min-w-0">
             <sf-input
                     size="1/2"
@@ -355,7 +361,7 @@ function renderEntryName(context, kind, key, label, titleClass) {
                     @click=${() => context.component.cancelRenaming()}
             ></sf-button-icon>
         </span>
-    `;
+    `);
 }
 
 // A value is a way in. Reading a record and changing it are the same screen in the

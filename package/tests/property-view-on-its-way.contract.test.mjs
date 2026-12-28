@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {FieldAsking} from '../src/smart/view-common/field-validity.js';
-import {cardClass, fromSource} from './fixtures/class-harness.mjs';
+import {cardClass, fromSource, handlers} from './fixtures/class-harness.mjs';
 
 // Until the record asked for is here (sf-view-properties 1.47.15, desk N1 to N3 of
 // 2026-12-28): a call of the page does not lose its answer, a record just made takes
@@ -242,4 +242,36 @@ test('made: a file and a reference look as in the form; a file that lands later 
   assert.deepEqual([drawn(one, 'files').view, drawn(one, 'city').view], [[first], city]);
   await answer(one, 'field.upload', {answer: 'applied', file: second});
   assert.deepEqual(one.changed.get('files'), [first, second]);
+});
+
+// Chrome says the last change of a field typed in as the render takes it off the page,
+// and by then the next record may be here (sf-view-properties 1.47.18).
+test('a name typed in the arranging for one collection is not written into the arrangement of the next', async () => {
+  const keys = [];
+  const keyed = (key, drawn) => { keys.push(key); return drawn; };
+  const draw = (name) => fromSource('src/smart/view-properties/js/templates/default.js', name, {keyed});
+  const [settings, entry] = [draw('renderFieldSettings'), draw('renderEntryName')];
+  const typed = {key: 'Enter', target: {value: 'typed for the first', closest: () => ({querySelector: () => ({value: 'typed for the first'})})}};
+  const drawnBy = (one) => {
+    const context = {component: one, entrySeat: one.entrySeat, entriesKey: one.entriesKey, configuring: true, renaming: {kind: 'section', key: 's'}};
+    return [...handlers(settings(context, field(one), 'name'), 'change', ''), ...handlers(entry(context, 'section', 's', 'S', ''), 'keydown', '')];
+  };
+  const one = card();
+  one.attributes.set('collection', 'orders');
+  Object.defineProperty(one, 'canConfigureView', {value: true});
+  Object.assign(one, {_layerCopy: () => ({fields: {}, sections: {}, groups: {}}), _bindSectionDropTarget() {}, _focusAfterRender() {}, _readShownGroups() {}});
+  assert.equal(one.startConfiguringView(), true);
+  const before = drawnBy(one);
+  assert.equal(before.length, 4, 'the name, the hint, the width and the name of a section');
+  const seat = keys.at(-1);
+  assert.deepEqual(keys, ['name', seat, seat], 'other controls for another record, and for another field');
+  one.setAttribute('collection', 'products');
+  await settle();
+  await answer(one, 'record.load');
+  assert.deepEqual([one.configuring, one.recordOnItsWay], [true, false], 'the arranging goes on over the next record');
+  for (const say of before) say(typed);
+  assert.deepEqual([one.layerDraft, one.layerDirty], [{fields: {}, sections: {}, groups: {}}, false]);
+  assert.notEqual(one.entriesKey, seat);
+  drawnBy(one)[0](typed);
+  assert.equal(one.layerDraft.fields.name.label, 'typed for the first');
 });
