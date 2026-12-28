@@ -124,9 +124,12 @@ try {
         if (Boolean(bookmark) !== keeps) fail('the bookmark', bookmark);
       }
       await opener.click();
-      const sheet = page.locator('.sf-table-context-menu').first();
+      // At 390 the filter is the bottom sheet, its buttons at the sheet's foot (1.46.14).
+      const body = compact ? '.sf-table-filter-sheet' : '.sf-table-context-menu';
+      const apply = page.locator(compact ? '[data-sf-drawer-foot]' : body).getByRole('button', {name: /^Применить/u});
+      const sheet = page.locator(body).first();
       await sheet.waitFor({state: 'visible'});
-      const tab = page.locator('.sf-table-context-menu [role="tab"]');
+      const tab = page.locator(`${body} [role="tab"]`);
       await page.waitForTimeout(300);
       const tabs = await tab.count();
       await shot('window');
@@ -135,16 +138,16 @@ try {
       if (tabs) await tab.nth(1).click();
       // The field «Состояние» on, then «Применить».
       await sheet.getByText('Состояние', {exact: true}).first().click();
-      await sheet.getByRole('button', {name: /^Применить/u}).click();
+      await apply.click();
       const chip = page.locator('#t .sf-tag').first();
       await chip.waitFor({state: 'visible'});
       await chip.click();
       // The option's own box: a press on its words ticks nothing
       // (desk, 2026-12-23); that it is ticked the chip says below.
       const before = (await chip.innerText()).trim();
-      const option = page.locator('.sf-table-context-menu div').filter({has: page.locator('sf-checkbox')}).filter({hasText: /^\s*Новый\s*$/u}).last();
+      const option = page.locator(`${body} div`).filter({has: page.locator('sf-checkbox')}).filter({hasText: /^\s*Новый\s*$/u}).last();
       await option.locator('.sf-checkbox-box').click();
-      await page.locator('.sf-table-context-menu').getByRole('button', {name: /^Применить/u}).click();
+      await apply.click();
       await page.waitForTimeout(500);
       const after = (await chip.innerText()).trim();
       if (after === before) fail('the chip says the condition', after);
