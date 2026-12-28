@@ -11,7 +11,8 @@
     "2026-12-22, fix/view-properties-one-error (from view 1.28.3, pair ui-1528362d8563): view-properties js budget 70144 -> measured 70634, a field's error said once (js/field-error.js: whose line it is, sf-form's rule; the focus on that control; a refusal no field can say beside Save); view 1.28.3 stood close under the budget; moved to its measured size by the same rule.",
     "2026-12-22, fix/view-flow-one-error (over fix/view-properties-one-error, pair ui-1528362d8563): view-flow js 18291 -> measured 20175 and the view-flow / view-properties allowed duplicates 25672 -> 28557 gzip, the flow uses the card's js/field-error.js (a field's error said once); both moved to their measured size by the same rule.",
     "2026-12-23, round/view-1.28.4 (sf-view 1.53.4-1.53.7, pair ui-1528362d8563): view js 69392 -> measured 70637, a set that did not open is not written over (which filter and view the host gave, one guard for every write), «Очистить» after a refused filter and no retry under a refusal; budget 69888 moved to its measured size by the same rule.",
-    "2026-12-27, fix/view-new-key (sf-view 1.53.8-1.56.2, pair ui-1528362d8563): view js 70637 -> measured 75268; view 1.29.0 (sf-view 1.56.1) stood at 74194, 46 bytes under the budget, and view 1.29.1 adds 1074: the columns of a saved view are its own (the host's layer with every answer, one save at a time, another tab's change told of) and the key of a new view; budget 74240 moved to its measured size by the same rule."
+    "2026-12-27, fix/view-new-key (sf-view 1.53.8-1.56.2, pair ui-1528362d8563): view js 70637 -> measured 75268; view 1.29.0 (sf-view 1.56.1) stood at 74194, 46 bytes under the budget, and view 1.29.1 adds 1074: the columns of a saved view are its own (the host's layer with every answer, one save at a time, another tab's change told of) and the key of a new view; budget 74240 moved to its measured size by the same rule.",
+    "2026-12-28, fix/view-properties-budget (sf-view-properties 1.47.3-1.47.11, over d5a830f8, pair ui-1528362d8563): view-properties js 70634 -> measured 75222; view 1.29.1 (sf-view-properties 1.47.1) stood at 73631, 609 bytes under the budget, and 1.47.3-1.47.11 add 1494 over 1.47.2 (73728): unsaved entries asked about before another view opens or the view is arranged, a file on its way waited for and kept to its record, refusals in words; the same 22 modules, no new one; budget 74240 moved to its measured size by the same rule."
   ],
   "bundles": {
     "view": {
@@ -63,10 +64,10 @@
       }
     },
     "view-properties": {
-      "js_gz": 74240,
+      "js_gz": 79104,
       "css_gz": 8448,
       "measured": {
-        "js_gz": 70634,
+        "js_gz": 75222,
         "css_gz": 7240
       }
     },
