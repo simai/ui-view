@@ -38,7 +38,8 @@ async function open({ width = 1280, theme = 'light', dir = 'ltr' } = {}) {
 }
 
 const table = (scope, endpoint) => page.locator(`sf-composition-scope[data-sf-composition-id="${scope}"] sf-view-table[data-sf-endpoint="${endpoint}"]`).first();
-const rowCheckbox = (scope, endpoint, name) => table(scope, endpoint).locator('tr, [role="row"]').filter({ hasText: name }).locator('input[type="checkbox"]').first();
+// A narrow table draws its rows as cards: no tr and no role, the row's id all the same.
+const rowCheckbox = (scope, endpoint, name) => table(scope, endpoint).locator('tr, [role="row"], [data-row-id]').filter({ hasText: name }).locator('input[type="checkbox"]').first();
 const lab = () => page.evaluate(() => ({ intents: window.lab.intents.map((entry) => ({ ...entry })), results: window.lab.results.map((entry) => ({ ...entry })) }));
 const rowsOf = (scope, endpoint) => page.evaluate(({ scope, endpoint }) => document.querySelector(`sf-composition-scope[data-sf-composition-id="${scope}"] sf-view-table[data-sf-endpoint="${endpoint}"]`).getTableData().rows.map((row) => row.id), { scope, endpoint });
 const settle = () => page.waitForTimeout(250);

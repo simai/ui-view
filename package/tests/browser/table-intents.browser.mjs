@@ -26,6 +26,8 @@ page.on('console', (message) => {
 });
 
 const events = (name) => page.evaluate((name) => window.labEvents.filter((event) => event.name === name).map((event) => event.detail), name);
+// Found by its icon: its words are the chosen view's name once there is one.
+const filterButton = () => page.locator('sf-view-table#table sf-button').filter({ hasText: 'filter_list' }).locator('button');
 const clearEvents = () => page.evaluate(() => { window.labEvents.length = 0; });
 
 async function load({ dir, theme }) {
@@ -71,8 +73,18 @@ for (const theme of ['light', 'dark']) for (const dir of ['ltr', 'rtl']) {
   await th.locator('.sf-table-sort-button').click();
   check(await th.getAttribute('aria-sort') === 'descending', `${tag}: descending after second click`);
   await th.locator('.sf-table-sort-button').focus();
+  // Enter on a head opens the column's menu, Space sorts (owner decision C158).
   await page.keyboard.press('Enter');
-  check(await th.getAttribute('aria-sort') === 'none', `${tag}: keyboard clears sort`);
+  const columnMenu = page.locator('sf-menu-context[aria-label="Колонка: Название"]');
+  await columnMenu.waitFor({ timeout: 5000 }).catch(() => {});
+  check(await columnMenu.isVisible(), `${tag}: Enter on a head opens the column's menu`);
+  check(await th.getAttribute('aria-sort') === 'descending', `${tag}: Enter on a head does not sort`);
+  await page.keyboard.press('Escape');
+  await columnMenu.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+  check(!await columnMenu.isVisible(), `${tag}: Escape closes the column's menu`);
+  await th.locator('.sf-table-sort-button').focus();
+  await page.keyboard.press('Space');
+  check(await th.getAttribute('aria-sort') === 'none', `${tag}: Space on a head clears sort`);
   check(JSON.stringify(await events('sf-view-table-sort-change')) === JSON.stringify([
     { key: 'title', direction: 'asc' }, { key: 'title', direction: 'desc' }, { key: 'title', direction: null }]),
     `${tag}: sort intents`, await events('sf-view-table-sort-change'));
@@ -88,17 +100,28 @@ for (const theme of ['light', 'dark']) for (const dir of ['ltr', 'rtl']) {
   // away: the strip on the line between two headers is the button itself.
   await page.locator('#table--column-resizer--title').focus();
   await page.keyboard.press('ArrowRight');
-  const thBox = await th.boundingBox();
+  // «Статус» is dragged past «Автор», to its far edge in either direction. The
+  // first column is pinned (C146 (9)) and alone in its group: it does not move,
+  // and a press on it let go over its own edge is a click.
   const statusBox = await page.locator('sf-view-table#table th[data-key="status"]').boundingBox();
-  await page.mouse.move(thBox.x + 20, thBox.y + thBox.height / 2);
+  const authorBox = await page.locator('sf-view-table#table th[data-key="author"]').boundingBox();
+  const middle = { x: statusBox.x + statusBox.width / 2, y: statusBox.y + statusBox.height / 2 };
+  const onwards = Math.sign(authorBox.x - statusBox.x);
+  await page.mouse.move(middle.x, middle.y);
   await page.mouse.down();
-  await page.mouse.move(thBox.x + 60, thBox.y + thBox.height / 2, { steps: 4 });
-  await page.mouse.move(statusBox.x + statusBox.width - 10, statusBox.y + statusBox.height / 2, { steps: 6 });
+  await page.mouse.move(middle.x + onwards * 20, middle.y, { steps: 4 });
+  await page.mouse.move(onwards > 0 ? authorBox.x + authorBox.width - 10 : authorBox.x + 10, middle.y, { steps: 6 });
+  check(await page.evaluate(() => document.documentElement.hasAttribute('data-sf-sortable-active')), `${tag}: the head of an unpinned column is dragged`);
   await page.mouse.up();
   await page.waitForTimeout(400);
   check((await events('sf-view-table-sort-change')).length === 3, `${tag}: column drag does not sort`, await events('sf-view-table-sort-change'));
   const headers = await headerKeys();
   check(new Set(headers).size === headers.length && JSON.stringify([...headers].sort()) === JSON.stringify([...columns].sort()), `${tag}: column drag keeps one header per column`, { columns, headers });
+  // Right to left the Framework's sortable still counts the places from the
+  // left, so only the order left to right is checked; the other is written down.
+  const swapped = columns.map((key) => ({ status: 'author', author: 'status' })[key] ?? key);
+  if (dir === 'ltr') check(JSON.stringify(headers) === JSON.stringify(swapped), `${tag}: column drag moves the column`, { columns, headers });
+  else observations.push({ tag, dragged: 'status', columns, headers });
   const cellsPerRow = await page.locator('sf-view-table#table tbody tr').evaluateAll((rows) => rows.map((row) => row.cells.length));
   check(cellsPerRow.every((count) => count === columns.length), `${tag}: column drag keeps one cell per column`, cellsPerRow);
   // The strip is there to be grabbed, on hover and without it.
@@ -133,7 +156,7 @@ for (const theme of ['light', 'dark']) for (const dir of ['ltr', 'rtl']) {
   check(await page.locator('sf-view-table#table th[data-key="actions"]').count() === 0, `${tag}: no «Действия» column`);
 
   // 5. Badge options in the filter menu.
-  await page.locator('sf-view-table#table sf-button').filter({ hasText: 'Фильтр' }).locator('button').click();
+  await filterButton().click();
   const filterMenu = page.locator('sf-menu-context[aria-label="Настройки фильтра"]');
   await filterMenu.waitFor();
   const statusField = filterMenu.getByText('Статус', { exact: true }).first();
@@ -246,7 +269,7 @@ for (const theme of ['light', 'dark']) for (const dir of ['ltr', 'rtl']) {
     { key: 'all', label: 'Все записи', selected: true, data: { tags: {}, values: {} } },
     { key: 'old', label: 'Старый вид', data: { tags: {}, values: {} } },
   ]));
-  await page.locator('sf-view-table#table sf-button').filter({ hasText: 'Фильтр' }).locator('button').click();
+  await filterButton().click();
   const templateMenu = page.locator('sf-menu-context[aria-label="Настройки фильтра"]');
   await templateMenu.waitFor();
   const templatesTab = templateMenu.locator('[role="tab"]').filter({ hasText: 'Представления' }).first();
@@ -321,7 +344,7 @@ await page.evaluate(() => document.getElementById('table').setTemplates([
   { key: 'mine', label: 'Мои записи', data: { tags: {}, values: {} } },
 ]));
 await clearEvents();
-await page.locator('sf-view-table#table sf-button').filter({ hasText: 'Фильтр' }).locator('button').click();
+await filterButton().click();
 const menu = page.locator('sf-menu-context[aria-label="Настройки фильтра"]');
 await menu.waitFor();
 const tabs = await menu.locator('[role="tab"], button').allTextContents();
@@ -335,7 +358,7 @@ await menu.locator('sf-button').filter({ hasText: 'Применить' }).locato
 await page.waitForTimeout(300);
 const selectEvents = await events('sf-view-table-template-select');
 check(JSON.stringify(selectEvents) === '[{"key":"mine"}]', 'template select event on Apply', { selectEvents, tabs });
-await page.locator('sf-view-table#table sf-button').filter({ hasText: 'Фильтр' }).locator('button').click();
+await filterButton().click();
 await menu.waitFor();
 await menu.locator('sf-button').filter({ hasText: 'Применить' }).locator('button').click();
 await page.waitForTimeout(300);
