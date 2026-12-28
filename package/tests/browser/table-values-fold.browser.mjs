@@ -6,8 +6,11 @@
 // Badges in a cell fold into «+N» only where the next one does not fit whole,
 // at 1440 and 390, as a table at both. Each cell is asked against the widths
 // its values have unfolded:
-// - the last column, wide: its three badges all stand; with a long third one
+// - the last column, wide at 1440: its three badges all stand; with a long third one
 //   that is wider than the room left, that one alone is folded and named;
+// - at 390 there is no room to spare: the last column is at the widest a column
+//   grows by itself and folds two of its three («+2»), the others as at 1440:
+//   until sf-view-table 1.46.20 it held what the 9rem column had given up;
 // - the middle column, whose three badges take less than the widest a column
 //   grows by itself (320 px, 304 inside): it is as wide as they are, all stand;
 // - a column 9rem wide by the host: folded, the rest named by «+N»;
@@ -82,10 +85,11 @@ await probe({ok: 'TABLE_VALUES_FOLD_OK', body: BODY, scenes: [{width: 1440, them
 
   const first = await look();
   honest(first, 'at first');
-  want(one(first, 'publication').shown === 3, 'the last column folds badges that fit', one(first, 'publication'));
+  if (phone) want(Math.abs(first.columns.publication - 320) <= 1 && one(first, 'publication').shown === 1 && one(first, 'publication').more === '+2', 'short of room, the last column is not at the widest it grows to with «+2»', {columns: first.columns, cell: one(first, 'publication')});
+  else want(one(first, 'publication').shown === 3, 'the last column folds badges that fit', one(first, 'publication'));
   want(one(first, 'publication', 'p3').shown < 3, 'the long badge is not folded: the scene does not try it', one(first, 'publication', 'p3'));
   want(one(first, 'kinds').shown === 3, 'a column at its content folds', one(first, 'kinds'));
-  want(one(first, 'small').shown < 3, 'the narrow column does not fold', one(first, 'small'));
+  want(Math.abs(first.columns.small - 144) <= 1 && one(first, 'small').shown < 3, 'the narrow column is not at its 9rem, folding', {columns: first.columns, cell: one(first, 'small')});
 
   // A window made narrow and wide again (a phone turned on its side).
   const [narrow, height] = phone ? [844, 390] : [900, 900];

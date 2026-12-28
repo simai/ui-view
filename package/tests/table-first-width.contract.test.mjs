@@ -22,13 +22,14 @@ const SYSTEM = 48;
 // one they all share it, the system one too. Before the least width is known
 // the layout is automatic. As lit does, a render writes a <col> style only when
 // it is another than the one it drew before.
-function opening({content, layer, box, font = {}, columns = null, page = null, stiff = false, cap = 320}) {
+function opening({content, layer, box, font = {}, columns = null, page = null, stiff = false, cap = 320, narrow = false}) {
   const keys = Object.keys(content);
   const answered = columns ?? keys.map((key) => ({key}));
   let told = page ?? answered;
   let natural = {...content};
   const one = new Table();
   one.state = {...one.state, columnSettings: {}};
+  if (narrow) one._responsiveWidth = box;
   one.getTableData = () => ({columns: told, rows: told === answered ? [{id: 1}] : []});
   one.getSystemColumns = () => [{key: 'settings', system: true, width: SYSTEM}];
   Object.assign(one, {columnWidthCap: () => cap, toggleAttribute() {}, remeasureWhenDrawn() {}, fitCellValues() {}, measurePinnedColumns() {},
@@ -287,6 +288,18 @@ test('widths kept for all: one column at 120, and every column, stand on them at
     const sum = total(sizes) + SYSTEM;
     assert.ok(Math.abs(total(every.at) - (sum > box && stiff ? sum : box)) < 0.1, `${box}: ${total(every.at)}`);
     if (sum > box && stiff) assert.deepEqual(every.at, {settings: SYSTEM, ...sizes});
+  }
+});
+// The scene of table-values-fold: a narrow window has no room to spare.
+test('short of room beside a column of 9rem: only the last column gives back what it held over its cap', () => {
+  for (const [box, narrow] of [[358, true], [812, false], [868, false]]) {
+    const one = opening({content: {title: 130, kinds: 300, small: 409, publication: 409}, columns: [{key: 'title'}, {key: 'kinds'}, {key: 'small', width: '9rem'}, {key: 'publication'}], box, narrow});
+    const at = ['page', 'layer', 'rows'].map((what) => one.come(what)).at(-1);
+    if (process.env.SEE) console.log('SEE', box, JSON.stringify(at), one.least());
+    if (narrow) assert.deepEqual(at, {settings: SYSTEM, title: 130, kinds: 300, small: 144, publication: 320});
+    // Fitted, the whole pixels left over are shared by all: under one here.
+    assert.ok(Math.abs(at.small - 144) < 1, `${box}: ${at.small}`);
+    assert.ok(at.publication < 321, `${box}: ${at.publication}`);
   }
 });
 test('declared wider than its content: in pixels it gives back what it holds over it, in rem it stands', () => {

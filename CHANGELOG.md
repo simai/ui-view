@@ -31,7 +31,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-table` 1.46.20: a column whose width the host declared is counted at that width, in px, rem
   or em, not at its content's. A narrow one made the table wider than its columns together, and every
   column stood wider than its content, a long text over its cap; one declared in rem also took room
-  from the others where they had to give way.
+  from the others where they had to give way. Where the room is short, the last column of such a list
+  no longer holds what the narrow one gave up: it is at the widest a column grows by itself, and may
+  show fewer badges and more in «+N».
 - `sf-view` 1.57.7: after a press that changes the filter in the list head the focus returns to the
   button of that field, or to «Фильтр» where the field is gone, once the list has been read. It was
   lost to the page. A focus that stands elsewhere is left.
