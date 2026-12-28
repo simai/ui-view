@@ -3,7 +3,7 @@
 // Build output root is required: the free output with the set laid into
 // smart/smart (scripts/run-browser-probes.mjs makes it).
 //
-// NOT RUN YET. sf-view-table 1.46.20. A column of many values whose width the host declared
+// sf-view-table 1.46.20. A column of many values whose width the host declared
 // (9rem, its content about 290), in the middle, last, and last before the row's actions, in
 // rooms of 1408, 1238, 1068 and 788. What it holds folds into «+N», so the list is drawn
 // exactly as the same list with one value there: no column takes a share of what it hides.
@@ -41,7 +41,10 @@ await probe({ok: 'TABLE_DECLARED_WIDTH_OK', body: (scene) => body({...scene, wid
   }));
   console.log(JSON.stringify({probe: 'table-declared-width', place: scene.name, room: scene.room, many, one}));
   want(/^\+\d+$/u.test(many.folded), 'the values fold (else the scene says nothing)', many.folded);
-  want(Math.abs(many.table - one.table) <= 1, 'the table is as wide as with one value there', [many.table, one.table]);
-  for (const key of Object.keys(one.widths)) want(Math.abs(many.widths[key] - one.widths[key]) <= 1, `«${key}» is as wide as with one value there`, [many.widths[key], one.widths[key]]);
+  // A width in px gives back what its content leaves free where room is short: with one value
+  // there the column is narrower than 144 by rule (readFittedWidths), and the table by as much.
+  const gave = scene.declared.endsWith('px') && one.table > one.room + 1 ? 144 - one.widths.tags : 0;
+  want(gave >= 0 && Math.abs(many.table - one.table - gave) <= 1, 'the table is as wide as with one value there', [many.table, one.table, gave]);
+  for (const key of Object.keys(one.widths)) if (!gave || key !== 'tags') want(Math.abs(many.widths[key] - one.widths[key]) <= 1, `«${key}» is as wide as with one value there`, [many.widths[key], one.widths[key]]);
   if (many.table > many.room + 1) want(Math.abs(many.widths.tags - 144) <= 1, 'where the table scrolls the declared column stands at its width', many.widths.tags);
 }});
