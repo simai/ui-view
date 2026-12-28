@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.6",
+  "version": "1.47.7",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2400,6 +2400,13 @@
         "changes": [
           "index.js _reasonAlone in startConfiguringView and answerLeave; docs.md. No new text keys. Contract test property-view-ask-seen."
         ]
+      },
+      {
+        "from": "1.47.6",
+        "to": "1.47.7",
+        "changes": [
+          "js/templates/default.js renderViewChooser; index.js _chooseView, _goToView, _readView, selectViewProfile, answerLeave, _leaveOnAnswer, _holdLeave, _keepFormEntries; docs.md. No new text keys. Contract test and probe property-view-ask-seen."
+        ]
       }
     ]
   },
@@ -2409,11 +2416,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "304a885a92214b5b2d8e12687f67d7ac97750328633c96896bcb4b43d70b86c0"
+        "sha256": "2af9d726ff20d9836eda37172ccce7e9be41ebf1e37a911607b283bdde5529a1"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "b29b5abd3bacf67ebcb49b132dbbc9b79aca85bdae9c4a18f4cd159c5069344a"
+        "sha256": "22ac3872caa0a185a024592c070bdac4e907014a88ed77b42f3d911f9e3e9a85"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2477,7 +2484,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "a72e7e0283c627aedff7d8a1e2c52d57021b44b9635fb2d52c748f3de65fee66"
+        "sha256": "d74a19cb31599bdd9a09580fdd59d418b1b2a7c94db4a5499df6e1984b25f4bf"
       }
     ],
     "generated_runtime": []

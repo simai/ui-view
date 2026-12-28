@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.7",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. Another view chosen by the person in the picker above the fields (who may choose among the views and not arrange them) asks «Сохранить изменения?» over unsaved entries, with the answers of the arranging; a save on its way is waited for, and what is entered before the view comes stays. selectViewProfile() called by a page is as it was: it ends the edit and asks nothing.",
+      "summary": "js/templates/default.js renderViewChooser; index.js _chooseView, _goToView, _readView, selectViewProfile, answerLeave, _leaveOnAnswer, _holdLeave, _keepFormEntries; docs.md. No new text keys. Contract test and probe property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.6",
       "recorded_on": "2026-12-28",
       "change": "patch",

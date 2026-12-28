@@ -1637,6 +1637,7 @@ class SfPropertyView extends PropertyViewElement {
         const value = {...form.value};
         for (const field of form.fields ?? []) {
             if (this.changed.has(field.key)) value[field.key] = this.changed.get(field.key);
+            else if (field.key === REASON_KEY && this.reasonText) value[field.key] = this.reasonText;
         }
         this.formEdit = {...form, value};
     }
@@ -3245,6 +3246,7 @@ class SfPropertyView extends PropertyViewElement {
             return ask.go();
         }
         if (ask.kind === "configure") return this._enterConfiguring(ask.then);
+        if (ask.kind === "view") return this._goToView(ask.id);
         return this.closePanel(ask.reason, {asked: true});
     }
 
@@ -3320,7 +3322,7 @@ class SfPropertyView extends PropertyViewElement {
 
     // «Сохранить изменения?» on closing and on a step.
     // A reason typed with no field changed, in an edit that ends when the view is
-    // arranged. A whole form is open again after, and keeps it.
+    // arranged or another one chosen. A whole form is open again after, and keeps it.
     _reasonAlone() {
         return Boolean((this.editing || this.editAll) && !this._saveOnItsWay() && this.reasonOffered && this._reasonValue());
     }
@@ -3355,11 +3357,11 @@ class SfPropertyView extends PropertyViewElement {
         const now = Date.now();
         const held = {outcome: "refused", reason: "saving"};
         const was = this.leaving;
-        // Arranging keeps the card open, so nobody is locked in: pressed again it
-        // goes on waiting. Entered over a save without an answer it would drop what a
+        // Arranging and another view keep the card open, so nobody is locked in:
+        // pressed again they go on waiting. Entered over a save without an answer it would drop what a
         // refusal has to give back. «Отмена» of the edit is the way out.
-        if (was?.kind === "configure" && way.kind === "configure") {
-            was.then = way.then;
+        if (was?.kind === way.kind && ["configure", "view"].includes(way.kind)) {
+            Object.assign(was, way);
             return held;
         }
         const again = was?.kind === way.kind && was.direction === way.direction && was.group === way.group && was.id === way.id;
@@ -3391,6 +3393,7 @@ class SfPropertyView extends PropertyViewElement {
             this._showSection(way.section);
             this.editGroup(way.section, way.group, {focus: way.focus});
         } else if (way.kind === "configure") this._enterConfiguring(way.then);
+        else if (way.kind === "view") await this._goToView(way.id);
         else if (way.kind === "record") way.go();
         else if (way.kind === "close") this.closePanel(way.reason);
     }
@@ -5824,7 +5827,28 @@ class SfPropertyView extends PropertyViewElement {
     // record. What a person chose is the host's to remember: a choice kept
     // here would live in one browser and vanish in the next, which looks
     // broken rather than absent.
-    async selectViewProfile(id) {
+    selectViewProfile(id) {
+        return this._readView(id);
+    }
+
+    // Another view chosen by the person: what is unsaved is asked about first,
+    // as before arranging, and a save on its way is waited for (since 1.47.7).
+    _chooseView(id) {
+        const wanted = String(id ?? "");
+        if (wanted === this.viewProfile || !this.viewProfiles.some((profile) => profile.id === wanted)) return null;
+        this._commitFocusedEntry();
+        const way = {kind: "view", id: wanted};
+        if (this._laterFields() || this._reasonAlone()) return this._askLeave(way);
+        return this._holdLeave(way) ?? this._readView(wanted, {asked: true});
+    }
+
+    // The question, or the save waited for, took the focus: back to the picker.
+    _goToView(id) {
+        this._focusAfterRender('[data-action="view-profile"]');
+        return this._readView(id, {asked: true});
+    }
+
+    async _readView(id, {asked = false} = {}) {
         const wanted = String(id ?? "");
         if (!wanted || wanted === this.viewProfile) return null;
         if (!this.viewProfiles.some((profile) => profile.id === wanted)) return null;
@@ -5843,8 +5867,15 @@ class SfPropertyView extends PropertyViewElement {
         this.record = answer.record ?? this.record;
         this._takeSections(answer.record);
         this.view = answer.record?.view ?? this.view;
-        // A whole form arranged is open again after: a file that came meanwhile stays.
-        if (!(this.configuring && this.openAll)) {
+        // A whole form arranged is open again after: a file that came meanwhile
+        // stays. So does what was entered since the person was asked.
+        if (asked) this._commitTyping();
+        if (asked && (this.unsavedFields || this._reasonAlone())) {
+            if (this.formEdit) {
+                this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+                this._keepFormEntries();
+            }
+        } else if (!(this.configuring && this.openAll)) {
             this.editing = null;
             this.changed.clear();
             this._clearInputs();

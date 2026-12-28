@@ -88,7 +88,7 @@ function renderViewChooser(context) {
                     ?disabled=${context.viewRequired}
                     .profiles=${profiles.map((profile) => ({id: profile.id, label: profile.label, shared: Boolean(profile.shared), editable: false}))}
                     .rights=${{create: {personal: false, shared: false}}}
-                    @sf-profile-picker-select=${(event) => context.component.selectViewProfile(event.detail.id)}
+                    @sf-profile-picker-select=${(event) => context.component._chooseView(event.detail.id)}
             ></sf-profile-picker>
         </div>
     `;

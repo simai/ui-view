@@ -21,6 +21,10 @@
 //    of the arranging each, with nothing typed and with an entry dropped by the question:
 //    no field to type into and no Save of the record while arranged; after, every group
 //    open, the Save of the record and «⋯» there, nothing sent. NOT RUN YET.
+// 4. Another view chosen in the picker above the fields by a person who may not arrange
+//    them (1.47.7). What has to hold: the same question, the view on screen still the old
+//    one; Esc stays with the text; «Отмена» drops and opens the view chosen, «Сохранить»
+//    saves once and opens it. NOT RUN YET.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -52,24 +56,26 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'asks', pluginListVersion: 'asks', preloa
 <script src="/distr/core/js/core.js"></script>
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root"><p>Заказы</p>
-<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${mode}" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
+<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${mode === 'views' ? 'auto' : mode}" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
 </main>
 <script>
 (function(){
   var values={address:'Москва, Тверская 1',method:'Картой'};
-  var rev=1;
+  var rev=1;var profile='full';window.__views=[];
   window.__saves=[];
   var field=function(key,label){return {key:key,label:label,propertyType:'string',value:values[key]}};
   var record=function(){return {record_id:'o1',collection:'orders',revision:String(rev),label:'Заказ 1042',title:'Заказ 1042',actions:['record.edit'],
     sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[field('address','Адрес')]}]},
       {key:'money',label:'Расчёт',groups:[{key:'payment',label:'Оплата',columns:1,fields:[field('method','Способ')]}]}],
-    view:{target:'personal',editable:['personal'],layers:{personal:{revision:'p1',view:{schema_version:1,sections:{},groups:{},fields:{}}}}}}};
+    view:${mode === 'views' ? "{editable:[],layers:{},profile:profile,profiles:[{id:'full',label:'Полный',shared:true},{id:'short',label:'Краткий',shared:true}]}"
+    : "{target:'personal',editable:['personal'],layers:{personal:{revision:'p1',view:{schema_version:1,sections:{},groups:{},fields:{}}}}}"}}};
   var card=document.getElementById('c');
   ${mode === 'create' ? '' : "card.setAttribute('record-id','o1');"}
   customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:['view-settings'],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
       return new Promise(function(done){setTimeout(function(){
         if(intent==='record.load')return done({answer:'applied',record:record()});
+        if(intent==='view.profile'){window.__views.push(p.profile);profile=p.profile;return done({answer:'applied',record:record()})}
         if(intent==='record.save'||intent==='record.create'||intent==='group.save'){window.__saves.push(p);for(var k in p.values)values[k]=p.values[k];rev+=1;return done({answer:'applied',record:record(),revision:String(rev)})}
         done({answer:'applied'})},80)})}})});
 })();
@@ -257,6 +263,32 @@ try {
           want(got.value === 'Москва, Тверская 1' && got.saves.length === 0, 'only what was dropped is gone, nothing sent', got);
           want(await page.locator('[data-action="menu"]').filter({visible: true}).count() > 0, '«⋯» is there again', got);
         }
+      }
+      at = 'another view';
+      const views = () => page.evaluate(() => ({asked: window.__views, shown: document.getElementById('c').viewProfile}));
+      const choose = async () => {
+        await press(page.locator('sf-profile-picker[data-action="view-profile"] button'));
+        await press(page.getByText('Краткий', {exact: true}));
+        got = await until((one) => one.ask);
+        asked(got, 'foot');
+        const view = await views();
+        want(view.asked.length === 0 && view.shown === 'full' && got.focus === 'leave-save', 'the view is not changed yet, the focus on Save', {got, view});
+      };
+      for (const said of ['cancel', 'save']) {
+        await open('views');
+        await section('Состав', 'delivery');
+        await type('delivery');
+        await choose();
+        await page.keyboard.press('Escape');
+        got = await until((one) => !one.ask);
+        want(!got.ask && got.value?.endsWith(DRAFT) && (await views()).asked.length === 0, 'Esc stays with the text', got);
+        await choose();
+        await answer(said);
+        await page.waitForFunction(() => document.getElementById('c').viewProfile === 'short', null, {timeout: 8000}).catch(() => null);
+        got = await until((one) => !one.ask);
+        const view = await views();
+        want(view.asked.join() === 'short' && view.shown === 'short' && got.editing.length === 0, 'the view chosen is open', {got, view});
+        want(got.saves.length === (said === 'save' ? 1 : 0), `«${said}» ${said === 'save' ? 'saves once' : 'sends nothing'}`, got);
       }
       want(errors.length === 0, 'console not clean', errors);
     } catch (error) {

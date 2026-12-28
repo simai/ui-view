@@ -850,6 +850,10 @@ controls while it is arranged, and every group is open again after «Сохра�
 A reason of the change typed with no field changed is asked about too, where the edit
 ends with the arranging (a group, «Изменить всё»; since 1.47.6). There is no change to
 save it with: «Сохранить» keeps the edit open and says «Не удалось сохранить».
+Another view chosen by the person in the picker above the fields (who may choose among the
+views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
+A view changed by the page is not asked about: `selectViewProfile(id)` ends the edit of the
+card with what was entered, and a read that answers with another view keeps both.
 While a save is on its way see «A save
 on its way» above. `answerLeave("save" | "discard" |
 "stay")` answers it from a script. Until 1.37.0 the question was «Есть
