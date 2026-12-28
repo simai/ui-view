@@ -26,6 +26,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.8: the focus is not given back to the filter while another window of the head is open,
+  nor after the list was taken off the page.
 - `sf-view-table` 1.46.20: a column whose width the host declared is counted at that width, in px, rem
   or em, not at its content's. A narrow one made the table wider than its columns together, and every
   column stood wider than its content, a long text over its cap; one declared in rem also took room

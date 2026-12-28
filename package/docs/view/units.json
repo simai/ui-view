@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.8",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list with head=\"list\" and filters.",
+      "summary": "The focus given back after a change of the filter waits for no other window of the head and is forgotten with the head taken off the page. js/head.js _returnFocus, detach. Nothing to change in a page. Contract test view-head-focus-back.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.7",
       "recorded_on": "2026-12-28",
       "change": "patch",

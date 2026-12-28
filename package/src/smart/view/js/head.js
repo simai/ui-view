@@ -374,6 +374,7 @@ export class ListHead {
         const layout = this.view.shadowRoot?.querySelector?.('[part="layout"]');
         layout?.style.removeProperty("--sf-view--head-offset");
         layout?.style.removeProperty("--sf-view--stuck-head");
+        this._focusBack = null;
         this.root?.remove();
         this.root = null;
         this.mode = null;
@@ -1596,7 +1597,8 @@ export class ListHead {
     // A press that changes the filter. Its button is drawn anew with the
     // conditions, or shut while the list is read, so the focus is lost with it.
     // Once the read has ended it goes to the same field's button, or to the
-    // filter's where the field is gone. A focus that stands anywhere is left.
+    // filter's where the field is gone. A focus that stands anywhere is left, and
+    // so is one lost under another window of the head.
     _queryFrom(key, patch) {
         this._focusBack = {key, tries: 20};
         this._query(patch);
@@ -1613,10 +1615,11 @@ export class ListHead {
             if (!this.root?.isConnected || (back.tries -= 1) < 0) this._focusBack = null;
             else this._returnFocus();
         };
-        if (!page.activeElement || page.activeElement === page.body) {
+        if (!this.open && (!page.activeElement || page.activeElement === page.body)) {
             const field = back.key && [...this.root?.querySelectorAll?.("[data-fields] [data-field]") ?? []].find((node) => node.getAttribute("data-field") === back.key);
             const node = field || this.root?.querySelector?.(".sf-view-head-filter, .sf-view-head-filter-icon");
-            const button = node?.querySelector?.("button");
+            // A drawn sf-button carries its data attributes on the button inside.
+            const button = node?.matches?.("button") ? node : node?.querySelector?.("button");
             if (button?.getClientRects().length) {
                 this._focusBack = null;
                 button.focus({preventScroll: true});

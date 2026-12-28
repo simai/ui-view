@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.7",
+  "version": "1.57.8",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2469,6 +2469,13 @@
         "to": "1.57.7",
         "changes": [
           "The buttons of the filter fields are drawn anew with every condition, and shut while another list is read, so the focus fell to the page. Once the read has ended it goes to the same field's button, or to the filter's. js/head.js _queryFrom, _returnFocus. Nothing to change in a page. Contract test view-head-focus-back."
+        ]
+      },
+      {
+        "from": "1.57.7",
+        "to": "1.57.8",
+        "changes": [
+          "The focus given back after a change of the filter waits for no other window of the head and is forgotten with the head taken off the page. js/head.js _returnFocus, detach. Nothing to change in a page. Contract test view-head-focus-back."
         ]
       }
     ]
