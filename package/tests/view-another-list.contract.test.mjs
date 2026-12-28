@@ -327,7 +327,7 @@ test('the board: a card held over the turn moves nowhere, the next one does', ()
   pick();
   one._leaveList();
   assert.deepEqual([drop(), moved, one._pending.size], [true, [], 0]);
-  one._leaveList({landed: true});
+  one._leaveList({left: () => false});
   pick();
   assert.deepEqual([drop(), moved], [false, ['5']]);
 });

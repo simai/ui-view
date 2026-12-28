@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.18",
+  "version": "1.46.19",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3371,6 +3371,13 @@
         "changes": [
           "The rows of the list left are inert while the new one loads, and what was opened over them closes with its first answer. index.js _leaveList, js/templates/default.js. Nothing to change in a page."
         ]
+      },
+      {
+        "from": "1.46.18",
+        "to": "1.46.19",
+        "changes": [
+          "The table asks the view whether its rows are of the list before instead of keeping its own copy. index.js _leaveList. Nothing to change in a page."
+        ]
       }
     ]
   },
@@ -3380,7 +3387,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "2cd40182bdce9daf9773aa5a21e62de44c884dd70d237a44c075ab9aedfa05c5"
+        "sha256": "efd33bcb03dce971522bc57a256ae2141ea507c03d304404ac8d1226a7915d2d"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

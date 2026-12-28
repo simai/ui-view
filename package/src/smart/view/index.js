@@ -30,7 +30,7 @@ import paginationEn from "../pagination/lang/en.json";
 import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
-import {ListHead, conditionActive, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} from "./js/head.js";
+import {ListHead, conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, dropCalendar, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
@@ -1231,6 +1231,7 @@ class SfDataView extends DataViewElement {
         } else {
             this._askForParts(["sf-view-table", "sf-pagination"]);
         }
+        this._layRowsLeft();
     }
 
     // The kind's own marks (C413), given back to its element as it shows the
@@ -3166,10 +3167,12 @@ class SfDataView extends DataViewElement {
 
     // The list under the view becomes another one: its records may have the same
     // numbers. What was marked and what stands open was meant for the records
-    // before, so it goes, and nothing of it is sent. Until the new list answers,
-    // the rows, the saved filters and the views on screen are still the old
-    // ones: they take no press (_layRowsLeft) and nothing of them is sent
-    // (OF_THE_LIST in _raise).
+    // before, so it goes, and nothing of it is sent. _rowsLeft is the one answer
+    // to whether the list on screen is still the one before: set here, taken
+    // back by the first applied answer (_takeList) and by nothing else. What it
+    // forbids is worked out from it wherever it is needed, never kept apart:
+    // the sending (OF_THE_LIST in _raise), the presses (_layRowsLeft), and a
+    // part asks for it (left), also one put aside meanwhile.
     _leaveList() {
         if (!this.hostPort) return;
         this._rowsLeft = true;
@@ -3182,13 +3185,14 @@ class SfDataView extends DataViewElement {
     // the new list by its number, with the new revision.
     _takeList() {
         this._rowsLeft = false;
-        this._letGo({landed: true});
+        this._letGo();
         this._layRowsLeft();
     }
 
-    _letGo({landed = false} = {}) {
+    _letGo() {
         for (const close of [...this._listWindows ?? []]) close();
-        for (const part of [this._head, this.table, ...this._otherParts()]) part?._leaveList?.({landed});
+        const left = () => this._rowsLeft === true;
+        for (const part of new Set([this._head, this.table, ...this._partsInside("sf-view-table"), ...this._otherParts()])) part?._leaveList?.({left});
         this._marksOf = null;
         this._allMarkedOf = null;
         this._acted = null;
@@ -3197,19 +3201,25 @@ class SfDataView extends DataViewElement {
         if (this.pagination?.actionForAll) this.pagination.setState?.({actionForAll: false});
     }
 
-    _otherParts() {
-        return [this.cards, this.board, this.querySelector(tagSelector("sf-view-calendar"))].filter(Boolean);
+    // The page's own elements of a kind, the one put aside by _swapContent too.
+    _partsInside(tag) {
+        return [...(this.children ?? [])].filter((child) => isTag(child, tag));
     }
 
-    // The table holds its own rows (_rowsLeft there): its toolbar goes on. The
-    // others are held whole, only while they load: an error stands in the place
-    // of the rows, and its «Try again» is pressed.
+    _otherParts() {
+        const kinds = ["sf-view-cards", "sf-view-board", "sf-view-calendar"];
+        return [...new Set([this.cards, this.board, this.querySelector(tagSelector("sf-view-calendar")), ...kinds.flatMap((tag) => this._partsInside(tag))])].filter(Boolean);
+    }
+
+    // The presses are held while the new list is read, and only then: a read
+    // that ended without it leaves the person a way on -- «Try again», the
+    // search and the filters. The table holds its own rows; its toolbar goes on.
+    _listHeld() {
+        return this._rowsLeft === true && this._dataState === "loading";
+    }
+
     _layRowsLeft() {
-        const held = this._rowsLeft === true && this._dataState === "loading";
-        for (const part of this._otherParts()) {
-            if (held) part.setAttribute?.("inert", "");
-            else if (part.hasAttribute?.("inert")) part.removeAttribute("inert");
-        }
+        for (const part of this._otherParts()) holdPresses(part, this._listHeld());
         this._head?._layListLeft?.();
     }
 

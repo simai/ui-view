@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.6",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "One mark (_rowsLeft) says the list on screen is still the one before; what it forbids is worked out from it at each use. Presses on the old rows and the filters are held only while the new list is read (_listHeld), so a query refused for the filters carried over can be corrected; the views and the saves stay shut and nothing of the old list is sent until the first applied answer. The turn and the answer are told to parts put aside too. Only an inert the view set is taken off (js/head.js holdPresses). Limit: openView right after setHostPort, of a key the list before had too, is refused (list-loading); open a view after the first answer. Contract test view-list-left.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.5",
       "recorded_on": "2026-12-28",
       "change": "patch",
@@ -812,6 +821,15 @@
       "consumer": "Nothing to change for a host: the compact list toolbar keeps its spacing when the list comes.",
       "summary": "C144: the skeleton's compact list toolbar holds the field, filter and Создать --sf-space-1 apart, as sf-view-table 1.20.1 draws them (the field no longer moves 8 when the list comes)",
       "evidence": "https://github.com/simai/ui-view/commit/961bdae11e2749f69ac7fbb744b197b74e8c4a23"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.19",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "The table asks the view whether its rows are of the list before instead of keeping its own copy. index.js _leaveList. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
     },
     {
       "unit": "smart.view-table",
@@ -2306,6 +2324,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/helpers/confirm-surface.js, moved; the provenance and the version follow. Nothing of its own; nothing to change for a host.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-board",
+      "version": "1.6.4",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
     },
     {
       "unit": "smart.view-board",

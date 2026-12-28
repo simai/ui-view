@@ -2,8 +2,15 @@
   "$comment": "sf-view-board, standard simai.smart-component 1.4 (vocabulary 1.1.5): the board layout of the view set (kanban; owner decisions C298, C304). Study: ui-control control/research/2026-11-17-board-view. Drag and keys are sf-sortable's, the card is .sf-card, the card fields the Framework field renderers' cell output, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-board",
   "tag": "sf-view-board",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "x-history": [
+    {
+      "version": "1.6.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list in the same view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.6.3",
       "kind": "patch",
@@ -893,6 +900,13 @@
           "to": "1.6.3",
           "changes": [
             "A card taken while the new list loads moves nowhere. index.js _leaveList, _onDragState. Nothing to change in a page."
+          ]
+        },
+        {
+          "from": "1.6.3",
+          "to": "1.6.4",
+          "changes": [
+            "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page."
           ]
         }
       ]

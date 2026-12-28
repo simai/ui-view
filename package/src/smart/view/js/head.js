@@ -247,8 +247,20 @@ export const openedLook = (view) => {
 const quietlyMoved = (opened, item, differs, print) => differs && opened.told !== true && opened.told !== print
     && (opened.told === "unnamed" || opened.revision === null || String(item.revision ?? "") === String(opened.revision));
 
-// The parts of the head that show what the list keeps (_layListLeft).
-const LIST_LEFT = "[data-filter-group], .sf-view-head-filter-icon, [data-fields], [data-filter-save], [data-filter-undo-line], [data-zone]";
+// The head over a list left (_layListLeft): what is shut while the new list is
+// read, and what stays shut until it has answered -- the views and the saves.
+const LIST_READ = "[data-filter-group], .sf-view-head-filter-icon, [data-fields], [data-filter-undo-line], [data-zone]";
+const LIST_KEPT = "[data-views], [data-filter-save], .sf-view-head-changed";
+
+// Takes the presses off a node and gives them back. An inert the page wrote is
+// the page's own and stays.
+const HELD = new WeakSet();
+export function holdPresses(node, on) {
+    if (on && !node.hasAttribute?.("inert")) {
+        HELD.add(node);
+        node.setAttribute?.("inert", "");
+    } else if (!on && HELD.delete(node)) node.removeAttribute?.("inert");
+}
 
 export class ListHead {
     // view: the sf-view; text(key): its words; raise(intent, payload): its port.
@@ -1571,15 +1583,13 @@ export class ListHead {
         this._hideUndo();
     }
 
-    // The saved filters, the fields and the views are of the list left until the
-    // new one answers, also after a read that failed. The search, «Create» and
-    // the list's own menu go on.
+    // The saved filters, the fields and the views are of the list left. A read
+    // that ended without the new list opens the filters: a host may have
+    // refused the query for them. The search and the list's menu are never shut.
     _layListLeft() {
-        const left = this.view._rowsLeft === true;
-        for (const node of this.root?.querySelectorAll?.(LIST_LEFT) ?? []) {
-            if (left) node.setAttribute("inert", "");
-            else if (node.hasAttribute("inert")) node.removeAttribute("inert");
-        }
+        const lay = (selector, on) => { for (const node of this.root?.querySelectorAll?.(selector) ?? []) holdPresses(node, on); };
+        lay(LIST_READ, this.view._listHeld?.() === true);
+        lay(LIST_KEPT, this.view._rowsLeft === true);
     }
 
     _closeAll() {

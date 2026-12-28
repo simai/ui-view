@@ -57,6 +57,9 @@ list in the same element writes `collection` (or the owner, record and group of 
 card) and calls `setHostPort`. `collection` written alone is not observed: the view goes on
 showing the list it has, with its marks, until `setHostPort` is called.
 
+Until the new list has answered, `openView` of a view the list before had too is refused
+(`list-loading`): the key may mean either list. A page opens a view after the first answer.
+
 ## Kit cases the edition needs
 
 - `bulk-under-filter-search`: 22 records, 3 found by the search; `confirmed_total` 3 is

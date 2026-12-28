@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -664,6 +664,13 @@
         "changes": [
           "A card taken while the new list loads moves nowhere. index.js _leaveList, _onDragState. Nothing to change in a page."
         ]
+      },
+      {
+        "from": "1.6.3",
+        "to": "1.6.4",
+        "changes": [
+          "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page."
+        ]
       }
     ]
   },
@@ -673,7 +680,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "c3be704267fa17ffbaff86f10c7a45c871098798edc394e2d8884d2f0bad26d8"
+        "sha256": "917955c5d30e123345987e23b5202344fd5b362cc6ef33a38ec19f0d02225c09"
       },
       {
         "path": "src/smart/view-board/js/board.js",

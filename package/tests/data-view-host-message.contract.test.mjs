@@ -123,6 +123,7 @@ class FakeElement extends EventNode {
 
 const elements = new Map();
 vm.runInNewContext(source, {
+  holdPresses() {},
   HTMLElement: FakeElement,
   customElements: {get: (name) => elements.get(name), define: (name, value) => elements.set(name, value)},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },

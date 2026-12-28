@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.18",
+  "version": "1.46.19",
   "x-history": [
+    {
+      "version": "1.46.19",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list in the same view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.46.18",
       "kind": "patch",
@@ -3787,6 +3794,13 @@
           "to": "1.46.18",
           "changes": [
             "The rows of the list left are inert while the new one loads, and what was opened over them closes with its first answer. index.js _leaveList, js/templates/default.js. Nothing to change in a page."
+          ]
+        },
+        {
+          "from": "1.46.18",
+          "to": "1.46.19",
+          "changes": [
+            "The table asks the view whether its rows are of the list before instead of keeping its own copy. index.js _leaveList. Nothing to change in a page."
           ]
         }
       ]

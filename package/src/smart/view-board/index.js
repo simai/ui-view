@@ -632,13 +632,14 @@ class SfViewBoard extends BoardElement {
     }
 
     // The list becomes another one (sf-view): the open menu was of its records.
-    // At the turn, and again (landed) with the first answer of the new list.
-    _leaveList({landed = false} = {}) {
+    // At the turn, and again with the first answer of the new list. left tells
+    // whether the cards on screen are still the old ones.
+    _leaveList({left = null} = {}) {
         this._listTurns = (this._listTurns ?? 0) + 1;
         if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
         // A card held is of the list before, and so is a move not answered yet.
         this._leftHeld = this._held !== null;
-        this._rowsLeft = !landed;
+        this._listLeft = left;
         this._pending.clear();
         this.clearSelection();
     }
@@ -844,7 +845,7 @@ class SfViewBoard extends BoardElement {
         const detail = event.detail ?? {};
         if (detail.state === "picked") {
             this._held = String(detail.item);
-            this._leftHeld = this._rowsLeft === true;
+            this._leftHeld = this._listLeft?.() === true;
             this._refusals = new Map();
             for (const lane of this.boardLanes) {
                 const check = this._check(this._held, lane.value);

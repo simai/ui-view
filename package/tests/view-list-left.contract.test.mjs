@@ -104,7 +104,7 @@ test('E3 the board: a card taken while the new list loads, dropped after it land
   const Board = fromSource('src/smart/view-board/index.js', 'SfViewBoard', {}); const one = Object.create(Board.prototype); const moved = [];
   Object.assign(one, {_held: null, _pending: new Map(), _refusals: new Map(), clearSelection() {}, requestComponentUpdate() {}, _check: () => ({ok: true}), _listLane: () => 'done', moveRecord: (id) => moved.push(id)});
   Object.defineProperty(one, 'boardLanes', {value: []});
-  one._leaveList(); one._onDragState({detail: {state: 'picked', item: '5'}}); /* rows of the new list land here: nothing tells the board */
+  one._leaveList({left: () => true}); one._onDragState({detail: {state: 'picked', item: '5'}}); /* rows of the new list land here: nothing tells the board */
   one._onSortableMove({detail: {item: '5', to: 'x'}, stopPropagation() {}}); assert.deepEqual(moved, []);
 });
 
@@ -140,20 +140,127 @@ test('a read that failed: the old rows take nothing, «Try again» reads, and th
   await one.host.refresh('retry'); await settle();
   assert.equal(closed, 1, 'the same list read again closes nothing');
 });
-test('what is held: a board, cards or calendar only while they load, the table by its rows, the head until the list answers', async () => {
+test('what is held: a board, cards or calendar only while they load, the table by its rows, the head’s filters while it loads, its views and saves until the list answers', async () => {
   const one = await start(); const next = heldPort();
   const part = () => { const has = new Map(); return {has, setAttribute: (name, value) => has.set(name, value), hasAttribute: (name) => has.has(name), removeAttribute: (name) => has.delete(name)}; };
   const board = part(); one.host._otherParts = () => [board];
-  const Head = fromSource('src/smart/view/js/head.js', 'ListHead', {}); const head = new Head(one.host, {text: String, raise() {}}); const zone = part();
-  head._leaveList = () => {}; head.describe = () => Promise.resolve(); head.attach = () => {}; head.render = () => {}; head.root = {querySelectorAll: () => [zone]}; one.host._head = head;
-  const held = () => [board.has.has('inert'), one.table._rowsLeft === true, zone.has.has('inert')];
-  await one.host.refresh('retry'); assert.deepEqual(held(), [false, false, false]);
-  one.host.setHostPort(next.port); assert.deepEqual(held(), [true, true, true]);
-  one.host._setState('error'); assert.deepEqual(held(), [false, true, true]);
-  one.host._setState('loading'); assert.deepEqual(held(), [true, true, true]);
-  next.land(); await settle(); assert.deepEqual(held(), [false, false, false]);
+  const Head = fromSource('src/smart/view/js/head.js', 'ListHead', {}); const head = new Head(one.host, {text: String, raise() {}}); const fields = part(); const views = part();
+  head._leaveList = () => {}; head.describe = () => Promise.resolve(); head.attach = () => {}; head.render = () => {}; head.root = {querySelectorAll: (selector) => [selector.includes('data-fields') ? fields : views]}; one.host._head = head;
+  const held = () => [board.has.has('inert'), one.table._listLeft?.() === true, fields.has.has('inert'), views.has.has('inert')];
+  await one.host.refresh('retry'); assert.deepEqual(held(), [false, false, false, false]);
+  one.host.setHostPort(next.port); assert.deepEqual(held(), [true, true, true, true]);
+  one.host._setState('error'); assert.deepEqual(held(), [false, true, false, true]);
+  one.host._setState('loading'); assert.deepEqual(held(), [true, true, true, true]);
+  next.land(); await settle(); assert.deepEqual(held(), [false, false, false, false]);
 });
 test('the table draws the old rows inert while the new list loads, and only then', () => {
   const text = readFileSync(new URL('../src/smart/view-table/js/templates/default.js', import.meta.url), 'utf8');
   assert.equal(text.match(/\?inert=\$\{(?:busy|dataState === 'loading') && context\.rowsLeft === true\}/gu)?.length, 3);
+});
+
+// The desk's second round: every way the first read of the new list can end leaves the
+// person a way on, and nothing of the list before is sent until it has answered.
+const good = (payload, n = 2) => ({answer: 'applied', sequence: payload.sequence, data: {total: n, total_exact: true, columns: [{key: 'title', role: 'title'}],
+  records: Array.from({length: n}, (_, i) => ({id: String(i + 1), revision: 'N', title: 'N'}))}});
+const no = (payload, reason) => ({answer: 'refused', reason, sequence: payload.sequence});
+const node = (own = []) => { const has = new Set(own); return {has, setAttribute: (name) => has.add(name), hasAttribute: (name) => has.has(name), removeAttribute: (name) => has.delete(name)}; };
+function port(answer) {
+  const asked = []; const queries = [];
+  return {asked, queries, port: {version: '1.18.0', capabilities: [...CAPS, ...STORES], raise: async (intent, payload) => {
+    if (intent !== 'query.change') { asked.push(intent); return {answer: 'applied'}; }
+    queries.push(plain(payload.query)); return answer(payload);
+  }}};
+}
+function withHead(one) {
+  Object.defineProperty(one.host, 'listHead', {configurable: true, value: true});
+  const Head = fromSource('src/smart/view/js/head.js', 'ListHead', {}); const head = new Head(one.host, {text: String, raise() {}});
+  const fields = node(); const kept = node();
+  Object.assign(head, {_leaveList() {}, describe: () => Promise.resolve(), attach() {}, detach() {}, render() {}});
+  head.root = {querySelectorAll: (selector) => [...(selector.includes('data-fields') ? [fields] : []), ...(selector.includes('data-filter-save') ? [kept] : [])], querySelector: () => null};
+  one.host._head = head;
+  return {fields, kept};
+}
+function boardIn(moved) {
+  const Board = fromSource('src/smart/view-board/index.js', 'SfViewBoard', {}); const board = Object.create(Board.prototype);
+  Object.assign(board, {_held: null, _pending: new Map(), _refusals: new Map(), clearSelection() {}, requestComponentUpdate() {}, _check: () => ({ok: true}), _listLane: () => 'done', moveRecord: (id) => moved.push(id)});
+  Object.defineProperty(board, 'boardLanes', {value: []});
+  return Object.assign(board, node());
+}
+const drag = (board) => { board._onDragState({detail: {state: 'picked', item: '5'}}); board._onSortableMove({detail: {item: '5', to: 'x'}, stopPropagation() {}}); board._onDragState({detail: {state: 'dropped'}}); };
+const red = (payload) => Boolean(payload.query.filters?.colour);
+// answer: the first read; on: what the person does then; state, retry: what stands before that.
+const OUTCOMES = {
+  applied: {first: (p) => good(p), state: 'populated', left: false},
+  empty: {first: (p) => good(p, 0), state: 'empty', left: false},
+  failed: {first: (p) => ({answer: 'unavailable', sequence: p.sequence}), state: 'error', left: true, retry: true, on: 'retry'},
+  'a broken call': {first: () => { throw new Error('net'); }, state: 'error', left: true, retry: true, on: 'retry'},
+  'access refused': {first: (p) => no(p, 'forbidden'), left: true, on: 'retry'},
+  'the query refused': {first: (p) => (red(p) ? no(p, 'unknown_field') : good(p)), state: 'error', left: true, retry: false, on: 'filters', always: true},
+  stale: {first: (p) => ({...good(p), sequence: -1}), state: 'loading', left: true, on: 'retry'},
+};
+for (const [name, want] of Object.entries(OUTCOMES)) {
+  test(`the first read of the new list, ${name}: the person has a way on, and nothing old is sent before it`, async () => {
+    const one = await list({total: 60}); await one.read({filters: {colour: {eq: 'red'}}}, 'filter');
+    const {fields, kept} = withHead(one); const moved = []; const board = boardIn(moved); one.host._otherParts = () => [board];
+    let first = true; const next = port((payload) => (first || want.always ? want.first(payload) : good(payload)));
+    one.host.setHostPort(next.port);
+    assert.deepEqual([fields, kept, board].map((part) => part.has.has('inert')), [true, true, true], 'while it is read');
+    await settle(); first = false;
+    if (want.state) assert.equal(one.host._dataState, want.state);
+    assert.equal(one.host._rowsLeft, want.left);
+    const loading = want.state === 'loading';
+    assert.deepEqual([fields, kept, board].map((part) => part.has.has('inert')), [loading, want.left, loading], 'when it has ended');
+    if ('retry' in want) { one.table.emptyContext = {caused: false, ...one.host._errorContext()}; one.table.text ??= String; assert.equal(one.table.emptyBrick('error').actions.some(({id}) => id === 'retry'), want.retry); }
+    if (want.left) { await one.host._raise('view.delete', {key: 'old'}); await one.host.setCell({id: '5', key: 'title', value: 'x'}); drag(board); }
+    assert.deepEqual([next.asked, moved], [[], []]);
+    if (want.on === 'filters') await one.host.changeQuery({filters: {}}, 'filter'); else if (want.on) await one.host.refresh('retry');
+    await settle(); drag(board);
+    assert.deepEqual([one.host._rowsLeft, fields.has.size, kept.has.size, board.has.size, moved], [false, 0, 0, 0, ['5']], 'the list is open');
+  });
+}
+test('a board put aside at the turn, or during the load, and put back is as open as the view', async () => {
+  for (const when of ['at the turn', 'during the load']) {
+    const one = await list({total: 60}); const moved = []; const board = boardIn(moved); let hold;
+    let shown = true; one.host._otherParts = () => (shown ? [board] : []);
+    const next = port(() => null); next.port.raise = (_intent, payload) => new Promise((done) => { hold = () => done(good(payload)); });
+    if (when === 'at the turn') shown = false;
+    one.host.setHostPort(next.port); await settle(); shown = false; hold(); await settle(); shown = true;
+    one.host._layRowsLeft(); drag(board);
+    assert.deepEqual([one.host._rowsLeft, board.has.size, moved], [false, 0, ['5']], when);
+  }
+});
+test('the view tells the parts put aside too', async () => {
+  const one = await list({total: 60}); const seen = [];
+  const aside = (localName) => Object.assign(node(), {localName, tagName: localName.toUpperCase(), getAttribute: (name) => (name === 'slot' ? 'sf-view-parked' : null), matches: (name) => name.split(',').some((tag) => tag.trim() === localName), _leaveList: ({left}) => seen.push([localName, left()])});
+  const tags = ['sf-view-table', 'sf-view-cards', 'sf-view-board', 'sf-view-calendar']; const parts = tags.map(aside);
+  Object.defineProperty(one.host, 'children', {configurable: true, value: [...parts]});
+  one.host.setHostPort(port((payload) => good(payload)).port);
+  assert.deepEqual(parts.map((part) => part.has.has('inert')), [false, true, true, true]);
+  await settle();
+  assert.deepEqual(seen.map(([tag, left]) => `${tag} ${left}`), [true, false].flatMap((left) => tags.map((tag) => `${tag} ${left}`)));
+  assert.deepEqual(parts.map((part) => part.has.size), [0, 0, 0, 0]);
+});
+test('off the page: turned there and put back, or taken off with the answer on its way', async () => {
+  for (const turned of [true, false]) {
+    const one = await list({total: 60}); const {fields} = withHead(one); const hold = [];
+    const next = port(() => null); next.port.raise = (_intent, payload) => new Promise((done) => hold.push(() => done(good(payload))));
+    const off = () => { one.host.isConnected = false; one.host.epoch += 1; };
+    if (turned) off();
+    one.host.setHostPort(next.port); await settle();
+    if (!turned) { off(); hold.shift()(); await settle(); }
+    assert.equal(one.host._rowsLeft, true);
+    one.host.isConnected = true; one.host.epoch += 1; one.host.refresh('connected'); await settle(); hold.pop()(); await settle();
+    assert.deepEqual([one.host._rowsLeft, one.host.records.length, fields.has.size], [false, 2, 0]);
+  }
+});
+test('two turns in a row, the first answer late: the second list opens', async () => {
+  const one = await list({total: 60}); let late;
+  const first = port(() => null); first.port.raise = (_intent, payload) => new Promise((done) => { late = () => done(good(payload)); });
+  one.host.setHostPort(first.port); await settle(); one.host.setHostPort(port((payload) => good(payload, 0)).port); await settle(); late(); await settle();
+  assert.deepEqual([one.host._rowsLeft, one.host._dataState], [false, 'empty']);
+});
+test('an inert the page wrote itself stays', async () => {
+  const one = await list({total: 60}); const mine = node(['inert']); mine._leaveList = () => {}; one.host._otherParts = () => [mine];
+  one.host.setHostPort(port((payload) => good(payload)).port); await settle();
+  assert.equal(mine.has.has('inert'), true);
 });

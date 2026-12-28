@@ -21,9 +21,9 @@ import {isDestructiveAction, orderActions} from '../../src/smart/pagination/js/a
 const json = (path) => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../..', path), 'utf8'));
 // The list head's plain functions, its one import left out (the menu it opens).
 const headSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/smart/view/js/head.js'), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
-const {conditionActive, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
+const {conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 const manifestImports = {
-  conditionActive, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint,
+  conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint,
   manifest: json('src/smart/view/component.json'),
   aliases: json('src/smart/view/aliases.json'),
   en: json('src/smart/view/lang/en.json'),
