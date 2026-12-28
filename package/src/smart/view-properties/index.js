@@ -2526,7 +2526,8 @@ class SfPropertyView extends PropertyViewElement {
         // The field typed in says its value first, for the record it belongs to:
         // said once it is taken off the page, it became an entry of the next one.
         if (turned && this.hostPort) {
-            this._commitTyping({stay: false});
+            // The form of a record just made goes on as that record's: not left.
+            if (this._goesOn !== next) this._commitTyping({stay: false});
             this.load("record-id-changed");
         }
         if (name === "hidden" || name === "open" || name === "full") this.syncPanelOpen();
@@ -5652,12 +5653,17 @@ class SfPropertyView extends PropertyViewElement {
             }
             if (creating) {
                 const id = answer.record_id ?? answer.record?.record_id ?? null;
+                // What was entered while the create was on its way, with the controls
+                // it is typed in and what they said is wrong.
+                const later = left.size > 0 || this._filesComing.length > 0;
+                const {uploads, entrySeat, entriesKey, phoneSection} = this;
+                const wrong = [...this.controlErrors].map((key) => [key, this.inputErrors.get(key)]);
+                this._goesOn = kept && later && id !== null ? String(id) : null;
                 this.dispatchEvent(new CustomEvent("sf-view-properties-created", {
                     bubbles: true, composed: true, detail: {record_id: id, collection: this.collection || null},
                 }));
                 // Let go of, and another record is typed in here by now: the
                 // page is told, what is typed stays.
-                const later = left.size > 0 || this._filesComing.length > 0;
                 if (!kept && later) return answer;
                 // The new object is shown as any object is: read, with what
                 // this person may do with it.
@@ -5667,10 +5673,11 @@ class SfPropertyView extends PropertyViewElement {
                     // still create it asked for the empty object again, whose
                     // late answer replaced the created record (no edit, no id).
                     // Closing asked for meanwhile is of this record too.
-                    const {leaving, uploads} = this;
+                    const {leaving} = this;
                     this.setAttribute("mode", "auto");
                     this.setAttribute("record-id", String(id));
                     this.leaving = leaving;
+                    this._goesOn = null;
                     if (answer.record) {
                         this.record = answer.record;
                         this._takeSections(answer.record);
@@ -5683,7 +5690,11 @@ class SfPropertyView extends PropertyViewElement {
                     // unsaved edit of the new record (record-id dropped it).
                     if (later && this.recordId === String(id)) {
                         this._keepEntries(left);
-                        this.uploads = uploads;
+                        Object.assign(this, {uploads, entrySeat, _entriesKey: entriesKey, phoneSection});
+                        for (const [key, message] of wrong) {
+                            this.inputErrors.set(key, message);
+                            this.controlErrors.add(key);
+                        }
                         this.editAll = true;
                         // What this person may do with it comes with the read
                         // still on its way: without the right to edit there is

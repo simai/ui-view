@@ -1526,6 +1526,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.16",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A person who types on while record.create is on its way stays in the field, with the caret, in the section it is in, when the answer comes; what a control said is wrong with a half-typed entry goes on holding the save. Nothing to change in a page.",
+      "summary": "index.js saveAll, attributeChangedCallback. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.15",
       "recorded_on": "2026-12-28",
       "change": "patch",

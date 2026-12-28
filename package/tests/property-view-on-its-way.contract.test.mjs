@@ -114,3 +114,42 @@ test('N3: the saves of the arranging bar are off while the record is on its way,
   assert.deepEqual(off(true), {'done-configuring': true, 'publish-view': true, 'cancel-configuring': false});
   assert.deepEqual(off(false), {'done-configuring': false, 'publish-view': false, 'cancel-configuring': false});
 });
+
+// 1.47.16: the person types on while the record is made: the field typed in stays the
+// same control with its focus, and what it says is wrong still holds the save.
+test('a create answered while the person types: the field is the same one and is not left', async () => {
+  for (const given of [{answer: 'applied', record_id: 'r9'}, {answer: 'applied', record: record('r9')}]) {
+    const one = card('create');
+    one.changeField(field(one), 'sent');
+    one.saveAll();
+    await settle();
+    const [seat, controls] = [one.entrySeat, one.entriesKey];
+    one.phoneSection = 's';
+    one.changeField(field(one), '12,');
+    one.reportFieldError({key: 'name', entrySeat: seat}, 'half typed');
+    let left = 0;
+    page.activeElement = {matches: () => true, isConnected: true, blur() { left += 1; }, focus() { left -= 1; }};
+    try { await answer(one, 'record.create', given); } finally { page.activeElement = null; }
+    assert.equal(left, 0, 'the focus is where it was');
+    assert.deepEqual([one.recordId, one.entrySeat === seat, one.entriesKey === controls, one.editAll, one.phoneSection], ['r9', true, true, true, 's']);
+    assert.deepEqual([[...one.inputErrors], [...one.controlErrors], one.changed.get('name')], [[['name', 'half typed']], ['name'], '12,']);
+    one.changeField({key: 'name', value: null, entrySeat: seat}, '12,5');
+    assert.equal(one.changed.get('name'), '12,5');
+  }
+});
+
+test('a create with nothing typed since lets its fields go, and so does another record', async () => {
+  const one = card('create');
+  one.changeField(field(one), 'sent');
+  one.saveAll();
+  await settle();
+  const seat = one.entrySeat;
+  await answer(one, 'record.create', {answer: 'applied', record_id: 'r9'});
+  assert.notEqual(one.entrySeat, seat);
+  const typed = await made();
+  const kept = typed.entrySeat;
+  let left = 0;
+  page.activeElement = {matches: () => true, isConnected: true, blur() { left += 1; }, focus() {}};
+  try { typed.setAttribute('record-id', 'r2'); } finally { page.activeElement = null; }
+  assert.deepEqual([typed.entrySeat === kept, left], [false, 1]);
+});
