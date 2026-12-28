@@ -1250,6 +1250,7 @@ function renderReasonField(context) {
     if (!context.reasonShown) return nothing;
     // The wrapper takes the full row: the Framework draws the field's host as display:contents.
     return html`<div class="sf-property-view-reason"><sf-input-textarea
+            ?inert=${context.recordOnItsWay}
             data-reason="edit"
             size=${context.controlSize ?? nothing}
             name="reason"
@@ -1394,6 +1395,7 @@ function renderOpenAllBar(context) {
                     text=${creating ? context.createText : context.saveText}
                     data-action=${creating ? 'create' : 'save'}
                     ?loading=${context.saving}
+                    ?inert=${context.recordOnItsWay}
                     @click=${() => context.component.saveAll()}
             ></sf-button>
             <sf-button
@@ -1610,6 +1612,7 @@ function renderMenuControl(context) {
                 scheme="on-surface"
                 size=${context.panel ? '1/2' : (context.controlSize ?? nothing)}
                 icon="more_horiz"
+                ?inert=${context.recordOnItsWay}
                 data-action="menu"
                 ?loading=${context.deleting}
                 aria-haspopup="menu"
@@ -1742,6 +1745,7 @@ function renderPanelHead(context) {
                         icon="star"
                         pressed=${context.favourite ? 'true' : 'false'}
                         data-action="favourite"
+                        ?inert=${context.recordOnItsWay}
                         aria-label=${context.favouriteLabel}
                         title=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
@@ -1753,6 +1757,7 @@ function renderPanelHead(context) {
                         icon="star"
                         ?filled=${context.favourite}
                         data-action="favourite"
+                        ?inert=${context.recordOnItsWay}
                         aria-pressed=${context.favourite ? 'true' : 'false'}
                         aria-label=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
@@ -2200,6 +2205,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         ${lineTabsDrawn(context, sections) ? renderSectionTabs(context, sections) : nothing}
         ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
+             ?inert=${context.recordOnItsWay}
              @pointerdown=${(event) => context.component.sectionSwipeStart(event)}
              data-section-swipe=${context.sectionsLayout === 'phone' ? 'true' : nothing}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}

@@ -13,8 +13,19 @@
 // 2. group: a group being edited. A view is chosen in the picker after. What has to
 //    hold: it opens, with no question and nothing sent.
 // 3. away: as 1, but the card is taken off the page, given the record and put back.
-// Whether a browser says the value of a field taken off the page is what the probe
-// finds out on a build before 1.47.12. NOT RUN YET.
+// Run over 492533d1 (1.47.11) and 1557d88d (1.47.12): 2 and 3 are red on the first and
+// green on the second; 1 is green on both, so its repair is proven by the unit test alone.
+//
+// The record asked for answers after 1.5 s and the one before is drawn meanwhile
+// (1.47.13); r1 to r2, at both widths, each LATE_LOADS times. NOT RUN YET.
+// 4. slow edit: a card open all at once, the typing goes on during the read; then «Сохранить».
+// 5. slow group: «Изменить» is pressed and typed in during the read; then «Сохранить».
+// 6. slow save: as 4, «Сохранить» pressed before the answer and after it.
+// 7. slow delete: «Удалить» is asked for in the menu during the read.
+// 8. collection: a text is typed, the page writes `collection` alone; then «Сохранить».
+// 9. both: `collection` and `record-id` written in one go: one read of the two.
+//    What has to hold in all: the host gets no save and no delete, the card shows the
+//    record asked for with no unsaved entry, and a text typed here is saved here, once.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -48,18 +59,21 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'late', pluginListVersion: 'late', preloa
 </head><body><main id="root"><sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${mode}" record-id="r1"></sf-view-properties></main>
 <script>
 (function(){
-  var values={r1:'Адрес r1',r2:'Адрес r2'};var profile='full';
-  window.__saves=[];window.__views=[];
-  var record=function(id){return {record_id:id,collection:'orders',revision:id+'-1',label:'Заказ '+id,title:'Заказ '+id,actions:['record.edit'],
-    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[{key:'address',label:'Адрес',propertyType:'string',value:values[id]}]}]}],
+  var values={};var profile='full';
+  window.__saves=[];window.__views=[];window.__reads=[];window.__slow=0;
+  var held=function(c,id){var key=c+' '+id;if(!(key in values))values[key]=c==='orders'?'Адрес '+id:'Адрес '+id+' '+c;return values[key]};
+  var record=function(id,c){return {record_id:id,collection:c,revision:id+'-1',label:'Заказ '+id,title:'Заказ '+id,actions:['record.edit','record.delete'],
+    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[{key:'address',label:'Адрес',propertyType:'string',value:held(c,id)}]}]}],
     view:{editable:[],layers:{},profile:profile,profiles:[{id:'full',label:'Полный',shared:true},{id:'short',label:'Краткий',shared:true}]}}};
   var said=function(intent,p){
     if(intent==='view.profile'){window.__views.push(p.profile);profile=p.profile}
-    if(/save|create/.test(intent)){window.__saves.push({intent:intent,record:p.record_id,values:p.values});for(var k in p.values)values[p.record_id]=p.values[k]}
-    return {answer:'applied',record:record(p.record_id),revision:p.record_id+'-1'}};
+    if(intent==='record.load')window.__reads.push(p.collection+' '+p.record_id);
+    if(/save|create|delete/.test(intent)){window.__saves.push({intent:intent,record:p.record_id,collection:p.collection,values:p.values});for(var k in p.values)values[p.collection+' '+p.record_id]=p.values[k]}
+    return {answer:'applied',record:record(p.record_id,p.collection),revision:p.record_id+'-1'}};
   var card=document.getElementById('c');
   customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:[],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
+      if(intent==='record.load'&&window.__slow)return new Promise(function(done){setTimeout(function(){done(said(intent,p))},window.__slow)});
       return ${fast} ? Promise.resolve(said(intent,p)) : new Promise(function(done){setTimeout(function(){done(said(intent,p))},80)})}})});
 })();
 </script></body></html>`;
@@ -69,16 +83,75 @@ const failures = [];
 const results = [];
 const LOADS = Number(process.env.LATE_LOADS) || 3;
 const TYPED = 'Набрано в r1';
+const SLOW = ['slow edit', 'slow group', 'slow save', 'slow delete', 'collection', 'both'];
 const state = (page) => page.evaluate(() => {
   const card = document.getElementById('c');
   const drawn = (node) => node.getClientRects().length > 0;
   return {record: card.recordId, state: card.getAttribute('data-state'), unsaved: card.unsavedFields, changed: Object.fromEntries(card.changed),
-    ask: [...document.querySelectorAll('[data-switching], [data-leaving]')].some(drawn), view: card.viewProfile, views: window.__views, saves: window.__saves,
+    ask: [...document.querySelectorAll('[data-switching], [data-leaving]')].some(drawn), view: card.viewProfile, views: window.__views, saves: window.__saves, reads: window.__reads, collection: card.collection,
     value: [...card.querySelectorAll('[data-field="address"] :is(input, textarea)')].find(drawn)?.value ?? null, text: card.innerText};
 });
 
+// A press where the control stands, whether it takes it or not: until the record
+// asked for is here the card takes none, and Playwright's click would wait.
+const pressAt = async (page, locator) => {
+  const one = locator.filter({visible: true}).first();
+  if (!await one.count()) return false;
+  const box = await one.evaluate((node) => { const at = (node.querySelector('button') ?? node).getBoundingClientRect(); return {x: at.x + at.width / 2, y: at.y + at.height / 2}; });
+  await page.mouse.click(box.x, box.y);
+  return true;
+};
+
+async function slowly(page, {scene, press, write, want, input}) {
+  const save = page.locator('#c [data-action="save"], #c .sf-form-submit');
+  const edit = page.locator('#c [data-group="delivery"] [data-action="edit"]');
+  const [collection, record] = {collection: ['products', 'r1'], both: ['products', 'r2']}[scene] ?? ['orders', 'r2'];
+  if (!['slow group', 'slow delete'].includes(scene)) await write(TYPED);
+  await page.evaluate(({scene: at, collection: c, record: id}) => {
+    const card = document.getElementById('c');
+    window.__reads = [];
+    window.__slow = 1500;
+    if (at === 'both') card.setAttribute('collection', c);
+    if (at !== 'collection') card.setAttribute('record-id', id);
+    else card.setAttribute('collection', c);
+  }, {scene, collection, record});
+  await page.waitForTimeout(200);
+  if (scene === 'slow group') {
+    await pressAt(page, edit);
+    await page.waitForTimeout(300);
+    await pressAt(page, input);
+  }
+  if (scene === 'slow delete') {
+    if (await pressAt(page, page.locator('#c [data-action="menu"]'))) {
+      await page.waitForTimeout(400);
+      await pressAt(page, page.locator('.sf-context-menu-item').filter({hasText: 'Удалить'}));
+    }
+  } else await page.keyboard.type(' и дальше');
+  if (scene === 'slow save') await pressAt(page, save);
+  await page.waitForFunction(({c, id}) => { const card = document.getElementById('c'); return card.getAttribute('data-state') === 'ready' && card.record?.record_id === id && card.record?.collection === c; }, {c: collection, id: record}, {timeout: 4000}).catch(() => null);
+  await page.waitForTimeout(400);
+  const value = record === 'r1' ? 'Адрес r1 products' : collection === 'orders' ? 'Адрес r2' : 'Адрес r2 products';
+  let got = await state(page);
+  want(got.record === record && got.collection === collection && got.text.length > 0, 'the record asked for is here', got);
+  want(got.reads.join() === `${collection} ${record}`, 'one read, of what was written together', got);
+  want(got.unsaved === 0 && Object.keys(got.changed).length === 0, 'no unsaved entry in it', got);
+  want(!got.text.includes('и дальше') && (got.value === null ? got.text.includes(value) : got.value === value), 'its own value is shown', got);
+  await pressAt(page, save);
+  await page.waitForTimeout(500);
+  got = await state(page);
+  want(got.saves.length === 0, 'the host gets nothing of the record before', got);
+  const before = got.saves.length;
+  if (['slow group', 'slow delete'].includes(scene) && !await input.filter({visible: true}).count()) await press(edit);
+  await write('Набрано здесь');
+  await press(save);
+  await page.waitForTimeout(500);
+  got = await state(page);
+  const sent = got.saves.slice(before);
+  want(sent.length === 1 && sent[0].record === record && sent[0].collection === collection && sent[0].values?.address === 'Набрано здесь', 'what is typed here is saved here, once', got);
+}
+
 try {
-  for (let load = 1; load <= LOADS; load += 1) for (const width of [1440, 390]) for (const fast of [false, true]) for (const way of [['r2'], ['r2', 'r1']]) for (const scene of ['edit', 'group', 'away']) {
+  for (let load = 1; load <= LOADS; load += 1) for (const width of [1440, 390]) for (const fast of [false, true]) for (const way of [['r2'], ['r2', 'r1']]) for (const scene of ['edit', 'group', 'away', ...(fast || way.length > 1 ? [] : SLOW)]) {
     const phone = width < 768;
     const entry = {scene, way: `r1 ${way.join(' ')}`, fast, width, load};
     const last = way.at(-1);
@@ -86,7 +159,7 @@ try {
     const context = await browser.newContext({viewport: {width, height: phone ? 844 : 900}, hasTouch: phone, isMobile: phone});
     await context.route('http://probe.test/**', (route) => {
       const path = decodeURIComponent(new URL(route.request().url()).pathname);
-      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(scene === 'group' ? 'auto' : 'edit', fast)});
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(['group', 'slow group', 'slow delete'].includes(scene) ? 'auto' : 'edit', fast)});
       const target = file(path);
       if (!target) return route.fulfill({status: 404, body: ''});
       const type = TYPES[extname(target)] ?? 'application/octet-stream';
@@ -112,6 +185,13 @@ try {
       await page.goto('http://probe.test/');
       await page.waitForFunction(() => customElements.get('sf-input') && document.getElementById('c')?.record, null, {timeout: 15000});
       await page.waitForTimeout(1000);
+      if (SLOW.includes(scene)) {
+        await slowly(page, {scene, press, write, want, input});
+        want(errors.length === 0, 'console not clean', errors);
+        results.push(entry);
+        await context.close();
+        continue;
+      }
       if (scene === 'group') await press(page.locator('#c [data-group="delivery"] [data-action="edit"]'));
       await write(TYPED);
       const focused = await page.evaluate(() => {
@@ -145,7 +225,7 @@ try {
         want(got.saves.length === 0, 'nothing is sent', got);
       } else {
         want(got.value === `Адрес ${last}`, 'the field shows the value of the record opened', got);
-        const save = page.locator('#c [data-action="save"]');
+        const save = page.locator('#c [data-action="save"], #c .sf-form-submit');
         await press(save);
         await page.waitForTimeout(500);
         got = await state(page);
@@ -169,4 +249,4 @@ try {
   await browser.close();
 }
 console.log(JSON.stringify({scenes: results.length, failed: failures.length, failures}, null, 1));
-if (failures.length || results.length !== LOADS * 24) process.exitCode = 1;
+if (failures.length || results.length !== LOADS * 36) process.exitCode = 1;
