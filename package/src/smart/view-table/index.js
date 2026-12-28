@@ -6535,7 +6535,7 @@ class SfTable extends TableElement {
         if (this._settingsHost?.isConnected) render(null, this._settingsHost);
         // A list drawn wide (layout="list" on a computer) has the room for the
         // window under its button, as the table has.
-        if (this.isList && this.isNarrow && ["filter-settings", "tag-settings"].includes(data.menu)) return this.drawFilterSheet(data);
+        if (this.isList && this.isNarrow && !this._sheetGone && ["filter-settings", "tag-settings"].includes(data.menu)) return this.drawFilterSheet(data);
         this._filterSheet = null;
 
         // On the layer stack before it is drawn: the windows take their
@@ -6618,10 +6618,23 @@ class SfTable extends TableElement {
     // Opened once it is drawn, so it slides in and takes the focus as every
     // sheet does. Closed meanwhile, it is not in the page any more.
     async openFilterSheet(sheet) {
-        globalThis.SF?.Loader?.ensure?.(["sf-drawer"]);
-        await customElements.whenDefined("sf-drawer");
-        await sheet.whenRendered?.();
-        if (sheet.isConnected) sheet.open?.();
+        const frame = () => new Promise((done) => requestAnimationFrame(done));
+        const gone = () => !sheet.isConnected || this._filterSheet !== sheet;
+        // The Loader's word comes in 3 s at the latest, whatever it loaded.
+        await Promise.race([customElements.whenDefined("sf-drawer"),
+            globalThis.SF?.Loader?.ensure?.(["sf-drawer"]) ?? new Promise((done) => setTimeout(done, 3000))]);
+        if (gone()) return;
+        if (!customElements.get("sf-drawer")) {
+            // No drawer: the window at the button, never a press that does nothing.
+            this._sheetGone = true;
+            this.renderContextMenu(this.state.contextMenu);
+            return;
+        }
+        // sf-drawer draws in a portal of its own and does not say when (its
+        // whenRendered never settles): its panel is looked for, a few frames at most.
+        for (let tries = 0; tries < 10 && !sheet.getDrawerRoot?.(); tries += 1) await frame();
+        await frame();
+        if (!gone()) sheet.open?.();
     }
 
     getActionItems() {
@@ -9238,6 +9251,7 @@ class SfTable extends TableElement {
         render(null, this.getPortalContainer());
         this.hidePortal();
         this._filterSheet = null;
+        this._sheetGone = false;
         // The column window's host empties with the window (VT-12).
         if (this._settingsHost?.isConnected) render(null, this._settingsHost);
         if (this.refs.contextMenu) {

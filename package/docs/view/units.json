@@ -860,6 +860,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.22",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "«Filter» of a list without the view's own head opened nothing on a phone (since 1.46.14): it waited for sf-drawer to say it has rendered, which sf-drawer never does. The sheet opens; where no sf-drawer comes, the window at the button does. Nothing to change in a page.",
+      "summary": "index.js openFilterSheet, renderContextMenu, closeContextMenu. No new text keys. Contract test table-filter-sheet; probe table-filter-sheet.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.21",
       "recorded_on": "2026-12-29",
       "change": "patch",

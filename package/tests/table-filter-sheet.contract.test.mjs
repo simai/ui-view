@@ -110,3 +110,44 @@ test('a view renamed in its row: every button there has a name', () => {
     assert.deepEqual(['close', 'check'].map(named), ['Отмена: Просроченные', 'Сохранить: Просроченные']);
   }
 });
+
+// sf-view-table 1.46.22: sf-drawer draws in a portal and never says it has rendered, so
+// «Filter» on a phone waited for that word for good and opened nothing.
+const opener = ({defined = true, answers = true, root = true} = {}) => {
+  const frame = (step) => { setTimeout(step, 0); };
+  const registry = {get: () => (defined ? class {} : undefined), whenDefined: () => (defined ? Promise.resolve() : new Promise(() => {}))};
+  const page = {SF: {Loader: {ensure: () => Promise.resolve({ready: [], missing: ['sf-drawer']})}}};
+  const one = new (tableClass({customElements: registry, globalThis: page, requestAnimationFrame: frame}))();
+  const seen = {opened: 0, drawn: []};
+  one.renderContextMenu = (data) => { seen.drawn.push(data.menu); };
+  one.state.contextMenu = {open: true, menu: 'filter-settings'};
+  const sheet = {isConnected: true, ...(defined ? {open() { seen.opened += 1; }} : {}), getDrawerRoot: () => (root ? {} : null),
+    ...(answers ? {} : {whenRendered: () => new Promise(() => {})})};
+  one._filterSheet = sheet;
+  return {one, sheet, seen};
+};
+const inTime = (promise) => Promise.race([promise, new Promise((done) => { setTimeout(() => done('waits for good'), 1000); })]);
+
+test('the sheet opens over a drawer that never says it has rendered, drawn or not yet', async () => {
+  for (const root of [true, false]) {
+    const {one, sheet, seen} = opener({answers: false, root});
+    assert.notEqual(await inTime(one.openFilterSheet(sheet)), 'waits for good');
+    assert.deepEqual(seen, {opened: 1, drawn: []});
+  }
+});
+
+test('no drawer comes: the filter opens as the window at its button', async () => {
+  const {one, sheet, seen} = opener({defined: false});
+  assert.notEqual(await inTime(one.openFilterSheet(sheet)), 'waits for good');
+  assert.deepEqual([seen, one._sheetGone], [{opened: 0, drawn: ['filter-settings']}, true]);
+});
+
+test('closed meanwhile, or another sheet by now: nothing opens', async () => {
+  for (const turn of [(one, sheet) => { sheet.isConnected = false; }, (one) => { one._filterSheet = null; }]) {
+    const {one, sheet, seen} = opener();
+    const opening = one.openFilterSheet(sheet);
+    turn(one, sheet);
+    await inTime(opening);
+    assert.deepEqual(seen, {opened: 0, drawn: []});
+  }
+});
