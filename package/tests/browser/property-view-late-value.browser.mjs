@@ -24,8 +24,12 @@
 // 7. slow delete: «Удалить» is asked for in the menu during the read.
 // 8. collection: a text is typed, the page writes `collection` alone; then «Сохранить».
 // 9. both: `collection` and `record-id` written in one go: one read of the two.
-//    What has to hold in all: the host gets no save and no delete, the card shows the
+//    What has to hold in 4 to 9: the host gets no save and no delete, the card shows the
 //    record asked for with no unsaved entry, and a text typed here is saved here, once.
+// 10. delete window: «Удалить запись «Заказ r1»?» is open with its reason written, the
+//    page turns the card to r2, r2 comes, and the person says «Удалить». What has to
+//    hold: nothing is deleted and no window is left; asked for again it names r2 and
+//    deletes r2, once. The reason is required, so the host is sent no digest to check.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -46,7 +50,7 @@ const file = (path) => {
   return null;
 };
 
-const PAGE = (mode, fast) => `<!doctype html>
+const PAGE = (mode, fast, reason = false) => `<!doctype html>
 <html lang="ru" class="theme-light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
@@ -62,16 +66,16 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'late', pluginListVersion: 'late', preloa
   var values={};var profile='full';
   window.__saves=[];window.__views=[];window.__reads=[];window.__slow=0;
   var held=function(c,id){var key=c+' '+id;if(!(key in values))values[key]=c==='orders'?'Адрес '+id:'Адрес '+id+' '+c;return values[key]};
-  var record=function(id,c){return {record_id:id,collection:c,revision:id+'-1',label:'Заказ '+id,title:'Заказ '+id,actions:['record.edit','record.delete'],
+  var record=function(id,c){return {record_id:id,collection:c,revision:id+'-1',${reason ? 'change_reason:{required:true},' : ''}label:'Заказ '+id,title:'Заказ '+id,actions:['record.edit','record.delete'],
     sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[{key:'address',label:'Адрес',propertyType:'string',value:held(c,id)}]}]}],
     view:{editable:[],layers:{},profile:profile,profiles:[{id:'full',label:'Полный',shared:true},{id:'short',label:'Краткий',shared:true}]}}};
   var said=function(intent,p){
     if(intent==='view.profile'){window.__views.push(p.profile);profile=p.profile}
     if(intent==='record.load')window.__reads.push(p.collection+' '+p.record_id);
-    if(/save|create|delete/.test(intent)){window.__saves.push({intent:intent,record:p.record_id,collection:p.collection,values:p.values});for(var k in p.values)values[p.collection+' '+p.record_id]=p.values[k]}
+    if(/save|create|delete/.test(intent)){window.__saves.push({intent:intent,record:p.record_id,collection:p.collection,revision:p.revision,values:p.values});for(var k in p.values)values[p.collection+' '+p.record_id]=p.values[k]}
     return {answer:'applied',record:record(p.record_id,p.collection),revision:p.record_id+'-1'}};
   var card=document.getElementById('c');
-  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:[],
+  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:${reason ? "['change-reason']" : '[]'},
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
       if(intent==='record.load'&&window.__slow)return new Promise(function(done){setTimeout(function(){done(said(intent,p))},window.__slow)});
       return ${fast} ? Promise.resolve(said(intent,p)) : new Promise(function(done){setTimeout(function(){done(said(intent,p))},80)})}})});
@@ -83,7 +87,7 @@ const failures = [];
 const results = [];
 const LOADS = Number(process.env.LATE_LOADS) || 3;
 const TYPED = 'Набрано в r1';
-const SLOW = ['slow edit', 'slow group', 'slow save', 'slow delete', 'collection', 'both'];
+const SLOW = ['slow edit', 'slow group', 'slow save', 'slow delete', 'collection', 'both', 'delete window'];
 const state = (page) => page.evaluate(() => {
   const card = document.getElementById('c');
   const drawn = (node) => node.getClientRects().length > 0;
@@ -150,6 +154,38 @@ async function slowly(page, {scene, press, write, want, input}) {
   want(sent.length === 1 && sent[0].record === record && sent[0].collection === collection && sent[0].values?.address === 'Набрано здесь', 'what is typed here is saved here, once', got);
 }
 
+// The window of a delete stands outside the card and outlives a turn of it.
+async function overTheTurn(page, {press, want}) {
+  const windows = page.locator('.sf-property-view-delete-window [role="dialog"]').filter({visible: true});
+  const yes = windows.locator('button', {hasText: /^\s*Удалить\s*$/u});
+  const ask = async (record) => {
+    await press(page.locator('#c [data-action="menu"]'));
+    await press(page.locator('.sf-context-menu-item').filter({hasText: 'Удалить'}));
+    await windows.first().waitFor({state: 'visible', timeout: 8000});
+    want(/Удалить запись/u.test(await windows.first().innerText()) && (await windows.first().innerText()).includes(`Заказ ${record}`), `the window asks about ${record}`, await windows.first().innerText());
+    await page.locator('sf-input-textarea[data-reason="delete"] textarea').filter({visible: true}).first().fill('Заведён дважды');
+  };
+  await ask('r1');
+  want((await state(page)).saves.length === 0, 'nothing is deleted before the answer');
+  await page.evaluate(() => { window.__slow = 600; document.getElementById('c').setAttribute('record-id', 'r2'); });
+  await page.waitForFunction(() => { const card = document.getElementById('c'); return card.getAttribute('data-state') === 'ready' && card.record?.record_id === 'r2'; }, null, {timeout: 8000});
+  await page.waitForTimeout(700);
+  const left = await windows.count();
+  // Where the window stands still, its «Удалить» is pressed as a person would.
+  if (left) await pressAt(page, yes);
+  await page.waitForTimeout(500);
+  const got = await state(page);
+  want(got.saves.length === 0, 'nothing is deleted', got);
+  want(left === 0, 'the window closes with its record', left);
+  want(got.record === 'r2' && got.text.includes('Адрес r2'), 'the record asked for is shown', got);
+  if (left) return;
+  await ask('r2');
+  await press(yes);
+  await page.waitForTimeout(500);
+  const {saves} = await state(page);
+  want(saves.length === 1 && saves[0].intent === 'record.delete' && saves[0].record === 'r2' && saves[0].revision === 'r2-1', 'asked for here, it deletes this record, once', saves);
+}
+
 try {
   for (let load = 1; load <= LOADS; load += 1) for (const width of [1440, 390]) for (const fast of [false, true]) for (const way of [['r2'], ['r2', 'r1']]) for (const scene of ['edit', 'group', 'away', ...(fast || way.length > 1 ? [] : SLOW)]) {
     const phone = width < 768;
@@ -159,7 +195,7 @@ try {
     const context = await browser.newContext({viewport: {width, height: phone ? 844 : 900}, hasTouch: phone, isMobile: phone});
     await context.route('http://probe.test/**', (route) => {
       const path = decodeURIComponent(new URL(route.request().url()).pathname);
-      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(['group', 'slow group', 'slow delete'].includes(scene) ? 'auto' : 'edit', fast)});
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(['group', 'slow group', 'slow delete', 'delete window'].includes(scene) ? 'auto' : 'edit', fast, scene === 'delete window')});
       const target = file(path);
       if (!target) return route.fulfill({status: 404, body: ''});
       const type = TYPES[extname(target)] ?? 'application/octet-stream';
@@ -186,7 +222,8 @@ try {
       await page.waitForFunction(() => customElements.get('sf-input') && document.getElementById('c')?.record, null, {timeout: 15000});
       await page.waitForTimeout(1000);
       if (SLOW.includes(scene)) {
-        await slowly(page, {scene, press, write, want, input});
+        if (scene === 'delete window') await overTheTurn(page, {press, want});
+        else await slowly(page, {scene, press, write, want, input});
         want(errors.length === 0, 'console not clean', errors);
         results.push(entry);
         await context.close();
@@ -249,4 +286,4 @@ try {
   await browser.close();
 }
 console.log(JSON.stringify({scenes: results.length, failed: failures.length, failures}, null, 1));
-if (failures.length || results.length !== LOADS * 36) process.exitCode = 1;
+if (failures.length || results.length !== LOADS * 38) process.exitCode = 1;
