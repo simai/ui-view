@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -552,6 +552,13 @@
         "changes": [
           "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block."
         ]
+      },
+      {
+        "from": "1.5.1",
+        "to": "1.5.2",
+        "changes": [
+          "settle() that comes after another block-id, for a Send of the block before, is refused (unknown-answer) and changes nothing while nothing is sent here. index.js _leaveBlock, settle. Limit: settle() names no block, so with a Send of both blocks unanswered the first answer is taken for the present one. Contract test view-flow-another-block."
+        ]
       }
     ]
   },
@@ -561,7 +568,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "97239e087897d24825d347adeb638faf6c5e5ac2a0a7b6492c8ba22529554e26"
+        "sha256": "47d3fafea5dc401c8d506f560720cce91e566437f6d72c9884f7be0584a5a80c"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",

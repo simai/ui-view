@@ -116,7 +116,10 @@ class SfViewFlow extends Surface {
         this._entriesKey = {};
         this.settleAsks({accepted: false, reason: "cancelled"});
         // Its own Send was on the way: the answer to it is not this question's.
-        if (this.state === "pending" && this._pressed !== null) this.setAttribute("state", "open");
+        if (this.state === "pending" && this._pressed !== null) {
+            this._late = (this._late ?? 0) + 1;
+            this.setAttribute("state", "open");
+        }
         this.requestComponentUpdate("block");
     }
 
@@ -310,6 +313,12 @@ class SfViewFlow extends Surface {
      */
     settle(params = {}) {
         if (this.mode !== "edit") return refused("view");
+        // Nothing is asked here now, and a Send of the block before was left
+        // without its answer: this is that answer, late.
+        if (this._late && !(this.state === "pending" && this._pressed !== null)) {
+            this._late -= 1;
+            return refused("unknown-answer");
+        }
         const result = params && typeof params === "object" && "result" in params && Object.keys(params).length === 1 ? params.result : params;
         const read = readSettle(result, {accepted: this._answer !== false});
         const focusWasInside = this.contains(this.ownerDocument.activeElement);

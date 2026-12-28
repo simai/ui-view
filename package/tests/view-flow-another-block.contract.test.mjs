@@ -55,6 +55,20 @@ test('what was typed for one block is not the answer to the next', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(one.said)), [['answer', {id: 'trip-2', accepted: true, values: {city: 'Sochi'}}]]);
 });
 
+test('the answer that comes late to the block before is not the answer to this one', () => {
+  const one = block();
+  one.answer({accepted: true});
+  one.setAttribute('block-id', 'trip-2');
+  one.fields = TRIP('Sochi');
+  one.changeField(one.fields[0], 'Adler');
+  assert.equal(one.settle({answer: 'applied', values: {city: 'Kazan'}}), 'unknown-answer');
+  assert.deepEqual([one.state, {...one.values}], ['open', {city: 'Adler'}]);
+  // Its own Send is answered as any.
+  one.answer({accepted: true});
+  assert.equal(one.settle({answer: 'applied'}), 'applied');
+  assert.deepEqual([one.state, one.shownValue(one.fields[0])], ['accepted', 'Adler']);
+});
+
 test('its errors, its sentence, its answer and its controls go too', () => {
   const one = block();
   one.reportFieldError({key: 'city'}, 'Not a town');

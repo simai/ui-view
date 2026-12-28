@@ -2129,6 +2129,15 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.5.2",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A stream that gives the same element another block-id.",
+      "summary": "settle() that comes after another block-id, for a Send of the block before, is refused (unknown-answer) and changes nothing while nothing is sent here. index.js _leaveBlock, settle. Limit: settle() names no block, so with a Send of both blocks unanswered the first answer is taken for the present one. Contract test view-flow-another-block.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.5.1",
       "recorded_on": "2026-12-28",
       "change": "patch",
