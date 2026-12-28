@@ -1346,6 +1346,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.12",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A page that writes record-id while a person types in a field: the field, taken off the page, could say its value once more, and it became an unsaved entry of the next record; in a card open all at once «Сохранить» wrote it there. The value now goes with its record, as does one written while the card is off the page, and one said later by a control already gone.",
+      "summary": "index.js attributeChangedCallback, onConnected, _dropEntries, entrySeat, changeField, reportFieldError, startFieldUpload, _readView; js/templates/default.js forEntries; docs.md. No new text keys. Contract test property-view-late-value.",
+      "evidence": "control/evidence/2026-12-28-view-late-value/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.11",
       "recorded_on": "2026-12-28",
       "change": "patch",

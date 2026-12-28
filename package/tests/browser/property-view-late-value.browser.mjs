@@ -1,0 +1,172 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// Build output root is required: the free output with the set laid into
+// smart/smart (scripts/run-browser-probes.mjs makes it).
+//
+// A field typed in while the page turns the card to another record (sf-view-
+// properties 1.47.12). Real typing; the focus stays in the field as the page writes
+// record-id. r1 to r2, and r1 to r2 to r1; a host that answers at once and one that
+// answers after 80 ms; 1440 and 390 (touch), each three times (LATE_LOADS).
+// 1. edit: a card open all at once. «Сохранить» is pressed on the record opened.
+//    What has to hold: the field shows that record's own value and the host gets
+//    nothing typed before; then a text typed here is saved here, once.
+// 2. group: a group being edited. A view is chosen in the picker after. What has to
+//    hold: it opens, with no question and nothing sent.
+// 3. away: as 1, but the card is taken off the page, given the record and put back.
+// Whether a browser says the value of a field taken off the page is what the probe
+// finds out on a build before 1.47.12. NOT RUN YET.
+import {resolve, join, extname, sep} from 'node:path';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {chromium} from 'playwright';
+
+if (!process.argv[2]) throw new Error('Build output root is required');
+const out = resolve(process.argv[2]);
+const mounts = [['/distr/core/', join(out, 'core', 'core')], ['/distr/rule/', join(out, 'core', 'rule')],
+  ['/distr/component/', join(out, 'component', 'component')], ['/distr/utility/', join(out, 'utility', 'utility')],
+  ['/distr/smart/', join(out, 'smart', 'smart')]];
+const TYPES = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml', '.html': 'text/html', '.png': 'image/png'};
+const file = (path) => {
+  for (const [prefix, root] of mounts) {
+    if (!path.startsWith(prefix)) continue;
+    const target = resolve(root, path.slice(prefix.length));
+    if (target.startsWith(root + sep) && existsSync(target) && statSync(target).isFile()) return target;
+  }
+  return null;
+};
+
+const PAGE = (mode, fast) => `<!doctype html>
+<html lang="ru" class="theme-light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/distr/core/css/core.css">
+<script>
+window.sfPath = '/distr/'; window.sfSmartPath = '/distr/';
+window.SF_BOOT_CONFIG = {cacheVersion: 'late', pluginListVersion: 'late', preloader: {enabled: false}, packages: {view: {base: '/distr/smart/'}}};
+</script>
+<script src="/distr/core/lang/ru.js"></script>
+<script src="/distr/core/js/core.js"></script>
+<style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
+</head><body><main id="root"><sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${mode}" record-id="r1"></sf-view-properties></main>
+<script>
+(function(){
+  var values={r1:'Адрес r1',r2:'Адрес r2'};var profile='full';
+  window.__saves=[];window.__views=[];
+  var record=function(id){return {record_id:id,collection:'orders',revision:id+'-1',label:'Заказ '+id,title:'Заказ '+id,actions:['record.edit'],
+    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[{key:'address',label:'Адрес',propertyType:'string',value:values[id]}]}]}],
+    view:{editable:[],layers:{},profile:profile,profiles:[{id:'full',label:'Полный',shared:true},{id:'short',label:'Краткий',shared:true}]}}};
+  var said=function(intent,p){
+    if(intent==='view.profile'){window.__views.push(p.profile);profile=p.profile}
+    if(/save|create/.test(intent)){window.__saves.push({intent:intent,record:p.record_id,values:p.values});for(var k in p.values)values[p.record_id]=p.values[k]}
+    return {answer:'applied',record:record(p.record_id),revision:p.record_id+'-1'}};
+  var card=document.getElementById('c');
+  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:[],
+    raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
+      return ${fast} ? Promise.resolve(said(intent,p)) : new Promise(function(done){setTimeout(function(){done(said(intent,p))},80)})}})});
+})();
+</script></body></html>`;
+
+const browser = await chromium.launch({headless: true, ignoreDefaultArgs: ['--hide-scrollbars']});
+const failures = [];
+const results = [];
+const LOADS = Number(process.env.LATE_LOADS) || 3;
+const TYPED = 'Набрано в r1';
+const state = (page) => page.evaluate(() => {
+  const card = document.getElementById('c');
+  const drawn = (node) => node.getClientRects().length > 0;
+  return {record: card.recordId, state: card.getAttribute('data-state'), unsaved: card.unsavedFields, changed: Object.fromEntries(card.changed),
+    ask: [...document.querySelectorAll('[data-switching], [data-leaving]')].some(drawn), view: card.viewProfile, views: window.__views, saves: window.__saves,
+    value: [...card.querySelectorAll('[data-field="address"] :is(input, textarea)')].find(drawn)?.value ?? null, text: card.innerText};
+});
+
+try {
+  for (let load = 1; load <= LOADS; load += 1) for (const width of [1440, 390]) for (const fast of [false, true]) for (const way of [['r2'], ['r2', 'r1']]) for (const scene of ['edit', 'group', 'away']) {
+    const phone = width < 768;
+    const entry = {scene, way: `r1 ${way.join(' ')}`, fast, width, load};
+    const last = way.at(-1);
+    const want = (cond, text, got) => { if (!cond) failures.push({...entry, said: text, got}); };
+    const context = await browser.newContext({viewport: {width, height: phone ? 844 : 900}, hasTouch: phone, isMobile: phone});
+    await context.route('http://probe.test/**', (route) => {
+      const path = decodeURIComponent(new URL(route.request().url()).pathname);
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(scene === 'group' ? 'auto' : 'edit', fast)});
+      const target = file(path);
+      if (!target) return route.fulfill({status: 404, body: ''});
+      const type = TYPES[extname(target)] ?? 'application/octet-stream';
+      return route.fulfill({status: 200, contentType: /^(text|application\/json)/u.test(type) ? `${type}; charset=utf-8` : type, body: readFileSync(target)});
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+    page.on('console', (message) => { if (['error', 'warning'].includes(message.type())) errors.push(`${message.type()}: ${message.text().slice(0, 200)}`); });
+    const shown = (locator) => locator.filter({visible: true}).first();
+    const press = async (locator) => {
+      const one = shown(locator);
+      await one.waitFor({state: 'visible', timeout: 8000});
+      if (phone) await one.tap(); else await one.click();
+    };
+    const input = page.locator('#c [data-field="address"] :is(input, textarea), #c [data-group="delivery"] :is(input, textarea)');
+    const write = async (text) => {
+      await press(input);
+      await shown(input).evaluate((node) => node.select());
+      await page.keyboard.type(text);
+    };
+    try {
+      await page.goto('http://probe.test/');
+      await page.waitForFunction(() => customElements.get('sf-input') && document.getElementById('c')?.record, null, {timeout: 15000});
+      await page.waitForTimeout(1000);
+      if (scene === 'group') await press(page.locator('#c [data-group="delivery"] [data-action="edit"]'));
+      await write(TYPED);
+      const focused = await page.evaluate(() => {
+        let active = document.activeElement;
+        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+        return active?.value ?? null;
+      });
+      want(focused === TYPED, 'the focus stands in the field typed in', focused);
+      for (const id of way) {
+        await page.evaluate(({id, away}) => {
+          const card = document.getElementById('c');
+          const root = card.parentNode;
+          if (away) card.remove();
+          card.setAttribute('record-id', id);
+          if (away) root.append(card);
+        }, {id, away: scene === 'away'});
+        // Each record is drawn before the next one is opened.
+        await page.waitForFunction((one) => { const card = document.getElementById('c'); return card.getAttribute('data-state') === 'ready' && card.record?.record_id === one; }, id, {timeout: 8000});
+        await page.waitForTimeout(300);
+      }
+      let got = await state(page);
+      want(got.record === last && got.unsaved === 0 && Object.keys(got.changed).length === 0, 'no unsaved entry in the record opened', got);
+      if (scene === 'group') {
+        want(!got.text.includes(TYPED), 'what was typed is not read there', got);
+        await press(page.locator('#c sf-profile-picker[data-action="view-profile"] button'));
+        await press(page.getByText('Краткий', {exact: true}));
+        await page.waitForFunction(() => document.getElementById('c').viewProfile === 'short', null, {timeout: 3000}).catch(() => null);
+        await page.waitForTimeout(300);
+        got = await state(page);
+        want(got.view === 'short' && got.views.join() === 'short' && !got.ask, 'the view chosen opens with no question', got);
+        want(got.saves.length === 0, 'nothing is sent', got);
+      } else {
+        want(got.value === `Адрес ${last}`, 'the field shows the value of the record opened', got);
+        const save = page.locator('#c [data-action="save"]');
+        await press(save);
+        await page.waitForTimeout(500);
+        got = await state(page);
+        want(got.saves.length === 0, 'the host gets nothing typed before', got);
+        await write('Набрано здесь');
+        const before = got.saves.length;
+        await press(save);
+        await page.waitForTimeout(500);
+        got = await state(page);
+        const sent = got.saves.slice(before);
+        want(sent.length === 1 && sent[0].record === last && sent[0].values?.address === 'Набрано здесь', 'what is typed here is saved here, once', got);
+      }
+      want(errors.length === 0, 'console not clean', errors);
+    } catch (error) {
+      failures.push({...entry, said: `probe error: ${error.message.split('\n')[0]}`, errors, got: await state(page).catch(() => null)});
+    }
+    results.push(entry);
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+console.log(JSON.stringify({scenes: results.length, failed: failures.length, failures}, null, 1));
+if (failures.length || results.length !== LOADS * 24) process.exitCode = 1;

@@ -5,6 +5,12 @@ import {renderViewField, renderEditField} from '../../../view-common/field-rende
 import {renderFieldValue} from '../field-value.js';
 import {fieldError} from '../field-error.js';
 
+// The field as its control is given it: with the entries it was drawn for. What
+// the control says once they are let go of is written nowhere (index.js, entrySeat).
+function forEntries(context, field) {
+    return {...field, entrySeat: context.entrySeat};
+}
+
 // The arrangement, drawn in the component's own light DOM. Not in a shadow root:
 // the field controls are Smart elements whose stylesheets are document-level, and
 // a document stylesheet does not cross a shadow boundary. sf-view slots its
@@ -427,7 +433,7 @@ function renderEditRow(context, field) {
                                          label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>`
                     : nothing}</div>
             <div class="sf-list-description-value">
-                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, field, true, {disabled})}</div>
+                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, forEntries(context, field), true, {disabled})}</div>
                 ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
             </div>
         </div>
@@ -473,7 +479,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                  }
              }}>
             <span class="sf-property-view-quick-label">${label}</span>
-            ${open ? renderFieldValue(context, field, true) : nothing}
+            ${open ? renderFieldValue(context, forEntries(context, field), true) : nothing}
             ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
             ${conflict ? html`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : nothing}
             ${open && context.confirmation ? html`<sf-confirm
@@ -552,7 +558,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                         : nothing}
             </div>
             ${editing || context.configuring || field.readonly === true || !context.mayEdit || context.openAll
-                    ? html`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, field, editing, {disabled})}</div>`
+                    ? html`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, forEntries(context, field), editing, {disabled})}</div>`
                     : html`
                         <button
                                 type="button"
@@ -573,7 +579,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                                     context.component.editGroup(sectionKey, groupKey);
                                 }}
                         >
-                            ${renderFieldValue(context, field, editing)}
+                            ${renderFieldValue(context, forEntries(context, field), editing)}
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
@@ -801,7 +807,7 @@ function renderGroup(context, section, group) {
                                  return;
                              }
                              const at = context.component.fieldAt(event.detail?.key);
-                             if (at) context.component.changeField(at.field, event.detail?.value);
+                             if (at) context.component.changeField(forEntries(context, at.field), event.detail?.value);
                          }}
                 ></sf-form>
                 ${context.switchAsk ? renderSwitchAsk(context) : nothing}

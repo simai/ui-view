@@ -865,6 +865,11 @@ What goes out after the wait is what was pressed, for the record it was pressed 
 the page turned `mode` meanwhile; a group goes alone, and what was entered elsewhere in the
 form stays (since 1.47.11).
 
+A page that writes `record-id` itself is not asked about unsaved entries: they go with the
+record they were typed for, and nothing of them reaches the next one (since 1.47.12). That
+holds for the field with the focus, for a card whose `record-id` is written while it is off
+the page, and for a value a control says later (a file chosen in the system's window).
+
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
 A view changed by the page is not asked about: `selectViewProfile(id)` ends the edit of the

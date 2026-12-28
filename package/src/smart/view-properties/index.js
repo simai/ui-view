@@ -513,6 +513,11 @@ class SfPropertyView extends PropertyViewElement {
         // cannot overwrite a field somebody else saved meanwhile.
         this.editing = null;
         this.changed = new Map();
+        // Which entries a drawn control writes for: its field carries the number
+        // (forEntries in the template), another one once they are let go of. What a
+        // control says after that (a file or a colour chosen in a window of the
+        // system's, a value on a timer) is of no record here and is written nowhere.
+        this.entrySeat = 0;
         this.errors = new Map();
         // What is wrong with an entry a field control reports it cannot write
         // yet (inputErrors). The view's own, so a host's refusal does not
@@ -2464,12 +2469,23 @@ class SfPropertyView extends PropertyViewElement {
 
     attributeChangedCallback(name, previous, next) {
         super.attributeChangedCallback?.(name, previous, next);
-        if (previous === next || !this.isConnected) return;
+        if (previous === next) return;
+        // Off the page nothing is read, so the entries of the record are let go
+        // of when the card is put back (onConnected).
+        if (!this.isConnected) {
+            if (name === "record-id" && this.record) this._recordMoved = true;
+            return;
+        }
         // Without a port there is nothing to read: the view stays loading and
         // the port, when it comes, reads the record (setHostPort). Read here,
         // a record-id the page printed failed at once with «port not
         // connected» while the element upgraded, before it asked for a port.
-        if (name === "record-id" && this.hostPort) this.load("record-id-changed");
+        // The field typed in says its value first, for the record it belongs to:
+        // said once it is taken off the page, it became an entry of the next one.
+        if (name === "record-id" && this.hostPort) {
+            this._commitTyping();
+            this.load("record-id-changed");
+        }
         if (name === "hidden" || name === "open" || name === "full") this.syncPanelOpen();
         // The section a host opens the card on, written after it drew: the
         // card turns to it when the record has it (and says nothing back:
@@ -2848,8 +2864,9 @@ class SfPropertyView extends PropertyViewElement {
         // A view placed before it is told its record (an assembly binds
         // record-id after it places the part) asks the host nothing yet: the
         // record-id it is given reads it (attributeChangedCallback).
-        if (this.hostPort && (this.recordId || this.mode === "create")) this.load("connected");
+        if (this.hostPort && (this.recordId || this.mode === "create")) this.load(this._recordMoved ? "record-id-changed" : "connected");
         else if (!this.hostPort) this._requestHostPort();
+        this._recordMoved = false;
     }
 
     // The shared convention for a component that takes a host port: ask for one
@@ -3261,6 +3278,7 @@ class SfPropertyView extends PropertyViewElement {
         this.quick = null;
         this.editAll = false;
         this.formEdit = null;
+        this.entrySeat += 1;
         this.changed.clear();
         this._clearInputs();
         this.errors.clear();
@@ -3590,6 +3608,7 @@ class SfPropertyView extends PropertyViewElement {
         return this.createTemplateContext({
             ...props,
             component: this,
+            entrySeat: this.entrySeat,
             hostPort: this.hostPort,
             viewHost: this.viewHost,
             size: this.size,
@@ -4183,6 +4202,7 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     async startFieldUpload(field, items) {
+        if (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return null;
         const key = String(field.key ?? "");
         const chosen = Array.isArray(items) ? items : [];
         if (!chosen.length) return null;
@@ -4809,6 +4829,7 @@ class SfPropertyView extends PropertyViewElement {
     // write-only field (a password), and a save must carry nothing for it --
     // not an empty value that would clear what the host keeps.
     changeField(field, value) {
+        if (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return this;
         const key = String(field.key ?? "");
         // Back to what the record holds is no change. A control is drawn with
         // the change it made, so it compares a later entry with that and not
@@ -4857,6 +4878,7 @@ class SfPropertyView extends PropertyViewElement {
     // field completed does not release another still incomplete. What was typed
     // is the change itself (the set writes the text as shown) and is kept.
     reportFieldError(field, message) {
+        if (field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
         const before = this.inputErrors.get(key);
@@ -5994,7 +6016,7 @@ class SfPropertyView extends PropertyViewElement {
         this.view = answer.record?.view ?? this.view;
         // A whole form arranged is open again after: a file that came meanwhile
         // stays. So does what was entered since the person was asked.
-        if (asked) this._commitTyping();
+        this._commitTyping();
         if (asked && this.unsavedFields) {
             if (this.formEdit) {
                 this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
