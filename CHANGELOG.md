@@ -26,6 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.4: a change of the columns not saved yet is never sent to the host of another
+  list set by `setHostPort` alone; the person is told that it was not saved. A new host object for
+  the same list keeps the change and saves it.
 - `sf-view` 1.57.3, `sf-view-table` 1.46.17, `sf-view-board` 1.6.2, `sf-view-calendar` 1.4.3:
   another list under the view closes the windows where a filter or a view is named, and a row, a
   card or an event held at that moment moves nowhere.

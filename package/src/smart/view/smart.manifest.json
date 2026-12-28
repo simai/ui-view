@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.3",
+  "version": "1.57.4",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2442,6 +2442,13 @@
         "changes": [
           "Another list under the view closes the head's windows (a filter or a view being named, the conditions of a field, the phone sheet) and its menus, whose late choice is dropped, and takes «Вернуть» of the filter away. js/head.js _leaveList. Nothing to change in a page. Contract test view-another-list."
         ]
+      },
+      {
+        "from": "1.57.3",
+        "to": "1.57.4",
+        "changes": [
+          "Another list set by setHostPort alone drops the column settings, their revision and a waiting save of the list before, as another port-group did; the person is told (view-changed). The same list by a new host object keeps the change and saves it. index.js _leaveColumns, setHostPort, _askPortAgain. Nothing to change in a page. Contract test view-columns-per-view."
+        ]
       }
     ]
   },
@@ -2451,7 +2458,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "af52454193054ec14cee93a6ebfea0cf34c51b034c131280849e69dddc51cc11"
+        "sha256": "59cdbb37e3912d24792dccde86412b15d35d1412bc05882d55812b1aaf1b99e3"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

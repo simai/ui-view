@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.4",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list by setHostPort with a change of the columns still being saved.",
+      "summary": "Another list set by setHostPort alone drops the column settings, their revision and a waiting save of the list before, as another port-group did; the person is told (view-changed). The same list by a new host object keeps the change and saves it. index.js _leaveColumns, setHostPort, _askPortAgain. Nothing to change in a page. Contract test view-columns-per-view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.3",
       "recorded_on": "2026-12-28",
       "change": "patch",

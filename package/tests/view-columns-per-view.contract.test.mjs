@@ -463,9 +463,16 @@ for (const [name, options, tab] of [['answers with the columns', {}, false], ['i
   });
 }
 
-// port-owner, port-record or port-group changed on a live list (_askPortAgain, desk F1).
-for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one more waiting', ['a', 'b'], false], ['one more waiting and a view asked for', ['a', 'b'], true]]) {
-  test(`F1: another port, ${name}: nothing of the old list goes to it, and its columns are drawn`, async () => {
+// port-owner, port-record or port-group changed on a live list (_askPortAgain, desk F1),
+// and a host set for another list alone (sf-view 1.57.4): by its collection, or, where the
+// page names none, by the host object.
+const LEAVES = {
+  'another group': (host) => host._askPortAgain(),
+  'another collection': (host) => host.setAttribute('collection', 'products'),
+  'a list with no name': () => {},
+};
+for (const [how, leave] of Object.entries(LEAVES)) for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one more waiting', ['a', 'b'], false], ['one more waiting and a view asked for', ['a', 'b'], true]]) {
+  test(`F1: ${how}, ${name}: nothing of the old list goes to it, and its columns are drawn`, async () => {
     const page = await open();
     page.hold('settings.save_personal');
     for (const key of edits) await page.edit(key, {visible: false});
@@ -474,7 +481,7 @@ for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one
     const got = [];
     let layer = {revision: 1, columns: {c: {visible: false}}};
     const data = () => ({columns: KEYS.map((key) => ({key})), column_settings: {layers: {personal: copy(layer)}, target: {kind: 'personal', key: null, revision: layer.revision}}});
-    page.host._askPortAgain();
+    leave(page.host);
     page.host.setHostPort({version: '1.18.0', capabilities: ['personal-column-settings', 'saved-views'], raise: async (intent, payload) => {
       if (intent !== 'query.change') got.push(intent);
       if (intent === 'settings.save_personal') layer = {revision: layer.revision + 1, columns: copy(payload.columnSettings)};
@@ -492,6 +499,43 @@ for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one
     assert.deepEqual(layer, {revision: 2, columns: {c: {visible: false}, b: {width: '90px'}}});
   });
 }
+
+test('F1: a change made while the other list is on its way goes to neither', async () => {
+  const page = await open();
+  const got = [];
+  let land;
+  page.host.setAttribute('collection', 'products');
+  page.host.setHostPort({version: '1.18.0', capabilities: ['personal-column-settings'], raise: (intent, payload) => {
+    got.push(intent);
+    return new Promise((next) => { land = () => next({answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: []}, columns: KEYS.map((key) => ({key})),
+      column_settings: {layers: {personal: {revision: 1, columns: {c: {visible: false}}}}, target: {kind: 'personal', key: null, revision: 1}}}}); });
+  }});
+  await page.edit('a', {visible: false});
+  land();
+  await settle();
+  assert.deepEqual([got, page.sent, page.hidden()], [['query.change'], [], 'c']);
+});
+
+test('F1: the same list by a new host object keeps the change that waits, and saves it', async () => {
+  const page = await open();
+  page.host.setAttribute('collection', 'orders');
+  page.host.setHostPort({...page.host.hostPort});
+  await settle();
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  await page.edit('b', {visible: false});
+  const renewed = [];
+  const {raise} = page.host.hostPort;
+  page.host.setHostPort({...page.host.hostPort, raise: (intent, payload) => { renewed.push(intent); return raise(intent, payload); }});
+  await settle();
+  assert.equal(page.hidden(), 'a,b');
+  page.hold(null);
+  await page.release();
+  await settle();
+  assert.deepEqual(page.layers[''].columns, {a: {visible: false}, b: {visible: false}});
+  assert.equal(renewed.filter((intent) => intent === 'settings.save_personal').length, 1);
+  assert.deepEqual([page.hidden(), page.said], ['a,b', []]);
+});
 
 for (const [name, kept, own, port] of [
   ['with a browser record', {v: 1, columnSettings: {b: {visible: false}}, widths: {c: '88px'}}, {a: {}, b: {visible: false}, c: {width: '88px'}}, {}],

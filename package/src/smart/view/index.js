@@ -2775,13 +2775,7 @@ class SfDataView extends DataViewElement {
         this._openedFilter = null;
         this.hostPort = null;
         this._seenRecords = null;
-        // The columns, their revision and a save still waiting are the old
-        // list's: none of it goes to the new port, nor holds its answer back.
-        this._columnScope.gone = true;
-        this._columnScope = {writes: 0, sending: false, next: null, idle: null};
-        this.columnSettings = null;
-        this._columnLayer = null;
-        this._columnLayerGiven = null;
+        this._leaveColumns();
         this._portRequested = false;
         const query = {...this.query, ...copy(HISTORY_EMPTY)};
         delete query.filters_chosen;
@@ -3144,6 +3138,17 @@ class SfDataView extends DataViewElement {
         this._head.render();
     }
 
+    // The columns, their revision and a save still waiting are the old list's:
+    // none of it goes to another port, nor holds its answer back. The person
+    // whose change was waiting is told (_columnsLeft).
+    _leaveColumns() {
+        this._columnScope.gone = true;
+        this._columnScope = {writes: 0, sending: false, next: null, idle: null};
+        this.columnSettings = null;
+        this._columnLayer = null;
+        this._columnLayerGiven = null;
+    }
+
     // What names the list: the host's collection, and the owner, record and group
     // a list inside a card was asked for. Empty where the page names none.
     _listName() {
@@ -3182,6 +3187,7 @@ class SfDataView extends DataViewElement {
         const name = this._listName();
         if (this.hostPort && (name ? name !== this._namedList : this.hostPort !== host || this._namedList)) {
             this._leaveList();
+            this._leaveColumns();
             this.epoch += 1;
         }
         this._namedList = name;
