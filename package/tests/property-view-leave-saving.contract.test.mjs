@@ -28,7 +28,7 @@ const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm
   'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept)',
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
-  'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_reasonAlone()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
+  'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
   '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)', '_leaveFor(id, go)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
 ${HEADS.filter(has).map(method).join('\n')}
@@ -59,7 +59,7 @@ function card(form) {
     },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') { this._dropEntries(); this.leaveAsk = null; } },
     _askFields() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
-    _resetReason() {}, _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
+    _resetReason() {}, _reasonValue: () => '', _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     _formEditOf: () => null, _keepFormEntries() {}, _focusSaveOfEdit() {}, _emitStep(direction) { this.steps.push(direction); return {outcome: 'applied'}; }, _quickPopover: () => null,
     hostPort: {version: '1.24.0', raise(intent, payload) {

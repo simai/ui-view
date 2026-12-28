@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.8",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A reason of the change typed with no field changed is not asked about any more (1.47.6): there is nothing to save. It is kept and stands in the next edit of the same record, after the arranging, another group or another view, until it is saved or cancelled. Closing the card or another record drops it. A value edited in its own window never sends it.",
+      "summary": "index.js _holdReason, _takeReason in editGroup, chooseMenuItem, saveGroup, _enterConfiguring, _readView, endQuick, syncPanelOpen, _dropEntries; _reasonAlone removed; docs.md. No new text keys. Contract test property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.7",
       "recorded_on": "2026-12-28",
       "change": "patch",

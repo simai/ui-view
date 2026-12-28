@@ -539,6 +539,7 @@ class SfPropertyView extends PropertyViewElement {
         this.changeReason = null;
         this.reasonOpen = false;
         this.reasonText = "";
+        this._reasonHeld = "";
         this.reasonError = "";
         // Candidate records for a reference field, per field: the page the host
         // last answered with and the search it was answered for. Held for
@@ -1170,6 +1171,7 @@ class SfPropertyView extends PropertyViewElement {
     syncPanelOpen() {
         // The host closed it itself: nothing waits to be left.
         if (!this.panelOpen) this.leaving = null;
+        if (this.panel && !this.panelOpen) this._reasonHeld = "";
         this.requestComponentUpdate("panel-open");
     }
 
@@ -2414,6 +2416,7 @@ class SfPropertyView extends PropertyViewElement {
             this.quick = null;
             this.editing = null;
             this.formEdit = null;
+            this._takeReason();
             this.editAll = true;
             this.requestComponentUpdate("editing");
             return true;
@@ -3058,6 +3061,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!this.quick || (key !== null && this.quick.key !== key)) return false;
         this._releaseSave();
         this.quick = null;
+        this._resetReason();
         this.changed.clear();
         this._clearInputs();
         this.errors.clear();
@@ -3204,14 +3208,6 @@ class SfPropertyView extends PropertyViewElement {
         if (!ask) return null;
         const said = answer === true ? "discard" : answer === false ? "stay" : String(answer ?? "stay");
         if (said === "save") {
-            if (!this._laterFields() && this._reasonAlone()) {
-                // A reason goes with a change and there is none: it stays, and
-                // the card says so beside Save.
-                this.conflict = pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this);
-                this.requestComponentUpdate("conflict");
-                this._focusSaveAgain();
-                return null;
-            }
             const releases = this.saveKeys.releases;
             this.leaving = ask;
             this._leaveAt = Date.now();
@@ -3264,6 +3260,7 @@ class SfPropertyView extends PropertyViewElement {
         this.conflict = null;
         this.confirmation = null;
         this._resetReason();
+        this._reasonHeld = "";
         this.requestComponentUpdate("editing");
     }
 
@@ -3321,12 +3318,6 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     // «Сохранить изменения?» on closing and on a step.
-    // A reason typed with no field changed, in an edit that ends when the view is
-    // arranged or another one chosen. A whole form is open again after, and keeps it.
-    _reasonAlone() {
-        return Boolean((this.editing || this.editAll) && !this._saveOnItsWay() && this.reasonOffered && this._reasonValue());
-    }
-
     _askLeave(ask) {
         this.leaving = null;
         this.leaveAsk = ask;
@@ -4843,15 +4834,17 @@ class SfPropertyView extends PropertyViewElement {
         if ((other || this.quick) && this._holdLeave({kind: "switch", ...target})) return this;
         this._releaseSave();
         this.switchAsk = null;
+        if (this.quick) this._resetReason();
         this.quick = null;
         this.editing = {section: String(section), group: String(group)};
         // sf-form draws the group when it draws every field (C182, VP-19);
         // its fields and saved value are kept for the whole edit.
-        this._resetReason();
+        this._takeReason();
         this.formEdit = this._formEditOf(section, group);
         this._focusFieldAfterRender = focus === null || focus === undefined ? null : String(focus);
         this.changed.clear();
         this._clearInputs();
+        this._keepFormEntries();
         this.errors.clear();
         this.conflict = null;
         this.confirmation = null;
@@ -5277,6 +5270,7 @@ class SfPropertyView extends PropertyViewElement {
         // disabled, C182 (7)).
         if (this.changed.size === 0) {
             if (this.quick) return this.saveQuick();
+            this._holdReason();
             this.formEdit = null;
             this.editing = null;
             this.errors.clear();
@@ -5623,6 +5617,20 @@ class SfPropertyView extends PropertyViewElement {
         this.formEdit = {...form, fields: [...form.fields, this._reasonFieldDescriptor()], value};
     }
 
+    // A reason typed with no field changed is of no edit: it is held over the
+    // edit's end and stands in the next edit of this record (since 1.47.8).
+    _holdReason() {
+        if (this._reasonValue()) this._reasonHeld = this.reasonText;
+        this._resetReason();
+        return this._reasonHeld;
+    }
+
+    _takeReason() {
+        this.reasonText = this._holdReason();
+        this.reasonOpen = Boolean(this.reasonText);
+        this._reasonHeld = "";
+    }
+
     _resetReason() {
         this.reasonOpen = false;
         this.reasonText = "";
@@ -5838,7 +5846,7 @@ class SfPropertyView extends PropertyViewElement {
         if (wanted === this.viewProfile || !this.viewProfiles.some((profile) => profile.id === wanted)) return null;
         this._commitFocusedEntry();
         const way = {kind: "view", id: wanted};
-        if (this._laterFields() || this._reasonAlone()) return this._askLeave(way);
+        if (this._laterFields()) return this._askLeave(way);
         return this._holdLeave(way) ?? this._readView(wanted, {asked: true});
     }
 
@@ -5870,12 +5878,13 @@ class SfPropertyView extends PropertyViewElement {
         // A whole form arranged is open again after: a file that came meanwhile
         // stays. So does what was entered since the person was asked.
         if (asked) this._commitTyping();
-        if (asked && (this.unsavedFields || this._reasonAlone())) {
+        if (asked && this.unsavedFields) {
             if (this.formEdit) {
                 this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
                 this._keepFormEntries();
             }
         } else if (!(this.configuring && this.openAll)) {
+            if (this.editing) this[asked ? "_holdReason" : "_resetReason"]();
             this.editing = null;
             this.changed.clear();
             this._clearInputs();
@@ -6004,7 +6013,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!this.configuring) {
             this._commitFocusedEntry();
             const way = {kind: "configure", then};
-            if (this._laterFields() || this._reasonAlone()) {
+            if (this._laterFields()) {
                 this._askLeave(way);
                 return false;
             }
@@ -6037,7 +6046,11 @@ class SfPropertyView extends PropertyViewElement {
             const {reasonOpen, reasonText, reasonError} = this;
             this._dropEntries();
             Object.assign(this, {reasonOpen, reasonText, reasonError});
-        } else this.cancelEdit();
+        } else {
+            const reason = this._holdReason();
+            this.cancelEdit();
+            this._reasonHeld = reason;
+        }
         this.requestComponentUpdate("configuring");
         // Arranging shows every group; those not read yet are read now.
         this._readShownGroups("started");

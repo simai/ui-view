@@ -24,7 +24,7 @@ const method = (head) => {
 };
 const raiseSave = ['_raiseSave(intent, payload, options)', 'async _raiseSave(intent, payload, options)'].find(has);
 const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
-  '_saveOnItsWay()', '_laterFields()', '_reasonAlone()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
+  '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_reasonValue()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
     'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_cancelled(answer)', '_saveUnanswered(answer)',

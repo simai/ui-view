@@ -259,57 +259,74 @@ for (const mode of ['edit', 'create']) for (const leave of ['commitConfiguringVi
   });
 }
 
-// A reason typed with no field changed (1.47.6): the group's edit, or «Изменить всё», ends with the arranging.
+// A reason typed with no field changed (1.47.8): nothing to save and nothing asked; it stands in the next edit of
+// this record, until that is saved or cancelled.
+const WHY = 'Asked by the client';
 const reasoned = (form) => {
   const one = card();
   one.hostPort.capabilities = ['change-reason'];
-  if (form === 'all') { one.cancelEdit(); one.chooseMenuItem('edit-all'); }
+  one.formDraws = () => true;
+  if (form === 'all') { one.cancelEdit(); one.chooseMenuItem('edit-all'); } else one.editGroup('s', 'g');
   one.openReason();
-  one.setReason('  Asked by the client ');
+  one.setReason(WHY);
   return one;
 };
-for (const form of ['group', 'all']) {
-  test(`${form}: a reason typed alone is asked about before arranging`, async () => {
-    for (const answer of ['stay', 'discard', 'save']) {
-      const one = reasoned(form);
-      assert.equal(one.chooseMenuItem('configure'), false);
-      assert.deepEqual([one.configuring, one.leaveAsk?.kind, one.reasonText], [false, 'configure', '  Asked by the client '], 'asked');
-      await one.answerLeave(answer);
-      await settle();
-      const left = answer === 'discard';
-      assert.deepEqual([one.configuring, Boolean(one.editing || one.editAll), one.reasonText, one.sent.length], [left, !left, left ? '' : '  Asked by the client ', 0], answer);
-      // Nothing to save the reason with: said, with the words of a save not made.
-      assert.equal(Boolean(one.conflict), answer === 'save', answer);
-      if (answer !== 'save') continue;
-      type(one);
-      one.chooseMenuItem('configure');
-      one.answerLeave('save');
-      await settle();
-      assert.equal(one.sent[0].reason, 'Asked by the client');
-      one.waiting[0](applied);
-      await settle();
-      assert.deepEqual([one.configuring, one.reasonText, one.conflict], [true, '', null], 'saved with a change');
-    }
-  });
-
-  test(`${form}: no reason to ask about: blank, sent with a save on its way, or left of an edit that is closed`, async () => {
-    const blank = reasoned(form);
-    blank.setReason(' \n ');
-    assert.equal(blank.chooseMenuItem('configure'), true);
-    const sent = reasoned(form);
-    type(sent);
-    if (form === 'all') sent.saveAll(); else sent.saveGroup();
-    assert.equal(sent.chooseMenuItem('configure'), false);
-    assert.equal(sent.leaveAsk ?? null, null, 'waited for');
-    sent.waiting[0](applied);
+const reopen = (one, form) => { if (form === 'all') one.chooseMenuItem('edit-all'); else one.editGroup(form === 'other' ? 't' : 's', form === 'other' ? 'h' : 'g'); };
+const reasonOf = (one) => [one.reasonOpen, one.reasonText, ...(one.formEdit ? [Object.entries(one.formEdit.value).find(([, value]) => value === WHY) ? 'in the form' : 'not in the form'] : [])];
+for (const form of ['group', 'all']) for (const next of ['group', 'other', 'all']) {
+  const there = next === 'all' ? [true, WHY] : [true, WHY, 'in the form'];
+  test(`${form}, then ${next}: a reason typed alone is not asked about and stands in the next edit`, async () => {
+    const one = reasoned(form);
+    assert.equal(one.chooseMenuItem('configure'), true, 'arranged at once');
+    assert.deepEqual([one.leaveAsk ?? null, one.sent.length, one.conflict ?? null], [null, 0, null]);
+    await one.commitConfiguringView();
+    reopen(one, next);
+    assert.deepEqual(reasonOf(one), there);
+    // Sent with a change, once.
+    type(one);
+    if (next === 'all') one.saveAll(); else one.saveGroup();
+    assert.equal(one.sent[0].reason, WHY);
+    one.waiting[0](applied);
     await settle();
-    assert.equal(sent.configuring, true);
-    const closed = reasoned('group');
-    closed.saveGroup();
-    assert.equal(closed.editing, null);
-    assert.equal(closed.chooseMenuItem('configure'), true);
+    reopen(one, next);
+    assert.equal(one.reasonText, '', 'gone with the save');
   });
 }
+
+test('a reason typed alone goes on to another group, and through «Сохранить» with nothing changed', () => {
+  const one = reasoned('group');
+  one.editGroup('t', 'h');
+  assert.deepEqual([one.switchAsk ?? null, one.editing.group, ...reasonOf(one)], [null, 'h', true, WHY, 'in the form']);
+  one.saveGroup();
+  assert.deepEqual([one.editing, one.sent.length, one.reasonText], [null, 0, '']);
+  // A value edited in its own window has no place for the reason, and does not send it.
+  Object.defineProperty(one, 'quickEdit', {get: () => true});
+  one.startQuick('s', 'g', 'name');
+  type(one);
+  one.saveGroup();
+  assert.equal('reason' in one.sent[0], false);
+  one.endQuick();
+  one.editGroup('s', 'g');
+  assert.equal(one.reasonText, WHY);
+});
+
+test('a reason typed alone is gone after «Отменить», for another record and once the card is closed', async () => {
+  for (const [name, leave] of Object.entries({
+    cancel: (one) => { one.startConfiguringView(); one.stopConfiguringView(); one.editGroup('s', 'g'); one.cancelEdit(); },
+    dropped: async (one) => { type(one); one.startConfiguringView(); await one.answerLeave('discard'); one.stopConfiguringView(); },
+    record: (one) => { one.startConfiguringView(); one.stopConfiguringView(); one.load('record-id-changed'); },
+    closed: (one) => {
+      one.startConfiguringView(); one.stopConfiguringView();
+      Object.defineProperties(one, {panel: {get: () => true}, panelOpen: {get: () => false}});
+      one.syncPanelOpen();
+    },
+  })) {
+    const one = reasoned('group');
+    await leave(one);
+    one.editGroup('s', 'g');
+    assert.deepEqual(reasonOf(one), [false, '', 'not in the form'], name);
+  }
+});
 
 // Another view chosen by a person who may choose among the views and not arrange them (1.47.7): the picker above the
 // fields. The answer ended the edit, and what was entered went without a word.
@@ -415,23 +432,32 @@ for (const form of ['group', 'all', 'edit', 'create']) {
   });
 }
 
-test('a reason typed alone is asked about before another view too', async () => {
-  const one = chooser('group');
-  one.hostPort.capabilities = ['change-reason'];
-  one.openReason();
-  one.setReason('Asked by the client');
-  choose(one, 'b');
-  assert.deepEqual([one.leaveAsk?.kind, one.reasonText, intents(one)], ['view', 'Asked by the client', []]);
+test('a reason typed alone stands in the next edit after another view too', async () => {
+  for (const form of ['group', 'all']) {
+    const one = chooser(form);
+    one.hostPort.capabilities = ['change-reason'];
+    one.openReason();
+    one.setReason(WHY);
+    choose(one, 'b');
+    assert.deepEqual([one.leaveAsk ?? null, intents(one)], [null, ['view b']], form);
+    one.waiting[0](viewed('b'));
+    await settle();
+    if (form === 'group') { assert.equal(one.editing, null); one.editGroup('s', 'g'); }
+    assert.deepEqual([one.viewProfile, one.reasonText], ['b', WHY], form);
+  }
 });
 
 test('the view changed by the page, not by the person: as it was, nothing is asked', async () => {
   // By its script: the edit of the group ends, the entries with it.
   const script = chooser('group');
+  script.setReason(WHY);
   type(script);
   script.selectViewProfile('b');
   script.waiting[0](viewed('b'));
   await settle();
   assert.deepEqual([script.leaveAsk ?? null, script.viewProfile, script.changed.size, script.editing], [null, 'b', 0, null]);
+  script.editGroup('s', 'g');
+  assert.equal(script.reasonText, '');
   // By the answer of a read: the entries and the edit stay.
   const reading = chooser('group');
   type(reading);
@@ -440,11 +466,11 @@ test('the view changed by the page, not by the person: as it was, nothing is ask
   assert.deepEqual([reading.leaveAsk ?? null, reading.viewProfile, Object.fromEntries(reading.changed), reading.editing?.group], [null, 'b', {name: 'A'}, 'g']);
 });
 
-test('sf-view-properties 1.47.5 to 1.47.7 are patches, journalled', () => {
+test('sf-view-properties 1.47.5 to 1.47.8 are patches, journalled', () => {
   const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
   const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
   assert.equal(component.version, manifest.version);
-  for (const [from, to] of [['1.47.4', '1.47.5'], ['1.47.5', '1.47.6'], ['1.47.6', '1.47.7']]) {
+  for (const [from, to] of [['1.47.4', '1.47.5'], ['1.47.5', '1.47.6'], ['1.47.6', '1.47.7'], ['1.47.7', '1.47.8']]) {
     assert.equal(component['x-history'].find((one) => one.version === to)?.kind, 'patch');
     for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === from && one.to === to));
   }

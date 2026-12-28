@@ -115,14 +115,15 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-properties` 1.47.8: a reason of the change typed with no field changed is no longer lost
+  when the view is arranged, or another group or view is opened: it stands in the next edit of
+  the same record, until it is saved or cancelled. Nothing is asked, for there is nothing to save.
 - `sf-view-properties` 1.47.7: a person who may choose among the views of the card and not arrange
   them lost what was entered, without a word, when another view was chosen. The same
   «Сохранить изменения?» is asked, a save on its way is waited for, and what is entered before
-  the view comes stays. `selectViewProfile()` called by a page is as it was.
-- `sf-view-properties` 1.47.6: a reason of the change typed with no field changed was dropped
-  without a word when the view was arranged from a group or from «Изменить всё». The same
-  «Сохранить изменения?» is asked. There is no change to save it with, so «Сохранить» keeps the
-  edit open with the reason and says «Не удалось сохранить».
+  the view comes stays.
+  `selectViewProfile()` called by a page asks nothing, as before: it ends the edit and drops what was entered.
+- `sf-view-properties` 1.47.6: a question over a reason typed alone; taken back in 1.47.8.
 - `sf-view-properties` 1.47.5: a card open all at once (an edit, a create) had no way out of
   «Настроить вид»: neither the save nor the cancel of the arranging was drawn, and «⋯» is
   hidden meanwhile. Both are there now, the fields are shown without controls as on any card,

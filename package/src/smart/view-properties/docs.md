@@ -847,9 +847,9 @@ an applied save or the person's own «Отмена» leads into arranging.
 A card open all at once (`mode="edit"`, `mode="create"`) shows its fields without
 controls while it is arranged, and every group is open again after «Сохранить» or
 «Отменить» of the arranging (since 1.47.5; before, the arranging had no way out there).
-A reason of the change typed with no field changed is asked about too, where the edit
-ends with the arranging (a group, «Изменить всё»; since 1.47.6). There is no change to
-save it with: «Сохранить» keeps the edit open and says «Не удалось сохранить».
+A reason of the change typed with no field changed is not asked about: there is nothing to
+save. It stands in the next edit of the same record, after arranging, another group or
+another view, until it is saved or cancelled; closing the card drops it (since 1.47.8).
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
 A view changed by the page is not asked about: `selectViewProfile(id)` ends the edit of the
