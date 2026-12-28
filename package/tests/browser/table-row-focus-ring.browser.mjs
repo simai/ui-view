@@ -150,7 +150,16 @@ try {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
 
-      const idle = await measure(page);
+      // The columns come to rest first (WebKit at 390 takes 2 px off the title
+      // later than 400 ms now and then, 1.29.1 as well): what moves after this
+      // is moved by the focus.
+      let idle = await measure(page);
+      for (let calm = 0, turn = 0; calm < 2 && turn < 12; turn += 1) {
+        await page.waitForTimeout(250);
+        const next = await measure(page);
+        calm = JSON.stringify(next) === JSON.stringify(idle) ? calm + 1 : 0;
+        idle = next;
+      }
       const idleStrip = await strip(page, 'r-2');
       // A real click on the first row's title cell, beside its link (the
       // title column is pinned, so it is in the window at every width): the

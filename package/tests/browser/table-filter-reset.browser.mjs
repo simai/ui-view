@@ -64,10 +64,12 @@ await probe({ok: 'TABLE_FILTER_RESET_OK', body: BODY, scenes, steps: async ({pag
   const settle = () => page.waitForTimeout(500);
   const chips = () => page.locator('#t .sf-tag:visible').count();
   const rows = () => page.evaluate(() => (document.getElementById('t').getTableData().rows ?? []).length);
-  const hidden = () => page.evaluate(() => document.getElementById('t').getColumns().find((one) => one.key === 'owner')?.visible === false);
+  // getColumns() are the columns shown.
+  const hidden = () => page.evaluate(() => document.getElementById('t').getColumns().every((one) => one.key !== 'owner'));
   const raised = (intent) => page.evaluate((name) => window.raised.filter((one) => one.intent === name), intent);
   const asked = async () => (await raised('query.change')).length;
-  const openFields = async () => { await press(page.locator('#t .sf-table-toolbar').getByRole('button', {name: /Фильтр/u})); await box.waitFor({state: 'visible'}); await settle(); };
+  // The button says «Фильтр», or the name of the view that is open.
+  const openFields = async () => { await press(page.locator('#t .sf-table-toolbar button').filter({hasText: 'filter_list'})); await box.waitFor({state: 'visible'}); await settle(); };
   const openField = async () => { await press(page.locator('#t .sf-tag:visible')); await box.waitFor({state: 'visible'}); await settle(); };
   const field = () => box.locator('sf-checkbox input').first();
   const choose = async () => { await openFields(); if (!await field().isChecked()) await press(box.locator('sf-checkbox label')); await press(button(/^Применить/u)); await settle(); };
@@ -91,12 +93,13 @@ await probe({ok: 'TABLE_FILTER_RESET_OK', body: BODY, scenes, steps: async ({pag
       want(Object.keys(query.filters ?? {}).sort().join() === 'path,title', `${way}, then another view: the list is asked without its conditions`, query);
       want(await page.locator('#t .sf-table-toolbar').getByRole('button', {name: 'Сохранить', exact: true}).count() === 0, `${way}, then another view: it is marked as changed`);
       want((await raised('view.save')).length === 0, `${way}, then another view: a view was written`);
-      await page.reload(); await ready();
+      // Anew: the last view is kept in the browser's store and in the page's history.
+      const url = page.url(); await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await page.goto(url); await ready();
     }
     return;
   }
-  // The column goes as the column window takes it: the setting and its save.
-  await page.evaluate(() => { const table = document.getElementById('t'); table.setColumnSettings({owner: {visible: false}}); table.emitColumnSettingsChange(); });
+  // The column goes as the column window takes it: the setting, which saves itself.
+  await page.evaluate(() => { const table = document.getElementById('t'); table.setColumnSettings({owner: {visible: false}}); });
   await settle();
   want(await hidden(), 'the column is not hidden to begin with');
   const saves = (await raised('settings.save_personal')).length;
