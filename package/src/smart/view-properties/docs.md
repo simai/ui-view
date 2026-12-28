@@ -856,8 +856,12 @@ A file still on its way (`field.upload` not answered) is an unsaved entry of the
 was chosen in (since 1.47.9): the same question is asked over it, and `unsaved_fields` of
 `sf-view-properties-close` counts it. «Сохранить» and «Создать» wait for it, busy, and send
 everything together; a file that does not arrive stops the save, nothing is sent and what
-was entered stays. «Отменить» gives the wait up. The answer for another record, or for an
-edit that is over, is written nowhere. An image is sent once, as the host stored it.
+was entered stays. «Отменить» gives the wait up. Closing, another group, another view and
+the arranging pressed during the wait are taken once the save applies, as over a save
+already sent; closing or another group pressed again gives the wait up (since 1.47.10).
+The answer for another record, or for an edit that is over, is written nowhere. An image
+is sent once, as the host stored it.
+
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
 A view changed by the page is not asked about: `selectViewProfile(id)` ends the edit of the

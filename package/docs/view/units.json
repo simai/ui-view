@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.10",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. While «Сохранить» waited for a file (1.47.9), closing, another group, another view and the arranging were forgotten; they are taken once the save applies. A create whose mode the page turns during the wait still goes out as record.create.",
+      "summary": "index.js saveGroup and saveAll hold the wait for a file in _saving; _saveAllAs keeps what the save was pressed as; docs.md. No new text keys. Contract test property-view-file-on-its-way.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.9",
       "recorded_on": "2026-12-28",
       "change": "patch",

@@ -322,3 +322,79 @@ test('an image the person changed their mind about in the host leaves nothing to
   await answer(one, 0, {answer: 'refused', reason: 'cancelled'});
   assert.deepEqual([entered(one), one.unsavedFields], [{}, 0]);
 });
+
+// The ways out pressed DURING the wait (the desk's return on ui-view 83213b6a).
+const PRESSED = [...WAYS, ['group', (one) => one.editGroup('s', 'h'), (one) => one.editing?.group === 'h'], ['escape', (one) => one.closePanel('escape'), (one) => Boolean(closing(one))]];
+const during = (mode, way, press) => {
+  const one = card(mode);
+  type(one, 'name', 'A');
+  pick(one);
+  one.saveGroup();
+  press(one);
+  return one;
+};
+for (const mode of MODES) for (const [way, press, there] of PRESSED) {
+  if (way === 'group' && mode !== 'auto') continue;
+  test(`${mode}: ${way} pressed while the save waits for a file: taken once the save applies`, async () => {
+    const one = during(mode, way, press);
+    await settle();
+    assert.deepEqual([there(one), asked(one) ?? null, intents(one), one.leaving?.kind], [false, null, ['field.upload'], way === 'group' ? 'switch' : way === 'escape' ? 'close' : way]);
+    await answer(one, 0, landed());
+    assert.deepEqual([there(one), intents(one)], [false, ['field.upload', WRITE[mode]]]);
+    await answer(one, 1, done(one));
+    if (way === 'view') await answer(one, 'view.profile', viewed(one));
+    assert.deepEqual([there(one), one.unsavedFields, one.leaving], [true, 0, null]);
+  });
+
+  test(`${mode}: ${way} pressed while the save waits for a file that does not load, or for a save refused after it: the card stays`, async () => {
+    for (const refused of [false, true]) {
+      const one = during(mode, way, press);
+      await answer(one, 0, refused ? landed() : {answer: 'unavailable'});
+      if (refused) await answer(one, 1, {answer: 'refused', message: 'No'});
+      assert.deepEqual([there(one), one.leaving, one.conflict], [false, null, refused ? 'No' : 'Не удалось сохранить']);
+      assert.deepEqual([entered(one), busy(one)], [{name: 'A', ...(refused ? {doc: [FILE]} : {})}, false]);
+    }
+  });
+
+  test(`${mode}: ${way} pressed while the save waits for a file that never comes`, async () => {
+    const clock = Date.now;
+    let later = 0;
+    Date.now = () => clock() + later;
+    try {
+      const one = during(mode, way, press);
+      press(one);
+      assert.equal(there(one), false, 'a double press is one');
+      await settle();
+      later = 1000;
+      press(one);
+      await settle();
+      // Closing and another group let go when pressed again, as over a save already sent.
+      const goes = !['configure', 'view'].includes(way);
+      assert.deepEqual([there(one), busy(one)], [goes, !goes]);
+      if (!goes) one.cancelEdit();
+      assert.equal(busy(one), false, '«Отменить» is the way out of the others');
+      await answer(one, 0, landed());
+      assert.deepEqual([intents(one), one.leaving], [['field.upload'], null], 'nothing is sent later');
+    } finally { Date.now = clock; }
+  });
+}
+
+test('a create the page turns to another mode while it waits goes out as the create it was pressed as', async () => {
+  for (const turned of ['auto', 'edit']) {
+    const one = card('create');
+    type(one, 'name', 'A');
+    pick(one);
+    one.saveGroup();
+    one.setAttribute('mode', turned);
+    await answer(one, 0, landed());
+    assert.deepEqual([intents(one), one.sent[1].values, 'record_id' in one.sent[1]], [['field.upload', 'record.create'], {name: 'A', doc: [FILE]}, false]);
+    await answer(one, 1, done(one));
+    assert.deepEqual([one.recordId, one.unsavedFields, busy(one)], ['r1', 0, false]);
+  }
+  // The next save is of the mode it is pressed in.
+  const next = card('edit');
+  pick(next);
+  next.saveGroup();
+  await answer(next, 0, landed());
+  assert.equal(next.sent.at(-1).intent, 'record.save');
+});

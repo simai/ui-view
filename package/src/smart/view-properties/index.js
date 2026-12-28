@@ -559,6 +559,7 @@ class SfPropertyView extends PropertyViewElement {
         // The save that waits for them, and who is told when one is settled.
         this._filesWait = null;
         this._filesTurns = [];
+        this._pressedCreating = null;
         // How the arrangement resolved and what this person may change about it,
         // as the host stated it. Absent means the view cannot be configured, and
         // no control that would lead there is drawn.
@@ -4263,7 +4264,8 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     // A save over a file on its way waits for it and sends everything together;
-    // a file that does not arrive stops it, and what was entered stays.
+    // a file that does not arrive stops it, and what was entered stays. The
+    // caller holds the promise in _saving: a way out taken meanwhile waits for it.
     async _saveAfterFiles(save) {
         const {uploads, _filesFailed: failed} = this;
         const wait = this._filesWait = {};
@@ -4282,6 +4284,16 @@ class SfPropertyView extends PropertyViewElement {
         this.conflict ||= pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this);
         this._focusSaveAgain();
         return null;
+    }
+
+    // The save of a whole form after the wait, as what it was pressed.
+    _saveAllAs(creating, options) {
+        this._pressedCreating = creating;
+        try {
+            return this.saveAll(options);
+        } finally {
+            this._pressedCreating = null;
+        }
     }
 
     // An image that did not arrive has no «Повторить» of its own, and what is
@@ -5356,7 +5368,7 @@ class SfPropertyView extends PropertyViewElement {
         const missing = this.quick ? new Set() : this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
         this._sendImagesAgain();
-        if (this._filesComing.length) return this._checkReason() ? this._saveAfterFiles(() => this.saveGroup({confirm})) : null;
+        if (this._filesComing.length) return this._checkReason() ? (this._saving = this._saveAfterFiles(() => this.saveGroup({confirm}))) : null;
         // Nothing changed: Save leaves the group as it is (Save is never
         // disabled, C182 (7)).
         if (this.changed.size === 0) {
@@ -5460,9 +5472,11 @@ class SfPropertyView extends PropertyViewElement {
         this._askFields();
         const missing = this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
-        const creating = this.mode === "create";
+        // After a wait for a file, what it was pressed as: the page may have
+        // turned the mode meanwhile.
+        const creating = this._pressedCreating ?? this.mode === "create";
         this._sendImagesAgain();
-        if (this._filesComing.length) return creating || this._checkReason() ? this._saveAfterFiles(() => this.saveAll({confirm})) : null;
+        if (this._filesComing.length) return creating || this._checkReason() ? (this._saving = this._saveAfterFiles(() => this._saveAllAs(creating, {confirm}))) : null;
         if (!creating && this.changed.size === 0) return null;
         const values = this._savedValues();
         if (!creating && !Object.keys(values).length) return null;
