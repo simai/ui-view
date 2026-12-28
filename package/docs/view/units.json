@@ -761,6 +761,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.13",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Words only. The reference says what applyQueryResult answers: {outcome: applied}, or {outcome: refused, reason: stale} with nothing changed; it said a boolean, which the method no longer gives. A host that reads the answer as true or false takes a refusal for an applied answer: read outcome.",
+      "summary": "component.json apply-query-result: the summary, and no x-returns; docs/docs.md. Words only, index.js is as it was. Contract test composition-routing-table.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.12",
       "recorded_on": "2026-12-27",
       "change": "patch",

@@ -27,3 +27,16 @@ test('sf-view-table source declares exactly the published port manifest', async 
   assert.match(source, /static get sfPorts\(\) \{\s*return SF_TABLE_PORTS;/u);
   assert.doesNotMatch(source.split('sfPortInput(port, value, meta = {}) {')[1].split('\n    applyQueryResult(')[0], /fetch\(|XMLHttpRequest|location\.|eval\(/u);
 });
+
+// The reference said a boolean, which the method had stopped giving (1.46.13).
+test('the reference says what applyQueryResult answers', async () => {
+  const read = (path) => readFile(resolve(root, 'src/smart/view-table', path), 'utf8');
+  const [source, manifest, component] = [await read('index.js'), JSON.parse(await read('smart.manifest.json')), JSON.parse(await read('component.json'))];
+  const method = source.slice(source.indexOf('\n    applyQueryResult('), source.indexOf('\n    getQueryContext('));
+  assert.deepEqual([...method.matchAll(/return (\{[^}]*\});/gu)].map(([, answer]) => answer), ['{outcome: "refused", reason: "stale"}', '{outcome: "applied"}']);
+  const {summary, returns} = manifest.methods.applyQueryResult;
+  assert.deepEqual(returns, {type: 'object'});
+  assert.equal(component.actions['apply-query-result'].summary, summary);
+  for (const answer of ['{outcome: applied}', '{outcome: refused, reason: stale}']) assert.ok(summary.includes(answer), answer);
+  assert.match(await read('docs/docs.md'), /`\{outcome: "refused", reason: "stale"\}`/u);
+});

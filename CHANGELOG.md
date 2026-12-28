@@ -89,6 +89,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
     (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
 - `sf-view-calendar` 1.4.1: a move the host answers with the reason `cancelled` and no
   `message` puts the event back without an error; a screen reader hears «Перенос отменён».
+- `sf-view-table` 1.46.13: words only. The reference says what `applyQueryResult` answers,
+  `{outcome: "applied"}` or `{outcome: "refused", reason: "stale"}`; it said a boolean. A host
+  that reads the answer as true or false takes a refusal for an applied answer.
 - `sf-view-table` 1.46.12: with a width kept for every column and room to spare, a drag of
   one edge moved the columns beside it, for the room was shared by all of them. The last
   data column takes it now and is never narrower than its kept width, which is not written

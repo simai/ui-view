@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.12",
+  "version": "1.46.13",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -794,7 +794,7 @@
       }
     },
     "applyQueryResult": {
-      "summary": "Apply rows answering the newest pending context query. Returns false and changes nothing for a stale, repeated or unknown sequence.",
+      "summary": "Apply rows answering the newest pending context query and answer {outcome: applied}. For a stale, repeated or unknown sequence, or rows that are no list, nothing changes and the answer is {outcome: refused, reason: stale}.",
       "arguments": [
         {
           "name": "args",
@@ -819,7 +819,7 @@
         }
       ],
       "returns": {
-        "type": "boolean"
+        "type": "object"
       }
     },
     "clearSelection": {
@@ -3327,6 +3327,13 @@
         "to": "1.46.12",
         "changes": [
           "index.js spareRoomColumnKey, keptRoomColumnKey, passedOver, passSpareRoom, freezeColumnsWidthForResize, spareRoomContent, widthBesideResized, applyColumnWidths; js/templates/default.js columnStyle. Contract test and probe table-spare-room."
+        ]
+      },
+      {
+        "from": "1.46.12",
+        "to": "1.46.13",
+        "changes": [
+          "component.json apply-query-result: the summary, and no x-returns; docs/docs.md. Words only, index.js is as it was. Contract test composition-routing-table."
         ]
       }
     ]
