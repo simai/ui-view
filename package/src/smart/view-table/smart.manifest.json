@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.22",
+  "version": "1.46.23",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3399,6 +3399,13 @@
         "changes": [
           "index.js openFilterSheet, renderContextMenu, closeContextMenu. No new text keys. Contract test table-filter-sheet; probe table-filter-sheet."
         ]
+      },
+      {
+        "from": "1.46.22",
+        "to": "1.46.23",
+        "changes": [
+          "index.js closeContextMenu, disconnectedCallback. No new text keys. Contract test table-window-last-change."
+        ]
       }
     ]
   },
@@ -3408,7 +3415,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "ad046dc53a5b549b39771140369fb35de2ca37b71c2095151d6841e0fb06a027"
+        "sha256": "5cb6fa37d1f3207569077cb7819478481b81206ac4239cc3318dd6fab6a141f0"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

@@ -9248,7 +9248,11 @@ class SfTable extends TableElement {
             }
         });
         this.stopContextMenuPositions();
+        // A field typed in and still focused says its last change as it is taken off
+        // the page (Chrome): a draft dropped before that stays dropped.
+        const draft = this.tempSettings;
         render(null, this.getPortalContainer());
+        this.tempSettings = draft;
         this.hidePortal();
         this._filterSheet = null;
         this._sheetGone = false;
@@ -9443,6 +9447,8 @@ class SfTable extends TableElement {
         this.contextTarget = null;
         if (this._portalContainer) {
             render(null, this._portalContainer);
+            // A field in an open window said its last change as it went.
+            this.tempSettings = null;
             this._portalContainer.remove();
             this._portalContainer = null;
         }

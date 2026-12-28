@@ -33,6 +33,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   value stood as «не заполнено» (in 1.29.1 too). What the host gives at the read replaces it.
 - `sf-view-properties` 1.47.16: who types on while a record is being made stays in the field, with the caret,
   when the host answers; the focus was lost and the field drawn anew (in 1.29.1 the form closed).
+- `sf-view-table` 1.46.23: a condition typed in the filter window and not applied is gone once the window is
+  closed by a press outside or Escape, or goes with its table; it could stand there again when the window was next opened.
 - `sf-view-table` 1.46.22: «Фильтр» of a list without the view's own head opens on a phone; it opened nothing
   since 1.46.14. Where `sf-drawer` does not come, the window at the button opens instead of the sheet.
 - `sf-view` 1.57.10, `sf-view-table` 1.46.21: what was typed for one list is not asked of the next: a search
