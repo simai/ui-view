@@ -1598,7 +1598,8 @@ export class ListHead {
     // conditions, or shut while the list is read, so the focus is lost with it.
     // Once the read has ended it goes to the same field's button, or to the
     // filter's where the field is gone. A focus that stands anywhere is left, and
-    // so is one lost under another window of the head.
+    // so is one lost under another window of the head. A button still shut over a
+    // list left takes none: the next render, which opens it, tries again.
     _queryFrom(key, patch) {
         this._focusBack = {key, tries: 20};
         this._query(patch);
@@ -1615,14 +1616,17 @@ export class ListHead {
             if (!this.root?.isConnected || (back.tries -= 1) < 0) this._focusBack = null;
             else this._returnFocus();
         };
-        if (!this.open && (!page.activeElement || page.activeElement === page.body)) {
+        const lost = () => !page.activeElement || page.activeElement === page.body;
+        if (back.shut && !lost()) { this._focusBack = null; return; }
+        if (!this.open && lost()) {
             const field = back.key && [...this.root?.querySelectorAll?.("[data-fields] [data-field]") ?? []].find((node) => node.getAttribute("data-field") === back.key);
             const node = field || this.root?.querySelector?.(".sf-view-head-filter, .sf-view-head-filter-icon");
             // A drawn sf-button carries its data attributes on the button inside.
             const button = node?.matches?.("button") ? node : node?.querySelector?.("button");
             if (button?.getClientRects().length) {
-                this._focusBack = null;
                 button.focus({preventScroll: true});
+                back.shut = lost();
+                if (!back.shut) this._focusBack = null;
                 return;
             }
         }

@@ -10,8 +10,9 @@ const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(sourc
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
 function stand({chips = ['city', 'status'], inside = true} = {}) {
+  const shown = {chips, shut: false};
   const body = {}; const page = {activeElement: body, body}; globalThis.document = page;
-  const button = (name) => ({getClientRects: () => [1], focus() { page.activeElement = name; }});
+  const button = (name) => ({getClientRects: () => [1], focus() { if (!shown.shut) page.activeElement = name; }});
   // Drawn, the button inside carries the attribute; not drawn yet, its host.
   const chip = (name) => (inside ? {...button(name), getAttribute: () => name, matches: () => true, querySelector: () => null} : {getAttribute: () => name, matches: () => false, querySelector: () => button(name)});
   const view = {query: {filters: {status: {operator: 'in', values: ['new']}}, filters_chosen: ['status']}, savedViews: [], savedFilters: [], renders: () => true, _dataState: 'populated',
@@ -19,7 +20,6 @@ function stand({chips = ['city', 'status'], inside = true} = {}) {
   const head = new ListHead(view, {text: String, raise() {}});
   head.description = {fields: [{key: 'status', label: 'Status', propertyType: 'choice'}]};
   head.render = () => {}; head._closeOpen = () => { head.open = null; };
-  const shown = {chips};
   head.root = {isConnected: true, querySelector: () => ({querySelector: () => button('filter')}), querySelectorAll: (selector) => (selector === '[data-fields] [data-field]' ? shown.chips.map(chip) : [])};
   const end = (state = 'populated') => { view._dataState = state; head._layListLeft(); };
   return {head, page, body, end, shown};
@@ -75,4 +75,31 @@ test('taken off the page during the read and put back: nothing is given back', (
   const one = stand(); act(one.head, 'value-reset');
   const root = one.head.root; root.remove = () => {}; one.head.detach(); one.head.root = root; one.end();
   assert.equal(one.page.activeElement, one.body);
+});
+// At 390, by real presses: another list refuses the filter, «Очистить», and the timer's
+// turn comes before the render that lets the filter's button be pressed (sf-view 1.57.9).
+test('the button is still shut when its turn comes: the render that opens it gives the focus', async () => {
+  for (const [name, to] of [['clear', 'filter'], ['value-reset', 'status']]) {
+    const one = stand(); one.shown.shut = true;
+    if (name === 'clear') click(one.head, name); else act(one.head, name);
+    one.end();
+    assert.equal(one.page.activeElement, one.body, `${name}: shut, it takes none`);
+    await wait(80); one.shown.shut = false; one.end();
+    assert.equal(one.page.activeElement, to, name);
+    assert.equal(one.head._focusBack, null, `${name}: given once`);
+  }
+});
+test('shut, and then the person goes on, another window opens or the head is taken off: not given back', async () => {
+  const gone = stand(); gone.shown.shut = true; act(gone.head, 'value-reset'); gone.end();
+  gone.page.activeElement = 'search'; gone.shown.shut = false; gone.end();
+  assert.equal(gone.page.activeElement, 'search');
+  gone.page.activeElement = gone.body; gone.end();
+  assert.equal(gone.page.activeElement, gone.body, 'given up, not put off');
+  const under = stand(); under.shown.shut = true; act(under.head, 'value-reset'); under.end();
+  under.shown.shut = false; under.head.open = {kind: 'filter'}; under.end();
+  assert.equal(under.page.activeElement, under.body);
+  under.head._focusBack = null;
+  const off = stand(); off.shown.shut = true; act(off.head, 'value-reset'); off.end();
+  const root = off.head.root; root.remove = () => {}; off.head.detach(); off.head.root = root; off.shown.shut = false; off.end();
+  assert.equal(off.page.activeElement, off.body);
 });

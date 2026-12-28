@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.9",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Nothing to change.",
+      "summary": "The focus given back after a change of the filter waits for a button still shut over a list left: it is dropped only when the button took it, tried again at the next render, and given up where the focus stands elsewhere by then.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.8",
       "recorded_on": "2026-12-28",
       "change": "patch",
