@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.13",
+  "version": "1.46.14",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -40,6 +40,7 @@
       "smart.button",
       "smart.button-icon",
       "smart.checkbox",
+      "smart.drawer",
       "smart.dropdown",
       "smart.empty-state",
       "smart.file-preview",
@@ -3335,6 +3336,13 @@
         "changes": [
           "component.json apply-query-result: the summary, and no x-returns; docs/docs.md. Words only, index.js is as it was. Contract test composition-routing-table."
         ]
+      },
+      {
+        "from": "1.46.13",
+        "to": "1.46.14",
+        "changes": [
+          "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold."
+        ]
       }
     ]
   },
@@ -3344,7 +3352,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "573f1dfe8a0d3c5b8741d56e8860bcde9ddf83dc4a98ecfdf3b7a28d42e4edbe"
+        "sha256": "70aa095281d4e89e7e051e734b54da793160478edabc2a41a742e0123569050d"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
@@ -3352,7 +3360,7 @@
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "9053d6d55d0161b9a6ddc8b8785ad50d3b2b2d5cebd3ef4fad0f69f91b2681d0"
+        "sha256": "625c607280e07e63aad78a6e8998f8004000df22ebcf80396c51b8aaa212a6ef"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
@@ -3360,7 +3368,7 @@
       },
       {
         "path": "src/smart/view-table/rule.js",
-        "sha256": "5a2542d11e049b606820a67eb7aeb15d4f421536bd2c633f0d66cd03a7a44747"
+        "sha256": "c36bb22570c26da32ecd91a7966ae263caefb2de9286b6477a4fd1a4e3e691b7"
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",

@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.13",
+  "version": "1.46.14",
   "x-history": [
+    {
+      "version": "1.46.14",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list on a phone without head=\"list\" on its sf-view opens «Фильтр», and the window of one field, as the bottom sheet the head opens: a heading, the close, the buttons at the foot; it was a window over the whole screen with no heading, its close under it. A list drawn wide by layout=\"list\" opens the window at its button, as a table does. A table is as it was at every width. In a table cell the first of several values, when it alone is wider than its cell, ends in an ellipsis; it was cut at both ends. What does not fit folds into «+N» as before, with two layouts of the page and not one for each value folded.",
+      "evidence": "control/evidence/2026-12-28-view-larena-1228/README.md"
+    },
     {
       "version": "1.46.13",
       "kind": "patch",
@@ -1453,6 +1460,13 @@
     {
       "name": "cl-menu-context",
       "lazy": true
+    },
+    {
+      "name": "cl-drawer",
+      "lazy": true,
+      "$comment": [
+        "The filter windows of a list on a phone are the bottom sheet, as the list head's are (Larena, 2026-12-28)."
+      ]
     },
     {
       "name": "cl-sortable",
@@ -3710,6 +3724,13 @@
           "to": "1.46.13",
           "changes": [
             "component.json apply-query-result: the summary, and no x-returns; docs/docs.md. Words only, index.js is as it was. Contract test composition-routing-table."
+          ]
+        },
+        {
+          "from": "1.46.13",
+          "to": "1.46.14",
+          "changes": [
+            "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold."
           ]
         }
       ]

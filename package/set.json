@@ -71,6 +71,7 @@
         "cl-button",
         "cl-button-icon",
         "cl-checkbox",
+        "cl-drawer",
         "cl-dropdown",
         "cl-empty-state",
         "cl-file-preview",

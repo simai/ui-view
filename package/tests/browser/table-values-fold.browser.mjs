@@ -12,7 +12,9 @@
 // - that column widened by hand (by its edge at 1440) shows them all, and
 //   narrowed again folds;
 // - a window made narrow and wide again: every column is as wide as it was and
-//   shows as many badges; drawn again while narrow, no column creeps.
+//   shows as many badges; drawn again while narrow, no column creeps;
+// - a first badge wider than its column ends in an ellipsis inside the cell,
+//   with «+2» after it (Larena, 2026-12-28).
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const BODY = `<main><sf-view id="v" aria-label="Страницы сайта" preferences-key="values-fold">
@@ -24,7 +26,7 @@ const BODY = `<main><sf-view id="v" aria-label="Страницы сайта" pre
   var badges=function(key,label,more){return Object.assign({key:key,label:label,property_type:'choices',template:'badges',options:OPTIONS},more||{})};
   var COLS=[{key:'title',label:'Страница',role:'title'},badges('kinds','Языки'),badges('small','Узкая',{width:'9rem'}),badges('publication','Публикация')];
   var three=function(third){return [{value:'published',text:'ru · Опубликовано'},{value:'draft',text:'en · Черновик'},{value:'closed',text:third}]};
-  var ROWS=[1,2,3].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Страница '+i,kinds:three('Закрыто'),small:three('Закрыто'),
+  var ROWS=[1,2,3].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Страница '+i,kinds:three('Закрыто'),small:i===2?[{value:'closed',text:'Закрыто пространством «Карьера и вакансии компании»'}].concat(three('Закрыто').slice(1)):three('Закрыто'),
     publication:three(i===3?'Только участники · закрыто пространством «Отдел сопровождения и внедрения порталов» до конца следующего квартала':'Закрыто')}});
   var port={version:'1.18.0',capabilities:['row-actions'],describe:function(){return {fields:COLS}},
     raise:function(intent,p){return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:3,echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
@@ -117,4 +119,15 @@ await probe({ok: 'TABLE_VALUES_FOLD_OK', body: BODY, scenes: [{width: 1440, them
   const again = await look();
   honest(again, 'the column narrowed');
   want(one(again, 'small').shown < 3, 'the column narrowed by hand does not fold', one(again, 'small'));
+
+  // The second row's first badge is wider than that column.
+  const cut = await page.evaluate(() => {
+    const box = document.querySelector('#t tbody tr[data-row-id="p2"] td[data-key="small"] .sf-table-cell-values');
+    const text = box.querySelector('.sf-badge-text');
+    const more = box.querySelector('.sf-table-cell-more').getBoundingClientRect();
+    const [line, badge] = [box.getBoundingClientRect(), text.closest('.sf-badge').getBoundingClientRect()];
+    return {marked: box.hasAttribute('data-sf-first-cut'), ellipsis: getComputedStyle(text).textOverflow, short: text.scrollWidth > text.clientWidth,
+      before: badge.left - line.left, after: more.left - badge.right, end: line.right - more.right};
+  });
+  want(cut.marked && cut.short && cut.ellipsis === 'ellipsis' && cut.before > -1 && cut.after > -1 && cut.end > -1, 'the first badge wider than its cell does not end in an ellipsis inside it', cut);
 }});

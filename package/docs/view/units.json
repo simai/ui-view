@@ -761,6 +761,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.14",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list on a phone without head=\"list\" on its sf-view opens «Фильтр», and the window of one field, as the bottom sheet the head opens: a heading, the close, the buttons at the foot; it was a window over the whole screen with no heading, its close under it. A list drawn wide by layout=\"list\" opens the window at its button, as a table does. A table is as it was at every width. In a table cell the first of several values, when it alone is wider than its cell, ends in an ellipsis; it was cut at both ends. What does not fit folds into «+N» as before, with two layouts of the page and not one for each value folded.",
+      "summary": "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold.",
+      "evidence": "control/evidence/2026-12-28-view-larena-1228/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.13",
       "recorded_on": "2026-12-28",
       "change": "patch",

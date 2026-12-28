@@ -89,6 +89,13 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
     (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
 - `sf-view-calendar` 1.4.1: a move the host answers with the reason `cancelled` and no
   `message` puts the event back without an error; a screen reader hears «Перенос отменён».
+- `sf-view-table` 1.46.14: a list on a phone without the view's own head opens «Фильтр», and the
+  window of one field, as the bottom sheet that head opens: a heading, the close, the buttons at
+  the foot. It was a window over the whole screen with no heading, and its close lay under it.
+  A list drawn wide by `layout="list"` opens the window at its button, as a table does. A table
+  is as it was. In a table cell the first of several values, wider than the cell by itself, ends
+  in an ellipsis; it was cut at both ends. Folding into «+N» lays the page out twice, not once
+  for each value folded.
 - `sf-view-table` 1.46.13: words only. The reference says what `applyQueryResult` answers,
   `{outcome: "applied"}` or `{outcome: "refused", reason: "stale"}`; it said a boolean. A host
   that reads the answer as true or false takes a refusal for an applied answer.

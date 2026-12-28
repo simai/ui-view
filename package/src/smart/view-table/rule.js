@@ -41,6 +41,8 @@ SF.RuleLoader['cl-view-table'] = {
     // The gear's window is sf-settings in its panel look, «Поля» and «Вид» (owner decision C106).
     { name: 'cl-settings', lazy: true },
     { name: 'cl-menu-context', lazy: true },
+    // The filter windows of a list on a phone are the bottom sheet, as the list head's are (Larena, 2026-12-28).
+    { name: 'cl-drawer', lazy: true },
     // The windows' lists are reordered with sf-sortable (owner, 2026-10-13).
     { name: 'cl-sortable', lazy: true },
     // The filter window's templates are a radio list: a page with nothing else
