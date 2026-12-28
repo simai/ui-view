@@ -43,7 +43,7 @@ function card(form) {
   const waiting = [];
   const one = Object.assign(new Card(), {
     attributes, waiting, sent: [], closed: [], steps: [], saveKeys: new SaveKeys(), isConnected: true, epoch: 0, sections, unplaced: [], hidden: false, panel: true,
-    record: {revision: '1', actions: ['record.edit'], sections}, collection: 'c', changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
+    record: {revision: '1', actions: ['record.edit'], sections}, collection: 'c', changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'name'} : null, quickEdit: form === 'window',
     formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '', recordActions: ['record.edit'], mayEdit: true, reasonRequired: false,
     conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0, _switchAfterSave: null,

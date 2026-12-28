@@ -70,7 +70,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     sent: [], drawn: controls, saveKeys: new SaveKeys(), epoch: 0, sections, unplaced: [], record: {revision: '1', sections}, collection: 'c', recordId: 'r1',
     mode: form === 'create' ? 'create' : 'edit', openAll: form === 'create' || form === 'whole', formEdit: null, selectedSection: tab,
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'a'} : null,
-    changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
+    changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
     _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {},
@@ -233,7 +233,7 @@ return class extends Surface {
 ${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
 }`)(Surface, FieldAsking, {escape: String}, answers, (reason) => reason, () => null, '');
   const flowOf = (controls, fields = Object.keys(controls).map((key) => ({key, value: 5}))) => {
-    const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),
+    const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),
       _message: '', _sent: null, mode: 'edit', shownState: 'open', blockGroups: answers.groupsOf({fields}), requiredErrorText: 'Заполните поле',
       readAnswer: () => true, getProp: () => '', sfWord: (key) => key, requestComponentUpdate() {}, whenRendered: (run) => run(),
       querySelector(selector) {

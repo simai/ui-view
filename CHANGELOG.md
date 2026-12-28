@@ -115,6 +115,14 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-properties` 1.47.9: **wrong data**: a file still on its way when the card
+  turned to another record was put among the entries of that record, and «Сохранить» wrote it
+  there. The answer to an upload now belongs to the record and the edit the file was chosen in,
+  and is written nowhere else. A file on its way is unsaved, as what is typed: the same question
+  is asked over it. «Сохранить» and «Создать» wait for it, busy, and send everything together;
+  they went without it, and the file was lost. A file that does not arrive stops the save, and
+  what was entered stays; «Отменить» gives the wait up. An image was sent twice, as chosen and
+  as stored; it is sent as stored.
 - `sf-view-properties` 1.47.8: a reason of the change typed with no field changed is no longer lost
   when the view is arranged, or another group or view is opened: it stands in the next edit of
   the same record, until it is saved or cancelled. Nothing is asked, for there is nothing to save.

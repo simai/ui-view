@@ -25,6 +25,10 @@
 //    them (1.47.7). What has to hold: the same question, the view on screen still the old
 //    one; Esc stays with the text; «Отмена» drops and opens the view chosen, «Сохранить»
 //    saves once and opens it. NOT RUN YET.
+// 5. A file on its way (1.47.9; before, it was no unsaved entry). What has to hold:
+//    «Сохранить» sends nothing and is busy until the file is in, then sends it with the
+//    text, once; a file not in stops the save, which is said, with the text there and the
+//    file's own line; another record drops the file, and it is not among its values. NOT RUN YET.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -56,23 +60,24 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'asks', pluginListVersion: 'asks', preloa
 <script src="/distr/core/js/core.js"></script>
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root"><p>Заказы</p>
-<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${mode === 'views' ? 'auto' : mode}" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
+<sf-view-properties id="c" aria-label="Заказ" collection="orders" mode="${['views', 'file'].includes(mode) ? 'auto' : mode}" ${stand === 'panel' ? 'panel panel-size="2" panel-label="Заказ 1042" sections-as="list"' : 'sections-as="tabs"'}></sf-view-properties>
 </main>
 <script>
 (function(){
   var values={address:'Москва, Тверская 1',method:'Картой'};
   var rev=1;var profile='full';window.__views=[];
-  window.__saves=[];
+  window.__saves=[];window.__uploads=[];
   var field=function(key,label){return {key:key,label:label,propertyType:'string',value:values[key]}};
   var record=function(){return {record_id:'o1',collection:'orders',revision:String(rev),label:'Заказ 1042',title:'Заказ 1042',actions:['record.edit'],
-    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[field('address','Адрес')]}]},
+    sections:[{key:'main',label:'Состав',groups:[{key:'delivery',label:'Доставка',columns:1,fields:[field('address','Адрес')${mode === 'file' ? ",{key:'doc',label:'Документ',propertyType:'file',value:values.doc||null}" : ''}]}]},
       {key:'money',label:'Расчёт',groups:[{key:'payment',label:'Оплата',columns:1,fields:[field('method','Способ')]}]}],
     view:${mode === 'views' ? "{editable:[],layers:{},profile:profile,profiles:[{id:'full',label:'Полный',shared:true},{id:'short',label:'Краткий',shared:true}]}"
     : "{target:'personal',editable:['personal'],layers:{personal:{revision:'p1',view:{schema_version:1,sections:{},groups:{},fields:{}}}}}"}}};
   var card=document.getElementById('c');
   ${mode === 'create' ? '' : "card.setAttribute('record-id','o1');"}
-  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:['view-settings'],
+  customElements.whenDefined('sf-view-properties').then(function(){card.setHostPort({version:'1.23.0',capabilities:['view-settings'${mode === 'file' ? ",'field-upload'" : ''}],
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
+      if(intent==='field.upload')return new Promise(function(done){window.__uploads.push({record:p.record_id,done:done})});
       return new Promise(function(done){setTimeout(function(){
         if(intent==='record.load')return done({answer:'applied',record:record()});
         if(intent==='view.profile'){window.__views.push(p.profile);profile=p.profile;return done({answer:'applied',record:record()})}
@@ -290,6 +295,45 @@ try {
         want(view.asked.join() === 'short' && view.shown === 'short' && got.editing.length === 0, 'the view chosen is open', {got, view});
         want(got.saves.length === (said === 'save' ? 1 : 0), `«${said}» ${said === 'save' ? 'saves once' : 'sends nothing'}`, got);
       }
+      at = 'a file on its way';
+      const files = page.locator('[data-group="delivery"] input[type="file"]').first();
+      const pick = async () => {
+        await files.setInputFiles({name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('text')});
+        await page.waitForFunction(() => window.__uploads.length > 0, null, {timeout: 8000});
+      };
+      const land = (answer) => page.evaluate((said) => window.__uploads.pop().done(said), answer);
+      const save = page.locator('#c [data-group="delivery"] [data-action="save"]');
+      const busy = () => shown(save).evaluate((node) => node.hasAttribute('loading'));
+      for (const lands of [true, false]) {
+        await open('file');
+        await section('Состав', 'delivery');
+        await edit('delivery');
+        await until((one) => one.editing.includes('delivery'));
+        await shown(page.locator('[data-field="address"] input')).fill('Новый адрес');
+        await pick();
+        await press(save);
+        await page.waitForTimeout(400);
+        got = await state(page);
+        want(got.saves.length === 0 && await busy(), 'nothing is sent, «Сохранить» is busy', got);
+        await land(lands ? {answer: 'applied', file: {value: 'f1', label: 'a.txt'}} : {answer: 'refused', reason: 'too_big', message: 'Файл слишком большой'});
+        got = await until((one) => (lands ? one.editing.length === 0 : one.saves.length > 0));
+        if (lands) want(got.saves.length === 1 && got.saves[0].address === 'Новый адрес' && got.saves[0].doc?.[0]?.value === 'f1', 'sent together, once', got);
+        else {
+          want(got.saves.length === 0 && got.editing.join() === 'delivery' && !await busy(), 'nothing is sent, the edit stays', got);
+          want(await shown(page.locator('[data-field="address"] input')).inputValue() === 'Новый адрес', 'with the text', got);
+          want((await page.locator('#c').innerText()).includes('Файл слишком большой'), 'and the words of the host', got);
+        }
+      }
+      await open('file');
+      await section('Состав', 'delivery');
+      await edit('delivery');
+      await until((one) => one.editing.includes('delivery'));
+      await pick();
+      await page.evaluate(() => document.getElementById('c').setAttribute('record-id', 'o2'));
+      await page.waitForTimeout(600);
+      await land({answer: 'applied', file: {value: 'f1', label: 'a.txt'}});
+      await page.waitForTimeout(400);
+      want(await page.evaluate(() => document.getElementById('c').changed.size) === 0, 'the file of another record is not among the entries', await state(page));
       want(errors.length === 0, 'console not clean', errors);
     } catch (error) {
       failures.push({...entry, said: `probe error at ${at}: ${error.message.split('\n')[0]}`, errors, got: await state(page).catch(() => null)});

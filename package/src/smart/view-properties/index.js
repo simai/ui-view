@@ -555,6 +555,10 @@ class SfPropertyView extends PropertyViewElement {
         // because a progress bar over a transfer it does not perform would be a
         // bar that lies.
         this.uploads = new Map();
+        this._filesFailed = 0;
+        // The save that waits for them, and who is told when one is settled.
+        this._filesWait = null;
+        this._filesTurns = [];
         // How the arrangement resolved and what this person may change about it,
         // as the host stated it. Absent means the view cannot be configured, and
         // no control that would lead there is drawn.
@@ -3082,7 +3086,7 @@ class SfPropertyView extends PropertyViewElement {
         const quick = this.quick;
         if (!quick || this.saveKeys.pending()) return null;
         this._askFields();
-        if (!this.changed.has(quick.key) && !this.inputErrors.size) {
+        if (!this.changed.has(quick.key) && !this.inputErrors.size && !this._filesComing.length) {
             this._quickPopover(quick.key)?.close?.();
             this.endQuick();
             return null;
@@ -3295,20 +3299,24 @@ class SfPropertyView extends PropertyViewElement {
 
     // A save (not a delete) waits for its answer.
     _saveOnItsWay() {
-        return Boolean(this._sentEntries) && this.saveKeys.pending();
+        return Boolean(this._sentEntries || this._filesWait) && this.saveKeys.pending();
     }
 
     // What leaving would lose: every unsaved field, and while a save is on its
     // way only what was entered after it was sent.
     _laterFields() {
         if (!this._saveOnItsWay()) return this.unsavedFields;
-        return new Set([...this._entriesSince(this._sentEntries, true).keys(), ...this.inputErrors.keys()]).size;
+        // Waiting for a file, it carries all that is entered by then.
+        if (this._filesWait) return this.inputErrors.size;
+        return new Set([...this._entriesSince(this._sentEntries, true).keys(), ...this.inputErrors.keys(), ...this._filesComing]).size;
     }
 
     // The later entries go, those on their way stand as they were sent.
     _dropLater() {
-        this.changed = new Map(this._sentEntries);
+        if (!this._filesWait) this.changed = new Map(this._sentEntries);
+        const {uploads} = this;
         this._clearInputs();
+        if (this._filesWait) this.uploads = uploads;
         this.errors.clear();
         if (this.formEdit) {
             this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
@@ -4178,35 +4186,54 @@ class SfPropertyView extends PropertyViewElement {
         // Recorded before anything is sent, because the component is the only
         // thing that knows what the person chose: sf-file-upload fills its own
         // list and every render writes this one over it.
-        this.uploads.set(key, [...this.getFieldUploads(field), ...chosen]);
+        // An image is drawn from the chosen file at once (renderImageEdit): the
+        // stored one takes its place.
+        const uploads = this.uploads;
+        const queue = chosen.map((item) => (this._chosenHere(key, item) ? {...item, replaces: true} : item));
+        uploads.set(key, [...this.getFieldUploads(field), ...queue]);
         this.requestComponentUpdate("uploads");
 
-        for (const item of chosen) {
+        for (const item of queue) {
             const answer = await this._raise("field.upload", {
                 record_id: this.recordId || null,
                 collection: this.collection || null,
                 field: key,
                 file: item.file ?? item,
-            }, {stale: () => !this.uploads.has(key)});
-            if (!answer) return null;
+            }, {stale: () => this.uploads !== uploads});
+            // Another record or edit by now: the file was chosen in the one that is gone.
+            if (this.uploads !== uploads) return null;
             const current = this.getFieldUploads(field);
+            if (!answer) {
+                // The card was off the page when it came: the rest was not sent.
+                uploads.set(key, current.map((entry) => (queue.includes(entry) ? {...entry, state: "error", errorMessage: ""} : entry)));
+                this._filesFailed += 1;
+                this._fileSettled();
+                return null;
+            }
+            // Removed or replaced by another image meanwhile.
+            if (!current.includes(item)) continue;
             if (answer.answer === "applied" && answer.file) {
                 // A stored file is a value change like any other: it joins what
                 // the person has changed and waits for the save button. Nothing
-                // about the record is written here.
-                const held = this.changed.has(key) ? this.changed.get(key) : field.value;
+                // about the record is written here. The field as it is now: a
+                // save may have written another file meanwhile.
+                const held = this.changed.has(key) ? this.changed.get(key) : (this.fieldAt(key)?.field ?? field).value;
                 const list = Array.isArray(held) ? held : held ? [held] : [];
-                this.changed.set(key, [...list, answer.file]);
+                const own = this._chosenHere(key, item);
+                if (!own) this.changed.set(key, [...list, answer.file]);
+                else this.changed.set(key, Array.isArray(held) ? list.map((file) => (file === own ? answer.file : file)) : answer.file);
                 this.uploads.set(key, current.filter((entry) => entry !== item));
                 this.errors.delete(key);
             } else if (this._cancelled(answer)) {
                 // The file the person changed their mind about is not in the list.
+                if (this._chosenHere(key, item)) this.changed.delete(key);
                 this.uploads.set(key, current.filter((entry) => entry !== item));
                 this.errors.delete(key);
             } else {
                 // Without the host's words the file's line says its own («Не
                 // загрузился»), and nothing stands under the field.
                 const words = this._hostWords(answer);
+                this._filesFailed += 1;
                 this.uploads.set(key, current.map((entry) => (entry === item
                     ? {...entry, state: "error", errorMessage: words}
                     : entry)));
@@ -4215,9 +4242,56 @@ class SfPropertyView extends PropertyViewElement {
                     else this.errors.delete(key);
                 }
             }
-            this.requestComponentUpdate("uploads");
+            this._fileSettled();
         }
         return this;
+    }
+
+    // The value drawn from the file itself while it is on its way.
+    _chosenHere(key, item) {
+        return [this.changed.get(key)].flat().find((held) => held?.file && held.file === item?.file) ?? null;
+    }
+
+    // The fields whose file is still on its way: unsaved, as what is typed (since 1.47.9).
+    get _filesComing() {
+        return [...this.uploads].filter(([, items]) => items.some((item) => !["error", "done"].includes(item.state))).map(([key]) => key);
+    }
+
+    _fileSettled() {
+        for (const turn of this._filesTurns.splice(0)) turn();
+        this.requestComponentUpdate("uploads");
+    }
+
+    // A save over a file on its way waits for it and sends everything together;
+    // a file that does not arrive stops it, and what was entered stays.
+    async _saveAfterFiles(save) {
+        const {uploads, _filesFailed: failed} = this;
+        const wait = this._filesWait = {};
+        const done = this.saveKeys.begin("field.upload");
+        this.requestComponentUpdate("saving");
+        while (this._filesWait === wait && this.uploads === uploads && this._filesFailed === failed && this._filesComing.length) {
+            await new Promise((turn) => { this._filesTurns.push(turn); });
+        }
+        // Let go of: «Отменить», closing, another record.
+        if (this._filesWait !== wait) return null;
+        this._filesWait = null;
+        done();
+        this.requestComponentUpdate("saving");
+        if (this.uploads !== uploads) return null;
+        if (this._filesFailed === failed) return save();
+        this.conflict ||= pageText(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+        this._focusSaveAgain();
+        return null;
+    }
+
+    // An image that did not arrive has no «Повторить» of its own, and what is
+    // drawn is not a stored file: the next save sends it again.
+    _sendImagesAgain() {
+        for (const [key, items] of [...this.uploads]) {
+            const at = items.findIndex((item) => item.replaces && item.state === "error");
+            const field = at < 0 ? null : this.fieldAt(key)?.field;
+            if (field) this.retryFieldUpload(field, at);
+        }
     }
 
     retryFieldUpload(field, index) {
@@ -4226,7 +4300,7 @@ class SfPropertyView extends PropertyViewElement {
         const item = current[Number(index)];
         if (!item) return null;
         this.uploads.set(key, current.filter((entry) => entry !== item));
-        return this.startFieldUpload(field, [item]);
+        return this.startFieldUpload(field, [{...item, state: "process", progress: 0, errorMessage: ""}]);
     }
 
     // A reference value was activated. The component asks and decides nothing:
@@ -4396,7 +4470,7 @@ class SfPropertyView extends PropertyViewElement {
     // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
     // an entry closed without asking).
     get unsavedFields() {
-        return new Set([...this.changed.keys(), ...this.inputErrors.keys()]).size;
+        return new Set([...this.changed.keys(), ...this.inputErrors.keys(), ...this._filesComing]).size;
     }
 
     // A field reports its value when it loses focus, so a time typed and left
@@ -4725,6 +4799,12 @@ class SfPropertyView extends PropertyViewElement {
         // Any change of a value is a new client key, even one put back later.
         if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
         this.errors.delete(key);
+        // An image taken out or replaced: its file on the way is of no use.
+        const uploads = this.uploads.get(key);
+        if (uploads?.some((item) => item.replaces && !this._chosenHere(key, item))) {
+            this.uploads.set(key, uploads.filter((item) => !item.replaces || this._chosenHere(key, item)));
+            this._fileSettled();
+        }
         if (this.askedErrors.has(key)) this.askedErrors.ask(field);
         // A confirmation described the save as it stood; an entry changed after
         // it is a different save, and the question goes until save is pressed again.
@@ -4734,6 +4814,12 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     _clearInputs() {
+        // The files chosen in this edit go with it: one that arrives later is
+        // written nowhere.
+        if (this.uploads?.size) {
+            this.uploads = new Map();
+            this._fileSettled();
+        }
         this.inputErrors.clear();
         this.controlErrors.clear();
         this.askedErrors.clear();
@@ -4864,6 +4950,8 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     cancelEdit() {
+        // A save that waits for a file has sent nothing yet: it is given up.
+        if (this._filesWait) this._releaseSave();
         if (this.quick) {
             this._quickPopover(this.quick.key)?.close?.();
             return this.endQuick() && this;
@@ -4966,7 +5054,7 @@ class SfPropertyView extends PropertyViewElement {
             const value = values.get(key);
             const empty = value === undefined || value === null || value === ""
                 || (Array.isArray(value) && value.length === 0);
-            if (empty) missing.set(key, this.requiredErrorText);
+            if (empty && !this._filesComing.includes(key)) missing.set(key, this.requiredErrorText);
         }
         return missing;
     }
@@ -5208,6 +5296,7 @@ class SfPropertyView extends PropertyViewElement {
     // when it comes is taken into the record, never into what is edited then.
     _releaseSave() {
         this.leaving = null;
+        this._filesWait = null;
         if (this.saveKeys.release()) this.requestComponentUpdate("saving");
     }
 
@@ -5266,6 +5355,8 @@ class SfPropertyView extends PropertyViewElement {
         this._askFields();
         const missing = this.quick ? new Set() : this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
+        this._sendImagesAgain();
+        if (this._filesComing.length) return this._checkReason() ? this._saveAfterFiles(() => this.saveGroup({confirm})) : null;
         // Nothing changed: Save leaves the group as it is (Save is never
         // disabled, C182 (7)).
         if (this.changed.size === 0) {
@@ -5314,7 +5405,7 @@ class SfPropertyView extends PropertyViewElement {
             if (kept) {
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
-                if (!left.size) {
+                if (!left.size && !this._filesComing.length) {
                     if (this.quick) this._quickPopover(this.quick.key)?.close?.();
                     this.editing = null;
                     this.quick = null;
@@ -5369,8 +5460,10 @@ class SfPropertyView extends PropertyViewElement {
         this._askFields();
         const missing = this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
-        if (this.mode !== "create" && this.changed.size === 0) return null;
         const creating = this.mode === "create";
+        this._sendImagesAgain();
+        if (this._filesComing.length) return creating || this._checkReason() ? this._saveAfterFiles(() => this.saveAll({confirm})) : null;
+        if (!creating && this.changed.size === 0) return null;
         const values = this._savedValues();
         if (!creating && !Object.keys(values).length) return null;
         if (!creating && !this._checkReason()) return null;
@@ -5410,7 +5503,7 @@ class SfPropertyView extends PropertyViewElement {
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
                 if (this.editAll) {
-                    this.editAll = left.size > 0;
+                    this.editAll = left.size > 0 || this._filesComing.length > 0;
                     this.markSaved(written);
                 }
             }
@@ -5421,7 +5514,8 @@ class SfPropertyView extends PropertyViewElement {
                 }));
                 // Let go of, and another record is typed in here by now: the
                 // page is told, what is typed stays.
-                if (!kept && left.size) return answer;
+                const later = left.size > 0 || this._filesComing.length > 0;
+                if (!kept && later) return answer;
                 // The new object is shown as any object is: read, with what
                 // this person may do with it.
                 if (id !== null) {
@@ -5430,7 +5524,7 @@ class SfPropertyView extends PropertyViewElement {
                     // still create it asked for the empty object again, whose
                     // late answer replaced the created record (no edit, no id).
                     // Closing asked for meanwhile is of this record too.
-                    const leaving = this.leaving;
+                    const {leaving, uploads} = this;
                     this.setAttribute("mode", "auto");
                     this.setAttribute("record-id", String(id));
                     this.leaving = leaving;
@@ -5444,8 +5538,9 @@ class SfPropertyView extends PropertyViewElement {
                     }
                     // What was entered while the create was on its way is an
                     // unsaved edit of the new record (record-id dropped it).
-                    if (left.size && this.recordId === String(id)) {
+                    if (later && this.recordId === String(id)) {
                         this._keepEntries(left);
+                        this.uploads = uploads;
                         this.editAll = true;
                         // What this person may do with it comes with the read
                         // still on its way: without the right to edit there is

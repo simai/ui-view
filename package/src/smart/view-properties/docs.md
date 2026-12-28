@@ -350,7 +350,8 @@ control's `validity`; a control without one never holds a save, nor does a
 stored value that breaks the rules and was not touched. An empty required field
 is not judged this way: a group, «Изменить всё» and a create say «Заполните
 поле» themselves, and the window of one value sends the empty value, for the
-host to refuse. An upload still going or failed does not hold a save.
+host to refuse. An upload that failed does not hold a save; one still going is waited for (since
+1.47.9, below).
 
 Probe: `tests/browser/save-asks-fields.browser.mjs`.
 
@@ -850,6 +851,13 @@ controls while it is arranged, and every group is open again after «Сохра�
 A reason of the change typed with no field changed is not asked about: there is nothing to
 save. It stands in the next edit of the same record, after arranging, another group or
 another view, until it is saved or cancelled; closing the card drops it (since 1.47.8).
+
+A file still on its way (`field.upload` not answered) is an unsaved entry of the edit it
+was chosen in (since 1.47.9): the same question is asked over it, and `unsaved_fields` of
+`sf-view-properties-close` counts it. «Сохранить» and «Создать» wait for it, busy, and send
+everything together; a file that does not arrive stops the save, nothing is sent and what
+was entered stays. «Отменить» gives the wait up. The answer for another record, or for an
+edit that is over, is written nowhere. An image is sent once, as the host stored it.
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
 A view changed by the page is not asked about: `selectViewProfile(id)` ends the edit of the

@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.9",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A file still on its way is an unsaved entry of the edit it was chosen in. The requests and their payloads are the same; «Сохранить» and «Создать» send theirs only after every field.upload before them is answered, so a host that never answers field.upload holds that save until «Отменить». sf-view-properties-close counts such a file in unsaved_fields. An answer to field.upload that comes for another record or for an edit that is over is written nowhere: a host that stores files at once may clear those no save named.",
+      "summary": "index.js _filesComing, _fileSettled, _saveAfterFiles, _sendImagesAgain, _chosenHere; startFieldUpload, retryFieldUpload, unsavedFields, _laterFields, _dropLater, _saveOnItsWay, _releaseSave, _clearInputs, changeField, cancelEdit, saveGroup, saveAll, saveQuick, _missingRequired; docs.md. No new text keys. Contract test property-view-file-on-its-way.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.8",
       "recorded_on": "2026-12-28",
       "change": "patch",

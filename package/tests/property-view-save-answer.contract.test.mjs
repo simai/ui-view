@@ -42,7 +42,7 @@ function card(answer, {group = false, sections = [{key: 's', groups: [{key: 'g',
   return Object.assign(new Card(), {
     events, attributes, sections, unplaced: [], showRare: false, selectedSection: 's', sectionsFeed: false,
     openAll: !group, editing: group ? {section: 's', group: 'g'} : null, quick: null, mode: 'edit', recordId: 'r1', collection: 'c',
-    record: {revision: '1'}, changed: new Map([['name', 'b']]), errors: new Map(), inputErrors: new Map(), conflict: null, message: '',
+    record: {revision: '1'}, changed: new Map([['name', 'b']]), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _chosenHere: () => null, _fileSettled() {}, inputErrors: new Map(), conflict: null, message: '',
     epoch: 0, isConnected: true, saveKeys: {pending: () => false, releases: 0}, _focusSaveAgain() {}, reasonOpen: false,
     conflictText: 'The record changed; read it again',
     hostPort: {raise: async () => { if (answer instanceof Error) throw answer; return answer; }},
