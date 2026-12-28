@@ -2,8 +2,15 @@
   "$comment": "sf-view-board, standard simai.smart-component 1.4 (vocabulary 1.1.5): the board layout of the view set (kanban; owner decisions C298, C304). Study: ui-control control/research/2026-11-17-board-view. Drag and keys are sf-sortable's, the card is .sf-card, the card fields the Framework field renderers' cell output, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-board",
   "tag": "sf-view-board",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "x-history": [
+    {
+      "version": "1.6.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "In sf-view, a list turned into another one closes the menu of its records, and a choice made late does nothing; the marks go.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.6.0",
       "kind": "minor",
@@ -851,6 +858,13 @@
           "to": "1.6.0",
           "changes": [
             "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
+          ]
+        },
+        {
+          "from": "1.6.0",
+          "to": "1.6.1",
+          "changes": [
+            "index.js _leaveList. Contract test view-another-list."
           ]
         }
       ]

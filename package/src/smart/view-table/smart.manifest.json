@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.15",
+  "version": "1.46.16",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3350,6 +3350,13 @@
         "changes": [
           "index.js: resetFilterDraft and resetFilterValue at the two buttons in place of requestColumnSettingsReset; that method stays for a page that calls it. getMergedFilterDraftData drops the value of a field switched off in the open view, selectTempFilterTemplate leaves the draft's fields and conditions behind for another view, filterWindowFields lists the window's fields, «Применить» of the filter window says filter-change where a condition went. filter.unnamed holds the conditions while no saved view is chosen. Contract tests table-filter-reset and view-filter-reset, browser probe table-filter-reset."
         ]
+      },
+      {
+        "from": "1.46.15",
+        "to": "1.46.16",
+        "changes": [
+          "index.js _leaveList. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -3359,7 +3366,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "604c1051bd638d89d7c53bc065a55421dea9b282cc9a74cc9a282034076f60ae"
+        "sha256": "3d84e2e946f83e1061f945911d17df6f77376f9a9022a3af557834e6d08f70c8"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

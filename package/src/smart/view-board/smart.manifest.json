@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -205,12 +205,7 @@
               "records": {
                 "type": "array"
               },
-              "cursor": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
+              "cursor": {},
               "total": {
                 "type": "number"
               }
@@ -281,12 +276,7 @@
             "type": "string"
           },
           "before": {},
-          "revision": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
+          "revision": {},
           "how": {
             "type": "string"
           }
@@ -339,12 +329,7 @@
           "lane": {
             "type": "string"
           },
-          "cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
+          "cursor": {},
           "offset": {
             "type": "number"
           }
@@ -518,8 +503,8 @@
       "version": 2
     },
     "runtime_pair": {
-      "ui_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad",
-      "ui_smart_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad"
+      "ui_revision": "0000000000000000000000000000000000000000",
+      "ui_smart_revision": "0000000000000000000000000000000000000000"
     },
     "aliases": [],
     "deprecations": [],
@@ -658,6 +643,13 @@
         "changes": [
           "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
         ]
+      },
+      {
+        "from": "1.6.0",
+        "to": "1.6.1",
+        "changes": [
+          "index.js _leaveList. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -667,7 +659,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "febf9d7b8cf1f939aec52b218208ab75d690e08fc8cf2d552adf2af3cc62eebd"
+        "sha256": "42f2555baba6c121e57934c17caf4795d6d004bd225174030800d3fcd1c4a62d"
       },
       {
         "path": "src/smart/view-board/js/board.js",

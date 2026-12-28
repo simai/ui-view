@@ -21,6 +21,14 @@ up). Each component.json says the same under `x-decisions`
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view` 1.57.1, `sf-view-table` 1.46.16, `sf-view-cards` 1.7.4, `sf-view-board` 1.6.1,
+  `sf-view-calendar` 1.4.2: **wrong records**: the list under the view became another one
+  (`port-owner`, `port-record`, `port-group`, or another port through `setHostPort`), and what
+  was meant for its records went to the records of the new one with the same numbers. Now the
+  marks go, the open cell, the menus, the confirm and move windows close, and nothing of them
+  is sent. A press on an old row while the new list is on its way asks nothing. The same list
+  read anew keeps them all. A host that gives a new port object for the same list drops the
+  marks: set the same object, or do not set it again.
 - `sf-view` 1.57.0: **wrong records**: under a search «Для всех (N)» sent the filters without the
   search. The host answered with the number of the whole list, and the next press acted on all
   of it. The search now goes along, `search` in `bulk.apply_under_filter`, to a host that

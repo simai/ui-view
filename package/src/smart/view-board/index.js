@@ -631,6 +631,13 @@ class SfViewBoard extends BoardElement {
         return result.ok ? result : {ok: false, reason: result.reason || this.word("refuse-default")};
     }
 
+    // The list becomes another one (sf-view): the open menu was of its records.
+    _leaveList() {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        this.clearSelection();
+    }
+
     _menu(options) {
         const menu = globalThis.SF?.menu;
         if (typeof menu?.open !== "function") return Promise.resolve(null);
@@ -638,6 +645,8 @@ class SfViewBoard extends BoardElement {
         // board (the frame of a review page, another window) never reaches
         // the menu's outside-press watch, so the card menu stayed open. The
         // page losing focus closes the open menu, as a press outside does.
+        const turn = this._listTurns;
+        this._menuTurn = turn ?? 0;
         const view = globalThis.window;
         const blur = () => {
             const open = globalThis.document?.querySelector?.("[data-sf-menu-shared]");
@@ -645,7 +654,7 @@ class SfViewBoard extends BoardElement {
         };
         view?.addEventListener?.("blur", blur);
         const done = () => view?.removeEventListener?.("blur", blur);
-        return Promise.resolve(menu.open(options)).catch(() => null).then((answer) => { done(); return answer; });
+        return Promise.resolve(menu.open(options)).catch(() => null).then((answer) => { done(); this._menuTurn = null; return turn === this._listTurns ? answer : null; });
     }
 
     openCardMenu(id, anchor = null, point = null) {

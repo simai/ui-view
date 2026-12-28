@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -215,7 +215,9 @@
         "type": "object",
         "required": [
           "id",
-          "trigger"
+          "trigger",
+          "picture",
+          "picture_src"
         ],
         "properties": {
           "id": {},
@@ -223,7 +225,7 @@
             "type": "string"
           },
           "picture": {
-            "type": "integer"
+            "type": "number"
           },
           "picture_src": {
             "type": "string"
@@ -434,8 +436,8 @@
       "version": 2
     },
     "runtime_pair": {
-      "ui_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad",
-      "ui_smart_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad"
+      "ui_revision": "0000000000000000000000000000000000000000",
+      "ui_smart_revision": "0000000000000000000000000000000000000000"
     },
     "aliases": [],
     "deprecations": [],
@@ -582,6 +584,13 @@
         "changes": [
           "A failed load draws the error state over held records too; no selection bar over it."
         ]
+      },
+      {
+        "from": "1.7.3",
+        "to": "1.7.4",
+        "changes": [
+          "index.js _leaveList. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -591,7 +600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "9a1cd06623eacb71e05d3fef284a1da6d1297c1f152d5a4330874ff9c5ea1c21"
+        "sha256": "59ff414a417e39c68cb30c822b38f9313f82ee8c76c427fc484f677c9d69d7be"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",

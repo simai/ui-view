@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.0",
+  "version": "1.57.1",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2421,6 +2421,13 @@
         "changes": [
           "index.js searchHidesForAll, _applyForAll, applyUnderFilter, count, SUPPORTED_PORT_VERSIONS; docs.md. No new text keys. Contract test view-for-all-search."
         ]
+      },
+      {
+        "from": "1.57.0",
+        "to": "1.57.1",
+        "changes": [
+          "index.js _leaveList, setHostPort, _askPortAgain, _raise, _dialog, _askConfirm, reorderRows. No new text keys. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -2430,7 +2437,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "44b8d324905826c9a9b8dd6784330bd400595592b4bb9015b3e38baa6e884696"
+        "sha256": "76ce046458c266929216384314736671b239ffd5b04d8e4040eb7abc7971eb2a"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

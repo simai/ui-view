@@ -196,7 +196,8 @@ for (const answer of ['refused', 'unavailable']) {
 test('sf-view-calendar 1.4.1 is a patch, journalled', () => {
   const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-calendar/${name}`, import.meta.url), 'utf8'));
   const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
-  assert.deepEqual([component.version, manifest.version, component['x-history'][0].kind], ['1.4.1', '1.4.1', 'patch']);
+  assert.equal(component.version, manifest.version);
+  assert.equal(component['x-history'].find((one) => one.version === '1.4.1')?.kind, 'patch');
   for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === '1.4.0' && one.to === '1.4.1'));
 });
 

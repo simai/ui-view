@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-calendar",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "title": "Calendar",
   "summary": "The calendar layout of the view set: month, week, day and list; records on the days of their date field, a move or a stretch is a change of the date fields the host settles. sf-view layout=\"calendar\" draws it over the date window.",
   "kind": "smart",
@@ -667,6 +667,13 @@
         "changes": [
           "index.js settleMove. Contract test property-view-says-refusal."
         ]
+      },
+      {
+        "from": "1.4.1",
+        "to": "1.4.2",
+        "changes": [
+          "index.js _leaveList. Contract test view-another-list."
+        ]
       }
     ]
   },
@@ -676,7 +683,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-calendar/index.js",
-        "sha256": "29d414c72b2807ca39c35c5c123984c1dd97ad926c32747e91ea47f8c8960473"
+        "sha256": "37ba815b540a719187946c36b8dcc79dc5c15edf132b3af9a0efc88958f1d3cf"
       },
       {
         "path": "src/smart/view-calendar/js/calendar.js",

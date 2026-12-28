@@ -5330,7 +5330,11 @@ class SfTable extends TableElement {
                 text: String(option?.label ?? option?.text ?? option?.value ?? ""),
                 checked: String(option?.value) === String(current),
             }));
+            const turn = this._listTurns;
+            this._cellChoice = true;
             const choice = await menuOpen({anchor: cell, entries, label: `${this.text("cellEditLabel")}: ${label}`, size: this.menuSize});
+            this._cellChoice = false;
+            if (turn !== this._listTurns) return null;
             this.returnToRow(row, cell);
             if (choice?.id === undefined || choice?.id === null) return null;
             const picked = options[Number(choice.id)];
@@ -5403,6 +5407,18 @@ class SfTable extends TableElement {
             onOutsidePress: () => this.closeCellPopover(box)});
         requestAnimationFrame(() => box.querySelector("input, select, textarea, button, [tabindex]")?.focus?.());
         return {outcome: "opened"};
+    }
+
+    // The list becomes another one (sf-view): the open cell, the menus and the
+    // marks were of its records, and nothing of them is asked of the new one.
+    _leaveList() {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        this.closeCellPopover();
+        if (this._cellChoice) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        this._rowMenu?.close?.({restoreFocus: false});
+        this._rowMenuContext = null;
+        this._pendingCells?.clear();
+        this.clearSelection();
     }
 
     closeCellPopover(only = null) {
@@ -8566,9 +8582,11 @@ class SfTable extends TableElement {
             : Array.isArray(group?.members) ? {row, group, anchor} : null;
         // The standard menu is a lazy relation of the table: fetched after the
         // page is ready, and asked for here if a press comes first.
+        const turn = this._listTurns;
         await globalThis.SF?.Loader?.ensure?.(["sf-menu-context"]);
         const menu = this.rowMenu();
         await customElements.whenDefined?.("sf-menu-context");
+        if (turn !== this._listTurns) return null;
         // The row is named: the menu acts on the row the button stands in.
         const target = anchor.closest("[data-row-id]") ?? undefined;
         try {
