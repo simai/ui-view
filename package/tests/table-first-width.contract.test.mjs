@@ -12,7 +12,7 @@ const Table = tableClass({columnStyle});
 globalThis.HTMLTableElement ??= class {};
 globalThis.document ??= {documentElement: {hasAttribute: () => false}};
 globalThis.CSS ??= {escape: String};
-globalThis.getComputedStyle ??= () => ({tableLayout: 'auto', getPropertyValue: () => ''});
+globalThis.getComputedStyle ??= () => ({tableLayout: 'auto', fontSize: '16px', getPropertyValue: () => ''});
 const LEAST = '--sf-table--content-inline-size';
 const SYSTEM = 48;
 
@@ -22,7 +22,7 @@ const SYSTEM = 48;
 // one they all share it, the system one too. Before the least width is known
 // the layout is automatic. As lit does, a render writes a <col> style only when
 // it is another than the one it drew before.
-function opening({content, layer, box, font = {}, columns = null, page = null}) {
+function opening({content, layer, box, font = {}, columns = null, page = null, stiff = false}) {
   const keys = Object.keys(content);
   const answered = columns ?? keys.map((key) => ({key}));
   let told = page ?? answered;
@@ -32,7 +32,7 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
   one.getTableData = () => ({columns: told, rows: told === answered ? [{id: 1}] : []});
   one.getSystemColumns = () => [{key: 'settings', system: true, width: SYSTEM}];
   Object.assign(one, {columnWidthCap: () => 320, toggleAttribute() {}, remeasureWhenDrawn() {}, fitCellValues() {}, measurePinnedColumns() {},
-    longTextFloor: () => 40, leastContentWidths: () => new Map(keys.map((key) => [key, 40])), getColumnResizeLimits: () => ({minWidth: 24, maxWidth: Infinity})});
+    longTextFloor: () => 40, leastContentWidths: () => new Map(keys.map((key) => [key, stiff ? content[key] : 40])), getColumnResizeLimits: () => ({minWidth: 24, maxWidth: Infinity})});
   const [cols, drawn, vars, cells] = [new Map(), new Map(), new Map(), new Map()];
   let measuring = false;
   let writes = 0;
@@ -43,7 +43,8 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
     if (measuring) return Object.fromEntries(all.map((key) => [key, natural[key] ?? SYSTEM]));
     const automatic = !vars.has(LEAST);
     const given = Object.fromEntries(all.map((key) => {
-      const width = Number.parseFloat(/(?:^|; )width: ([^;]+)/u.exec(cols.get(key) ?? '')?.[1]) || 0;
+      const text = /(?:^|; )width: ([^;]+)/u.exec(cols.get(key) ?? '')?.[1] ?? '';
+      const width = (Number.parseFloat(text) || 0) * (text.endsWith('em') ? 16 : 1);
       return [key, automatic ? Math.max(width, natural[key] ?? SYSTEM) : width];
     }));
     const least = vars.has('min-inline-size') ? 0 : Math.max(box, Number.parseFloat(vars.get(LEAST)) || 0);
@@ -82,7 +83,7 @@ function opening({content, layer, box, font = {}, columns = null, page = null}) 
   };
   let rows = false;
   const come = {
-    layer: () => { one.state = {...one.state, columnSettings: structuredClone(layer)}; if (rows) { render(); measure(); } },
+    layer: (to = layer) => { one.state = {...one.state, columnSettings: structuredClone(to)}; if (rows) { render(); measure(); } },
     // The head the page is printed with: its columns, no rows yet.
     page: () => { render(); measure(); },
     rows: () => { rows = true; told = answered; render(); measure(); },
@@ -216,4 +217,80 @@ test('the version: sf-view-table 1.46.11 (patch), journalled', () => {
   const json = (path) => JSON.parse(readFileSync(new URL(`../src/smart/view-table/${path}`, import.meta.url), 'utf8'));
   assert.equal(json('component.json')['x-history'].find((entry) => entry.version === '1.46.11')?.kind, 'patch');
   for (const {migrations} of [json('component.json')['x-registry'].compatibility, json('smart.manifest.json').compatibility]) assert.ok(migrations.some((entry) => entry.to === '1.46.11'));
+});
+
+// The probe column-readable-floor, 2026-12-29: «Теги» declared at 9rem over a content of
+// 288 counted at its content's width, so the table was wider than its columns together and
+// each of them took a share: the long text stood at 361 over its cap of 320.
+const PROBE = {title: 90, code: 130, section: 100, status: 110, updated: 120, summary: 320, record: 170, tags: 288};
+const declared = (content, widths) => Object.keys(content).map((key) => ({key, ...widths[key]}));
+// Headings as long as the values (stiff): no column gives way, the table scrolls.
+const drawn = ({content = PROBE, widths, layer = {}, box = 420, stiff = true}) => {
+  const page = opening({content, layer, box, stiff, columns: declared(content, widths)});
+  page.come('layer');
+  const at = page.come('rows');
+  assert.equal(page.again(), false, 'a second measuring finds nothing new');
+  return {at, least: Number.parseFloat(page.least()), page};
+};
+const total = (at) => Object.values(at).reduce((sum, width) => sum + width, 0);
+
+test('the last column declared narrower than its content: the others stand on their own widths', () => {
+  for (const width of ['9rem', '144px', 144]) {
+    const {at, least} = drawn({widths: {tags: {width}}});
+    assert.deepEqual(at, {settings: SYSTEM, ...PROBE, tags: 144}, String(width));
+    assert.equal(least, total(at));
+  }
+});
+test('declared anywhere, by size, pinned, or for every column: the least width is what they are drawn at', () => {
+  for (const widths of [{code: {width: '5rem'}}, {title: {size: '60px', pinned: 'left'}, tags: {width: '9rem', pinned: 'right'}}, {title: {width: '50px'}, code: {width: '6rem'}, summary: {width: '200px'}}]) {
+    const {at, least} = drawn({widths});
+    for (const [key, one] of Object.entries(widths)) { const own = one.width ?? one.size; assert.equal(at[key], Number.parseFloat(own) * (own.endsWith('rem') ? 16 : 1), key); }
+    for (const key of Object.keys(PROBE)) if (!widths[key]) assert.equal(at[key], PROBE[key], key);
+    assert.equal(least, total(at));
+  }
+  const every = Object.fromEntries(Object.keys(PROBE).map((key) => [key, {width: '80px'}]));
+  assert.deepEqual(drawn({widths: every}).at, {settings: SYSTEM, ...Object.fromEntries(Object.keys(PROBE).map((key) => [key, 80]))});
+});
+test('declared wider than its content: in pixels it gives back what it holds over it, in rem it stands', () => {
+  const content = {title: 200, tags: 100, code: 150};
+  // 598 with the 300 declared, 48 more than the box: all of it from the one declared.
+  const {at, least} = drawn({content, widths: {tags: {width: '100px'}, title: {width: '300px'}}, box: 550});
+  assert.deepEqual([at.title + at.tags + at.code + at.settings, least], [550, 498], 'no wider than its box');
+  const tight = drawn({content, widths: {title: {width: '300px'}}, box: 300});
+  assert.deepEqual([tight.at, tight.least], [{settings: SYSTEM, ...content}, 498], 'down to its content, then it scrolls');
+  const rem = drawn({content, widths: {title: {width: '20rem'}}, box: 300});
+  assert.deepEqual([rem.at.title, rem.at.code, rem.least], [320, 150, SYSTEM + 320 + 100 + 150], 'and the column of the spare room keeps its content');
+});
+test('a declared width under the least the host allows, or in a unit nobody can count', () => {
+  const content = {title: 100, code: 150, tags: 100};
+  assert.equal(drawn({content, widths: {title: {width: '300px', minWidth: '180px'}}, box: 300}).at.title, 180);
+  assert.equal(drawn({content, widths: {title: {width: '30%'}}, box: 300}).least, SYSTEM + 350, 'as its content, as before');
+});
+test('the person’s width over the declared one, and the declared one again after a reset', () => {
+  const widths = {tags: {width: '9rem'}};
+  const page = opening({content: PROBE, layer: kept({tags: '200px'}), box: 420, stiff: true, columns: declared(PROBE, widths)});
+  page.come('layer');
+  const own = page.come('rows');
+  assert.deepEqual([own.tags, own.summary, Number.parseFloat(page.least())], [200, 320, total(own)]);
+  const back = page.come('layer', {});
+  assert.deepEqual([back.tags, back.summary, Number.parseFloat(page.least())], [144, 320, total(back)]);
+});
+test('declared widths, any columns and box: whatever comes first the widths are the same, and no table is wider than it need be', () => {
+  let seed = 11;
+  const next = (below) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % below; };
+  for (let round = 0; round < 300; round += 1) {
+    const keys = ['a', 'b', 'c', 'd', 'e'].slice(0, 2 + next(4));
+    const content = Object.fromEntries(keys.map((key) => [key, 60 + next(260)]));
+    const widths = Object.fromEntries(keys.filter(() => next(2)).map((key) => [key, {width: next(2) ? `${50 + next(300)}px` : `${4 + next(16)}rem`}]));
+    const layer = kept(Object.fromEntries(keys.filter(() => next(4) === 0).map((key) => [key, `${60 + next(300)}px`])));
+    const page = {content, layer, box: 300 + next(900), columns: declared(content, widths)};
+    const [first, ...others] = ends(page);
+    for (const other of others) assert.deepEqual(other, first, JSON.stringify(page));
+    const one = drawn({content, widths, layer, box: page.box, stiff: next(2) === 0});
+    if (one.least > page.box) for (const key of keys) {
+      const own = layer[key]?.width ?? widths[key]?.width;
+      const most = own ? Number.parseFloat(own) * (own.endsWith('rem') ? 16 : 1) : content[key];
+      assert.ok(one.at[key] <= most + 0.01, `${key} ${one.at[key]} over ${most}: ${JSON.stringify(page)}`);
+    }
+  }
 });

@@ -3535,6 +3535,8 @@ class SfTable extends TableElement {
         const box = table.parentElement?.clientWidth ?? 0;
         const systemWidths = this.readSystemWidths(table);
         const systemInlineSize = [...systemWidths.values()].reduce((sum, width) => sum + width, 0);
+        const columns = new Map((this.getColumns?.() ?? []).map((column) => [String(column?.key), column]));
+        const given = new Map([...columns].map(([key, column]) => [key, this.givenWidth(column)]));
         const letGo = holdBlockSize(table);
         table.classList.add('sf-table-measuring');
         // Measured before the table's own stylesheet has come, the measuring
@@ -3564,22 +3566,23 @@ class SfTable extends TableElement {
         // the spare room keeps its content width where there is none, in a
         // box of any width -- a first paint printed at one width and drawn at
         // another squeezed it to a letter's width (standard 1.3.8 gate 24).
-        // A column the person sized counts at that width: counted at its
-        // content's, a wide one was paid for by the column of the spare room.
-        const personal = new Map((this.getColumns?.() ?? [])
-            .map((column) => [String(column?.key), this.parseColumnSize(column?.colWidth, null)]));
+        // A column with a width of its own, the person's or the host's, counts
+        // at the least it is drawn at (leastDrawnWidth): counted at its
+        // content's, a wide one was paid for by the column of the spare room,
+        // and a narrow one made the table wider than its columns, which then
+        // shared the surplus and stood wider than their own cap.
         let content = 0;
         for (const cell of table.querySelectorAll('thead th[data-key]')) {
             const key = cell.dataset.key;
             content += SYSTEM_COLUMN_KEYS.has(key) ? (systemWidths.get(cell) ?? 0)
-                : personal.get(key) ?? Math.min(measured.get(key) ?? 0, cap);
+                : this.leastDrawnWidth(columns.get(key), given.get(key) ?? null, Math.min(measured.get(key) ?? 0, cap));
         }
-        // The person's widths came or went and the sum is the same: the columns
+        // The widths given came or went and the sum is the same: the columns
         // are written all the same, since a render leaves alone a width that is
         // the one it drew itself, whatever was written over it since. So does the
         // room alone (the window, a panel docked beside the list): the columns
         // are fitted to it, and so is the least width of the table.
-        const sizes = JSON.stringify([[...personal], this.spareRoomColumnKey(), box]);
+        const sizes = JSON.stringify([[...given], this.spareRoomColumnKey(), box]);
         const contentChanged = content !== (this._contentInlineSize ?? 0) || sizes !== this._measuredSizes
             || systemInlineSize !== this._systemInlineSize;
         this._measuredSizes = sizes;
@@ -3859,6 +3862,23 @@ class SfTable extends TableElement {
         return width;
     }
 
+    // The width the person gave the column, else the one the host declared, in
+    // pixels (px, rem, em); null where there is none, or in other units.
+    givenWidth(column) {
+        const own = column?.colWidth ?? column?.width ?? column?.size;
+        return this.parseColumnSize(own, null) ?? this.resolveCssLength(own, null);
+    }
+
+    // The least a column is drawn at, `content` being its content's width
+    // within the cap: the person's width as it is; the host's in pixels too, but
+    // what it holds above the content it gives back first (readFittedWidths);
+    // the host's in other units as it is; none given, the content's.
+    leastDrawnWidth(column, given, content) {
+        if (given === null) return content;
+        if (column.colWidth != null || this.parseColumnSize(column.width ?? column.size, null) === null) return given;
+        return Math.min(given, Math.max(content, this.parseColumnSize(column.min_width ?? column.minWidth, 0) ?? 0));
+    }
+
     readFittedWidths() {
         const fitted = new Map();
         this._fittedInlineSize = null;
@@ -3887,7 +3907,7 @@ class SfTable extends TableElement {
             const wants = column.colWidth == null ? this.parseColumnSize(own, null) : null;
             const least = this.parseColumnSize(column.min_width ?? column.minWidth, 0) ?? 0;
             if (wants === null) {
-                const width = this.parseColumnSize(own, null) ?? content;
+                const width = this.givenWidth(column) ?? content;
                 total += width;
                 // A column the person sized keeps its width; one in other
                 // units than pixels is not touched.
