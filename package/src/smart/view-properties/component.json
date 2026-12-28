@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.10",
+  "version": "1.47.11",
   "x-history": [
+    {
+      "version": "1.47.11",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. A save that waited for a file (1.47.9) read the mode anew: a group whose card the page turned to a create meanwhile went out as record.create, a second record. It goes out as the group.save it was pressed as.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
     {
       "version": "1.47.10",
       "kind": "patch",
@@ -3235,6 +3242,13 @@
           "to": "1.47.10",
           "changes": [
             "index.js saveGroup and saveAll hold the wait for a file in _saving; _saveAllAs keeps what the save was pressed as; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+          ]
+        },
+        {
+          "from": "1.47.10",
+          "to": "1.47.11",
+          "changes": [
+            "index.js _saveAs (was _saveAllAs) for a group too, openAll and reasonOffered while it sends; docs.md. No new text keys. Contract test property-view-file-on-its-way."
           ]
         }
       ]

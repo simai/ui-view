@@ -115,6 +115,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
   the table's own, at the point. A head drawn anew while its menu is open gets the choice
   and the focus.
+- `sf-view-properties` 1.47.11: a group saved while its file is on its way goes out as `group.save`
+  though the page turns the card to `create` or `edit` meanwhile; it went out as `record.create`,
+  a second record. The reason typed for a save goes with it, and what was entered elsewhere in
+  the form stays.
 - `sf-view-properties` 1.47.10: closing, another group, another view and «Настроить вид»
   pressed while «Сохранить» waits for a file are taken once the save applies, as over a save
   already sent; in 1.47.9 they were forgotten, and with an upload that never answered the cross

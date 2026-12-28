@@ -1337,6 +1337,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.11",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A save that waited for a file (1.47.9) read the mode anew: a group whose card the page turned to a create meanwhile went out as record.create, a second record. It goes out as the group.save it was pressed as.",
+      "summary": "index.js _saveAs (was _saveAllAs) for a group too, openAll and reasonOffered while it sends; docs.md. No new text keys. Contract test property-view-file-on-its-way.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.10",
       "recorded_on": "2026-12-28",
       "change": "patch",

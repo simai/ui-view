@@ -559,7 +559,7 @@ class SfPropertyView extends PropertyViewElement {
         // The save that waits for them, and who is told when one is settled.
         this._filesWait = null;
         this._filesTurns = [];
-        this._pressedCreating = null;
+        this._pressedAs = null;
         // How the arrangement resolved and what this person may change about it,
         // as the host stated it. Absent means the view cannot be configured, and
         // no control that would lead there is drawn.
@@ -1701,6 +1701,8 @@ class SfPropertyView extends PropertyViewElement {
 
     // Every group open at once: a full edit page, or a create.
     get openAll() {
+        // The save of a group after a wait is that group's, whatever the mode is by then (_saveAs).
+        if (this._pressedAs === "group") return false;
         return this.mode === "create" || ((this.mode === "edit" || this.editAll) && this.mayEdit);
     }
 
@@ -4286,13 +4288,21 @@ class SfPropertyView extends PropertyViewElement {
         return null;
     }
 
-    // The save of a whole form after the wait, as what it was pressed.
-    _saveAllAs(creating, options) {
-        this._pressedCreating = creating;
+    // The save after the wait, as what was pressed ("group", "create" or
+    // "save"): the page may have turned the mode meanwhile. A group goes alone,
+    // though its card is a form open all at once by then: what was entered
+    // elsewhere in it is no part of that save and stays.
+    _saveAs(pressed, options) {
+        const {changed, openAll} = this;
+        this._pressedAs = pressed;
+        const own = openAll && pressed === "group" ? new Set(this._editedFields().map(({key}) => String(key ?? ""))) : null;
+        const rest = [...changed].filter(([key]) => own && !own.has(key));
+        for (const [key] of rest) changed.delete(key);
         try {
-            return this.saveAll(options);
+            return pressed === "group" ? this.saveGroup(options) : this.saveAll(options);
         } finally {
-            this._pressedCreating = null;
+            for (const [key, value] of rest) changed.set(key, value);
+            this._pressedAs = null;
         }
     }
 
@@ -5368,7 +5378,7 @@ class SfPropertyView extends PropertyViewElement {
         const missing = this.quick ? new Set() : this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
         this._sendImagesAgain();
-        if (this._filesComing.length) return this._checkReason() ? (this._saving = this._saveAfterFiles(() => this.saveGroup({confirm}))) : null;
+        if (this._filesComing.length) return this._checkReason() ? (this._saving = this._saveAfterFiles(() => this._saveAs("group", {confirm}))) : null;
         // Nothing changed: Save leaves the group as it is (Save is never
         // disabled, C182 (7)).
         if (this.changed.size === 0) {
@@ -5472,11 +5482,9 @@ class SfPropertyView extends PropertyViewElement {
         this._askFields();
         const missing = this._missingRequired();
         if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
-        // After a wait for a file, what it was pressed as: the page may have
-        // turned the mode meanwhile.
-        const creating = this._pressedCreating ?? this.mode === "create";
+        const creating = this._pressedAs ? this._pressedAs === "create" : this.mode === "create";
         this._sendImagesAgain();
-        if (this._filesComing.length) return creating || this._checkReason() ? (this._saving = this._saveAfterFiles(() => this._saveAllAs(creating, {confirm}))) : null;
+        if (this._filesComing.length) return creating || this._checkReason() ? (this._saving = this._saveAfterFiles(() => this._saveAs(creating ? "create" : "save", {confirm}))) : null;
         if (!creating && this.changed.size === 0) return null;
         const values = this._savedValues();
         if (!creating && !Object.keys(values).length) return null;
@@ -5646,7 +5654,7 @@ class SfPropertyView extends PropertyViewElement {
     // The host records a reason with a write (capability change-reason); a
     // card that only shows, or creates, has no write to give a reason for.
     get reasonOffered() {
-        if (this.mode === "view" || this.mode === "create") return false;
+        if (this._pressedAs ? this._pressedAs === "create" : ["view", "create"].includes(this.mode)) return false;
         return Boolean(this.hostPort?.capabilities?.includes?.("change-reason")) || Boolean(this.confirmation?.reason);
     }
 

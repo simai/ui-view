@@ -861,6 +861,9 @@ the arranging pressed during the wait are taken once the save applies, as over a
 already sent; closing or another group pressed again gives the wait up (since 1.47.10).
 The answer for another record, or for an edit that is over, is written nowhere. An image
 is sent once, as the host stored it.
+What goes out after the wait is what was pressed, for the record it was pressed for, though
+the page turned `mode` meanwhile; a group goes alone, and what was entered elsewhere in the
+form stays (since 1.47.11).
 
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
