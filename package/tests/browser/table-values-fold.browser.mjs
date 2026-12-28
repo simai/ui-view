@@ -8,6 +8,8 @@
 // its values have unfolded:
 // - the last column, wide: its three badges all stand; with a long third one
 //   that is wider than the room left, that one alone is folded and named;
+// - the middle column, whose three badges take less than the widest a column
+//   grows by itself (320 px, 304 inside): it is as wide as they are, all stand;
 // - a column 9rem wide by the host: folded, the rest named by «+N»;
 // - that column widened by hand (by its edge at 1440) shows them all, and
 //   narrowed again folds;
@@ -26,6 +28,7 @@ const BODY = `<main><sf-view id="v" aria-label="Страницы сайта" pre
   var three=function(third){return [{value:'published',text:'ru · Опубликовано'},{value:'draft',text:'en · Черновик'},{value:'closed',text:third}]};
   var ROWS=[1,2,3].map(function(i){return {id:'p'+i,revision:'1',actions:['view'],title:'Страница '+i,kinds:three('Закрыто'),small:three('Закрыто'),
     publication:three(i===3?'Только участники · закрыто пространством «Отдел сопровождения и внедрения порталов» до конца следующего квартала':'Закрыто')}});
+  ROWS.forEach(function(row){row.kinds=[{value:'published',text:'Открыто'},{value:'draft',text:'Черновик'},{value:'closed',text:'Закрыто'}]});
   var port={version:'1.18.0',capabilities:['row-actions'],describe:function(){return {fields:COLS}},
     raise:function(intent,p){return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:3,echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
   customElements.whenDefined('sf-view').then(function(){document.getElementById('v').setHostPort(port)});
