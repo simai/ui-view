@@ -22,7 +22,7 @@ const SYSTEM = 48;
 // one they all share it, the system one too. Before the least width is known
 // the layout is automatic. As lit does, a render writes a <col> style only when
 // it is another than the one it drew before.
-function opening({content, layer, box, font = {}, columns = null, page = null, stiff = false}) {
+function opening({content, layer, box, font = {}, columns = null, page = null, stiff = false, cap = 320}) {
   const keys = Object.keys(content);
   const answered = columns ?? keys.map((key) => ({key}));
   let told = page ?? answered;
@@ -31,7 +31,7 @@ function opening({content, layer, box, font = {}, columns = null, page = null, s
   one.state = {...one.state, columnSettings: {}};
   one.getTableData = () => ({columns: told, rows: told === answered ? [{id: 1}] : []});
   one.getSystemColumns = () => [{key: 'settings', system: true, width: SYSTEM}];
-  Object.assign(one, {columnWidthCap: () => 320, toggleAttribute() {}, remeasureWhenDrawn() {}, fitCellValues() {}, measurePinnedColumns() {},
+  Object.assign(one, {columnWidthCap: () => cap, toggleAttribute() {}, remeasureWhenDrawn() {}, fitCellValues() {}, measurePinnedColumns() {},
     longTextFloor: () => 40, leastContentWidths: () => new Map(keys.map((key) => [key, stiff ? content[key] : 40])), getColumnResizeLimits: () => ({minWidth: 24, maxWidth: Infinity})});
   const [cols, drawn, vars, cells] = [new Map(), new Map(), new Map(), new Map()];
   let measuring = false;
@@ -250,6 +250,44 @@ test('declared anywhere, by size, pinned, or for every column: the least width i
   }
   const every = Object.fromEntries(Object.keys(PROBE).map((key) => [key, {width: '80px'}]));
   assert.deepEqual(drawn({widths: every}).at, {settings: SYSTEM, ...Object.fromEntries(Object.keys(PROBE).map((key) => [key, 80]))});
+});
+// Not the last column alone: any column of many values, wherever it stands. What it holds
+// folds into «+N», so how much that is changes nothing beside it.
+test('a column of many values declared at 9rem, in the middle, last, or last before «Действия»: what it holds moves nothing', () => {
+  const eight = {title: 240, code: 130, tags: 290, status: 110, summary: 399, owner: 150, updated: 120, sum: 90};
+  const move = (keys, at) => keys.toSpliced(at, 0, 'tags');
+  const rest = Object.keys(eight).filter((key) => key !== 'tags');
+  const places = {middle: move(rest, 2), last: [...rest, 'tags'], 'before the actions': [...rest, 'tags', 'actions']};
+  for (const [place, keys] of Object.entries(places)) for (const box of [1408, 1238, 1068, 788]) for (const stiff of [true, false]) for (const width of ['9rem', '144px']) {
+    const list = (tags) => {
+      const content = Object.fromEntries(keys.map((key) => [key, key === 'actions' ? SYSTEM : key === 'tags' ? tags : eight[key]]));
+      const page = opening({content, layer: {}, box, stiff, cap: 400, columns: keys.map((key) => ({key,
+        ...(key === 'tags' ? {width} : key === 'summary' ? {propertyType: 'text'} : key === 'actions' ? {system: true, width: SYSTEM} : {})}))});
+      page.come('layer');
+      return {at: page.come('rows'), least: Number.parseFloat(page.least())};
+    };
+    const [many, few] = [list(290), list(144)];
+    const what = `${place}, ${box}, ${width}, ${stiff ? 'stiff' : 'giving way'}`;
+    assert.deepEqual(many, few, what);
+    // Wider than its box, the table is its columns together: the long text stands at its own.
+    if (total(many.at) > box + 0.1) { assert.equal(many.at.summary, 399, what); assert.equal(many.at.tags, 144, what); assert.equal(many.least, total(many.at), what); }
+  }
+});
+// Widths kept for every person arrive as the column's own `width`, not as the person's
+// (Larena, DataviewListIntents.php): narrower than the content, one column or all of them.
+test('widths kept for all: one column at 120, and every column, stand on them at any room', () => {
+  const content = {title: 240, code: 130, tags: 290, status: 110, summary: 390, owner: 150, updated: 120, sum: 90};
+  for (const box of [1408, 1068, 788]) for (const stiff of [true, false]) {
+    const list = (tags, widths) => { const {at, least} = drawn({content: {...content, tags}, widths, box, stiff}); return {at, least}; };
+    const one = list(290, {tags: {width: '120px'}});
+    assert.deepEqual(one, list(120, {tags: {width: '120px'}}), `${box}`);
+    if (total(one.at) > box + 0.1) assert.deepEqual([one.at.tags, one.least], [120, total(one.at)]);
+    const sizes = {title: 217, code: 128, tags: 120, status: 100, summary: 300, owner: 140, updated: 115, sum: 88};
+    const every = list(290, Object.fromEntries(Object.entries(sizes).map(([key, width]) => [key, {width: `${width}px`}])));
+    const sum = total(sizes) + SYSTEM;
+    assert.ok(Math.abs(total(every.at) - (sum > box && stiff ? sum : box)) < 0.1, `${box}: ${total(every.at)}`);
+    if (sum > box && stiff) assert.deepEqual(every.at, {settings: SYSTEM, ...sizes});
+  }
 });
 test('declared wider than its content: in pixels it gives back what it holds over it, in rem it stands', () => {
   const content = {title: 200, tags: 100, code: 150};

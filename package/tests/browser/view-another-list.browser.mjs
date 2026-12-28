@@ -93,7 +93,7 @@ async function turns({page, scene, phone, want, press}) {
   await page.evaluate(() => document.fonts.ready);
   await pause(500);
   if (scene.turn === 'filter') {
-    const chip = page.locator('#v .sf-view-head-fields [data-field="status"] button').filter({visible: true});
+    const chip = page.locator('#v .sf-view-head-fields :is(button[data-field="status"], [data-field="status"] button)').filter({visible: true});
     want(await chip.count() === 1, 'the filter is set to begin with', await chip.count());
     await page.evaluate(() => window.turn(300));
     await page.waitForFunction(() => document.getElementById('v').getAttribute('data-state') === 'error');
