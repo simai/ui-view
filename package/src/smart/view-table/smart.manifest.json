@@ -3348,7 +3348,7 @@
         "from": "1.46.14",
         "to": "1.46.15",
         "changes": [
-          "index.js: resetFilterDraft and resetFilterValue at the two buttons in place of requestColumnSettingsReset; that method stays for a page that calls it. getMergedFilterDraftData drops the value of a field switched off, «Применить» of the filter window says filter-change where a condition went. filter.unnamed holds the conditions while no saved view is chosen. Contract test and browser probe table-filter-reset."
+          "index.js: resetFilterDraft and resetFilterValue at the two buttons in place of requestColumnSettingsReset; that method stays for a page that calls it. getMergedFilterDraftData drops the value of a field switched off in the open view, selectTempFilterTemplate leaves the draft's fields and conditions behind for another view, filterWindowFields lists the window's fields, «Применить» of the filter window says filter-change where a condition went. filter.unnamed holds the conditions while no saved view is chosen. Contract tests table-filter-reset and view-filter-reset, browser probe table-filter-reset."
         ]
       }
     ]
@@ -3359,7 +3359,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "a5186a0ed28eb3f14c5f8a79e2e274e38793a629f2085196485dff29c9611464"
+        "sha256": "604c1051bd638d89d7c53bc065a55421dea9b282cc9a74cc9a282034076f60ae"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

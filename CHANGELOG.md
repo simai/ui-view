@@ -94,7 +94,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   a host that keeps them. It resets the filter, as the list with `head="list"` does: the fields
   are unticked, or those of the open saved view ticked, and «Применить» takes the conditions
   off. In the window of one field it takes the condition off and closes. A field unticked in
-  «Фильтр» takes its condition along; the list stayed filtered with nothing to show it. After
+  «Фильтр» takes its condition along; the list stayed filtered with nothing to show it. Another
+  saved view chosen in the same window opens with all its own fields and conditions. After
   «Сбросить фильтры» in an empty list a new filter works; it was lost until the page was
   loaded anew. A page that calls `requestColumnSettingsReset()` gets what it got.
 - `sf-view-table` 1.46.14: a list on a phone without the view's own head opens «Фильтр», and the
