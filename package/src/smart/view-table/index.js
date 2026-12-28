@@ -2480,14 +2480,17 @@ class SfTable extends TableElement {
         );
     }
 
+    // The conditions are kept in the chosen view. After the whole filter was
+    // cleared no view is chosen, and what is set next is kept beside the views
+    // (filter.unnamed), so none of them is written over.
     getCurrentFilterValues(filter = this.state?.filter || {}) {
-        const selectedTemplate = this.getSelectedFilterTemplate(filter);
-        return {...(selectedTemplate?.data?.values || {})};
+        const holder = this.getSelectedFilterTemplate(filter)?.data ?? filter.unnamed;
+        return {...(holder?.values || {})};
     }
 
     getCurrentFilterTags(filter = this.state?.filter || {}) {
-        const selectedTemplate = this.getSelectedFilterTemplate(filter);
-        return {...(selectedTemplate?.data?.tags || {})};
+        const holder = this.getSelectedFilterTemplate(filter)?.data ?? filter.unnamed;
+        return {...(holder?.tags || {})};
     }
 
     normalizeFilterDataForCompare(value) {
@@ -2549,6 +2552,12 @@ class SfTable extends TableElement {
 
             delete values[key];
             delete tags[key];
+        });
+
+        // A field taken off the filter takes its condition along: without the
+        // field on screen nobody could see it or remove it.
+        Object.entries(tempFilter.tags || {}).forEach(([key, tag]) => {
+            if (tag?.active === false) delete values[key];
         });
 
         return {
@@ -2750,7 +2759,6 @@ class SfTable extends TableElement {
             throw new TypeError('Filter field keys must be nonempty strings');
         }
         const template = this.getSelectedFilterTemplate(filter);
-        if (!template?.key) return this;
         const fields = this.getFilterFields();
         const current = this.getCurrentFilterTags(filter);
         const tags = {};
@@ -2767,6 +2775,7 @@ class SfTable extends TableElement {
                     || current[key]?.control || 'text',
             };
         }
+        if (!template?.key) return this.set({filter: this.patchFilterTemplateData(filter, {tags})});
         const patched = this.patchFilterTemplateByKey(template.key, filter, (item) => ({
             ...item,
             data: {...(item.data || {}), tags},
@@ -2805,10 +2814,61 @@ class SfTable extends TableElement {
             template || this.getFilterTemplateByKey(key, filter),
             filter,
         );
+        this._keepSavedFilterFields(detail);
         // §8: the detail is an object; the template rides in templates.
         this.emitTableEvent('template-save', {templates: [detail]});
 
         return this;
+    }
+
+    // The fields a saved view was saved with, as the host gave it or the person
+    // saved it: the view itself changes here with every field ticked.
+    _keepSavedFilterFields(template) {
+        if (!template?.key) return;
+        const tags = template.data?.tags || {};
+        const fields = template.settings?.filter_fields;
+        (this._savedFilterFields ??= new Map()).set(template.key, Array.isArray(fields)
+            ? fields
+            : Object.keys(tags).filter((key) => tags[key]?.active !== false));
+    }
+
+    // «Сбросить» of the filter window, as in the list with head="list": the
+    // fields go back to those of the open saved view, none without one, in the
+    // window only -- «Применить» takes the conditions of the others off. On the
+    // tab of the saved views the draft alone goes. The columns are not the
+    // filter's: they have «Сбросить» of their own in the column window.
+    resetFilterDraft(fieldsTab) {
+        this.tempSettings = null;
+        if (fieldsTab) {
+            const saved = this._savedFilterFields?.get(this.getSelectedFilterTemplate()?.key) ?? [];
+            const fields = this.getFilterFields();
+            const tags = {};
+            for (const {key, label, filter, type, dataType} of fields.length ? fields : this.getColumnItems()) {
+                tags[key] = {active: saved.includes(key), label, control: filter?.control || type || dataType || 'text'};
+            }
+            this.tempSettings = {filter: {tags}};
+        }
+        this.requestComponentUpdate('table');
+    }
+
+    // «Сбросить» of one field's window (C312): its condition goes and the
+    // window closes; the field stays in the filter.
+    resetFilterValue(key) {
+        this.tempSettings = null;
+        if (this.getCurrentFilterValues()[key] !== undefined) {
+            this.set((prevState) => {
+                const filter = prevState.filter || {};
+                const values = this.getCurrentFilterValues(filter);
+                const tags = this.getCurrentFilterTags(filter);
+                delete values[key];
+                if (tags[key]) {
+                    tags[key] = {...tags[key]};
+                    delete tags[key].count;
+                }
+                return {filter: this.patchFilterTemplateData(filter, {tags, values}), filterDataDirty: true};
+            }, () => this.emitTableEvent('filter-change', this.filterUpdate()));
+        }
+        this.closeContextMenu();
     }
 
     getChangedFilterTemplates(prevFilter = {}, nextFilter = {}, keys = []) {
@@ -2928,8 +2988,10 @@ class SfTable extends TableElement {
             return {
                 ...filterRest,
                 templates,
+                unnamed: {...(filter.unnamed || {}), ...patch},
             };
         }
+        delete filterRest.unnamed;
         const nextValues = Object.prototype.hasOwnProperty.call(patch, "values")
             ? patch.values || {}
             : selectedTemplate.data?.values || {};
@@ -4124,6 +4186,7 @@ class SfTable extends TableElement {
     setTemplates(data) {
         const nextTemplates = this.normalizeFilterTemplates(Object.values(data || {}));
         if (nextTemplates.length) this._templatesGiven = true;
+        nextTemplates.forEach((template) => this._keepSavedFilterFields(template));
         // Listed, by its name or by its key: the host may keep the key and write
         // the name its own way.
         const names = new Set(nextTemplates.map((template) => template.label));
@@ -4329,7 +4392,7 @@ class SfTable extends TableElement {
                                         position="end"
                                         root-class="content-main-between"
                                         value="1"
-                                        ?checked=${template.data.template_default}
+                                        ?checked=${template?.data.template_default}
                                         label="${this.text('makeDefaultLabel')}"
                                 ></sf-checkbox>
                                 <sf-checkbox size=${this.size}
@@ -4337,7 +4400,7 @@ class SfTable extends TableElement {
                                         position="end"
                                         root-class="content-main-between"
                                         value="1"
-                                        ?checked=${template.data.template_save_for_all}
+                                        ?checked=${template?.data.template_save_for_all}
                                         label="${this.text('saveForEveryoneLabel')}"
                                 ></sf-checkbox>
                         </form>
@@ -4545,9 +4608,11 @@ class SfTable extends TableElement {
         return nextSettings;
     }
 
-    // The person asked for the default columns back. The component names no
-    // defaults of its own — it says the layer should go, and the host answers
-    // with whatever it considers default for this view.
+    // The person's columns are asked to go: the component names no defaults of
+    // its own, the host answers with whatever it considers default for this
+    // view. For a page that calls it: no button of the table does. «Сбросить» of
+    // the filter window did until sf-view-table 1.46.15, by a slip, and wiped
+    // the person's columns; the column window has its own (resetColumnSettings).
     requestColumnSettingsReset() {
         // The person's arrangement goes from the preference too.
         if (this.viewPreferenceKey && !this._hostColumns) {
@@ -5776,6 +5841,7 @@ class SfTable extends TableElement {
                     let deletedKeys = [];
                     let selectedKey = null;
                     let leftKey = null;
+                    let asked = false;
                     this.set((prevState) => {
                         const hasDataChanges =
                                 this.hasPendingFilterDataChanges(
@@ -5804,6 +5870,10 @@ class SfTable extends TableElement {
                         selectedKey = selectedTemplate?.key && selectedTemplate.key !== previousKey
                                 ? selectedTemplate.key
                                 : null;
+                        asked = !selectedKey && !this.isSameFilterData(
+                                this.getCurrentFilterValues(prevState.filter || {}),
+                                this.getCurrentFilterValues(filter),
+                        );
                         return {
                             filter,
                             filterDataDirty:
@@ -5819,6 +5889,7 @@ class SfTable extends TableElement {
                         for (const key of deletedKeys) {
                             this.emitTableEvent('template-delete', Object.freeze({key}));
                         }
+                        if (asked) this.emitTableEvent('filter-change', this.filterUpdate());
                         if (selectedKey) {
                             this._leftTemplateKey = leftKey;
                             this.emitTableEvent('template-select',
@@ -5837,14 +5908,7 @@ class SfTable extends TableElement {
                            ? `${this.text("filterApplyText", "filter-apply-text")} (${pendingConditions})`
                            : this.text("filterApplyText", "filter-apply-text")}></sf-button>
             <sf-button slot="footer" size=${this.size} @click="${() => {
-                // Reset means the defaults, not "forget what I just
-                // typed here": the draft goes, and the host is asked
-                // to clear the person's own layer — order, widths,
-                // visibility and pinning — because the defaults are
-                // the host's to decide, not this component's.
-                this.tempSettings = null;
-                this.requestComponentUpdate('table');
-                this.requestColumnSettingsReset();
+                this.resetFilterDraft(fieldsTab);
             }
             }" appearance="outline" scheme="on-surface" root-class=${wide}
                        text="${this.text('resetText')}"></sf-button>`;
@@ -5946,8 +6010,7 @@ class SfTable extends TableElement {
                 this.closeContextMenu();
             }}" root-class=${sheet ? nothing : "flex-1"} text="${this.text('applyText')}"></sf-button>
             <sf-button slot=${sheet ? "footer" : nothing} size=${this.size} @click="${() => {
-                this.tempSettings = null;
-                this.requestComponentUpdate('table')
+                this.resetFilterValue(fieldKey);
             }
             }" appearance="outline" scheme="on-surface" root-class=${sheet ? nothing : "flex-1"}
                        text="${this.text('resetText')}"></sf-button>`;
@@ -6015,6 +6078,7 @@ class SfTable extends TableElement {
                 filter: {
                     ...prevFilter,
                     selectedTemplateKey: "",
+                    unnamed: null,
                     templates: this.getFilterTemplates(prevFilter).map(
                         (template) => ({
                             ...template,

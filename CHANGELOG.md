@@ -89,6 +89,14 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
     (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
 - `sf-view-calendar` 1.4.1: a move the host answers with the reason `cancelled` and no
   `message` puts the event back without an error; a screen reader hears «Перенос отменён».
+- `sf-view-table` 1.46.15: «Сбросить» in «Фильтр» leaves the person's columns alone. Before this
+  version it wiped them: which were hidden, their order, widths and pins, in the browser and on
+  a host that keeps them. It resets the filter, as the list with `head="list"` does: the fields
+  are unticked, or those of the open saved view ticked, and «Применить» takes the conditions
+  off. In the window of one field it takes the condition off and closes. A field unticked in
+  «Фильтр» takes its condition along; the list stayed filtered with nothing to show it. After
+  «Сбросить фильтры» in an empty list a new filter works; it was lost until the page was
+  loaded anew. A page that calls `requestColumnSettingsReset()` gets what it got.
 - `sf-view-table` 1.46.14: a list on a phone without the view's own head opens «Фильтр», and the
   window of one field, as the bottom sheet that head opens: a heading, the close, the buttons at
   the foot. It was a window over the whole screen with no heading, and its close lay under it.

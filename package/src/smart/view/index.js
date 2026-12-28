@@ -6653,8 +6653,8 @@ class SfDataView extends DataViewElement {
         if (event.type === "sf-pagination-load-more") return this.changeQuery({page: this.query.page + 1}, "show-more");
         if (event.type === "sf-pagination-count") return this.count(event.detail?.reason ?? "total");
         if (event.type === "sf-view-table-column-settings-reset") {
-            // The filter window's «Сбросить» says it too, without a reason:
-            // the layer alone, as before.
+            // Without a reason it is a page that called the table's
+            // requestColumnSettingsReset(): the person's layer alone.
             return event.detail?.reason === "columns" ? this.resetColumnSettings() : this.saveColumnSettings({}, {});
         }
         // The panel's cross says the selection is over. The rows hold it, so

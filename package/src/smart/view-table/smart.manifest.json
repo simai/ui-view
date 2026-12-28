@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.14",
+  "version": "1.46.15",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3343,6 +3343,13 @@
         "changes": [
           "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. aria-label on the two buttons of a rename (cellEditCancel, cellEditApply). Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold."
         ]
+      },
+      {
+        "from": "1.46.14",
+        "to": "1.46.15",
+        "changes": [
+          "index.js: resetFilterDraft and resetFilterValue at the two buttons in place of requestColumnSettingsReset; that method stays for a page that calls it. getMergedFilterDraftData drops the value of a field switched off, «Применить» of the filter window says filter-change where a condition went. filter.unnamed holds the conditions while no saved view is chosen. Contract test and browser probe table-filter-reset."
+        ]
       }
     ]
   },
@@ -3352,7 +3359,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "6ffc03167402fe6405053ec62638b8f6595d15719123ea86280735a89f657a04"
+        "sha256": "a5186a0ed28eb3f14c5f8a79e2e274e38793a629f2085196485dff29c9611464"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
