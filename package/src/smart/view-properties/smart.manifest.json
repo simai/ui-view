@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.19",
+  "version": "1.47.20",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2491,6 +2491,13 @@
         "changes": [
           "js/templates/default.js byKey in renderGroup; js/set-fields.js renderItemsTable; index.js _forgetGoneEntries: the refusal of a text goes with the control it was typed in. No new text keys. Contract test and probe property-view-control-by-key."
         ]
+      },
+      {
+        "from": "1.47.19",
+        "to": "1.47.20",
+        "changes": [
+          "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key."
+        ]
       }
     ]
   },
@@ -2500,7 +2507,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "c89b313caf53bc47b6971c4787ad144e9549945939a4cdf5162d1b73528c5e8f"
+        "sha256": "f1ad72071be7acf3525d7f40b16b95b0f95150df11b490309b6d3424b72b2919"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2556,7 +2563,7 @@
       },
       {
         "path": "src/smart/view-properties/js/set-fields.js",
-        "sha256": "09a3d00ca4399bd031117e30fc25c9c55db834eedcfa5117b4696f59324e6283"
+        "sha256": "b7ffca6799c83e892454980ea7f9f3f139db317c03ede445845a05d27345d900"
       },
       {
         "path": "src/smart/view-properties/rule.js",

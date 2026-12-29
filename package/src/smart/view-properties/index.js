@@ -5024,7 +5024,11 @@ class SfPropertyView extends PropertyViewElement {
         this.whenRendered(() => {
             const edited = new Set(this._editedFields().map((field) => String(field.key ?? "")));
             for (const [key, control] of [...this.askedErrors.held]) {
-                if (!control.isConnected && (this._fieldRoot(key) || !edited.has(key))) this.askedErrors.hold(key, null);
+                if (control.isConnected) continue;
+                if (this.controlErrors.has(key)) this.askedErrors.delete(key);
+                // Another cell of the same field may be wrong as well.
+                else if (edited.has(key) && this._fieldRoot(key)) this.askedErrors.ask(this.fieldAt(key)?.field);
+                else if (!edited.has(key)) this.askedErrors.hold(key, null);
             }
         }, {next: true});
     }

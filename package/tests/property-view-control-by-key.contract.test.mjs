@@ -93,3 +93,77 @@ test('the mistake of a half-typed date goes with its control, and holds the save
   kept.draw();
   assert.deepEqual(kept.held(), ['from'], 'still on screen');
 });
+
+// sf-view-properties 1.47.20: the mistake of a cell belongs to its row.
+const ITEMS = {key: 'plan', propertyType: 'items', columns: [{key: 'share', type: 'percent'}, {key: 'phone', type: 'string'}]};
+function positions(value) {
+  const cells = {};
+  const renderSetField = fromSource('src/smart/view-properties/js/set-fields.js', 'renderSetField',
+    {keyed, nothing, ...decimals, ...money, ...requisites, ...rows, pageLocale: () => 'en', pageText: (_table, key) => key, renderViewField: () => null,
+      fieldError: (error) => (error ? {control: `said ${error}`} : nothing), renderEditField: (field, _value, host) => { cells[field.key] = host; return {control: field.key}; }});
+  const node = {entriesKey: {}, requestComponentUpdate() {}};
+  const one = {field: {...ITEMS, value}, error: null, cells};
+  one.draw = () => renderSetField(one.field, one.field.value, true, {setFieldValue: (_field, next) => { one.field.value = next; }, setFieldError: (_field, error) => { one.error = error; }}, {node, size: '1'});
+  one.press = (row, at) => handlers(one.draw(), 'click', '')[row * 3 + at]();
+  one.add = () => handlers(one.draw(), 'click', '').at(-1)();
+  one.said = () => controls(one.draw()).map(([name]) => name).filter((name) => name.startsWith('said'));
+  one.type = (row, text) => { const [input, left] = [handlers(one.draw(), 'input', ''), handlers(one.draw(), 'focusout', '')]; input[row]({target: {value: text}}); left[row](); };
+  one.invalid = () => {
+    const found = [];
+    const walk = (each) => { if (Array.isArray(each)) each.forEach(walk); else each?.strings?.forEach((text, at) => { if (/\?invalid="?$/u.test(text)) found.push(each.values[at]); walk(each.values[at]); }); };
+    walk(one.draw());
+    return found;
+  };
+  return one;
+}
+
+test('a wrong cell holds the save when another row is added, moved or taken out; it goes with its own row', () => {
+  const one = positions([{share: '1'}, {share: '2'}, {share: '3'}]);
+  one.type(1, '200');
+  assert.ok(one.error);
+  assert.deepEqual(one.invalid(), [false, true, false]);
+  one.add();
+  assert.ok(one.error, 'a row added');
+  assert.deepEqual(one.invalid(), [false, true, false, false]);
+  one.press(0, 1);
+  assert.ok(one.error, 'moved up by the row above it');
+  assert.deepEqual([one.field.value[0].share, one.invalid()], ['200', [true, false, false, false]]);
+  one.press(2, 2);
+  assert.ok(one.error, 'another row taken out');
+  one.press(0, 2);
+  assert.equal(one.error, null, 'its own row taken out');
+  assert.ok(!one.invalid().includes(true));
+});
+
+test('a mistake its control does not say after the row moved is said beside it, until it is put right', () => {
+  const one = positions([{phone: '+7'}, {phone: 'b'}]);
+  one.draw();
+  one.cells['plan[0].phone'].setFieldError(null, 'not whole');
+  assert.deepEqual(one.said(), [], 'the control says it');
+  one.press(0, 1);
+  assert.deepEqual([one.field.value[1].phone, one.said()], ['+7', ['said not whole']]);
+  one.cells['plan[1].phone'].setFieldError(null, 'not whole');
+  assert.deepEqual(one.said(), ['said not whole']);
+  one.cells['plan[1].phone'].setFieldError(null, null);
+  assert.deepEqual([one.error, one.said()], [null, []]);
+});
+
+test('one half-typed date goes with its row: another wrong one goes on holding the save', () => {
+  const seen = [];
+  const held = new Map([['plan', {isConnected: false}]]);
+  const Card = cardClass({SaveKeys, FieldAsking, document: {activeElement: null, addEventListener() {}}});
+  const of = (reported) => {
+    const one = new Card();
+    const field = {key: 'plan'};
+    Object.assign(one, {whenRendered: (done) => done(), _editedFields: () => [field], _fieldRoot: () => ({}), fieldAt: () => ({field}), controlErrors: new Set(reported)});
+    one.askedErrors.held = new Map(held);
+    one.inputErrors.set('plan', 'wrong');
+    one.askedErrors.ask = (each) => seen.push(each.key);
+    one._forgetGoneEntries();
+    return one;
+  };
+  of([]);
+  assert.deepEqual(seen, ['plan'], 'the field is asked again');
+  const one = of(['plan']);
+  assert.deepEqual([one.inputErrors.get('plan'), one.askedErrors.has('plan')], ['wrong', false], 'what a cell reported stands');
+});

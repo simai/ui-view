@@ -2,6 +2,7 @@ import {html, nothing} from 'lit';
 import "./set-fields.css";
 import {keyed} from '../../view-common/lit-directives.js';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
+import {fieldError} from './field-error.js';
 import {pageLocale, pageText} from '../../../core/js/page-language';
 import {compare, decimalString, editableDecimal, formatDecimal, fractionDigits, readDecimal, toDecimal} from './decimal.js';
 import {currencyDisplayOf, currencyOf, formatMoney, moneyParts, percentText} from './money.js';
@@ -461,15 +462,32 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
         else next[index][column.key] = cell;
         writeRows(next.slice(0, Math.max(rows.length, index + 1)));
     };
-    // Rows move: what was typed in a cell and is not a value yet goes with the
-    // cell's place, so the drafts of this field are dropped. A row moved or taken out
-    // gives the cells other controls too: a date half typed stood in the next row.
+    // Rows move, and what is held by the path of a cell -- what was typed, its mistake,
+    // whether the cell was left -- goes with its row; a row taken out takes its own along.
+    // `to` gives the new index of a row, null for the one taken out. A row moved or taken
+    // out gives the cells other controls: a date half typed stood in the next row.
     const turn = `${key}#turn`;
-    const reshape = (next, moved = true) => {
-        if (moved) drafts.set(turn, (drafts.get(turn) ?? 0) + 1);
-        for (const path of [...drafts.keys()]) if (path.startsWith(`${key}[`)) drafts.delete(path);
-        for (const path of [...left]) if (path.startsWith(`${key}[`)) left.delete(path);
-        errors.clear();
+    const said = (path) => `${path}#said`;
+    const reshape = (next, to = null) => {
+        if (to) {
+            const start = `${key}[`;
+            const moved = (path) => {
+                if (!path.startsWith(start)) return path;
+                const end = path.indexOf(']', start.length);
+                const at = to(Number(path.slice(start.length, end)));
+                return at === null ? null : `${start}${at}${path.slice(end)}`;
+            };
+            const follow = (held, put) => {
+                const all = [...held];
+                held.clear();
+                for (const one of all) put(one);
+            };
+            for (const held of [drafts, errors]) follow(held, ([path, one]) => { const now = moved(path); if (now !== null) held.set(now, one); });
+            follow(left, (path) => { const now = moved(path); if (now !== null) left.add(now); });
+            // A new control does not say a mistake it has not seen made.
+            for (const [path, error] of errors) if (error) drafts.set(said(path), true);
+            drafts.set(turn, (drafts.get(turn) ?? 0) + 1);
+        }
         reportCells();
         writeRows(next);
     };
@@ -496,11 +514,13 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
             case 'number': return renderDecimalEdit(cellField, value, cellHost, cellCtx);
             default: {
                 const control = renderEditField(cellField, value, cellHost, {size: ctx.size});
-                return control ?? html`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
+                return control ? html`${control}${drafts.has(said(path)) ? fieldError(errors.get(path), {size: ctx.size}) : nothing}`
+                    : html`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
             }
         }
     };
 
+    const swap = (one, other) => (at) => (at === one ? other : at === other ? one : at);
     const rowActions = (index) => html`
         <span class="sf-view-items-actions flex items-cross-center gap-1/3" role="cell">
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_up"
@@ -509,7 +529,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     @click=${() => {
                         const next = rows.slice();
                         [next[index - 1], next[index]] = [next[index], next[index - 1]];
-                        reshape(next);
+                        reshape(next, swap(index - 1, index));
                     }}></sf-button-icon>
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_down"
                     data-action="row-down" ?disabled=${index >= rows.length - 1}
@@ -517,12 +537,12 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     @click=${() => {
                         const next = rows.slice();
                         [next[index + 1], next[index]] = [next[index], next[index + 1]];
-                        reshape(next);
+                        reshape(next, swap(index, index + 1));
                     }}></sf-button-icon>
             <sf-button-icon size="1/2" appearance="ghost" scheme="secondary" icon="delete"
                     data-action="row-remove" ?disabled=${drawn.length <= minRows || index >= rows.length}
                     title=${word(node, 'removeRow')} aria-label=${word(node, 'removeRow')}
-                    @click=${() => reshape(rows.filter((_row, at) => at !== index))}></sf-button-icon>
+                    @click=${() => reshape(rows.filter((_row, at) => at !== index), (at) => (at === index ? null : at > index ? at - 1 : at))}></sf-button-icon>
         </span>
     `;
 
@@ -560,7 +580,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     <span class="sf-view-items-foot flex items-cross-center gap-1">
                         <sf-button appearance="outline" size=${ctx.size} icon="add" text=${word(node, 'addRow')}
                                 data-action="row-add" ?disabled=${drawn.length >= maxRows}
-                                @click=${() => reshape([...drawn, {}], false)}></sf-button>
+                                @click=${() => reshape([...drawn, {}])}></sf-button>
                     </span>`
                 : nothing}
         </span>

@@ -1535,6 +1535,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.20",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A wrong cell of a positions field goes on holding the save after a row is added, moved or taken out, and its message goes with its row; before, the wrong value could be sent. Nothing to change in a page.",
+      "summary": "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.19",
       "recorded_on": "2026-12-29",
       "change": "patch",

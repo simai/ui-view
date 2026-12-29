@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.19",
+  "version": "1.47.20",
   "x-history": [
+    {
+      "version": "1.47.20",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A wrong cell of a positions field goes on holding the save after a row is added, moved or taken out, and its message goes with its row; before, the wrong value could be sent. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.47.19",
       "kind": "patch",
@@ -3361,6 +3368,13 @@
           "to": "1.47.19",
           "changes": [
             "js/templates/default.js byKey in renderGroup; js/set-fields.js renderItemsTable; index.js _forgetGoneEntries: the refusal of a text goes with the control it was typed in. No new text keys. Contract test and probe property-view-control-by-key."
+          ]
+        },
+        {
+          "from": "1.47.19",
+          "to": "1.47.20",
+          "changes": [
+            "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key."
           ]
         }
       ]
