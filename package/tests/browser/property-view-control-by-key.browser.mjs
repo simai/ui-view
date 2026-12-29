@@ -48,7 +48,8 @@ await probe({ok: 'PROPERTY_VIEW_CONTROL_BY_KEY_OK', body: BODY, scenes, steps: a
   await settle(1000);
   // On the phone the card may open on the list of its sections.
   const section = async (name) => {
-    if (phone) {
+    // Tabs, or a list of the sections where the card has one on the phone.
+    if (phone && !await page.getByRole('tab', {name, exact: true}).filter({visible: true}).count()) {
       const back = seen('[data-action="phone-back"]').first();
       if (await back.count()) await press(back);
       await press(page.locator('#c .sf-property-view-phone-sections').getByText(name, {exact: true}));
@@ -118,7 +119,10 @@ await probe({ok: 'PROPERTY_VIEW_CONTROL_BY_KEY_OK', body: BODY, scenes, steps: a
   await section('Прочее');
   const paid = await input('paid').inputValue();
   want(paid !== HALF && /05/u.test(paid), 'the date of another section does not show its own value', paid);
-  if (await save.count()) want(await shut(), 'Save is open while the text waits');
+  // Save can be pressed: it sends nothing and names the field.
+  await press(save);
+  await settle();
+  want((await page.evaluate(() => window.sent)).length === 0 && /Начало: /u.test(await page.locator('#c').innerText()), 'Save sent the record, or does not name the field whose text waits', await page.evaluate(() => window.sent));
   await section('Сроки');
   want(await input('from').inputValue() === from, 'back in the section the field does not show the value it holds', {is: await input('from').inputValue(), held: from});
   want(await page.evaluate(() => document.getElementById('c').inputErrors.size) === 0, 'the mistake of a text that is gone stands under the field');
