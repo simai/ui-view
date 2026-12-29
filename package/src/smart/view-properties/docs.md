@@ -285,6 +285,8 @@ button back, with the focus if nothing else took it.
   edited by then; a create made that way is told by `sf-view-properties-created`.
   In a group drawn by `sf-form`, «Отмена» waits with the form: closing, or the
   question another group's «Изменить» asks, is the way out there.
+- A text half typed or refused stays in its field when the answer brings another value of that field, which is what
+  the entry is compared with from then on (since 1.47.32).
 - What is entered while the save is on its way stays an unsaved entry after it,
   and the edit stays open with it; after a create it is an edit of the new
   record. `sf-form` holds its fields read-only meanwhile, so there is none.
@@ -350,7 +352,8 @@ control's `validity`; a control without one never holds a save, nor does a
 stored value that breaks the rules and was not touched. An empty required field
 is not judged this way: a group, «Изменить всё» and a create say «Заполните
 поле» themselves, and the window of one value sends the empty value, for the
-host to refuse. An upload still going or failed does not hold a save.
+host to refuse. An upload that failed does not hold a save; one still going is waited for (since
+1.47.9, below).
 
 Probe: `tests/browser/save-asks-fields.browser.mjs`.
 
@@ -449,8 +452,8 @@ Probe: `tests/browser/save-asks-fields.browser.mjs`.
   «Сохранить» saves the group and opens the other one once the save applies
   (a refusal, a conflict or the host's confirmation keeps the edit where it
   is); «Отмена» drops the entries with the group's `cancel` event (`scope:
-  "group"`) and opens the other group. To stay is Esc: it keeps editing and
-  gives the focus back to the pressed «Изменить». The question takes the
+  "group"`) and opens the other group. To stay is Esc or the cross at the question's end (the cross since
+  1.47.2): it keeps editing and gives the focus back to the pressed «Изменить». The question takes the
   focus on «Сохранить»; after a save that did not apply (a conflict, the host
   unavailable, its confirmation declined) the focus is on the «Сохранить» of
   the group still edited. The question spans its group in the card's own
@@ -459,7 +462,7 @@ Probe: `tests/browser/save-asks-fields.browser.mjs`.
   pressed in another section, the section of the edited group opens with it, and
   either answer opens the section of the group asked for; after Esc the focus is
   on the edited group's «Сохранить». `answerSwitch("save" | "discard" | "cancel")` answers
-  it from a script («Отмена» is `discard`; `cancel` is Esc). The SIMAI
+  it from a script («Отмена» is `discard`; `cancel` is Esc or the cross). The SIMAI
   Framework `sf-confirm`'s «no» stays put, so the two answers are the card's
   own markup in the inline question's look (C166). 1.37.0 asked «Сохранить
   изменения в «Доставка»?» with «Сохранить», «Не сохранять» and «Отмена»
@@ -835,7 +838,8 @@ with the family's one question (owner decision C462, detail in C464):
 «Сохранить» saves and then raises the event with `asked: true` (a save that
 does not apply — a refusal, a conflict, the host's confirmation — keeps the
 panel and the entries); «Отмена» drops the entries and raises it, with
-`asked: true` and nothing unsaved. Esc on the question stays. A host that
+`asked: true` and nothing unsaved. Esc on the question, or its cross (since 1.47.2), stays, and the focus goes back to
+the «Сохранить» of what is edited. A host that
 asked itself before does not ask again. Stepping to another record asks the
 same way and steps after either answer. Arranging the view («Настроить вид», the
 view's name in «⋯», `startConfiguringView()`) asks the same way since 1.47.1 — it
@@ -843,6 +847,40 @@ dropped the entries without a word before: both answers arrange, Esc stays, and
 `startConfiguringView()` answers false while it is asked or a save is waited for.
 Pressed again while the save has no answer it goes on waiting, however long: only
 an applied save or the person's own «Отмена» leads into arranging.
+A card open all at once (`mode="edit"`, `mode="create"`) shows its fields without
+controls while it is arranged, and every group is open again after «Сохранить» or
+«Отменить» of the arranging (since 1.47.5; before, the arranging had no way out there).
+A reason of the change typed with no field changed is not asked about: there is nothing to
+save. It stands in the next edit of the same record, after arranging, another group or
+another view, until it is saved or cancelled; closing the card drops it (since 1.47.8).
+
+A file still on its way (`field.upload` not answered) is an unsaved entry of the edit it
+was chosen in (since 1.47.9): the same question is asked over it, and `unsaved_fields` of
+`sf-view-properties-close` counts it. «Сохранить» and «Создать» wait for it, busy, and send
+everything together; a file that does not arrive stops the save, nothing is sent and what
+was entered stays. «Отменить» gives the wait up. Closing, another group, another view and
+the arranging pressed during the wait are taken once the save applies, as over a save
+already sent; closing or another group pressed again gives the wait up (since 1.47.10).
+The answer for another record, or for an edit that is over, is written nowhere. An image
+is sent once, as the host stored it.
+What goes out after the wait is what was pressed, for the record it was pressed for, though
+the page turned `mode` meanwhile; a group goes alone, and what was entered elsewhere in the
+form stays (since 1.47.11).
+
+A page that writes `record-id` itself is not asked about unsaved entries: they go with the
+record they were typed for (since 1.47.12). `collection` written alone is another record too,
+and both written one after another are read once (since 1.47.13). Until the answer is here the
+card shows the record before, takes no text and no press in it and writes nothing: no save, no
+delete, no star, no file. The focus leaves the field and is not put back. An answer that
+fails is said as any failed read, and nothing is written until a read succeeds. A question
+«Удалить запись?» closes with its record. A value a control says later (a file chosen in the
+system's window) is written nowhere. `collection` written for the first time, over a record
+that names none, or with the name it says, reads nothing.
+
+Another view chosen by the person in the picker above the fields (who may choose among the
+views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.
+A view changed by the page is not asked about: `selectViewProfile(id)` ends the edit of the
+card with what was entered, and a read that answers with another view keeps both.
 While a save is on its way see «A save
 on its way» above. `answerLeave("save" | "discard" |
 "stay")` answers it from a script. Until 1.37.0 the question was «Есть
@@ -856,6 +894,17 @@ not filled in). A field still holding the focus reports first, so an entry
 typed and not yet left is counted. «Отменить» keeps what was entered
 until the host removes the panel, so a «no» to the host's question loses
 nothing.
+
+## What the host did not do (since 1.47.3)
+
+A reference that did not open (`record.open`), a group that was not read
+(`group.load`) and a save refused without a word are said to the person: the
+answer's `message`, else the card's own words, never its `reason` code. The first
+two stand in the page's notification area, the save's beside Save. A host that
+opens records itself answers `record.open` with `applied`; with another answer the
+person reads «Запись недоступна» beside the open record. The reason `cancelled`
+(the person said no to the host's own question) is no failure: without a `message`
+nothing is said, and a file so refused leaves the list (since 1.47.4).
 
 ## Coming back to the same section (since 1.39.0)
 
@@ -905,7 +954,7 @@ group and «Показать все» opened it.
 |:---|:---|
 | `record-id` | which object to read; changing it re-reads and keeps nothing from the previous one |
 | `section` | the section to open on, by key (since 1.39.0) |
-| `collection` | what kind of object, in the host's vocabulary; passed back, never interpreted |
+| `collection` | what kind of object, in the host's vocabulary; passed back, never interpreted; another one re-reads as another `record-id` does (since 1.47.13) |
 | `show-rare` | show what the host marked rare |
 | `empty-text` | what an empty value reads as; the host translates it |
 

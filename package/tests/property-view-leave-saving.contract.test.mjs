@@ -23,12 +23,12 @@ const method = (head) => {
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 };
 const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
-  'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_saveUnanswered(answer)',
+  'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_cancelled(answer)', '_hostWords(answer)', '_saveUnanswered(answer)',
   '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
-  'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept)',
+  'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept)', '_wordsSince()', '_heldSince()',
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
-  'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
+  'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
   '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)', '_leaveFor(id, go)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
 ${HEADS.filter(has).map(method).join('\n')}
@@ -43,11 +43,11 @@ function card(form) {
   const waiting = [];
   const one = Object.assign(new Card(), {
     attributes, waiting, sent: [], closed: [], steps: [], saveKeys: new SaveKeys(), isConnected: true, epoch: 0, sections, unplaced: [], hidden: false, panel: true,
-    record: {revision: '1', actions: ['record.edit'], sections}, collection: 'c', changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
+    record: {revision: '1', actions: ['record.edit'], sections}, collection: 'c', changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, controlErrors: new Set(), askedErrors: new Map(),
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'name'} : null, quickEdit: form === 'window',
     formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '', recordActions: ['record.edit'], mayEdit: true, reasonRequired: false,
     conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0, _switchAfterSave: null,
-    getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {},
+    getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {}, _forgetGoneEntries() {},
     // The page closes the card when it is asked to, as sf-view does.
     sfEmit(name, detail) {
       if (name !== 'close') return true;
@@ -58,8 +58,8 @@ function card(form) {
       return true;
     },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') { this._dropEntries(); this.leaveAsk = null; } },
-    _askFields() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
-    _resetReason() {}, _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
+    _askFields() {}, _keepStanding() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
+    _resetReason() {}, _reasonValue: () => '', _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     _formEditOf: () => null, _keepFormEntries() {}, _focusSaveOfEdit() {}, _emitStep(direction) { this.steps.push(direction); return {outcome: 'applied'}; }, _quickPopover: () => null,
     hostPort: {version: '1.24.0', raise(intent, payload) {

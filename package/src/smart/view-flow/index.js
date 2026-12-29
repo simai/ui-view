@@ -98,6 +98,36 @@ class SfViewFlow extends Surface {
         }
     }
 
+    // Another block-id is another question: what was typed, said and sent for the
+    // one before is not its. A block given its first name keeps what it holds.
+    attributeChangedCallback(name, previous, next) {
+        super.attributeChangedCallback?.(name, previous, next);
+        if (name === "block-id" && previous && previous !== next) this._leaveBlock();
+    }
+
+    _leaveBlock() {
+        for (const held of [this._changed, this._errors, this._inputErrors, this._controlErrors, this._toggled, this._askedErrors]) held.clear();
+        this._askedErrors = this._fieldAsking();
+        this._message = "";
+        this._sent = null;
+        this._answered = null;
+        this._answer = null;
+        // The controls are drawn anew: they hold half-typed text themselves.
+        this._entriesKey = {};
+        this.settleAsks({accepted: false, reason: "cancelled"});
+        // Its own Send was on the way: the answer to it is not this question's.
+        if (this.state === "pending" && this._pressed !== null) {
+            this._late = (this._late ?? 0) + 1;
+            this.setAttribute("state", "open");
+        }
+        this.requestComponentUpdate("block");
+    }
+
+    /** One set of controls and of what is half typed in them. */
+    get entriesKey() {
+        return (this._entriesKey ??= {});
+    }
+
     // ── data ───────────────────────────────────────────────────────────────
 
     get fields() {
@@ -165,8 +195,15 @@ class SfViewFlow extends Surface {
 
     // ── what the field renderers call (view-properties/js/field-value.js) ──
 
+    // A field speaks for the block it was drawn in, also as the render takes it off
+    // the page (Chrome sends its last change then): the next block takes nothing of it.
+    _ofBlockBefore(field) {
+        return field?.entrySeat !== undefined && field.entrySeat !== this.entriesKey;
+    }
+
     // `undefined` takes a change back; a value equal to the one given is no change.
     changeField(field, value) {
+        if (this._ofBlockBefore(field)) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
         const given = Object.hasOwn(field ?? {}, "value") && value !== undefined
@@ -181,6 +218,7 @@ class SfViewFlow extends Surface {
     }
 
     reportFieldError(field, message) {
+        if (this._ofBlockBefore(field)) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
         const before = this._inputErrors.get(key);
@@ -248,14 +286,17 @@ class SfViewFlow extends Surface {
         if (accepted !== null && this.mode !== "edit") return refused("view");
         if (accepted === true && this.shownState === "open" && !this.getProp("disabled")) {
             const groups = this.blockGroups;
-            this._askedErrors.askAll(this._answeredFields());
+            const answered = this._answeredFields();
+            this._askedErrors.askAll(answered);
             const missing = missingRequired(groups, this._changed);
-            if (missing.length || this._inputErrors.size) {
+            // A field its condition hides is not sent and holds nothing.
+            const wrong = answered.map((field) => String(field.key)).filter((key) => this._inputErrors.has(key));
+            if (missing.length || wrong.length) {
                 const word = this.requiredErrorText;
                 for (const key of missing) this._errors.set(key, word);
                 this._message = this.getProp("invalidText") || this.sfWord("invalid-text");
                 this.requestComponentUpdate("errors");
-                this.whenRendered(() => this.focusField(missing[0] ?? [...this._inputErrors.keys()][0]), {next: true});
+                this.whenRendered(() => this.focusField(missing[0] ?? wrong[0]), {next: true});
                 return refused("invalid");
             }
             this._sent = answerValues(groups, this._changed);
@@ -283,6 +324,12 @@ class SfViewFlow extends Surface {
      */
     settle(params = {}) {
         if (this.mode !== "edit") return refused("view");
+        // Nothing is asked here now, and a Send of the block before was left
+        // without its answer: this is that answer, late.
+        if (this._late && !(this.state === "pending" && this._pressed !== null)) {
+            this._late -= 1;
+            return refused("unknown-answer");
+        }
         const result = params && typeof params === "object" && "result" in params && Object.keys(params).length === 1 ? params.result : params;
         const read = readSettle(result, {accepted: this._answer !== false});
         const focusWasInside = this.contains(this.ownerDocument.activeElement);
@@ -348,6 +395,7 @@ class SfViewFlow extends Surface {
             // the block is disabled, inert rather than redrawn as text.
             fieldsLocked: editing && (state === "pending" || Boolean(this.getProp("disabled"))),
             groups: this.blockGroups,
+            entriesKey: this.entriesKey,
             changed: this._changed,
             errors,
             controlErrors: this._controlErrors,

@@ -134,7 +134,7 @@ const summary = {
   receipt: JSON.parse(read('receipt.json')),
   unit, registry: JSON.parse(read('registry.json')),
   manifest: {checks: manifest.checks, passed: manifest.passed, failed: manifest.failed},
-  browser: {passed: browser.passed, failed: browser.failed.length, skipped: browser.skipped.names},
+  browser: {passed: browser.passed, failed: browser.failed.length},
   first_paint: {measured: paint.measured, passed: paint.passed, cls: paint.cls, failed: paint.failed.length,
     slow_line: {measured: slow.measured, passed: slow.passed, cls: slow.cls, failed: slow.failed.length}},
 };

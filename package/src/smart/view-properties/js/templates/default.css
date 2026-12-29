@@ -999,7 +999,16 @@
     grid-column: 1 / -1;
   }
 
+  /* The words and the cross (C464) in one line, the cross at its end. */
+  .sf-property-view-switch-line {
+    display: flex;
+    align-items: center;
+    gap: var(--sf-space-1\/3);
+  }
+
   .sf-property-view-switch-question {
+    flex: 1 1 auto;
+    min-inline-size: 0;
     margin: 0;
     overflow-wrap: anywhere;
   }

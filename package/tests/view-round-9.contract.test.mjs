@@ -38,9 +38,9 @@ test('L-2: the bar\'s events go the band\'s ways', () => {
   assert.match(bar, /"sf-bulk-actions-select-page", \(\) => this\._setBulkForAll\(false\)/u);
   assert.match(bar, /"sf-bulk-actions-clear", \(\) => this\.clearSelection\(\)/u);
   const action = body('async _onBulkBarAction');
-  assert.match(action, /this\.applyUnderFilter\(String\(id\), this\.total\)/u, 'all under the filter: bulk.apply_under_filter over the confirmed total');
+  assert.match(action, /const total = this\.total;[\s\S]*this\.applyUnderFilter\(String\(id\), total\)/u, 'all under the filter: bulk.apply_under_filter over the confirmed total');
   assert.match(action, /this\._action\(\{action_id: String\(id\), record_ids: ids\}, \{selectedBulk: true\}\)/u, 'the marked rows: bulk.apply_selected');
-  assert.match(action, /this\._bulkResult\(answer, \{ids, scope, id: String\(id\)\}\)/u);
+  assert.match(action, /this\._bulkResult\(answer, \{ids, scope, id: String\(id\), total\}\)/u);
   assert.match(body('_setBulkForAll'), /this\.pagination\?\.setActionForAll\?\.\(on\)/u, 'the page row keeps the for-all state');
 });
 
@@ -50,11 +50,11 @@ test('L-2: the host\'s answer is the bar\'s result line', () => {
   // so «Готово N из N» is the bar's last word, not «Выбор снят».
   // View round 23 (V3, C441): an applied delete clears the marks before the
   // result is said; any other action on the row keeps them.
-  assert.match(result, /const ok = scope === "all" \? this\.total : ids\.length;[\s\S]*isDestructiveAction\(action \?\? \{id\}\)\) this\.clearSelection\(\);\s*bar\.result\(\{id, ok, failed: \[\]\}\)/u, 'applied: done, the marks kept but for a delete');
+  assert.match(result, /const ok = scope === "all" \? total : ids\.length;[\s\S]*isDestructiveAction\(action \?\? \{id\}\)\) this\.clearSelection\(\);[\s\S]*if \(hostMessage\(answer\)\) return;\s*bar\.result\(\{id, ok, failed: \[\]\}\)/u, 'applied: done, the marks kept but for a delete');
   assert.match(result, /\["refused", "conflict", "unavailable"\]/u);
   assert.match(result, /\["not-confirmed", "total-counted"\]\.includes\(answer\.reason\)/u, 'a question not confirmed or an estimate counted first says nothing');
   assert.match(result, /stale\.has\(String\(key\)\) \? staleText : reason/u, 'the rows a conflict names say they changed');
-  assert.match(body('_recordText'), /column\?\.role === "title"/u, 'a row is named by its title column');
+  assert.match(body('_recordName'), /column\?\.role === "title"/u, 'a row is named by its title column');
   // The refusal is said once: in the bar, not also as a corner notice.
   assert.match(body('_showAnswer'), /const inBar = intent === "bulk\.apply_selected" && this\._bulkBarRaising === true/u);
 });

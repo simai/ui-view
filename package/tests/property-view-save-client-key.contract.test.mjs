@@ -132,11 +132,11 @@ test('the card sends client_key on the three saves, from port 1.24.0 only, and h
   const saveGroup = view.slice(view.indexOf('    async saveGroup('), view.indexOf('    async saveAll('));
   // The guard comes before the epoch moves: a held press must not make the
   // answer on its way stale.
-  assert.match(saveGroup, /if \(this\.saveKeys\.pending\(\)\) return null;[\s\S]*?this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\("group\.save", request\);/u);
+  assert.match(saveGroup, /if \(this\.saveKeys\.pending\(\) \|\| this\.recordOnItsWay\) return null;[\s\S]*?this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\("group\.save", request\);/u);
   assert.match(saveGroup, /await this\._raiseSave\("group\.save", payload,[^\n]*\n\s+if \(clientKey\) this\.saveKeys\.settle\(clientKey, answer\);/u);
   const saveAll = view.slice(view.indexOf('    async saveAll('), view.indexOf('    _askedToConfirm('));
   assert.match(saveAll, /const intent = creating \? "record\.create" : "record\.save";/u);
-  assert.match(saveAll, /if \(this\.saveKeys\.pending\(\)\) return null;[\s\S]*?this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\(intent, request\);/u);
+  assert.match(saveAll, /if \(this\.saveKeys\.pending\(\) \|\| this\.recordOnItsWay\) return null;[\s\S]*?this\.confirmation = null;\n\s+const epoch = \+\+this\.epoch;\n\s+const \{payload, clientKey\} = this\._withClientKey\(intent, request\);/u);
   assert.match(saveAll, /await this\._raiseSave\(intent, payload,[^\n]*\n\s+if \(clientKey\) this\.saveKeys\.settle\(clientKey, answer\);/u);
   const change = view.slice(view.indexOf('    changeField(field, value) {'), view.indexOf('    _clearInputs() {'));
   assert.match(change, /this\.saveKeys\.forget\(\);/u);

@@ -633,10 +633,22 @@ class SfViewCards extends CardsElement {
         return this.records.find((record) => String(record.id) === String(id)) ?? null;
     }
 
+    // The list becomes another one (sf-view): the open menu was of its records.
+    _leaveList() {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        this.clearSelection();
+    }
+
     _menu(options) {
         const menu = globalThis.SF?.menu;
         if (typeof menu?.open !== "function") return Promise.resolve(null);
-        return Promise.resolve(menu.open(options)).catch(() => null);
+        const turn = this._listTurns;
+        this._menuTurn = turn ?? 0;
+        return Promise.resolve(menu.open(options)).catch(() => null).then((answer) => {
+            this._menuTurn = null;
+            return turn === this._listTurns ? answer : null;
+        });
     }
 
     /** The card menu (right click, Shift+F10, «⋯»): open, select, the host's actions on this record. */

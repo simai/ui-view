@@ -33,12 +33,12 @@ test('sf-view: the footer is its own row, the page row in the field appearance (
   const start = source.slice(source.indexOf('    get footerStart() {'), source.indexOf('    // The page row\'s attributes are its state'));
   assert.match(start, /<span class="sf-view-footer-range" role="status">/);
   assert.match(start, /<sf-button class="sf-view-footer-size" appearance="ghost" scheme="on-surface" icon-end="arrow_drop_down" aria-haspopup="menu">/);
-  const menu = source.slice(source.indexOf('    _pageSizeMenu() {'), source.indexOf('    _togglePageSizeMenu('));
-  assert.match(menu, /document\.createElement\("sf-menu-context"\);\n\s*menu\.className = "sf-view-footer-size-menu";\n\s*menu\.setAttribute\("popup", ""\);/);
+  // The menu is SF.menu.open's: view-menus-beside.contract.test.mjs.
+  assert.doesNotMatch(source, /sf-view-footer-size-menu/);
   // Kept by reference: a Smart button moves its host's data-* onto its <button>.
   assert.match(start, /this\._footerParts = parts;/);
   // The words are the page row's (one language file for the row).
-  const draw = source.slice(source.indexOf('    _drawFooter() {'), source.indexOf('    _pageSizeMenu() {'));
+  const draw = source.slice(source.indexOf('    _drawFooter() {'), source.indexOf('    async _togglePageSizeMenu('));
   assert.match(draw, /pagination\.rangeText/);
   assert.match(draw, /pagination\.sfWord\?\.\("page-size-text", \{vars: \{size: pageSize\}\}\)/);
   // A size chosen reads the list from its first page and is kept.

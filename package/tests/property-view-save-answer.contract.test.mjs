@@ -25,10 +25,11 @@ const setState = ['_setState(state, message = "", {cause = ""} = {})', '_setStat
 // The card's own save, over a card without a page.
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'fieldConditions', 'PROPERTY_VIEW_TEXT', 'VIEW_REFUSALS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', setState,
-    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_deleteAnswered(answer)',
-    'async startFieldUpload(field, items)', 'getFieldUploads(field)', 'async _viewProfileIntent(intent, payload)', 'async selectViewProfile(id)',
+    'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_cancelled(answer)', '_deleteAnswered(answer)', '_hostWords(answer)',
+    'async startFieldUpload(field, items)', 'getFieldUploads(field)', 'async _viewProfileIntent(intent, payload)', 'selectViewProfile(id)', 'async _readView(id, {asked = false} = {})',
     'viewRefusalText(answer, fallback = this.viewDeniedText)',
     '_takeRefusal(answer)', 'visible(entries, {conditions = true} = {})', 'fieldValues()', 'get errorList()',
+    ...(source.includes('asDrawn(field) {') ? ['get sentValues()', 'asDrawn(field)'] : []),
     ...(source.includes('_saveUnanswered(answer) {') ? ['_saveUnanswered(answer)'] : []),
     ...(source.includes('_fieldsOnScreen() {') ? ['_fieldsOnScreen()'] : []),
     ...(source.includes('_saidElsewhere({key, label, message}) {') ? ['_saidElsewhere({key, label, message})'] : [])].map(method).join('\n')}
@@ -42,7 +43,7 @@ function card(answer, {group = false, sections = [{key: 's', groups: [{key: 'g',
   return Object.assign(new Card(), {
     events, attributes, sections, unplaced: [], showRare: false, selectedSection: 's', sectionsFeed: false,
     openAll: !group, editing: group ? {section: 's', group: 'g'} : null, quick: null, mode: 'edit', recordId: 'r1', collection: 'c',
-    record: {revision: '1'}, changed: new Map([['name', 'b']]), errors: new Map(), inputErrors: new Map(), conflict: null, message: '',
+    record: {revision: '1'}, changed: new Map([['name', 'b']]), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _chosenHere: () => null, _fileSettled() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, conflict: null, message: '',
     epoch: 0, isConnected: true, saveKeys: {pending: () => false, releases: 0}, _focusSaveAgain() {}, reasonOpen: false,
     conflictText: 'The record changed; read it again',
     hostPort: {raise: async () => { if (answer instanceof Error) throw answer; return answer; }},

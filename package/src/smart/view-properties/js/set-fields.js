@@ -1,6 +1,8 @@
 import {html, nothing} from 'lit';
 import "./set-fields.css";
+import {keyed} from '../../view-common/lit-directives.js';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
+import {fieldError} from './field-error.js';
 import {pageLocale, pageText} from '../../../core/js/page-language';
 import {compare, decimalString, editableDecimal, formatDecimal, fractionDigits, readDecimal, toDecimal} from './decimal.js';
 import {currencyDisplayOf, currencyOf, formatMoney, moneyParts, percentText} from './money.js';
@@ -145,17 +147,22 @@ const OFFERED_CURRENCIES = ['RUB', 'USD', 'EUR', 'CNY', 'KZT', 'BYN', 'AED', 'TR
 // canonical («12.5»); drawn back as such it would move the caret under the
 // person typing «12,50». So the typed text is kept per control and shown while
 // it still reads as the value, and dropped when the control is left.
+// Kept for one set of entries where the node names it (entriesKey): what was half
+// typed for one record stood in the next. A handler keeps the maps it was drawn with.
+const heldBy = (node) => node?.entriesKey ?? node;
 const DRAFTS = new WeakMap();
 const draftsOf = (node) => {
-    if (!DRAFTS.has(node)) DRAFTS.set(node, new Map());
-    return DRAFTS.get(node);
+    const held = heldBy(node);
+    if (!DRAFTS.has(held)) DRAFTS.set(held, new Map());
+    return DRAFTS.get(held);
 };
 // The controls a person has left: a message stands under a control only then,
 // as a masked string's does.
 const LEFT = new WeakMap();
 const leftOf = (node) => {
-    if (!LEFT.has(node)) LEFT.set(node, new Set());
-    return LEFT.get(node);
+    const held = heldBy(node);
+    if (!LEFT.has(held)) LEFT.set(held, new Set());
+    return LEFT.get(held);
 };
 const redraw = (node) => node?.requestComponentUpdate?.('changed');
 
@@ -197,12 +204,14 @@ function decimalError(node, raw, {maxFraction = null, min = null, max = null} = 
  */
 function decimalInput(node, {path, value, size, label, required, textEnd, placeholder, check, write}) {
     const locale = pageLocale(node);
+    const drafts = draftsOf(node);
+    const left = leftOf(node);
     const text = shownText(node, path, value, locale);
     const error = check(text);
-    const shown = error && leftOf(node).has(path) ? error : '';
+    const shown = error && left.has(path) ? error : '';
     const typed = (event) => {
         const raw = event.target?.value ?? '';
-        draftsOf(node).set(path, raw);
+        drafts.set(path, raw);
         const read = readDecimal(raw);
         write(read.ok ? read.value : raw, check(raw));
     };
@@ -223,8 +232,8 @@ function decimalInput(node, {path, value, size, label, required, textEnd, placeh
                 @input=${typed}
                 @change=${typed}
                 @focusout=${() => {
-                    draftsOf(node).delete(path);
-                    leftOf(node).add(path);
+                    drafts.delete(path);
+                    left.add(path);
                     redraw(node);
                 }}
         ></sf-input>
@@ -279,7 +288,8 @@ function renderMoneyEdit(field, value, host, ctx) {
     // A currency chosen before an amount is typed waits here: a value is an
     // amount and its currency, never a currency alone.
     const currencyPath = `${path}#currency`;
-    const currency = parts.currency || draftsOf(node).get(currencyPath) || null;
+    const drafts = draftsOf(node);
+    const currency = parts.currency || drafts.get(currencyPath) || null;
     const minor = currency ? currencyOf(currency, locale).minor : null;
     const check = (text) => {
         const error = decimalError(node, text, {maxFraction: minor, min: field.min ?? null, max: field.max ?? null});
@@ -317,7 +327,7 @@ function renderMoneyEdit(field, value, host, ctx) {
                     }))}
                     @change=${(event) => {
                         const code = event.detail?.value || null;
-                        draftsOf(node).set(currencyPath, code);
+                        drafts.set(currencyPath, code);
                         const typed = parts.amount;
                         if (typed !== null && typed !== '') {
                             const nextMinor = code ? currencyOf(code, locale).minor : null;
@@ -419,6 +429,8 @@ function itemsSummary(field, rows, columns, ctx) {
     return first ? `${count}, ${word(ctx.node, 'total').toLowerCase()} ${totalText(first, totals[first.key], columns, locale)}` : count;
 }
 
+let rowNumber = 0;
+
 function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
     const node = ctx.node;
     const locale = pageLocale(node);
@@ -435,6 +447,8 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
     // Every cell's mistake, by row and column, reported as one for the field:
     // the field holds the save while any cell does.
     const errors = cellErrorsOf(node, key);
+    const drafts = draftsOf(node);
+    const left = leftOf(node);
     const reportCells = () => {
         const any = [...errors.values()].some(Boolean);
         host.setFieldError?.(field, any ? word(node, 'cellsWrong') : null);
@@ -450,12 +464,35 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
         else next[index][column.key] = cell;
         writeRows(next.slice(0, Math.max(rows.length, index + 1)));
     };
-    // Rows move: what was typed in a cell and is not a value yet goes with the
-    // cell's place, so the drafts of this field are dropped.
-    const reshape = (next) => {
-        for (const path of [...draftsOf(node).keys()]) if (path.startsWith(`${key}[`)) draftsOf(node).delete(path);
-        for (const path of [...leftOf(node)]) if (path.startsWith(`${key}[`)) leftOf(node).delete(path);
-        errors.clear();
+    // Rows move, and what is held by the path of a cell -- what was typed, its mistake,
+    // whether the cell was left -- goes with its row; a row taken out takes its own along.
+    // `to` gives the new index of a row, null for the one taken out. Each row has a number
+    // of its own, and a place given another row draws other controls: a date half typed
+    // stood in the next row. The rows that stay in their place keep theirs.
+    const rowsPath = `${key}#rows`;
+    const numbers = [...(drafts.get(rowsPath) ?? [])].slice(0, drawn.length);
+    while (numbers.length < drawn.length) numbers.push(rowNumber += 1);
+    if (editing) drafts.set(rowsPath, numbers);
+    const reshape = (next, to = null) => {
+        if (to) {
+            const start = `${key}[`;
+            const moved = (path) => {
+                if (!path.startsWith(start)) return path;
+                const end = path.indexOf(']', start.length);
+                const at = to(Number(path.slice(start.length, end)));
+                return at === null ? null : `${start}${at}${path.slice(end)}`;
+            };
+            const follow = (held, put) => {
+                const all = [...held];
+                held.clear();
+                for (const one of all) put(one);
+            };
+            for (const held of [drafts, errors]) follow(held, ([path, one]) => { const now = moved(path); if (now !== null) held.set(now, one); });
+            follow(left, (path) => { const now = moved(path); if (now !== null) left.add(now); });
+            const now = [];
+            numbers.forEach((number, index) => { const at = to(index); if (at !== null) now[at] = number; });
+            drafts.set(rowsPath, now);
+        }
         reportCells();
         writeRows(next);
     };
@@ -482,11 +519,13 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
             case 'number': return renderDecimalEdit(cellField, value, cellHost, cellCtx);
             default: {
                 const control = renderEditField(cellField, value, cellHost, {size: ctx.size});
-                return control ?? html`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
+                return control ? html`${control}${fieldError(errors.get(path), {size: ctx.size, own: true})}`
+                    : html`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
             }
         }
     };
 
+    const swap = (one, other) => (at) => (at === one ? other : at === other ? one : at);
     const rowActions = (index) => html`
         <span class="sf-view-items-actions flex items-cross-center gap-1/3" role="cell">
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_up"
@@ -495,7 +534,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     @click=${() => {
                         const next = rows.slice();
                         [next[index - 1], next[index]] = [next[index], next[index - 1]];
-                        reshape(next);
+                        reshape(next, swap(index - 1, index));
                     }}></sf-button-icon>
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_down"
                     data-action="row-down" ?disabled=${index >= rows.length - 1}
@@ -503,12 +542,12 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     @click=${() => {
                         const next = rows.slice();
                         [next[index + 1], next[index]] = [next[index], next[index + 1]];
-                        reshape(next);
+                        reshape(next, swap(index, index + 1));
                     }}></sf-button-icon>
             <sf-button-icon size="1/2" appearance="ghost" scheme="secondary" icon="delete"
                     data-action="row-remove" ?disabled=${drawn.length <= minRows || index >= rows.length}
                     title=${word(node, 'removeRow')} aria-label=${word(node, 'removeRow')}
-                    @click=${() => reshape(rows.filter((_row, at) => at !== index))}></sf-button-icon>
+                    @click=${() => reshape(rows.filter((_row, at) => at !== index), (at) => (at === index ? null : at > index ? at - 1 : at))}></sf-button-icon>
         </span>
     `;
 
@@ -525,7 +564,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     ${columns.map((column) => html`
                         <span class="sf-view-items-cell ${NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
                             <span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${column.label || column.key}</span>
-                            ${cell(row, index, column)}
+                            ${keyed(editing ? numbers[index] : 0, cell(row, index, column))}
                         </span>`)}
                     ${editing ? rowActions(index) : nothing}
                 </span>`)}
@@ -556,8 +595,9 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
 
 const CELL_ERRORS = new WeakMap();
 function cellErrorsOf(node, key) {
-    if (!CELL_ERRORS.has(node)) CELL_ERRORS.set(node, new Map());
-    const all = CELL_ERRORS.get(node);
+    const held = heldBy(node);
+    if (!CELL_ERRORS.has(held)) CELL_ERRORS.set(held, new Map());
+    const all = CELL_ERRORS.get(held);
     if (!all.has(key)) all.set(key, new Map());
     return all.get(key);
 }
@@ -612,6 +652,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
     const parts = requisiteParts(field);
     const held = objectOf(value);
     const errors = requisiteErrors(held, parts);
+    const leftParts = leftOf(node);
     const write = (part, text) => {
         const cleaned = part === 'kpp' ? text.replace(/\s/gu, '').toUpperCase() : text.replace(/\D/gu, '');
         const next = compoundValue(parts, {...held, [part]: cleaned});
@@ -625,7 +666,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
         <span class="sf-view-fields-compound grid gap-1 w-full min-w-0" data-compound=${key}>
             ${parts.map((part) => {
                 const path = `${key}.${part}`;
-                const left = leftOf(node).has(path);
+                const left = leftParts.has(path);
                 const blank = Object.keys(held).length === 0 && field.required !== true;
                 const message = left && !blank && errors[part] ? word(node, errors[part]) : '';
                 return html`
@@ -643,7 +684,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
                                 aria-label=${`${field.label || key}: ${word(node, part)}`}
                                 @input=${(event) => write(part, String(event.target?.value ?? ''))}
                                 @change=${(event) => write(part, String(event.target?.value ?? ''))}
-                                @focusout=${() => { leftOf(node).add(path); redraw(node); }}
+                                @focusout=${() => { leftParts.add(path); redraw(node); }}
                         ></sf-input>
                     </span>`;
             })}
@@ -682,12 +723,13 @@ function renderCompoundEdit(field, value, host, ctx) {
                     },
                 };
                 const partCtx = {...ctx, path};
-                const control = SET_CONTROLS[part.propertyType]?.edit(partField, held[part.key], partHost, partCtx)
-                    ?? renderEditField(partField, held[part.key], partHost, {size: ctx.size});
+                // The set's own control says its mistake itself, drawn anew too.
+                const drawn = SET_CONTROLS[part.propertyType]?.edit(partField, held[part.key], partHost, partCtx);
+                const control = drawn ?? renderEditField(partField, held[part.key], partHost, {size: ctx.size});
                 return html`
                     <span class="sf-view-fields-part flex flex-col gap-1/4 min-w-0 ${part.width === 'full' ? 'sf-view-fields-part--wide' : ''}" data-part=${part.key}>
                         <span class="sf-view-fields-part-label color-on-surface-variant">${partField.label}${part.required ? html`<span class="color-error" aria-hidden="true"> *</span>` : nothing}</span>
-                        ${control ?? nothing}
+                        ${control ?? nothing}${drawn ? nothing : fieldError(errors.get(path), {size: ctx.size, own: true})}
                     </span>`;
             })}
         </span>

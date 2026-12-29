@@ -16,6 +16,304 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased, the round after 1.29.1
+
+Repairs reported by Larena, over the round below. A host that opens records itself has one
+thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
+
+- `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
+  is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
+  none and gives another object is taken to show another list.
+- `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
+  taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-table` 1.46.24, `sf-view` 1.57.13, `sf-view-properties` 1.47.27, `sf-view-flow` 1.5.7: a press on the words of a field
+  in the filter sheet of a list with row marks and no saved views sets that field. It marked rows of the list instead,
+  the first field all of them, and the marks stayed after the sheet was closed. Every control of a window, of the head's
+  windows, of the bulk row and of a field of the card has an id of its own now, not the Framework's number by its place on the page;
+  the box of a row is named by its row, so a row put in above does not take the id of another.
+- `sf-view` 1.57.12: a person who reads on by key after «Очистить», while the list is read, does not find the
+  focus on the filter's button later.
+- `sf-view` 1.57.11: after a filter refused and «Очистить» on a phone the focus goes back to the filter's button
+  also where the button can take it only after the head has been drawn.
+- `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
+- `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.32: what is typed into a field while a save is on its way stays in it, half typed or
+  refused too, when the answer brings another value of the field. The new value took the place of the text (in 1.29.1
+  too, with the edit shut) and the words of the lost text stood under it. An entry is compared with the new value from
+  then on; a field not touched since the press takes the answer.
+- `sf-view-properties` 1.47.31: - **sf-view-properties 1.47.31**: a text refused while a save was on its way (a date that is no day) is no change. It was carried over the answer with the value the field had before it, and the next save wrote that value over what the host had just stored. The edit stays open with the words, the field shows what the record holds, and a real change made meanwhile still goes with the next save.
+- `sf-view-properties` 1.47.30: a mistake kept at its field goes when the value is put right: typed into a field that has not
+  finished drawing itself, or given by the page while the section is closed. The words of a date the field did not take
+  outlive the answer of a save sent before them, the edit stays open with them, and they stand under a field its condition hid
+  and showed again.
+- `sf-view-properties` 1.47.29: a date the field did not take (past its limit, half typed), another section and back: the
+  field has its former day, and the words that said why stay under it till it is changed, saved or cancelled. They hold no save.
+  The words were gone (since 1.47.19, in no release).
+- `sf-view-properties` 1.47.28: a value past its limit, or of a wrong form, says why again when the field is come back to:
+  another section, the list of sections, the history, the rare fields, one section instead of the feed, another width.
+  The save was held and the field stood without a mark (since 1.47.19, in no release).
+- `sf-view-properties` 1.47.27: the ticks of a long choice in the card have ids of their own, as above.
+- `sf-view-properties` 1.47.26: a card without a collection, named by the page on hearing of the record just made, goes on as that record: no second one is made and nothing typed is lost (a fault of 1.47.22, not released).
+- `sf-view-properties` 1.47.25: a date half typed is not dropped without a word when the person goes back to the list of sections, opens the history, reads one section instead of the feed, turns the phone or hides the rare fields: the save is held and names the field. The record went without it (in 1.29.1 too).
+- `sf-view-properties` 1.47.24: a phone half typed and then hidden by its condition does not hold the save: such a field is not sent. Shown again, it holds it and says why; in another section it goes on holding it and is named.
+- `sf-view-properties` 1.47.23: a phone half typed, another section and back: the field says why the save is held, until the number is whole. So do a part of a compound field and a cell of a row.
+- `sf-view-properties` 1.47.22: a page that turns the card inside the created event is not turned back: the card reads the record the page chose and not the one just made. A page that writes the number of the new record itself goes on as before.
+- `sf-view-properties` 1.47.21: a date half typed in a row of positions stays when another row is moved or taken out.
+- `sf-view-properties` 1.47.20: a wrong cell of a positions field holds the save after a row is added, moved or taken
+  out, and its message goes with its row; the wrong value could be sent (in 1.29.1 too).
+- `sf-view-properties` 1.47.19: a date half typed stays under its own label when a condition hides or shows a field
+  above it, and a row of positions moved or removed leaves nothing half typed in the next row.
+- `sf-view-flow` 1.5.4: a date half typed stays under its own label when the fields of the question change, or a
+  condition shows another one above.
+- `sf-view-properties` 1.47.18: a name typed for a field or a section while the card is arranged is not written
+  into the arrangement of another collection the page turned the card to meanwhile.
+- `sf-view-properties` 1.47.17: a record just made, where the host answers `record.create` with its number
+  alone, shows what was sent until the record is read, also when that read fails; until then every
+  value stood as «не заполнено» (in 1.29.1 too). What the host gives at the read replaces it.
+- `sf-view-properties` 1.47.16: who types on while a record is being made stays in the field, with the caret,
+  when the host answers; the focus was lost and the field drawn anew (in 1.29.1 the form closed).
+- `sf-view-table` 1.46.23: a condition typed in the filter window and not applied is gone once the window is
+  closed by a press outside or Escape, or goes with its table; it could stand there again when the window was next opened.
+- `sf-view-table` 1.46.22: «Фильтр» of a list without the view's own head opens on a phone; it opened nothing
+  since 1.46.14. Where `sf-drawer` does not come, the window at the button opens instead of the sheet.
+- `sf-view` 1.57.10, `sf-view-table` 1.46.21: what was typed for one list is not asked of the next: a search
+  still waiting for its pause when the group changed, and a condition left unapplied in the table's own
+  filter window.
+- `sf-view-flow` 1.5.3: a field of the question before writes nothing into the next one. In Chrome the text
+  typed in a field that still had the focus became the answer to the new `block-id` (in 1.29.1 in any browser).
+- `sf-view` 1.57.9: the focus given back after a change of the filter is not lost where another list has
+  just answered: on a phone, after a filter refused and «Очистить», it stayed on the page.
+- `sf-view` 1.57.8: the focus is not given back to the filter while another window of the head is open,
+  nor after the list was taken off the page.
+- `sf-view-table` 1.46.20: a column whose width the host declared is counted at that width, in px, rem
+  or em, not at its content's. A narrow one made the table wider than its columns together, and every
+  column stood wider than its content, a long text over its cap; one declared in rem also took room
+  from the others where they had to give way. Where the room is short, the last column of such a list
+  no longer holds what the narrow one gave up: it is at the widest a column grows by itself, and may
+  show fewer badges and more in «+N».
+- `sf-view` 1.57.7: after a press that changes the filter in the list head the focus returns to the
+  button of that field, or to «Фильтр» where the field is gone, once the list has been read. It was
+  lost to the page. A focus that stands elsewhere is left.
+- `sf-view` 1.57.6, `sf-view-table` 1.46.19, `sf-view-board` 1.6.4: a new list that refuses the
+  query, or could not be read, leaves the search and the filters open, so the person can change
+  them; the views and the saves stay shut until it answers. A board, cards or a table put aside
+  while the new list loaded are open again with it. An `inert` a page wrote itself is left alone.
+- `sf-view` 1.57.5, `sf-view-table` 1.46.18, `sf-view-board` 1.6.3: until another list has answered,
+  the rows, the saved filters and the views of the one before take no press, and nothing that names
+  them is sent; what was opened over them meanwhile closes with the answer. After a failed read
+  «Повторить» reads the new list, and the ban goes with its first answer. A `collection` written
+  after the port was given is the list's first name, not another list.
+- `sf-view` 1.57.4: a change of the columns not saved yet is never sent to the host of another
+  list set by `setHostPort` alone; the person is told that it was not saved. A new host object for
+  the same list keeps the change and saves it.
+- `sf-view` 1.57.3, `sf-view-table` 1.46.17, `sf-view-board` 1.6.2, `sf-view-calendar` 1.4.3:
+  another list under the view closes the windows where a filter or a view is named, and a row, a
+  card or an event held at that moment moves nowhere.
+- `sf-view-properties` 1.47.15: while the next record is on its way, a page that makes, renames
+  or deletes a view no longer leaves the card loading for good, and after a view the host
+  refused the record is read again. A record just made, whose create was answered with its
+  number alone, takes what is typed until it is read. «Сохранить» and «Сохранить для всех» of
+  the arranging bar are off until the record is here; they looked live and did nothing.
+- `sf-view-properties` 1.47.14: what a control holds that is no entry yet (a comma, a currency
+  chosen before its amount, a wrong cell of rows) no longer stands in the next record, nor
+  after Cancel. «Сохранить изменения?» is asked at the foot where the edited group is not on
+  screen; it stood nowhere. Asked over an entry made during a save and taken back, the asked
+  group opens. «⋯» no longer stands where it would open an empty menu.
+- `sf-view-flow` 1.5.1: **a wrong answer**: another `block-id` is another question, and what the
+  person had typed for the one before was sent as the answer to it. The typed text, the errors
+  and the values sent go with the block they were for; a `block-id` given for the first time
+  keeps them.
+- `sf-view` 1.57.1, `sf-view-table` 1.46.16, `sf-view-cards` 1.7.4, `sf-view-board` 1.6.1,
+  `sf-view-calendar` 1.4.2: **wrong records**: the list under the view became another one
+  (`port-owner`, `port-record`, `port-group`, or another port through `setHostPort`), and what
+  was meant for its records went to the records of the new one with the same numbers. Now the
+  marks go, the open cell, the menus, the confirm and move windows close, and nothing of them
+  is sent. A press on an old row while the new list is on its way asks nothing. The same list
+  read anew keeps them all. A host that gives a new port object for the same list drops the
+  marks: set the same object, or do not set it again.
+- `sf-view` 1.57.0: **wrong records**: under a search «Для всех (N)» sent the filters without the
+  search. The host answered with the number of the whole list, and the next press acted on all
+  of it. The search now goes along, `search` in `bulk.apply_under_filter`, to a host that
+  declares `simai.dataview-port` 1.20.0 (a draft, `contracts/ports/`). To a host of an earlier
+  edition the action is not offered and not sent while there is a search. A page that adds the
+  search itself has to declare 1.20.0, or its people lose the action under a search. A number
+  of the query before is not taken for the one on screen: it is counted again and shown first.
+- `sf-view` 1.56.10: an event of the calendar the host did not move could show a machine
+  code of one word (`forbidden`); now the calendar's words for it, else «Сюда нельзя».
+- `sf-view` 1.56.9: after an action over all under the filter that took only some of the rows,
+  the marks of rows still there stay (C441). They went when as many rows were gone as were
+  marked and not shown, though the gone were others. The marks of the gone go once the whole
+  list is on the page. A revision given through `updateRecord()` is kept for an action over
+  the marks from another page.
+- `sf-view` 1.56.8:
+  - A group action over marked records of more than one page goes to the host with all of
+    them, each with the revision the browser last saw. The bar counted them, and the view
+    refused the action itself, without asking the host: «Это действие недоступно для
+    выбранной записи.» A record changed since is the host's conflict, and the bar names the records of other pages by title.
+  - Where only some of the marked rows left the list, their marks go once the pages read
+    tell which they were; until then all are counted, for the number does not say which.
+  - «Выбраны все N» follows the number of the list after such an action.
+- `sf-view` 1.56.7: a saved view or filter changed elsewhere once more after the notice is
+  told of again, by its contents, where the host keeps no revisions or its conflict named
+  none; the next press wrote over it without a word. A saved filter whose conflict named no
+  revision could not be saved at all: the lists are asked for after it, and it can.
+- `sf-view` 1.56.6:
+  - «Выбраны все 22» stands over all under the filter also where the page gives its own
+    word for the count (`selected-label`): «Отмечено: 20» stood there, the number of the
+    page's rows. The word goes on saying how many rows are marked.
+  - Rows an action took out of the list are no longer marked: after the archive of all
+    the bar stood over an empty list with «Отмечено: 0» and its button. The marks of rows
+    still in the list are kept (C441).
+  - «Готово: N» of an action over all is the number confirmed, not the number left.
+- `sf-view` 1.56.5: a saved view stays saved after a reload of the page. «Сохранить» and
+  «Сбросить изменения» showed again, and the first press met a conflict with the person's
+  own save (in 1.29.1 too, for a view's filter fields and its kind). Nothing was lost, and
+  saved filters were not touched. The same after «Показать ещё», and a reload opens the
+  page the list began at. A conflict not settled before a reload is said once more after
+  it, so a change made since is not written over in silence. Escape in a saved filter's
+  menu keeps the focus at its button when the filter window was drawn anew meanwhile.
+- `sf-view` 1.56.4:
+  - A group action answered `applied` with the host's own `message` is said once, in those
+    words: the bar no longer adds «Готово: N», whose number was that of the marked rows even
+    when the host did some of them. The page says the words from `sf-view-answer`, the view
+    itself those of `message_status: "warning"`. Without a message all is as before.
+- `sf-view` 1.56.3:
+  - A node found by a search over a tree is moved from its row: «Переместить…» has its own
+    words there and goes as `node.move`; it went as `record.mutate` and was refused. Rows
+    of such a search are not reordered by hand.
+  - An order or a page size pressed in the open view is a change of it: «Сохранить» writes
+    it, «Сбросить изменения» brings back what was. Conditions and the search are not (C414).
+  - A view written over keeps the roles, layout and query fields the host holds of it; a
+    personal save emptied its roles.
+  - A personal view whose filter fields or kind changed can be saved, at every width.
+  - What was changed and not saved in one view no longer goes over to a view opened by a
+    page or by the table's picker.
+  - «Сбросить» of the columns that meets a conflict keeps a change made right after it, and
+    does not empty another view opened meanwhile.
+  - A view picked while a change of the columns waits for the save before it: the list is
+    loading until the host answers or the connection breaks. The head named the new view
+    over the old one's columns.
+  - Two changes of the columns in a row are both saved under a host that answers a save
+    with «applied» alone and names no columns in a conflict; the second was refused and
+    gone after a reload (since 1.56.2). The list is read before the next save, for its
+    `column_settings` only. Columns other than those saved are another tab's: a conflict,
+    as before. A host that answers with `column_settings` is not read again; a read that
+    fails does not stop the save.
+  - Columns that were not saved are told of as «Столбцы не сохранены.», not «Действие
+    недоступно.»
+  - The menu of the page sizes opens through `SF.menu.open`, so it stays beside its button
+    on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet
+    (C495). Its class `sf-view-footer-size-menu` is gone with the element that carried it.
+- `sf-view-calendar` 1.4.1: a move the host answers with the reason `cancelled` and no
+  `message` puts the event back without an error; a screen reader hears «Перенос отменён».
+- `sf-view-table` 1.46.15: «Сбросить» in «Фильтр» leaves the person's columns alone. Before this
+  version it wiped them: which were hidden, their order, widths and pins, in the browser and on
+  a host that keeps them. It resets the filter, as the list with `head="list"` does: the fields
+  are unticked, or those of the open saved view ticked, and «Применить» takes the conditions
+  off. In the window of one field it takes the condition off and closes. A field unticked in
+  «Фильтр» takes its condition along; the list stayed filtered with nothing to show it. Another
+  saved view chosen in the same window opens with all its own fields and conditions. After
+  «Сбросить фильтры» in an empty list a new filter works; it was lost until the page was
+  loaded anew. A page that calls `requestColumnSettingsReset()` gets what it got.
+- `sf-view-table` 1.46.14: a list on a phone without the view's own head opens «Фильтр», and the
+  window of one field, as the bottom sheet that head opens: a heading, the close, the buttons at
+  the foot. It was a window over the whole screen with no heading, and its close lay under it.
+  A list drawn wide by `layout="list"` opens the window at its button, as a table does. A table
+  is as it was. In a table cell the first of several values, wider than the cell by itself, ends
+  in an ellipsis; it was cut at both ends. Folding into «+N» lays the page out twice, not once
+  for each value folded. The two buttons of a view renamed in its row of the filter window have
+  names for a screen reader, «Отмена: …» and «Сохранить: …».
+- `sf-view-table` 1.46.13: words only. The reference says what `applyQueryResult` answers,
+  `{outcome: "applied"}` or `{outcome: "refused", reason: "stale"}`; it said a boolean. A host
+  that reads the answer as true or false takes a refusal for an applied answer.
+- `sf-view-table` 1.46.12: with a width kept for every column and room to spare, a drag of
+  one edge moved the columns beside it, for the room was shared by all of them. The last
+  data column takes it now and is never narrower than its kept width, which is not written
+  over; the others stand on theirs. Dragged itself, before a host's column of actions, it
+  gives the room to the one before it, until the page is loaded anew. One with `maxWidth`
+  is passed over.
+- `sf-view-table` 1.46.11: the widths a person kept are the same on every opening of the
+  page. They came out by what came first, the rows, the host's `column_settings` or the
+  font: in 1.29.1 the least width of the table was counted from the content of the columns
+  and not from the widths kept (repaired in 1.46.9), and where every column has a width
+  the system columns were counted with their share of the spare room. A list whose room
+  alone changes is measured as one opened in that room. A head or a cell drawn anew under
+  its own open menu, column window or editor gets the focus back.
+- `sf-view-table` 1.46.10: a column of several values (badges, tags) that was narrow once,
+  in a small window or beside a docked panel, folded values into «+N» and stayed that
+  narrow when the room came back: its content was measured with the values still shown.
+  It is measured with all of them. A value wider than the room left in its cell is folded
+  whole, as before.
+- `sf-view-table` 1.46.9: after `port-owner`, `port-record` or `port-group` changed to a
+  list whose host names no columns, the browser keeps them again. A column widened by its
+  edge leaves the others as wide as they were: a name could lose a fraction of a pixel and
+  go onto two lines. The last column gives it the spare room, so nothing scrolls sideways
+  while there is any, and no width is kept for it. Widths kept before stay as they are.
+  The menu of a column's head opens through `SF.menu.open` too; at a right click it stays
+  the table's own, at the point. A head drawn anew while its menu is open gets the choice
+  and the focus.
+- `sf-view-properties` 1.47.13: **wrong data**: the page turned the card to another record, and
+  until the answer the fields of the record before stood there live, under the new `record-id`.
+  What was typed or edited in them was saved in the new record, and «Удалить» pressed there
+  deleted it; so did the question «Удалить запись?» left open over the turn. Until the record
+  asked for is read, the card now shows the one before and writes nothing, and the question
+  closes. `collection` written alone, with the same `record-id`, is another record: the card
+  read nothing and saved the entries of the old one into it. 1.29.1 has both.
+- `sf-view-properties` 1.47.12: **wrong data**: a field drawn before the page turned the card to
+  another record could say its value once more as it left the page, or later (a file chosen in the
+  system's window), and the value became an unsaved entry of that record. With a group edited, the
+  next view chosen asked about an entry nobody made. The same for a card taken off the page, given
+  another `record-id` and put back. A list's own card asks first, as before.
+- `sf-view-properties` 1.47.11: a group saved while its file is on its way goes out as `group.save`
+  though the page turns the card to `create` or `edit` meanwhile; it went out as `record.create`,
+  a second record. The reason typed for a save goes with it, and what was entered elsewhere in
+  the form stays.
+- `sf-view-properties` 1.47.10: closing, another group, another view and «Настроить вид»
+  pressed while «Сохранить» waits for a file are taken once the save applies, as over a save
+  already sent; in 1.47.9 they were forgotten, and with an upload that never answered the cross
+  and Esc did not close the card. A create whose `mode` the page turns during the wait goes out
+  as `record.create`, not as `record.save` with no record.
+- `sf-view-properties` 1.47.9: **wrong data**: a file still on its way when the card
+  turned to another record was put among the entries of that record, and «Сохранить» wrote it
+  there. The answer to an upload now belongs to the record and the edit the file was chosen in,
+  and is written nowhere else. A file on its way is unsaved, as what is typed: the same question
+  is asked over it. «Сохранить» and «Создать» wait for it, busy, and send everything together;
+  they went without it, and the file was lost. A file that does not arrive stops the save, and
+  what was entered stays; «Отменить» gives the wait up. An image was sent twice, as chosen and
+  as stored; it is sent as stored.
+- `sf-view-properties` 1.47.8: a reason of the change typed with no field changed is no longer lost
+  when the view is arranged, or another group or view is opened: it stands in the next edit of
+  the same record, until it is saved or cancelled. Nothing is asked, for there is nothing to save.
+- `sf-view-properties` 1.47.7: a person who may choose among the views of the card and not arrange
+  them lost what was entered, without a word, when another view was chosen. The same
+  «Сохранить изменения?» is asked, a save on its way is waited for, and what is entered before
+  the view comes stays.
+  `selectViewProfile()` called by a page asks nothing, as before: it ends the edit and drops what was entered.
+- `sf-view-properties` 1.47.6: a question over a reason typed alone; taken back in 1.47.8.
+- `sf-view-properties` 1.47.5: a card open all at once (an edit, a create) had no way out of
+  «Настроить вид»: neither the save nor the cancel of the arranging was drawn, and «⋯» is
+  hidden meanwhile. Both are there now, the fields are shown without controls as on any card,
+  and every group is open again after. A typed reason, and a file that arrives while the view
+  is arranged, are kept.
+- `sf-view-properties` 1.47.4: a delete or an upload refused without a message showed the
+  host's machine code; now «Не удалось удалить» and the file's own «Не загрузился».
+  The reason `cancelled`, the person's own no to a question of the host, is not told as a
+  failure any more: not of a reference, a group, a save or a file, as already not of a
+  delete. The host's `message` is said.
+- `sf-view-properties` 1.47.3: the record card says what the host did not do for it. A
+  reference that did not open, a group that was not read and a save refused without a
+  message were silent; now the host's words are said, else the card's own.
+  **Check before the update:** a host that opens the record itself has to answer
+  `record.open` with `applied`. With `refused` or `unavailable` the person now reads
+  «Запись недоступна», though the record is open.
+- `sf-view-properties` 1.47.2: the question over unsaved entries has a cross to stay (C464);
+  a phone has no Esc. After staying, the focus is on the «Сохранить» of the edit.
+
+Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns-per-view`,
+`table-resize-keeps-widths`, `property-view-ask-cross`, `view-menus-beside`,
+`table-first-width`, `table-values-fold`, `view-marks-over-pages` and
+`property-view-says-refusal`.
+
 ## 1.29.1 — 2026-12-27
 
 Over view 1.29.0 (`release/view-1.29.0`, tag view-d0581b49e665), the same SIMAI Framework

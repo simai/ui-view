@@ -23,10 +23,10 @@ const methods = (source, heads) => heads.filter((head) => source.includes(`\n   
 const card = read('view-properties/index.js');
 const Card = new Function('FieldAsking', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
 ${methods(card, ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', 'async saveQuick({confirm = null} = {})',
-    '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', '_fieldRoot(key)',
-    '_missingRequired()', '_editedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
+    '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', 'get standing()', '_keepStanding()', '_settleStanding()', '_fieldRoot(key)', '_askedRoot(key)',
+    '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
-    '_commitFocusedEntry()', '_entriesSince(sent, kept)', 'selectSection(key, {quiet = false} = {})'])}
+    '_commitFocusedEntry()', '_entriesSince(sent, kept)', '_wordsSince()', '_heldSince()', 'selectSection(key, {quiet = false} = {})'])}
 }`)(FieldAsking, {escape: String}, (_pack, key) => key, {}, () => true);
 
 class Control extends EventTarget {
@@ -70,10 +70,10 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     sent: [], drawn: controls, saveKeys: new SaveKeys(), epoch: 0, sections, unplaced: [], record: {revision: '1', sections}, collection: 'c', recordId: 'r1',
     mode: form === 'create' ? 'create' : 'edit', openAll: form === 'create' || form === 'whole', formEdit: null, selectedSection: tab,
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'a'} : null,
-    changed: new Map(), errors: new Map(), inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
+    changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, _hiddenByCondition: () => new Set(), controlErrors: new Set(), askedErrors: new Map(),
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
-    _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {},
+    _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {}, _forgetGoneEntries() {},
     _bringTabIntoView() {}, _keepFormEntries() {}, _readShownGroups() {}, _sectionChanged() {}, contains: () => false, _commitTyping() { this._askFields(); },
     // The value's place of a field: drawn when its section is the open one.
     querySelector(selector) {
@@ -130,7 +130,7 @@ test('a refused date is no change, and the save is still held; nothing is left w
   delete globalThis.document;
   assert.equal(closing.unsavedFields, 1, 'closing asks about it');
   const late = make('group', {a: refusedDate(), b: number(5)});
-  assert.deepEqual([...late._entriesSince(new Map(), true)], [['a', '5']], 'typed while a save was on its way: the edit stays open');
+  assert.deepEqual([[...late._entriesSince(new Map(), true)], late._heldSince()], [[], true], 'typed while a save was on its way: the edit stays open, and it is no change');
 });
 
 test('what never holds a save: no such state, a stored value nobody touched, an empty required field, the page\'s own error', async () => {
@@ -230,10 +230,10 @@ test('a block in a flow: a Send is stopped the same way, by the same asking', as
   class Surface { answer() { this.sent.push(this._sent); return 'sent'; } }
   const Flow = new Function('Surface', 'FieldAsking', 'CSS', 'answers', 'refused', 'speakingControl', 'CONTROL', `const {answerValues, answeredFields, missingRequired, valuesOnScreen} = answers;
 return class extends Surface {
-${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
+${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', '_ofBlockBefore(field)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
 }`)(Surface, FieldAsking, {escape: String}, answers, (reason) => reason, () => null, '');
   const flowOf = (controls, fields = Object.keys(controls).map((key) => ({key, value: 5}))) => {
-    const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),
+    const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),
       _message: '', _sent: null, mode: 'edit', shownState: 'open', blockGroups: answers.groupsOf({fields}), requiredErrorText: 'Заполните поле',
       readAnswer: () => true, getProp: () => '', sfWord: (key) => key, requestComponentUpdate() {}, whenRendered: (run) => run(),
       querySelector(selector) {

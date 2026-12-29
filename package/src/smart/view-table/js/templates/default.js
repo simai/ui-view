@@ -563,8 +563,10 @@ const skeletonBar = (row, column) => html`<div class="sf-skeleton sf-skeleton--a
 export function columnStyle(component, column) {
     // A width the host declared gives back what it holds above the column's
     // content before the box scrolls (fittedWidth); the person's own width
-    // (colWidth) stays as set.
-    const width = (column.colWidth == null ? component?.fittedWidth?.(column) : '')
+    // (colWidth) stays as set. Where every column has one, the one that takes
+    // the spare room is drawn without: the table's least width counts it in,
+    // so it is never narrower (keptRoomColumnKey).
+    const width = column.colWidth != null && column.key === component?.spareRoomColumnKey?.() ? '' : (column.colWidth == null ? component?.fittedWidth?.(column) : '')
             || toColumnSize(column.colWidth ?? column.width ?? column.size)
             || (column.key === 'actions' ? (component?.actionsColumnWidth || 'var(--sf-table--actions-column-width, var(--sf-f0))') : '')
             || component?.contentWidth?.(column)
@@ -792,7 +794,7 @@ function rowStrings(kinds) {
         // The actions cell's buttons are bound on the cell (actionsCell).
         pieces.push(...(kind === 'actions' ? [' ', ROW_HOLE, '>'] : ['>']));
         if (kind === 'box') {
-            pieces.push('<label class=', ROW_HOLE, '><span class="sf-checkbox-box transition flex"><input type="checkbox" data-sf-row-box value=', ROW_HOLE,
+            pieces.push('<label id=', ROW_HOLE, ' class=', ROW_HOLE, '><span class="sf-checkbox-box transition flex"><input type="checkbox" data-sf-row-box value=', ROW_HOLE,
                 ' .checked=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' @change=', ROW_HOLE,
                 // The tick: checkbox class markup draws the glyph of the
                 // .sf-icon inside the box (sf-checkbox's own template does the
@@ -945,7 +947,8 @@ export function renderTableTemplate(context) {
         const record = !context.quickActionIds?.length;
         return html`${renderListHead(select)}
             <ul class="sf-table-list" role="list" id=${`${context.rowAreaId}-list`} aria-label=${context.ariaLabel || nothing}
-                aria-busy=${dataState === 'loading' ? 'true' : nothing}>
+                aria-busy=${dataState === 'loading' ? 'true' : nothing}
+                ?inert=${dataState === 'loading' && context.rowsLeft === true}>
                 ${rows.map((row, rowIndex) => row.__tree?.more
                     ? keyed(`item:${row.id}`, html`
                         <li class="sf-table-list-more" style=${`--sf-table-tree--level: ${row.__tree.level}`}>
@@ -1053,6 +1056,7 @@ export function renderTableTemplate(context) {
         return html`${renderListHead(select)}
             <ul class="sf-table-list sf-table-list--resource" role="list" id=${`${context.rowAreaId}-list`} aria-label=${context.ariaLabel || nothing}
                 aria-busy=${dataState === 'loading' ? 'true' : nothing}
+                ?inert=${dataState === 'loading' && context.rowsLeft === true}
                 style=${`--sf-table-resource--actions: ${Math.max(1, (context.quickActionIds?.length ?? 0) + (menu ? 1 : 0))}`}>
                 ${rows.map((row, rowIndex) => {
                     if (row.__tree?.more) return keyed(`item:${row.id}`, html`
@@ -1304,7 +1308,7 @@ export function renderTableTemplate(context) {
                     values.push('sf-table-cell-text', nothing, mark.text);
                 } else if (mark?.kind === 'box') {
                     kinds.push('box');
-                    values.push(`sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
+                    values.push(mark.id ?? nothing, `sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
                 } else if (mark?.kind === 'menu') {
                     kinds.push('menu');
                     // R39 (VL-121): the fast row's «≡» in the plain look, as the component cell.
@@ -1327,7 +1331,7 @@ export function renderTableTemplate(context) {
             });
             return html(rowStrings(kinds), ...values);
         };
-        return html`<tbody data-busy=${busy ? '' : nothing} data-sf-window=${slice ? `${slice.first}-${slice.last}` : nothing}>${slice ? spacer(slice.before, 'before') : nothing}${slice && slice.first % 2 === 0 ? spacer(0, 'parity') : nothing}${repeat(shown, (row, at) => (row.__tree?.more ? `more:${row.id}` : `row:${component.rowsGeneration?.() ?? 0}:${row.id ?? row.value ?? (at + offset)}`), (row, at) => (row.__tree?.more ? renderMoreRow(context, columns, row) : renderRow(row, at)))}${slice ? spacer(slice.after, 'after') : nothing}</tbody>`;
+        return html`<tbody data-busy=${busy ? '' : nothing} ?inert=${busy && context.rowsLeft === true} data-sf-window=${slice ? `${slice.first}-${slice.last}` : nothing}>${slice ? spacer(slice.before, 'before') : nothing}${slice && slice.first % 2 === 0 ? spacer(0, 'parity') : nothing}${repeat(shown, (row, at) => (row.__tree?.more ? `more:${row.id}` : `row:${component.rowsGeneration?.() ?? 0}:${row.id ?? row.value ?? (at + offset)}`), (row, at) => (row.__tree?.more ? renderMoreRow(context, columns, row) : renderRow(row, at)))}${slice ? spacer(slice.after, 'after') : nothing}</tbody>`;
     }
 
     // The first cell of a tree row: indented by its level, with the button that
@@ -1452,6 +1456,7 @@ export function renderTableTemplate(context) {
         // it is disabled while the host answers.
         if (context.component?.cellEditable?.(row, column)) {
             return html`<sf-checkbox size=${context.size === '1/2' ? '1/2' : '1'} data-cell-edit=${column.key}
+                id=${context.component.boxId('edit', row.id, column.key)}
                 ?checked=${value === true} ?disabled=${context.component.cellPending(row, column)}
                 aria-label=${column.label ?? column.key}
                 @change=${(event) => context.component.setCellValue(row, column, Boolean(event.target?.checked ?? event.detail?.checked))}></sf-checkbox>`;

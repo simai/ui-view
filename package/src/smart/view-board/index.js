@@ -631,6 +631,19 @@ class SfViewBoard extends BoardElement {
         return result.ok ? result : {ok: false, reason: result.reason || this.word("refuse-default")};
     }
 
+    // The list becomes another one (sf-view): the open menu was of its records.
+    // At the turn, and again with the first answer of the new list. left tells
+    // whether the cards on screen are still the old ones.
+    _leaveList({left = null} = {}) {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        // A card held is of the list before, and so is a move not answered yet.
+        this._leftHeld = this._held !== null;
+        this._listLeft = left;
+        this._pending.clear();
+        this.clearSelection();
+    }
+
     _menu(options) {
         const menu = globalThis.SF?.menu;
         if (typeof menu?.open !== "function") return Promise.resolve(null);
@@ -638,6 +651,8 @@ class SfViewBoard extends BoardElement {
         // board (the frame of a review page, another window) never reaches
         // the menu's outside-press watch, so the card menu stayed open. The
         // page losing focus closes the open menu, as a press outside does.
+        const turn = this._listTurns;
+        this._menuTurn = turn ?? 0;
         const view = globalThis.window;
         const blur = () => {
             const open = globalThis.document?.querySelector?.("[data-sf-menu-shared]");
@@ -645,7 +660,7 @@ class SfViewBoard extends BoardElement {
         };
         view?.addEventListener?.("blur", blur);
         const done = () => view?.removeEventListener?.("blur", blur);
-        return Promise.resolve(menu.open(options)).catch(() => null).then((answer) => { done(); return answer; });
+        return Promise.resolve(menu.open(options)).catch(() => null).then((answer) => { done(); this._menuTurn = null; return turn === this._listTurns ? answer : null; });
     }
 
     openCardMenu(id, anchor = null, point = null) {
@@ -830,6 +845,7 @@ class SfViewBoard extends BoardElement {
         const detail = event.detail ?? {};
         if (detail.state === "picked") {
             this._held = String(detail.item);
+            this._leftHeld = this._listLeft?.() === true;
             this._refusals = new Map();
             for (const lane of this.boardLanes) {
                 const check = this._check(this._held, lane.value);
@@ -847,7 +863,7 @@ class SfViewBoard extends BoardElement {
         const detail = event.detail ?? {};
         const to = this._listLane(detail.to);
         if (to === null) return;
-        const check = this._check(detail.item, to);
+        const check = this._leftHeld ? {ok: false, reason: ""} : this._check(detail.item, to);
         if (check.ok) return;
         event.preventDefault();
         try { detail.reason = check.reason; } catch { /* a frozen detail keeps the list's own word */ }
@@ -864,6 +880,7 @@ class SfViewBoard extends BoardElement {
         const to = this._listLane(detail.to);
         if (to === null) return;
         event.stopPropagation();
+        if (this._leftHeld) return;
         this.moveRecord(detail.item, to, {index: Number.isInteger(detail.index) ? detail.index : null, how: "drag"});
     }
 

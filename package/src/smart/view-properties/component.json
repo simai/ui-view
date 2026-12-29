@@ -2,8 +2,225 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.1",
+  "version": "1.47.32",
   "x-history": [
+    {
+      "version": "1.47.32",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "Nothing to change in a page. What a person is typing into a field while a save is on its way stays in it when the answer brings another value of that field.",
+      "evidence": "control/evidence/2026-12-29-typed-under-save/README.md"
+    },
+    {
+      "version": "1.47.31",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A text a field refused while a save was on its way is never saved: the field shows what the record holds after the answer, the edit stays open with the words.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.30",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A mistake goes when its value is put right, by typing into a field not drawn to its end or by the page in a closed section; a date not taken is not lost under a save on its way, nor under a condition.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.29",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A date the field did not take, another section and back: the field has its former day, and the words that said why stay under it.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.28",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A value the field does not take, another section and back: the mark and the reason are at the field again.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.27",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.26",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-collection-first-named-on-created",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.25",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-half-typed-asked-before-leaving",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.24",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-hidden-mistake-holds-nothing",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.23",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-properties-mistake-drawn-anew",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.22",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-properties-turned-on-created",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.21",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A date half typed in a row of positions stays when another row is added, moved or taken out. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.20",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A wrong cell of a positions field goes on holding the save after a row is added, moved or taken out, and its message goes with its row; before, the wrong value could be sent. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.19",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A date half typed stays under its own label when a field above it is hidden or shown by a condition, and a row of positions moved or removed leaves none in the next row. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.18",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "Arranging the card while the page gives it another collection: the name or the hint of a field, or the name of a section, typed and not entered yet is not written into the arrangement of the new collection. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.17",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A record just made whose record.create was answered with record_id alone (or with a record of no sections) shows what was sent until it is read, also after a read that failed; it called every value just sent missing. What the server gives at the read replaces it. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.16",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A person who types on while record.create is on its way stays in the field, with the caret, in the section it is in, when the answer comes; what a control said is wrong with a half-typed entry goes on holding the save. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.15",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "While the record asked for is on its way: createViewProfile, renameViewProfile and deleteViewProfile are refused (null) without dropping its answer, which left the card loading for good; after selectViewProfile the host refused, the record is read again. A record just made whose record.create was answered with record_id alone takes what is typed until it is read; saving waits. The saves of the arranging bar are off. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.14",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "What a control holds that is no entry yet (a comma, a currency chosen before its amount, a wrong cell of rows, a part left wrong) stays with the entries it was typed among: it stood in the next record and after Cancel. «Сохранить изменения?» is asked at the foot where the edited group is not drawn (another section, the list of sections in a side panel, a view without the group); before, it stood nowhere. Asked over an entry made during a save and taken back, the asked group opens. «⋯» is not drawn for several views where it could open none of them. A related list follows the collection as it follows the record. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.47.13",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that writes `collection` alone turns the card to another record: it reads anew, once, also when `record-id` is written beside it. Between another record-id and its answer the card shows the record before and writes nothing: what was typed, edited, saved or deleted then went to the record asked for. A question «Удалить запись?» closes with its record.",
+      "evidence": "control/evidence/2026-12-28-view-late-value/README.md"
+    },
+    {
+      "version": "1.47.12",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. A page that writes record-id while a person types in a field: the field, taken off the page, could say its value once more, and it became an unsaved entry of the next record; in a card open all at once «Сохранить» wrote it there. The value now goes with its record, as does one written while the card is off the page, and one said later by a control already gone.",
+      "evidence": "control/evidence/2026-12-28-view-late-value/README.md"
+    },
+    {
+      "version": "1.47.11",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. A save that waited for a file (1.47.9) read the mode anew: a group whose card the page turned to a create meanwhile went out as record.create, a second record. It goes out as the group.save it was pressed as.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. While «Сохранить» waited for a file (1.47.9), closing, another group, another view and the arranging were forgotten; they are taken once the save applies. A create whose mode the page turns during the wait still goes out as record.create.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.9",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A file still on its way is an unsaved entry of the edit it was chosen in. The requests and their payloads are the same; «Сохранить» and «Создать» send theirs only after every field.upload before them is answered, so a host that never answers field.upload holds that save until «Отменить». sf-view-properties-close counts such a file in unsaved_fields. An answer to field.upload that comes for another record or for an edit that is over is written nowhere: a host that stores files at once may clear those no save named.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.8",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. A reason of the change typed with no field changed is not asked about any more (1.47.6): there is nothing to save. It is kept and stands in the next edit of the same record, after the arranging, another group or another view, until it is saved or cancelled. Closing the card or another record drops it. A value edited in its own window never sends it.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.7",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. Another view chosen by the person in the picker above the fields (who may choose among the views and not arrange them) asks «Сохранить изменения?» over unsaved entries, with the answers of the arranging; a save on its way is waited for, and what is entered before the view comes stays. selectViewProfile() called by a page is as it was: it ends the edit and asks nothing.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. A reason of the change typed with no field changed, in a group or in «Изменить всё», is unsaved work when the view is arranged: the same question «Сохранить изменения?» is asked. «Сохранить» has no change to send the reason with, so the edit stays open with it and «Не удалось сохранить» stands beside Save; nothing is sent.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. With mode=\"edit\" and mode=\"create\" the arranging of the view has its own bar at the foot, so it can be left; it was hidden behind the Save of the record. The fields are shown without controls meanwhile and every group is open again after. A reason typed alone and a file that arrives while the view is arranged stay.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.47.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. A delete or an upload the host refuses without a message no longer shows the answer's reason, a machine code: a delete says «Не удалось удалить», a file its own «Не загрузился», with nothing under the field. The host's message is said as before. The reason cancelled, the person's own no to a question of the host, is not told as a failure: a reference, a group and a save say nothing, a file leaves the list; a message sent with it is said, of a delete too.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "version": "1.47.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A host that opens records itself has to answer record.open with applied; any other has nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A reference whose call broke no longer leaves the card in the state error.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "version": "1.47.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. The question over unsaved entries («Сохранить изменения?»), on another group's «Изменить» and on leaving the card, has the SIMAI Framework's close at the end of its line: pressed, the person stays, as by Esc (owner decision C464); a phone has no Esc. The two answers are as they were (C462). After staying from the question on leaving, the focus is on the «Сохранить» of the edit, not on the page.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
     {
       "version": "1.47.1",
       "kind": "patch",
@@ -3109,6 +3326,223 @@
           "to": "1.47.1",
           "changes": [
             "index.js _showSection, editGroup, answerSwitch, startConfiguringView, _enterConfiguring, answerLeave; docs.md. Contract test and probe property-view-ask-seen."
+          ]
+        },
+        {
+          "from": "1.47.1",
+          "to": "1.47.2",
+          "changes": [
+            "js/templates/default.js renderAskLine in renderSwitchAsk and renderLeaveAsk, default.css .sf-property-view-switch-line; index.js answerLeave. Contract test property-view-ask-cross, probes property-view-leave-dirty and property-view-switch-dirty."
+          ]
+        },
+        {
+          "from": "1.47.2",
+          "to": "1.47.3",
+          "changes": [
+            "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal."
+          ]
+        },
+        {
+          "from": "1.47.3",
+          "to": "1.47.4",
+          "changes": [
+            "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal."
+          ]
+        },
+        {
+          "from": "1.47.4",
+          "to": "1.47.5",
+          "changes": [
+            "js/templates/default.js renderActions and renderGroup look at configuring before openAll; index.js _enterConfiguring, selectViewProfile. Contract test and probe property-view-ask-seen."
+          ]
+        },
+        {
+          "from": "1.47.5",
+          "to": "1.47.6",
+          "changes": [
+            "index.js _reasonAlone in startConfiguringView and answerLeave; docs.md. No new text keys. Contract test property-view-ask-seen."
+          ]
+        },
+        {
+          "from": "1.47.6",
+          "to": "1.47.7",
+          "changes": [
+            "js/templates/default.js renderViewChooser; index.js _chooseView, _goToView, _readView, selectViewProfile, answerLeave, _leaveOnAnswer, _holdLeave, _keepFormEntries; docs.md. No new text keys. Contract test and probe property-view-ask-seen."
+          ]
+        },
+        {
+          "from": "1.47.7",
+          "to": "1.47.8",
+          "changes": [
+            "index.js _holdReason, _takeReason in editGroup, chooseMenuItem, saveGroup, _enterConfiguring, _readView, endQuick, syncPanelOpen, _dropEntries; _reasonAlone removed; docs.md. No new text keys. Contract test property-view-ask-seen."
+          ]
+        },
+        {
+          "from": "1.47.8",
+          "to": "1.47.9",
+          "changes": [
+            "index.js _filesComing, _fileSettled, _saveAfterFiles, _sendImagesAgain, _chosenHere; startFieldUpload, retryFieldUpload, unsavedFields, _laterFields, _dropLater, _saveOnItsWay, _releaseSave, _clearInputs, changeField, cancelEdit, saveGroup, saveAll, saveQuick, _missingRequired; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+          ]
+        },
+        {
+          "from": "1.47.9",
+          "to": "1.47.10",
+          "changes": [
+            "index.js saveGroup and saveAll hold the wait for a file in _saving; _saveAllAs keeps what the save was pressed as; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+          ]
+        },
+        {
+          "from": "1.47.10",
+          "to": "1.47.11",
+          "changes": [
+            "index.js _saveAs (was _saveAllAs) for a group too, openAll and reasonOffered while it sends; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+          ]
+        },
+        {
+          "from": "1.47.11",
+          "to": "1.47.12",
+          "changes": [
+            "index.js attributeChangedCallback, onConnected, _dropEntries, entrySeat, changeField, reportFieldError, startFieldUpload, _readView; js/templates/default.js forEntries; docs.md. No new text keys. Contract test property-view-late-value."
+          ]
+        },
+        {
+          "from": "1.47.12",
+          "to": "1.47.13",
+          "changes": [
+            "index.js recordOnItsWay, recordTurn, observedAttributes, attributeChangedCallback, load, _raise, _askDelete, _raiseDelete and the acts of the card; js/templates/default.js inert; docs.md. No new text keys. Contract test property-view-late-value."
+          ]
+        },
+        {
+          "from": "1.47.13",
+          "to": "1.47.14",
+          "changes": [
+            "index.js entriesKey, switchAtFoot, answerSwitch, saveGroup; js/set-fields.js; js/templates/default.js. No new text keys. Contract test property-view-half-typed."
+          ]
+        },
+        {
+          "from": "1.47.14",
+          "to": "1.47.15",
+          "changes": [
+            "index.js _viewProfileIntent, _readView, entriesWait, load; js/templates/default.js renderConfigureBar. No new text keys. Contract test property-view-on-its-way."
+          ]
+        },
+        {
+          "from": "1.47.15",
+          "to": "1.47.16",
+          "changes": [
+            "index.js saveAll, attributeChangedCallback. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed."
+          ]
+        },
+        {
+          "from": "1.47.16",
+          "to": "1.47.17",
+          "changes": [
+            "index.js sentValues, asDrawn, saveAll, load, _takeSections, fieldValues, changeField, startFieldUpload, headLine; js/field-value.js. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed."
+          ]
+        },
+        {
+          "from": "1.47.17",
+          "to": "1.47.18",
+          "changes": [
+            "js/templates/default.js renderFieldSettings, renderEntryName: controls of one set of entries and one field. No new text keys. Contract test property-view-on-its-way."
+          ]
+        },
+        {
+          "from": "1.47.18",
+          "to": "1.47.19",
+          "changes": [
+            "js/templates/default.js byKey in renderGroup; js/set-fields.js renderItemsTable; index.js _forgetGoneEntries: the refusal of a text goes with the control it was typed in. No new text keys. Contract test and probe property-view-control-by-key."
+          ]
+        },
+        {
+          "from": "1.47.19",
+          "to": "1.47.20",
+          "changes": [
+            "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key."
+          ]
+        },
+        {
+          "from": "1.47.20",
+          "to": "1.47.21",
+          "changes": [
+            "js/set-fields.js renderItemsTable: each row has a number of its own. No new text keys. Contract test property-view-control-by-key."
+          ]
+        },
+        {
+          "from": "1.47.21",
+          "to": "1.47.22",
+          "changes": [
+            "The card compares its record and collection before and after sf-view-properties-created and stays where the page turned it."
+          ]
+        },
+        {
+          "from": "1.47.22",
+          "to": "1.47.23",
+          "changes": [
+            "A field, a part of a compound field and a cell drawn anew with a mistake their control reported say it under themselves until the value is right."
+          ]
+        },
+        {
+          "from": "1.47.23",
+          "to": "1.47.24",
+          "changes": [
+            "An entry that is not a value holds no save while the condition of its field hides it; shown again it does."
+          ]
+        },
+        {
+          "from": "1.47.24",
+          "to": "1.47.25",
+          "changes": [
+            "The card asks its fields before any way takes them off the page: back to the list of sections, the history, one section instead of the feed, another width, the rare fields hidden."
+          ]
+        },
+        {
+          "from": "1.47.25",
+          "to": "1.47.26",
+          "changes": [
+            "A collection the page names for the first time inside sf-view-properties-created is no turn."
+          ]
+        },
+        {
+          "from": "1.47.26",
+          "to": "1.47.27",
+          "changes": [
+            "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+          ]
+        },
+        {
+          "from": "1.47.27",
+          "to": "1.47.28",
+          "changes": [
+            "index.js _askedRoot: a control drawn anew is asked once it has drawn itself. A mistake that holds the save stays at its field after another section, the list of sections, the history, the rare fields, one section instead of the feed and another width. Contract test property-view-mistake-stays; probe save-asks-fields, scene section."
+          ]
+        },
+        {
+          "from": "1.47.28",
+          "to": "1.47.29",
+          "changes": [
+            "index.js lostWords, _askAnew, _sayLost, _touchLost. The words of a text that went with its control hold no save and are not counted; they go when the field is changed, the save applies, the entries are let go of. Contract test property-view-mistake-stays."
+          ]
+        },
+        {
+          "from": "1.47.29",
+          "to": "1.47.30",
+          "changes": [
+            "index.js changeField, _askedRoot, _askAnew, _wordsSince. After sf-view-properties 1.42.26-1.42.28 of simai/ui-pro. Contract test property-view-mistake-stays."
+          ]
+        },
+        {
+          "from": "1.47.30",
+          "to": "1.47.31",
+          "changes": [
+            "What a field refused since the save was sent, held or in words, keeps the edit open apart from the changes: not in the next save, whatever the answer brought for the field."
+          ]
+        },
+        {
+          "from": "1.47.31",
+          "to": "1.47.32",
+          "changes": [
+            "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it."
           ]
         }
       ]

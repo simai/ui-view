@@ -121,7 +121,9 @@ async function stand(width, theme, run) {
   const table = tab.locator('#t');
   const portalFooter = () => tab.evaluate((code) => {
     const footer = new Function('root', `return (${code})(root)`);
-    const layer = document.querySelector('.sf-table-portal .sf-table-context-layer');
+    // The list's filter windows are the bottom sheet (390, sf-view-table 1.46.14).
+    const sheet = [...document.querySelectorAll('[data-sf-drawer-panel]')].find((one) => one.getBoundingClientRect().height > 0);
+    const layer = sheet?.querySelector('[data-sf-drawer-foot]') ?? document.querySelector('.sf-table-portal .sf-table-context-layer');
     return layer ? footer(layer) : null;
   }, FOOTER.toString());
 
@@ -139,7 +141,7 @@ async function stand(width, theme, run) {
   rows.push({stand: name, panel: 'filter', ...filter});
   check(`${name}: filter window: «Применить» first, then «Сбросить»`, Boolean(filter) && /^Применить/u.test(filter.words[0] ?? '') && filter.words.slice(1).some((word) => /^Сбросить/u.test(word)) && filter.inReadingOrder, {got: filter});
   // Applied, the chips and the save-template button are there.
-  await tab.locator('.sf-table-portal sf-button').filter({hasText: /Применить/u}).first().click().catch(() => {});
+  await tab.locator('.sf-table-portal sf-button, [data-sf-drawer-foot] sf-button').filter({hasText: /Применить/u}).first().click().catch(() => {});
   await tab.waitForTimeout(500);
 
   const save = table.locator('sf-button-icon[icon="bookmark_add"] button');

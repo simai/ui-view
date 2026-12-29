@@ -5,6 +5,204 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.13",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.12",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-focus-wait-ends-on-key",
+      "summary": "The wait for the filter's button ends on a key pressed with the focus nowhere.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.11",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "On a phone the focus is given back to the filter's button also where the button opens after the head's last draw: after a filter refused and «Очистить» it stayed on the page. Nothing to change in a page.",
+      "summary": "js/head.js _returnFocus, _watchShut, _waitFocus. No new text keys. Contract test view-head-focus-back; probe view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.10",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A list given another port-owner, port-record or port-group within the pause of a search: the text typed for the list before was asked of the new one. It is dropped, and both search boxes show the new list's search. Nothing to change in a page.",
+      "summary": "index.js _syncSearchBoxes; js/head.js _leaveSearch. No new text keys. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.9",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Nothing to change.",
+      "summary": "The focus given back after a change of the filter waits for a button still shut over a list left: it is dropped only when the button took it, tried again at the next render, and given up where the focus stands elsewhere by then.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.8",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list with head=\"list\" and filters.",
+      "summary": "The focus given back after a change of the filter waits for no other window of the head and is forgotten with the head taken off the page. js/head.js _returnFocus, detach. Nothing to change in a page. Contract test view-head-focus-back.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.7",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list with head=\"list\" and filters used from the keyboard.",
+      "summary": "The buttons of the filter fields are drawn anew with every condition, and shut while another list is read, so the focus fell to the page. Once the read has ended it goes to the same field's button, or to the filter's. js/head.js _queryFrom, _returnFocus. Nothing to change in a page. Contract test view-head-focus-back.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.6",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "One mark (_rowsLeft) says the list on screen is still the one before; what it forbids is worked out from it at each use. Presses on the old rows and the filters are held only while the new list is read (_listHeld), so a query refused for the filters carried over can be corrected; the views and the saves stay shut and nothing of the old list is sent until the first applied answer. The turn and the answer are told to parts put aside too. Only an inert the view set is taken off (js/head.js holdPresses). Limit: openView right after setHostPort, of a key the list before had too, is refused (list-loading); open a view after the first answer. Contract test view-list-left.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.5",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "Between another list set under the view and its first applied answer: the parts and the head let go again at that answer (_takeList), so nothing opened over the old rows acts on the new ones; intents that name a record, a saved filter, a view or the columns are refused (list-loading), view.open only for a view of the list left; the old rows and the head's filters and views are inert, after a failed read the head only. collection written after the port, with the same host object, is the first name of the list. Limit: collection written alone, without setHostPort, is not observed. Nothing to change in a page. Contract test view-list-left.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.4",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list by setHostPort with a change of the columns still being saved.",
+      "summary": "Another list set by setHostPort alone drops the column settings, their revision and a waiting save of the list before, as another port-group did; the person is told (view-changed). The same list by a new host object keeps the change and saves it. index.js _leaveColumns, setHostPort, _askPortAgain. Nothing to change in a page. Contract test view-columns-per-view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.3",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "summary": "Another list under the view closes the head's windows (a filter or a view being named, the conditions of a field, the phone sheet) and its menus, whose late choice is dropped, and takes «Вернуть» of the filter away. js/head.js _leaveList. Nothing to change in a page. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.2",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list whose host gives a new port object for the same list.",
+      "summary": "Another list under the view is told by its name: collection, or port-owner, port-record and port-group. A new host object given with the same name keeps the marks, the open cell and the windows; the same object given with another name drops them. A list that names neither is known by its host object alone, so another object drops them there. index.js _listName, setHostPort. Nothing to change in a page that names its list. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.1",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Wrong records: A list turned into another one (port-owner, port-record, port-group, or another port through setHostPort) lets go of what was meant for the records before: the marks, the confirm and move windows, the open cell and menus. Nothing of them is sent, also not by a press on the old rows while the new list is on its way (answer unavailable, reason list-loading). The same list read again, or its same port object set again, keeps them; a host that gives a new port object for the same list drops the marks.",
+      "summary": "index.js _leaveList, setHostPort, _askPortAgain, _raise, _dialog, _askConfirm, reorderRows. No new text keys. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.57.0",
+      "recorded_on": "2026-12-28",
+      "change": "minor",
+      "consumer": "Wrong records: «Для всех (N)» under a search went to the host with the filters alone, and after its conflict acted on records the search hides. It is now offered and sent under a search only to a host that declares simai.dataview-port 1.20.0 (a draft), with search in bulk.apply_under_filter. A host of an earlier edition is offered it without a search, as before; one whose page adds the search itself has to declare 1.20.0 to keep it under a search.",
+      "summary": "index.js searchHidesForAll, _applyForAll, applyUnderFilter, count, SUPPORTED_PORT_VERSIONS; docs.md. No new text keys. Contract test view-for-all-search.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.10",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. An event of the calendar the host does not move, answered without a message, says the calendar's own words for the reason, else «Сюда нельзя»: a code of one word (forbidden, denied) was said as it came. A move answered cancelled without a message raises no notice.",
+      "summary": "js/calendar.js onCalendarEvent. Contract test property-view-says-refusal.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.9",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. (1) After an action over all under the filter that took only some of the rows, no mark goes by the number alone: the rows gone may be others than the marked. The marks of the gone go once the whole list is on the page; they went before with those of rows still there (C441). (2) A revision given through updateRecord() is kept for an action over the marks when the record's page is not shown any more.",
+      "summary": "index.js _dropGoneMarks, updateRecord. Contract test view-marks-over-pages.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.8",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. (1) A group action over marked records of more than one page goes to the host as bulk.apply_selected with every marked record and the revision the browser last saw of each, as simai.dataview-port says; the view refused it itself («action-not-allowed») when a marked record was not on the page shown. A record changed since is the host's conflict; the bar names the records of other pages by their title. A host whose applied answer carries data.records gives the marks of other pages their new revisions; under one that does not, a second action over the same marks may be a conflict until their page is read again. (2) After an action that took only some of the marked rows out, the marks of the gone go as soon as the pages read tell which they are; until then all are counted. (3) «Выбраны все N» follows the list's number after such an action.",
+      "summary": "index.js _action, _noteSeen, _recordName, _recordText, _applyRecordPatch, _markedActed, _dropGoneMarks, _askPortAgain, applyProjection, _renderProjection. Contract test and probe view-marks-over-pages.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.7",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. A saved view or filter changed elsewhere is told of before it is written over, and what the person was told of is known by its contents: changed once more after the notice, it is told of again. Where the host keeps no revisions, or its conflict named none, the next «Сохранить» wrote over the later change without a word. A conflict on a saved filter that names no revision was said at every press, and the filter could not be saved: after such a conflict the list asks the host for its saved views and filters (query.change with the query on screen, its rows not taken), says what changed and then writes. A host that names current_revision is asked nothing more.",
+      "summary": "index.js _toldOf, _askListsAgain, _sayMoved, _takeSavedViews, _noteViewWritten, _takeSavedFilterRevision; js/head.js quietlyMoved, setPrint, _writeFilter, _viewMoved. Contract test view-told-content.",
+      "evidence": "control/evidence/2026-12-27-view-told-content/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.6",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "The group actions bar over «Выбраны все N» says the bar's own words with the number of all: a host's count word (selected-label of sf-pagination, «Отмечено:») stood there with the number of the page's marked rows; it still says how many rows are marked, by the count the bar has. The marks of rows an applied action took out of the list go with them, so no bar stands over an empty list; the marks of rows still in the list are kept, as before. An action over all under the filter says «Готово: N» with the number confirmed, not the number left. No name, value, event or look changes.",
+      "summary": "index.js _renderBulkBar, _raise, applyProjection, _markedActed, _dropGoneMarks, _onBulkBarAction, _bulkResult. Contract test and probe view-bulk-bar-390.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-bar-390/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.5",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change for a host. After «Сохранить» of a view the browser's history entry holds the view as saved. It kept the view as it was opened, so after a reload of the page «Сохранить» and «Сбросить изменения» showed again over a saved view, and that save, sent over the revision before, met a conflict once; after «Показать ещё» too, where the entry goes on holding the page the list began at. A conflict not settled before a reload is said once more after it, and the next press writes: that it was said is not kept, for a change made since would be written over in silence. Seen where the host answers the save with saved_views; one that answers «applied» alone was not touched, and saved filters were not either; a saved filter written after «Показать ещё» put that later page into the entry, and does no more. The menu of a saved filter in the filter window, closed without a choice after the window was drawn anew under it, gives the focus to the same filter's button.",
+      "summary": "index.js _raise writes the history entry after every applied write; _writeHistory keeps the page of the entry after «Показать ещё» and, with _readHistoryQuery, leaves told out; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views.",
+      "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.4",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "A group action answered applied with a non-empty message (blank ones do not count) leaves the group actions bar without a result, on screen and in its live region, for the marked rows and for all under the filter: «Готово: N» stood beside the host's words, and N was the number of the marked rows whatever the host did. A page that relied on the bar for such an answer shows message itself, from sf-view-answer; with message_status \"warning\" the view says it, as before. The marks are kept or cleared as before. Nothing else changes: applied without a message, refused, conflict and unavailable are said in the bar.",
+      "summary": "index.js _bulkResult. Contract test and probe view-bulk-host-words.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-host-words/README.md"
+    },
+    {
+      "unit": "smart.view",
+      "version": "1.56.3",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change for a host that answers as before. (1) A node found by a search over a tree (tree.mode flattened) is moved from its row: «Переместить…» has its own words and goes as node.move with its question; it went as record.mutate and was refused. Row reorder is off in such a list, its rows being nodes of different parents. (2) An order or a page size pressed in the open saved view counts as a change of that view: «Сохранить» writes it with the query view.save has always carried, «Сбросить изменения» brings back the view's own order, or the one before the press where the view keeps none. Conditions and the search still change no view (C414). A view written over goes back with the roles, layout and query fields the host sent of it; a personal save sent empty roles. Two changes of the columns in a row are both saved under a host that answers a save with «applied» alone: before the next save the list is read once (query.change, reason settings-late) for its column_settings, and columns other than those saved are a conflict. Where that read is refused or fails, the save goes as before it. A host that answers with column_settings gets no such read. (3) A personal view whose filter fields or kind the person changed can be saved, as a shared one could; only its settings could before. (4) What was changed in the list head and not saved goes when a page (openView, a query that names a view) or the table's picker opens another view; it was laid over that view and written into it. (5) port-owner, port-record or port-group changed to a list whose host sends no column_settings: the browser keeps its columns again. (6) A view picked while a change of the columns waits for the save before it: the list is in its loading state until the host answers or the connection breaks (data-state loading, sf-view-state). (7) «Сбросить» of the columns that meets a conflict keeps a change made right after it, and never empties another view opened meanwhile. (8) Columns that were not saved are told of as «Столбцы не сохранены.» (new word notice-columns-not-saved) where «Действие недоступно.» stood; a host's own message is said as before. The menu of the page sizes opens through SF.menu.open, the page's one menu of actions, so it stays beside its button on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet (C495); a page that styled .sf-view-footer-size-menu finds no such element.",
+      "summary": "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView, _saveOwnColumns, _readColumnsHeld, _columnsLeft; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.56.2",
       "recorded_on": "2026-12-27",
       "change": "patch",
@@ -689,6 +887,150 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.24",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The controls of the filter windows have ids of their own. The Framework numbers a control by its place on the page, so a box of the sheet shared the id of the box that marks all rows, and a press on a field's words marked the rows. The boxes of the rows are named by their rows.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.23",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A condition typed in the table's own filter window and not applied does not come back after the window is closed by a press outside or Escape. Nothing to change in a page.",
+      "summary": "index.js closeContextMenu, disconnectedCallback. No new text keys. Contract test table-window-last-change.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.22",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "«Filter» of a list without the view's own head opened nothing on a phone (since 1.46.14): it waited for sf-drawer to say it has rendered, which sf-drawer never does. The sheet opens; where no sf-drawer comes, the window at the button does. Nothing to change in a page.",
+      "summary": "index.js openFilterSheet, renderContextMenu, closeContextMenu. No new text keys. Contract test table-filter-sheet; probe table-filter-sheet.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.21",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Another list in sf-view: a condition typed in the filter's window and not applied, and a search waiting for its pause, were kept for the new list. They go with the list they were typed for. Nothing to change in a page.",
+      "summary": "index.js _leaveList, _leaveSearch. No new text keys. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.20",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list whose host declares column widths.",
+      "summary": "The table's least width counts a declared width at what it is drawn at: px, rem and em; in px what it holds above its content is still given back first. The fitting counts rem and em the same way. Columns beside a narrow declared one stand on their own widths again, a long text at its cap. index.js givenWidth, leastDrawnWidth, measureContentWidths, readFittedWidths. Nothing to change in a page. Contract test table-first-width.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.19",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "The table asks the view whether its rows are of the list before instead of keeping its own copy. index.js _leaveList. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.18",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "The rows of the list left are inert while the new one loads, and what was opened over them closes with its first answer. index.js _leaveList, js/templates/default.js. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.17",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "summary": "Another list closes the table's own windows (a filter saved under a name, the filter, the columns) and lets go of a row being dragged. index.js _leaveList. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.16",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "In sf-view, a list turned into another one closes the menu of its records, and a choice made late does nothing; the marks go.",
+      "summary": "index.js _leaveList. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.15",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "«Сбросить» in «Фильтр» resets the filter and leaves the person's columns alone. Before this version it wiped them: which columns were hidden, their order, widths and pins, in the browser and, where the host keeps them, on the host. It unticks the fields, or ticks those of the open saved view, and «Применить» takes the conditions off, as in the list with head=\"list\"; on the tab of the saved views it drops what was not applied. In the window of one field it takes the condition off and closes. A field unticked in «Фильтр» takes its condition along; the condition went on without a field to show it. Another saved view chosen in the same window opens with all its own fields and conditions, and a field the window does not list keeps its condition. After «Сбросить фильтры» in an empty list, or «Очистить» at the fields, a filter set from the window works, and no saved view is taken for the open one; it was lost until a view was chosen or the page loaded anew.",
+      "summary": "index.js: resetFilterDraft and resetFilterValue at the two buttons in place of requestColumnSettingsReset; that method stays for a page that calls it. getMergedFilterDraftData drops the value of a field switched off in the open view, selectTempFilterTemplate leaves the draft's fields and conditions behind for another view, filterWindowFields lists the window's fields, «Применить» of the filter window says filter-change where a condition went. filter.unnamed holds the conditions while no saved view is chosen. Contract tests table-filter-reset and view-filter-reset, browser probe table-filter-reset.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.14",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list on a phone without head=\"list\" on its sf-view opens «Фильтр», and the window of one field, as the bottom sheet the head opens: a heading, the close, the buttons at the foot; it was a window over the whole screen with no heading, its close under it. A list drawn wide by layout=\"list\" opens the window at its button, as a table does. A table is as it was at every width. In a table cell the first of several values, when it alone is wider than its cell, ends in an ellipsis; it was cut at both ends. What does not fit folds into «+N» as before, with two layouts of the page and not one for each value folded. In a view renamed in its row of the filter window the two buttons have names, «Отмена: …» and «Сохранить: …» with the view's own; a screen reader heard neither.",
+      "summary": "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. aria-label on the two buttons of a rename (cellEditCancel, cellEditApply). Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold.",
+      "evidence": "control/evidence/2026-12-28-view-larena-1228/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.13",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Words only. The reference says what applyQueryResult answers: {outcome: applied}, or {outcome: refused, reason: stale} with nothing changed; it said a boolean, which the method no longer gives. A host that reads the answer as true or false takes a refusal for an applied answer: read outcome.",
+      "summary": "component.json apply-query-result: the summary, and no x-returns; docs/docs.md. Words only, index.js is as it was. Contract test composition-routing-table.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.12",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. Where the person kept a width for every column shown and together they are narrower than the table, the last data column takes the room that is left; its kept width is not written over and is the least it has. The other columns stand exactly on theirs. The room was shared by all of them, so a drag of one edge moved the columns beside it (150 px kept and drawn at 252), and an edge did not stay where it was let go. The last column dragged itself, where a host's column of actions stands after it, gives the room to the one before it; that is remembered while the page is open. A last column with maxWidth is passed over. Widths the host declared, or kept in other units than pixels, are laid out as before.",
+      "summary": "index.js spareRoomColumnKey, keptRoomColumnKey, passedOver, passSpareRoom, freezeColumnsWidthForResize, spareRoomContent, widthBesideResized, applyColumnWidths; js/templates/default.js columnStyle. Contract test and probe table-spare-room.",
+      "evidence": "control/evidence/2026-12-27-view-resize-spare-room/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.11",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing. The focus is not lost to the page where a head or a cell was drawn anew under its own open menu, the window of the columns or the cell's editor: it goes to the head or the row that stands there now.",
+      "summary": "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside.",
+      "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.10",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. A column of several values (badges, tags) that was narrow once -- a window or a docked panel made it fold values into «+N» -- gets its width back with the room: its content is measured with all its values, not with those still shown. A value wider than the room left in its cell is folded whole, as before.",
+      "summary": "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold.",
+      "evidence": "control/evidence/2026-12-27-view-badges-fold/README.md"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.9",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. In an sf-view given another port (port-owner, port-record, port-group) whose host names no columns, the table reads and writes columnSettings and widths under preferences-key again; it had stopped for good after the first list whose host kept them, so a change was kept nowhere. A column widened by its edge, or fitted to its content, keeps whole pixels rounded up: the columns nobody touched were kept up to half a pixel narrower than they were, and a name went onto two lines. Then the last data column nobody sized keeps no width: it gives its spare room to the one that grows, so the table does not scroll sideways while there is any, and settings.save_personal and the browser's record carry no width for it. Widths kept before are drawn as they were, the last column's too. The menu of a column's head opens through SF.menu.open, the page's one menu of actions, so it stays beside the head on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet (C495); at a right click it is the table's own menu at the point, as before. A head drawn anew while its menu is open gets the choice and the focus.",
+      "summary": "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, widthBesideResized, heldSpareRoomKey, spareRoomColumnKey, readFittedWidths, measureContentWidths, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.8",
       "recorded_on": "2026-12-27",
       "change": "patch",
@@ -1226,6 +1568,285 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.32",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Nothing to change in a page. What a person is typing into a field while a save is on its way stays in it when the answer brings another value of that field.",
+      "summary": "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it.",
+      "evidence": "control/evidence/2026-12-29-typed-under-save/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.31",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A text a field refused while a save was on its way is never saved: the field shows what the record holds after the answer, the edit stays open with the words.",
+      "summary": "What a field refused since the save was sent, held or in words, keeps the edit open apart from the changes: not in the next save, whatever the answer brought for the field.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.30",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A mistake goes when its value is put right, by typing into a field not drawn to its end or by the page in a closed section; a date not taken is not lost under a save on its way, nor under a condition.",
+      "summary": "index.js changeField, _askedRoot, _askAnew, _wordsSince. After sf-view-properties 1.42.26-1.42.28 of simai/ui-pro. Contract test property-view-mistake-stays.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.29",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A date the field did not take, another section and back: the field has its former day, and the words that said why stay under it.",
+      "summary": "index.js lostWords, _askAnew, _sayLost, _touchLost. The words of a text that went with its control hold no save and are not counted; they go when the field is changed, the save applies, the entries are let go of. Contract test property-view-mistake-stays.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.28",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A value the field does not take, another section and back: the mark and the reason are at the field again.",
+      "summary": "index.js _askedRoot: a control drawn anew is asked once it has drawn itself. A mistake that holds the save stays at its field after another section, the list of sections, the history, the rare fields, one section instead of the feed and another width. Contract test property-view-mistake-stays; probe save-asks-fields, scene section.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.27",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The ticks and choices of a field have ids of their own, not a number by their place on the page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.26",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-collection-first-named-on-created",
+      "summary": "A collection the page names for the first time inside sf-view-properties-created is no turn.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.25",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-half-typed-asked-before-leaving",
+      "summary": "The card asks its fields before any way takes them off the page: back to the list of sections, the history, one section instead of the feed, another width, the rare fields hidden.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.24",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-hidden-mistake-holds-nothing",
+      "summary": "An entry that is not a value holds no save while the condition of its field hides it; shown again it does.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.23",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-properties-mistake-drawn-anew",
+      "summary": "A field, a part of a compound field and a cell drawn anew with a mistake their control reported say it under themselves until the value is right.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.22",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-properties-turned-on-created",
+      "summary": "The card compares its record and collection before and after sf-view-properties-created and stays where the page turned it.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.21",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A date half typed in a row of positions stays when another row is added, moved or taken out. Nothing to change in a page.",
+      "summary": "js/set-fields.js renderItemsTable: each row has a number of its own. No new text keys. Contract test property-view-control-by-key.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.20",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A wrong cell of a positions field goes on holding the save after a row is added, moved or taken out, and its message goes with its row; before, the wrong value could be sent. Nothing to change in a page.",
+      "summary": "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.19",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A date half typed stays under its own label when a field above it is hidden or shown by a condition, and a row of positions moved or removed leaves none in the next row. Nothing to change in a page.",
+      "summary": "js/templates/default.js byKey in renderGroup; js/set-fields.js renderItemsTable; index.js _forgetGoneEntries: the refusal of a text goes with the control it was typed in. No new text keys. Contract test and probe property-view-control-by-key.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.18",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Arranging the card while the page gives it another collection: the name or the hint of a field, or the name of a section, typed and not entered yet is not written into the arrangement of the new collection. Nothing to change in a page.",
+      "summary": "js/templates/default.js renderFieldSettings, renderEntryName: controls of one set of entries and one field. No new text keys. Contract test property-view-on-its-way.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.17",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A record just made whose record.create was answered with record_id alone (or with a record of no sections) shows what was sent until it is read, also after a read that failed; it called every value just sent missing. What the server gives at the read replaces it. Nothing to change in a page.",
+      "summary": "index.js sentValues, asDrawn, saveAll, load, _takeSections, fieldValues, changeField, startFieldUpload, headLine; js/field-value.js. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.16",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A person who types on while record.create is on its way stays in the field, with the caret, in the section it is in, when the answer comes; what a control said is wrong with a half-typed entry goes on holding the save. Nothing to change in a page.",
+      "summary": "index.js saveAll, attributeChangedCallback. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.15",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "While the record asked for is on its way: createViewProfile, renameViewProfile and deleteViewProfile are refused (null) without dropping its answer, which left the card loading for good; after selectViewProfile the host refused, the record is read again. A record just made whose record.create was answered with record_id alone takes what is typed until it is read; saving waits. The saves of the arranging bar are off. Nothing to change in a page.",
+      "summary": "index.js _viewProfileIntent, _readView, entriesWait, load; js/templates/default.js renderConfigureBar. No new text keys. Contract test property-view-on-its-way.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.14",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "What a control holds that is no entry yet (a comma, a currency chosen before its amount, a wrong cell of rows, a part left wrong) stays with the entries it was typed among: it stood in the next record and after Cancel. «Сохранить изменения?» is asked at the foot where the edited group is not drawn (another section, the list of sections in a side panel, a view without the group); before, it stood nowhere. Asked over an entry made during a save and taken back, the asked group opens. «⋯» is not drawn for several views where it could open none of them. A related list follows the collection as it follows the record. Nothing to change in a page.",
+      "summary": "index.js entriesKey, switchAtFoot, answerSwitch, saveGroup; js/set-fields.js; js/templates/default.js. No new text keys. Contract test property-view-half-typed.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.13",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that writes `collection` alone turns the card to another record: it reads anew, once, also when `record-id` is written beside it. Between another record-id and its answer the card shows the record before and writes nothing: what was typed, edited, saved or deleted then went to the record asked for. A question «Удалить запись?» closes with its record.",
+      "summary": "index.js recordOnItsWay, recordTurn, observedAttributes, attributeChangedCallback, load, _raise, _askDelete, _raiseDelete and the acts of the card; js/templates/default.js inert; docs.md. No new text keys. Contract test property-view-late-value.",
+      "evidence": "control/evidence/2026-12-28-view-late-value/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.12",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A page that writes record-id while a person types in a field: the field, taken off the page, could say its value once more, and it became an unsaved entry of the next record; in a card open all at once «Сохранить» wrote it there. The value now goes with its record, as does one written while the card is off the page, and one said later by a control already gone.",
+      "summary": "index.js attributeChangedCallback, onConnected, _dropEntries, entrySeat, changeField, reportFieldError, startFieldUpload, _readView; js/templates/default.js forEntries; docs.md. No new text keys. Contract test property-view-late-value.",
+      "evidence": "control/evidence/2026-12-28-view-late-value/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.11",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A save that waited for a file (1.47.9) read the mode anew: a group whose card the page turned to a create meanwhile went out as record.create, a second record. It goes out as the group.save it was pressed as.",
+      "summary": "index.js _saveAs (was _saveAllAs) for a group too, openAll and reasonOffered while it sends; docs.md. No new text keys. Contract test property-view-file-on-its-way.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.10",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. While «Сохранить» waited for a file (1.47.9), closing, another group, another view and the arranging were forgotten; they are taken once the save applies. A create whose mode the page turns during the wait still goes out as record.create.",
+      "summary": "index.js saveGroup and saveAll hold the wait for a file in _saving; _saveAllAs keeps what the save was pressed as; docs.md. No new text keys. Contract test property-view-file-on-its-way.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.9",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A file still on its way is an unsaved entry of the edit it was chosen in. The requests and their payloads are the same; «Сохранить» and «Создать» send theirs only after every field.upload before them is answered, so a host that never answers field.upload holds that save until «Отменить». sf-view-properties-close counts such a file in unsaved_fields. An answer to field.upload that comes for another record or for an edit that is over is written nowhere: a host that stores files at once may clear those no save named.",
+      "summary": "index.js _filesComing, _fileSettled, _saveAfterFiles, _sendImagesAgain, _chosenHere; startFieldUpload, retryFieldUpload, unsavedFields, _laterFields, _dropLater, _saveOnItsWay, _releaseSave, _clearInputs, changeField, cancelEdit, saveGroup, saveAll, saveQuick, _missingRequired; docs.md. No new text keys. Contract test property-view-file-on-its-way.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.8",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A reason of the change typed with no field changed is not asked about any more (1.47.6): there is nothing to save. It is kept and stands in the next edit of the same record, after the arranging, another group or another view, until it is saved or cancelled. Closing the card or another record drops it. A value edited in its own window never sends it.",
+      "summary": "index.js _holdReason, _takeReason in editGroup, chooseMenuItem, saveGroup, _enterConfiguring, _readView, endQuick, syncPanelOpen, _dropEntries; _reasonAlone removed; docs.md. No new text keys. Contract test property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.7",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. Another view chosen by the person in the picker above the fields (who may choose among the views and not arrange them) asks «Сохранить изменения?» over unsaved entries, with the answers of the arranging; a save on its way is waited for, and what is entered before the view comes stays. selectViewProfile() called by a page is as it was: it ends the edit and asks nothing.",
+      "summary": "js/templates/default.js renderViewChooser; index.js _chooseView, _goToView, _readView, selectViewProfile, answerLeave, _leaveOnAnswer, _holdLeave, _keepFormEntries; docs.md. No new text keys. Contract test and probe property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.6",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A reason of the change typed with no field changed, in a group or in «Изменить всё», is unsaved work when the view is arranged: the same question «Сохранить изменения?» is asked. «Сохранить» has no change to send the reason with, so the edit stays open with it and «Не удалось сохранить» stands beside Save; nothing is sent.",
+      "summary": "index.js _reasonAlone in startConfiguringView and answerLeave; docs.md. No new text keys. Contract test property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.5",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. With mode=\"edit\" and mode=\"create\" the arranging of the view has its own bar at the foot, so it can be left; it was hidden behind the Save of the record. The fields are shown without controls meanwhile and every group is open again after. A reason typed alone and a file that arrives while the view is arranged stay.",
+      "summary": "js/templates/default.js renderActions and renderGroup look at configuring before openAll; index.js _enterConfiguring, selectViewProfile. Contract test and probe property-view-ask-seen.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.4",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. A delete or an upload the host refuses without a message no longer shows the answer's reason, a machine code: a delete says «Не удалось удалить», a file its own «Не загрузился», with nothing under the field. The host's message is said as before. The reason cancelled, the person's own no to a question of the host, is not told as a failure: a reference, a group and a save say nothing, a file leaves the list; a message sent with it is said, of a delete too.",
+      "summary": "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.3",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A host that opens records itself has to answer record.open with applied; any other has nothing to change. What the host answers refused or unavailable is said where the card was silent: a reference that did not open (record.open), a group that was not read (group.load), a save refused with neither a message nor fields. The words are the answer's message, else the card's own; the first two stand in the page's notification area (SF.notify). A reference whose call broke no longer leaves the card in the state error.",
+      "summary": "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.2",
+      "recorded_on": "2026-12-27",
+      "change": "patch",
+      "consumer": "Nothing to change. The question over unsaved entries («Сохранить изменения?»), on another group's «Изменить» and on leaving the card, has the SIMAI Framework's close at the end of its line: pressed, the person stays, as by Esc (owner decision C464); a phone has no Esc. The two answers are as they were (C462). After staying from the question on leaving, the focus is on the «Сохранить» of the edit, not on the page.",
+      "summary": "js/templates/default.js renderAskLine in renderSwitchAsk and renderLeaveAsk, default.css .sf-property-view-switch-line; index.js answerLeave. Contract test property-view-ask-cross, probes property-view-leave-dirty and property-view-switch-dirty.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
     },
     {
       "unit": "smart.view-properties",
@@ -1832,6 +2453,69 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.5.7",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The ticks and choices of a field have ids of their own, not a number by their place on the page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.6",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-hidden-mistake-holds-nothing",
+      "summary": "A wrong entry of a field its condition hides holds no Send.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.5",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-properties-mistake-drawn-anew",
+      "summary": "A field of a question drawn anew with a mistake its control reported says it under itself.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.4",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The control of a field is its own when the fields of one block change: a date half typed does not stand under another date's label. Nothing to change in a page.",
+      "summary": "js/templates/default.js renderGroup. No new text keys. Contract test view-flow-another-block.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.3",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A block given another block-id while the person is in a field: what that field says as it is taken off the page (Chrome sends its last change then) is not written to the new block. Nothing to change in a page.",
+      "summary": "index.js _ofBlockBefore, changeField, reportFieldError, _leaveBlock; js/templates/default.js renderField gives a field drawn for editing the seat of its block (entrySeat). No new text keys. Contract test view-flow-another-block; probe view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.2",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A stream that gives the same element another block-id.",
+      "summary": "settle() that comes after another block-id, for a Send of the block before, is refused (unknown-answer) and changes nothing while nothing is sent here. index.js _leaveBlock, settle. Limit: settle() names no block, so with a Send of both blocks unanswered the first answer is taken for the present one. Contract test view-flow-another-block.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.1",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Another block-id is another question: what was typed, the errors, the sentence and the values sent for the block before no longer go to it or show in it; before, the text typed for one was sent as the answer to the next. The block's own Send still on the way does not hold the next one back; a pending the host sets stays. The same block-id again, or the first one, keeps what is typed.",
+      "summary": "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.5.0",
       "recorded_on": "2026-12-24",
       "change": "minor",
@@ -1946,6 +2630,42 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/helpers/confirm-surface.js, moved; the provenance and the version follow. Nothing of its own; nothing to change for a host.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-board",
+      "version": "1.6.4",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-board",
+      "version": "1.6.3",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A page that shows another list in the same view.",
+      "summary": "A card taken while the new list loads moves nowhere. index.js _leaveList, _onDragState. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-board",
+      "version": "1.6.2",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "summary": "Another list: a card held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList, _onCheck, _onSortableMove. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-board",
+      "version": "1.6.1",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "In sf-view, a list turned into another one closes the menu of its records, and a choice made late does nothing; the marks go.",
+      "summary": "index.js _leaveList. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
     },
     {
       "unit": "smart.view-board",
@@ -2117,6 +2837,15 @@
       "consumer": "New: sf-view layout=\"board\" (or Larena's kanban) draws it; a host answers the lane window (lanes, per_lane) and settles moves.",
       "summary": "New: the board layout (owner decisions C298, C304): lanes by one field from the host's lane window, cards with up to four fields in the «Кратко» place, moves as a change of the lane field the host settles (settleMove), «Показать ещё» per lane (appendLane), soft limits, folded and hidden lanes, one lane per screen on a phone, one Tab stop with the arrows inside.",
       "evidence": "control/evidence/2026-11-18-view-r2-board"
+    },
+    {
+      "unit": "smart.view-cards",
+      "version": "1.7.4",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "In sf-view, a list turned into another one closes the menu of its records, and a choice made late does nothing; the marks go.",
+      "summary": "index.js _leaveList. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
     },
     {
       "unit": "smart.view-cards",
@@ -2297,6 +3026,33 @@
       "consumer": "New: sf-view layout=\"cards\" draws it, where the author turned cards on (C297); a host answers the window {page, per_page: 24} with {records, total, has_next}.",
       "summary": "New: the cards layout (owner decisions C297, C306): records as .sf-card in a grid whose columns follow its width (sizes S, M, L), a cover in a frame of one ratio drawn by the layout (cover or contain, lazy), the title in two lines and up to four fields in the «Кратко» place, «Показать ещё» over the window {page, per_page: 24}, one Tab stop with the arrows by rows, a selection for sf-bulk-actions, empty states by sf-empty-state.",
       "evidence": "control/evidence/2026-11-18-view-cards"
+    },
+    {
+      "unit": "smart.view-calendar",
+      "version": "1.4.3",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "summary": "Another list: a record held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-calendar",
+      "version": "1.4.2",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "In sf-view, a list turned into another one closes the menu of its records, and a choice made late does nothing; the marks go.",
+      "summary": "index.js _leaveList. Contract test view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-calendar",
+      "version": "1.4.1",
+      "recorded_on": "2026-12-28",
+      "change": "patch",
+      "consumer": "Nothing to change. settleMove given refused or unavailable with the code or reason cancelled and no message puts the event back without an error: the person said no to the host's own question.",
+      "summary": "index.js settleMove. Contract test property-view-says-refusal.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
     },
     {
       "unit": "smart.view-calendar",

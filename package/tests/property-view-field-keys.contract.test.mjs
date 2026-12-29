@@ -49,6 +49,7 @@ const notInThisPort = new Map([
   // settings of the property types the set draws itself (currency, columns,
   // minRows, maxRows, parts) were excused here until simai.property-view-port
   // 1.18.0 declared them.
+  ['entrySeat', 'the card\'s own mark on a field it draws a control for (which entries the control writes for, sf-view-properties 1.47.12); no host sends it and none receives it'],
 ]);
 
 const portPath = json('src/smart/view-properties/smart.manifest.json')

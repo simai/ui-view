@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.0",
+  "version": "1.5.7",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -545,6 +545,55 @@
         "changes": [
           "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields."
         ]
+      },
+      {
+        "from": "1.5.0",
+        "to": "1.5.1",
+        "changes": [
+          "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block."
+        ]
+      },
+      {
+        "from": "1.5.1",
+        "to": "1.5.2",
+        "changes": [
+          "settle() that comes after another block-id, for a Send of the block before, is refused (unknown-answer) and changes nothing while nothing is sent here. index.js _leaveBlock, settle. Limit: settle() names no block, so with a Send of both blocks unanswered the first answer is taken for the present one. Contract test view-flow-another-block."
+        ]
+      },
+      {
+        "from": "1.5.2",
+        "to": "1.5.3",
+        "changes": [
+          "index.js _ofBlockBefore, changeField, reportFieldError, _leaveBlock; js/templates/default.js renderField gives a field drawn for editing the seat of its block (entrySeat). No new text keys. Contract test view-flow-another-block; probe view-another-list."
+        ]
+      },
+      {
+        "from": "1.5.3",
+        "to": "1.5.4",
+        "changes": [
+          "js/templates/default.js renderGroup. No new text keys. Contract test view-flow-another-block."
+        ]
+      },
+      {
+        "from": "1.5.4",
+        "to": "1.5.5",
+        "changes": [
+          "A field of a question drawn anew with a mistake its control reported says it under itself."
+        ]
+      },
+      {
+        "from": "1.5.5",
+        "to": "1.5.6",
+        "changes": [
+          "A wrong entry of a field its condition hides holds no Send."
+        ]
+      },
+      {
+        "from": "1.5.6",
+        "to": "1.5.7",
+        "changes": [
+          "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+        ]
       }
     ]
   },
@@ -554,7 +603,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "a7c097e17931e6b27c7df50a909a389504df7ab97fba73c52b99aa072633810f"
+        "sha256": "7b08cc3cd820ff234959084749b7b1878b3ec44ffc930281cb031893fd31df36"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
@@ -562,7 +611,7 @@
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "8ac3023ad8c560f58b9ce31235e842ac9fdb8a865a4e6f9e112ddfc820890644"
+        "sha256": "e90c1edfe5839b230250fe7518db0bc60624a14f4f024bc7b646604bc6a8ef9a"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",
@@ -570,7 +619,7 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "ce2fe34deddb8dcd2a0a770295ac6641acec633f373ed1e007d0e8c4b3cdbd3e"
+        "sha256": "10a22ee54d146b5c0d2656da577167f9d790391a9113a9b19d1d8ec289781491"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",

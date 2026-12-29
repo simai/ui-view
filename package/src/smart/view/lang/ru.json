@@ -138,6 +138,7 @@
     "move-title": "Переместить «{label}»",
     "notice-action-not-allowed": "Это действие недоступно для выбранной записи.",
     "notice-capability-not-provided": "Хост не поддерживает это действие.",
+    "notice-columns-not-saved": "Столбцы не сохранены.",
     "notice-confirm-required": "Действие нужно сначала подтвердить.",
     "notice-conflict": "Данные изменились. Обновите представление и повторите действие.",
     "notice-failed": "Действие не выполнено.",

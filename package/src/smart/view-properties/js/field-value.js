@@ -1,5 +1,6 @@
 import {html, nothing} from 'lit';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
+import {ownIds} from '../../view-common/lit-directives.js';
 import {renderSetField} from './set-fields.js';
 import {isRowChoice, renderChoiceRow} from './choice-row.js';
 
@@ -18,8 +19,16 @@ import {isRowChoice, renderChoiceRow} from './choice-row.js';
 //   viewHost       the host the view renderers read (formatFieldValue)
 //   emptyText      what an empty value reads as
 //   canUploadFiles, canPickRecords   whether the host offers those
-export function renderFieldValue(context, field, editing, {disabled = false} = {}) {
+export function renderFieldValue(context, field, editing, options) {
+    const content = drawFieldValue(context, field, editing, options);
+    // The ticks of a long choice and the rest have ids of their own (control-id.js).
+    return editing ? html`${content}${ownIds(context.component?.id || 'sf-field', String(field.key ?? ''))}` : content;
+}
+
+function drawFieldValue(context, field, editing, {disabled = false} = {}) {
     const key = String(field.key ?? '');
+    // What a create was sent stands for the value until the record is read.
+    field = context.component?.asDrawn?.(field) ?? field;
     const editHost = {
         setFieldValue: (target, value) => context.component.changeField(target, value),
         // A control that knows its entry is not a value yet says so here (port
@@ -46,7 +55,9 @@ export function renderFieldValue(context, field, editing, {disabled = false} = {
     // (js/set-fields.js, Larena addendum of 2026-11-03): drawn from Framework
     // controls, with the edit host above, before the Framework renderers are
     // asked for a type they do not draw.
-    const own = renderSetField(field, context.changed.has(key) && editing ? context.changed.get(key) : field.value, editing, editHost,
+    const value = !editing ? field.value : context.changed.has(key) ? context.changed.get(key)
+        : context.component?.standingValue ? context.component.standingValue(field) : field.value;
+    const own = renderSetField(field, value, editing, editHost,
         {node: context.component, size: context.size, viewHost: context.viewHost, disabled});
     if (own !== null) {
         return own === nothing
@@ -68,14 +79,14 @@ export function renderFieldValue(context, field, editing, {disabled = false} = {
     // A choice of up to three short options is a row of radios or checks in
     // every editor (C165, FK-11): the group sf-form draws for it, here too.
     if (editing && isRowChoice(field)) {
-        return renderChoiceRow(field, context.changed.has(key) ? context.changed.get(key) : field.value, editHost, {disabled});
+        return renderChoiceRow(field, value, editHost, {disabled});
     }
     const listed = editing && (field.propertyType || field.type) === 'user' && !context.canPickRecords
         && Array.isArray(field.options) && field.options.length > 0;
     const content = editing
         ? renderEditField(
             listed ? {...field, type: 'lookup', propertyType: 'lookup'} : field,
-            context.changed.has(key) ? context.changed.get(key) : field.value,
+            value,
             editHost,
             // A field its condition turns off is drawn disabled where the set
             // draws disabled apart from read-only (a choice as buttons).

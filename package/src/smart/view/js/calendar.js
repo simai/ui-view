@@ -199,12 +199,13 @@ export async function onCalendarEvent(view, event) {
         const key = options.date_field ?? Object.keys(detail.patch ?? {})[0];
         const answer = await view._raise("record.set", {
             record_id: detail.id, key, value: detail.patch?.[key] ?? null, patch: copy(detail.patch ?? {}), revision: detail.revision ?? null,
-        });
+        }, {quiet: (given) => given.reason === "cancelled" && !given.message});
         const record = answer?.data?.records?.find?.((entry) => String(entry.id) === String(detail.id));
         const message = answer?.message ?? answer?.data?.message ?? "";
         calendar.settleMove(detail.id, answer?.answer === "applied"
             ? {answer: "applied", ...(record ? {record} : {})}
-            : {answer: answer?.answer ?? "refused", reason: answer?.reason ?? "", code: answer?.code ?? answer?.data?.code ?? answer?.reason ?? "", message: typeof message === "string" ? message : ""});
+            // The port's reason is a code: the calendar has its own words for it.
+            : {answer: answer?.answer ?? "refused", code: answer?.code ?? answer?.data?.code ?? answer?.reason ?? "", message: typeof message === "string" ? message : ""});
         return;
     }
     if (event.type === "sf-view-calendar-range") {

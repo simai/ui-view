@@ -38,12 +38,12 @@ function card({created, revision = '1', capabilities = ['group-load']}) {
   const one = Object.assign(new Card(), {
     asked, attributes, isConnected: true, epoch: 0, groupEpoch: 0, groupReads: new Map(), groupsReading: new Set(), groupsRefused: new Map(),
     sections: [{key: 's', groups: KEYS.map((key) => ({key, fields: [{key: `${key}-field`, value: 'typed'}]}))}], record: null, collection: 'c', changed: new Map([['one-field', 'typed']]),
-    errors: new Map(), inputErrors: new Map(), editableLayers: [], selectedSection: 's', openAll: false, sectionsFeed: false, configuring: false,
+    errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, controlErrors: new Set(), editableLayers: [], selectedSection: 's', openAll: false, sectionsFeed: false, configuring: false,
     saveKeys: {pending: () => false, settle() {}, releases: 0}, _focusSaveAgain() {}, _entriesSince: () => new Map(), _keepEntries() { this.changed.clear(); }, editAll: false, requestedSection: null,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {}, sfEmit() {},
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this.reading = this.load('record-id-changed'); },
-    _dropEntries() {}, _askFields() {}, _missingRequired: () => new Map(), _savedValues: () => ({'one-field': 'typed'}), _resetReason() {}, _clearInputs() {},
-    _withClientKey: (_intent, payload) => ({payload, clientKey: null}), _raiseSave(...rest) { return this._raise(...rest); },
+    _dropEntries() {}, _askFields() {}, _keepStanding() {}, _missingRequired: () => new Map(), _savedValues: () => ({'one-field': 'typed'}), _resetReason() {}, _clearInputs() {},
+    _withClientKey: (_intent, payload) => ({payload, clientKey: null}), _wordsSince: () => [], _heldSince: () => false, _raiseSave(...rest) { return this._raise(...rest); },
     hostPort: {capabilities, raise: async (intent, payload) => {
       asked.push(payload.group === undefined ? intent : `${intent}:${payload.group}`);
       if (intent === 'record.create') return {answer: 'applied', record_id: 'r9', ...(created ? {record: created} : {})};

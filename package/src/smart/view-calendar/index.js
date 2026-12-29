@@ -884,10 +884,27 @@ class SfViewCalendar extends CalendarElement {
         if (!quiet) this._say(`${this.cap(this.dayName(day))}: ${this.eventsCount(this.events.filter((event) => onDay(event, day)).length)}`);
     }
 
+    // The list becomes another one (sf-view): the open menu was of its records.
+    _leaveList() {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        this._pick = null;
+        // A record held is of the list before, and so is a move not answered yet.
+        this._endDrag();
+        this._endRowHold();
+        this._pending.clear();
+        this.clearSelection();
+    }
+
     _menu(options) {
         const menu = globalThis.SF?.menu;
         if (typeof menu?.open !== "function") return Promise.resolve(null);
-        return Promise.resolve(menu.open(options)).catch(() => null);
+        const turn = this._listTurns;
+        this._menuTurn = turn ?? 0;
+        return Promise.resolve(menu.open(options)).catch(() => null).then((answer) => {
+            this._menuTurn = null;
+            return turn === this._listTurns ? answer : null;
+        });
     }
 
     _found(id) {
@@ -1160,8 +1177,12 @@ class SfViewCalendar extends CalendarElement {
             this._say(this._movedText(key, move));
         } else {
             this._write(key, move.before);
+            // The person said no to the host's own question: the event goes back,
+            // and it is said as a drag let go of, not as a refusal.
+            const cancelled = (result.code || result.reason) === "cancelled" && !result.message;
             const reason = this.refusalText(result.message || result.reason || "", result.code ?? result.reason ?? "");
-            this._refuse(this.word("not-moved-text", {title: move.title, reason}));
+            if (cancelled) this._say(this.word("drop-cancelled-text"));
+            else this._refuse(this.word("not-moved-text", {title: move.title, reason}));
         }
         this.requestComponentUpdate("settled");
         this.whenRendered?.(() => {

@@ -240,9 +240,239 @@ test('B1: «Сбросить» after a bare «applied» is done without a word',
   assert.deepEqual(page.said, []);
 });
 
-// port-owner, port-record or port-group changed on a live list (_askPortAgain, desk F1).
-for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one more waiting', ['a', 'b'], false], ['one more waiting and a view asked for', ['a', 'b'], true]]) {
-  test(`F1: another port, ${name}: nothing of the old list goes to it, and its columns are drawn`, async () => {
+// The long run of 1.29.1: two columns switched on in a row, saves answered
+// «applied» alone, a conflict that names the revision only: the second was
+// refused. The list is read before the next save, for its column_settings alone.
+const HIDE = {visible: false};
+const reads = (page, reader = (answer) => answer) => {
+  const {raise} = page.host.hostPort;
+  const asked = [];
+  page.host.hostPort.raise = async (intent, payload, ...rest) => {
+    if (intent !== 'query.change') return raise(intent, payload, ...rest);
+    asked.push(copy(payload));
+    return reader(await raise(intent, payload, ...rest), asked.length);
+  };
+  return asked;
+};
+
+test('bare saves: changes in a row and at once are all saved, without a word, one read each', async () => {
+  const page = await open(server(), {shape: bareSave});
+  const asked = reads(page);
+  await page.edit('a', HIDE);
+  assert.equal(asked.length, 0, 'nothing is read before there is a change to save');
+  await page.edit('b', HIDE);
+  page.table.patchColumnSettings('c', HIDE);
+  page.table.patchColumnSettings('a', {width: '90px'});
+  page.table.patchColumnSettings('b', {order: 2});
+  await settle();
+  assert.deepEqual(page.layers[''].columns, {a: {visible: false, width: '90px'}, b: {visible: false, order: 2}, c: HIDE});
+  assert.deepEqual(page.sent.map((one) => one.revision), [1, 2, 3, 4], 'never a revision that conflicts');
+  assert.equal(asked.length, 3);
+  assert.deepEqual(page.said, []);
+  assert.deepEqual((await open(page.layers)).own(), page.own(), 'and after a reload');
+});
+
+test('bare saves: the read changes nothing on the page', async () => {
+  const page = await open(server(), {shape: bareSave});
+  await page.edit('a', HIDE);
+  const asked = reads(page, (answer) => ({...answer, data: {...answer.data, records: [{id: 'new'}], total: 9, columns: [{key: 'z'}], echo: {sort: [{key: 'z', direction: 'asc'}], page: 7}}}));
+  const {host} = page;
+  const before = copy([host.query, host.records, host.total, host.columns, host.sequence, host.pending]);
+  const drawn = [];
+  for (const name of ['_setState', '_renderProjection', '_writeHistory', 'refresh', 'applyProjection', '_syncSearchBoxes']) {
+    const own = host[name];
+    host[name] = function (...given) { drawn.push([name, given[0]]); return own.apply(this, given); };
+  }
+  page.hold('settings.save_personal');
+  await page.edit('b', HIDE);
+  assert.deepEqual([asked.length, page.sent.length], [1, 2]);
+  assert.deepEqual(asked[0].query, copy(host._layoutQuery()), 'the ordinary read of the list on screen');
+  assert.deepEqual(copy([host.query, host.records, host.total, host.columns, host.sequence, host.pending]), before);
+  assert.deepEqual(drawn, [], 'nothing is drawn, no state is set: an open window, the focus and the page stay');
+  page.hold(null);
+  await page.release();
+  assert.equal(page.hidden(), 'a,b');
+});
+
+test('a host that answers a save with the columns is not read again', async () => {
+  const page = await open();
+  const asked = reads(page);
+  for (const key of KEYS) await page.edit(key, HIDE);
+  assert.equal(asked.length, 0);
+  assert.equal(page.layers[''].revision, 4);
+});
+
+test('a list that does not name the layer is asked once, and the save goes as before', async () => {
+  const page = await open(server(), {shape: bareSave, conflict: named});
+  const asked = reads(page, ({data: {column_settings: settings, ...data}, ...answer}) => ({...answer, data}));
+  for (const key of KEYS) await page.edit(key, HIDE);
+  assert.equal(asked.length, 1);
+  assert.deepEqual(page.layers[''].columns, {a: HIDE, b: HIDE, c: HIDE});
+  assert.deepEqual(page.said, []);
+});
+
+test('bare saves: another tab\'s change is a conflict; the person\'s stays on screen and goes with the next', async () => {
+  const page = await open(server(), {shape: bareSave});
+  await page.edit('a', HIDE);
+  page.layers[''] = {revision: 3, columns: copy(elsewhere)};
+  await page.edit('b', HIDE);
+  assert.deepEqual([page.layers[''].columns, page.said.length, page.sent.length, page.hidden()], [elsewhere, 1, 1, 'a,b']);
+  await page.edit('c', {order: 1});
+  assert.deepEqual([page.layers[''].columns, page.said.length], [{a: HIDE, b: HIDE, c: {order: 1}}, 1]);
+});
+
+test('bare saves: a change that comes between the read and the save is a conflict too', async () => {
+  const page = await open(server(), {shape: bareSave, conflict: named});
+  await page.edit('a', HIDE);
+  reads(page, (answer) => { page.layers[''] = {revision: 3, columns: copy(elsewhere)}; return answer; });
+  await page.edit('b', HIDE);
+  assert.deepEqual([page.layers[''], page.said.length], [{revision: 3, columns: elsewhere}, 1]);
+});
+
+for (const [name, fail] of Object.entries({
+  'breaks off': () => { throw new Error('network'); },
+  'is unavailable': () => ({answer: 'unavailable', reason: 'busy'}),
+  'is no answer': () => null,
+})) {
+  test(`bare saves: a read that ${name} does not stop the save: a conflict that names its columns is the view's own`, async () => {
+    const page = await open(server(), {shape: bareSave, conflict: named});
+    const asked = reads(page, fail);
+    for (const key of KEYS) await page.edit(key, HIDE);
+    assert.deepEqual([page.layers[''].columns, page.said, asked.length], [{a: HIDE, b: HIDE, c: HIDE}, [], 2]);
+  });
+
+  test(`bare saves: a read that ${name}, another tab's change: told of, not written over`, async () => {
+    const page = await open(server(), {shape: bareSave, conflict: named});
+    await page.edit('a', HIDE);
+    reads(page, fail);
+    page.layers[''] = {revision: 3, columns: copy(elsewhere)};
+    await page.edit('b', HIDE);
+    assert.deepEqual([page.layers[''], page.said.length, page.hidden()], [{revision: 3, columns: elsewhere}, 1, 'a,b']);
+  });
+
+  test(`bare saves: a read that ${name}, a conflict that names the revision only: told of once, the next change saves both`, async () => {
+    const page = await open(server(), {shape: bareSave});
+    await page.edit('a', HIDE);
+    const asked = reads(page, (answer, count) => (count === 1 ? fail() : answer));
+    await page.edit('b', HIDE);
+    await settle();
+    assert.deepEqual([asked.length, page.said.length, page.sent.length, page.hidden()], [1, 1, 2, 'a,b']);
+    await page.edit('c', HIDE);
+    assert.deepEqual(page.layers[''].columns, {a: HIDE, b: HIDE, c: HIDE});
+    assert.equal(page.said.length, 1);
+  });
+}
+
+for (const queued of [false, true]) {
+  test(`bare saves: another view opened during the read: the change${queued ? ' and the one after it go' : ' goes'} to its own view first`, async () => {
+    const page = await open(server({B: {b: HIDE}}), {shape: bareSave});
+    await page.go('A');
+    await page.edit('a', HIDE);
+    page.hold('query.change');
+    await page.edit('b', {width: '90px'});
+    if (queued) await page.edit('c', HIDE);
+    page.host.openView('B');
+    await settle();
+    page.hold(null);
+    await page.release();
+    await settle();
+    assert.deepEqual(page.layers.A.columns, {a: HIDE, b: {width: '90px'}, ...(queued ? {c: HIDE} : {})});
+    assert.deepEqual([page.layers.B, page.hidden(), page.said], [{revision: 1, columns: {b: HIDE}}, 'b', []]);
+    assert.equal(page.host.getAttribute('data-state'), 'empty', 'the list is not left loading');
+  });
+
+  test(`bare saves: another port during the read${queued ? ', a change waiting' : ''}: nothing goes to it, said once`, async () => {
+    const page = await open(server(), {shape: bareSave});
+    await page.edit('a', HIDE);
+    page.hold('query.change');
+    await page.edit('b', HIDE);
+    if (queued) await page.edit('c', HIDE);
+    const got = [];
+    page.host._askPortAgain();
+    page.host.setHostPort({version: '1.18.0', capabilities: ['personal-column-settings'], raise: async (intent, payload) => {
+      if (intent.startsWith('settings')) got.push(intent);
+      return {answer: 'applied', ...(intent === 'query.change' ? {sequence: payload.sequence, data: {records: [], total: 0, columns: KEYS.map((key) => ({key})), echo: {sort: []},
+        column_settings: {layers: {personal: {revision: 1, columns: {}}}, target: {kind: 'personal', key: null, revision: 1}}}} : {})};
+    }});
+    await settle();
+    page.hold(null);
+    await page.release();
+    await settle();
+    assert.deepEqual([got, page.said.length, page.sent.length, page.hidden()], [[], 1, 1, '']);
+  });
+}
+
+test('bare saves: «Сбросить» and a change right after it: the change alone is left, and an empty layer sent as a list is one', async () => {
+  const page = await open(server(), {shape: bareSave});
+  await page.edit('a', HIDE);
+  reads(page, (answer) => { const layer = answer.data?.column_settings?.layers.personal; if (layer && !Object.keys(layer.columns).length) layer.columns = []; return answer; });
+  page.table.resetColumnSettings();
+  await settle();
+  await page.edit('b', HIDE);
+  await page.edit('c', HIDE);
+  assert.deepEqual([page.layers[''].columns, page.said], [{b: HIDE, c: HIDE}, []]);
+});
+
+// The desk's random walk (D9), over a host whose saves are bare; and with
+// another tab writing: its change is there, or the person was told.
+for (const [name, options, tab] of [['answers with the columns', {}, false], ['is bare, one read of three failing', {shape: bareSave, conflict: named, failing: true}, false], ['is bare, one read of three failing, another tab writes', {shape: bareSave, conflict: named, failing: true}, true], ['is bare', {shape: bareSave}, false], ['is bare, another tab writes', {shape: bareSave}, true], ['is bare and names its columns, another tab writes', {shape: bareSave, conflict: named}, true]]) {
+  test(`random walk: a host that ${name}`, async () => {
+    let seed = 7;
+    const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+    for (let walk = 0; walk < 40; walk += 1) {
+      const page = await open(server({A: {a: {width: '101px'}}, B: {b: {width: '202px'}}}), options);
+      if (options.failing) {
+        const {raise} = page.host.hostPort;
+        let count = 0;
+        page.host.hostPort.raise = async (intent, payload, ...rest) => {
+          if (intent === 'query.change' && payload.reason === 'settings-late' && (count += 1) % 3 === 0) throw new Error('network');
+          return raise(intent, payload, ...rest);
+        };
+      }
+      const want = {'': {}, A: {a: {width: '101px'}}, B: {b: {width: '202px'}}};
+      let at = '';
+      let marks = 0;
+      for (let step = 0; step < 14; step += 1) {
+        const act = next(tab ? 6 : 5);
+        if (act < 3) {
+          const key = KEYS[next(3)];
+          const patch = [{visible: false}, {visible: true}, {width: `${100 + next(90)}px`}, {order: next(9)}, {pinned: true}][next(5)];
+          if (!tab && next(2)) page.table.patchColumnSettings(key, patch);
+          else await page.edit(key, patch);
+          want[at][key] = {...want[at][key], ...patch};
+        } else if (act === 3) {
+          at = ['', 'A', 'B'][next(3)];
+          await page.go(at);
+        } else if (act === 4) {
+          await page.host.refresh('retry');
+          await settle();
+        } else {
+          marks += 1;
+          page.layers[at] = {revision: page.layers[at].revision + 1, columns: {...copy(page.layers[at].columns), [`tab${marks}`]: {width: '1px'}}};
+          const told = page.said.length;
+          await page.edit('a', {order: 100 + marks});
+          assert.ok(page.layers[at].columns[`tab${marks}`] || page.said.length > told, `walk ${walk}: written over in silence`);
+        }
+      }
+      await settle();
+      if (!tab) {
+        assert.deepEqual(Object.fromEntries(Object.entries(page.layers).map(([key, layer]) => [key, layer.columns])), want, `walk ${walk}`);
+        assert.deepEqual(page.said, []);
+      }
+    }
+  });
+}
+
+// port-owner, port-record or port-group changed on a live list (_askPortAgain, desk F1),
+// and a host set for another list alone (sf-view 1.57.4): by its collection, or, where the
+// page names none, by the host object.
+const LEAVES = {
+  'another group': (host) => host._askPortAgain(),
+  'another collection': (host) => host.setAttribute('collection', 'products'),
+  'a list with no name': () => {},
+};
+for (const [how, leave] of Object.entries(LEAVES)) for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one more waiting', ['a', 'b'], false], ['one more waiting and a view asked for', ['a', 'b'], true]]) {
+  test(`F1: ${how}, ${name}: nothing of the old list goes to it, and its columns are drawn`, async () => {
     const page = await open();
     page.hold('settings.save_personal');
     for (const key of edits) await page.edit(key, {visible: false});
@@ -251,7 +481,7 @@ for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one
     const got = [];
     let layer = {revision: 1, columns: {c: {visible: false}}};
     const data = () => ({columns: KEYS.map((key) => ({key})), column_settings: {layers: {personal: copy(layer)}, target: {kind: 'personal', key: null, revision: layer.revision}}});
-    page.host._askPortAgain();
+    leave(page.host);
     page.host.setHostPort({version: '1.18.0', capabilities: ['personal-column-settings', 'saved-views'], raise: async (intent, payload) => {
       if (intent !== 'query.change') got.push(intent);
       if (intent === 'settings.save_personal') layer = {revision: layer.revision + 1, columns: copy(payload.columnSettings)};
@@ -267,6 +497,64 @@ for (const [name, edits, opens] of [['one save on its way', ['a'], false], ['one
     assert.equal(page.said.length, edits.length - 1, 'the change that was not sent is told of');
     await page.edit('b', {width: '90px'});
     assert.deepEqual(layer, {revision: 2, columns: {c: {visible: false}, b: {width: '90px'}}});
+  });
+}
+
+test('F1: a change made while the other list is on its way goes to neither', async () => {
+  const page = await open();
+  const got = [];
+  let land;
+  page.host.setAttribute('collection', 'products');
+  page.host.setHostPort({version: '1.18.0', capabilities: ['personal-column-settings'], raise: (intent, payload) => {
+    got.push(intent);
+    return new Promise((next) => { land = () => next({answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: []}, columns: KEYS.map((key) => ({key})),
+      column_settings: {layers: {personal: {revision: 1, columns: {c: {visible: false}}}}, target: {kind: 'personal', key: null, revision: 1}}}}); });
+  }});
+  await page.edit('a', {visible: false});
+  land();
+  await settle();
+  assert.deepEqual([got, page.sent, page.hidden()], [['query.change'], [], 'c']);
+});
+
+test('F1: the same list by a new host object keeps the change that waits, and saves it', async () => {
+  const page = await open();
+  page.host.setAttribute('collection', 'orders');
+  page.host.setHostPort({...page.host.hostPort});
+  await settle();
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  await page.edit('b', {visible: false});
+  const renewed = [];
+  const {raise} = page.host.hostPort;
+  page.host.setHostPort({...page.host.hostPort, raise: (intent, payload) => { renewed.push(intent); return raise(intent, payload); }});
+  await settle();
+  assert.equal(page.hidden(), 'a,b');
+  page.hold(null);
+  await page.release();
+  await settle();
+  assert.deepEqual(page.layers[''].columns, {a: {visible: false}, b: {visible: false}});
+  assert.equal(renewed.filter((intent) => intent === 'settings.save_personal').length, 1);
+  assert.deepEqual([page.hidden(), page.said], ['a,b', []]);
+});
+
+for (const [name, kept, own, port] of [
+  ['with a browser record', {v: 1, columnSettings: {b: {visible: false}}, widths: {c: '88px'}}, {a: {}, b: {visible: false}, c: {width: '88px'}}, {}],
+  ['without one', null, {a: {}, b: {}, c: {}}, {}],
+  ['that offers to keep them and sends none', null, {a: {}, b: {}, c: {}}, {capabilities: ['personal-column-settings']}],
+]) {
+  test(`7: another port to a list ${name}: the browser keeps the columns again`, async () => {
+    const page = await open(server({'': {a: {visible: false}}}), kept ? {kept} : {});
+    assert.equal(page.hidden(), 'a');
+    page.host._askPortAgain();
+    page.host.setHostPort({version: '1.18.0', capabilities: ['row-actions'], ...port, raise: async (intent, payload) => ({
+      answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: [], per_page: 20}, columns: KEYS.map((key) => ({key}))}})});
+    await settle();
+    assert.deepEqual(page.own(), own, 'nothing of the old list\'s columns');
+    page.table.patchColumnSettings('a', {width: '90px'});
+    await settle();
+    assert.equal(store.get(RECORD)?.columnSettings?.a?.width, '90px');
+    page.table.storeRememberedWidths({b: '60px'});
+    assert.equal(store.get(RECORD).widths.b, '60px');
   });
 }
 
@@ -317,6 +605,83 @@ test('5: another view opened with a change still waiting: the change goes to its
   assert.equal(page.hidden(), 'b');
 });
 
+// The host holds the first save, the second change waits, view B is asked for.
+async function waiting(end) {
+  const page = await open(server({B: {b: {visible: false}}}));
+  await page.go('A');
+  assert.notEqual(page.host._dataState, 'loading');
+  const {raise} = page.host.hostPort;
+  let first = true;
+  let done;
+  const states = [];
+  page.host.hostPort.raise = (intent, ...rest) => {
+    if (intent === 'view.open') return raise(intent, ...rest).finally(() => states.push('answered'));
+    if (intent !== 'settings.save_personal' || !first) return raise(intent, ...rest);
+    first = false;
+    return new Promise((answer, fail) => { done = () => end({answer, fail, go: () => answer(raise(intent, ...rest))}); });
+  };
+  await page.edit('a', {visible: false});
+  await page.edit('c', {visible: false});
+  const {_setState} = page.host;
+  page.host._setState = function (...args) { _setState.apply(this, args); states.push(this._dataState); };
+  const early = () => states.slice(0, states.indexOf('answered')).filter((state) => state !== 'loading');
+  const opened = page.host.openView('B');
+  await page.settle();
+  return {...page, early, opened, finish: async () => { done(); await opened; await page.settle(); }};
+}
+
+test('5: while a view waits for the columns to be saved the list is loading, until it is there', async () => {
+  const page = await waiting(({go}) => go());
+  assert.equal(page.host._dataState, 'loading');
+  assert.equal(page.hidden(), 'a,c');
+  await page.host.refresh('retry');
+  await page.settle();
+  assert.equal(page.host._dataState, 'loading', 'another answer does not end it');
+  await page.finish();
+  assert.notEqual(page.host._dataState, 'loading');
+  assert.equal(page.hidden(), 'b');
+  assert.deepEqual(page.layers.A.columns, {a: {visible: false}, c: {visible: false}});
+  assert.deepEqual(page.early(), [], 'no other state before view.open is answered');
+});
+
+test('5: the save breaks off while a view waits: it is said, the list stays loading until the view is there', async () => {
+  const page = await waiting(({fail}) => fail(new Error('network')));
+  await page.finish();
+  assert.equal(page.said.length, 1, 'the notice of the save is not lost');
+  assert.deepEqual(page.early(), [], 'no other state before view.open is answered');
+  assert.notEqual(page.host._dataState, 'loading');
+  assert.equal(page.hidden(), 'b');
+});
+
+for (const [name, quiet] of [['by the person', false], ['the kept view, quietly', true]]) {
+  test(`5: a view that waited and will not open (${name}) leaves no loading behind`, async () => {
+    const page = await open(server());
+    await page.go('A');
+    page.hold('settings.save_personal');
+    await page.edit('a', {visible: false});
+    await page.edit('c', {visible: false});
+    const {raise} = page.host.hostPort;
+    page.host.hostPort.raise = (intent, ...rest) => (intent === 'view.open' ? Promise.resolve({answer: 'refused'}) : raise(intent, ...rest));
+    if (quiet) page.host._keptOpening = 'B';
+    page.host.openView('B');
+    await page.settle();
+    assert.equal(page.host._dataState, 'loading');
+    page.hold(null);
+    await page.release();
+    assert.notEqual(page.host._dataState, 'loading');
+    assert.equal(page.hidden(), 'a,c');
+    assert.equal(page.said.length, quiet ? 0 : 1);
+  });
+}
+
+test('5: another port while a view waits: the new list does not stay loading for the old one', async () => {
+  const page = await waiting(({go}) => go());
+  page.host._askPortAgain();
+  page.host.setHostPort({version: '1.18.0', capabilities: [], raise: async (intent, payload) => ({answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0, echo: {sort: [], per_page: 20}, columns: KEYS.map((key) => ({key}))}})});
+  await page.settle();
+  assert.notEqual(page.host._dataState, 'loading');
+});
+
 test('5: a list read before a save does not take the saved change away', async () => {
   const page = await open();
   page.hold('query.change');
@@ -356,6 +721,16 @@ for (const [name, options] of [
   });
 }
 
+test('6: a browser record that arrives later is taken without the host\'s columns, and is not over them', async () => {
+  for (const [capabilities, hidden] of [[['saved-views'], 'b'], [['saved-views', 'personal-column-settings'], '']]) {
+    const page = await open(server(), {capabilities});
+    page.table.applyTablePreference({v: 1, columnSettings: {b: HIDE}}, {render: true});
+    assert.equal(page.hidden(), hidden);
+    page.table.applyTablePreference({v: 1, columnSettings: {}}, {render: true});
+    assert.equal(page.hidden(), '');
+  }
+});
+
 test('7: «Сбросить» in a view empties that view\'s layer and brings nothing back from the browser', async () => {
   const kept = {v: 1, columnSettings: {c: {visible: false}}, widths: {c: '77px'}};
   const page = await open(server({'': {b: {visible: false}}, A: {a: {visible: false}}}), {kept});
@@ -368,6 +743,86 @@ test('7: «Сбросить» in a view empties that view\'s layer and brings no
   assert.deepEqual(store.get(RECORD), kept);
   await page.go('');
   assert.equal(page.hidden(), 'b');
+});
+
+// Desk D8: the second try of a reset came after an edit made meanwhile.
+for (const [name, options] of [['named by its number', {}], ['named with the columns', {conflict: named}]]) {
+  for (const before of [false, true]) {
+    test(`7: «Сбросить» that meets a conflict keeps an edit made right after it: ${name}${before ? ', a save on its way before it' : ''}`, async () => {
+      const page = await open(server({'': {a: {visible: false}}}), options);
+      page.hold('settings.save_personal');
+      if (before) await page.edit('c', {order: 3});
+      page.layers[''] = {revision: before ? 8 : 7, columns: {a: {visible: false}, c: {width: '300px'}}};
+      page.table.resetColumnSettings();
+      await settle();
+      await page.edit('b', {visible: false});
+      page.hold(null);
+      await page.release();
+      assert.equal(page.hidden(), 'b');
+      assert.deepEqual(page.layers[''].columns, {b: {visible: false}});
+    });
+  }
+}
+
+test('7: «Сбросить» that meets a conflict alone empties the layer, without a word', async () => {
+  const page = await open(server({'': {a: {visible: false}}}));
+  page.layers[''].revision = 7;
+  page.table.resetColumnSettings();
+  await settle();
+  assert.deepEqual(page.layers[''], {revision: 8, columns: {}});
+  assert.deepEqual(page.said, []);
+});
+
+test('7: «Сбросить» that meets a conflict after another view opened does not touch that view, and is told of', async () => {
+  const page = await open(server({A: {a: {visible: false}}, B: {b: {visible: false}}}));
+  await page.go('A');
+  page.layers.A.revision = 7;
+  page.hold('settings.save_personal');
+  page.table.resetColumnSettings();
+  await settle();
+  page.hold(null);
+  await page.go('B');
+  await page.release();
+  assert.deepEqual(page.layers.B, {revision: 1, columns: {b: {visible: false}}});
+  assert.equal(page.hidden(), 'b');
+  assert.equal(page.said.length, 1);
+});
+
+const lang = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view/lang/${name}.json`, import.meta.url), 'utf8')).runtime;
+test('9: columns that were not saved are told of in words of their own', async () => {
+  const words = lang('en');
+  assert.equal(lang('ru')['notice-columns-not-saved'], 'Столбцы не сохранены.');
+  assert.equal(words['notice-columns-not-saved'], 'The columns were not saved.');
+  for (const [name, answer, said] of [
+    ['breaks off', () => Promise.reject(new Error('network')), 'noticeColumnsNotSaved'],
+    ['refused without a reason', async () => ({answer: 'refused'}), 'noticeColumnsNotSaved'],
+    ['unavailable', async () => ({answer: 'unavailable'}), 'noticeColumnsNotSaved'],
+    ['the host\'s own sentence', async () => ({answer: 'refused', message: 'Not today'}), 'Not today'],
+    ['a reason with its own words', async () => ({answer: 'refused', reason: 'forbidden'}), 'noticeForbidden'],
+    ['a conflict', async () => ({answer: 'conflict', current_revision: 9}), 'noticeConflict'],
+  ]) {
+    const page = await open();
+    const {raise} = page.host.hostPort;
+    page.host.hostPort.raise = (intent, ...rest) => (intent === 'settings.save_personal' ? answer() : raise(intent, ...rest));
+    await page.edit('b', {visible: false});
+    const text = words[said.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`)];
+    assert.equal(page.said.length, 1, name);
+    assert.ok([said, text].includes(page.said[0]), `${name}: ${page.said[0]}`);
+    assert.equal(page.hidden(), 'b', `${name}: the change stays on screen`);
+  }
+});
+
+test('9: a change dropped because another view was opened is told of in the same words', async () => {
+  const page = await open();
+  await page.go('A');
+  page.hold('settings.save_personal');
+  await page.edit('a', {visible: false});
+  page.host.openView('B');
+  await page.edit('c', {visible: false});
+  page.hold(null);
+  await page.release();
+  assert.equal(page.said.length, 1);
+  assert.ok(['noticeColumnsNotSaved', lang('en')['notice-columns-not-saved']].includes(page.said[0]), page.said[0]);
 });
 
 // The list head's setting table.columns, not saved yet (R19). «Вид» offers no
@@ -404,6 +859,53 @@ test('8: columns chosen in the head and not saved stay over the next answer, in 
   assert.deepEqual(page.layers.A, {revision: 1, columns: {}});
 });
 
+// A page and the table's own picker open a view past the head's menu (desk D4b).
+for (const [name, way] of [
+  ['openView() of a page', (page) => page.host.openView('B')],
+  ['the table\'s picker', (page) => page.host._openTemplate({key: 'B'})],
+]) {
+  test(`8: columns chosen in view A and not saved are left with it: ${name}`, async () => {
+    const page = await openWithHead(server({B: {b: {visible: false}}}));
+    page.head._applySetting('table', 'columns', ['b', 'c']);
+    assert.equal(page.hidden(), 'a');
+    way(page);
+    await settle();
+    assert.equal(page.hidden(), 'b');
+    assert.equal(page.head._settings, null);
+    assert.equal(page.sent.length, 0, 'the choice is written nowhere');
+    await page.edit('c', {width: '90px'});
+    assert.deepEqual(page.sent, [{view: 'B', revision: 1, columns: {b: {visible: false}, c: {width: '90px'}}}]);
+    assert.deepEqual(page.layers.A, {revision: 1, columns: {}});
+  });
+}
+
+test('8: a query that names another view leaves the choice too; one that names the same or none does not', async () => {
+  const page = await openWithHead(server());
+  page.head._applySetting('table', 'columns', ['b', 'c']);
+  for (const patch of [{search: 'x'}, {view: {id: 'A', type: 'table'}}]) {
+    page.host.changeQuery(patch);
+    await settle();
+    assert.equal(page.hidden(), 'a');
+  }
+  page.host.changeQuery({view: {id: 'B', type: 'table'}});
+  assert.equal(page.head._settings, null);
+  assert.equal(page.hidden(), '');
+  assert.equal(page.sent.length, 0);
+});
+
+test('8: a save of view A that meets a conflict does not bring the choice back over view B', async () => {
+  const page = await openWithHead(server());
+  page.head._applySetting('table', 'columns', ['b', 'c']);
+  const pending = page.head._settings;
+  let answer;
+  page.head._keepPending(pending, {key: 'A'}, new Promise((done) => { answer = done; }));
+  page.head._settings = null;
+  page.host.openView('B');
+  answer({answer: 'conflict'});
+  await settle();
+  assert.equal(page.head._settings, null);
+});
+
 test('8: «Сбросить изменения» drops the unsaved choice, for the next answer too', async () => {
   const page = await openWithHead(server({A: {c: {visible: false}}}));
   page.head._applySetting('table', 'columns', ['b']);
@@ -418,8 +920,8 @@ test('8: «Сбросить изменения» drops the unsaved choice, for t
   assert.deepEqual(page.layers.A, {revision: 1, columns: {c: {visible: false}}});
 });
 
-test('the versions: sf-view 1.56.2 and sf-view-table 1.46.8 (patch), journalled', () => {
-  for (const [folder, from, to] of [['view', '1.56.1', '1.56.2'], ['view-table', '1.46.7', '1.46.8']]) {
+test('the versions: sf-view 1.56.2, 1.56.3 and sf-view-table 1.46.8, 1.46.9 (patch), journalled', () => {
+  for (const [folder, from, to] of [['view', '1.56.1', '1.56.2'], ['view-table', '1.46.7', '1.46.8'], ['view', '1.56.2', '1.56.3'], ['view-table', '1.46.8', '1.46.9']]) {
     const component = json(`src/smart/${folder}/component.json`);
     assert.equal(component['x-history'].find((entry) => entry.version === to)?.kind, 'patch');
     assert.ok(component['x-registry'].compatibility.migrations.some((entry) => entry.from === from && entry.to === to));

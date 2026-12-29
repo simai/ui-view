@@ -115,7 +115,7 @@ const state = (page) => page.evaluate(() => {
   const box = (node) => { const rect = node?.getBoundingClientRect(); return rect ? {left: Math.round(rect.left * 2) / 2, right: Math.round(rect.right * 2) / 2, top: Math.round(rect.top), height: Math.round(rect.height * 2) / 2} : null; };
   let active = document.activeElement;
   while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-  const buttons = ask ? [...ask.querySelectorAll('[data-action]')].map((host) => {
+  const buttons = ask ? [...ask.querySelectorAll('.sf-property-view-switch-actions [data-action]')].map((host) => {
     const button = host.localName === 'button' ? host : host.querySelector('button');
     return {action: host.dataset.action, text: button?.textContent.trim(), box: box(button)};
   }) : [];
@@ -126,7 +126,8 @@ const state = (page) => page.evaluate(() => {
     ask: ask ? {question: (ask.querySelector('.sf-property-view-switch-question') ?? ask.querySelector('sf-confirm'))?.getAttribute?.('question') ?? ask.querySelector('.sf-property-view-switch-question')?.textContent.trim(),
       buttons: buttons.length ? buttons : [...ask.querySelectorAll('sf-confirm button')].filter(shown).map((button) => ({action: null, text: button.textContent.trim(), box: box(button)}))} : null,
     confirm: [...document.querySelectorAll('[data-leaving] sf-confirm')].some(shown),
-    focus: active?.closest?.('[data-action]')?.dataset.action ?? null,
+    // The Save of the edit is the form's own button: it submits, with no action named.
+    focus: active?.closest?.('[data-action]')?.dataset.action ?? (active?.matches?.('.sf-property-view-group--editing button[type="submit"]') ? 'save' : null),
     address: input ? input.value : null,
     open: Boolean(card?.panelOpen),
     viewport: innerWidth,
@@ -205,6 +206,22 @@ try {
       await page.waitForTimeout(500);
       const stayed = entry.steps.escaped = await state(page);
       want(!stayed.ask && stayed.open && stayed.address === 'Москва, Тверская 1 ЧЕРНОВИК' && stayed.close.length === 0 && stayed.saves.length === 0, `Esc stays, nothing sent: ${JSON.stringify(stayed)}`);
+      want(stayed.focus === 'save', `after Esc the focus is on the Save of the edit: ${stayed.focus}`);
+      // The cross stays as Esc does (C464): a phone has no Esc.
+      await press(page, close(), phone);
+      await until(page, () => [...document.querySelectorAll('[data-leaving]')].some((node) => node.getClientRects().length));
+      const cross = entry.steps.cross = await page.evaluate(() => {
+        const button = [...document.querySelectorAll('[data-leaving] :is([data-action="leave-stay"] button, button[data-action="leave-stay"])')].find((node) => node.getClientRects().length);
+        const box = button?.getBoundingClientRect();
+        const ask = button?.closest('.sf-property-view-switch').getBoundingClientRect();
+        const words = button?.closest('.sf-property-view-switch').querySelector('.sf-property-view-switch-question').getBoundingClientRect();
+        return button ? {name: button.getAttribute('aria-label') ?? button.textContent.trim(), inside: box.right <= ask.right && box.top >= ask.top, line: Math.abs((box.top + box.bottom) / 2 - (words.top + words.bottom) / 2)} : null;
+      });
+      want(cross?.name === 'Закрыть' && cross.inside && cross.line <= 1, `the cross on the question's line, named: ${JSON.stringify(cross)}`);
+      await pressCss(page, '[data-leaving] :is([data-action="leave-stay"] button, button[data-action="leave-stay"])', phone);
+      await page.waitForTimeout(500);
+      const kept = entry.steps.crossed = await state(page);
+      want(!kept.ask && kept.open && kept.address === 'Москва, Тверская 1 ЧЕРНОВИК' && kept.close.length === 0 && kept.saves.length === 0 && kept.focus === 'save', `the cross stays, nothing sent: ${JSON.stringify(kept)}`);
       if (host === 'ok') {
         // «Отмена»: drops and closes.
         await press(page, close(), phone);

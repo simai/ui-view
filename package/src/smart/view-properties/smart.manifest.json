@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.1",
+  "version": "1.47.32",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2365,6 +2365,223 @@
         "changes": [
           "index.js _showSection, editGroup, answerSwitch, startConfiguringView, _enterConfiguring, answerLeave; docs.md. Contract test and probe property-view-ask-seen."
         ]
+      },
+      {
+        "from": "1.47.1",
+        "to": "1.47.2",
+        "changes": [
+          "js/templates/default.js renderAskLine in renderSwitchAsk and renderLeaveAsk, default.css .sf-property-view-switch-line; index.js answerLeave. Contract test property-view-ask-cross, probes property-view-leave-dirty and property-view-switch-dirty."
+        ]
+      },
+      {
+        "from": "1.47.2",
+        "to": "1.47.3",
+        "changes": [
+          "index.js _sayAnswer in openReference and _readGroup; _takeRefusal falls to saveFailedText. No new text keys. Contract test and probe property-view-says-refusal."
+        ]
+      },
+      {
+        "from": "1.47.3",
+        "to": "1.47.4",
+        "changes": [
+          "index.js _hostWords in _deleteAnswered, startFieldUpload and _sayAnswer.; _cancelled in _deleteAnswered, _sayAnswer, _takeRefusal, _saveUnanswered and startFieldUpload. No new text keys. Contract test property-view-says-refusal."
+        ]
+      },
+      {
+        "from": "1.47.4",
+        "to": "1.47.5",
+        "changes": [
+          "js/templates/default.js renderActions and renderGroup look at configuring before openAll; index.js _enterConfiguring, selectViewProfile. Contract test and probe property-view-ask-seen."
+        ]
+      },
+      {
+        "from": "1.47.5",
+        "to": "1.47.6",
+        "changes": [
+          "index.js _reasonAlone in startConfiguringView and answerLeave; docs.md. No new text keys. Contract test property-view-ask-seen."
+        ]
+      },
+      {
+        "from": "1.47.6",
+        "to": "1.47.7",
+        "changes": [
+          "js/templates/default.js renderViewChooser; index.js _chooseView, _goToView, _readView, selectViewProfile, answerLeave, _leaveOnAnswer, _holdLeave, _keepFormEntries; docs.md. No new text keys. Contract test and probe property-view-ask-seen."
+        ]
+      },
+      {
+        "from": "1.47.7",
+        "to": "1.47.8",
+        "changes": [
+          "index.js _holdReason, _takeReason in editGroup, chooseMenuItem, saveGroup, _enterConfiguring, _readView, endQuick, syncPanelOpen, _dropEntries; _reasonAlone removed; docs.md. No new text keys. Contract test property-view-ask-seen."
+        ]
+      },
+      {
+        "from": "1.47.8",
+        "to": "1.47.9",
+        "changes": [
+          "index.js _filesComing, _fileSettled, _saveAfterFiles, _sendImagesAgain, _chosenHere; startFieldUpload, retryFieldUpload, unsavedFields, _laterFields, _dropLater, _saveOnItsWay, _releaseSave, _clearInputs, changeField, cancelEdit, saveGroup, saveAll, saveQuick, _missingRequired; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+        ]
+      },
+      {
+        "from": "1.47.9",
+        "to": "1.47.10",
+        "changes": [
+          "index.js saveGroup and saveAll hold the wait for a file in _saving; _saveAllAs keeps what the save was pressed as; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+        ]
+      },
+      {
+        "from": "1.47.10",
+        "to": "1.47.11",
+        "changes": [
+          "index.js _saveAs (was _saveAllAs) for a group too, openAll and reasonOffered while it sends; docs.md. No new text keys. Contract test property-view-file-on-its-way."
+        ]
+      },
+      {
+        "from": "1.47.11",
+        "to": "1.47.12",
+        "changes": [
+          "index.js attributeChangedCallback, onConnected, _dropEntries, entrySeat, changeField, reportFieldError, startFieldUpload, _readView; js/templates/default.js forEntries; docs.md. No new text keys. Contract test property-view-late-value."
+        ]
+      },
+      {
+        "from": "1.47.12",
+        "to": "1.47.13",
+        "changes": [
+          "index.js recordOnItsWay, recordTurn, observedAttributes, attributeChangedCallback, load, _raise, _askDelete, _raiseDelete and the acts of the card; js/templates/default.js inert; docs.md. No new text keys. Contract test property-view-late-value."
+        ]
+      },
+      {
+        "from": "1.47.13",
+        "to": "1.47.14",
+        "changes": [
+          "index.js entriesKey, switchAtFoot, answerSwitch, saveGroup; js/set-fields.js; js/templates/default.js. No new text keys. Contract test property-view-half-typed."
+        ]
+      },
+      {
+        "from": "1.47.14",
+        "to": "1.47.15",
+        "changes": [
+          "index.js _viewProfileIntent, _readView, entriesWait, load; js/templates/default.js renderConfigureBar. No new text keys. Contract test property-view-on-its-way."
+        ]
+      },
+      {
+        "from": "1.47.15",
+        "to": "1.47.16",
+        "changes": [
+          "index.js saveAll, attributeChangedCallback. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed."
+        ]
+      },
+      {
+        "from": "1.47.16",
+        "to": "1.47.17",
+        "changes": [
+          "index.js sentValues, asDrawn, saveAll, load, _takeSections, fieldValues, changeField, startFieldUpload, headLine; js/field-value.js. No new text keys. Contract test property-view-on-its-way; probe property-view-half-typed."
+        ]
+      },
+      {
+        "from": "1.47.17",
+        "to": "1.47.18",
+        "changes": [
+          "js/templates/default.js renderFieldSettings, renderEntryName: controls of one set of entries and one field. No new text keys. Contract test property-view-on-its-way."
+        ]
+      },
+      {
+        "from": "1.47.18",
+        "to": "1.47.19",
+        "changes": [
+          "js/templates/default.js byKey in renderGroup; js/set-fields.js renderItemsTable; index.js _forgetGoneEntries: the refusal of a text goes with the control it was typed in. No new text keys. Contract test and probe property-view-control-by-key."
+        ]
+      },
+      {
+        "from": "1.47.19",
+        "to": "1.47.20",
+        "changes": [
+          "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key."
+        ]
+      },
+      {
+        "from": "1.47.20",
+        "to": "1.47.21",
+        "changes": [
+          "js/set-fields.js renderItemsTable: each row has a number of its own. No new text keys. Contract test property-view-control-by-key."
+        ]
+      },
+      {
+        "from": "1.47.21",
+        "to": "1.47.22",
+        "changes": [
+          "The card compares its record and collection before and after sf-view-properties-created and stays where the page turned it."
+        ]
+      },
+      {
+        "from": "1.47.22",
+        "to": "1.47.23",
+        "changes": [
+          "A field, a part of a compound field and a cell drawn anew with a mistake their control reported say it under themselves until the value is right."
+        ]
+      },
+      {
+        "from": "1.47.23",
+        "to": "1.47.24",
+        "changes": [
+          "An entry that is not a value holds no save while the condition of its field hides it; shown again it does."
+        ]
+      },
+      {
+        "from": "1.47.24",
+        "to": "1.47.25",
+        "changes": [
+          "The card asks its fields before any way takes them off the page: back to the list of sections, the history, one section instead of the feed, another width, the rare fields hidden."
+        ]
+      },
+      {
+        "from": "1.47.25",
+        "to": "1.47.26",
+        "changes": [
+          "A collection the page names for the first time inside sf-view-properties-created is no turn."
+        ]
+      },
+      {
+        "from": "1.47.26",
+        "to": "1.47.27",
+        "changes": [
+          "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+        ]
+      },
+      {
+        "from": "1.47.27",
+        "to": "1.47.28",
+        "changes": [
+          "index.js _askedRoot: a control drawn anew is asked once it has drawn itself. A mistake that holds the save stays at its field after another section, the list of sections, the history, the rare fields, one section instead of the feed and another width. Contract test property-view-mistake-stays; probe save-asks-fields, scene section."
+        ]
+      },
+      {
+        "from": "1.47.28",
+        "to": "1.47.29",
+        "changes": [
+          "index.js lostWords, _askAnew, _sayLost, _touchLost. The words of a text that went with its control hold no save and are not counted; they go when the field is changed, the save applies, the entries are let go of. Contract test property-view-mistake-stays."
+        ]
+      },
+      {
+        "from": "1.47.29",
+        "to": "1.47.30",
+        "changes": [
+          "index.js changeField, _askedRoot, _askAnew, _wordsSince. After sf-view-properties 1.42.26-1.42.28 of simai/ui-pro. Contract test property-view-mistake-stays."
+        ]
+      },
+      {
+        "from": "1.47.30",
+        "to": "1.47.31",
+        "changes": [
+          "What a field refused since the save was sent, held or in words, keeps the edit open apart from the changes: not in the next save, whatever the answer brought for the field."
+        ]
+      },
+      {
+        "from": "1.47.31",
+        "to": "1.47.32",
+        "changes": [
+          "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it."
+        ]
       }
     ]
   },
@@ -2374,15 +2591,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "3eb2158609cccff8cdaf9b12bb48dc8c0466ea4247cc7873fd680621d0953550"
+        "sha256": "84a2ca416a7742a4a791bc8b9f520030a8cb0b2ac0fdcb05989e6a48b510b721"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "a66ebc915719b0a58eeb2eb70f0a7de451215a626efb0c48ed16dda2ecc2bcd5"
+        "sha256": "ac432606ca5f14509e69777c9e53132b6b44c0e532a18eac2eba45edef2d7946"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "69d514a63da7cacaa90aeb596c4c50ec6df51e73b5ff69c0e6c954513c5dc077"
+        "sha256": "965a6e517413c5d1c13a0f2ef39f7ac8612008f97cc6579be248ab26fb3cf68d"
       },
       {
         "path": "src/smart/view-properties/js/client-key.js",
@@ -2394,7 +2611,7 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "ce2fe34deddb8dcd2a0a770295ac6641acec633f373ed1e007d0e8c4b3cdbd3e"
+        "sha256": "10a22ee54d146b5c0d2656da577167f9d790391a9113a9b19d1d8ec289781491"
       },
       {
         "path": "src/smart/view-properties/js/choice-row.js",
@@ -2430,7 +2647,7 @@
       },
       {
         "path": "src/smart/view-properties/js/set-fields.js",
-        "sha256": "16780c76ff0f22e35e7708d3bca9a157a9c132b23badc5c137f1788665fdd11b"
+        "sha256": "7702fb2174370928f9655e554545103b4fff07ede4aa94cfb8fbe45b0c1bb2f9"
       },
       {
         "path": "src/smart/view-properties/rule.js",
@@ -2442,7 +2659,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "e70b1ef9b5dbcc690a67f7b0a6737b23314aaa906006f5f8e1329952c0dab08c"
+        "sha256": "213f7cd084d6558130592c19524e64e25847645cde1888b88b0901436b83f8e6"
       }
     ],
     "generated_runtime": []

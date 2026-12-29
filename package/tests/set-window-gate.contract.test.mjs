@@ -57,11 +57,8 @@ const WAITING = new Map([
   ['view-table/index.js renderFilterSettingsContextMenu', 'sf-settings parts (new order)'],
   // A chip's own filter window becomes the Framework's filter window (FO-5).
   ['view-table/index.js renderTagsSettingsContextMenu', 'FO-5'],
-  // The table's portal in the top layer and the list's bottom sheet carry
-  // the three windows above.
+  // The table's portal in the top layer carries the three windows above.
   ['view-table/js/templates/default.css .sf-table-portal:popover-open', 'FO-5, sf-settings parts'],
-  ['view-table/js/templates/default.css .sf-table-context-layer[data-sf-sheet] .sf-table-context-menu', 'FO-5, sf-settings parts'],
-  ['view-table/js/templates/default.css .sf-table-context-layer[data-sf-sheet] .sf-table-sheet-close', 'FO-5, sf-settings parts'],
   // A notice in the window's corner: sf-toast has no placement of its own
   // for a slotted toast (note to the Framework, view-r1-table).
   ['view/index.js notice', 'sf-toast placement (note)'],

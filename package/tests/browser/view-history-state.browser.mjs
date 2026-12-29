@@ -316,17 +316,19 @@ try {
       await press(page, dialog.locator('sf-button', {hasText: 'Применить'}).locator('button').first(), phone);
       entry.at = 'tag';
       await pressCss(page, '#a sf-tag[text="Вид"] button.sf-tag-action', phone);
+      // On a phone the list's filter is the bottom sheet (sf-view-table 1.46.14).
+      const box = phone ? '[data-sf-drawer-panel]' : '.sf-table-context-menu';
       const ticked = [];
       for (const label of ['Модуль', 'Сервис']) {
         entry.at = `tick ${label}`;
-        await pressCss(page, '.sf-table-context-menu div.content-main-between sf-checkbox input[type=checkbox], .sf-table-context-menu div.content-main-between sf-checkbox label', phone, label);
+        await pressCss(page, `${box} div.content-main-between sf-checkbox input[type=checkbox], ${box} div.content-main-between sf-checkbox label`, phone, label);
         await page.waitForTimeout(350);
-        ticked.push(await page.evaluate(() => [...document.querySelectorAll('.sf-table-context-menu sf-checkbox input[type=checkbox]')].filter((box) => box.getClientRects().length && box.checked).length));
+        ticked.push(await page.evaluate((from) => [...document.querySelectorAll(`${from} sf-checkbox input[type=checkbox]`)].filter((one) => one.getClientRects().length && one.checked).length, box));
       }
       entry.steps.ticked = ticked;
       want(ticked.join() === '1,2', `both ticks stay drawn in the menu: ${ticked.join()}`);
       entry.at = 'apply values';
-      await pressCss(page, '.sf-table-context-menu sf-button button', phone, 'Применить');
+      await pressCss(page, `${box} sf-button button`, phone, 'Применить');
       await settled(page);
       const seen = entry.steps.filtered = await look(page);
       const sent = seen.asked.at(-1)?.filters?.kind;

@@ -214,25 +214,53 @@ export const sameFilters = (a, b) => sameCondition(activeOnly(a), activeOnly(b))
 export const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(setFields(a).sort(), setFields(b).sort());
 
 // The copy of a saved filter as it was opened (sf-view _openedFilter).
+export const setPrint = (set) => conditionText({fields: setFields(set).sort(), filters: activeOnly(set?.filters)});
 export const openedSet = (item) => ({id: String(item.id), fields: setFields(item), filters: copy(item.filters ?? {}), revision: item.revision ?? null});
 
+// An order as {key, direction}, by the port's names or view-config's (field,
+// dir).
+export const orderOf = (sort) => (Array.isArray(sort) ? sort : [])
+    .filter((one) => one && (one.key ?? one.field) != null)
+    .map((one) => ({key: String(one.key ?? one.field), direction: String(one.direction ?? one.dir ?? "asc").toLowerCase()}));
+
 // The copy of a saved view as it was opened (sf-view _openedLook): its filter
-// fields and display kind, which «Изменено» compares with, its revision, and a
-// print of its contents, which tells whether it was changed elsewhere.
+// fields and display kind, which «Изменено» compares with, its order, null
+// where it keeps none, its revision, and a print of its contents, which tells
+// whether it was changed elsewhere.
 const keptFields = (view) => (Array.isArray(view?.settings?.filter_fields) ? view.settings.filter_fields.filter((key) => typeof key === "string") : null);
 export const openedLook = (view) => {
     const kind = view?.settings?.layout ?? view?.layout;
+    const order = orderOf(view?.query?.sort);
     let print = 5381;
-    for (const letter of conditionText({settings: view?.settings ?? {}, layout: view?.layout ?? {}})) print = (print * 33 + letter.codePointAt(0)) % 4294967296;
+    for (const letter of conditionText({settings: view?.settings ?? {}, layout: view?.layout ?? {}, ...(order.length ? {order} : {})})) print = (print * 33 + letter.codePointAt(0)) % 4294967296;
     return {key: String(view.key), revision: view.revision ?? null, print,
         fields: keptFields(view),
+        order: order.length ? order : null,
         kind: typeof kind === "string" && kind ? kind : null};
 };
 
 // Whether a set or a view changed elsewhere since it was opened and no other
 // revision says so: the host cannot answer a conflict, so the view does.
-const quietlyMoved = (opened, item, differs) => !opened.told && differs
-    && (opened.revision === null || String(item.revision ?? "") === String(opened.revision));
+// told is what the person was told of (sf-view _toldOf): the contents, by their
+// print, so other contents are told of again; true, the revision the host named,
+// which it checks itself; "unnamed", a conflict that named neither.
+const quietlyMoved = (opened, item, differs, print) => differs && opened.told !== true && opened.told !== print
+    && (opened.told === "unnamed" || opened.revision === null || String(item.revision ?? "") === String(opened.revision));
+
+// The head over a list left (_layListLeft): what is shut while the new list is
+// read, and what stays shut until it has answered -- the views and the saves.
+const LIST_READ = "[data-filter-group], .sf-view-head-filter-icon, [data-fields], [data-filter-undo-line], [data-zone]";
+const LIST_KEPT = "[data-views], [data-filter-save], .sf-view-head-changed";
+
+// Takes the presses off a node and gives them back. An inert the page wrote is
+// the page's own and stays.
+const HELD = new WeakSet();
+export function holdPresses(node, on) {
+    if (on && !node.hasAttribute?.("inert")) {
+        HELD.add(node);
+        node.setAttribute?.("inert", "");
+    } else if (!on && HELD.delete(node)) node.removeAttribute?.("inert");
+}
 
 export class ListHead {
     // view: the sf-view; text(key): its words; raise(intent, payload): its port.
@@ -346,6 +374,7 @@ export class ListHead {
         const layout = this.view.shadowRoot?.querySelector?.('[part="layout"]');
         layout?.style.removeProperty("--sf-view--head-offset");
         layout?.style.removeProperty("--sf-view--stuck-head");
+        this._waitFocus(null);
         this.root?.remove();
         this.root = null;
         this.mode = null;
@@ -785,7 +814,7 @@ export class ListHead {
         const item = this.savedFilter(id);
         if (!this.savable(item)) return undefined;
         const opened = this.openedFilter;
-        if (quietlyMoved(opened, item, !sameSet(item, opened))) return this.view._sayMoved("filter.update", {id: item.id});
+        if (quietlyMoved(opened, item, !sameSet(item, opened), setPrint(item))) return this.view._sayMoved("filter.update", {id: item.id}, item);
         const {fields, filters} = this._setOnScreen(opened);
         // Written over what another tab wrote, after the conflict was said:
         // its conditions the person cannot see stay.
@@ -1013,6 +1042,7 @@ export class ListHead {
         const phone = this.mode === "phone";
         const refused = this.view._queryRefused === true;
         root.hidden = !this.view.renders("toolbar");
+        this._layListLeft();
         const one = (selector) => root.querySelector(selector);
         const set = (node, name, value) => {
             if (!node) return;
@@ -1185,17 +1215,44 @@ export class ListHead {
         return "";
     }
 
+    // The order and the page size the person changed in the open view, each
+    // with what «Сбросить изменения» brings back. A view keeps its order
+    // (C414), so another one is a change to save, in a personal view too
+    // (Larena, 2026-12-27). It is compared with the view's own order, and
+    // where the view keeps none, with the one before the person's first press
+    // (sf-view _notePlace); the page size, a preference of the person's, with
+    // the one before that press alone. So nothing is a change that nobody
+    // pressed: an order the page or the browser opened the list with. Where
+    // no save is possible there is nothing to wait for.
+    get placeChanges() {
+        const opened = this.lookOf(this.currentView);
+        const from = opened?.from;
+        if (!from || this.saveLevel === null) return {};
+        const sort = opened.order ?? from.sort;
+        return {
+            ...(from.sort && !same(orderOf(this.query.sort), sort) ? {sort: copy(sort)} : {}),
+            ...(from.per_page && Number(this.query.per_page) !== from.per_page ? {per_page: from.per_page} : {}),
+        };
+    }
+
     // The open view differs from what is saved for everyone: its filter
-    // fields, its display kind, or a setting the person changed here and has
-    // not saved yet (R19: a change shows at once and waits for «Сохранить»).
-    // A personal view is «changed» only by such a setting.
+    // fields, its display kind, its order, the page size, or a setting the
+    // person changed here and has not saved yet (R19: a change shows at once
+    // and waits for «Сохранить»). A personal view too, by any of them: a
+    // filter field added to it or another kind could be saved nowhere, at any
+    // width (Larena, 2026-12-27; VL-115).
     get viewChanged() {
         const view = this.currentView;
         if (!view) return false;
+        return Object.keys(this.placeChanges).length > 0 || this.lookChanged;
+    }
+
+    // The same without the order and the page size.
+    get lookChanged() {
+        const view = this.currentView;
         // R19: a setting waiting for «Сохранить» is a change in every view, a
         // personal one too (it saved at once before, C298).
         if (this._settings && Object.values(this._settings).some((entry) => entry && Object.keys(entry).length)) return true;
-        if (this.viewLevel(view) === "personal") return false;
         // The conditions are not the view's (owner decision C414): a view
         // keeps the look, the conditions are the filter's, so choosing a
         // saved filter or a condition leaves the view as it is (it showed
@@ -1517,6 +1574,92 @@ export class ListHead {
 
     // ---------- windows ----------
 
+    // Another list under the view: a window that names a filter or a view, the
+    // conditions typed in it and the menu of a filter were of the list before.
+    _leaveList() {
+        this._listTurns = (this._listTurns ?? 0) + 1;
+        if (this._menuOpened) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({reason: "api", restoreFocus: false});
+        this._closeAll();
+        this.temp = {};
+        this._hideUndo();
+    }
+
+    // The saved filters, the fields and the views are of the list left. A read
+    // that ended without the new list opens the filters: a host may have
+    // refused the query for them. The search and the list's menu are never shut.
+    _layListLeft() {
+        const lay = (selector, on) => { for (const node of this.root?.querySelectorAll?.(selector) ?? []) holdPresses(node, on); };
+        lay(LIST_READ, this.view._listHeld?.() === true);
+        lay(LIST_KEPT, this.view._rowsLeft === true);
+        this._returnFocus();
+    }
+
+    // A press that changes the filter. Its button is drawn anew with the
+    // conditions, or shut while the list is read, so the focus is lost with it.
+    // Once the read has ended it goes to the same field's button, or to the
+    // filter's where the field is gone. A focus that stands anywhere is left, and
+    // so is one lost under another window of the head. A button still shut over a
+    // list left takes none: what opens it tries again (_watchShut).
+    _queryFrom(key, patch) {
+        this._waitFocus({key, tries: 20});
+        this._query(patch);
+    }
+
+    _returnFocus() {
+        const back = this._focusBack;
+        const page = globalThis.document;
+        if (!back || back.waits || !page || this.view._dataState === "loading") return;
+        // The window closes and the buttons draw over a few frames.
+        const again = () => {
+            if (this._focusBack !== back) return;
+            back.waits = false;
+            if (!this.root?.isConnected || (back.tries -= 1) < 0) this._waitFocus(null);
+            else this._returnFocus();
+        };
+        const lost = () => !page.activeElement || page.activeElement === page.body;
+        if (back.shut && !lost()) { this._waitFocus(null); return; }
+        if (!this.open && lost()) {
+            const field = back.key && [...this.root?.querySelectorAll?.("[data-fields] [data-field]") ?? []].find((node) => node.getAttribute("data-field") === back.key);
+            const node = field || this.root?.querySelector?.(".sf-view-head-filter, .sf-view-head-filter-icon");
+            // A drawn sf-button carries its data attributes on the button inside.
+            const button = node?.matches?.("button") ? node : node?.querySelector?.("button");
+            if (button?.getClientRects().length) {
+                button.focus({preventScroll: true});
+                back.shut = lost();
+                if (!back.shut) this._waitFocus(null);
+                else this._watchShut(back);
+                return;
+            }
+        }
+        back.waits = true;
+        globalThis.setTimeout(again, 50);
+    }
+
+    // A drawn button lets go of its host's inert or disabled with a render of its own,
+    // after the head's last one. It is waited for until the person goes on.
+    _watchShut(back) {
+        const page = globalThis.document;
+        if (back.stop || typeof globalThis.MutationObserver !== "function") return;
+        const watch = new globalThis.MutationObserver(() => this._returnFocus());
+        const end = () => this._waitFocus(null);
+        back.stop = () => {
+            watch.disconnect();
+            for (const type of ["focusin", "pointerdown"]) page.removeEventListener(type, end, true);
+        };
+        for (const type of ["focusin", "pointerdown"]) page.addEventListener(type, end, true);
+        watch.observe(this.root, {attributes: true, attributeFilter: ["inert", "disabled"], subtree: true, childList: true});
+    }
+
+    // A key pressed with the focus nowhere is the person reading on, also while a read
+    // hangs. The press that chose is over by now; held down, it only repeats.
+    _waitFocus(back) {
+        const page = globalThis.document;
+        this._focusBack?.stop?.();
+        this._focusBack = back;
+        this._keyEnds ??= (event) => { if (!event.repeat && event.target === page.body) this._waitFocus(null); };
+        page?.[back ? "addEventListener" : "removeEventListener"]?.("keydown", this._keyEnds, true);
+    }
+
     _closeAll() {
         this.open = null;
         for (const popover of this.root?.querySelectorAll("sf-popover") ?? []) {
@@ -1665,6 +1808,7 @@ export class ListHead {
         open.body.className = "sf-view-head-panel";
         open.body.setAttribute("data-kind", kind);
         open.body.innerHTML = this._panel(kind);
+        this.view._nameControls?.(open.body, "head");
         this._fitLists(open.body);
         // A window that asks for a name takes the typing at once (VL-48:
         // «Сохранить представление» drew its name field without the focus,
@@ -1746,7 +1890,7 @@ export class ListHead {
                     id === this.defaultFilterId ? `<sf-icon icon="push_pin" size="${size}" data-sf-icon-scale="ladder" aria-label="${esc(this.text("headDefaultMark"))}" title="${esc(this.text("headDefaultMark"))}"></sf-icon>` : "",
                     item.shared || item.kind === "shared" ? `<sf-icon icon="group" size="${size}" data-sf-icon-scale="ladder" aria-label="${esc(this.text("headSharedMark"))}" title="${esc(item.owner_name ? `${this.text("headSharedMark")}: ${item.owner_name}` : this.text("headSharedMark"))}"></sf-icon>` : "",
                 ].join("");
-                return `<div class="sf-view-head-saved"><sf-radio data-saved="${esc(id)}" size="${size}" name="sf-view-head-saved" value="${esc(id)}" label="${esc(label)}"${id === open ? " checked" : ""}></sf-radio><span class="sf-view-head-saved-end">${marks}`
+                return `<div class="sf-view-head-saved"><sf-radio data-saved="${esc(id)}" size="${size}" name="${this.view.instanceId}-saved" value="${esc(id)}" label="${esc(label)}"${id === open ? " checked" : ""}></sf-radio><span class="sf-view-head-saved-end">${marks}`
                     + `<sf-button-icon data-saved-menu="${esc(id)}" size="${size}" icon="more_horiz" appearance="ghost" scheme="on-surface" aria-haspopup="menu" aria-label="${esc(this.text("headFilterActions").replace("{name}", item.name ?? id))}"></sf-button-icon></span></div>`;
             }).join("")}</div>${plus}`;
         }
@@ -2082,7 +2226,7 @@ export class ListHead {
         if (answer.action === "apply" && answer.value && typeof answer.value === "object" && this._active(key, answer.value)) filters[key] = copy(answer.value);
         else delete filters[key];
         if (same(filters, this.filters)) return answer;
-        this._query({filters});
+        this._queryFrom(key, {filters});
         return answer;
     }
 
@@ -2139,6 +2283,7 @@ export class ListHead {
                 <sf-button data-act="value-apply" size=${size} text=${this.text("headApply")}></sf-button>
                 <sf-button data-act="value-reset" size=${size} appearance="outline" scheme="on-surface" text=${this.text("headReset")}></sf-button>
             </div>`, body);
+        this.view._nameControls?.(body, "head");
     }
 
     // ---------- the menus ----------
@@ -2167,8 +2312,11 @@ export class ListHead {
 
     async _menu(anchor, label, entries) {
         const button = anchor?.querySelector?.("button") ?? anchor;
+        const turn = this._listTurns;
+        this._menuOpened = true;
         const choice = await menuOpen({anchor: button, label, entries, size: this.size});
-        return choice?.id ?? null;
+        this._menuOpened = false;
+        return turn === this._listTurns ? choice?.id ?? null : null;
     }
 
     // ---------- events ----------
@@ -2209,7 +2357,7 @@ export class ListHead {
             const key = unchoose.getAttribute("data-unchoose");
             const filters = {...this.filters};
             delete filters[key];
-            this._query({filters_chosen: this.allChosen.filter((name) => name !== key), filters});
+            this._queryFrom("", {filters_chosen: this.allChosen.filter((name) => name !== key), filters});
             return;
         }
         if (target.closest("[data-clear]")) {
@@ -2221,7 +2369,7 @@ export class ListHead {
             const strays = Array.isArray(asked) && this.fields.length > 0 && asked.some((key) => !this.field(String(key)));
             // V-R54-2: one reset path -- clearing the conditions leaves the
             // saved filter too (the table's «Сбросить фильтры» does the same).
-            this._query({filters, saved_filter: null, ...(strays ? {filters_chosen: this.chosen} : {})});
+            this._queryFrom("", {filters, saved_filter: null, ...(strays ? {filters_chosen: this.chosen} : {})});
             return;
         }
         const field = target.closest("[data-field]");
@@ -2396,17 +2544,20 @@ export class ListHead {
         const opened = this.lookOf(view);
         if (!opened) return false;
         const now = openedLook(view);
-        if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields))) return false;
-        this.view._sayMoved(intent, {key: view.key});
+        if (!quietlyMoved(opened, view, now.kind !== opened.kind || !same(now.fields, opened.fields)
+            || (opened.order !== undefined && !same(now.order, opened.order)), now.print)) return false;
+        this.view._sayMoved(intent, {key: view.key}, view);
         return true;
     }
 
     // After a conflict the settings changed here still wait for «Сохранить»,
     // so it can be pressed again.
+    // Not once the view was left or reset meanwhile (_dropPending).
     _keepPending(pending, view, writing) {
+        const drops = this._drops;
         Promise.resolve(writing).then((answer) => {
             if (answer?.answer !== "conflict") return;
-            if (pending && !this._settings && String(this.currentView?.key) === String(view.key)) this._settings = pending;
+            if (pending && drops === this._drops && !this._settings && String(this.currentView?.key) === String(view.key)) this._settings = pending;
             this.render();
         });
     }
@@ -2502,6 +2653,14 @@ export class ListHead {
         this._query({search: ""});
     }
 
+    // The search typed for the list before does not wait for the next one.
+    _leaveSearch(text) {
+        clearTimeout(this._searchTimer);
+        this._searchTimer = null;
+        const search = this.root?.querySelector("[data-search]");
+        if (search) search.value = text;
+    }
+
     _onSearchReset(event) {
         if (!event.target?.closest?.("[data-search]")) return;
         clearTimeout(this._searchTimer);
@@ -2520,6 +2679,7 @@ export class ListHead {
             this.tab.filter = id;
             const target = body.querySelector("[data-tab-body]");
             if (target) target.innerHTML = this._panel(`filter:${id}`);
+            if (target) this.view._nameControls?.(target, "head");
             if (target) this._fitLists(target);
         }
     }
@@ -2615,6 +2775,7 @@ export class ListHead {
         const had = Boolean(this._settings || this._baseline);
         this._settings = null;
         this._baseline = null;
+        this._drops = (this._drops ?? 0) + 1;
         this.view.table?.clearPendingView?.();
         for (const [kind, entry] of Object.entries(baseline)) {
             for (const [key, value] of Object.entries(entry)) {
@@ -2658,6 +2819,18 @@ export class ListHead {
         this.raise("settings.save", {layer, view, type: this.kind, patch, ...(config?.revision != null ? {base_revision: config.revision} : {})});
     }
 
+    // The menu of a saved filter closed without a choice, and the panel was drawn
+    // anew under it: the focus goes to the same filter's «⋯» that stands now,
+    // unless the person is somewhere already.
+    _returnToSaved(id, body) {
+        requestAnimationFrame(() => {
+            const active = document.activeElement;
+            if (active && active !== document.body && active !== document.documentElement) return;
+            const again = [...body.querySelectorAll("[data-saved-menu]")].find((node) => node.getAttribute("data-saved-menu") === String(id));
+            (again?.querySelector?.("button") ?? again)?.focus?.();
+        });
+    }
+
     _onPanelClick(event, body) {
         const target = event.target;
         if (!target?.closest) return;
@@ -2672,6 +2845,7 @@ export class ListHead {
             // умолчанию»). A rename opens its own window.
             this._menu(menu, this.text("headFilterActions").replace("{name}", item.name ?? item.id), this._savedMenu(item))
                 .then((id) => {
+                    if (!id && !menu.isConnected) this._returnToSaved(item.id, body);
                     if (id) this._savedAction(id, item);
                     if (id && id !== "rename" && !this.open) {
                         this.tab.filter = "saved";
@@ -2718,7 +2892,7 @@ export class ListHead {
             keys.push(...this.allChosen.filter((key) => !this.field(key)));
             const filters = Object.fromEntries(Object.entries(this.filters).filter(([key]) => keys.includes(key) || !this.field(key)));
             this._closeOpen();
-            this._query({filters_chosen: keys, filters});
+            this._queryFrom("", {filters_chosen: keys, filters});
             return;
         }
         case "value-reset": {
@@ -2726,7 +2900,7 @@ export class ListHead {
             const filters = {...this.filters};
             delete filters[key];
             this._closeOpen();
-            this._query({filters});
+            this._queryFrom(key, {filters});
             return;
         }
         case "value-apply": {
@@ -2735,7 +2909,7 @@ export class ListHead {
             if (conditionActive(this.temp)) filters[key] = copy(this.temp);
             else delete filters[key];
             this._closeOpen();
-            this._query({filters});
+            this._queryFrom(key, {filters});
             return;
         }
         case "filter-save": {
@@ -2811,11 +2985,20 @@ export class ListHead {
     _resetView() {
         const view = this.currentView;
         if (!view) return;
+        const place = this.placeChanges;
+        const look = this.lookChanged;
         // R19 (VL-115): nothing was written before «Сохранить», so the reset
         // writes nothing either; the saved state is drawn again.
         if (this._dropPending()) this.render();
         // Drawn again, it is opened anew, with what the list holds now.
         if (this.lookOf(view)) this.view._openedLook = openedLook(view);
+        // The order and the page size are kept for the person's next visit as
+        // they are pressed; so are the ones brought back.
+        if (place.sort) this.view._keepPreference?.({sort: place.sort});
+        if (place.per_page) this.view._keepPreference?.({pageSize: place.per_page});
+        // Nothing else was changed: the conditions are not the view's (C414)
+        // and stay as they are.
+        if (!look && Object.keys(place).length) return this._query({...place, page: 1});
         const filters = copy(view.query?.filters ?? view.filters ?? {});
         // R6: a view that keeps no filter fields of its own leaves the
         // person's fields as they are (they were never its change, VS-8): the
@@ -2823,7 +3006,7 @@ export class ListHead {
         const fields = Array.isArray(view.settings?.filter_fields) ? view.settings.filter_fields.map(String) : [...new Set([...this.chosen, ...Object.keys(filters)])];
         const layout = this.viewKind(view);
         if (typeof layout === "string" && layout !== this.kind && this.kinds.includes(layout)) this._setKind(layout);
-        this._query({filters, filters_chosen: fields});
+        this._query({filters, filters_chosen: fields, ...place});
     }
 
     // C440 (VL-119): the name a new set is offered -- its conditions in

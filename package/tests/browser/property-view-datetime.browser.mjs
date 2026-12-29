@@ -13,7 +13,7 @@
 // - the stored value shows: «15.11.2026 10:30», and «09:30» for a time;
 // - an untouched datetime is not written;
 // - a new value typed whole is ISO 8601 with the time; a text that is not a
-//   whole value writes nothing;
+//   whole value holds the save and is marked at its field;
 // - a changed time keeps the record's zone; a time of day brought back to
 //   what it held writes nothing; clearing writes null; a time of day is written as hh:mm.
 import {resolve, join} from 'node:path';
@@ -179,13 +179,16 @@ try {
   results.written = written;
   if (written.values.length !== 1 || written.values[0].ends !== '2026-11-20T09:30:00' || 'starts' in written.values[0]) note({case: 'a new day and time', got: written});
 
-  // A day alone is not a whole value: nothing is written for it.
+  // A day alone is not a whole value: the save is held (since 1.43.0), with the text
+  // there and the field marked wrong, and nothing is written.
   await make('1');
   await typeInto(input('ends'), '20.11.2026');
   await page.evaluate(() => document.getElementById('view').changeField({key: 'title'}, 'Совещание'));
   const partial = await saves();
+  partial.field = await page.evaluate((selector) => { const one = document.querySelector(selector); return {text: one.value, wrong: one.getAttribute('aria-invalid')}; }, input('ends'));
   results.partial = partial;
-  if (partial.values.length !== 1 || 'ends' in partial.values[0]) note({case: 'a day without a time writes nothing', got: partial});
+  if (partial.values.length || partial.answer !== 'refused' || partial.reason !== 'input_invalid') note({case: 'a day without a time holds the save', got: partial});
+  if (!partial.field.text.startsWith('20.11.2026') || partial.field.wrong !== 'true') note({case: 'the field keeps the day and is marked wrong', got: partial});
 
   // A changed time keeps the record's zone.
   await make('1');

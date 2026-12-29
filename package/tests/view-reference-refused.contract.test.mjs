@@ -57,6 +57,9 @@ for (const [name, answer] of [
   ['unavailable', () => ({answer: 'unavailable', reason: 'down'})],
   ['a rejected call', () => { throw new Error('No connection'); }],
   ['no answer', () => undefined],
+  // No words of the port (record.open answers applied, refused or unavailable): no answer.
+  ['accepted', () => ({answer: 'accepted'})],
+  ['opened', () => ({answer: 'opened'})],
 ]) {
   test(`${name}: the address is followed, as before`, async () => {
     const {went, link} = await viewOf(answer);

@@ -405,16 +405,32 @@ payload}`, стандарт §4.9), или из `capabilities` рядом с о�
   новой правкой. Пустой `column_settings` значит «личного слоя нет». Копия в
   браузере видна только до первого ответа; потом `columnSettings` и `widths`
   под `preferences-key` не читаются и не пишутся, но и не стираются. Хост без
-  `column_settings` — как раньше: колонки помнит браузер, одни на список.
+  `column_settings` — как раньше: колонки помнит браузер, одни на список; то же
+  после смены `port-owner`, `port-record` или `port-group` на список такого
+  хоста (с 1.56.3). Если колонки не сохранились, а хост не прислал своих слов,
+  человек видит «Столбцы не сохранены.» (с 1.56.3). Если другой вид выбран,
+  пока правка колонок ждёт предыдущего сохранения, список показывает обычную
+  загрузку, пока хост не ответит или связь не оборвётся (с 1.56.3). Хост может
+  ответить на `settings.save_personal` одним `applied`, без данных. Перед следующей
+  правкой колонок вид тогда один раз читает список (`query.change`, `reason`
+  `settings-late`) и берёт из ответа только `column_settings`: страница не меняется.
+  Там колонки последнего сохранения — правка уходит с названной ревизией; другие —
+  это чужая правка, человек видит конфликт. Хост, который отвечает
+  с `column_settings`, лишнего запроса не получает. Если это чтение не удалось, правка
+  уходит с известной виду ревизией, как прежде (с 1.56.3).
 - Действия записи берутся только из `record.actions`. Для изменения
   передаётся ревизия записи; пакет выбранных записей передаёт все ревизии.
   Действие под фильтром требует подтверждённого `total` и применённых фильтров.
 - Массовое действие над выбранными записями (`sf-pagination-apply` из панели
   пагинации, прежнее имя `sf-action-apply`) всегда идёт в `bulk.apply_selected`, даже если выбрана одна
   запись, и может иметь свой id (`bulk_delete`), которого нет в `actions`
-  записи: право на пакет проверяет хост. Вид только проверяет, что каждая
-  выбранная запись есть в текущей выдаче, и прикладывает её ревизию;
-  отсутствующая запись отклоняется на месте. Действие строки
+  записи: право на пакет проверяет хост. Уходят все отмеченные записи, и с других
+  страниц (с 1.56.8), каждая с ревизией, которую браузер видел последней. Если запись
+  с тех пор изменили, хост отвечает `conflict` со списком `conflicts`. Когда хост в
+  ответе `applied` присылает `data.records`, вид берёт новые ревизии и для строк других
+  страниц; без них второе действие над теми же отметками может встретить `conflict`,
+  пока их страница не прочитана снова. Запись, которую браузер не видел,
+  отклоняется на месте. Действие строки
   (`sf-table-action-intent`) по-прежнему должно быть в `actions` записи и
   идёт в `record.mutate` или `record.open`.
 
@@ -461,12 +477,16 @@ SIMAI Framework `sf-bulk-actions` (решение C295; пара ui-b654460cad2a
 | Человек делает | Хост получает |
 |:---|:---|
 | нажал действие при отмеченных строках | `bulk.apply_selected` {`action_id`, `record_ids`, `revisions`} |
-| «Выбрать все N», затем действие | `bulk.apply_under_filter` {`action_id`, `filters`, `confirmed_total`} (оценку «~N» вид сначала уточняет через `query.count`) |
+| «Выбрать все N», затем действие | `bulk.apply_under_filter` {`action_id`, `filters`, `confirmed_total`; с порта 1.20.0 ещё `search`} (оценку «~N» вид сначала уточняет через `query.count`; хосту на более раннем порте под поиском действие не предлагается) |
 | крестик или Escape в списке или в полосе | ничего: вид снимает отметки сам |
 
 Ответ хоста вид показывает в самой полосе:
 
-- `applied` — «Готово 2 из 2» для экранного диктора, полоса уходит;
+- `applied` без `message` — «Готово: 2», число отмеченных записей;
+- `applied` с непустым `message` — полоса об итоге молчит, на экране и для
+  экранного диктора (с 1.56.4): человек читает только слова хоста. Их говорит
+  страница по событию `sf-view-answer`, а при `message_status: "warning"` — сам
+  вид. Отметки ведут себя как без `message`;
 - `refused`, `conflict` или `unavailable` — «Готово 0 из 2 · 2 не удалось»,
   «Подробнее» (список строк с причиной: слова хоста, а для строк из
   `conflicts` — «Данные успели изменить…») и «Повторить для 2»; строки
@@ -484,7 +504,11 @@ SIMAI Framework `sf-bulk-actions` (решение C295; пара ui-b654460cad2a
 События вида не меняются: `sf-view-answer` по-прежнему несёт каждый ответ,
 `sf-data-view-deleted` — после применённого удаления. Слова и действия — те же
 настройки строки страниц (`actions`, `selected-label`, `actions-region-label`)
-или `bulkActions`; значок действия берётся из `bulkActions`. Опасное действие
+или `bulkActions`; значок действия берётся из `bulkActions`. Слово
+`selected-label` («Отмечено:») говорит, сколько строк отмечено; когда выбраны все
+по запросу, полоса пишет своё: «Выбраны все 22». Действие оставляет отметки
+(C441), кроме строк, которых после него в списке больше нет: архив всех
+закрывает полосу. Опасное действие
 (`delete`, `remove`, `destroy`, `trash`) — последнее в «⋯», красное; вопрос
 перед ним задаёт хост (`confirm_required`), как и раньше.
 
@@ -597,7 +621,9 @@ SIMAI Framework `sf-bulk-actions` (решение C295; пара ui-b654460cad2a
   «Вид» и «Поля» сразу становится своим. Новое представление —
   пункт «+» в списке представлений («Для всех» в нём тоже только при
   `shared-saved-views`). Изменение в «Вид» видно сразу и ждёт
-  «Сохранить»; «Сбросить изменения» возвращает сохранённое и ничего не
+  «Сохранить»; порядок строк и число записей на странице — тоже изменения
+  вида, условия и поиск — нет (с 1.56.3); открытие другого вида, откуда бы ни
+  открыли, их убирает; «Сбросить изменения» возвращает сохранённое и ничего не
   пишет (VL-115). Открыта зона или нет —
   хранится за человеком под `preferences-key` (`SF.Preferences`, как размер
   страницы). Вид значка — `appearance="toggle"` SIMAI Framework, где он есть
@@ -820,7 +846,9 @@ current stays 1.15.0 until the pinned pair carries 1.16.0. Two things, both addi
 - **Levels of saved views.** `saved_views[].level` is `system`, `shared` or
   `personal`; the list head's views menu groups them so. `package`, the 1.15.0 name
   of `system`, is read as `system` until 2027-01-01. A system view is never written:
-  its change is saved as a new view.
+  its change is saved as a new view. A view that is written over goes back with
+  what the host sent of it and the screen does not show: `roles`, the other fields of
+  `layout` and of `query`.
 - **The person's layer.** A host that announces `personal-preferences` (a signed-in
   person) sends `data.preferences` `{revision, page_size?, view_zone?, view?}` with
   its first answer. The view takes the page size from it (asking once more if the
@@ -911,8 +939,9 @@ filter fields: opening a view puts its `settings.filter_fields` on the head row
 `filters_chosen`, and the default view's fields are on the row from the first
 answer. A view that keeps none starts with the fields its conditions name, never
 the fields the person had on the view they left. Adding or removing a field of a
-view that keeps its fields (a system or shared one; a personal view saves at
-once) marks it changed («Изменено»), as a changed condition does.
+view that keeps its fields marks it changed («Изменено») and waits for «Сохранить»;
+so does another kind. A personal view does the same (from 1.56.3; it was never marked,
+and nothing saved it).
 
 ## Back and Forward: the list as it was left (from 1.51.0)
 

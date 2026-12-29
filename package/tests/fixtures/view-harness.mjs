@@ -12,6 +12,7 @@ import * as cardsWiring from '../../src/smart/view/js/cards.js';
 import * as calendarAdapter from '../../src/smart/view/js/calendar.js';
 import {answerActions, settingSetters} from '../../src/smart/view-table/js/manifest-actions.js';
 import {warnOfAnswer} from '../../src/smart/view-common/answer-warning.js';
+import {isDestructiveAction, orderActions} from '../../src/smart/pagination/js/actions.js';
 
 // What index.js imports since it is made from its component.json (standard
 // 1.3.8): the manifest, its aliases and words, and a stand-in for the core's
@@ -20,9 +21,9 @@ import {warnOfAnswer} from '../../src/smart/view-common/answer-warning.js';
 const json = (path) => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../..', path), 'utf8'));
 // The list head's plain functions, its one import left out (the menu it opens).
 const headSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/smart/view/js/head.js'), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
-const {conditionActive, openedLook, openedSet, sameFilters, sameSet} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
+const {conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 const manifestImports = {
-  conditionActive, openedLook, openedSet, sameFilters, sameSet,
+  conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint,
   manifest: json('src/smart/view/component.json'),
   aliases: json('src/smart/view/aliases.json'),
   en: json('src/smart/view/lang/en.json'),
@@ -33,6 +34,8 @@ const manifestImports = {
   paginationEn: json('src/smart/pagination/lang/en.json'),
   paginationRu: json('src/smart/pagination/lang/ru.json'),
   answerActions,
+  isDestructiveAction,
+  orderActions,
   warnOfAnswer,
   settingSetters,
   installAliases: () => ({uninstall() {}}),
@@ -133,7 +136,7 @@ vm.runInNewContext(source, {
   customElements: {get: (name) => elements.get(name), define: (name, value) => elements.set(name, value)},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
   Option: class { constructor(label, value) { this.label = label; this.value = value; } },
-  AbortController, WeakSet, Promise, Set, Map,
+  AbortController, WeakSet, Promise, Set, Map, setTimeout, clearTimeout,
   // The import lines are stripped above, so anything the element imports has to
   // be supplied here. `pageText` resolves a word against the page language; the
   // English table is what this fake answers with, which is enough for a test

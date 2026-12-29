@@ -58,7 +58,7 @@ const scopeOf = (more) => new Proxy({...supplied, ...more}, {
 /** What `name` is in the source file at `path`, its imports being the stand-ins and `more`. */
 export function fromSource(path, name, more = {}) {
   const body = readFileSync(resolve(root, path), 'utf8').replace(/^import [\s\S]*?;\n/gmu, '')
-    .replace(/^export default [\s\S]*?;$/gmu, '').replace(/^export \{[^}]*\};$/gmu, '').replace(/^export (?=(async )?(function|const|class))/gmu, '');
+    .replace(/^export default [\s\S]*?;$/gmu, '').replace(/^export \{[^}]*\}[^;]*;$/gmu, '').replace(/^export (?=(async )?(function|const|class))/gmu, '');
   return new Function('scope', `with (scope) { ${body}\n return ${name}; }`)(scopeOf(more));
 }
 

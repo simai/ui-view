@@ -27,9 +27,9 @@ test('the window asks for the defaults and keeps no state of its opening', () =>
 test('the view clears the browser and the host, and takes the columns anew', () => {
   const reset = body(view, '    async resetColumnSettings() {');
   assert.ok(reset.indexOf('forgetColumnSettings') < reset.indexOf('saveColumnSettings({}'));
-  assert.match(reset, /if \(answer\?\.answer === "conflict"\) answer = await this\.saveColumnSettings\(\{\}, \{\}\);/u);
+  assert.match(reset, /if \(answer\?\.answer === "conflict"\) \{\n\s+if \(scope === this\._columnScope\) answer = await this\.saveColumnSettings\(this\.table\?\.getColumnSettings\?\.\(\) \?\? \{\}, \{\}\);/u);
   assert.match(reset, /!Array\.isArray\(answer\.data\?\.columns\)\) this\.refresh\("settings-reset"\)/u);
-  // The filter window's own «Сбросить» stays the layer alone.
+  // Without a reason, a page's own requestColumnSettingsReset(): the layer alone.
   assert.match(view, /event\.detail\?\.reason === "columns" \? this\.resetColumnSettings\(\) : this\.saveColumnSettings\(\{\}, \{\}\)/u);
 });
 

@@ -41,7 +41,7 @@ test('1.18.0 is accepted in the code, x-port.supports and the manifest; nothing 
   const versions = JSON.parse(list[1]);
   // 1.19.0 joined with sf-view 1.56.0 (view-dataview-1-19).
   assert.ok(versions.includes('1.18.0'));
-  assert.deepEqual(versions, Array.from({length: 20}, (_, minor) => `1.${minor}.0`));
+  assert.deepEqual(versions, Array.from({length: 21}, (_, minor) => `1.${minor}.0`));
   const component = json('src/smart/view/component.json');
   const manifest = json('src/smart/view/smart.manifest.json');
   assert.deepEqual(component['x-port'].supports, versions);

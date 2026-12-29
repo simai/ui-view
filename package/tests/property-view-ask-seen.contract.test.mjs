@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {FieldAsking} from '../src/smart/view-common/field-validity.js';
-import {cardClass} from './fixtures/class-harness.mjs';
+import {cardClass, drawn, fromSource, handlers} from './fixtures/class-harness.mjs';
 
 // «Сохранить изменения?» of the record card is asked where it is seen, and
 // before the view is arranged (sf-view-properties 1.47.1). The real card's
@@ -17,11 +17,11 @@ const record = (values = {}, revision = '1') => ({revision, actions: ['record.ed
   {key: 't', groups: [{key: 'h', fields: [{key: 'city', value: ''}]}]}]});
 const applied = {answer: 'applied', record_id: 'r1', revision: '2', record: record({name: 'A'}, '2')};
 
-function card({layout = 'tabs', feed = false, mode = 'auto'} = {}) {
+function card({layout = 'tabs', feed = false, mode = 'auto', profiles = [], arranges = true} = {}) {
   const one = new Card();
   Object.assign(one, {waiting: [], sent: [], entered: 0});
-  Object.defineProperties(one, {sectionsLayout: {get: () => layout}, sectionsFeed: {get: () => feed}, canConfigureView: {get: () => true},
-    viewProfiles: {get: () => []}});
+  Object.defineProperties(one, {sectionsLayout: {get: () => layout}, sectionsFeed: {get: () => feed}, canConfigureView: {get: () => arranges},
+    viewProfiles: {get: () => profiles}});
   one._layerRevision = () => '1';
   one._layerCopy = () => ({});
   one._focusAfterRender = () => {};
@@ -202,4 +202,276 @@ test('the version: sf-view-properties 1.47.1 (patch), journalled', () => {
   const component = JSON.parse(readFileSync(new URL('../src/smart/view-properties/component.json', import.meta.url), 'utf8'));
   assert.equal(component['x-history'].find((one) => one.version === '1.47.1')?.kind, 'patch');
   assert.ok(component['x-registry'].compatibility.migrations.some((one) => one.from === '1.47.0' && one.to === '1.47.1'));
+});
+
+// A card open all at once (sf-view-properties 1.47.5): its own foot stood before the foot of the
+// arranging, which then had neither of its two ways out, and the menu is hidden meanwhile.
+const TEMPLATE = 'src/smart/view-properties/js/templates/default.js';
+const [renderGroup, renderActions] = ['renderGroup', 'renderActions'].map((name) => fromSource(TEMPLATE, name));
+const look = (one, mode) => {
+  const context = {configuring: one.configuring, leaveAsk: one.leaveAsk, canConfigureView: true, openAll: one.openAll, mode, mayEdit: true, editing: one.editing, changed: one.changed, errors: new Map(),
+    hasHostSlot: () => false, visible: (list) => list ?? [], entryError: () => null, canChangeVisibility: () => true, fieldChoices: () => [], groupAt: () => 0, groupCount: 1,
+    word: (key) => key, saveText: 'save', createText: 'create', component: one};
+  const section = {key: 's', groups: [{key: 'g', fields: []}]};
+  return {foot: Array.from(drawn(renderActions(context)).matchAll(/data-action="?([a-z-]+)/gu), ([, name]) => name),
+    typing: /sf-property-view-group--editing/u.test(drawn(renderGroup(context, section, section.groups[0]))),
+    menu: one.panelMenuItems.some(({id}) => id === 'configure')};
+};
+const ARRANGED = {foot: ['done-configuring', 'cancel-configuring'], typing: false, menu: false};
+for (const mode of ['edit', 'create']) for (const leave of ['commitConfiguringView', 'cancelConfiguringView']) {
+  const open = {foot: [mode === 'create' ? 'create' : 'save', 'cancel'], typing: true, menu: true};
+  test(`${mode}: open all at once, arranged and left by ${leave}, the entry saved, dropped or none`, async () => {
+    for (const answer of [null, 'save', 'discard']) {
+      const one = card({mode});
+      if (answer) type(one);
+      assert.deepEqual(look(one, mode), open, 'before');
+      assert.equal(one.startConfiguringView(), !answer);
+      if (answer) {
+        assert.deepEqual(look(one, mode).foot, ['leave-stay', 'leave-save', 'leave-cancel'], 'the question alone');
+        assert.deepEqual(Object.fromEntries(one.changed), {name: 'A'});
+        one.answerLeave(answer);
+        await settle();
+        if (answer === 'save') { one.waiting[0](applied); await settle(); }
+      }
+      // A record just made is read: its groups are open one at a time.
+      const made = mode === 'create' && answer === 'save';
+      assert.deepEqual(look(one, one.mode), ARRANGED, `${answer}: arranged`);
+      await one[leave]();
+      assert.deepEqual([one.configuring, one.openAll, one.changed.size, one.sent.length], [false, !made, 0, answer === 'save' ? 1 : 0], `${answer}`);
+      assert.deepEqual(look(one, one.mode), made ? {foot: [], typing: false, menu: true} : open, `${answer}: after`);
+    }
+  });
+
+  test(`${mode}: a reason typed alone and a file that arrives while arranged are kept, ${leave}`, async () => {
+    const one = card({mode, profiles: [{id: 'a'}, {id: 'b'}]});
+    Object.assign(one, {reasonOpen: true, reasonText: 'Asked by the client'});
+    assert.equal(one.startConfiguringView(), true);
+    type(one, 'late');
+    const chosen = one.selectViewProfile('b');
+    one.waiting[0]({answer: 'applied', record: record()});
+    await chosen;
+    await one[leave]();
+    assert.deepEqual([one.reasonOpen, one.reasonText, Object.fromEntries(one.changed)], [true, 'Asked by the client', {name: 'late'}]);
+    // Dropped by the person, the reason goes with the entries.
+    one.startConfiguringView();
+    await one.answerLeave('discard');
+    assert.deepEqual([one.configuring, one.reasonText, one.changed.size], [true, '', 0]);
+  });
+}
+
+// A reason typed with no field changed (1.47.8): nothing to save and nothing asked; it stands in the next edit of
+// this record, until that is saved or cancelled.
+const WHY = 'Asked by the client';
+const reasoned = (form) => {
+  const one = card();
+  one.hostPort.capabilities = ['change-reason'];
+  one.formDraws = () => true;
+  if (form === 'all') { one.cancelEdit(); one.chooseMenuItem('edit-all'); } else one.editGroup('s', 'g');
+  one.openReason();
+  one.setReason(WHY);
+  return one;
+};
+const reopen = (one, form) => { if (form === 'all') one.chooseMenuItem('edit-all'); else one.editGroup(form === 'other' ? 't' : 's', form === 'other' ? 'h' : 'g'); };
+const reasonOf = (one) => [one.reasonOpen, one.reasonText, ...(one.formEdit ? [Object.entries(one.formEdit.value).find(([, value]) => value === WHY) ? 'in the form' : 'not in the form'] : [])];
+for (const form of ['group', 'all']) for (const next of ['group', 'other', 'all']) {
+  const there = next === 'all' ? [true, WHY] : [true, WHY, 'in the form'];
+  test(`${form}, then ${next}: a reason typed alone is not asked about and stands in the next edit`, async () => {
+    const one = reasoned(form);
+    assert.equal(one.chooseMenuItem('configure'), true, 'arranged at once');
+    assert.deepEqual([one.leaveAsk ?? null, one.sent.length, one.conflict ?? null], [null, 0, null]);
+    await one.commitConfiguringView();
+    reopen(one, next);
+    assert.deepEqual(reasonOf(one), there);
+    // Sent with a change, once.
+    type(one);
+    if (next === 'all') one.saveAll(); else one.saveGroup();
+    assert.equal(one.sent[0].reason, WHY);
+    one.waiting[0](applied);
+    await settle();
+    reopen(one, next);
+    assert.equal(one.reasonText, '', 'gone with the save');
+  });
+}
+
+test('a reason typed alone goes on to another group, and through «Сохранить» with nothing changed', () => {
+  const one = reasoned('group');
+  one.editGroup('t', 'h');
+  assert.deepEqual([one.switchAsk ?? null, one.editing.group, ...reasonOf(one)], [null, 'h', true, WHY, 'in the form']);
+  one.saveGroup();
+  assert.deepEqual([one.editing, one.sent.length, one.reasonText], [null, 0, '']);
+  // A value edited in its own window has no place for the reason, and does not send it.
+  Object.defineProperty(one, 'quickEdit', {get: () => true});
+  one.startQuick('s', 'g', 'name');
+  type(one);
+  one.saveGroup();
+  assert.equal('reason' in one.sent[0], false);
+  one.endQuick();
+  one.editGroup('s', 'g');
+  assert.equal(one.reasonText, WHY);
+});
+
+test('a reason typed alone is gone after «Отменить», for another record and once the card is closed', async () => {
+  for (const [name, leave] of Object.entries({
+    cancel: (one) => { one.startConfiguringView(); one.stopConfiguringView(); one.editGroup('s', 'g'); one.cancelEdit(); },
+    dropped: async (one) => { type(one); one.startConfiguringView(); await one.answerLeave('discard'); one.stopConfiguringView(); },
+    record: (one) => { one.startConfiguringView(); one.stopConfiguringView(); one.load('record-id-changed'); one.record = record(); },
+    closed: (one) => {
+      one.startConfiguringView(); one.stopConfiguringView();
+      Object.defineProperties(one, {panel: {get: () => true}, panelOpen: {get: () => false}});
+      one.syncPanelOpen();
+    },
+  })) {
+    const one = reasoned('group');
+    await leave(one);
+    one.editGroup('s', 'g');
+    assert.deepEqual(reasonOf(one), [false, '', 'not in the form'], name);
+  }
+});
+
+// Another view chosen by a person who may choose among the views and not arrange them (1.47.7): the picker above the
+// fields. The answer ended the edit, and what was entered went without a word.
+const VIEWS = [{id: 'a', label: 'A'}, {id: 'b', label: 'B'}, {id: 'c', label: 'C'}];
+const viewed = (id) => ({answer: 'applied', record: {...record(), view: {profiles: VIEWS, profile: id}}});
+const renderViewChooser = fromSource(TEMPLATE, 'renderViewChooser');
+const chooser = (form) => {
+  const one = card({mode: ['edit', 'create'].includes(form) ? form : 'auto', profiles: VIEWS, arranges: false});
+  one.view = {profiles: VIEWS, profile: 'a'};
+  one.focused = [];
+  one._focusAfterRender = (selector) => one.focused.push(selector);
+  // As in the page: the id of a record just made is read at once.
+  one.setAttribute = (name, value) => { const before = one.getAttribute(name); one.attributes.set(name, String(value)); one.attributeChangedCallback(name, before, String(value)); };
+  if (form === 'all') { one.cancelEdit(); one.chooseMenuItem('edit-all'); }
+  return one;
+};
+const choose = (one, id) => {
+  const [press] = handlers(renderViewChooser({canConfigureView: false, viewProfiles: one.viewProfiles, viewProfile: one.viewProfile, component: one}), 'sf-profile-picker-select', '');
+  return press({detail: {id}});
+};
+const intents = (one) => one.sent.map(({intent, profile}) => (intent === 'view.profile' ? `view ${profile}` : intent));
+const WRITE = {group: 'group.save', all: 'record.save', edit: 'record.save', create: 'record.create'};
+for (const form of ['group', 'all', 'edit', 'create']) {
+  test(`${form}: another view chosen over unsaved entries asks first`, async () => {
+    for (const answer of ['stay', 'discard', 'save']) {
+      const one = chooser(form);
+      type(one);
+      choose(one, 'b');
+      assert.deepEqual([one.leaveAsk?.kind, Object.fromEntries(one.changed), intents(one)], ['view', {name: 'A'}, []], 'asked, kept, nothing sent');
+      one.answerLeave(answer);
+      await settle();
+      if (answer === 'stay') {
+        assert.deepEqual([one.leaveAsk, Object.fromEntries(one.changed), intents(one), one.viewProfile], [null, {name: 'A'}, [], 'a']);
+        continue;
+      }
+      if (answer === 'save') {
+        assert.deepEqual(intents(one), [WRITE[form]], 'the save is waited for');
+        one.waiting[0]({...applied, record: {...applied.record, view: {profiles: VIEWS, profile: 'a'}}});
+        await settle();
+      }
+      assert.deepEqual(intents(one), [...(answer === 'save' ? [WRITE[form]] : []), 'view b'], answer);
+      one.waiting.at(-1)(viewed('b'));
+      await settle();
+      assert.deepEqual([one.viewProfile, one.changed.size, one.focused], ['b', 0, ['[data-action="view-profile"]']], answer);
+    }
+  });
+
+  test(`${form}: a save that does not apply keeps the view and the entries`, async () => {
+    for (const end of [{answer: 'refused', message: 'No'}, {answer: 'conflict', message: 'Moved'}, {answer: 'unavailable'}, null,
+      ...(form === 'create' ? [] : [{answer: 'refused', reason: 'confirm_required', confirm: {digest: 'd', summary: 'Sure?'}}])]) {
+      const one = chooser(form);
+      type(one);
+      choose(one, 'b');
+      one.answerLeave('save');
+      await settle();
+      one.waiting[0](end ?? Promise.reject(new TypeError('Failed to fetch')));
+      await settle();
+      assert.deepEqual([Object.fromEntries(one.changed), intents(one), one.viewProfile], [{name: 'A'}, [WRITE[form]], 'a']);
+      assert.ok(one.conflict || one.confirmation, 'and said');
+    }
+  });
+
+  test(`${form}: another view over a save on its way waits for it, the last one chosen`, async () => {
+    for (const end of ['applied', 'refused']) {
+      const one = chooser(form);
+      const clock = Date.now;
+      let now = clock();
+      Date.now = () => now;
+      try {
+        type(one);
+        if (one.openAll) one.saveAll(); else one.saveGroup();
+        for (const id of ['b', 'b', 'c']) { choose(one, id); now += 60000; }
+        assert.deepEqual([one.leaveAsk ?? null, intents(one)], [null, [WRITE[form]]], 'not asked, waited for');
+        one.waiting[0](end === 'applied' ? applied : {answer: end, message: 'No'});
+        await settle();
+        assert.deepEqual([intents(one).slice(1), Object.fromEntries(one.changed)], end === 'applied' ? [['view c'], {}] : [[], {name: 'A'}], end);
+      } finally { Date.now = clock; }
+    }
+  });
+
+  test(`${form}: nothing entered, another view at once; what is entered before it comes stays`, async () => {
+    const one = chooser(form);
+    choose(one, 'a');
+    choose(one, 'none');
+    assert.deepEqual(intents(one), [], 'the same view, a view that is not there');
+    choose(one, 'b');
+    assert.deepEqual([one.leaveAsk ?? null, intents(one)], [null, ['view b']]);
+    type(one, 'later');
+    one.waiting[0](viewed('b'));
+    await settle();
+    assert.deepEqual([one.viewProfile, Object.fromEntries(one.changed), Boolean(one.editing || one.openAll)], ['b', {name: 'later'}, true]);
+  });
+
+  test(`${form}: a view the host does not open leaves the one on screen, what is entered meanwhile too`, async () => {
+    for (const answer of ['refused', 'unavailable']) {
+      const one = chooser(form);
+      choose(one, 'b');
+      type(one, 'later');
+      one.waiting[0]({answer, message: 'No'});
+      await settle();
+      assert.deepEqual([one.viewProfile, Object.fromEntries(one.changed)], ['a', {name: 'later'}], answer);
+    }
+  });
+}
+
+test('a reason typed alone stands in the next edit after another view too', async () => {
+  for (const form of ['group', 'all']) {
+    const one = chooser(form);
+    one.hostPort.capabilities = ['change-reason'];
+    one.openReason();
+    one.setReason(WHY);
+    choose(one, 'b');
+    assert.deepEqual([one.leaveAsk ?? null, intents(one)], [null, ['view b']], form);
+    one.waiting[0](viewed('b'));
+    await settle();
+    if (form === 'group') { assert.equal(one.editing, null); one.editGroup('s', 'g'); }
+    assert.deepEqual([one.viewProfile, one.reasonText], ['b', WHY], form);
+  }
+});
+
+test('the view changed by the page, not by the person: as it was, nothing is asked', async () => {
+  // By its script: the edit of the group ends, the entries with it.
+  const script = chooser('group');
+  script.setReason(WHY);
+  type(script);
+  script.selectViewProfile('b');
+  script.waiting[0](viewed('b'));
+  await settle();
+  assert.deepEqual([script.leaveAsk ?? null, script.viewProfile, script.changed.size, script.editing], [null, 'b', 0, null]);
+  script.editGroup('s', 'g');
+  assert.equal(script.reasonText, '');
+  // By the answer of a read: the entries and the edit stay.
+  const reading = chooser('group');
+  type(reading);
+  reading.hostPort.raise = async () => ({...viewed('b')});
+  await reading.load('requested');
+  assert.deepEqual([reading.leaveAsk ?? null, reading.viewProfile, Object.fromEntries(reading.changed), reading.editing?.group], [null, 'b', {name: 'A'}, 'g']);
+});
+
+test('sf-view-properties 1.47.5 to 1.47.32 are patches, journalled', () => {
+  const of = (name) => JSON.parse(readFileSync(new URL(`../src/smart/view-properties/${name}`, import.meta.url), 'utf8'));
+  const [component, manifest] = [of('component.json'), of('smart.manifest.json')];
+  assert.equal(component.version, manifest.version);
+  for (const [from, to] of [['1.47.4', '1.47.5'], ['1.47.5', '1.47.6'], ['1.47.6', '1.47.7'], ['1.47.7', '1.47.8'], ['1.47.8', '1.47.9'], ['1.47.9', '1.47.10'], ['1.47.10', '1.47.11'], ['1.47.11', '1.47.12'], ['1.47.12', '1.47.13'], ['1.47.13', '1.47.14'], ['1.47.14', '1.47.15'], ['1.47.15', '1.47.16'], ['1.47.16', '1.47.17'], ['1.47.17', '1.47.18'], ['1.47.18', '1.47.19'], ['1.47.19', '1.47.20'], ['1.47.20', '1.47.21'], ['1.47.21', '1.47.22'], ['1.47.22', '1.47.23'], ['1.47.23', '1.47.24'], ['1.47.24', '1.47.25'], ['1.47.25', '1.47.26'], ['1.47.26', '1.47.27'], ['1.47.27', '1.47.28'], ['1.47.28', '1.47.29'], ['1.47.29', '1.47.30'], ['1.47.30', '1.47.31'], ['1.47.31', '1.47.32']]) {
+    assert.equal(component['x-history'].find((one) => one.version === to)?.kind, 'patch');
+    for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === from && one.to === to));
+  }
 });
