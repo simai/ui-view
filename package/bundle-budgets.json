@@ -13,14 +13,15 @@
     "2026-12-23, round/view-1.28.4 (sf-view 1.53.4-1.53.7, pair ui-1528362d8563): view js 69392 -> measured 70637, a set that did not open is not written over (which filter and view the host gave, one guard for every write), «Очистить» after a refused filter and no retry under a refusal; budget 69888 moved to its measured size by the same rule.",
     "2026-12-27, fix/view-new-key (sf-view 1.53.8-1.56.2, pair ui-1528362d8563): view js 70637 -> measured 75268; view 1.29.0 (sf-view 1.56.1) stood at 74194, 46 bytes under the budget, and view 1.29.1 adds 1074: the columns of a saved view are its own (the host's layer with every answer, one save at a time, another tab's change told of) and the key of a new view; budget 74240 moved to its measured size by the same rule.",
     "2026-12-28, fix/view-properties-budget (sf-view-properties 1.47.3-1.47.11, over d5a830f8, pair ui-1528362d8563): view-properties js 70634 -> measured 75222; view 1.29.1 (sf-view-properties 1.47.1) stood at 73631, 609 bytes under the budget, and 1.47.3-1.47.11 add 1494 over 1.47.2 (73728): unsaved entries asked about before another view opens or the view is arranged, a file on its way waited for and kept to its record, refusals in words; the same 22 modules, no new one; budget 74240 moved to its measured size by the same rule.",
-    "2026-12-29, fix/filter-reset 3033b22e (sf-view-table 1.46.20, pair ui-1528362d8563): view-table js 69180 -> measured 74117; the build before it (70e2874b, sf-view-table 1.46.13) stood under the budget, and 1.46.14-1.46.20 add some 1500 by estimate: the widths of the columns (a declared column counts at the width it is drawn at), the filter of a column (its window and its reset), another list put under the same view; no module in two bundles; budget 72704 moved to its measured size by the same rule."
+    "2026-12-29, fix/filter-reset 3033b22e (sf-view-table 1.46.20, pair ui-1528362d8563): view-table js 69180 -> measured 74117; the build before it (70e2874b, sf-view-table 1.46.13) stood under the budget, and 1.46.14-1.46.20 add some 1500 by estimate: the widths of the columns (a declared column counts at the width it is drawn at), the filter of a column (its window and its reset), another list put under the same view; no module in two bundles; budget 72704 moved to its measured size by the same rule.",
+    "2026-12-29, fix/view-after-positions 94126bf3 (sf-view 1.57.9-1.57.13, pair ui-1528362d8563): view js 75268 -> measured 79141, 37 over the budget; sf-view 1.57.8 (3033b22e) stood at 78755 and the five versions add 386. 1.57.9 and 1.57.10 add 63 (measured together on 6a3dbe4b; the focus given back is not spent on a shut button; what was typed for one list is not asked of the next); 1.57.11 adds 154 (measured on 23517dda; the focus is given back when the button opens); 1.57.12 and 1.57.13 add 169 (measured together; by estimate a third for the wait that ends on a key, two thirds for the ids of the head's windows and the bulk row, one radio group per head); budget 79104 moved to its measured size by the same rule."
   ],
   "bundles": {
     "view": {
-      "js_gz": 79104,
+      "js_gz": 83200,
       "css_gz": 5632,
       "measured": {
-        "js_gz": 75268,
+        "js_gz": 79141,
         "css_gz": 4557
       }
     },
