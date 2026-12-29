@@ -717,11 +717,13 @@ class SfPropertyView extends PropertyViewElement {
 
     // Another value of the record may come: before it does.
     _keepStanding() {
-        if (!this.askedErrors.held?.size) return;
-        const values = this.fieldValues();
-        for (const [key, control] of this.askedErrors.held) {
-            if (control.isConnected && values.has(key) && this.standing.get(key)?.control !== control) this.standing.set(key, {control, value: values.get(key)});
-        }
+        for (const [key, control] of this.askedErrors.held ?? []) if (control.isConnected && this.fieldAt(key)) this._stand(key, control);
+    }
+
+    // Another cell of the same rows is drawn in the rows that stand already.
+    _stand(key, control) {
+        const held = this.standing.get(key);
+        this.standing.set(key, {control, value: held?.control.isConnected ? held.value : this.fieldValues().get(key)});
     }
 
     // The text put right to the value the field stood with: its control says no change, and
@@ -4717,7 +4719,7 @@ class SfPropertyView extends PropertyViewElement {
             const control = path.slice(0, at + 1).findLast((node) => node.localName?.startsWith("sf-") && node.validity);
             if (!control) continue;
             this._typing = {seat: this.entrySeat, key, control, said: path.said};
-            if (this.standing.get(key)?.control !== control) this.standing.set(key, {control, value: this.fieldValues().get(key)});
+            this._stand(key, control);
             break;
         }
         // A box no control answers for says its text now, or it is drawn over. Where nothing

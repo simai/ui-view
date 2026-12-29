@@ -377,3 +377,26 @@ for (const mode of ['edit', 'group']) test(`${mode}: a text typed while the grou
     assert.deepEqual([one.controls.day.shown, one.inputErrors.get('day')], ['31.1', 'not a date: 31.1']);
   } finally { page.activeElement = null; }
 });
+
+test('a field of rows, two cells half typed, the first put back: a second answer leaves the other', async () => {
+  const rows = (day) => [{day}, {day}];
+  const given = (day) => { const it = applied('edit', day); it.record.sections[0].groups[0].fields[1].value = rows(day); return it; };
+  for (const typed of [false, true]) {
+    const one = card('edit');
+    one.fieldAt('day').field.value = rows(OLD);
+    one.controls.day.drawn();
+    one.enter('name', 'Another');
+    save(one);
+    await settle();
+    one.controls.day.text = '31.1';
+    await answer(one, given(NEW));
+    // The other cell of the same rows holds the text now.
+    const second = Object.assign(new Day(one, 'day'), {value: OLD, text: '5.'});
+    if (typed) one._stand('day', second);
+    else {
+      one.askedErrors.hold('day', {control: second, message: 'not a date: 5.'});
+      one._keepStanding();
+    }
+    assert.deepEqual([one.standing.get('day').control === second, one.standingValue(one.fieldAt('day').field)], [true, rows(OLD)]);
+  }
+});

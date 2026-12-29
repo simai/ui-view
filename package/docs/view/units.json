@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.38",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "SIMAI Framework desk, acceptance of 1.47.32 (N3)",
+      "summary": "A field of rows with two cells the field does not take, the first put back to what it held: the answer to the next save leaves the text of the second. The rows of the record were taken for the ones drawn, and the text went.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.37",
       "recorded_on": "2026-12-29",
       "change": "patch",
