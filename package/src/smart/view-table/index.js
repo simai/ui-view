@@ -144,6 +144,9 @@ const cellText = (value) => (value && typeof value === "object"
     ? JSON.stringify(Object.keys(value).sort().map((key) => [key, String(value[key] ?? "")])) : String(value ?? ""));
 // The short fields edited at the cell (C296 q-edit).
 const SHORT_EDIT_TYPES = new Set(["choice", "enum", "select", "user", "date", "datetime", "number", "integer", "money"]);
+// The Framework elements a template would draw, those of its values too; nothing is drawn.
+const templateTags = (one) => (Array.isArray(one) ? one.flatMap(templateTags)
+    : one?.strings ? [...Array.from(one.strings.join("").matchAll(/<(sf-[a-z0-9-]+)/gu), ([, tag]) => tag), ...templateTags(one.values ?? [])] : []);
 // The schemes a fact's badge takes from its option (C140 (2)).
 const BADGE_SCHEMES = new Set(["neutral", "primary", "secondary", "success", "info", "warning", "error"]);
 const FACT_LEVELS = Object.freeze({warning: 1, error: 2});
@@ -5570,6 +5573,31 @@ class SfTable extends TableElement {
         box.remove();
     }
 
+    // The fields the shown columns are edited with are fetched before the press, once the
+    // rows are painted and the page is idle: fetched at the press, a field came into its
+    // window late and moved it. Only what a row here lets the person write, a column once.
+    _askForEditTags() {
+        if (this._editTagsWait || this.getAttribute("inline-edit") !== "true" || !this.getTableData().rows?.length) return;
+        this._editTagsWait = true;
+        const idle = globalThis.requestIdleCallback ?? ((call) => setTimeout(call, 200));
+        requestAnimationFrame(() => idle(() => {
+            this._editTagsWait = false;
+            if (!this.isConnected) return;
+            const asked = this._editTagsAsked ??= new Set();
+            const tags = new Set();
+            for (const column of this.getColumns()) {
+                const propertyType = column.propertyType ?? column.property_type ?? column.type;
+                const mark = `${column.key} ${propertyType}`;
+                if (asked.has(mark) || Array.isArray(column.options) || !this.getTableData().rows.some((row) => this.cellShortEditable(row, column))) continue;
+                asked.add(mark);
+                for (const tag of templateTags(renderEditField({...column, propertyType}, null, {setFieldValue() {}, text: (key) => this.text(key)}))) {
+                    if (!customElements.get(tag)) tags.add(tag);
+                }
+            }
+            if (tags.size) globalThis.SF?.Loader?.ensure?.([...tags], {timeout: 10000});
+        }));
+    }
+
     // Double click or F2 on a short editable cell opens its editor.
     cellEditTarget(event) {
         const cell = event.target instanceof Element ? event.target.closest("tbody td[data-key]") : null;
@@ -9805,6 +9833,7 @@ class SfTable extends TableElement {
     afterDraw() {
         this.noteContainerSettings();
         this.preloadSelectionGlyphs();
+        if (!this._windowOnly && !this._entryOnly) this._askForEditTags();
         this._observeResponsiveBox();
         this.bindRowActionsEvents(this.refs.table?.value);
         this.bindToolbarKeyboard();

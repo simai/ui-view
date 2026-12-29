@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.29",
+  "version": "1.46.30",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3453,6 +3453,13 @@
         "changes": [
           "relations and composition.uses name sf-input-choice, sf-input-quantity, sf-popover, sf-progress-bar, sf-progress-scale (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
         ]
+      },
+      {
+        "from": "1.46.29",
+        "to": "1.46.30",
+        "changes": [
+          "index.js _askForEditTags, from every full drawing: with inline-edit on and a row that lets the person write a shown short column, the elements renderEditField draws for it and the page has not defined are asked of SF.Loader.ensure after the frame, in idle time, a column once. No event, no setting. Contract test table-asks-edit-fields."
+        ]
       }
     ]
   },
@@ -3462,7 +3469,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "574967b9380cefbfa4b6966b0c6a2b93efea91c0907252016e81467a346f042e"
+        "sha256": "6037d0acd4126693edc94396f65e5a01ad5f0d432984b9921b5e884e58d5c0e9"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

@@ -50,6 +50,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-table` 1.46.30: with `inline-edit` on, the fields the shown columns are edited with are fetched once the rows are
+  painted and the page is idle, so the window at a cell opens with its field in it. Only for columns a row here lets the
+  person write; a list that is only read fetches nothing. Nothing for a host to change.
 - `sf-view` 1.57.16: the same as the next line, for the list: the windows of its questions and the fields of its filter are
   named among what it needs, each fetched when first drawn, as before.
 - `sf-view-table` 1.46.29, `sf-view-flow` 1.5.8, `sf-view-board` 1.6.5, `sf-view-cards` 1.7.5, `sf-view-calendar` 1.4.4: what

@@ -914,6 +914,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.30",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: the field of a cell came into its window late (2026-12-29)",
+      "summary": "index.js _askForEditTags, from every full drawing: with inline-edit on and a row that lets the person write a shown short column, the elements renderEditField draws for it and the page has not defined are asked of SF.Loader.ensure after the frame, in idle time, a column once. No event, no setting. Contract test table-asks-edit-fields.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.29",
       "recorded_on": "2026-12-29",
       "change": "patch",
