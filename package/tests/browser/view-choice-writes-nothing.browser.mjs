@@ -116,7 +116,9 @@ try {
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     const phone = width < 600;
     const opener = page.locator(phone ? '#t .sf-table-list-filter button' : '#t .sf-table-toolbar-start sf-button button').first();
-    const sheet = page.locator('.sf-table-context-menu').filter({visible: true}).first();
+    // On a phone the list's filter is the bottom sheet (sf-view-table 1.46.14).
+    const box = phone ? '[data-sf-drawer-panel]' : '.sf-table-context-menu';
+    const sheet = page.locator(box).filter({visible: true}).first();
     const row = (key) => sheet.locator(`[data-filter-template-key="${key}"]`);
     const apply = async () => { await sheet.getByRole('button', {name: /^Применить/u}).click(); await page.waitForTimeout(500); };
     // The window on its «Представления» tab, and the view it names.
@@ -126,7 +128,7 @@ try {
       await page.waitForTimeout(300);
       await sheet.getByRole('tab').first().click();
       await row('a').waitFor();
-      return page.evaluate(() => [...document.querySelectorAll('.sf-table-context-menu [data-filter-template-key]')].filter((one) => one.querySelector('input[type="radio"]:checked')).map((one) => one.dataset.filterTemplateKey).join());
+      return page.evaluate((from) => [...document.querySelectorAll(`${from} [data-filter-template-key]`)].filter((one) => one.querySelector('input[type="radio"]:checked')).map((one) => one.dataset.filterTemplateKey).join(), box);
     };
     const closeWindow = async () => { for (let at = 0; at < 3 && await sheet.count(); at += 1) { await page.keyboard.press('Escape'); await page.waitForTimeout(350); } };
     const named = async (what, want) => { const got = await openWindow(); if (got !== want) fail(what, got); await closeWindow(); };
@@ -159,7 +161,7 @@ try {
           if (!await save.count()) {
             // The mark of a change is a condition's, as before: one is set.
             await page.locator('#t .sf-tag').first().click();
-            await page.locator('.sf-table-context-menu div').filter({has: page.locator('sf-checkbox')}).filter({hasText: /^\s*Новый\s*$/u}).last().locator('.sf-checkbox-box').click();
+            await page.locator(`${box} div`).filter({has: page.locator('sf-checkbox')}).filter({hasText: /^\s*Новый\s*$/u}).last().locator('.sf-checkbox-box').click();
             await apply();
           }
           await save.click();
