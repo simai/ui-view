@@ -35,7 +35,7 @@ function control(key, value, text = null) {
 }
 
 function card(mode, layout, choice = 'single') {
-  const Card = cardClass({SaveKeys, FieldAsking, document: {activeElement: null, querySelectorAll: () => [], addEventListener() {}}, CSS: {escape: String}, versionAtLeast: () => true, fieldConditions: () => ({visible: true, enabled: true})});
+  const Card = cardClass({SaveKeys, FieldAsking, document: {activeElement: null, querySelectorAll: () => [], addEventListener() {}}, CSS: {escape: String}, versionAtLeast: () => true, fieldConditions: (field, values) => ({visible: field.key !== 'from' || values.get('note') !== 'off', enabled: true})});
   const one = new Card();
   let after = [];
   one.contains = () => true;
@@ -47,13 +47,15 @@ function card(mode, layout, choice = 'single') {
   one.loadHistory = () => {};
   Object.defineProperties(one, {sectionsLayout: {get: () => layout}, sectionsViewChoice: {get: () => choice}, historyOffered: {value: true}});
   const fields = [{key: 'amount', label: 'Amount', value: 5, rare: true}, {key: 'mail', label: 'Mail', value: 'a@b', rare: true},
-    {key: 'from', label: 'From', value: '2026-10-14', rare: true}, {key: 'name', label: 'Name', value: 'x', required: true, rare: true}];
+    {key: 'from', label: 'From', value: '2026-10-14', rare: true, when: {}}, {key: 'name', label: 'Name', value: 'x', required: true, rare: true}];
   Object.assign(one, {sections: [{key: 's1', groups: [{key: 'a', fields}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'note', label: 'Note', value: ''}]}]}],
     selectedSection: 's1', phoneSection: layout === 'level' ? 's1' : null, record: {record_id: 'r1', revision: '1', actions: ['record.edit']}});
   // One group edited in its place in the record.
   if (mode === 'group') one.editing = {section: 's1', group: 'a'};
   const sent = [];
-  one.hostPort = {version: '1.24.0', capabilities: [], raise: (_intent, payload) => { sent.push(payload.values); return new Promise(() => {}); }};
+  one.hostPort = {version: '1.24.0', capabilities: [], raise: (_intent, payload) => { sent.push(payload.values); return new Promise((done) => { answer = done; }); }};
+  let answer = null;
+  const hidden = (key) => key === 'from' && one.changed.get('note') === 'off';
   const shown = () => !one.historyOpen && one.showRare && (choice === 'feed' || (layout === 'level' ? one.phoneSection : one.selectedSection) === 's1');
   const value = (key) => (one.changed.has(key) ? one.changed.get(key) : one.fieldAt(key).field.value);
   let drawn = {};
@@ -61,19 +63,21 @@ function card(mode, layout, choice = 'single') {
   make();
   Object.values(drawn).forEach((each) => each.judge());
   one._fieldRoot = (key) => (shown() ? drawn[key] ?? null : null);
+  let gone = false;
   const settle = () => new Promise((next) => { setTimeout(next, 0); });
   return {
-    one, sent, settle, choose: (next) => { choice = next; },
+    one, sent, settle, answer: async (said) => { answer(said); await settle(); }, choose: (next) => { choice = next; },
     type(key, next) { one.changeField(one.fieldAt(key).field, next); const now = drawn[key]; now.sfFormValue = () => String(next ?? ''); now.judge(judge[key](next)); one.askedErrors.has(key) && one.askedErrors.ask(one.fieldAt(key).field); },
     half(key, wrong = {badInput: 'No such date'}) { drawn[key].sfFormValue = () => null; drawn[key].judge(wrong); },
     control: (key) => drawn[key],
     words: () => Object.fromEntries(one.lostWords ?? []),
     // The card's render: what is off the page is gone, what is shown again is made anew
     // and draws itself after the card has said it is rendered.
-    async draw() {
+    async draw({stuck = false} = {}) {
+      if (hidden('from')) { drawn.from.isConnected = false; delete drawn.from; gone = true; } else if (gone) { gone = false; drawn.from = control('from', value('from')); }
       if (!shown()) { Object.values(drawn).forEach((each) => { each.isConnected = false; }); make(); }
       after.splice(0).forEach((done) => done());
-      if (shown()) Object.values(drawn).forEach((each) => each.isRendered || each.judge());
+      if (shown() && !stuck) Object.values(drawn).forEach((each) => each.isRendered || each.judge());
       await settle();
     },
     async save() { const said = mode === 'group' ? one.saveGroup() : one.saveAll(); await settle(); return sent.length ? 'sent' : (await said)?.answer; },
@@ -195,7 +199,8 @@ for (const [what, wrong] of Object.entries(REFUSED)) for (const [name, [layout, 
     cancelled.one._dropEntries();
     assert.deepEqual(cancelled.words(), {}, 'cancelled, or another record');
     const saved = await come();
-    saved.one._keepEntries(new Map());
+    assert.equal(await saved.save(), 'sent');
+    await saved.answer({answer: 'applied', revision: '2', record_id: 'r1', record: {...saved.one.record, record_id: 'r1'}});
     assert.deepEqual(saved.words(), {}, 'saved');
   });
 }
@@ -229,5 +234,112 @@ test('the words are drawn where a field says its mistake, a mistake of now befor
       conditionedField: (field) => field, fieldDisabled: () => false});
     const say = (errors, lost) => { draw({errors: new Map(errors), lostWords: new Map(lost), controlErrors: new Set(), mayEdit: true, editing: true, values: new Map(), changed: new Map(), component: {shownValue: () => null}}, {key: 'from'}, true); return calls.at(-1); };
     assert.deepEqual([say([], []), say([], [['from', 'Not after']]), say([['from', 'Fill it in']], [['from', 'Not after']])], [null, 'Not after', 'Fill it in'], name);
+  }
+});
+
+// sf-view-properties 1.47.30, after 1.42.26 of simai/ui-pro.
+test('a field that does not finish drawing itself keeps its mistake; it is typed right, left or let go of all the same', async () => {
+  for (const mode of ['edit', 'create', 'group']) {
+    const it = card(mode, 'tabs');
+    const typed = (value) => {
+      const now = it.control('amount');
+      // A Framework field judges what is typed at once, drawn or not.
+      const wrong = judge.amount(value);
+      Object.assign(now, {validity: {valid: !wrong, ...wrong}, validationMessage: wrong ? wrong.rangeOverflow : '', sfFormValue: () => String(value)});
+      it.one.changeField({...it.one.fieldAt('amount').field, entrySeat: it.one.entrySeat}, value);
+    };
+    it.type('amount', 500);
+    it.one.selectSection('s2');
+    await it.draw();
+    it.one.selectSection('s1');
+    await it.draw({stuck: true});
+    assert.deepEqual([it.said(), await it.save()], [{amount: 'At most 100'}, 'refused'], mode);
+    it.one.selectSection('s2');
+    await it.draw({stuck: true});
+    assert.equal(it.one.selectedSection, 's2', 'left');
+    it.one.selectSection('s1');
+    await it.draw({stuck: true});
+    typed(700);
+    assert.deepEqual(it.said(), {amount: 'At most 100'}, 'typed wrong again');
+    typed(50);
+    assert.deepEqual(it.said(), {}, 'typed right');
+    assert.equal(await it.save(), 'sent');
+    assert.deepEqual(it.sent, [{amount: 50}]);
+    const left = card(mode, 'tabs');
+    left.type('amount', 500);
+    left.one.selectSection('s2');
+    await left.draw();
+    left.one.selectSection('s1');
+    await left.draw({stuck: true});
+    left.one._dropEntries();
+    assert.deepEqual(left.said(), {}, 'let go of');
+  }
+});
+
+test('the page puts the value right while the section is closed: the mistake goes; the same value, or one a control sends as it goes, lets nothing go', async () => {
+  for (const mode of ['edit', 'create', 'group']) for (const own of [false, true]) {
+    const it = card(mode, 'tabs');
+    const field = () => it.one.fieldAt('amount').field;
+    it.type('amount', 500);
+    if (own) it.one.reportFieldError({key: 'amount'}, 'At most 100');
+    it.one.selectSection('s2');
+    await it.draw();
+    assert.equal(await it.save(), 'refused');
+    it.one.changeField(field(), 500);
+    assert.deepEqual(it.said(), {amount: 'At most 100'}, 'the same');
+    it.one.changeField({...field(), entrySeat: it.one.entrySeat}, 501);
+    assert.deepEqual(it.said(), {amount: 'At most 100'}, 'sent late by a control');
+    it.one.changeField(field(), 50);
+    assert.deepEqual([it.said(), await it.save(), it.sent], [{}, 'sent', [{amount: 50}]], `${mode} ${own}`);
+  }
+});
+
+test('a save that does not go through keeps the words; an answer does not take the ones said after the save was sent', async () => {
+  for (const mode of ['edit', 'create', 'group']) {
+    const lose = async (it) => {
+      it.half('from');
+      it.one.selectSection('s2');
+      await it.draw();
+      it.one.selectSection('s1');
+      await it.draw();
+    };
+    for (const refusal of [{answer: 'refused', message: 'No'}, {answer: 'error', reason: 'host-threw'}]) {
+      const it = card(mode, 'tabs');
+      it.one.changeField(it.one.fieldAt('name').field, 'y');
+      await lose(it);
+      assert.equal(await it.save(), 'sent');
+      await it.answer(refusal);
+      assert.deepEqual(it.words(), {from: 'No such date'}, `${mode} ${refusal.answer}`);
+    }
+    const it = card(mode, 'tabs');
+    it.one.changeField(it.one.fieldAt('name').field, 'y');
+    assert.equal(await it.save(), 'sent');
+    await lose(it);
+    assert.deepEqual(it.words(), {from: 'No such date'});
+    await it.answer({answer: 'applied', revision: '2', record_id: 'r1', record: {...it.one.record, record_id: 'r1', sections: it.one.sections}});
+    assert.deepEqual([it.words(), Boolean(it.one.openAll || it.one.editing)], [{from: 'No such date'}, true], `${mode}: said after the save was sent, over fields still edited`);
+  }
+});
+
+test('a date not taken, hidden by its condition and shown again: its words are under it, and hold nothing while it is hidden', async () => {
+  for (const mode of ['edit', 'create']) for (const asked of [true, false]) {
+    const it = card(mode, 'tabs');
+    const note = (value) => it.one.changeField({...it.one.fieldAt('note').field, entrySeat: it.one.entrySeat}, value);
+    it.half('from');
+    if (asked) assert.equal(await it.save(), 'refused');
+    note('off');
+    await it.draw();
+    assert.deepEqual([it.said(), it.one.inputErrors.size], [{}, 0], 'hidden');
+    note('on');
+    await it.draw();
+    assert.deepEqual([it.words(), it.said()], [{from: 'No such date'}, {}], `${mode}, shown again, ${asked ? 'after a save' : 'without one'}`);
+    it.control('from').change();
+    assert.deepEqual(it.words(), {});
+    const untouched = card(mode, 'tabs');
+    untouched.one.changeField(untouched.one.fieldAt('note').field, 'off');
+    await untouched.draw();
+    untouched.one.changeField(untouched.one.fieldAt('note').field, 'on');
+    await untouched.draw();
+    assert.deepEqual([untouched.words(), untouched.said()], [{}, {}], 'untouched');
   }
 });

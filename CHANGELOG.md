@@ -37,6 +37,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.30: a mistake kept at its field goes when the value is put right: typed into a field that has not
+  finished drawing itself, or given by the page while the section is closed. The words of a date the field did not take
+  outlive the answer of a save sent before them, the edit stays open with them, and they stand under a field its condition hid
+  and showed again.
 - `sf-view-properties` 1.47.29: a date the field did not take (past its limit, half typed), another section and back: the
   field has its former day, and the words that said why stay under it till it is changed, saved or cancelled. They hold no save.
   The words were gone (since 1.47.19, in no release).

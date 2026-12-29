@@ -1571,6 +1571,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.30",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A mistake goes when its value is put right, by typing into a field not drawn to its end or by the page in a closed section; a date not taken is not lost under a save on its way, nor under a condition.",
+      "summary": "index.js changeField, _askedRoot, _askAnew, _wordsSince. After sf-view-properties 1.42.26-1.42.28 of simai/ui-pro. Contract test property-view-mistake-stays.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.29",
       "recorded_on": "2026-12-29",
       "change": "patch",

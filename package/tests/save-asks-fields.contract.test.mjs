@@ -26,7 +26,7 @@ ${methods(card, ['async saveGroup({confirm = null} = {})', 'async saveAll({confi
     '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', '_fieldRoot(key)', '_askedRoot(key)',
     '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
-    '_commitFocusedEntry()', '_entriesSince(sent, kept)', 'selectSection(key, {quiet = false} = {})'])}
+    '_commitFocusedEntry()', '_entriesSince(sent, kept)', '_wordsSince()', 'selectSection(key, {quiet = false} = {})'])}
 }`)(FieldAsking, {escape: String}, (_pack, key) => key, {}, () => true);
 
 class Control extends EventTarget {
