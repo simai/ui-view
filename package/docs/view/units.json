@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.15",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A host that answers a save of the columns with «applied» alone: another window's columns, found by the read before the next save, are drawn and no longer written over by the change after it. No more requests than before; a host has nothing to change.",
+      "summary": "The layer _readColumnsHeld finds goes to the table and to the change that waits, as a conflict's does.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.14",
       "recorded_on": "2026-12-29",
       "change": "patch",

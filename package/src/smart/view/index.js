@@ -6354,8 +6354,8 @@ class SfDataView extends DataViewElement {
     // which nothing but column_settings is taken -- no rows drawn, no loading
     // state, no window or focus touched. The columns that save sent: the next
     // one goes against the revision named here (null). Any others are somebody
-    // else's change: a conflict, said as one, with the person's change left on
-    // screen. A read that is refused or fails says nothing and stops nothing:
+    // else's change: a conflict, said as one, and drawn as one that names its
+    // columns, the person's change over them (_overConflict). A read that is refused or fails says nothing and stops nothing:
     // the save goes as before it, by the rule above (_saveOwnColumns), and the
     // next change reads anew. A list that does not name the layer is not asked twice.
     async _readColumnsHeld(scope, {quiet = false} = {}) {
@@ -6384,6 +6384,7 @@ class SfDataView extends DataViewElement {
         // An empty layer may come as an empty list (PHP).
         const plain = (columns) => canonical(Array.isArray(columns) ? {} : columns);
         if (plain(layer.columns) === plain(bare.columns)) return null;
+        this._overConflict(settings);
         const conflict = {answer: "conflict", current_revision: revision, columns: copy(layer.columns)};
         this._showAnswer("settings.save_personal", conflict, {quiet: quietAbout(quiet, conflict)});
         return conflict;

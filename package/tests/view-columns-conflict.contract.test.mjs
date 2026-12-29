@@ -316,6 +316,34 @@ test('an empty layer named as a list (PHP), or no personal layer, is no columns 
   }
 });
 
+// A host that answers a save with «applied» alone names no columns there: the
+// list is read before the next save, and tells of the other window's (sf-view
+// _readColumnsHeld). One read for that save, as before, and no more.
+for (const waits of [false, true]) {
+  test(`saves answered «applied» alone: the other window's columns read before the next save are drawn and stay${waits ? ', a change waiting' : ''}`, async () => {
+    const layer = server();
+    const two = await open(layer, {bare: true});
+    await two.edit('c', HIDE);
+    const one = await open(layer, {bare: true});
+    await one.drag('a', 300);
+    let reads = 0;
+    const {raise} = two.host.hostPort;
+    let go = null;
+    two.host.hostPort.raise = async (intent, payload, ...rest) => {
+      if (intent === 'query.change') { reads += 1; if (waits && !go) await new Promise((done) => { go = done; }); }
+      return raise(intent, payload, ...rest);
+    };
+    await two.drag('b', 180);
+    if (waits) { await two.edit('b', {pinned: true}); go(); await settle(); }
+    const b = {width: '180px', ...(waits ? {pinned: true} : {})};
+    assert.deepEqual([two.own(), two.said.length, reads], [{a: {width: '300px'}, b, c: {visible: false, width: '100px'}}, 1, 1]);
+    assert.equal(two.sent.length, waits ? 2 : 1, 'the change that met it is not sent by itself');
+    if (!waits) await two.drag('b', 190);
+    assert.deepEqual(widths(layer.columns), {a: '300px', b: waits ? '180px' : '190px', c: '100px'});
+    assert.deepEqual([two.said.length, reads], [1, 1]);
+  });
+}
+
 const before = {
   'without column_settings': () => ({}),
   'with the columns beside the revision': (layer) => ({columns: copy(layer.columns)}),

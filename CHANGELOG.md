@@ -26,6 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.15: the same for a host that answers a save with «applied» alone: the other
+  window's columns, found by the read before the next save, are drawn and stay. No request more,
+  and the person is told when they were.
 - `sf-view` 1.57.14 and `sf-view-table` 1.46.27: one list in two windows. A save of the columns
   that meets a conflict naming the host's layer (`data.column_settings`) shows that layer with
   what this person changed and has not saved over it: a width, visibility and pinning by the
