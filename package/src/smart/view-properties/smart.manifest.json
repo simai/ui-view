@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.34",
+  "version": "1.47.35",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2596,6 +2596,13 @@
         "changes": [
           "A text still being typed when the answer to a save comes is left in its box unsaid: the field shows no mistake for it and the edit stays open. The card took the focus from the box and gave it back, and the control judged the half typed text. The text is said when its box is left, and asked about when Save or a way out is pressed."
         ]
+      },
+      {
+        "from": "1.47.34",
+        "to": "1.47.35",
+        "changes": [
+          "The list of glyphs of a section and the clipboard are read where core publishes them (SF.icons.choices, SF.copyText) and are no longer copied into the bundle. Nothing looks or behaves differently."
+        ]
       }
     ]
   },
@@ -2605,7 +2612,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "f47cce391b68ecc93d47f70e156513ec435a678c2b8e0357c49b1d48695b86d3"
+        "sha256": "d61ac1f5889dc1c5bbf233c91a34980be0a879d68ce62a339d662ff37d288881"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

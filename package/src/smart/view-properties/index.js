@@ -22,13 +22,9 @@ import manifest from "./component.json";
 import aliases from "./aliases.json";
 import en from "./lang/en.json";
 import ru from "./lang/ru.json";
-// The glyphs are the Framework's choice list (core/js/icon-choices.js, core.runtime
-// 1.25.0; duplication audit 2026-11-03 A-1), shared with sf-admin-menu.
-import {ICON_CHOICES} from "../../core/js/icon-choices.js";
 import {pageText} from "../../core/js/page-language";
 import {FOCUSABLE, hasLayer, hasLayerAbove, openLayers} from "../../core/js/layer-stack";
 import {followDensity} from "../view-common/density.js";
-import {copyText} from "../../core/js/clipboard.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {renderPropertyViewTemplate} from "./js/templates/default";
 // The day-and-time reading is the field renderers' (A-14): this view kept a
@@ -333,7 +329,10 @@ const PROPERTY_VIEW_TEXT = {
 };
 
 
-const SECTION_ICONS = ICON_CHOICES;
+// The glyphs a section may carry are the Framework's choice list, read where core
+// publishes it (SF.icons.choices, core.runtime 1.25.0; set.json asks for 1.69.0): an
+// import would put a second copy of the list and of its search words in this bundle.
+const sectionIcons = () => globalThis.SF?.icons?.choices ?? [];
 
 // The refusal codes of a view write (port 1.22.0; Larena backend c311-reply)
 // and the pack's words for them.
@@ -4786,7 +4785,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!this.address) return null;
         let copied = false;
         try {
-            copied = Boolean(await copyText(this.addressUrl ?? String(this.address)));
+            copied = Boolean(await globalThis.SF.copyText(this.addressUrl ?? String(this.address)));
         } catch {
             copied = false;
         }
@@ -7048,7 +7047,7 @@ class SfPropertyView extends PropertyViewElement {
     get sectionIconChoices() {
         const given = this.sectionIcons;
         if (given) return given.split(/[\s,]+/u).filter(Boolean);
-        return SECTION_ICONS;
+        return sectionIcons();
     }
 
     // A section's glyph is this view's, like its name: the layer carries it and

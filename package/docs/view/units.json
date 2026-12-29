@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.35",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "SIMAI View bundle budget (view-properties js)",
+      "summary": "The list of glyphs of a section and the clipboard are read where core publishes them (SF.icons.choices, SF.copyText) and are no longer copied into the bundle. Nothing looks or behaves differently.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.34",
       "recorded_on": "2026-12-29",
       "change": "patch",
