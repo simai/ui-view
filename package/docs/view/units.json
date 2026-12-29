@@ -1571,6 +1571,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.31",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A text a field refused while a save was on its way is never saved: the field shows what the record holds after the answer, the edit stays open with the words.",
+      "summary": "What a field refused since the save was sent, held or in words, keeps the edit open apart from the changes: not in the next save, whatever the answer brought for the field.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.30",
       "recorded_on": "2026-12-29",
       "change": "patch",

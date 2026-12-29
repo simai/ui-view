@@ -139,7 +139,7 @@ test('2: C462: one question, no block name, two answers, Esc stays', () => {
   assert.match(body(card, '    get switchQuestion() {'), /return pageText\(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this\);/u);
   const answer = body(card, '    async answerLeave(answer) {');
   assert.match(answer, /const said = answer === true \? "discard" : answer === false \? "stay" : String\(answer \?\? "stay"\);/u);
-  assert.match(answer, /if \(this\.unsavedFields \|\| this\.confirmation \|\| this\.conflict\) \{/u);
+  assert.match(answer, /if \(this\.unsavedFields \|\| this\._heldSince\(\) \|\| this\.confirmation \|\| this\.conflict\) \{/u);
   for (const lang of ['ru', 'en']) {
     const words = json(`src/smart/view-properties/lang/${lang}.json`).runtime;
     assert.ok(words['switch-unsaved-plain-text'], `${lang}: the one question`);

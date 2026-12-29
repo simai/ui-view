@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.30",
+  "version": "1.47.31",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2568,6 +2568,13 @@
         "changes": [
           "index.js changeField, _askedRoot, _askAnew, _wordsSince. After sf-view-properties 1.42.26-1.42.28 of simai/ui-pro. Contract test property-view-mistake-stays."
         ]
+      },
+      {
+        "from": "1.47.30",
+        "to": "1.47.31",
+        "changes": [
+          "What a field refused since the save was sent, held or in words, keeps the edit open apart from the changes: not in the next save, whatever the answer brought for the field."
+        ]
       }
     ]
   },
@@ -2577,7 +2584,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "97ae8feaf80c5a6791af175de93153ab41892b779c4dc061ab4ba79db89bcdc8"
+        "sha256": "9ced1a2cbb814c149672f245f9b08af1438e999f53480423b445024530751e96"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

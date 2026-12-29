@@ -23,7 +23,7 @@ const method = (head) => {
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 };
 const raiseSave = ['_raiseSave(intent, payload, options)', 'async _raiseSave(intent, payload, options)'].find(has);
-const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_wordsSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
+const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_wordsSince()', '_heldSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
   '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_reasonValue()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',

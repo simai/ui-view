@@ -3311,7 +3311,7 @@ class SfPropertyView extends PropertyViewElement {
             if (this.saveKeys.releases !== releases || this.leaving !== ask) return result;
             this.leaving = null;
             this._commitFocusedEntry();
-            if (this.unsavedFields || this.confirmation || this.conflict) {
+            if (this.unsavedFields || this._heldSince() || this.confirmation || this.conflict) {
                 this.requestComponentUpdate("leave");
                 return result;
             }
@@ -5129,6 +5129,14 @@ class SfPropertyView extends PropertyViewElement {
         return [...this.lostWords ?? []].filter(([key]) => !this._sentWords?.has(key));
     }
 
+    // A text its field refused while the save was on its way, or the words of one that is
+    // gone, keeps the edit open. It is no value, so never a change: the field has what the
+    // record holds after the answer, and the next save carries nothing for it. A field the
+    // answer left out has nowhere to say it.
+    _heldSince() {
+        return [...this.askedErrors.keys(), ...this._wordsSince().map(([key]) => key)].some((key) => this.fieldAt(key));
+    }
+
     _touchLost(root) {
         for (const [key, words] of [...this.lostWords]) {
             if (this._fieldRoot(key) !== root) continue;
@@ -5607,16 +5615,16 @@ class SfPropertyView extends PropertyViewElement {
     // while the save was on its way, and one put back to what the record held
     // before it. Read before the record is replaced.
     _entriesSince(sent, kept) {
-        if (kept) this._commitTyping();
+        if (kept) {
+            this._commitTyping();
+            // What a field refused is asked for wherever the focus is by now.
+            this._askFields();
+        }
         const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
         const left = new Map([...this.changed].filter(([key, value]) => !sent.has(key) || !same(value, sent.get(key))));
         if (kept) for (const key of sent.keys()) {
             const field = this.changed.has(key) ? null : this.fieldAt(key)?.field;
             if (field && Object.hasOwn(field, "value")) left.set(key, field.value ?? null);
-        }
-        // A text its field refused meanwhile keeps the edit open with it.
-        if (kept) for (const key of [...this.askedErrors.keys(), ...this._wordsSince().map(([key]) => key)]) {
-            if (!left.has(key)) left.set(key, this.changed.get(key) ?? this.fieldAt(key)?.field?.value ?? null);
         }
         return left;
     }
@@ -5625,7 +5633,7 @@ class SfPropertyView extends PropertyViewElement {
     _keepEntries(left) {
         this.changed = new Map(left);
         for (const key of [...this.inputErrors.keys()]) {
-            if (left.has(key)) continue;
+            if (left.has(key) || (this.askedErrors.has(key) && this.fieldAt(key))) continue;
             this.inputErrors.delete(key);
             this.controlErrors.delete(key);
             this.askedErrors.delete(key);
@@ -5712,7 +5720,7 @@ class SfPropertyView extends PropertyViewElement {
             if (kept) {
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
-                if (!left.size && !this._filesComing.length) {
+                if (!left.size && !this._filesComing.length && !this._heldSince()) {
                     if (this.quick) this._quickPopover(this.quick.key)?.close?.();
                     asked = this.switchAsk;
                     this.switchAsk = null;
@@ -5817,7 +5825,7 @@ class SfPropertyView extends PropertyViewElement {
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
                 if (this.editAll) {
-                    this.editAll = left.size > 0 || this._filesComing.length > 0;
+                    this.editAll = left.size > 0 || this._filesComing.length > 0 || this._heldSince();
                     this.markSaved(written);
                 }
             }
@@ -5825,10 +5833,11 @@ class SfPropertyView extends PropertyViewElement {
                 const id = answer.record_id ?? answer.record?.record_id ?? null;
                 // What was entered while the create was on its way, with the controls
                 // it is typed in and what they said is wrong.
-                const later = left.size > 0 || this._filesComing.length > 0;
+                const later = left.size > 0 || this._filesComing.length > 0 || (kept && this._heldSince());
                 const {uploads, entrySeat, entriesKey, phoneSection} = this;
                 const wrong = [...this.controlErrors].map((key) => [key, this.inputErrors.get(key)]);
                 const words = this._wordsSince();
+                const refused = [...this.askedErrors?.held ?? []].map(([key, control]) => [key, {control, message: this.inputErrors.get(key)}]);
                 this._goesOn = kept && later && id !== null ? String(id) : null;
                 const [collection, recordId] = [this.collection, this.recordId];
                 this.dispatchEvent(new CustomEvent("sf-view-properties-created", {
@@ -5872,10 +5881,12 @@ class SfPropertyView extends PropertyViewElement {
                         this._keepEntries(left);
                         Object.assign(this, {uploads, entrySeat, _entriesKey: entriesKey, phoneSection});
                         for (const [key, said] of words) this.lostWords.set(key, said);
+                        for (const [key, refusal] of refused) this.askedErrors.hold(key, refusal);
                         for (const [key, message] of wrong) {
                             this.inputErrors.set(key, message);
                             this.controlErrors.add(key);
                         }
+                        this._forgetGoneEntries();
                         this.editAll = true;
                         // What this person may do with it comes with the read
                         // still on its way: without the right to edit there is
@@ -5889,6 +5900,11 @@ class SfPropertyView extends PropertyViewElement {
             }
             this.record = answer.record ?? this.record;
             this._takeSections(answer.record);
+            // A field the record has no more takes its mistake with it.
+            if (kept) {
+                this._keepEntries(left);
+                if (this.editAll) this.editAll = left.size > 0 || this._filesComing.length > 0 || this._heldSince();
+            }
             this._setState("ready");
             this.announceSaved(answer);
             return answer;

@@ -26,7 +26,7 @@ ${methods(card, ['async saveGroup({confirm = null} = {})', 'async saveAll({confi
     '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', '_fieldRoot(key)', '_askedRoot(key)',
     '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
-    '_commitFocusedEntry()', '_entriesSince(sent, kept)', '_wordsSince()', 'selectSection(key, {quiet = false} = {})'])}
+    '_commitFocusedEntry()', '_entriesSince(sent, kept)', '_wordsSince()', '_heldSince()', 'selectSection(key, {quiet = false} = {})'])}
 }`)(FieldAsking, {escape: String}, (_pack, key) => key, {}, () => true);
 
 class Control extends EventTarget {
@@ -130,7 +130,7 @@ test('a refused date is no change, and the save is still held; nothing is left w
   delete globalThis.document;
   assert.equal(closing.unsavedFields, 1, 'closing asks about it');
   const late = make('group', {a: refusedDate(), b: number(5)});
-  assert.deepEqual([...late._entriesSince(new Map(), true)], [['a', '5']], 'typed while a save was on its way: the edit stays open');
+  assert.deepEqual([[...late._entriesSince(new Map(), true)], late._heldSince()], [[], true], 'typed while a save was on its way: the edit stays open, and it is no change');
 });
 
 test('what never holds a save: no such state, a stored value nobody touched, an empty required field, the page\'s own error', async () => {

@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.30",
+  "version": "1.47.31",
   "x-history": [
+    {
+      "version": "1.47.31",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A text a field refused while a save was on its way is never saved: the field shows what the record holds after the answer, the edit stays open with the words.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.47.30",
       "kind": "patch",
@@ -3515,6 +3522,13 @@
           "to": "1.47.30",
           "changes": [
             "index.js changeField, _askedRoot, _askAnew, _wordsSince. After sf-view-properties 1.42.26-1.42.28 of simai/ui-pro. Contract test property-view-mistake-stays."
+          ]
+        },
+        {
+          "from": "1.47.30",
+          "to": "1.47.31",
+          "changes": [
+            "What a field refused since the save was sent, held or in words, keeps the edit open apart from the changes: not in the next save, whatever the answer brought for the field."
           ]
         }
       ]

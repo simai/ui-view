@@ -57,7 +57,7 @@ function card(mode, layout, choice = 'single') {
   let answer = null;
   const hidden = (key) => key === 'from' && one.changed.get('note') === 'off';
   const shown = () => !one.historyOpen && one.showRare && (choice === 'feed' || (layout === 'level' ? one.phoneSection : one.selectedSection) === 's1');
-  const value = (key) => (one.changed.has(key) ? one.changed.get(key) : one.fieldAt(key).field.value);
+  const value = (key) => (one.changed.has(key) ? one.changed.get(key) : one.fieldAt(key)?.field?.value);
   let drawn = {};
   const make = () => { drawn = Object.fromEntries(Object.keys(judge).map((key) => [key, control(key, value(key))])); };
   make();
@@ -70,6 +70,8 @@ function card(mode, layout, choice = 'single') {
     type(key, next) { one.changeField(one.fieldAt(key).field, next); const now = drawn[key]; now.sfFormValue = () => String(next ?? ''); now.judge(judge[key](next)); one.askedErrors.has(key) && one.askedErrors.ask(one.fieldAt(key).field); },
     half(key, wrong = {badInput: 'No such date'}) { drawn[key].sfFormValue = () => null; drawn[key].judge(wrong); },
     control: (key) => drawn[key],
+    // The record has the field no more.
+    leave: (key) => { drawn[key].isConnected = false; delete drawn[key]; },
     words: () => Object.fromEntries(one.lostWords ?? []),
     // The card's render: what is off the page is gone, what is shown again is made anew
     // and draws itself after the card has said it is rendered.
@@ -343,3 +345,76 @@ test('a date not taken, hidden by its condition and shown again: its words are u
     assert.deepEqual([untouched.words(), untouched.said()], [{}, {}], 'untouched');
   }
 });
+
+// sf-view-properties 1.47.31. What is refused is no value: with the value the field had
+// before the answer it became a change, and the next save wrote it over the host's own.
+const ANSWERS = {'the same day': (field) => field, 'another day': (field) => ({...field, value: '2026-12-29'}), 'the field left out': () => null};
+for (const mode of ['edit', 'group', 'create']) for (const [said, day] of Object.entries(ANSWERS)) for (const place of ['come back to', 'left', 'not left']) {
+  test(`${mode}: a date refused while the save is on its way, the section ${place}, the answer brings ${said}: it is no change`, async () => {
+    for (const real of [false, true]) {
+      const it = card(mode, 'tabs');
+      const type = (key, value) => it.one.changeField({...it.one.fieldAt(key).field, entrySeat: it.one.entrySeat}, value);
+      type('name', 'y');
+      assert.equal(await it.save(), 'sent');
+      it.half('from');
+      if (real) type('amount', 7);
+      if (place !== 'not left') { it.one.selectSection('s2'); await it.draw(); }
+      if (place === 'come back to') { it.one.selectSection('s1'); await it.draw(); }
+      const sections = it.one.sections.map((section) => ({...section, groups: section.groups.map((group) => ({...group,
+        fields: group.fields.map((field) => (field.key === 'from' ? day(field) : field.key === 'name' ? {...field, value: 'y'} : field)).filter(Boolean)}))}));
+      await it.answer({answer: 'applied', revision: '2', record_id: 'r1', record: {record_id: 'r1', revision: '2', actions: ['record.edit'], sections}});
+      const holds = it.one.fieldAt('from')?.field?.value;
+      assert.equal(holds, {'the same day': '2026-10-14', 'another day': '2026-12-29'}[said]);
+      assert.deepEqual([...it.one.changed], real ? [['amount', 7]] : [], 'the changes');
+      if (said === 'the field left out') {
+        // Nowhere to say it: only a change keeps the edit open, and nothing of the date holds its save.
+        if (mode === 'group') assert.equal(Boolean(it.one.editing), real);
+        it.leave('from');
+        await it.draw();
+        assert.deepEqual([it.said(), it.one.unsavedFields], [{}, real ? 1 : 0]);
+        if (!real) continue;
+        it.sent.length = 0;
+        assert.equal(await it.save(), 'sent');
+        assert.deepEqual(it.sent, [{amount: 7}]);
+        continue;
+      }
+      assert.ok(it.one.openAll || it.one.editing, 'the edit stays open');
+      // Refused text still in its control, or gone with it, is told; the words alone count for nothing.
+      if (place === 'come back to') assert.deepEqual([it.words(), it.said(), it.one.unsavedFields], [{from: 'No such date'}, {}, real ? 1 : 0]);
+      else {
+        assert.deepEqual([it.said(), it.one.unsavedFields], [{from: 'No such date'}, real ? 2 : 1], 'held and named: closing asks');
+        it.sent.length = 0;
+        assert.equal(await it.save(), 'refused', 'and the save is held');
+      }
+      if (place === 'left') { it.one.selectSection('s1'); await it.draw(); assert.deepEqual([it.words(), it.said()], [{from: 'No such date'}, {}]); }
+      if (place === 'not left') { it.control('from').validity = {valid: true}; it.control('from').sfFormValue = () => holds; }
+      assert.equal(it.one.fieldValues().get('from'), holds, 'the field has what the record holds');
+      type('amount', 8);
+      it.sent.length = 0;
+      assert.equal(await it.save(), 'sent');
+      assert.deepEqual(it.sent, [{amount: 8}], 'the next save');
+    }
+  });
+}
+
+for (const mode of ['edit', 'group']) for (const wrong of [true, false]) {
+  test(`${mode}: «Сохранить» of the question before leaving, ${wrong ? 'a date refused during that save: the card stays with the words' : 'nothing since: the card goes'}`, async () => {
+    const it = card(mode, 'tabs');
+    const gone = [];
+    it.one.changeField(it.one.fieldAt('name').field, 'y');
+    it.one._askLeave({kind: 'record', go: () => gone.push('gone')});
+    const left = it.one.answerLeave('save');
+    await it.settle();
+    assert.equal(it.sent.length, 1);
+    if (wrong) {
+      it.half('from');
+      it.one.selectSection('s2');
+      await it.draw();
+      it.one.selectSection('s1');
+      await it.draw();
+    }
+    await it.answer({answer: 'applied', revision: '2', record_id: 'r1'});
+    await left;
+    assert.deepEqual([gone, it.words(), [...it.one.changed]], wrong ? [[], {from: 'No such date'}, []] : [['gone'], {}, []]);
+  });
+}
