@@ -321,12 +321,16 @@ const copy = (value) => {
 // «inherited». A product still overrides any of these by attribute.
 // The words are the language files' (lang/<locale>.json, standard 1.3.8 §11),
 // read under the camelCase keys a product registers more languages by.
-const camelWords = (words = {}) => Object.fromEntries(Object.entries(words)
-    .map(([key, word]) => [key.replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase()), word]));
+const camel = (key) => key.replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase());
+const camelWords = (words = {}) => Object.fromEntries(Object.entries(words).map(([key, word]) => [camel(key), word]));
 const PROPERTY_VIEW_TEXT = {
     en: camelWords(en.runtime),
     ru: camelWords(ru.runtime),
 };
+// The words a page may give by attribute, [property, attribute]: every setting that has a
+// word of the pack. The attribute goes first, then the word of the page's language.
+// Named once here: the element's getters, its declared props and what its template is given.
+const OWN_WORDS = Object.keys(en.runtime).filter((key) => key in manifest.settings).map((key) => [camel(key), key]);
 
 
 // The glyphs a section may carry are the Framework's choice list, read where core
@@ -364,6 +368,7 @@ class SfPropertyView extends PropertyViewElement {
 
     static get props() {
         return {
+            ...Object.fromEntries(OWN_WORDS.map(([name, attribute]) => [name, {attribute, default: en.runtime[attribute]}])),
             templateName: {attribute: "template", default: "default"},
             recordId: {attribute: "record-id", default: ""},
             collection: {default: ""},
@@ -374,16 +379,6 @@ class SfPropertyView extends PropertyViewElement {
             // view | auto | edit | create: what the surface is placed to do
             // (owner, 2026-10-14). The person's rights narrow it.
             mode: {default: "auto"},
-            emptyText: {attribute: "empty-text", default: "not filled in"},
-            emptyRecordText: {attribute: "empty-record-text", default: "This record has nothing to show"},
-            editText: {attribute: "edit-text", default: "Edit"},
-            saveText: {attribute: "save-text", default: "Save"},
-            cancelText: {attribute: "cancel-text", default: "Cancel"},
-            deleteText: {attribute: "delete-text", default: "Delete"},
-            changedText: {attribute: "changed-text", default: "Fields changed"},
-            errorsText: {attribute: "errors-text", default: "Errors"},
-            conflictText: {attribute: "conflict-text", default: "The record changed; read it again"},
-            sectionsLabel: {attribute: "sections-label", default: "Sections"},
             // How the sections are laid out. A list beside the groups is right
             // for a settings screen with many of them; a row of tabs is right
             // for a record with a few, and is what the mockup drew first.
@@ -392,71 +387,18 @@ class SfPropertyView extends PropertyViewElement {
             panelSize: {attribute: "panel-size", default: "2", values: ["1/2", "1", "2", "full"]},
             panelLabel: {attribute: "panel-label", default: ""},
             panelWidth: {attribute: "panel-width", default: ""},
-            closeLabel: {attribute: "close-label", default: "Close"},
-            copyLinkLabel: {attribute: "copy-link-label", default: "Copy link"},
-            linkCopiedLabel: {attribute: "link-copied-label", default: "Link copied"},
-            openFullLabel: {attribute: "open-full-label", default: "Open as a page"},
-            configureText: {attribute: "configure-text", default: "Arrange the view"},
+            // The words of these four were changed since, their declared defaults were not.
             doneConfiguringText: {attribute: "done-configuring-text", default: "Done"},
             resetViewText: {attribute: "reset-view-text", default: "Reset"},
-            resetViewAskText: {attribute: "reset-view-ask-text", default: "Reset the whole view?"},
-            cancelConfiguringText: {attribute: "cancel-configuring-text", default: "Cancel"},
-            personalLayerText: {attribute: "personal-layer-text", default: "Personal"},
-            viewProfileLabel: {attribute: "view-profile-label", default: "View"},
-            addViewText: {attribute: "add-view-text", default: "Add a view"},
-            newViewText: {attribute: "new-view-text", default: "New view"},
-            deleteViewText: {attribute: "delete-view-text", default: "Remove the view"},
-            lastSharedViewText: {attribute: "last-shared-view-text", default: "The only view everyone has"},
-            sharedLayerText: {attribute: "shared-layer-text", default: "Everyone's"},
-            widthText: {attribute: "width-text", default: "Full width"},
-            fieldLabelText: {attribute: "field-label-text", default: "Name"},
-            sectionIconText: {attribute: "section-icon-text", default: "Section glyph"},
-            sectionIcons: {attribute: "section-icons", default: ""},
-            variantText: {attribute: "variant-text", default: "Look"},
-            hintText: {attribute: "hint-text", default: "Hint"},
-            hiddenText: {attribute: "hidden-text", default: "Hide"},
-            configureHintText: {
-                attribute: "configure-hint-text",
-                default: "Drag fields between groups and onto a section on the left. Applied at once.",
-            },
-            configureHintNarrowText: {
-                attribute: "configure-hint-narrow-text",
-                default: "Drag fields between groups. Applied at once.",
-            },
-            fieldSettingsText: {attribute: "field-settings-text", default: "Field settings"},
-            shownText: {attribute: "shown-text", default: "Shown"},
-            showRareText: {attribute: "show-rare-text", default: "Show rare fields"},
-            hideRareText: {attribute: "hide-rare-text", default: "Hide rare fields"},
-            rareText: {attribute: "rare-text", default: "rare"},
             unplacedTitle: {attribute: "unplaced-title", default: "Not placed"},
-            moveUpText: {attribute: "move-up-text", default: "Move up"},
-            moveDownText: {attribute: "move-down-text", default: "Move down"},
-            addFieldText: {attribute: "add-field-text", default: "Add a field"},
-            inThisGroupText: {attribute: "in-this-group-text", default: "In this area"},
-            renameText: {attribute: "rename-text", default: "Rename"},
-            saveNameText: {attribute: "save-name-text", default: "Save the name"},
-            cancelNameText: {attribute: "cancel-name-text", default: "Leave the name"},
-            removeFieldText: {attribute: "remove-field-text", default: "Remove from this area"},
-            removeGroupText: {attribute: "remove-group-text", default: "Remove this area"},
-            removeSectionText: {attribute: "remove-section-text", default: "Remove this section"},
-            addGroupText: {attribute: "add-group-text", default: "Add an area"},
-            addSectionText: {attribute: "add-section-text", default: "Add a section"},
-            newGroupTitle: {attribute: "new-group-title", default: "New area"},
-            newSectionTitle: {attribute: "new-section-title", default: "New section"},
-            noMatchText: {attribute: "no-match-text", default: "Nothing matches"},
             unplacedHintText: {
                 attribute: "unplaced-hint-text",
                 default: "Fields this view does not show. Drag one into a group to place it, or drag a field here to take it out.",
             },
-            viewConflictText: {attribute: "view-conflict-text", default: "The view changed and was read again"},
-            viewDeniedText: {attribute: "view-denied-text", default: "You may not change this layer"},
-            backLabel: {attribute: "back-label", default: "Back"},
+            sectionIcons: {attribute: "section-icons", default: ""},
             collectionLabel: {attribute: "collection-label", default: ""},
             collectionIcon: {attribute: "collection-icon", default: ""},
             favourite: {type: Boolean, default: false},
-            favouriteLabel: {attribute: "favourite-label", default: "Favourite"},
-            menuLabel: {attribute: "menu-label", default: "More"},
-            inheritedText: {attribute: "inherited-text", default: "by default"},
             // C305 (1)-(4): how the record is edited, whether it shows its
             // history, and whether a panel is a column beside the list.
             edit: {default: "group+quick", values: EDIT_MODES},
@@ -745,39 +687,12 @@ class SfPropertyView extends PropertyViewElement {
         return this.getBooleanAttr("show-rare", false);
     }
 
-    // A record the host answered with and that holds nothing visible is a state
-    // of its own: without a word for it the panel is an empty box that reads as
-    // something still loading.
-    get emptyRecordText() {
-        return this.getAttribute("empty-record-text") || pageText(PROPERTY_VIEW_TEXT, "emptyRecordText", this);
-    }
-
     get isEmptyRecord() {
         if (!this.record) return false;
         const sections = this.sections ?? [];
         if (!sections.length) return true;
         return !sections.some((section) => (section.groups ?? []).some(
             (group) => group.kind === "related" || (group.fields ?? []).length > 0));
-    }
-
-    get emptyText() {
-        return this.getAttribute("empty-text") || pageText(PROPERTY_VIEW_TEXT, "emptyText", this);
-    }
-
-    get editText() {
-        return this.getAttribute("edit-text") || pageText(PROPERTY_VIEW_TEXT, "editText", this);
-    }
-
-    get saveText() {
-        return this.getAttribute("save-text") || pageText(PROPERTY_VIEW_TEXT, "saveText", this);
-    }
-
-    get cancelText() {
-        return this.getAttribute("cancel-text") || pageText(PROPERTY_VIEW_TEXT, "cancelText", this);
-    }
-
-    get deleteText() {
-        return this.getAttribute("delete-text") || pageText(PROPERTY_VIEW_TEXT, "deleteText", this);
     }
 
     // What the host allows on the record itself, as it allows it per row in a
@@ -1045,18 +960,6 @@ class SfPropertyView extends PropertyViewElement {
         });
     }
 
-    get changedText() {
-        return this.getAttribute("changed-text") || pageText(PROPERTY_VIEW_TEXT, "changedText", this);
-    }
-
-    get errorsText() {
-        return this.getAttribute("errors-text") || pageText(PROPERTY_VIEW_TEXT, "errorsText", this);
-    }
-
-    get conflictText() {
-        return this.getAttribute("conflict-text") || pageText(PROPERTY_VIEW_TEXT, "conflictText", this);
-    }
-
     // The default depends on the place (C386, view round 5 LV-10): in a side
     // panel the sections are a list on the left, on a page (the work area)
     // tabs on top. A written sections-as always wins.
@@ -1228,10 +1131,6 @@ class SfPropertyView extends PropertyViewElement {
         const step = panelMeasure(this.drawerStep);
         if (!this.panelWidened) return ` --sf-drawer-width: ${step};`;
         return ` --sf-drawer-width: calc(${step} + ${SECTIONS_WIDTH} + var(--sf-drawer-gutter, var(--sf-space-1)));`;
-    }
-
-    get sectionsLabel() {
-        return this.getAttribute("sections-label") || pageText(PROPERTY_VIEW_TEXT, "sectionsLabel", this);
     }
 
     // A panel is a drawer over the page; `full` (the record as the page,
@@ -1937,82 +1836,6 @@ class SfPropertyView extends PropertyViewElement {
         return null;
     }
 
-    get closeLabel() {
-        return this.getAttribute("close-label") || pageText(PROPERTY_VIEW_TEXT, "closeLabel", this);
-    }
-
-    get linkCopiedLabel() {
-        return this.getAttribute("link-copied-label") || pageText(PROPERTY_VIEW_TEXT, "linkCopiedLabel", this);
-    }
-
-    get copyLinkLabel() {
-        return this.getAttribute("copy-link-label") || pageText(PROPERTY_VIEW_TEXT, "copyLinkLabel", this);
-    }
-
-    get configureText() {
-        return this.getAttribute("configure-text") || pageText(PROPERTY_VIEW_TEXT, "configureText", this);
-    }
-
-    get resetViewAskText() {
-        return this.getAttribute("reset-view-ask-text") || pageText(PROPERTY_VIEW_TEXT, "resetViewAskText", this);
-    }
-
-    get cancelConfiguringText() {
-        return this.getAttribute("cancel-configuring-text") || pageText(PROPERTY_VIEW_TEXT, "cancelConfiguringText", this);
-    }
-
-    get doneConfiguringText() {
-        return this.getAttribute("done-configuring-text") || pageText(PROPERTY_VIEW_TEXT, "doneConfiguringText", this);
-    }
-
-    get resetViewText() {
-        return this.getAttribute("reset-view-text") || pageText(PROPERTY_VIEW_TEXT, "resetViewText", this);
-    }
-
-    get addViewText() {
-        return this.getAttribute("add-view-text") || pageText(PROPERTY_VIEW_TEXT, "addViewText", this);
-    }
-
-    get newViewText() {
-        return this.getAttribute("new-view-text") || pageText(PROPERTY_VIEW_TEXT, "newViewText", this);
-    }
-
-    get deleteViewText() {
-        return this.getAttribute("delete-view-text") || pageText(PROPERTY_VIEW_TEXT, "deleteViewText", this);
-    }
-
-    get lastSharedViewText() {
-        return this.getAttribute("last-shared-view-text") || pageText(PROPERTY_VIEW_TEXT, "lastSharedViewText", this);
-    }
-
-    get viewProfileLabel() {
-        return this.getAttribute("view-profile-label") || pageText(PROPERTY_VIEW_TEXT, "viewProfileLabel", this);
-    }
-
-    get personalLayerText() {
-        return this.getAttribute("personal-layer-text") || pageText(PROPERTY_VIEW_TEXT, "personalLayerText", this);
-    }
-
-    get sharedLayerText() {
-        return this.getAttribute("shared-layer-text") || pageText(PROPERTY_VIEW_TEXT, "sharedLayerText", this);
-    }
-
-    get widthText() {
-        return this.getAttribute("width-text") || pageText(PROPERTY_VIEW_TEXT, "widthText", this);
-    }
-
-    get variantText() {
-        return this.getAttribute("variant-text") || pageText(PROPERTY_VIEW_TEXT, "variantText", this);
-    }
-
-    get hintText() {
-        return this.getAttribute("hint-text") || pageText(PROPERTY_VIEW_TEXT, "hintText", this);
-    }
-
-    get hiddenText() {
-        return this.getAttribute("hidden-text") || pageText(PROPERTY_VIEW_TEXT, "hiddenText", this);
-    }
-
     get configureHintText() {
         return this.getAttribute("configure-hint-text")
             || pageText(PROPERTY_VIEW_TEXT, "configureHintText", this);
@@ -2025,98 +1848,6 @@ class SfPropertyView extends PropertyViewElement {
     get configureHintNarrowText() {
         return this.getAttribute("configure-hint-narrow-text")
             || pageText(PROPERTY_VIEW_TEXT, "configureHintNarrowText", this);
-    }
-
-    get fieldSettingsText() {
-        return this.getAttribute("field-settings-text") || pageText(PROPERTY_VIEW_TEXT, "fieldSettingsText", this);
-    }
-
-    get shownText() {
-        return this.getAttribute("shown-text") || pageText(PROPERTY_VIEW_TEXT, "shownText", this);
-    }
-
-    get showRareText() {
-        return this.getAttribute("show-rare-text") || pageText(PROPERTY_VIEW_TEXT, "showRareText", this);
-    }
-
-    get hideRareText() {
-        return this.getAttribute("hide-rare-text") || pageText(PROPERTY_VIEW_TEXT, "hideRareText", this);
-    }
-
-    get rareText() {
-        return this.getAttribute("rare-text") || pageText(PROPERTY_VIEW_TEXT, "rareText", this);
-    }
-
-    get unplacedTitle() {
-        return this.getAttribute("unplaced-title") || pageText(PROPERTY_VIEW_TEXT, "unplacedTitle", this);
-    }
-
-    get moveUpText() {
-        return this.getAttribute("move-up-text") || pageText(PROPERTY_VIEW_TEXT, "moveUpText", this);
-    }
-
-    get moveDownText() {
-        return this.getAttribute("move-down-text") || pageText(PROPERTY_VIEW_TEXT, "moveDownText", this);
-    }
-
-    get addFieldText() {
-        return this.getAttribute("add-field-text") || pageText(PROPERTY_VIEW_TEXT, "addFieldText", this);
-    }
-
-    get renameText() {
-        return this.getAttribute("rename-text") || pageText(PROPERTY_VIEW_TEXT, "renameText", this);
-    }
-
-    get saveNameText() {
-        return this.getAttribute("save-name-text") || pageText(PROPERTY_VIEW_TEXT, "saveNameText", this);
-    }
-
-    get cancelNameText() {
-        return this.getAttribute("cancel-name-text") || pageText(PROPERTY_VIEW_TEXT, "cancelNameText", this);
-    }
-
-    get removeFieldText() {
-        return this.getAttribute("remove-field-text") || pageText(PROPERTY_VIEW_TEXT, "removeFieldText", this);
-    }
-
-    get removeGroupText() {
-        return this.getAttribute("remove-group-text") || pageText(PROPERTY_VIEW_TEXT, "removeGroupText", this);
-    }
-
-    get removeSectionText() {
-        return this.getAttribute("remove-section-text") || pageText(PROPERTY_VIEW_TEXT, "removeSectionText", this);
-    }
-
-    get addGroupText() {
-        return this.getAttribute("add-group-text") || pageText(PROPERTY_VIEW_TEXT, "addGroupText", this);
-    }
-
-    get addSectionText() {
-        return this.getAttribute("add-section-text") || pageText(PROPERTY_VIEW_TEXT, "addSectionText", this);
-    }
-
-    get newGroupTitle() {
-        return this.getAttribute("new-group-title") || pageText(PROPERTY_VIEW_TEXT, "newGroupTitle", this);
-    }
-
-    get newSectionTitle() {
-        return this.getAttribute("new-section-title") || pageText(PROPERTY_VIEW_TEXT, "newSectionTitle", this);
-    }
-
-    get sectionIconText() {
-        return this.getAttribute("section-icon-text") || pageText(PROPERTY_VIEW_TEXT, "sectionIconText", this);
-    }
-
-    get fieldLabelText() {
-        return this.getAttribute("field-label-text") || pageText(PROPERTY_VIEW_TEXT, "fieldLabelText", this);
-    }
-
-    get inThisGroupText() {
-        return this.getAttribute("in-this-group-text") || pageText(PROPERTY_VIEW_TEXT, "inThisGroupText", this);
-    }
-
-    get noMatchText() {
-        return this.getAttribute("no-match-text") || pageText(PROPERTY_VIEW_TEXT, "noMatchText", this);
     }
 
     // Where a group stands among the groups a person can see, and how many there
@@ -2236,14 +1967,6 @@ class SfPropertyView extends PropertyViewElement {
             : this.moveFieldToUnplaced(fieldKey);
     }
 
-    get unplacedHintText() {
-        return this.getAttribute("unplaced-hint-text") || pageText(PROPERTY_VIEW_TEXT, "unplacedHintText", this);
-    }
-
-    get viewConflictText() {
-        return this.getAttribute("view-conflict-text") || pageText(PROPERTY_VIEW_TEXT, "viewConflictText", this);
-    }
-
     // The head's own words. The port carries a collection *key* and no record
     // title, icon or favourite state, and the port is fixed at 1.7.0 for this
     // work -- so these are the component's inputs, set by the host the way
@@ -2277,21 +2000,6 @@ class SfPropertyView extends PropertyViewElement {
         let values = null;
         try { values = Button.sfInterface?.settings?.appearance?.values; } catch { values = null; }
         return Array.isArray(values) && values.includes("toggle") ? "toggle" : null;
-    }
-
-    get favouriteLabel() {
-        return this.getAttribute("favourite-label") || pageText(PROPERTY_VIEW_TEXT, "favouriteLabel", this);
-    }
-
-    get menuLabel() {
-        return this.getAttribute("menu-label") || pageText(PROPERTY_VIEW_TEXT, "menuLabel", this);
-    }
-
-    // What a value inherited from somewhere else is marked with. The prototype
-    // writes «по умолчанию» beside it, so a person can see that the record has not
-    // decided this and that changing the source will change it here.
-    get inheritedText() {
-        return this.getAttribute("inherited-text") || pageText(PROPERTY_VIEW_TEXT, "inheritedText", this);
     }
 
     // The star answers the press at once and reports it. Storing a favourite is
@@ -2538,18 +2246,6 @@ class SfPropertyView extends PropertyViewElement {
             return true;
         }
         return false;
-    }
-
-    get backLabel() {
-        return this.getAttribute("back-label") || pageText(PROPERTY_VIEW_TEXT, "backLabel", this);
-    }
-
-    get viewDeniedText() {
-        return this.getAttribute("view-denied-text") || pageText(PROPERTY_VIEW_TEXT, "viewDeniedText", this);
-    }
-
-    get openFullLabel() {
-        return this.getAttribute("open-full-label") || pageText(PROPERTY_VIEW_TEXT, "openFullLabel", this);
     }
 
     // Where this object lives, as the host named it when it answered. Never
@@ -3734,6 +3430,7 @@ class SfPropertyView extends PropertyViewElement {
 
         return this.createTemplateContext({
             ...props,
+            ...Object.fromEntries(OWN_WORDS.map(([name]) => [name, this[name]])),
             component: this,
             entrySeat: this.entrySeat,
             entriesKey: this.entriesKey,
@@ -3749,8 +3446,6 @@ class SfPropertyView extends PropertyViewElement {
             mayEdit: this.mayEdit,
             openAll: this.openAll,
             createText: pageText(PROPERTY_VIEW_TEXT, "createText", this),
-            emptyText: this.emptyText,
-            emptyRecordText: this.emptyRecordText,
             isEmptyRecord: this.isEmptyRecord,
             // The first load draws the fields it waits for; a failed one says
             // why in sf-empty-state.
@@ -3775,14 +3470,7 @@ class SfPropertyView extends PropertyViewElement {
             // reference host and most pages send record.title, read as well.
             recordLabel: this._recordName(this.record),
             loadFailure: this.record ? null : this.loadFailure ?? null,
-            editText: this.editText,
-            saveText: this.saveText,
-            cancelText: this.cancelText,
-            deleteText: this.deleteText,
             recordActions: this.recordActions,
-            changedText: this.changedText,
-            errorsText: this.errorsText,
-            sectionsLabel: this.sectionsLabel,
             sectionsAs: this.sectionsAs,
             sections: this.sections,
             selectedSection: this.selectedSection,
@@ -3829,69 +3517,26 @@ class SfPropertyView extends PropertyViewElement {
             layerDenied: (kind) => this.layerDenied(kind),
             canChangeVisibility: (entry) => this.canChangeVisibility(entry),
             entryError: (kind, key) => this.entryError(kind, key),
-            configureText: this.configureText,
-            doneConfiguringText: this.doneConfiguringText,
             layerDirty: Boolean(this.layerDirty),
             // «Мой вид» (save model C1, SB-C12): the person's own layout is
             // drawn over the shared one; «⋯ → Вернуть общий вид» takes it away.
             ownView: !this.configuring && this.hasPersonalEdits && this.editableLayers.includes("personal") && !this.viewRequired,
-            resetViewText: this.resetViewText,
-            resetViewAskText: this.resetViewAskText,
-            cancelConfiguringText: this.cancelConfiguringText,
             resetAsked: this.resetAsked,
-            personalLayerText: this.personalLayerText,
-            viewProfileLabel: this.viewProfileLabel,
-            addViewText: this.addViewText,
-            newViewText: this.newViewText,
-            deleteViewText: this.deleteViewText,
-            lastSharedViewText: this.lastSharedViewText,
-            sharedLayerText: this.sharedLayerText,
-            widthText: this.widthText,
-            fieldLabelText: this.fieldLabelText,
             sectionIcons: this.sectionIcons,
             sectionIconChoices: this.sectionIconChoices,
-            sectionIconText: this.sectionIconText,
-            variantText: this.variantText,
-            hintText: this.hintText,
-            hiddenText: this.hiddenText,
             configureHintText: this.wide ? this.configureHintText : this.configureHintNarrowText,
-            fieldSettingsText: this.fieldSettingsText,
-            shownText: this.shownText,
-            showRareText: this.showRareText,
-            hideRareText: this.hideRareText,
-            rareText: this.rareText,
-            unplacedTitle: this.unplacedTitle,
-            moveUpText: this.moveUpText,
-            moveDownText: this.moveDownText,
-            addFieldText: this.addFieldText,
             canOpenFullPage: this.canOpenFullPage,
             groupAt: (groupKey) => this.groupAt(groupKey),
             groupCount: this.groupCount,
             fieldChoices: (groupKey) => this.fieldChoices(groupKey),
             addSearch: this.addSearch,
-            inThisGroupText: this.inThisGroupText,
-            renameText: this.renameText,
-            saveNameText: this.saveNameText,
-            cancelNameText: this.cancelNameText,
-            removeFieldText: this.removeFieldText,
-            removeGroupText: this.removeGroupText,
-            removeSectionText: this.removeSectionText,
-            addGroupText: this.addGroupText,
-            addSectionText: this.addSectionText,
-            newGroupTitle: this.newGroupTitle,
-            newSectionTitle: this.newSectionTitle,
             renaming: this.renaming,
-            noMatchText: this.noMatchText,
-            unplacedHintText: this.unplacedHintText,
             panelMenuItems: this.panelMenuItems,
             collectionLabel: this.collectionLabel,
             collectionIcon: this.collectionIcon,
             favourite: this.favourite,
-            favouriteLabel: this.favouriteLabel,
-            menuLabel: this.menuLabel,
             addressUrl: this.addressUrl ?? this.address,
             copyFeedbackMs: COPY_FEEDBACK_MS,
-            linkCopiedLabel: this.linkCopiedLabel,
             // The three the head draws beside those, which were not here. Every
             // label the panel shows is resolved by a getter that reads the
             // page's language; a label left out of this context falls through
@@ -3901,14 +3546,9 @@ class SfPropertyView extends PropertyViewElement {
             // page» -- one header in two languages. `linkCopiedLabel` being
             // here while `copyLinkLabel` was not is the shape of a line added
             // one at a time (owner, 2026-10-10, on the admin polygon).
-            closeLabel: this.closeLabel,
-            copyLinkLabel: this.copyLinkLabel,
-            openFullLabel: this.openFullLabel,
-            inheritedText: this.inheritedText,
             wide: this.wide,
             phoneSection: this.phoneSection,
             phoneSectionLabel: this.phoneSectionLabel,
-            backLabel: this.backLabel,
             drawerStep: this.drawerStep,
             sectionsLayout: this.sectionsLayout,
             sectionsFeed: this.sectionsFeed,
@@ -7705,6 +7345,15 @@ class SfPropertyView extends PropertyViewElement {
 
 answerActions(SfPropertyView, manifest);
 settingSetters(SfPropertyView, manifest);
+for (const [name, attribute] of OWN_WORDS) {
+    // A word with a rule of its own is written as a getter in the class.
+    if (Object.hasOwn(SfPropertyView.prototype, name)) continue;
+    Object.defineProperty(SfPropertyView.prototype, name, {
+        configurable: true,
+        get() { return this.getAttribute(attribute) || pageText(PROPERTY_VIEW_TEXT, name, this); },
+    });
+}
+
 SfPropertyView.define("sf-view-properties");
 
 export {SfPropertyView, SUPPORTED_PORT_VERSIONS};

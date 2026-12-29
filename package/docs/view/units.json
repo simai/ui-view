@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.40",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "SIMAI View bundle budget (view-properties js)",
+      "summary": "The words a page may give by attribute are named once, by the settings and the words of the pack; the element's getters, its declared props and what its template is given are made from that list. The same attributes, props, defaults and words; nothing looks or behaves differently.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.39",
       "recorded_on": "2026-12-29",
       "change": "patch",

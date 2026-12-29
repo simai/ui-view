@@ -68,7 +68,7 @@ test('3: the bars draw «Указать причину» at the far end and the 
 });
 
 test('4: a delete is asked in the C39 window with the reason in its options', () => {
-  const ask = card.slice(card.indexOf('    async _askDelete('), card.indexOf('    get changedText() {'));
+  const ask = card.slice(card.indexOf('    async _askDelete('), card.indexOf('    get sectionsAs() {'));
   assert.match(ask, /modal\.setAttribute\("size", "question"\);/u);
   assert.match(ask, /ask\.setAttribute\("appearance", "window"\);/u);
   assert.match(ask, /ask\.setAttribute\("status", "danger"\);/u);
