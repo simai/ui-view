@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+// Usage: node this-file /absolute/path/to/output
+// Build output root is required: the free output with the set laid into
+// smart/smart (scripts/run-browser-probes.mjs makes it).
+//
+// The whole text of what a cell cuts (Larena on sf-view-table 1.46.20 of set
+// 1.29.1: a status and a short text cut by a fitted column had it nowhere), at
+// 1440 and 390, in three browsers:
+// - a name, a status, a plain text and a first badge name the table's tooltip
+//   exactly where they are cut, in a box made narrow, wide and narrow again,
+//   and after a column is given a width and another one;
+// - the pointer over a cut one shows its whole text, on two lines at most and
+//   inside the window; over a whole one it shows nothing;
+// - the keyboard focus on a cut name shows it, and Escape hides it;
+// - what has a title or a tooltip of its own (a text over 80 letters, sf-tag)
+//   has no second one;
+// - rows drawn anew under a pointer that rests: the tooltip says the new text.
+import {probe} from '../fixtures/probe-stand.mjs';
+
+const BODY = `<main id="box"><sf-view id="v" aria-label="Заявки" preferences-key="clipped-text">
+  <sf-view-table id="t" slot="content" layout="table" aria-label="Заявки"></sf-view-table>
+</sf-view></main>
+<script>
+(function(){
+  var STATES=[{value:'wait',label:'Ожидает подтверждения поставщика и бухгалтерии',status:'warning'},{value:'done',label:'Готово',status:'success'}];
+  var KINDS=[{value:'long',label:'Закрыто пространством «Карьера и вакансии компании» до конца года',color:'warning'},{value:'short',label:'Да',color:'success'}];
+  window.COLS=[{key:'title',label:'Название',role:'title'},{key:'state',label:'Состояние',list:'status',options:STATES},{key:'note',label:'Примечание'},
+    {key:'kinds',label:'Доступ',property_type:'choices',template:'badges',options:KINDS},{key:'tags',label:'Метки',property_type:'choices',template:'tags',options:KINDS}];
+  var row=function(i,long){return {id:'r'+i,revision:'1',actions:['view'],
+    title:long?'Поставка оборудования для лаборатории контроля качества, договор № '+i:'Имя '+i,
+    state:long?'wait':'done',
+    // Eighty letters, the longest without a title of its own; the third row has more.
+    note:i===3?'Перезвонить после двадцатого числа и уточнить сроки, адрес доставки, контактное лицо и порядок оплаты счёта':long?('Перезвонить после двадцатого числа и уточнить сроки, адрес доставки и контакты '+i).slice(0,80):'Нет',
+    kinds:long?[{value:'long',text:KINDS[0].label},{value:'short',text:'Да'}]:[{value:'short',text:'Да'}],
+    tags:long?[{value:'long',text:KINDS[0].label}]:[{value:'short',text:'Да'}]}};
+  var ROWS=[row(1,true),row(2,false),row(3,true)];
+  window.OTHER=[Object.assign({},row(1,true),{note:'Другая страница: согласовать спецификацию и получить подпись руководителя отдела'}),row(2,true),row(3,false)];
+  var port={version:'1.18.0',capabilities:['row-actions'],describe:function(){return {fields:COLS}},
+    raise:function(intent,p){return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:3,echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
+  customElements.whenDefined('sf-view').then(function(){document.getElementById('v').setHostPort(port)});
+})();
+</script>`;
+
+await probe({ok: 'TABLE_CLIPPED_TEXT_OK', body: BODY, engines: ['chromium', 'firefox', 'webkit'],
+  scenes: [{width: 1440, theme: 'light', loads: 3}, {width: 390, theme: 'light', loads: 3}], steps: async ({page, scene, want}) => {
+    const settle = () => page.waitForTimeout(700);
+    await page.locator('#t').getByText('Имя 2').first().waitFor({state: 'visible', timeout: 20000});
+    await page.evaluate(() => document.fonts.ready);
+    await settle();
+    // Every text a cell may cut: whether it is cut, and whether it names the table's tooltip.
+    const look = () => page.evaluate(() => [...document.querySelectorAll('#t tbody tr[data-row-id]')].flatMap((row) => [...row.querySelectorAll('td[data-key]')].flatMap((cell) => {
+      const key = cell.dataset.key;
+      const surface = [...document.querySelectorAll('#t thead .sf-tooltip')].at(-1)?.id;
+      const text = {title: '.sf-table-cell-text', state: '.sf-table-status > :last-child', note: '.sf-table-cell-text', kinds: '.sf-badge-text', tags: '.sf-tag-container'}[key];
+      const inner = text && cell.querySelector(text);
+      if (!inner) return [];
+      return [{at: `${row.dataset.rowId} ${key}`, key, cut: inner.scrollWidth > inner.clientWidth + 1 || inner.scrollHeight > inner.clientHeight + 1,
+        tip: Boolean(surface) && [...cell.querySelectorAll('[data-tooltip]')].some((one) => one.getAttribute('data-tooltip') === surface),
+        title: Boolean(inner.closest('[title]')), text: inner.textContent.trim()}];
+    })));
+    const right = async (when) => {
+      const seen = await look();
+      want(seen.length === 15, `${when}: not every cell is found`, seen.length);
+      for (const one of seen) want(one.tip === (one.cut && !one.title && one.key !== 'tags'), `${when}: ${one.at}: the tooltip is not where the text is cut`, one);
+      return seen;
+    };
+    const shown = () => page.evaluate(() => {
+      const open = [...document.querySelectorAll('.sf-tooltip')].filter((one) => !one.hidden && one.getClientRects().length);
+      return open.map((one) => { const text = one.querySelector('.sf-tooltip-text'); const box = one.getBoundingClientRect();
+        return {text: text.textContent.trim(), whole: text.scrollHeight <= text.clientHeight + 1, inside: box.left >= -0.5 && box.right <= innerWidth + 0.5}; });
+    });
+    const target = (one) => { const [id, key] = one.at.split(' '); return page.locator(`#t tbody tr[data-row-id="${id}"] td[data-key="${key}"] ${{title: '.sf-table-cell-text', state: '.sf-table-status > :last-child', note: '.sf-table-cell-text', kinds: '.sf-badge-text'}[key]}`); };
+    const away = async () => { await page.mouse.move(2, 2); await page.waitForTimeout(500); };
+    const over = async (one) => { await target(one).scrollIntoViewIfNeeded(); await target(one).hover({force: true}); await page.waitForTimeout(900); return shown(); };
+    const box = (width) => page.evaluate((to) => { document.getElementById('box').style.inlineSize = to; }, width).then(settle);
+
+    const first = await right('at first');
+    want(first.some((one) => one.tip), 'nothing is cut: the scene shows nothing', first);
+    if (scene.width === 1440) {
+      await box('820px');
+      const narrow = await right('a narrow box');
+      want(['title', 'state', 'note', 'kinds'].every((key) => narrow.some((one) => one.key === key && one.tip)), 'a narrow box does not cut each kind', narrow);
+      await box('');
+      await right('wide again');
+      await box('820px');
+      await right('narrow again');
+    }
+    // The person's own width, and another.
+    const width = (to) => page.evaluate((size) => { document.getElementById('t').patchColumnSettingsBatch({note: {width: size}}); }, to).then(settle);
+    await width('120px');
+    const small = await right('the text column at 120');
+    want(small.some((one) => one.at === 'r1 note' && one.tip), 'the text in 120 px is not cut', small);
+    await width('900px');
+    const large = await right('the text column at 900');
+    want(large.some((one) => one.at === 'r1 note' && !one.cut), 'the text in 900 px is cut', large);
+    want((await over(large.find((one) => one.at === 'r1 note'))).length === 0, 'a text that fits shows a tooltip');
+    await away();
+    await width('120px');
+
+    const seen = await look();
+    for (const key of ['title', 'state', 'note', 'kinds']) {
+      const one = seen.find((each) => each.key === key && each.tip);
+      if (!one) { want(scene.width !== 1440, `no cut ${key} to point at`, seen); continue; }
+      const open = await over(one);
+      want(open.length === 1 && open[0].text === one.text, `${one.at}: the pointer does not show the whole text`, {open, text: one.text});
+      want(open.every((each) => each.whole && each.inside), `${one.at}: the tooltip is cut or leaves the window`, open);
+      await away();
+      want((await shown()).length === 0, `${one.at}: the tooltip stays after the pointer`, await shown());
+    }
+    // A press of a key first: the focus is the keyboard's.
+    const name = seen.find((one) => one.key === 'title' && one.tip);
+    if (name) {
+      await page.keyboard.press('Tab');
+      await page.locator(`#t tbody tr[data-row-id="${name.at.split(' ')[0]}"] .sf-table-title-link`).focus();
+      await page.waitForTimeout(500);
+      const open = await shown();
+      want(open.length === 1 && open[0].text === name.text, 'the focus on a cut name does not show it', open);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      want((await shown()).length === 0, 'Escape leaves the tooltip', await shown());
+      await page.evaluate(() => document.activeElement.blur());
+    }
+    // Other rows under a pointer that rests on the text.
+    await over({at: 'r1 note'});
+    await page.evaluate(() => document.getElementById('t').setRows(window.OTHER));
+    await settle();
+    const after = await right('other rows');
+    const text = after.find((one) => one.at === 'r1 note').text;
+    want(/^Другая страница/u.test(text), 'the rows are not the new ones', text);
+    const open = await shown();
+    want(open.every((one) => one.text === text), 'the tooltip says the text of the row before', open);
+    await away();
+    want((await over({at: 'r1 note'}))[0]?.text === text, 'the pointer does not show the new text');
+  }});

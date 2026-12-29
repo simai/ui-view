@@ -887,6 +887,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.25",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A status, a plain text and the first of several values cut by their cell say their whole text in the table's tooltip, on the pointer; a cut name also on the keyboard focus. A host has nothing to change.",
+      "summary": "markClippedTitles covers .sf-table-cell-text, .sf-table-status and a cut first value; the trigger of a name is its link; a name has no title beside the tooltip.",
+      "evidence": "control/evidence/2026-12-29-clipped-cell-text/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.24",
       "recorded_on": "2026-12-29",
       "change": "patch",

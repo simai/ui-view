@@ -196,6 +196,12 @@ const WINDOW_INITIAL = 60;
 const ROW_HEIGHT_GUESS = 40;
 const LONG_TEXT_CELL_TYPES = new Set(['text', 'textarea', 'markdown', 'html']);
 
+// What a cell cuts with «…» (markClippedTitles), and the values that say their
+// whole text themselves.
+const CLIPPABLE = "tbody td :is(.sf-table-cell-text, .sf-table-cell-clip, .sf-table-status > :last-child, .sf-table-cell-values[data-sf-first-cut] > :first-child)";
+const TIP_TRIGGER = "tbody [data-tooltip]";
+const ownTip = (tip) => `sf-reference-link, .sf-tag-container, [title], [data-tooltip]:not([data-tooltip="${tip}"])`;
+
 // The box a cell value is drawn in: a Smart element that is display: contents
 // (sf-tag) has none of its own, so its first child is the one measured and
 // folded.
@@ -3638,7 +3644,11 @@ class SfTable extends TableElement {
             const token = (this._fitToken = (this._fitToken ?? 0) + 1);
             Promise.all([...pending].map((name) => customElements.whenDefined(name)))
                 .then(() => new Promise((settle) => requestAnimationFrame(() => requestAnimationFrame(settle))))
-                .then(() => { if (token === this._fitToken && this.isConnected) this.fitCellValues(); });
+                .then(() => {
+                    if (token !== this._fitToken || !this.isConnected) return;
+                    this.fitCellValues();
+                    this.markClippedTitles();
+                });
         } else if (!pending.size) {
             this._fitRetries = 0;
         }
@@ -3723,6 +3733,7 @@ class SfTable extends TableElement {
                 this._contentRetries = 0;
                 this.fitCellValues();
                 this.measurePinnedColumns();
+                this.markClippedTitles();
                 if (this.hasAttribute("data-sf-page-scroll")) this.syncRail();
             });
         return true;
@@ -3770,6 +3781,7 @@ class SfTable extends TableElement {
         this.applyColumnWidths();
         this.fitCellValues();
         this.measurePinnedColumns();
+        this.markClippedTitles();
         if (this.hasAttribute("data-sf-page-scroll")) this.syncRail();
     }
 
@@ -9803,32 +9815,49 @@ class SfTable extends TableElement {
         }
     }
 
-    // A name cut by its two lines (C146 (7)) says so on its cell, and the
-    // Framework tooltip over it shows the whole name; a name that fits has
-    // no tooltip.
+    // A text cut by its cell -- a name by its two lines (C146 (7)), a plain
+    // text, a status, the first of several values -- has its whole text in the
+    // table's one Framework tooltip; one that fits has none. A name's trigger
+    // is its link, so the keyboard focus shows it too. One with a title or a
+    // tooltip of its own keeps that alone.
     markClippedTitles() {
         const table = this.refs.table?.value;
         if (!table) return;
         const tip = this.tipId("title");
-        for (const clamp of table.querySelectorAll('tbody td[data-sf-cell="title"] .sf-table-cell-text')) {
-            const clipped = clamp.scrollHeight > clamp.clientHeight + 1 || clamp.scrollWidth > clamp.clientWidth + 1;
-            if (clipped !== clamp.hasAttribute("data-sf-clipped")) clamp.toggleAttribute("data-sf-clipped", clipped);
-            // A cut name is a trigger of the table's name tooltip; a whole
-            // one is none (the Framework's tooltip unlinks it).
-            if (clipped && clamp.getAttribute("data-tooltip") !== tip) clamp.setAttribute("data-tooltip", tip);
-            else if (!clipped && clamp.hasAttribute("data-tooltip")) clamp.removeAttribute("data-tooltip");
+        const own = ownTip(tip);
+        // Every size read before anything is written.
+        const cut = new Set();
+        for (const text of table.querySelectorAll(CLIPPABLE)) {
+            const first = text.parentElement.hasAttribute("data-sf-first-cut");
+            if (first ? text.matches(own) || text.querySelector(own) : text.hasAttribute("title")
+                || !(text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1)) continue;
+            cut.add(first ? cellValueBox(text) : text.closest(".sf-table-title-link") ?? text);
         }
+        for (const trigger of table.querySelectorAll(TIP_TRIGGER)) {
+            if (trigger.getAttribute("data-tooltip") === tip && !cut.has(trigger)) trigger.removeAttribute("data-tooltip");
+        }
+        const surface = cut.size ? document.getElementById(tip) : null;
+        // Its own, or the first trigger let go of would take it from the others.
+        surface?.setAttribute("role", "tooltip");
+        for (const trigger of cut) if (trigger.getAttribute("data-tooltip") !== tip) trigger.setAttribute("data-tooltip", tip);
+        // The tooltip says the text the pointer or the focus is on, written
+        // before the tooltip opens; and says it anew when a draw changed it.
+        const say = (trigger) => {
+            const words = document.getElementById(tip)?.querySelector(".sf-tooltip-text");
+            const text = trigger.textContent.trim();
+            if (words && words.textContent !== text) words.textContent = text;
+        };
+        if (cut.has(this._tipTrigger)) say(this._tipTrigger);
         if (this._titleTipTable === table) return;
         this._titleTipTable = table;
-        // The name tooltip says the name the pointer or the focus is on,
-        // written before the tooltip's delay ends.
         const write = (event) => {
-            const clamp = event.target instanceof Element ? event.target.closest('td[data-sf-cell="title"] .sf-table-cell-text[data-sf-clipped]') : null;
-            const text = clamp ? document.getElementById(tip)?.querySelector(".sf-tooltip-text") : null;
-            if (text && text.textContent !== clamp.textContent.trim()) text.textContent = clamp.textContent.trim();
+            const trigger = event.target instanceof Element ? event.target.closest(TIP_TRIGGER) : null;
+            if (trigger?.getAttribute("data-tooltip") !== tip) return;
+            this._tipTrigger = trigger;
+            say(trigger);
         };
-        table.addEventListener("pointerover", write);
-        table.addEventListener("focusin", write);
+        table.addEventListener("pointerover", write, true);
+        table.addEventListener("focusin", write, true);
     }
 
     // ─── the table as a grid (owner decision C146 (8)) ──────────────────────
