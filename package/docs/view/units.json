@@ -1553,6 +1553,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.26",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-collection-first-named-on-created",
+      "summary": "A collection the page names for the first time inside sf-view-properties-created is no turn.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.25",
       "recorded_on": "2026-12-29",
       "change": "patch",

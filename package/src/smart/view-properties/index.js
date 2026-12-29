@@ -5740,8 +5740,9 @@ class SfPropertyView extends PropertyViewElement {
                     bubbles: true, composed: true, detail: {record_id: id, collection: collection || null},
                 }));
                 // The page turned the card elsewhere on hearing it: it stays there.
-                // Turned to the record just made, by the page itself, it goes on.
-                if (this.collection !== collection || (this.recordId !== recordId && this.recordId !== String(id))) {
+                // Turned to the record just made, by the page itself, it goes on; so it does
+                // where the page names the collection for the first time.
+                if ((collection && this.collection !== collection) || (this.recordId !== recordId && this.recordId !== String(id))) {
                     this._goesOn = null;
                     return answer;
                 }

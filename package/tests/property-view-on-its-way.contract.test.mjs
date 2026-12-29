@@ -142,6 +142,9 @@ test('a create answered while the person types: the field is the same one and is
 test('a page that turns the card inside the created event is not turned back', async () => {
   const turned = async (turn, later) => {
     const one = card('create');
+    one.setAttribute('collection', 'orders');
+    one.waits = {};
+    one.sent = [];
     one.dispatchEvent = (event) => { if (event.type === 'sf-view-properties-created') turn(one); return true; };
     one.changeField(field(one), 'sent');
     one.saveAll();
@@ -160,6 +163,27 @@ test('a page that turns the card inside the created event is not turned back', a
     assert.deepEqual([same.recordId, Object.fromEntries(same.changed)], ['r9', later ? {name: 'sent and more'} : {}]);
   }
 });
+
+// 1.47.26: a card with no collection, named by the page on hearing of the record.
+const name = (one) => one.setAttribute('collection', 'orders');
+const number = (one) => { one.setAttribute('mode', 'auto'); one.setAttribute('record-id', 'r9'); };
+for (const [what, ...writes] of [['the collection alone', name], ['the collection, then the number', name, number], ['the number, then the collection', number, name]]) {
+  test(`a collection named for the first time inside the created event is no turn: ${what}`, async () => {
+    const one = card('create');
+    assert.equal(one.collection, '');
+    one.dispatchEvent = (event) => { if (event.type === 'sf-view-properties-created') writes.forEach((write) => write(one)); return true; };
+    one.changeField(field(one), 'sent');
+    one.saveAll();
+    await settle();
+    one.changeField(field(one), 'sent and more');
+    await answer(one, 'record.create', {answer: 'applied', record_id: 'r9'});
+    assert.deepEqual([one.collection, one.recordId, one.mode, Object.fromEntries(one.changed)], ['orders', 'r9', 'auto', {name: 'sent and more'}]);
+    await answer(one, 'record.load');
+    one.saveAll();
+    await settle();
+    assert.deepEqual(one.sent.map(([intent, id]) => [intent, id]), [['record.create', undefined], ['record.load', 'r9'], ['record.save', 'r9']], 'one record');
+  });
+}
 
 test('a create with nothing typed since lets its fields go, and so does another record', async () => {
   const one = card('create');
