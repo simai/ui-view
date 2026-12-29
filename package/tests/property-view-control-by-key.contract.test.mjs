@@ -70,7 +70,7 @@ test('the mistake of a half-typed date goes with its control, and holds the save
   const make = () => {
     const one = new Card();
     let drawnThen = null;
-    Object.assign(one, {sections: [{key: 's1', groups: [{key: 'a', fields: [{key: 'kind', value: ''}, {key: 'from', value: '2026-10-14'}]}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'paid'}]}]}],
+    Object.assign(one, {sections: [{key: 's1', groups: [{key: 'a', fields: [{key: 'kind', value: ''}, {key: 'from', value: '2026-10-14', when: {}}]}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'paid'}]}]}],
       selectedSection: 's1', record: {}, wide: true, hostPort: {version: '1.24.0'}, _readShownGroups() {}, _sectionChanged() {}, whenRendered: (done) => { drawnThen = done; }});
     Object.defineProperties(one, {openAll: {value: true}, sectionsFeed: {value: false}});
     one._fieldRoot = (key) => (one._fieldsOnScreen().here.some((field) => field.key === key) ? {} : null);
@@ -209,6 +209,78 @@ test('a phone half typed holds no save while its condition hides it, and holds i
   one.saveAll();
   await new Promise((next) => { setTimeout(next, 0); });
   assert.deepEqual(sent, [['record.save', {kind: 'x'}]]);
+});
+
+// sf-view-properties 1.47.25: a date half typed is in its control alone, so the card asks
+// its fields before any way out takes the control off the page.
+function halfTyped(layout, choice = 'single') {
+  const Card = cardClass({SaveKeys, FieldAsking, document: {activeElement: null, querySelectorAll: () => [], addEventListener() {}}, CSS: {escape: String}, versionAtLeast: () => true, fieldConditions: () => ({visible: true, enabled: true})});
+  const one = new Card();
+  let after = [];
+  one.contains = () => true;
+  one.whenRendered = (done) => { after.push(done); };
+  one.setAttribute('mode', 'edit');
+  one.wide = true;
+  Object.defineProperties(one, {sectionsLayout: {get: () => layout}, sectionsViewChoice: {get: () => choice}, historyOffered: {value: true}});
+  one.loadHistory = () => {};
+  one.toggleAttribute = (name, on) => (on ? one.setAttribute(name, '') : one.removeAttribute(name));
+  one.setAttribute('show-rare', '');
+  const kind = {key: 'kind', label: 'Kind', value: ''};
+  Object.assign(one, {sections: [{key: 's1', groups: [{key: 'a', fields: [kind, {key: 'from', label: 'From', value: '2026-10-14', rare: true}]}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'paid', label: 'Paid', value: ''}]}]}],
+    selectedSection: 's1', phoneSection: layout === 'level' ? 's1' : null, record: {record_id: 'r1', revision: '1', actions: ['record.edit']}});
+  const sent = [];
+  one.hostPort = {version: '1.24.0', capabilities: [], raise: (intent, payload) => { sent.push([intent, payload.values]); return new Promise(() => {}); }};
+  const control = (text) => ({localName: 'sf-input-date', isConnected: true, willValidate: true, validity: {valid: !text}, validationMessage: text, sfFormValue: () => '', addEventListener() {}, querySelectorAll: () => []});
+  let now = control('no such date');
+  const shown = () => !one.historyOpen && one.showRare && (choice === 'feed' || (layout === 'level' ? one.phoneSection : one.selectedSection) === 's1');
+  one._fieldRoot = (key) => (key === 'from' && shown() ? now : null);
+  // The page as it stands after a turn: a control taken off is gone with its text.
+  const draw = () => { if (!shown()) { now.isConnected = false; now = control(''); } const all = after; after = []; all.forEach((done) => done()); };
+  one.changeField(kind, 'x');
+  return {one, sent, draw, choose: (next) => { choice = next; }, save: async () => { const said = one.saveAll(); await new Promise((next) => { setTimeout(next, 0); }); return sent.length ? 'sent' : (await said)?.answer; }};
+}
+
+test('back to the list of sections with a date half typed: the save is held and names the field', async () => {
+  const {one, sent, draw, save} = halfTyped('level');
+  one.closePhoneSection();
+  draw();
+  assert.deepEqual([await save(), sent, one.unsavedFields], ['refused', [], 2]);
+  assert.equal(one.conflict, 'From: no such date');
+  one.openPhoneSection('s1');
+  draw();
+  assert.deepEqual([[...one.inputErrors], await save()], [[], 'sent'], 'drawn anew with the day it holds');
+});
+
+test('the history over the fields: the same', async () => {
+  const history = halfTyped('tabs');
+  history.one.openHistory();
+  history.draw();
+  assert.deepEqual([await history.save(), history.one.conflict], ['refused', 'From: no such date']);
+  history.one.closeHistory();
+  history.draw();
+  assert.deepEqual([...history.one.inputErrors], []);
+});
+
+for (const [name, way] of [['the feed left for one section', (one) => one.setSectionsView('single')], ['another width', (one) => one._widthChanged(false)]]) {
+  test(`${name}, with a date half typed in the other: the same`, async () => {
+    const feed = halfTyped('tabs', 'feed');
+    feed.one.selectedSection = 's2';
+    way(feed.one);
+    feed.choose('single');
+    feed.draw();
+    assert.deepEqual([await feed.save(), feed.one.conflict], ['refused', 'From: no such date']);
+  });
+}
+
+test('a rare field hidden again with a date half typed: the save is held and names it, and goes with the field shown', async () => {
+  const {one, draw, save} = halfTyped('tabs');
+  one.toggleShowRare();
+  draw();
+  assert.equal(one.showRare, false);
+  assert.deepEqual([await save(), one.conflict], ['refused', 'From: no such date']);
+  one.toggleShowRare();
+  draw();
+  assert.deepEqual([[...one.inputErrors], await save()], [[], 'sent']);
 });
 
 test('one half-typed date goes with its row: another wrong one goes on holding the save', () => {

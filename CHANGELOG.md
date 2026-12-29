@@ -30,6 +30,7 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.25: a date half typed is not dropped without a word when the person goes back to the list of sections, opens the history, reads one section instead of the feed, turns the phone or hides the rare fields: the save is held and names the field. The record went without it (in 1.29.1 too).
 - `sf-view-properties` 1.47.24: a phone half typed and then hidden by its condition does not hold the save: such a field is not sent. Shown again, it holds it and says why; in another section it goes on holding it and is named.
 - `sf-view-properties` 1.47.23: a phone half typed, another section and back: the field says why the save is held, until the number is whole. So do a part of a compound field and a cell of a row.
 - `sf-view-properties` 1.47.22: a page that turns the card inside the created event is not turned back: the card reads the record the page chose and not the one just made. A page that writes the number of the new record itself goes on as before.
