@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.13",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.12",
       "recorded_on": "2026-12-29",
       "change": "patch",
@@ -878,6 +887,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.24",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The controls of the filter windows have ids of their own. The Framework numbers a control by its place on the page, so a box of the sheet shared the id of the box that marks all rows, and a press on a field's words marked the rows. The boxes of the rows are named by their rows.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.23",
       "recorded_on": "2026-12-29",
       "change": "patch",
@@ -1550,6 +1568,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.27",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The ticks and choices of a field have ids of their own, not a number by their place on the page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
     },
     {
       "unit": "smart.view-properties",
@@ -2378,6 +2405,15 @@
       "consumer": "Nothing to change for a host: the panel's title and foot follow the drawer's window steps.",
       "summary": "In its panel (VP-5, VP-8 of the 2026-11-16 re-check; C157 (3), C157 (7) = C159 (4), (5)): (1) the title reads the window title step the drawer's panel publishes, --sf-drawer--title-size / --sf-drawer--title-height (sf-drawer 1.16.4), before the h4 role: the head stands inside the drawer's body, where sf-drawer 1.16.0 moves the heading roles down for the content, and the title drew 16/18 (a phone 14/16) instead of 20/24 (16). --sf-property-view--title-* still come first; with no drawer, or a drawer before 1.16.4, the h4 role as before. (2) On a phone (below 48rem) Save (or Create) and Cancel in the foot share the row in equal halves, 8 apart, the main one first; what else the bar holds wraps under them. The desktop foot is unchanged. Markup, settings, events and the host port unchanged.",
       "evidence": "https://github.com/simai/ui-view/commit/85b747fe0b6d2682ff478130d431c2412d5d0b96"
+    },
+    {
+      "unit": "smart.view-flow",
+      "version": "1.5.7",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "summary": "The ticks and choices of a field have ids of their own, not a number by their place on the page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
     },
     {
       "unit": "smart.view-flow",

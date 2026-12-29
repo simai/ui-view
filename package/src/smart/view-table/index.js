@@ -37,6 +37,7 @@ import {noteDeprecated} from "../../core/js/deprecations.js";
 import {roving} from "../../core/js/roving.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {fieldRefusal} from "../view-common/field-validity.js";
+import {keyWord, nameControls} from "../view-common/control-id.js";
 
 // Sized for what they hold rather than for reading, so they take no floor.
 // Every word this table says, in the two languages the Framework speaks. The
@@ -1799,7 +1800,7 @@ class SfTable extends TableElement {
             const cell = row.select?.component;
             if (cell?.type !== "checkbox" || typeof cell.props?.["@change"] !== "function") return null;
             return {kind: "box", size, checked: cell.props.checked === true, value: String(cell.props.value ?? row.id ?? ""),
-                label: cell.props.ariaLabel ?? "", change: cell.props["@change"]};
+                label: cell.props.ariaLabel ?? "", id: cell.props.id, change: cell.props["@change"]};
         }
         if (key === "settings") {
             // A row menu with nothing to open is not drawn (rows taken before
@@ -6552,6 +6553,7 @@ class SfTable extends TableElement {
             `,
             this.getPortalContainer(),
         );
+        this.nameWindowControls(this.getPortalContainer());
         this.showPortal();
         this.bindContextViewport();
         // The gear's panel opens itself once it is drawn, once per window.
@@ -6606,6 +6608,7 @@ class SfTable extends TableElement {
         // The sheet takes its content into a portal of its own as it is defined.
         this._filterSheetBody = portal.querySelector(".sf-table-filter-sheet") ?? this._filterSheetBody;
         const body = this._filterSheetBody;
+        this.nameWindowControls(body);
         requestAnimationFrame(() => this.redrawWhenComponentsUpgrade(body));
         const sheet = portal.querySelector("sf-drawer");
         if (sheet && sheet !== this._filterSheet) {
@@ -6613,6 +6616,18 @@ class SfTable extends TableElement {
             this.openFilterSheet(sheet);
         }
         return nothing;
+    }
+
+    // A row's box is named by its row: numbered by its place, the box of a row
+    // put in above took the id of the one that stood there, and its label with it.
+    boxId(...keys) {
+        return [this.getInstanceId(), ...keys.map(keyWord)].join("--");
+    }
+
+    // A window's controls have ids of their own: numbered by the Framework by
+    // their place on the page, they shared the rows' (control-id.js).
+    nameWindowControls(root) {
+        nameControls(root, this.getInstanceId(), this.state.contextMenu?.menu ?? "window");
     }
 
     // Opened once it is drawn, so it slides in and takes the focus as every
@@ -8355,6 +8370,7 @@ class SfTable extends TableElement {
                 ...this.TABLE_SELECT_COLUMN.component,
                 props: {
                     ...(this.TABLE_SELECT_COLUMN.component?.props || {}),
+                    id: this.boxId("all"),
                     checked: Boolean(this.state?.settingsChecked),
                     indeterminate: Boolean(this.state?.selectIndeterminate),
                 },
@@ -8951,7 +8967,9 @@ class SfTable extends TableElement {
             return null;
         }
         if (column.key === "select") {
+            const key = this.getRowKey(row);
             return this.createRowComponentCell(column.rowComponent, {
+                id: key ? this.boxId("row", key) : undefined,
                 checked: this.state.settingsChecked ? true : Boolean(row?.selected || row?.checked),
                 value: row?.id ?? row?.value ?? "",
                 ariaLabel: this.getRowSelectLabel(row),

@@ -1,5 +1,5 @@
 import {html, nothing} from 'lit';
-import {guard, keyed} from '../../../view-common/lit-directives.js';
+import {guard, keyed, ownIds} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
 import {renderFieldValue} from '../field-value.js';
@@ -209,7 +209,7 @@ function renderFieldSettings(context, field, key) {
                             @change=${(event) => set({
                                 width: event.target?.checked ? 'full' : 'half',
                             })}
-                    ></sf-switch>
+                    ></sf-switch>${ownIds('sf-field-width', key)}
                 </label>
             </div>
         </sf-popover>

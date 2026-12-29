@@ -24,7 +24,7 @@ const body = (source, start) => {
 
 test('a related group is one sf-view per record and group (keyed)', () => {
   assert.match(read('src/smart/view-common/lit-directives.js'), /export \{keyed\} from 'lit\/directives\/keyed\.js';/u);
-  assert.match(template, /import \{guard, keyed\} from '\.\.\/\.\.\/\.\.\/view-common\/lit-directives\.js';/u);
+  assert.match(template, /import \{guard, keyed, ownIds\} from '\.\.\/\.\.\/\.\.\/view-common\/lit-directives\.js';/u);
   const at = template.indexOf('function renderRelatedList(context, group, groupKey) {');
   assert.ok(at >= 0);
   const related = template.slice(at, template.indexOf('\n}\n', at));
@@ -116,7 +116,7 @@ test('the versions say it', () => {
   // open set) moved it to 1.53.1, the toolbar's two rows to 1.53.2, the column window's reset to 1.53.3, «Очистить» after a refused filter to 1.53.4, no retry under a refusal to 1.53.5, no write over a filter that did not open to 1.53.6, nor over a view to 1.53.7, the set as opened to 1.53.8; 1.53.0 stays journalled. One error at a field: sf-view-properties 1.40.2.
   assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.52.0'));
   assert.ok(json('src/smart/view/component.json')['x-history'].some((one) => one.version === '1.53.0'));
-  for (const [folder, version] of [['view-properties', '1.47.26'], ['view', '1.57.12']]) {
+  for (const [folder, version] of [['view-properties', '1.47.27'], ['view', '1.57.13']]) {
     assert.equal(json(`src/smart/${folder}/component.json`).version, version);
     assert.equal(json(`src/smart/${folder}/smart.manifest.json`).version, version);
   }

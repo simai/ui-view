@@ -794,7 +794,7 @@ function rowStrings(kinds) {
         // The actions cell's buttons are bound on the cell (actionsCell).
         pieces.push(...(kind === 'actions' ? [' ', ROW_HOLE, '>'] : ['>']));
         if (kind === 'box') {
-            pieces.push('<label class=', ROW_HOLE, '><span class="sf-checkbox-box transition flex"><input type="checkbox" data-sf-row-box value=', ROW_HOLE,
+            pieces.push('<label id=', ROW_HOLE, ' class=', ROW_HOLE, '><span class="sf-checkbox-box transition flex"><input type="checkbox" data-sf-row-box value=', ROW_HOLE,
                 ' .checked=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' @change=', ROW_HOLE,
                 // The tick: checkbox class markup draws the glyph of the
                 // .sf-icon inside the box (sf-checkbox's own template does the
@@ -1308,7 +1308,7 @@ export function renderTableTemplate(context) {
                     values.push('sf-table-cell-text', nothing, mark.text);
                 } else if (mark?.kind === 'box') {
                     kinds.push('box');
-                    values.push(`sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
+                    values.push(mark.id ?? nothing, `sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
                 } else if (mark?.kind === 'menu') {
                     kinds.push('menu');
                     // R39 (VL-121): the fast row's «≡» in the plain look, as the component cell.
@@ -1456,6 +1456,7 @@ export function renderTableTemplate(context) {
         // it is disabled while the host answers.
         if (context.component?.cellEditable?.(row, column)) {
             return html`<sf-checkbox size=${context.size === '1/2' ? '1/2' : '1'} data-cell-edit=${column.key}
+                id=${context.component.boxId('edit', row.id, column.key)}
                 ?checked=${value === true} ?disabled=${context.component.cellPending(row, column)}
                 aria-label=${column.label ?? column.key}
                 @change=${(event) => context.component.setCellValue(row, column, Boolean(event.target?.checked ?? event.detail?.checked))}></sf-checkbox>`;

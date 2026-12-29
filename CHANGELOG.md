@@ -26,12 +26,18 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-table` 1.46.24, `sf-view` 1.57.13, `sf-view-properties` 1.47.27, `sf-view-flow` 1.5.7: a press on the words of a field
+  in the filter sheet of a list with row marks and no saved views sets that field. It marked rows of the list instead,
+  the first field all of them, and the marks stayed after the sheet was closed. Every control of a window, of the head's
+  windows, of the bulk row and of a field of the card has an id of its own now, not the Framework's number by its place on the page;
+  the box of a row is named by its row, so a row put in above does not take the id of another.
 - `sf-view` 1.57.12: a person who reads on by key after «Очистить», while the list is read, does not find the
   focus on the filter's button later.
 - `sf-view` 1.57.11: after a filter refused and «Очистить» on a phone the focus goes back to the filter's button
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.27: the ticks of a long choice in the card have ids of their own, as above.
 - `sf-view-properties` 1.47.26: a card without a collection, named by the page on hearing of the record just made, goes on as that record: no second one is made and nothing typed is lost (a fault of 1.47.22, not released).
 - `sf-view-properties` 1.47.25: a date half typed is not dropped without a word when the person goes back to the list of sections, opens the history, reads one section instead of the feed, turns the phone or hides the rare fields: the save is held and names the field. The record went without it (in 1.29.1 too).
 - `sf-view-properties` 1.47.24: a phone half typed and then hidden by its condition does not hold the save: such a field is not sent. Shown again, it holds it and says why; in another section it goes on holding it and is named.

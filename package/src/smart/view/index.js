@@ -20,6 +20,7 @@ import {isDestructiveAction, orderActions} from "../pagination/js/actions.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {answerActions, settingSetters} from "../view-common/manifest-actions.js";
 import {warnOfAnswer} from "../view-common/answer-warning.js";
+import {nameControls} from "../view-common/control-id.js";
 import {menuOpen} from "../view-common/menu-open.js";
 import manifest from "./component.json";
 import aliases from "./aliases.json";
@@ -4471,6 +4472,9 @@ class SfDataView extends DataViewElement {
         return JSON.stringify([this.query.search ?? "", this.query.filters ?? {}, this.query.per_page ?? VIEW_DEFAULT_PAGE_SIZE]);
     }
 
+    // Ids of their own for the controls of the head's windows and the bulk row (control-id.js).
+    _nameControls(root, key) { nameControls(root, this.instanceId, key); }
+
     // What the band shows and what it does. The words and the action list stay
     // the host's, set on the pagination as they always were; the band only reads
     // them, so a host configures one element and sees the band in the card.
@@ -4509,6 +4513,7 @@ class SfDataView extends DataViewElement {
                 <span class="sf-pagination-actions-separator" aria-hidden="true" data-sf-bulk="for-all-separator"></span>
                 <sf-checkbox data-sf-bulk="for-all"></sf-checkbox>
                 <sf-button-icon data-sf-bulk="clear" class="sf-pagination-actions-clear" appearance="ghost" scheme="on-surface" icon="close"></sf-button-icon>`;
+            this._nameControls(band, "bulk");
             // One listener on the band: Apply is drawn anew when its look
             // changes, and a press must reach the view once.
             band.addEventListener("click", (event) => {

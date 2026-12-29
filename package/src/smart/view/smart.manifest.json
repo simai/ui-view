@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.12",
+  "version": "1.57.13",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2505,6 +2505,13 @@
         "changes": [
           "The wait for the filter's button ends on a key pressed with the focus nowhere."
         ]
+      },
+      {
+        "from": "1.57.12",
+        "to": "1.57.13",
+        "changes": [
+          "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group."
+        ]
       }
     ]
   },
@@ -2514,7 +2521,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "9badcbacaf4147a02fd65b65a0686adba4aead5ed276b56728b2fc907f94bc6f"
+        "sha256": "80042e0832794d2ce7381b334c01ad73d2d4131e4c89e2e4c7e11fd53420dcd9"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

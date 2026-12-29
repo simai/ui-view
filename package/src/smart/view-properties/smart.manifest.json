@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.26",
+  "version": "1.47.27",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2540,6 +2540,13 @@
         "changes": [
           "A collection the page names for the first time inside sf-view-properties-created is no turn."
         ]
+      },
+      {
+        "from": "1.47.26",
+        "to": "1.47.27",
+        "changes": [
+          "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+        ]
       }
     ]
   },
@@ -2553,7 +2560,7 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "52ce0c101a179b6cddba62d5402e074dd66aaa35b18b650b1ca773a2c20f80c8"
+        "sha256": "25cfda914060df2c75a339ee86327647695dd03e3cef9ef15e6b10532961791a"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
@@ -2569,7 +2576,7 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "dfd0ff23b4623413e366246a8621cc990fd08da43ccf5b84789b1d37aef5b748"
+        "sha256": "f0a2f79c9a74bf65adc39d10225ab7c41d6ba384f5d2a2d7853ceee8ee166ecd"
       },
       {
         "path": "src/smart/view-properties/js/choice-row.js",

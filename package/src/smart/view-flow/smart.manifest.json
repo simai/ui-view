@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -587,6 +587,13 @@
         "changes": [
           "A wrong entry of a field its condition hides holds no Send."
         ]
+      },
+      {
+        "from": "1.5.6",
+        "to": "1.5.7",
+        "changes": [
+          "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+        ]
       }
     ]
   },
@@ -612,7 +619,7 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "dfd0ff23b4623413e366246a8621cc990fd08da43ccf5b84789b1d37aef5b748"
+        "sha256": "f0a2f79c9a74bf65adc39d10225ab7c41d6ba384f5d2a2d7853ceee8ee166ecd"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",

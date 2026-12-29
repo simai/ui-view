@@ -1,5 +1,6 @@
 import {html, nothing} from 'lit';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
+import {ownIds} from '../../view-common/lit-directives.js';
 import {renderSetField} from './set-fields.js';
 import {isRowChoice, renderChoiceRow} from './choice-row.js';
 
@@ -18,7 +19,13 @@ import {isRowChoice, renderChoiceRow} from './choice-row.js';
 //   viewHost       the host the view renderers read (formatFieldValue)
 //   emptyText      what an empty value reads as
 //   canUploadFiles, canPickRecords   whether the host offers those
-export function renderFieldValue(context, field, editing, {disabled = false} = {}) {
+export function renderFieldValue(context, field, editing, options) {
+    const content = drawFieldValue(context, field, editing, options);
+    // The ticks of a long choice and the rest have ids of their own (control-id.js).
+    return editing ? html`${content}${ownIds(context.component?.id || 'sf-field', String(field.key ?? ''))}` : content;
+}
+
+function drawFieldValue(context, field, editing, {disabled = false} = {}) {
     const key = String(field.key ?? '');
     // What a create was sent stands for the value until the record is read.
     field = context.component?.asDrawn?.(field) ?? field;

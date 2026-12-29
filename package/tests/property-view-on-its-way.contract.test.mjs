@@ -211,7 +211,7 @@ const drawn = (one, key = 'name') => {
   });
   const at = one.sections[0].groups[0].fields.find((entry) => entry.key === key);
   const context = {component: one, changed: one.changed, emptyText: 'not filled in'};
-  const read = (editing) => { const told = draw(context, at, editing); return told.shown ?? told.typed ?? told.values?.[0]; };
+  const read = (editing) => { const told = draw(context, at, editing); const inside = told.values?.[0]; return told.shown ?? (inside && typeof inside === 'object' ? inside.typed : inside); };
   return {view: read(false), edit: read(true)};
 };
 const EMPTY = [{key: 's', groups: [{key: 'g', fields: [{key: 'name', value: null}, {key: 'city', value: null}, {key: 'files', type: 'file', value: null}, {key: 'extra', value: null, when: {}}]}]}];

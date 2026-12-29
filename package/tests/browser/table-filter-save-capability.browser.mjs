@@ -17,6 +17,10 @@
 //   bookmark, the window's two tabs, «Сохранить» sends view.save once and goes;
 // - a table standing alone keeps its templates: «Сохранить» raises
 //   sf-view-table-template-save; filter-templates="false" takes it away.
+// - a list with row marks and no saved views (marks): a press on the words of a
+//   field sets that field and marks no row, and a row marked before stays marked
+//   (2026-12-29: the sheet's label ticked «выбрать все строки»). In every scene
+//   each label of the window answers for its own box and no id is on the page twice.
 // 1440 light (three loads), 1440 dark, 768; at 390 the compact toolbar, whose
 // filter sheet offers the same window. Console clean in every load (the
 // Framework's own dated note on sf-tab-change, sf-menu-context's, is not ours).
@@ -43,6 +47,7 @@ const file = (path) => {
 
 const HOSTS = {
   none: {capabilities: ['row-actions'], keeps: false},
+  marks: {capabilities: ['row-actions', 'bulk-actions'], marks: true, keeps: false},
   filters: {version: '1.18.0', capabilities: ['row-actions', 'saved-filters'], keeps: false},
   listed: {capabilities: ['row-actions'], list: true, keeps: false},
   views: {capabilities: ['row-actions', 'saved-views'], keeps: true},
@@ -62,7 +67,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'fs', pluginListVersion: 'fs', preloader:
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root">
 ${HOSTS[name].alone === undefined ? `<sf-view id="v" aria-label="Сайты">
-  <sf-view-table id="t" slot="content" aria-label="Сайты"></sf-view-table>
+  <sf-view-table id="t" slot="content" aria-label="Сайты"${HOSTS[name].marks ? ' selectable="true"' : ''}></sf-view-table>
   <sf-pagination slot="pagination" page-size="8"></sf-pagination>
 </sf-view>` : `<sf-view-table id="t" aria-label="Сайты" toolbar="true"${HOSTS[name].alone}></sf-view-table>`}</main>
 <script>
@@ -77,10 +82,10 @@ ${HOSTS[name].alone === undefined ? `<sf-view id="v" aria-label="Сайты">
   table.addEventListener('sf-view-table-template-save',function(e){if(!view)window.__saves.push({intent:'template-save',payload:e.detail})});
   customElements.whenDefined('sf-view-table').then(function(){
     if(!view){table.setColumns&&table.setColumns(COLS);table.setRows(ROWS);table.setFilterFields(FIELDS);return}
-    customElements.whenDefined('sf-view').then(function(){table.setFilterFields(FIELDS);view.setHostPort({version:HOST.version||'1.15.0',capabilities:HOST.capabilities,
+    customElements.whenDefined('sf-view').then(function(){table.setFilterFields(FIELDS);if(HOST.marks)view.bulkActions=[{id:'archive',label:'В архив',icon:'archive'}];view.setHostPort({version:HOST.version||'1.15.0',capabilities:HOST.capabilities,
       describe:function(){return {fields:FIELDS}},
       raise:function(intent,p){p=p||{};if(/save|filter\\./.test(intent))window.__saves.push({intent:intent,payload:JSON.parse(JSON.stringify(p))});
-        if(intent==='query.change'){var data={columns:COLS,records:ROWS,total:3};if(HOST.list)data.saved_filters=[];
+        if(intent==='query.change'){var data={columns:COLS,records:ROWS,total:3};if(HOST.list)data.saved_filters=[];if(HOST.marks)data.bulk_actions=[{key:'archive',label:'В архив'}];
           return Promise.resolve({answer:'applied',sequence:p.sequence,data:data})}
         return Promise.resolve({answer:'applied'})}})})});
 })();
@@ -137,7 +142,22 @@ try {
       if (!keeps && await page.locator('[data-filter-template-list]').count()) fail('the window lists templates');
       if (tabs) await tab.nth(1).click();
       // The field «Состояние» on, then «Применить».
+      const marked = () => page.locator('#t :is([data-sf-row-box], .sf-table-list-item input[type="checkbox"]):checked').count();
+      if (HOSTS[name].marks) {
+        await page.locator('#t :is([data-sf-row-box], .sf-table-list-item input[type="checkbox"])').first().evaluate((box) => box.click());
+        await page.waitForTimeout(200);
+      }
+      const before0 = await marked();
+      if (before0 !== (HOSTS[name].marks ? 1 : 0)) fail('the row marked before the press', before0);
+      const labels = await sheet.evaluate((root) => {
+        const ids = [...document.querySelectorAll('[id]')].map((node) => node.id);
+        return {strangers: [...root.querySelectorAll('label')].filter((label) => label.htmlFor && !label.contains(label.control)).map((label) => label.htmlFor),
+          twice: [...root.querySelectorAll('[id]')].map((node) => node.id).filter((id) => ids.indexOf(id) !== ids.lastIndexOf(id))};
+      });
+      if (labels.strangers.length || labels.twice.length) fail('a label of the window answers for another box', labels);
       await sheet.getByText('Состояние', {exact: true}).first().click();
+      await page.waitForTimeout(200);
+      if (await marked() !== before0) fail('a press in the window changed the marked rows', await marked());
       await apply.click();
       const chip = page.locator('#t .sf-tag').first();
       await chip.waitFor({state: 'visible'});

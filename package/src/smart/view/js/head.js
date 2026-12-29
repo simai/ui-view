@@ -1808,6 +1808,7 @@ export class ListHead {
         open.body.className = "sf-view-head-panel";
         open.body.setAttribute("data-kind", kind);
         open.body.innerHTML = this._panel(kind);
+        this.view._nameControls?.(open.body, "head");
         this._fitLists(open.body);
         // A window that asks for a name takes the typing at once (VL-48:
         // «Сохранить представление» drew its name field without the focus,
@@ -1889,7 +1890,7 @@ export class ListHead {
                     id === this.defaultFilterId ? `<sf-icon icon="push_pin" size="${size}" data-sf-icon-scale="ladder" aria-label="${esc(this.text("headDefaultMark"))}" title="${esc(this.text("headDefaultMark"))}"></sf-icon>` : "",
                     item.shared || item.kind === "shared" ? `<sf-icon icon="group" size="${size}" data-sf-icon-scale="ladder" aria-label="${esc(this.text("headSharedMark"))}" title="${esc(item.owner_name ? `${this.text("headSharedMark")}: ${item.owner_name}` : this.text("headSharedMark"))}"></sf-icon>` : "",
                 ].join("");
-                return `<div class="sf-view-head-saved"><sf-radio data-saved="${esc(id)}" size="${size}" name="sf-view-head-saved" value="${esc(id)}" label="${esc(label)}"${id === open ? " checked" : ""}></sf-radio><span class="sf-view-head-saved-end">${marks}`
+                return `<div class="sf-view-head-saved"><sf-radio data-saved="${esc(id)}" size="${size}" name="${this.view.instanceId}-saved" value="${esc(id)}" label="${esc(label)}"${id === open ? " checked" : ""}></sf-radio><span class="sf-view-head-saved-end">${marks}`
                     + `<sf-button-icon data-saved-menu="${esc(id)}" size="${size}" icon="more_horiz" appearance="ghost" scheme="on-surface" aria-haspopup="menu" aria-label="${esc(this.text("headFilterActions").replace("{name}", item.name ?? id))}"></sf-button-icon></span></div>`;
             }).join("")}</div>${plus}`;
         }
@@ -2282,6 +2283,7 @@ export class ListHead {
                 <sf-button data-act="value-apply" size=${size} text=${this.text("headApply")}></sf-button>
                 <sf-button data-act="value-reset" size=${size} appearance="outline" scheme="on-surface" text=${this.text("headReset")}></sf-button>
             </div>`, body);
+        this.view._nameControls?.(body, "head");
     }
 
     // ---------- the menus ----------
@@ -2677,6 +2679,7 @@ export class ListHead {
             this.tab.filter = id;
             const target = body.querySelector("[data-tab-body]");
             if (target) target.innerHTML = this._panel(`filter:${id}`);
+            if (target) this.view._nameControls?.(target, "head");
             if (target) this._fitLists(target);
         }
     }
