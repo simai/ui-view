@@ -100,18 +100,25 @@ test('the mistake of a half-typed date goes with its control, and holds the save
 });
 
 // sf-view-properties 1.47.20: the mistake of a cell belongs to its row.
+// Said where a cell is drawn anew with it (js/field-error.js, property-view-one-error).
 const ITEMS = {key: 'plan', propertyType: 'items', columns: [{key: 'share', type: 'percent'}, {key: 'phone', type: 'string'}]};
 function positions(value) {
   const cells = {};
   const renderSetField = fromSource('src/smart/view-properties/js/set-fields.js', 'renderSetField',
     {keyed, nothing, ...decimals, ...money, ...requisites, ...rows, pageLocale: () => 'en', pageText: (_table, key) => key, renderViewField: () => null,
-      fieldError: (error) => (error ? {control: `said ${error}`} : nothing), renderEditField: (field, _value, host) => { cells[field.key] = host; return {control: field.key}; }});
+      fieldError: (error, {own = false} = {}) => ({control: `said ${error ?? ''}`, own}), renderEditField: (field, _value, host) => { cells[field.key] = host; return {control: field.key}; }});
   const node = {entriesKey: {}, requestComponentUpdate() {}};
   const one = {field: {...ITEMS, value}, error: null, cells};
   one.draw = () => renderSetField(one.field, one.field.value, true, {setFieldValue: (_field, next) => { one.field.value = next; }, setFieldError: (_field, error) => { one.error = error; }}, {node, size: '1'});
   one.press = (row, at) => handlers(one.draw(), 'click', '')[row * 3 + at]();
   one.add = () => handlers(one.draw(), 'click', '').at(-1)();
-  one.said = () => controls(one.draw()).map(([name]) => name).filter((name) => name.startsWith('said'));
+  let places = new Map();
+  one.said = () => {
+    const before = places;
+    places = new Map(controls(one.draw()).filter(([name]) => name.startsWith('said')).map(([name, under]) => [under, name === 'said ' ? false : before.has(under) ? before.get(under) : name]));
+    return [...places.values()].filter(Boolean);
+  };
+  one.leave = () => { places = new Map(); };
   one.type = (row, text) => { const [input, left] = [handlers(one.draw(), 'input', ''), handlers(one.draw(), 'focusout', '')]; input[row]({target: {value: text}}); left[row](); };
   one.invalid = () => {
     const found = [];
@@ -142,7 +149,7 @@ test('a wrong cell holds the save when another row is added, moved or taken out;
 
 test('a mistake its control does not say after the row moved is said beside it, until it is put right', () => {
   const one = positions([{phone: '+7'}, {phone: 'b'}]);
-  one.draw();
+  one.said();
   one.cells['plan[0].phone'].setFieldError(null, 'not whole');
   assert.deepEqual(one.said(), [], 'the control says it');
   one.press(0, 1);
@@ -151,6 +158,22 @@ test('a mistake its control does not say after the row moved is said beside it, 
   assert.deepEqual(one.said(), ['said not whole']);
   one.cells['plan[1].phone'].setFieldError(null, null);
   assert.deepEqual([one.error, one.said()], [null, []]);
+});
+
+// sf-view-properties 1.47.23
+test('a cell and a part of a compound field drawn anew say their mistake, another section and back', () => {
+  for (const [value, more, path] of [[[{phone: '+7'}, {phone: 'b'}], {}, 'plan[0].phone'],
+    [{share: '1', phone: '+7'}, {propertyType: 'complex', parts: ITEMS.columns.map((one) => ({...one, propertyType: one.type}))}, 'plan.phone']]) {
+    const one = positions(value);
+    Object.assign(one.field, more);
+    one.said();
+    one.cells[path].setFieldError(null, 'not whole');
+    assert.deepEqual(one.said(), [], `${path}: the control says it`);
+    one.leave();
+    assert.deepEqual(one.said(), ['said not whole'], path);
+    one.cells[path].setFieldError(null, null);
+    assert.deepEqual([one.error, one.said()], [null, []]);
+  }
 });
 
 test('one half-typed date goes with its row: another wrong one goes on holding the save', () => {

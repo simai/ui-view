@@ -431,7 +431,7 @@ function renderEditRow(context, field) {
     const disabled = Boolean(field.when) && context.fieldDisabled(field);
     if (field.when) field = context.conditionedField(field);
     const key = String(field.key ?? '');
-    const error = context.controlErrors?.has(key) ? null : context.errors.get(key);
+    const error = context.errors.get(key);
     return html`
         <div class="sf-list-description-row sf-property-view-field sf-property-view-row sf-property-view-row--edit" data-field=${key}>
             <div class="sf-list-description-label sf-property-view-field-label" id=${`sf-property-view-label-${context.recordId || 'record'}-${key}`}>${String(field.label ?? key)}${field.required
@@ -442,7 +442,7 @@ function renderEditRow(context, field) {
                     : nothing}</div>
             <div class="sf-list-description-value">
                 <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true, {disabled}))}</div>
-                ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
+                ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             </div>
         </div>
     `;
@@ -488,7 +488,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
              }}>
             <span class="sf-property-view-quick-label">${label}</span>
             ${open ? keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true)) : nothing}
-            ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
+            ${fieldError(open ? context.errors.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             ${conflict ? html`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : nothing}
             ${open && context.confirmation ? html`<sf-confirm
                     appearance="inline"
@@ -520,8 +520,9 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
     if (!context.configuring && field.when) field = context.conditionedField(field);
     const key = String(field.key ?? '');
     // A message the field's own control draws under itself (port 1.16.0: an
-    // incomplete masked string) is not drawn a second time here; it still
-    // counts among the errors beside Save, and still holds the save.
+    // incomplete masked string) is not drawn a second time here, but where the
+    // field is drawn anew (js/field-error.js); it still counts among the errors
+    // beside Save, and still holds the save.
     const error = context.controlErrors?.has(key) ? null : context.errors.get(key);
 
     const arrangementError = context.configuring ? context.entryError('field', key) : null;
@@ -594,7 +595,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
-            ${fieldError(editing ? error : null, {missing: error === context.requiredErrorText, size: context.size})}
+            ${fieldError(editing ? context.errors.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             ${(!editing && error) || arrangementError
                     ? html`<div class="sf-property-view-field-error color-error" role="alert">${(!editing && error) || arrangementError}</div>`
                     : nothing}

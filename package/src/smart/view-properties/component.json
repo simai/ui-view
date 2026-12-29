@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.22",
+  "version": "1.47.23",
   "x-history": [
+    {
+      "version": "1.47.23",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-properties-mistake-drawn-anew",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.47.22",
       "kind": "patch",
@@ -3403,6 +3410,13 @@
           "to": "1.47.22",
           "changes": [
             "The card compares its record and collection before and after sf-view-properties-created and stays where the page turned it."
+          ]
+        },
+        {
+          "from": "1.47.22",
+          "to": "1.47.23",
+          "changes": [
+            "A field, a part of a compound field and a cell drawn anew with a mistake their control reported say it under themselves until the value is right."
           ]
         }
       ]

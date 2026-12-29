@@ -28,6 +28,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   taken for the answer to this one, as long as nothing was sent here yet.
 - `sf-view` 1.57.11: after a filter refused and «Очистить» on a phone the focus goes back to the filter's button
   also where the button can take it only after the head has been drawn.
+- `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.23: a phone half typed, another section and back: the field says why the save is held, until the number is whole. So do a part of a compound field and a cell of a row.
 - `sf-view-properties` 1.47.22: a page that turns the card inside the created event is not turned back: the card reads the record the page chose and not the one just made. A page that writes the number of the new record itself goes on as before.
 - `sf-view-properties` 1.47.21: a date half typed in a row of positions stays when another row is moved or taken out.
 - `sf-view-properties` 1.47.20: a wrong cell of a positions field holds the save after a row is added, moved or taken

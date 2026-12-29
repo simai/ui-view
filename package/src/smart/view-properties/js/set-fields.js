@@ -473,7 +473,6 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
     const numbers = [...(drafts.get(rowsPath) ?? [])].slice(0, drawn.length);
     while (numbers.length < drawn.length) numbers.push(rowNumber += 1);
     if (editing) drafts.set(rowsPath, numbers);
-    const said = (path) => `${path}#said`;
     const reshape = (next, to = null) => {
         if (to) {
             const start = `${key}[`;
@@ -490,13 +489,8 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
             };
             for (const held of [drafts, errors]) follow(held, ([path, one]) => { const now = moved(path); if (now !== null) held.set(now, one); });
             follow(left, (path) => { const now = moved(path); if (now !== null) left.add(now); });
-            // A new control does not say a mistake it has not seen made.
             const now = [];
             numbers.forEach((number, index) => { const at = to(index); if (at !== null) now[at] = number; });
-            for (const [path, error] of errors) {
-                const at = Number(path.slice(start.length, path.indexOf(']', start.length)));
-                if (error && now[at] !== numbers[at]) drafts.set(said(path), true);
-            }
             drafts.set(rowsPath, now);
         }
         reportCells();
@@ -525,7 +519,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
             case 'number': return renderDecimalEdit(cellField, value, cellHost, cellCtx);
             default: {
                 const control = renderEditField(cellField, value, cellHost, {size: ctx.size});
-                return control ? html`${control}${drafts.has(said(path)) ? fieldError(errors.get(path), {size: ctx.size}) : nothing}`
+                return control ? html`${control}${fieldError(errors.get(path), {size: ctx.size, own: true})}`
                     : html`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
             }
         }
@@ -729,12 +723,13 @@ function renderCompoundEdit(field, value, host, ctx) {
                     },
                 };
                 const partCtx = {...ctx, path};
-                const control = SET_CONTROLS[part.propertyType]?.edit(partField, held[part.key], partHost, partCtx)
-                    ?? renderEditField(partField, held[part.key], partHost, {size: ctx.size});
+                // The set's own control says its mistake itself, drawn anew too.
+                const drawn = SET_CONTROLS[part.propertyType]?.edit(partField, held[part.key], partHost, partCtx);
+                const control = drawn ?? renderEditField(partField, held[part.key], partHost, {size: ctx.size});
                 return html`
                     <span class="sf-view-fields-part flex flex-col gap-1/4 min-w-0 ${part.width === 'full' ? 'sf-view-fields-part--wide' : ''}" data-part=${part.key}>
                         <span class="sf-view-fields-part-label color-on-surface-variant">${partField.label}${part.required ? html`<span class="color-error" aria-hidden="true"> *</span>` : nothing}</span>
-                        ${control ?? nothing}
+                        ${control ?? nothing}${drawn ? nothing : fieldError(errors.get(path), {size: ctx.size, own: true})}
                     </span>`;
             })}
         </span>

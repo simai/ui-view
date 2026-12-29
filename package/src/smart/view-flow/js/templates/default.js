@@ -32,8 +32,9 @@ function renderField(context, field) {
     const editing = context.editing;
     const disabled = editing && fieldDisabled(field, values);
     const shown = editing ? {...conditionedField(field, values), entrySeat: context.entriesKey} : {...field, value: context.component.shownValue(field)};
-    // A message the control draws under itself (a mask not filled) is not drawn twice.
-    const error = context.controlErrors.has(key) ? null : context.errors.get(key);
+    // A message the control draws under itself (a mask not filled) is drawn here only
+    // where the field is drawn anew (js/field-error.js of the card).
+    const error = context.errors.get(key);
     const width = field.width === "full" ? "full" : "half";
     return html`
         <div class="sf-view-flow__field sf-view-flow__field--${width} flex flex-col gap-1/4 min-w-0"
@@ -48,7 +49,7 @@ function renderField(context, field) {
                     ? html`<sf-help-mark class="sf-view-flow__hint" label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>`
                     : nothing}
             </div>
-            <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${renderFieldValue(context, shown, editing, {disabled})}${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}</div>
+            <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${renderFieldValue(context, shown, editing, {disabled})}${fieldError(error, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}</div>
         </div>`;
 }
 
