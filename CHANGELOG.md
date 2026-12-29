@@ -16,10 +16,67 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased, the round after 1.29.1
+## 1.30.0 — 2026-12-30
 
-Repairs reported by Larena, over the round below. A host that opens records itself has one
-thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
+Over view 1.29.1 (`release/view-1.29.1`, tag view-24e6695ce876), the same SIMAI Framework
+pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.57.13, `sf-view-table` 1.46.24,
+`sf-view-properties` 1.47.32, `sf-view-flow` 1.5.7, `sf-view-cards` 1.7.4, `sf-view-board`
+1.6.4, `sf-view-calendar` 1.4.3. Accepts `simai.dataview-port` 1.20.0 ahead of the pair that
+carries it (`contracts/ports/simai.dataview-port-1.20.0.md`). The build was checked in
+Chromium, WebKit and Firefox over the pair `ui-788a14cf6965` (GB41). Evidence: acceptance
+ui-control `control/evidence/2026-12-30-view-5a63fa8e-build`; release
+`control/evidence/2026-12-30-view-1.30.0-release`.
+
+In short: a filter is reset without losing the columns; an action for all goes to what the
+search found; what is typed while a save is on its way stays; a card or a list turned to
+another record or collection no longer writes into the new one what was meant for the old;
+columns keep their widths and show their badges again when the room comes back; the filter on
+a phone is a bottom sheet.
+
+### What a host must know before it updates
+
+- **«Для всех (N)» under a search needs `simai.dataview-port` 1.20.0.** Such a host reads
+  `search` in `bulk.apply_under_filter` and counts with it. Declare the edition only when it
+  does: a host that declares it and ignores `search` acts on records the person does not see.
+  To a host of an earlier edition the action is not offered and not sent while there is a
+  search; a page that adds the search itself loses it too until it declares 1.20.0.
+- **A host that opens the record itself has to answer `record.open` with `applied`.** With
+  `refused` or `unavailable` the person now reads «Запись недоступна», though the record is
+  open (`sf-view-properties` 1.47.3).
+- **Another list under the same view is told by its name**: `collection`, or `port-owner`,
+  `port-record` and `port-group`, and then `setHostPort`. The marks, the open windows and what
+  was not saved of the list before are dropped. A page that names none and gives another host
+  object is taken to show another list. Until the new list has answered, `openView` of a view
+  the list before had too is refused (`list-loading`).
+- **`collection` written alone is another record of the card**, also with the same `record-id`.
+- **A column whose width the host declares is counted at that width.** The other columns of
+  such a list may stand narrower than before, and show fewer badges and more in «+N».
+- `applyQueryResult` answers `{outcome: "applied"}` or `{outcome: "refused", reason:
+  "stale"}`, as before; the reference said a boolean.
+- The class `sf-view-footer-size-menu` is gone.
+
+### Known behaviour
+
+- **All of a filter or a search are chosen, then the filter or the search is cleared: the
+  choice becomes all records of the list, and an action goes to them**, 150 become 450. The
+  bar says the new number; its words for a screen reader still say the old one. Not new: in
+  1.29.1 the bar itself went on saying the old number. Check the number before a delete. The
+  repair is first in the next round.
+- A number field with − and + (`variant: 'stepper'`) typed in across the answer of a save
+  can lose digits: 2 instead of 12. The repair is for the next round.
+- The words about a half-typed date may come while the person is still typing, when the
+  answer of a save arrives at that moment.
+- New: a field the answer of a save makes read only may show its old value for a moment.
+- With a host that reads by group, a text typed while a group is read again after a conflict
+  is lost without a word, as before.
+- Two wrong cells in one field of rows, the first put right, then a second answer: the text
+  of the second may be lost. Rare.
+- Beside a column narrowed by its declared width, where the room is short, the last column
+  stands at 320 px and folds its badges into «+N».
+- The known behaviour listed under 1.29.1 stays, but for what the changes below name as
+  repaired.
+
+### Changes by component
 
 - `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
   is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
@@ -41,7 +98,7 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   refused too, when the answer brings another value of the field. The new value took the place of the text (in 1.29.1
   too, with the edit shut) and the words of the lost text stood under it. An entry is compared with the new value from
   then on; a field not touched since the press takes the answer.
-- `sf-view-properties` 1.47.31: - **sf-view-properties 1.47.31**: a text refused while a save was on its way (a date that is no day) is no change. It was carried over the answer with the value the field had before it, and the next save wrote that value over what the host had just stored. The edit stays open with the words, the field shows what the record holds, and a real change made meanwhile still goes with the next save.
+- `sf-view-properties` 1.47.31: a text refused while a save was on its way (a date that is no day) is no change. It was carried over the answer with the value the field had before it, and the next save wrote that value over what the host had just stored. The edit stays open with the words, the field shows what the record holds, and a real change made meanwhile still goes with the next save.
 - `sf-view-properties` 1.47.30: a mistake kept at its field goes when the value is put right: typed into a field that has not
   finished drawing itself, or given by the page while the section is closed. The words of a date the field did not take
   outlive the answer of a save sent before them, the edit stays open with them, and they stand under a field its condition hid
