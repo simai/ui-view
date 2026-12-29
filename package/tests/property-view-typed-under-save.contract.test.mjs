@@ -400,3 +400,24 @@ test('a field of rows, two cells half typed, the first put back: a second answer
     assert.deepEqual([one.standing.get('day').control === second, one.standingValue(one.fieldAt('day').field)], [true, rows(OLD)]);
   }
 });
+
+test('a field the answer closes is drawn with the record\'s value at once, and nothing of it is sent', async () => {
+  for (const [mode, form] of MODES) for (const closed of ['readonly', 'off']) {
+    const one = card(mode, form);
+    one.enter('name', 'Another');
+    save(one);
+    await settle();
+    one.controls.day.type('31.1');
+    const given = applied(mode);
+    if (closed === 'readonly') given.record.sections[0].groups[0].fields[1].readonly = true;
+    else one.fieldDisabled = (field) => field?.key === 'day' && field.value === NEW;
+    await answer(one, given);
+    const {field} = one.fieldAt('day');
+    assert.equal(one.standingValue(field), NEW, `${mode} ${closed}`);
+    // Put back to what it held, with the control on the page still.
+    one.controls.day.text = null;
+    one.askedErrors.hold('day', null);
+    one._settleStanding();
+    assert.deepEqual([one.changed.size, one.inputErrors.size], [0, 0], `${mode} ${closed}`);
+  }
+});

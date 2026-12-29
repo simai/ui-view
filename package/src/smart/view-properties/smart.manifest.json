@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.38",
+  "version": "1.47.39",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2624,6 +2624,13 @@
         "changes": [
           "A field of rows with two cells the field does not take, the first put back to what it held: the answer to the next save leaves the text of the second. The rows of the record were taken for the ones drawn, and the text went."
         ]
+      },
+      {
+        "from": "1.47.38",
+        "to": "1.47.39",
+        "changes": [
+          "An answer that makes a field read only, or turns it off, while a text is half typed in it: the field is drawn with the record's value at once. Its first drawing showed the value from before the answer."
+        ]
       }
     ]
   },
@@ -2633,7 +2640,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "4bbf3c3b5aa71af6b79186269a89d67073cbe2d42333f0df32659bc991f4470f"
+        "sha256": "b5e6999272d98c9717a9d920071f0131e13782793147d9491eb8f1469c244c69"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

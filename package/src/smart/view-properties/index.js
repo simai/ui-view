@@ -712,7 +712,12 @@ class SfPropertyView extends PropertyViewElement {
 
     standingValue(field) {
         const one = this.standing.get(String(field.key ?? ""));
-        return one?.control.isConnected ? one.value : field.value;
+        return one?.control.isConnected && !this._closed(field) ? one.value : field.value;
+    }
+
+    // Read only, or off by its condition: nothing is typed there any more.
+    _closed(field) {
+        return field.readonly === true || this.fieldDisabled(field);
     }
 
     // Another value of the record may come: before it does.
@@ -732,7 +737,7 @@ class SfPropertyView extends PropertyViewElement {
         for (const [key, {control, value}] of this.standing) {
             if (this.askedErrors.has(key) || this._typing?.control === control || !control.isConnected || String(control.sfFormValue?.() ?? "") !== String(control.value ?? "")) continue;
             const field = this.fieldAt(key)?.field;
-            if (field) this.changeField(field, value ?? null);
+            if (field && !this._closed(field)) this.changeField(field, value ?? null);
         }
     }
 

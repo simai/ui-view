@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.39",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "SIMAI Framework desk, acceptance of 1.47.32 (N2)",
+      "summary": "An answer that makes a field read only, or turns it off, while a text is half typed in it: the field is drawn with the record's value at once. Its first drawing showed the value from before the answer.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.38",
       "recorded_on": "2026-12-29",
       "change": "patch",
