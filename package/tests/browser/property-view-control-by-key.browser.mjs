@@ -8,10 +8,15 @@
 // - condition: the date above it goes by its condition: the text stays under its own name,
 //   in the same control, and the next date shows its own value;
 // - rows: the row of the text is taken out, or moved down: no other row shows it; a row
-//   added at the end leaves it where it is;
+//   added at the end leaves it where it is; half typed in a row that stays, it
+//   stays there, in the same control, while the rows below it change places and one of
+//   them is taken out (1.47.21);
 // - section: another section shows its own date, and Save is shut while the text waits; back
 //   in the first one the field shows the value it holds, for the text is not kept over the
-//   turn (a known limit), with no mistake under it, and Save is open again.
+//   turn (a known limit), with no mistake under it, and Save is open again;
+// - mask: a phone half typed is kept over the same turn, for it is written as typed: Save is
+//   held, and the field says why (1.47.23), until it is whole; hidden by its condition it
+//   holds nothing, and shown again it does and says why (1.47.24).
 // sf-input-date keeps a text it refuses since 1.19.0; over an older one every scene fails
 // at «the text is kept» and says nothing about the card.
 import {probe} from '../fixtures/probe-stand.mjs';
@@ -24,7 +29,7 @@ const BODY = `<main><sf-view-properties id="c" aria-label="Заказ" collectio
   var record=function(){return {record_id:'r1',revision:'1',actions:['record.edit'],sections:[
     {key:'main',label:'Сроки',groups:[
       {key:'dates',label:'Даты',columns:1,fields:[date('planned','План','2026-10-01',{visible:{field:'kind',op:'empty'}}),date('from','Начало','2026-10-14'),
-        date('till','Конец','2026-10-20'),{key:'kind',label:'Вид',propertyType:'string',value:''}]},
+        date('till','Конец','2026-10-20'),{key:'kind',label:'Вид',propertyType:'string',value:''},{key:'phone',label:'Телефон',propertyType:'string',mask:'+7 (000) 000-00-00',value:'',when:{visible:{field:'kind',op:'empty'}}}]},
       {key:'steps',label:'Этапы',columns:1,fields:[{key:'plan',label:'Этапы',propertyType:'items',columns:[{key:'day',label:'День',propertyType:'date'},{key:'note',label:'Что',propertyType:'string'}],
         value:[{day:'2026-10-01',note:'первый'},{day:'2026-10-02',note:'второй'},{day:'2026-10-03',note:'третий'}]}]}]},
     {key:'more',label:'Прочее',groups:[{key:'other',label:'Прочее',columns:1,fields:[date('paid','Оплачен','2026-11-05')]}]}]}};
@@ -35,7 +40,7 @@ const BODY = `<main><sf-view-properties id="c" aria-label="Заказ" collectio
 
 const HALF = '14.1';
 const scenes = [];
-for (const act of ['condition', 'rows', 'section']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
+for (const act of ['condition', 'rows', 'section', 'mask']) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 3, act, name: act});
 
 await probe({ok: 'PROPERTY_VIEW_CONTROL_BY_KEY_OK', body: BODY, scenes, steps: async ({page, scene, phone, want, press}) => {
   const {act} = scene;
@@ -105,11 +110,59 @@ await probe({ok: 'PROPERTY_VIEW_CONTROL_BY_KEY_OK', body: BODY, scenes, steps: a
     await half(cell(0, 'day'), cell(0, 'note'));
     await act_(0, 'row-down');
     want((await days()).join() === [third, second, ''].join() && (await notes()).join() === 'третий,второй,', 'the text of the row moved is in another one', [await days(), await notes()]);
+    // The rows now: третий, второй and the empty one. Half typed in the second.
+    await half(cell(1, 'day'), cell(1, 'note'));
+    await cell(1, 'day').evaluate((node) => { node.closest('sf-input-date').typedIn = 'второй'; });
+    await press(seen('[data-items="plan"] [data-action="row-add"]'));
+    await settle();
+    await act_(2, 'row-down');
+    want((await days()).join() === [third, HALF, '', ''].join(), 'two rows below changed places and took the text of the row that stays', await days());
+    await act_(2, 'row-remove');
+    want((await days()).join() === [third, HALF, ''].join(), 'a row below taken out took the text of the row that stays', await days());
+    want(await cell(1, 'day').evaluate((node) => node.closest('sf-input-date').typedIn) === 'второй', 'the row that stays lost its control');
     return;
   }
 
   const save = seen('[data-action="save"]').first();
   const shut = () => save.evaluate((node) => node.hasAttribute('disabled') || Boolean(node.querySelector('button')?.disabled));
+
+  if (act === 'mask') {
+    // Save can be pressed; what holds it is counted beside it.
+    const held = async () => await seen('.sf-property-view-errors').count() > 0;
+    // The words and the mark at the field, in sight.
+    const reason = () => page.evaluate(() => {
+      const field = [...document.querySelectorAll('#c [data-field="phone"]')].find((node) => node.checkVisibility());
+      const control = field?.querySelector('sf-input');
+      const words = control?.getAttribute('error-message') || field?.querySelector('.sf-property-view-field-error')?.textContent.trim() || '';
+      return {marked: Boolean(control?.hasAttribute('invalid')), words, seen: Boolean(words) && field.innerText.includes(words)};
+    });
+    const says = (one) => one.marked && one.seen;
+    await press(input('phone'));
+    await page.keyboard.type('912');
+    await input('kind').focus();
+    await settle();
+    const typed = await input('phone').inputValue();
+    want(/912/u.test(typed) && await held() && says(await reason()), 'left half typed, the phone holds Save and says why (else the scene says nothing)', [typed, await held(), await reason()]);
+    await section('Прочее');
+    await section('Сроки');
+    want(await input('phone').inputValue() === typed, 'back in the section the phone is not as it was left', await input('phone').inputValue());
+    want(await held() && says(await reason()), 'Save is held and the field does not say why', [await held(), await reason()]);
+    await type(input('kind'), 'срочно');
+    await settle();
+    want(await seen('[data-field="phone"]').count() === 0 && !await held(), 'a phone its condition hides holds Save', await held());
+    await input('kind').press('ControlOrMeta+A');
+    await page.keyboard.press('Backspace');
+    await settle();
+    want(await input('phone').inputValue() === typed && await held() && says(await reason()), 'shown again, the phone does not hold Save or does not say why', [await input('phone').inputValue(), await held(), await reason()]);
+    await press(input('phone'));
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.type('9120000000');
+    await input('kind').focus();
+    await settle();
+    want(!await held() && !(await reason()).marked, 'the phone is whole and still holds Save', [await input('phone').inputValue(), await held(), await reason()]);
+    return;
+  }
+
   const from = await input('from').inputValue();
   // Something to save, or Save is shut without the text.
   await type(input('kind'), 'срочно');
