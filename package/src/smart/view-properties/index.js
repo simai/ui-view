@@ -5704,9 +5704,16 @@ class SfPropertyView extends PropertyViewElement {
                 const {uploads, entrySeat, entriesKey, phoneSection} = this;
                 const wrong = [...this.controlErrors].map((key) => [key, this.inputErrors.get(key)]);
                 this._goesOn = kept && later && id !== null ? String(id) : null;
+                const [collection, recordId] = [this.collection, this.recordId];
                 this.dispatchEvent(new CustomEvent("sf-view-properties-created", {
-                    bubbles: true, composed: true, detail: {record_id: id, collection: this.collection || null},
+                    bubbles: true, composed: true, detail: {record_id: id, collection: collection || null},
                 }));
+                // The page turned the card elsewhere on hearing it: it stays there.
+                // Turned to the record just made, by the page itself, it goes on.
+                if (this.collection !== collection || (this.recordId !== recordId && this.recordId !== String(id))) {
+                    this._goesOn = null;
+                    return answer;
+                }
                 // Let go of, and another record is typed in here by now: the
                 // page is told, what is typed stays.
                 if (!kept && later) return answer;

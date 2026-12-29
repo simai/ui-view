@@ -138,6 +138,29 @@ test('a create answered while the person types: the field is the same one and is
   }
 });
 
+// 1.47.22: the page hears of the new record and turns the card at once.
+test('a page that turns the card inside the created event is not turned back', async () => {
+  const turned = async (turn, later) => {
+    const one = card('create');
+    one.dispatchEvent = (event) => { if (event.type === 'sf-view-properties-created') turn(one); return true; };
+    one.changeField(field(one), 'sent');
+    one.saveAll();
+    await settle();
+    if (later) one.changeField(field(one), 'sent and more');
+    await answer(one, 'record.create', {answer: 'applied', record_id: 'r9'});
+    return one;
+  };
+  for (const later of [false, true]) {
+    const other = await turned((one) => { one.setAttribute('mode', 'auto'); one.setAttribute('record-id', 'r2'); }, later);
+    assert.deepEqual([other.recordId, other._goesOn, Object.fromEntries(other.changed)], ['r2', null, {}]);
+    assert.deepEqual(other.sent.filter(([intent]) => intent === 'record.load').map(([, id]) => id), ['r2'], 'only the page’s record is read');
+    const list = await turned((one) => one.setAttribute('collection', 'deals'), later);
+    assert.deepEqual([list.collection, list.recordId === 'r9', list._goesOn], ['deals', false, null]);
+    const same = await turned((one) => { one.setAttribute('mode', 'auto'); one.setAttribute('record-id', 'r9'); }, later);
+    assert.deepEqual([same.recordId, Object.fromEntries(same.changed)], ['r9', later ? {name: 'sent and more'} : {}]);
+  }
+});
+
 test('a create with nothing typed since lets its fields go, and so does another record', async () => {
   const one = card('create');
   one.changeField(field(one), 'sent');
