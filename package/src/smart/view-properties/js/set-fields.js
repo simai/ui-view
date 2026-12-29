@@ -429,6 +429,8 @@ function itemsSummary(field, rows, columns, ctx) {
     return first ? `${count}, ${word(ctx.node, 'total').toLowerCase()} ${totalText(first, totals[first.key], columns, locale)}` : count;
 }
 
+let rowNumber = 0;
+
 function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
     const node = ctx.node;
     const locale = pageLocale(node);
@@ -464,9 +466,13 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
     };
     // Rows move, and what is held by the path of a cell -- what was typed, its mistake,
     // whether the cell was left -- goes with its row; a row taken out takes its own along.
-    // `to` gives the new index of a row, null for the one taken out. A row moved or taken
-    // out gives the cells other controls: a date half typed stood in the next row.
-    const turn = `${key}#turn`;
+    // `to` gives the new index of a row, null for the one taken out. Each row has a number
+    // of its own, and a place given another row draws other controls: a date half typed
+    // stood in the next row. The rows that stay in their place keep theirs.
+    const rowsPath = `${key}#rows`;
+    const numbers = [...(drafts.get(rowsPath) ?? [])].slice(0, drawn.length);
+    while (numbers.length < drawn.length) numbers.push(rowNumber += 1);
+    if (editing) drafts.set(rowsPath, numbers);
     const said = (path) => `${path}#said`;
     const reshape = (next, to = null) => {
         if (to) {
@@ -485,8 +491,13 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
             for (const held of [drafts, errors]) follow(held, ([path, one]) => { const now = moved(path); if (now !== null) held.set(now, one); });
             follow(left, (path) => { const now = moved(path); if (now !== null) left.add(now); });
             // A new control does not say a mistake it has not seen made.
-            for (const [path, error] of errors) if (error) drafts.set(said(path), true);
-            drafts.set(turn, (drafts.get(turn) ?? 0) + 1);
+            const now = [];
+            numbers.forEach((number, index) => { const at = to(index); if (at !== null) now[at] = number; });
+            for (const [path, error] of errors) {
+                const at = Number(path.slice(start.length, path.indexOf(']', start.length)));
+                if (error && now[at] !== numbers[at]) drafts.set(said(path), true);
+            }
+            drafts.set(rowsPath, now);
         }
         reportCells();
         writeRows(next);
@@ -559,7 +570,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                     ${columns.map((column) => html`
                         <span class="sf-view-items-cell ${NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
                             <span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${column.label || column.key}</span>
-                            ${keyed(drafts.get(turn) ?? 0, cell(row, index, column))}
+                            ${keyed(editing ? numbers[index] : 0, cell(row, index, column))}
                         </span>`)}
                     ${editing ? rowActions(index) : nothing}
                 </span>`)}

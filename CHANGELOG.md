@@ -26,6 +26,7 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-properties` 1.47.21: a date half typed in a row of positions stays when another row is moved or taken out.
 - `sf-view-properties` 1.47.20: a wrong cell of a positions field holds the save after a row is added, moved or taken
   out, and its message goes with its row; the wrong value could be sent (in 1.29.1 too).
 - `sf-view-properties` 1.47.19: a date half typed stays under its own label when a condition hides or shows a field

@@ -43,18 +43,23 @@ test('a row taken out or moved leaves no control to the next one; a row added to
   const node = {entriesKey: {}, requestComponentUpdate() {}};
   const field = {key: 'plan', propertyType: 'items', columns: [{key: 'day', type: 'date'}], value: [{day: '2026-01-01'}, {day: '2026-01-02'}, {day: '2026-01-03'}]};
   const draw = () => renderSetField(field, field.value, true, {setFieldValue: (_field, value) => { field.value = value; }, setFieldError() {}}, {node, size: '1'});
-  const under = () => Object.fromEntries(controls(draw()))['plan[1].day'];
+  const all = () => { const found = Object.fromEntries(controls(draw())); return [0, 1, 2, 3].map((row) => found[`plan[${row}].day`]); };
+  const under = () => all()[1];
+  const same = (now, then) => now.map((one, at) => one !== undefined && one === then[at]);
   const press = (at) => handlers(draw(), 'click', '')[at]();
   assert.equal(handlers(draw(), 'click', '').length, 10, 'three for a row, and the row added');
   const first = under();
   press(9);
   assert.equal(field.value.length, 4);
   assert.equal(under(), first, 'a row added');
-  press(2);
-  const removed = under();
-  assert.notEqual(removed, first, 'a row taken out');
+  const added = all();
+  press(5);
+  const removed = all();
+  assert.deepEqual(same(removed, added), [true, false, false, false], 'the second row taken out: the first keeps its controls');
   press(1);
-  assert.notEqual(under(), removed, 'a row moved');
+  const moved = all();
+  assert.deepEqual(same(moved, removed), [false, false, true, false], 'the first two changed places: the third keeps its own');
+  assert.equal(new Set(moved.slice(0, 3)).size, 3);
 });
 
 // sf-view-properties 1.47.19: a refused text goes with the control it was typed in.

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.20",
+  "version": "1.47.21",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2498,6 +2498,13 @@
         "changes": [
           "js/set-fields.js renderItemsTable: what is held by the path of a cell follows its row; index.js _forgetGoneEntries asks the field again. No new text keys. Contract test property-view-control-by-key."
         ]
+      },
+      {
+        "from": "1.47.20",
+        "to": "1.47.21",
+        "changes": [
+          "js/set-fields.js renderItemsTable: each row has a number of its own. No new text keys. Contract test property-view-control-by-key."
+        ]
       }
     ]
   },
@@ -2563,7 +2570,7 @@
       },
       {
         "path": "src/smart/view-properties/js/set-fields.js",
-        "sha256": "b7ffca6799c83e892454980ea7f9f3f139db317c03ede445845a05d27345d900"
+        "sha256": "e7cbb53d495e8cf7f2236fe6278ea5e4b1bdc53609a642778b7f41189cfcee4f"
       },
       {
         "path": "src/smart/view-properties/rule.js",
