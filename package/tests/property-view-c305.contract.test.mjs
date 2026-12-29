@@ -116,7 +116,7 @@ test('historyFromRevisions: a sealed field is named without its values; a page i
 
 test('Larena answers: revision_moved reads as a conflict; record.neighbours steps the panel', () => {
   assert.match(source, /answer\.reason === "revision_moved"\) return \{\.\.\.answer, answer: "conflict"\}/u);
-  assert.match(source, /_raise\("record\.neighbours", \{record_id: this\.recordId, collection: this\.collection \|\| null\}\)/u);
+  assert.match(source, /_raise\("record\.neighbours", \{record_id: this\.recordId, collection: this\.collection \|\| null\}, \{stale: /u);
   assert.ok(manifest.events.step.carries.next_record_id);
   assert.ok(ru['history-sealed-text'] && en['history-sealed-text']);
 });

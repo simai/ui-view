@@ -874,8 +874,10 @@ card shows the record before, takes no text and no press in it and writes nothin
 delete, no star, no file. The focus leaves the field and is not put back. An answer that
 fails is said as any failed read, and nothing is written until a read succeeds. A question
 «Удалить запись?» closes with its record. A value a control says later (a file chosen in the
-system's window) is written nowhere. `collection` written for the first time, over a record
-that names none, or with the name it says, reads nothing.
+system's window) is written nowhere. Nor is a late answer to anything else asked for the record
+before taken for this one: its history, a neighbour, its arrangement (since 1.47.33).
+`collection` written for the first time, over a record that names none, or with the name it
+says, reads nothing; while there is no record yet it reads the record in it (since 1.47.33).
 
 Another view chosen by the person in the picker above the fields (who may choose among the
 views and not arrange them) asks the same way since 1.47.7: both answers go on to it, Esc stays.

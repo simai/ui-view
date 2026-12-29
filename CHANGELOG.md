@@ -50,6 +50,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.33: the record is its collection and its number together in everything asked for it. After
+  `collection` or `record-id` changes, a late page of the history, a late neighbour, a late answer to a view write, a
+  history not offered and the values a create was sent are no longer taken for the next record. A `collection` written
+  for the first time while there is no record yet (its first read on the way, or failed) reads the record in it. That
+  `collection` written alone reads the record at all is of 1.47.13; in 1.29.1 the old values were saved into the new one.
 - `sf-view-properties` 1.47.32: what is typed into a field while a save is on its way stays in it, half typed or
   refused too, when the answer brings another value of the field. The new value took the place of the text (in 1.29.1
   too, with the edit shut) and the words of the lost text stood under it. An entry is compared with the new value from

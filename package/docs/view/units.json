@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.33",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A page that writes collection for the first time while the card has no record yet (its first read on the way, or failed) gets a second record.load, with the collection; a collection written over a record that is here still reads nothing. A step to a neighbour asked for the record before answers refused, no-neighbour.",
+      "summary": "What was asked for the record before is not taken for the next one when collection or record-id changes: a late page of the history (it threw), a late neighbour (it turned the card), a late answer to a view write (it became the arrangement of the other collection), a history not offered, the values a create was sent. A collection named for the first time while there is no record yet reads the record in it.",
+      "evidence": "control/evidence/2026-12-29-card-collection/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.32",
       "recorded_on": "2026-12-29",
       "change": "patch",

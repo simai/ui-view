@@ -2565,10 +2565,14 @@ class SfPropertyView extends PropertyViewElement {
         super.attributeChangedCallback?.(name, previous, next);
         if (previous === next) return;
         // The same number in another collection is another record. Named for the
-        // first time, a collection the record did not say is the one it was read in.
+        // first time, a collection the record did not say is the one it was read in;
+        // while there is no record yet, the read without it was of no record.
         const said = previous || String(this.record?.collection ?? "");
         const turned = name === "record-id"
-            || (name === "collection" && said !== "" && said !== this.collection && Boolean(this.recordId || this.mode === "create"));
+            || (name === "collection" && said !== this.collection && Boolean(this.recordId || this.mode === "create")
+                && (said !== "" || ((!this.record || this.recordOnItsWay) && !this._made)));
+        // An arrangement is of its collection: an answer for the one before is not for this.
+        if (turned && name === "collection") this.viewEpoch += 1;
         // Off the page nothing is read, so the entries of the record are let go
         // of when the card is put back (onConnected).
         if (!this.isConnected) {
@@ -3543,7 +3547,9 @@ class SfPropertyView extends PropertyViewElement {
     async _emitStep(direction) {
         let next = null;
         if (this.hostPort?.capabilities?.includes?.("record-neighbours") && this.recordId) {
-            const answer = await this._raise("record.neighbours", {record_id: this.recordId, collection: this.collection || null});
+            const turn = this.recordTurn;
+            const answer = await this._raise("record.neighbours", {record_id: this.recordId, collection: this.collection || null}, {stale: () => turn !== this.recordTurn});
+            if (turn !== this.recordTurn) return {outcome: "refused", reason: "no-neighbour"};
             if (answer?.answer === "applied") {
                 const id = answer[direction]?.record_id;
                 if (id === undefined || id === null || id === "") return {outcome: "refused", reason: "no-neighbour"};
@@ -4079,6 +4085,10 @@ class SfPropertyView extends PropertyViewElement {
             this._deleteWindow = null;
             this._dropEntries();
             this.leaveAsk = null;
+            // A page of the history still to come, a history not offered, the groups asked for
+            // their tags and what a create was sent are of the record before.
+            this.historyEpoch += 1;
+            this.historyNotOffered = this._editTagsAsked = this._made = null;
             this.historyFeed = null;
             this.historyOpen = false;
             this.phoneSection = null;
@@ -5915,9 +5925,9 @@ class SfPropertyView extends PropertyViewElement {
                     // late answer replaced the created record (no edit, no id).
                     // Closing asked for meanwhile is of this record too.
                     const {leaving} = this;
-                    this._made = {id: String(id), values: new Map(Object.entries(values))};
                     this.setAttribute("mode", "auto");
                     this.setAttribute("record-id", String(id));
+                    this._made = {id: String(id), values: new Map(Object.entries(values))};
                     this.leaving = leaving;
                     this._goesOn = null;
                     if (answer.record) {

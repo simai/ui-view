@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.32",
+  "version": "1.47.33",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2582,6 +2582,13 @@
         "changes": [
           "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it."
         ]
+      },
+      {
+        "from": "1.47.32",
+        "to": "1.47.33",
+        "changes": [
+          "What was asked for the record before is not taken for the next one when collection or record-id changes: a late page of the history (it threw), a late neighbour (it turned the card), a late answer to a view write (it became the arrangement of the other collection), a history not offered, the values a create was sent. A collection named for the first time while there is no record yet reads the record in it."
+        ]
       }
     ]
   },
@@ -2591,7 +2598,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "84a2ca416a7742a4a791bc8b9f520030a8cb0b2ac0fdcb05989e6a48b510b721"
+        "sha256": "df15fbe4882b26755906e0e15aaf29e0f5a41b70e7de963e8e4cbb1d6e896ef1"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2659,7 +2666,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "213f7cd084d6558130592c19524e64e25847645cde1888b88b0901436b83f8e6"
+        "sha256": "33fed145056de137631601c5018fbebed4231e3546a7afc762090d2731d17a06"
       }
     ],
     "generated_runtime": []

@@ -7,7 +7,7 @@ import {cardClass} from './fixtures/class-harness.mjs';
 // A record is its collection and its number together. A page that writes `collection`
 // alone turns the card as another record-id does (since 1.47.13; in the set 1.29.1 it
 // read nothing and «Сохранить» wrote the old values into the new collection), and
-// what was asked for the record before is not taken for the new one (1.47.32). By real
+// what was asked for the record before is not taken for the new one (1.47.33). By real
 // presses: tests/browser/property-view-collection.browser.mjs.
 const page = {activeElement: null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}};
 globalThis.document = page;
@@ -202,7 +202,7 @@ for (const [what, [turn, id, collection]] of Object.entries(TURNS)) {
 }
 
 test('an arrangement of one collection answered late does not become the arrangement of the other', async () => {
-  const one = await card();
+  const one = await card('auto', {capabilities: ['view-settings']});
   one.startConfiguringView();
   one.view = {...one.view, layers: {personal: {revision: 'o1', view: {}}}};
   one.layerDraft = {labels: {name: 'Orders'}};
