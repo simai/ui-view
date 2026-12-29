@@ -1571,6 +1571,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.32",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Nothing to change in a page. What a person is typing into a field while a save is on its way stays in it when the answer brings another value of that field.",
+      "summary": "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it.",
+      "evidence": "control/evidence/2026-12-29-typed-under-save/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.31",
       "recorded_on": "2026-12-29",
       "change": "patch",

@@ -285,6 +285,8 @@ button back, with the focus if nothing else took it.
   edited by then; a create made that way is told by `sf-view-properties-created`.
   In a group drawn by `sf-form`, «Отмена» waits with the form: closing, or the
   question another group's «Изменить» asks, is the way out there.
+- A text half typed or refused stays in its field when the answer brings another value of that field, which is what
+  the entry is compared with from then on (since 1.47.32).
 - What is entered while the save is on its way stays an unsaved entry after it,
   and the edit stays open with it; after a create it is an edit of the new
   record. `sf-form` holds its fields read-only meanwhile, so there is none.
