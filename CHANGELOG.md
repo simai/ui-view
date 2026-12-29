@@ -50,6 +50,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view` 1.57.16: the same as the next line, for the list: the windows of its questions and the fields of its filter are
+  named among what it needs, each fetched when first drawn, as before.
 - `sf-view-table` 1.46.29, `sf-view-flow` 1.5.8, `sf-view-board` 1.6.5, `sf-view-cards` 1.7.5, `sf-view-calendar` 1.4.4: what
   the shared field code draws is named in `relations`, `composition.uses` and the set's passport: in the table the list of
   checks, the number with steps, the filter's window and the meter and scale of a cell; in the block a lookup and the meter;

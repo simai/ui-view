@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.16",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-confirm, sf-modal, sf-input-textarea, sf-input-choice, sf-empty-state, sf-input-date, sf-input-quantity, sf-list-item, sf-slider-range (lazy: fetched when first drawn, nothing more at the first show). No line of the component's code changes.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.15",
       "recorded_on": "2026-12-29",
       "change": "patch",

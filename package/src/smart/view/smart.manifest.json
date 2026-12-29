@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.15",
+  "version": "1.57.16",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -35,16 +35,25 @@
       "smart.button",
       "smart.button-icon",
       "smart.checkbox",
+      "smart.confirm",
       "smart.drawer",
       "smart.dropdown",
+      "smart.empty-state",
       "smart.icon",
       "smart.input",
+      "smart.input-choice",
+      "smart.input-date",
+      "smart.input-quantity",
+      "smart.input-textarea",
+      "smart.list-item",
       "smart.menu-context",
+      "smart.modal",
       "smart.pagination",
       "smart.popover",
       "smart.radio",
       "smart.segmented",
       "smart.settings",
+      "smart.slider-range",
       "smart.spinner",
       "smart.tabs",
       "smart.toast",
@@ -2525,6 +2534,13 @@
         "to": "1.57.15",
         "changes": [
           "The layer _readColumnsHeld finds goes to the table and to the change that waits, as a conflict's does."
+        ]
+      },
+      {
+        "from": "1.57.15",
+        "to": "1.57.16",
+        "changes": [
+          "relations and composition.uses name sf-confirm, sf-modal, sf-input-textarea, sf-input-choice, sf-empty-state, sf-input-date, sf-input-quantity, sf-list-item, sf-slider-range (lazy: fetched when first drawn, nothing more at the first show). No line of the component's code changes."
         ]
       }
     ]

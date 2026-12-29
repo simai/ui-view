@@ -19,11 +19,6 @@ const NOT_DRAWN = {
   // A cell is edited in place for the short types alone (C296); a list of options is a menu.
   'view-table': ['sf-input-image', 'sf-input-lookup', 'sf-input-rich', 'sf-input-textarea', 'sf-switch'],
 };
-// Gaps known and not closed yet: sf-view takes nothing more in this release.
-const OWED = {
-  view: ['sf-confirm', 'sf-empty-state', 'sf-input-choice', 'sf-input-date', 'sf-input-quantity', 'sf-input-textarea',
-    'sf-list-item', 'sf-modal', 'sf-slider-range'],
-};
 
 for (const folder of ['view', 'view-table', 'view-properties', 'view-flow', 'view-board', 'view-cards', 'view-calendar']) {
   test(`sf-${folder}: every Framework element it draws is a relation and a use`, async () => {
@@ -33,7 +28,7 @@ for (const folder of ['view', 'view-table', 'view-properties', 'view-flow', 'vie
     const drawn = drawnParts(`${home}${folder}`);
     const parts = [...drawn.keys()].filter((tag) => tag !== `sf-${folder}` && existsSync(`${home}${tag.slice(3)}/component.json`));
     assert.ok(parts.length > 5, `the drawn parts were read: ${parts}`);
-    const excused = [...NOT_DRAWN[folder] ?? [], ...OWED[folder] ?? []];
+    const excused = NOT_DRAWN[folder] ?? [];
     const missing = (named) => parts.filter((tag) => !named(tag.slice(3)) && !excused.includes(tag)).map((tag) => `${tag}: ${drawn.get(tag)}`);
     const relations = new Set(component.relations.map(({name}) => name));
     assert.deepEqual(missing((name) => relations.has(`cl-${name}`)), [], 'named in component.json relations');
