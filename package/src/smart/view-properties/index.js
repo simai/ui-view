@@ -4357,7 +4357,8 @@ class SfPropertyView extends PropertyViewElement {
     // would be marked as wrong half typed. Anything else is said as ever, and asked about.
     _leaveTyped() {
         this._typing = null;
-        const path = this._typedNow() ?? [];
+        const typed = this._typedNow();
+        const path = typed && !typed.sent ? typed : [];
         for (const field of path.length ? (this.quick ? [this.fieldAt(this.quick.key)?.field].filter(Boolean) : this._askedFields()) : []) {
             const key = String(field.key ?? "");
             const at = path.indexOf(this._fieldRoot(key));
@@ -4376,7 +4377,7 @@ class SfPropertyView extends PropertyViewElement {
         this._askFields(this.askedErrors.has(key) ? null : key);
     }
 
-    // What is typed in since the save was sent and not left: its path from the box out. A
+    // What is typed in and not left: its path from the box out. A
     // control may say a letter from its own node (a number with steppers), the box within it.
     _typedNow() {
         let active = globalThis.document?.activeElement;
@@ -5363,7 +5364,8 @@ class SfPropertyView extends PropertyViewElement {
         const done = this.saveKeys.begin(intent);
         this._sentEntries = intent === "record.delete" ? null : new Map(this.changed);
         this._sentWords = new Set(this.lostWords?.keys());
-        this._typed = null;
+        // Said and on its way: the answer says what it is now. A text not said yet stays typed.
+        if (this._typed && this._sentEntries) this._typed.sent = this._typed.said;
         this.requestComponentUpdate("saving");
         this._saving = this._raise(intent, payload, options).finally(() => {
             done();

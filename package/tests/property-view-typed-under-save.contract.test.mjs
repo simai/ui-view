@@ -421,3 +421,72 @@ test('a field the answer closes is drawn with the record\'s value at once, and n
     assert.deepEqual([one.changed.size, one.inputErrors.size], [0, 0], `${mode} ${closed}`);
   }
 });
+
+// 1.47.41: the save waits for a file on its way and goes by itself while the person types on.
+async function afterFile(mode, form, type) {
+  const one = card(mode, form);
+  one.enter('name', 'Another');
+  let coming = ['photo'];
+  Object.defineProperty(one, '_filesComing', {get: () => coming, configurable: true});
+  one._sendImagesAgain = () => {};
+  save(one);
+  await settle();
+  assert.equal(one.sent.length, 0, 'the save waits for the file');
+  const box = type(one);
+  coming = [];
+  one._fileSettled();
+  await settle();
+  assert.equal(one.sent.length, 1);
+  return {one, box};
+}
+for (const [mode, form] of MODES) for (const text of ['31.1', '2026-12-31']) {
+  test(`${mode}${form ? ', drawn by the form' : ''}: ${text} typed while a save waits for a file stays after its answer`, async () => {
+    try {
+      const {one, box} = await afterFile(mode, form, (at) => typing(at, text));
+      await answer(one, applied(mode));
+      assert.deepEqual([page.activeElement === box, box.value, one.controls.day.value, one.inputErrors.size], [true, text, mode === 'create' ? '' : OLD, 0], 'not left, not drawn anew, not marked');
+      assert.equal(Boolean(one.editing || one.editAll || one.openAll), true, 'the edit is open');
+      box.blur();
+      await settle();
+      assert.deepEqual([one.controls.day.shown, one.inputErrors.get('day'), one.changed.get('day')], text === '31.1' ? [text, 'not a date: 31.1', undefined] : [text, undefined, text]);
+    } finally { page.activeElement = null; }
+  });
+}
+
+test('a refusal leaves the person in the box typed in before the save and not left', async () => {
+  try {
+    const {one, box} = await afterFile('group', false, (at) => typing(at, '31.1'));
+    await answer(one, {answer: 'refused', errors: {name: 'Taken'}});
+    assert.deepEqual([Boolean(one._focusErrorsAfterRender), page.activeElement === box], [false, true]);
+    const said = steps('group', false);
+    await settle();
+    await answer(said, {answer: 'refused', errors: {name: 'Taken'}});
+    said.controls.day.press('1');
+    save(said);
+    await settle();
+    await answer(said, {answer: 'refused', errors: {name: 'Taken'}});
+    said._focusErrorsAfterRender = false;
+    save(said);
+    await settle();
+    await answer(said, {answer: 'refused', errors: {name: 'Taken'}});
+    assert.equal(Boolean(said._focusErrorsAfterRender), false, 'a number said by the letter as well');
+  } finally { page.activeElement = null; }
+});
+
+test('a number said by the letter and sent is the answer\'s from then on, the box not left', async () => {
+  try {
+    const one = steps('edit', false);
+    await settle();
+    await answer(one, {answer: 'refused', errors: {name: 'Taken'}});
+    const {day} = one.controls;
+    day.press('7');
+    save(one);
+    await settle();
+    assert.equal(values(one).day, 7);
+    await answer(one, applied('edit', 5));
+    assert.deepEqual([day.shown, one.changed.size, day.left], [5, 0, 0]);
+    day.box.blur();
+    await settle();
+    assert.equal(one.changed.size, 0, 'what the host made of it is no change of the person');
+  } finally { page.activeElement = null; }
+});

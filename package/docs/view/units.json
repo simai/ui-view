@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.41",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk B1 (2026-12-29): a text typed while a save waits for a file was lost with its answer",
+      "summary": "index.js _raiseSave no longer forgets the box typed in: a text its control has not said yet stays after the answer, with the edit open; one said and sent is the answer's (_typed.sent, _leaveTyped). A refusal does not take the focus out of a box typed in before the save and not left. Contract test property-view-typed-under-save.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.40",
       "recorded_on": "2026-12-29",
       "change": "patch",
