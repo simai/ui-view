@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.27",
+  "version": "1.46.28",
   "x-history": [
+    {
+      "version": "1.46.28",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A list replaced by one that keeps no columns while a column is dragged gets nothing of the old list's columns with the drop. A host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
     {
       "version": "1.46.27",
       "kind": "patch",
@@ -3913,6 +3920,13 @@
           "to": "1.46.27",
           "changes": [
             "_takeHostColumns, _columnsSaved and _overHostColumns keep the layer a change was made on; a layer that comes under a column being dragged waits for its end; widths frozen beside a dragged column are not the person's."
+          ]
+        },
+        {
+          "from": "1.46.27",
+          "to": "1.46.28",
+          "changes": [
+            "_releaseHostColumns forgets the layer, the one that waits for the end of a drag, the frozen widths and the reset."
           ]
         }
       ]

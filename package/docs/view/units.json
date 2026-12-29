@@ -905,6 +905,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.28",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A list replaced by one that keeps no columns while a column is dragged gets nothing of the old list's columns with the drop. A host has nothing to change.",
+      "summary": "_releaseHostColumns forgets the layer, the one that waits for the end of a drag, the frozen widths and the reset.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.27",
       "recorded_on": "2026-12-29",
       "change": "patch",

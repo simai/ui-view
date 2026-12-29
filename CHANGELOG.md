@@ -26,6 +26,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-table` 1.46.28: a list replaced by one that keeps no columns while a column's edge is
+  dragged gets nothing of the old list's columns with the drop.
 - `sf-view` 1.57.15: the same for a host that answers a save with «applied» alone: the other
   window's columns, found by the read before the next save, are drawn and stay. No request more,
   and the person is told when they were.

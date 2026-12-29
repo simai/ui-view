@@ -14,11 +14,14 @@
 // - heading: the same with the heading of «Владелец» dragged before
 //   «Состояние»: the drop saves the order and the width of window 1;
 // - hidden: window 1 hides «Владелец» while window 2 sizes «Состояние»: the
-//   column goes in window 2 and stays hidden with the next move.
+//   column goes in window 2 and stays hidden with the next move;
+// - bare: the host answers a save with «applied» alone. Window 2 has saved once;
+//   window 1 widens «Домен»; window 2 sizes «Состояние»: the list is read once,
+//   the width of window 1 is drawn, said once; the next move saves both.
 // Each ends with a reload of both windows: one and the same set of columns.
 import {probe} from '../fixtures/probe-stand.mjs';
 
-const BODY = `<main>
+const BODY = ({name}) => `<main>
 <sf-view id="v" aria-label="Сайты" preferences-key="columns-conflict">
   <sf-view-table id="t" slot="content" aria-label="Сайты"></sf-view-table>
 </sf-view></main>
@@ -30,25 +33,27 @@ const BODY = `<main>
   // One store for both windows.
   var read=function(){return JSON.parse(localStorage.getItem('probe-host')||'null')||{revision:1,columns:{}}};
   var settings=function(){var layer=read();return {layers:{personal:layer},target:{kind:'personal',key:null,revision:layer.revision}}};
-  window.saves=[];window.slow=0;
+  window.saves=[];window.slow=0;window.reads=0;
+  var BARE=${JSON.stringify(name === 'bare')};
   var port={version:'1.19.0',capabilities:['row-actions','personal-column-settings'],
     describe:function(){return {fields:COLS}},
     raise:function(intent,p){
+      if(intent==='query.change'&&p.reason==='settings-late')window.reads+=1;
       if(intent==='query.change')return Promise.resolve({answer:'applied',sequence:p.sequence,data:{columns:COLS,column_settings:settings(),records:ROWS,total:3,echo:{sort:[],per_page:20}}});
       if(intent!=='settings.save_personal')return Promise.resolve({answer:'applied'});
       var layer=read(),answer;
       if(p.base_revision!==layer.revision)answer={answer:'conflict',current_revision:layer.revision,data:{column_settings:settings()}};
-      else{localStorage.setItem('probe-host',JSON.stringify({revision:layer.revision+1,columns:copy(p.columnSettings)}));answer={answer:'applied',data:{column_settings:settings()}}}
+      else{localStorage.setItem('probe-host',JSON.stringify({revision:layer.revision+1,columns:copy(p.columnSettings)}));answer=BARE?{answer:'applied'}:{answer:'applied',data:{column_settings:settings()}}}
       window.saves.push(answer.answer);
       return new Promise(function(done){setTimeout(function(){done(answer)},window.slow)})}};
   customElements.whenDefined('sf-view').then(function(){document.getElementById('v').setHostPort(port)});
 })();
 </script>`;
 
-const SCENES = ['edges', 'drag', 'heading', 'hidden'].flatMap((name) => [{width: 1440, theme: 'light', loads: 3, name}, {width: 1440, theme: 'dark', loads: 1, name}]);
+const SCENES = ['edges', 'drag', 'heading', 'hidden', 'bare'].flatMap((name) => [{width: 1440, theme: 'light', loads: 3, name}, {width: 1440, theme: 'dark', loads: 1, name}]);
 const KEYS = ['title', 'domain', 'state', 'owner'];
 
-await probe({ok: 'VIEW_COLUMNS_CONFLICT_OK', body: BODY, scenes: SCENES, steps: async ({page: one, scene, want}) => {
+await probe({ok: 'VIEW_COLUMNS_CONFLICT_OK', body: BODY, engines: ['chromium', 'firefox', 'webkit'], scenes: SCENES, steps: async ({page: one, scene, want}) => {
   const two = await one.context().newPage();
   two.setDefaultTimeout(8000);
   const errors = [];
@@ -77,6 +82,13 @@ await probe({ok: 'VIEW_COLUMNS_CONFLICT_OK', body: BODY, scenes: SCENES, steps: 
   await two.goto('http://probe.test/');
   await Promise.all([ready(one), ready(two)]);
 
+  const bare = scene.name === 'bare';
+  if (bare) {
+    await size(two, 'owner', 20);
+    want(await saves() === 'applied', 'the first change of window 2 is not saved', await saves());
+    await one.reload();
+    await ready(one);
+  }
   if (scene.name === 'hidden') {
     await one.bringToFront();
     await one.locator('#t sf-button-icon[icon="settings"] button').filter({visible: true}).first().click();
@@ -86,16 +98,17 @@ await probe({ok: 'VIEW_COLUMNS_CONFLICT_OK', body: BODY, scenes: SCENES, steps: 
   const given = await layer();
   const first = await drawn(two);
 
-  if (scene.name === 'edges' || scene.name === 'hidden') {
+  if (['edges', 'hidden', 'bare'].includes(scene.name)) {
     await size(two, 'state', 40);
     const after = await drawn(two);
-    want(await saves() === 'conflict', 'the change was sent again by itself', await saves());
+    want(await saves() === (bare ? 'applied' : 'conflict'), 'the change was sent again by itself', await saves());
     want(await said() === 1, 'the conflict is not said once', await said());
     want(near(after.widths.state, first.widths.state + 40), 'window 2 lost its own width', {first, after});
-    if (scene.name === 'edges') want(near(after.widths.domain, parseFloat(given.domain.width)), 'the width of window 1 is not on screen', {after, given});
+    if (scene.name !== 'hidden') want(near(after.widths.domain, parseFloat(given.domain.width)), 'the width of window 1 is not on screen', {after, given});
     else want(after.keys === 'title,domain,state', 'the column hidden in window 1 is on screen', after);
     await size(two, 'state', 20);
-    want(await saves() === 'conflict,applied', 'the next move is not saved', await saves());
+    want(await saves() === (bare ? 'applied,applied' : 'conflict,applied'), 'the next move is not saved', await saves());
+    want(await two.evaluate(() => window.reads) === (bare ? 1 : 0), 'the list is read more than it was', await two.evaluate(() => window.reads));
   } else {
     await two.bringToFront();
     // A change on its way, answered while the next drag goes on.

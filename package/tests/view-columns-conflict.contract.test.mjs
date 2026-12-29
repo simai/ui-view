@@ -195,6 +195,28 @@ test('a list read while an edge is dragged: the drop does not take its widths aw
   assert.deepEqual([widths(one.layer.columns), two.said], [{a: '300px', b: '170px', c: '100px'}, []]);
 });
 
+test('the list replaced by one that keeps no columns while an edge is dragged: nothing of the old list comes with the drop', async () => {
+  const [one, two] = await pair();
+  await one.edit('a', {width: '300px'});
+  two.hold();
+  await two.edit('c', HIDE);
+  const drag = two.edge('b');
+  drag.start();
+  drag.apply(170);
+  await two.release();
+  assert.ok(two.table._columnsLate, 'the old list\'s columns wait for the drop');
+  two.host._askPortAgain();
+  two.host.setHostPort({version: '1.19.0', capabilities: [], raise: async (intent, payload) => ({answer: 'applied', sequence: payload.sequence,
+    data: {records: [], total: 0, echo: {sort: [], per_page: 20}, columns: KEYS.map((key) => ({key, pinned: false}))}})});
+  await settle();
+  drag.end();
+  drag.commit(170);
+  await settle();
+  // The widths frozen as the drag began are the picture the person saw.
+  assert.deepEqual([widths(two.own()), two.own().c.visible, two.watchers.size], [{a: '100px', b: '170px', c: '100px'}, undefined, 0]);
+  assert.deepEqual([two.table._columnsBase, two.table._columnsFrozen?.a, two.table._columnsReset], [null, '100px', false]);
+});
+
 for (const bare of [false, true]) {
   test(`a second change made while the first is on its way: both are saved over the other window's${bare ? ', saves answered «applied» alone' : ''}`, async () => {
     const [one, two] = await pair({}, {bare});

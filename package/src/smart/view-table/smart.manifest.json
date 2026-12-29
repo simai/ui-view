@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.27",
+  "version": "1.46.28",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3434,6 +3434,13 @@
         "changes": [
           "_takeHostColumns, _columnsSaved and _overHostColumns keep the layer a change was made on; a layer that comes under a column being dragged waits for its end; widths frozen beside a dragged column are not the person's."
         ]
+      },
+      {
+        "from": "1.46.27",
+        "to": "1.46.28",
+        "changes": [
+          "_releaseHostColumns forgets the layer, the one that waits for the end of a drag, the frozen widths and the reset."
+        ]
       }
     ]
   },
@@ -3443,7 +3450,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "f7c6f31f667d1384f3a04d03c223e8f203ee576eea4f9b204a8347a5c72f862c"
+        "sha256": "574967b9380cefbfa4b6966b0c6a2b93efea91c0907252016e81467a346f042e"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

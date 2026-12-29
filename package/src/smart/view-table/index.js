@@ -4812,6 +4812,11 @@ class SfTable extends TableElement {
     _releaseHostColumns() {
         if (!this._hostColumns) return this;
         this._hostColumns = false;
+        // Nor does a layer that waits for the end of a drag come with the drop.
+        this._columnsBase = null;
+        this._columnsLate = null;
+        this._columnsFrozen = null;
+        this._columnsReset = false;
         const key = this.viewPreferenceKey;
         if (key && this.applyTablePreference(preferences()?.read(key), {render: true})) return this;
         const host = this.getTableData().columnSettings;
