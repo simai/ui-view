@@ -4689,6 +4689,7 @@ class SfTable extends TableElement {
     // drawn now. Says nothing to the host.
     forgetColumnSettings() {
         this.tempSettings = null;
+        this._columnsReset = true;
         const key = this._hostColumns ? "" : this.rememberedWidthsKey;
         const kept = key ? preferences()?.read(key) : null;
         if (kept && (kept.columnSettings || kept.widths)) {
@@ -4723,8 +4724,86 @@ class SfTable extends TableElement {
         this._hostColumns = true;
         this._columnsKept = false;
         const next = this.mergeColumnSettings({}, layer);
-        if (JSON.stringify(next) === JSON.stringify(this.state.columnSettings ?? {})) return this;
+        const same = JSON.stringify(next) === JSON.stringify(this.state.columnSettings ?? {});
+        this._columnsReset = false;
+        // Not under a column being dragged: the drag alone goes over it.
+        if (!same && (this._columnResizeState || this.columnDragActive)) {
+            this._columnsBase = this.getColumnSettings();
+            this._overHostColumns(layer);
+            return this;
+        }
+        this._columnsBase = next;
+        this._columnsLate = null;
+        if (same) return this;
         return this.setColumnSettings(next, "host-columns", false);
+    }
+
+    // The host holds this layer now: a save was answered. What the person
+    // changed since is what differs from it.
+    _columnsSaved(layer) {
+        this[this._columnsLate ? "_columnsLate" : "_columnsBase"] = this.mergeColumnSettings({}, layer);
+        this._columnsReset = false;
+    }
+
+    // A save met a conflict and the host named the layer it holds: another
+    // window's. The table shows that layer with what the person changed here
+    // and has not saved over it; the whole of what it showed went out with the
+    // next change and took the other window's away (Larena, 2026-12-29). Under
+    // a column being dragged nothing is redrawn: the layer waits for the end
+    // of the drag. Returns `waiting`, the settings of a save not sent yet, laid
+    // over the layer the same way.
+    _overHostColumns(layer, waiting) {
+        const sent = waiting && this._ownOver(layer, waiting);
+        this._columnsLate = this.mergeColumnSettings({}, layer);
+        const root = document.documentElement;
+        const draw = () => {
+            if (this._columnResizeState || this.columnDragActive) return false;
+            if (!this._columnsLate) return true;
+            const held = this.getColumnSettings();
+            const next = this._overLate(held);
+            if (JSON.stringify(next) !== JSON.stringify(held)) this.setColumnSettings(next, "host-columns", false);
+            return true;
+        };
+        // Both drags mark the root element, and take the mark off before they
+        // say what was dropped, in the same task.
+        if (!draw()) new MutationObserver((_records, observer) => { if (draw()) observer.disconnect(); }).observe(root, {attributes: true});
+        return sent;
+    }
+
+    // `settings` over the layer that waited for the end of a drag, if one did.
+    _overLate(settings) {
+        const layer = this._columnsLate;
+        if (!layer) return settings;
+        const next = this._ownOver(layer, settings);
+        this._columnsBase = layer;
+        this._columnsLate = null;
+        return next;
+    }
+
+    // What `settings` changes of the layer they were made on, over another
+    // layer: width, visibility and pinning by the column, the order as one --
+    // the numbers of two orders mixed are nobody's order. A width the table
+    // froze while another column was dragged is not the person's. «Сбросить»
+    // is a change of everything.
+    _ownOver(layer, settings) {
+        if (this._columnsReset) return settings;
+        const next = this.mergeColumnSettings({}, layer);
+        const base = this._columnsBase ?? {};
+        const keys = [...new Set([base, settings, next].flatMap(Object.keys))];
+        const differs = (key, name) => JSON.stringify(base[key]?.[name]) !== JSON.stringify(settings[key]?.[name]);
+        const ordered = keys.some((key) => differs(key, "order"));
+        for (const key of keys) {
+            const column = {...next[key]};
+            for (const name of new Set(["order", ...Object.keys(base[key] ?? {}), ...Object.keys(settings[key] ?? {})])) {
+                const value = settings[key]?.[name];
+                if (name === "order" ? !ordered : !differs(key, name) || (name === "width" && value === this._columnsFrozen?.[key])) continue;
+                if (value === undefined) delete column[name];
+                else column[name] = value;
+            }
+            if (Object.keys(column).length) next[key] = column;
+            else delete next[key];
+        }
+        return next;
     }
 
     // The list the host kept the columns of is gone, and the one in its place
@@ -4798,7 +4877,7 @@ class SfTable extends TableElement {
             return this;
         }
 
-        return this.setColumnSettings(nextSettings, reason);
+        return this.setColumnSettings(this._overLate(nextSettings), reason);
     }
 
     getFilterFields() {
@@ -7602,6 +7681,15 @@ class SfTable extends TableElement {
         };
         this.passSpareRoom(key, nextWidths[key]);
         this.storeRememberedWidths(nextWidths);
+        // Whose the widths are: the dragged column's is the person's, one
+        // frozen beside it is not -- unless they had set it and it is not
+        // saved yet (_ownOver).
+        const frozen = (this._columnsFrozen ??= {});
+        for (const [name, value] of Object.entries(frozenWidths || {})) {
+            const held = this.getColumnSetting(name).width;
+            if (held === this._columnsBase?.[name]?.width || held === frozen[name]) frozen[name] = value;
+        }
+        delete frozen[key];
         const settingsPatch = Object.fromEntries(
             Object.entries(nextWidths).map(([columnKey, columnWidth]) => [
                 columnKey,

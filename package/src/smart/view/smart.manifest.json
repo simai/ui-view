@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.13",
+  "version": "1.57.14",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2512,6 +2512,13 @@
         "changes": [
           "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group."
         ]
+      },
+      {
+        "from": "1.57.13",
+        "to": "1.57.14",
+        "changes": [
+          "A conflict's personal layer goes to the table and to the change that waits."
+        ]
       }
     ]
   },
@@ -2521,7 +2528,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "80042e0832794d2ce7381b334c01ad73d2d4131e4c89e2e4c7e11fd53420dcd9"
+        "sha256": "4fb23bcab4e0a5c71dbea63874fd89755eaca413151cc5a472b4ab027f465e87"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

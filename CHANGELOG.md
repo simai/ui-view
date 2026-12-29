@@ -26,6 +26,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.14 and `sf-view-table` 1.46.27: one list in two windows. A save of the columns
+  that meets a conflict naming the host's layer (`data.column_settings`) shows that layer with
+  what this person changed and has not saved over it: a width, visibility and pinning by the
+  column, the order as one. The next change is saved over it; before, it took the other window's
+  widths away. A conflict without `column_settings` is as it was. Nothing for a host to change.
 - `sf-view-table` 1.46.26: a status, a plain text and the first of several values that their cell cuts with «…» say
   their whole text when the pointer is over them, as a name did: up to 80 letters in the table's tooltip, longer ones, a name
   too, in a title, for the tooltip holds two lines. One hint, never two.

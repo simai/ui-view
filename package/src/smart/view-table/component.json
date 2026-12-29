@@ -2,8 +2,15 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.26",
+  "version": "1.46.27",
   "x-history": [
+    {
+      "version": "1.46.27",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "One list in two windows: after a conflict the table shows the columns the host names, with what this person changed and has not saved over them. A host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
     {
       "version": "1.46.26",
       "kind": "patch",
@@ -3899,6 +3906,13 @@
           "to": "1.46.26",
           "changes": [
             "The trigger of a name is its text again, not its link; the words are emptied when the pointer leaves; longer than the tooltip's two lines (C160) a text has a title alone."
+          ]
+        },
+        {
+          "from": "1.46.26",
+          "to": "1.46.27",
+          "changes": [
+            "_takeHostColumns, _columnsSaved and _overHostColumns keep the layer a change was made on; a layer that comes under a column being dragged waits for its end; widths frozen beside a dragged column are not the person's."
           ]
         }
       ]

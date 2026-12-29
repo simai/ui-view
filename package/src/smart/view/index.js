@@ -6419,6 +6419,10 @@ class SfDataView extends DataViewElement {
         return this._raise(shared ? "settings.save_shared" : "settings.save_personal", {
             columnSettings: copy(columnSettings), base_revision: revision, ...(shared ? {target: "shared"} : {}),
         }, {quiet}).then((answer) => {
+            // What the host holds now: a later change is what differs from it.
+            if (answer?.answer === "applied" && !shared && scope === this._columnScope) {
+                this.table?._columnsSaved?.(answer.data?.column_settings?.layers?.personal?.columns ?? columnSettings);
+            }
             // A conflict means the layer moved on: the revision this view holds
             // is stale, and every later change conflicted with it until a reload
             // (docs trial 5). The view takes the layer's current revision when
@@ -6431,8 +6435,10 @@ class SfDataView extends DataViewElement {
             if (answer?.answer === "conflict" && !(this._hostKeepsColumns && scope !== this._columnScope)) {
                 const current = answer.current_revision ?? answer.data?.current_revision;
                 const columns = answer.columns ?? answer.data?.columns;
-                if (answer.data?.column_settings) this.columnSettings = copy(answer.data.column_settings);
-                else if (current != null) {
+                if (answer.data?.column_settings) {
+                    if (!shared) this._overConflict(answer.data.column_settings);
+                    this.columnSettings = copy(answer.data.column_settings);
+                } else if (current != null) {
                     const layers = {...(this.columnSettings?.layers ?? {})};
                     layers[layer] = {...(layers[layer] ?? {}), revision: current, ...(columns ? {columns: copy(columns)} : {})};
                     this.columnSettings = {...(this.columnSettings ?? {}), layers};
@@ -6440,6 +6446,18 @@ class SfDataView extends DataViewElement {
             }
             return answer;
         });
+    }
+
+    // The layer a conflict names, of the view that is open: the table shows it
+    // with the person's own change over it, and so goes the change that waits.
+    _overConflict({layers, target}) {
+        const asked = this.columnSettings?.target;
+        if (!this._hostKeepsColumns || !layers || (layers.personal && !layers.personal.columns)
+            || (asked && target && (asked.kind !== target.kind || (asked.key ?? null) !== (target.key ?? null)))) return;
+        const {next} = this._columnScope;
+        this._columnLayer = copy(layers.personal?.columns ?? {});
+        const own = this.table?._overHostColumns?.(this._columnLayer, next?.columnSettings);
+        if (own) next.columnSettings = own;
     }
 
     // Resetting the person's layer is a write of nothing against its revision,
