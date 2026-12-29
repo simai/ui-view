@@ -103,6 +103,21 @@ test('shut, and then the person goes on, another window opens or the head is tak
   const root = off.head.root; root.remove = () => {}; off.head.detach(); off.head.root = root; off.shown.shut = false; off.end();
   assert.equal(off.page.activeElement, off.body);
 });
+// 1.57.12: nothing took the focus, and minutes later it jumped to the button.
+test('a key pressed with the focus nowhere ends the wait, over a read that hangs too; the press that chose does not', () => {
+  const pressed = (press) => {
+    const one = stand(); const heard = {};
+    Object.assign(one.page, {addEventListener: (type, say) => { heard[type] = say; }, removeEventListener: (type) => { delete heard[type]; }});
+    click(one.head, 'clear');
+    press((more) => heard.keydown?.({key: 'ArrowDown', target: one.body, ...more}));
+    one.end();
+    return [one.page.activeElement === one.body ? null : one.page.activeElement, one.head._focusBack, Object.keys(heard)];
+  };
+  assert.deepEqual(pressed((key) => key()), [null, null, []], 'reads on');
+  assert.deepEqual(pressed((key) => { key({key: 'Enter', repeat: true}); key({key: ' ', repeat: true}); }), ['filter', null, []], 'held down');
+  assert.deepEqual(pressed((key) => key({target: {}})), ['filter', null, []], 'in a window of the head');
+  assert.deepEqual(pressed(() => {}), ['filter', null, []]);
+});
 // sf-button-icon carries the inert of its host on the button inside and lets it go with its
 // own render, after the head's last one: nobody tried again (sf-view 1.57.11).
 test('the button opens after the last render of the head: its own render gives the focus, unless the person went on', async () => {

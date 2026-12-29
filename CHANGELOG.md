@@ -26,6 +26,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view` 1.57.12: a person who reads on by key after «Очистить», while the list is read, does not find the
+  focus on the filter's button later.
 - `sf-view` 1.57.11: after a filter refused and «Очистить» on a phone the focus goes back to the filter's button
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.

@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.12",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "view-focus-wait-ends-on-key",
+      "summary": "The wait for the filter's button ends on a key pressed with the focus nowhere.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.11",
       "recorded_on": "2026-12-29",
       "change": "patch",

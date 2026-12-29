@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.11",
+  "version": "1.57.12",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2497,6 +2497,13 @@
         "to": "1.57.11",
         "changes": [
           "js/head.js _returnFocus, _watchShut, _waitFocus. No new text keys. Contract test view-head-focus-back; probe view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.11",
+        "to": "1.57.12",
+        "changes": [
+          "The wait for the filter's button ends on a key pressed with the focus nowhere."
         ]
       }
     ]

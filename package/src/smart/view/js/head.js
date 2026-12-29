@@ -1650,9 +1650,14 @@ export class ListHead {
         watch.observe(this.root, {attributes: true, attributeFilter: ["inert", "disabled"], subtree: true, childList: true});
     }
 
+    // A key pressed with the focus nowhere is the person reading on, also while a read
+    // hangs. The press that chose is over by now; held down, it only repeats.
     _waitFocus(back) {
+        const page = globalThis.document;
         this._focusBack?.stop?.();
         this._focusBack = back;
+        this._keyEnds ??= (event) => { if (!event.repeat && event.target === page.body) this._waitFocus(null); };
+        page?.[back ? "addEventListener" : "removeEventListener"]?.("keydown", this._keyEnds, true);
     }
 
     _closeAll() {
