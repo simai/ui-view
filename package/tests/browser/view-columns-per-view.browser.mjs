@@ -140,7 +140,8 @@ try {
     let page;
     let step = 'load';
     // The filter window on its «Представления» tab: the view is chosen there.
-    const sheet = () => page.locator('.sf-table-context-menu').filter({visible: true}).first();
+    // On a phone the list's filter is the bottom sheet (sf-view-table 1.46.14).
+    const sheet = () => page.locator(phone ? '[data-sf-drawer-panel]' : '.sf-table-context-menu').filter({visible: true}).first();
     const choose = async (key) => {
       step = `choose ${key}`;
       await page.locator(phone ? '#t .sf-table-list-filter button' : '#t .sf-table-toolbar-start sf-button button').first().click();
