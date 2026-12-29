@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.42",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk N1 (2026-12-29): save-group asked for by the page lost a text typed and not left",
+      "summary": "index.js _sayTyped: saveGroup and saveAll have the field typed in say its text first, as a press of Save does by taking the focus; a whole text goes with the save, a refused one answers {answer: refused, reason: input_invalid} and the edit stays open with the field's words. A box that is no field is not left. _fieldTyped finds the field, in _leaveTyped too. Contract test property-view-typed-under-save.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.41",
       "recorded_on": "2026-12-29",
       "change": "patch",

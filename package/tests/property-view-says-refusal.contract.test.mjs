@@ -161,7 +161,7 @@ for (const answer of ['refused', 'unavailable']) {
       Object.assign(one, {editing: {section: 's', group: 'g'}, conflict: 'Said before'});
       one.changed = new Map([['company', 'x']]);
       // The controls on the page are asked, and there is no page.
-      Object.assign(one, {_askFields() {}, _missingRequired: () => new Map(), _focusSaveAgain() {}});
+      Object.assign(one, {_askFields() {}, _sayTyped() {}, _missingRequired: () => new Map(), _focusSaveAgain() {}});
       return one.saveGroup();
     });
     const {one} = await save(cancelled);

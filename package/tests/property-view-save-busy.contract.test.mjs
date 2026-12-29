@@ -47,7 +47,7 @@ function card(form) {
     recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, _forgetGoneEntries() {}, sfEmit(name) { this.events.push(name); },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this._dropEntries(); },
-    _askFields() {}, _keepStanding() {}, _leaveTyped() { this._commitTyping(); this._askFields(); }, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
+    _askFields() {}, _sayTyped() {}, _keepStanding() {}, _leaveTyped() { this._commitTyping(); this._askFields(); }, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
     _resetReason() {}, _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     editGroup(section, group) { this.opened.push(group); this.editing = {section, group}; }, _focusSaveOfEdit() {},

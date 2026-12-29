@@ -490,3 +490,48 @@ test('a number said by the letter and sent is the answer\'s from then on, the bo
     assert.equal(one.changed.size, 0, 'what the host made of it is no change of the person');
   } finally { page.activeElement = null; }
 });
+
+// 1.47.42: the page asks for the save (save-group, a hot key of its own) and the box is not left.
+for (const [mode, form] of MODES) test(`${mode}${form ? ', drawn by the form' : ''}: a save asked for by the page says what is typed first`, async () => {
+  try {
+    for (const others of [false, true]) {
+      const half = card(mode, form);
+      half._refuseWithErrors = (missing) => ({answer: 'refused', reason: 'input_invalid', missing: missing.size, errors: Object.fromEntries(half.inputErrors)});
+      if (others) half.enter('name', 'Another');
+      typing(half, '31.1');
+      const said = await Promise.race([save(half), settle()]);
+      assert.deepEqual([said?.errors, half.sent.length, half.controls.day.shown], [{day: 'not a date: 31.1'}, 0, '31.1'], 'nothing is sent, the field says why');
+      assert.equal(Boolean(half.editing || half.openAll), true, 'the edit is open');
+
+      const whole = card(mode, form);
+      if (others) whole.enter('name', 'Another');
+      const box = typing(whole, '2026-12-31');
+      save(whole);
+      await settle();
+      assert.deepEqual([values(whole).day, page.activeElement === box], ['2026-12-31', true], 'sent with the rest, the box not left');
+      await answer(whole, {answer: 'refused', errors: {name: 'Taken'}});
+      assert.equal(Boolean(whole._focusErrorsAfterRender), false, 'nor by a refusal');
+    }
+  } finally { page.activeElement = null; }
+});
+
+test('a box of the card that is no field is not left for a save, nor a number said by the letter', async () => {
+  try {
+    const one = card('group');
+    one.enter('name', 'Another');
+    let left = 0;
+    const box = {isConnected: true, matches: () => true, focus() { page.activeElement = box; }, blur() { left += 1; page.activeElement = null; }};
+    page.activeElement = box;
+    one._onTyped({type: 'input', composedPath: () => [box]});
+    save(one);
+    await settle();
+    assert.deepEqual([one.sent.length, left], [1, 0]);
+    const number = steps('group', false);
+    await settle();
+    await answer(number, {answer: 'refused', errors: {name: 'Taken'}});
+    number.controls.day.press('4');
+    save(number);
+    await settle();
+    assert.deepEqual([values(number).day, number.controls.day.left], [4, 0]);
+  } finally { page.activeElement = null; }
+});

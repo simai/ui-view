@@ -4358,23 +4358,39 @@ class SfPropertyView extends PropertyViewElement {
     _leaveTyped() {
         this._typing = null;
         const typed = this._typedNow();
-        const path = typed && !typed.sent ? typed : [];
-        for (const field of path.length ? (this.quick ? [this.fieldAt(this.quick.key)?.field].filter(Boolean) : this._askedFields()) : []) {
-            const key = String(field.key ?? "");
-            const at = path.indexOf(this._fieldRoot(key));
-            const control = path.slice(0, at + 1).findLast((node) => node.localName?.startsWith("sf-") && node.validity);
-            if (!control) continue;
-            this._typing = {seat: this.entrySeat, key, control, said: path.said};
-            this._stand(key, control);
-            break;
+        const at = typed?.sent ? null : this._fieldTyped(typed);
+        if (at?.control) {
+            this._typing = {seat: this.entrySeat, ...at, said: typed.said};
+            this._stand(at.key, at.control);
         }
         // A box no control answers for says its text now, or it is drawn over. Where nothing
         // was typed there is nothing to say: leaving a field and entering it again would
         // select what a number with steppers holds, and the next letter take its place.
-        if (path.length && !this._typing) this._commitTyping();
+        else if (typed && !typed.sent) this._commitTyping();
         // One marked before stays asked.
         const key = this._typing?.key;
         this._askFields(this.askedErrors.has(key) ? null : key);
+    }
+
+    // The field a box typed in is of, {key, control}: none for a search or a new name.
+    _fieldTyped(typed) {
+        for (const field of !typed ? [] : this.quick ? [this.fieldAt(this.quick.key)?.field].filter(Boolean) : this._askedFields()) {
+            const key = String(field.key ?? "");
+            const at = typed.indexOf(this._fieldRoot(key));
+            if (at >= 0) return {key, control: typed.slice(0, at + 1).findLast((node) => node.localName?.startsWith("sf-") && node.validity)};
+        }
+        return null;
+    }
+
+    // A save the page asks for finds the box not left, as a press of Save never does: its
+    // text is said first, sent with the rest or refused by its field. Not by a save that
+    // waited for a file: what is typed since then is the person's.
+    _sayTyped() {
+        const typed = this._typedNow();
+        if (this._pressedAs || typed?.said || !this._fieldTyped(typed)) return;
+        this._commitTyping();
+        typed.said = true;
+        this._typed = typed;
     }
 
     // What is typed in and not left: its path from the box out. A
@@ -5441,6 +5457,7 @@ class SfPropertyView extends PropertyViewElement {
         // A short field's window saves as its group does, with its one value.
         const target = this.editing ?? this.quick;
         if (!target) return null;
+        this._sayTyped();
         this._askFields();
         const missing = this.quick ? new Set() : this._missingRequired();
         if (this.heldErrors.size || missing.size) return this._refuseWithErrors(missing);
@@ -5556,6 +5573,7 @@ class SfPropertyView extends PropertyViewElement {
     // (record.save), port 1.12.0.
     async saveAll({confirm = null} = {}) {
         if (this.saveKeys.pending() || this.recordOnItsWay) return null;
+        this._sayTyped();
         this._askFields();
         const missing = this._missingRequired();
         if (this.heldErrors.size || missing.size) return this._refuseWithErrors(missing);

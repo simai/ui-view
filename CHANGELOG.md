@@ -50,6 +50,7 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.42: a save the page asks for (`save-group`, a hot key of its own) while a person types in a field: a whole text goes with the save, one the field does not take keeps the edit open and the field says why. The edit closed and the text was lost.
 - `sf-view-properties` 1.47.41: a text typed while «Сохранить» waits for a file on its way stays in its field after the answer, and the edit stays open. It was lost without a word. A refused save leaves the person in the field they type in.
 - `sf-view-properties` 1.47.40: the words a page may give the card by attribute are named once instead of in four places. The same
   attributes, defaults and words.

@@ -58,7 +58,7 @@ function card(form) {
       return true;
     },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') { this._dropEntries(); this.leaveAsk = null; } },
-    _askFields() {}, _keepStanding() {}, _leaveTyped() { this._commitTyping(); this._askFields(); }, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
+    _askFields() {}, _sayTyped() {}, _keepStanding() {}, _leaveTyped() { this._commitTyping(); this._askFields(); }, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
     _resetReason() {}, _reasonValue: () => '', _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     _formEditOf: () => null, _keepFormEntries() {}, _focusSaveOfEdit() {}, _emitStep(direction) { this.steps.push(direction); return {outcome: 'applied'}; }, _quickPopover: () => null,

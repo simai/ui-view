@@ -74,7 +74,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
     _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {}, _forgetGoneEntries() {},
-    _bringTabIntoView() {}, _keepFormEntries() {}, _readShownGroups() {}, _sectionChanged() {}, contains: () => false, _commitTyping() { this._askFields(); }, _leaveTyped() { this._askFields(); },
+    _bringTabIntoView() {}, _keepFormEntries() {}, _readShownGroups() {}, _sectionChanged() {}, contains: () => false, _commitTyping() { this._askFields(); }, _leaveTyped() { this._askFields(); }, _sayTyped() {},
     // The value's place of a field: drawn when its section is the open one.
     querySelector(selector) {
       const key = /"(.+)"/u.exec(selector)[1];
