@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {FieldAsking} from '../src/smart/view-common/field-validity.js';
@@ -557,4 +558,11 @@ test('an answer leaves a box that is no field where it is', async () => {
       assert.deepEqual([left, page.activeElement === box, one.fieldAt('day').field.value], [0, true, NEW], read ? 'group.load' : 'group.save');
     }
   } finally { page.activeElement = null; }
+});
+
+// 1.47.44: a word is written as a property from the first, whatever core adds later.
+test('the words named once are there when the setters of the settings are made', () => {
+  const source = readFileSync(new URL('../src/smart/view-properties/index.js', import.meta.url), 'utf8');
+  const words = source.indexOf('\nfor (const [name, attribute] of OWN_WORDS) {');
+  assert.ok(words > 0 && words < source.indexOf('\nsettingSetters(SfPropertyView, manifest);'));
 });

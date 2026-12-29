@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.44",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk N3 (2026-12-29): the getters of the words had no setter of the card's own",
+      "summary": "index.js: the getters of the words named once are made before settingSetters, which gives each its setter, as it did before 1.47.40; they no longer wait for core to add one at the first card. Contract test property-view-typed-under-save.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.43",
       "recorded_on": "2026-12-29",
       "change": "patch",

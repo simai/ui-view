@@ -7365,7 +7365,6 @@ class SfPropertyView extends PropertyViewElement {
 }
 
 answerActions(SfPropertyView, manifest);
-settingSetters(SfPropertyView, manifest);
 for (const [name, attribute] of OWN_WORDS) {
     // A word with a rule of its own is written as a getter in the class.
     if (Object.hasOwn(SfPropertyView.prototype, name)) continue;
@@ -7374,6 +7373,8 @@ for (const [name, attribute] of OWN_WORDS) {
         get() { return this.getAttribute(attribute) || pageText(PROPERTY_VIEW_TEXT, name, this); },
     });
 }
+// After the words: they are settings too.
+settingSetters(SfPropertyView, manifest);
 
 SfPropertyView.define("sf-view-properties");
 

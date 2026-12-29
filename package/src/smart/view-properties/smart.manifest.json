@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.43",
+  "version": "1.47.44",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2659,6 +2659,13 @@
         "changes": [
           "index.js _leaveTyped: a box typed in that is of no field is left alone by an answer, for no answer draws it over; a field no control answers for says its text as before. Contract test property-view-typed-under-save."
         ]
+      },
+      {
+        "from": "1.47.43",
+        "to": "1.47.44",
+        "changes": [
+          "index.js: the getters of the words named once are made before settingSetters, which gives each its setter, as it did before 1.47.40; they no longer wait for core to add one at the first card. Contract test property-view-typed-under-save."
+        ]
       }
     ]
   },
@@ -2668,7 +2675,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "87acb1f9d54d6f89fba91064f1afbe710faee8763ae408e6093366412fd72e0d"
+        "sha256": "53843f348e4a9eeb65ca095360ba7a73f980422569247258782d66f2e5d3b8c3"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
