@@ -5062,10 +5062,25 @@ class SfPropertyView extends PropertyViewElement {
         }, {next: true});
     }
 
+    // Where a field is asked. Drawn anew, a control judges its value once it has drawn
+    // itself, after the card: asked before, it had nothing to say, and the mistake held
+    // was let go of. Till then the field is as one not drawn, and it is asked after.
+    _askedRoot(key) {
+        const root = this._fieldRoot(key);
+        if (!root || !this.askedErrors.has(key)) return root;
+        const all = [root, ...(root.querySelectorAll?.("*") ?? [])].filter((node) => node.localName?.startsWith("sf-") && node.validity);
+        const late = all.filter((node) => node.isRendered === false && !all.some((outer) => outer !== node && outer.contains(node)));
+        if (!late.length) return root;
+        Promise.all(late.map((node) => node.whenRendered())).then(() => {
+            if (this.askedErrors.has(key)) this.askedErrors.ask(this.fieldAt(key)?.field);
+        });
+        return null;
+    }
+
     _fieldAsking() {
         return new FieldAsking({
             errors: this.inputErrors, reported: this.controlErrors,
-            rootOf: (key) => this._fieldRoot(key), fieldOf: (key) => this.fieldAt(key)?.field,
+            rootOf: (key) => this._askedRoot(key), fieldOf: (key) => this.fieldAt(key)?.field,
             isOff: (field) => this.fieldDisabled(field), isChanged: (key) => this.changed.has(key),
             update: () => this.requestComponentUpdate("errors"),
         });

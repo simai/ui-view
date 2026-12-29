@@ -37,6 +37,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.28: a value past its limit, or of a wrong form, says why again when the field is come back to:
+  another section, the list of sections, the history, the rare fields, one section instead of the feed, another width.
+  The save was held and the field stood without a mark (since 1.47.19, in no release).
 - `sf-view-properties` 1.47.27: the ticks of a long choice in the card have ids of their own, as above.
 - `sf-view-properties` 1.47.26: a card without a collection, named by the page on hearing of the record just made, goes on as that record: no second one is made and nothing typed is lost (a fault of 1.47.22, not released).
 - `sf-view-properties` 1.47.25: a date half typed is not dropped without a word when the person goes back to the list of sections, opens the history, reads one section instead of the feed, turns the phone or hides the rare fields: the save is held and names the field. The record went without it (in 1.29.1 too).

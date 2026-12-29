@@ -1571,6 +1571,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.28",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A value the field does not take, another section and back: the mark and the reason are at the field again.",
+      "summary": "index.js _askedRoot: a control drawn anew is asked once it has drawn itself. A mistake that holds the save stays at its field after another section, the list of sections, the history, the rare fields, one section instead of the feed and another width. Contract test property-view-mistake-stays; probe save-asks-fields, scene section.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.27",
       "recorded_on": "2026-12-29",
       "change": "patch",

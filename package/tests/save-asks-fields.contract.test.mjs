@@ -23,7 +23,7 @@ const methods = (source, heads) => heads.filter((head) => source.includes(`\n   
 const card = read('view-properties/index.js');
 const Card = new Function('FieldAsking', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
 ${methods(card, ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', 'async saveQuick({confirm = null} = {})',
-    '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', '_fieldRoot(key)',
+    '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields()', '_fieldAsking()', '_fieldRoot(key)', '_askedRoot(key)',
     '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
     '_commitFocusedEntry()', '_entriesSince(sent, kept)', 'selectSection(key, {quiet = false} = {})'])}
