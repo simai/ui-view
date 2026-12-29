@@ -70,7 +70,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     sent: [], drawn: controls, saveKeys: new SaveKeys(), epoch: 0, sections, unplaced: [], record: {revision: '1', sections}, collection: 'c', recordId: 'r1',
     mode: form === 'create' ? 'create' : 'edit', openAll: form === 'create' || form === 'whole', formEdit: null, selectedSection: tab,
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: form === 'window' ? {section: 's', group: 'g', key: 'a'} : null,
-    changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
+    changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, controlErrors: new Set(), askedErrors: new Map(),
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
     _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {}, _forgetGoneEntries() {},

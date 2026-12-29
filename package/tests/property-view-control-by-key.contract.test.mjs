@@ -176,6 +176,41 @@ test('a cell and a part of a compound field drawn anew say their mistake, anothe
   }
 });
 
+// sf-view-properties 1.47.24
+test('a phone half typed holds no save while its condition hides it, and holds it shown again', async () => {
+  const Card = cardClass({SaveKeys, FieldAsking, document: {activeElement: null, querySelectorAll: () => [], addEventListener() {}}, CSS: {escape: String}, versionAtLeast: () => true, fieldRefusal: () => null,
+    fieldConditions: (field, values) => ({visible: field.key !== 'phone' || !values.get('kind'), enabled: true})});
+  const one = new Card();
+  one.contains = () => true;
+  one.whenRendered = () => {};
+  one.setAttribute('mode', 'edit');
+  one.setAttribute('sections-as', 'tabs');
+  const kind = {key: 'kind', label: 'Kind', value: ''};
+  Object.assign(one, {sections: [{key: 's', groups: [{key: 'g', fields: [kind, {key: 'phone', label: 'Phone', value: '', when: {}}]}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'paid', label: 'Paid', value: ''}]}]}], selectedSection: 's', record: {record_id: 'r1', revision: '1', actions: ['record.edit']}});
+  const sent = [];
+  one.hostPort = {version: '1.24.0', capabilities: [], raise: (intent, payload) => { sent.push([intent, payload.values]); return new Promise(() => {}); }};
+  one.changeField({key: 'phone', value: ''}, '+7 9');
+  one.reportFieldError({key: 'phone'}, 'not whole');
+  assert.equal((await one.saveAll())?.answer, 'refused');
+  assert.deepEqual(one.errorList.map(({key}) => key), ['phone']);
+  one.changeField(kind, 'x');
+  assert.deepEqual(one.errorList, [], 'nothing is wrong on screen');
+  one.changeField(kind, '');
+  assert.equal((await one.saveAll())?.answer, 'refused', 'shown again');
+  assert.deepEqual([one.changed.get('phone'), sent], ['+7 9', []]);
+  // What the field is drawn with: its own mistake, said by a control drawn anew (property-view-one-error).
+  assert.deepEqual([one.errorList, one.controlErrors.has('phone')], [[{key: 'phone', label: 'Phone', message: 'not whole'}], true]);
+  assert.equal(one.conflict, null, 'said at the field, not beside Save');
+  one.selectedSection = 's2';
+  assert.equal((await one.saveAll())?.answer, 'refused', 'only in another section');
+  assert.deepEqual([one.conflict, sent], ['Phone: not whole', []], 'and named');
+  one.selectedSection = 's';
+  one.changeField(kind, 'x');
+  one.saveAll();
+  await new Promise((next) => { setTimeout(next, 0); });
+  assert.deepEqual(sent, [['record.save', {kind: 'x'}]]);
+});
+
 test('one half-typed date goes with its row: another wrong one goes on holding the save', () => {
   const seen = [];
   const held = new Map([['plan', {isConnected: false}]]);

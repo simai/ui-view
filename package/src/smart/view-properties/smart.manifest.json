@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.23",
+  "version": "1.47.24",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2519,6 +2519,13 @@
         "changes": [
           "A field, a part of a compound field and a cell drawn anew with a mistake their control reported say it under themselves until the value is right."
         ]
+      },
+      {
+        "from": "1.47.23",
+        "to": "1.47.24",
+        "changes": [
+          "An entry that is not a value holds no save while the condition of its field hides it; shown again it does."
+        ]
       }
     ]
   },
@@ -2528,7 +2535,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "2b1e0b3b5df066332a36f73554d2d0cf9699e7e95cfecf4b11ae14ff500ef38a"
+        "sha256": "b1b83be680aa012f997bef3f4c0d20de861e2bf6fdb9850776696703b1968cd1"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

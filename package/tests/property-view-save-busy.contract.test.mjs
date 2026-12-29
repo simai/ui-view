@@ -42,7 +42,7 @@ function card(form) {
   const waiting = [];
   const one = Object.assign(new Card(), {
     attributes, waiting, sent: [], events: [], closed: [], opened: [], saveKeys: new SaveKeys(), isConnected: true, epoch: 0, sections, unplaced: [],
-    record: {revision: '1', actions: ['record.edit', 'record.delete'], sections}, collection: 'c', changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), controlErrors: new Set(), askedErrors: new Map(),
+    record: {revision: '1', actions: ['record.edit', 'record.delete'], sections}, collection: 'c', changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, controlErrors: new Set(), askedErrors: new Map(),
     editing: form === 'group' ? {section: 's', group: 'g'} : null, quick: null, formEdit: null, editAll: form === 'all', conflict: null, confirmation: null, message: '',
     recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, _forgetGoneEntries() {}, sfEmit(name) { this.events.push(name); },

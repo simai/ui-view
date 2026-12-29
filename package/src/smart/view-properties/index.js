@@ -3096,6 +3096,14 @@ class SfPropertyView extends PropertyViewElement {
         return Object.fromEntries([...this.changed].filter(([key]) => !hidden.has(key)));
     }
 
+    // The entries that are not values and hold the save: less those of a field its
+    // condition hides, which is not sent. Shown again, it holds the save and says why.
+    get heldErrors() {
+        if (!this.inputErrors.size) return this.inputErrors;
+        const hidden = this._hiddenByCondition();
+        return new Map([...this.inputErrors].filter(([key]) => !hidden.has(key)));
+    }
+
     // The host as the renderer set reads a field shown: its formatFieldValue
     // first, and for a date it did not format, the date in the page's language
     // (format-date), as sf-view-table's cells read it. A date stood in the card
@@ -3730,7 +3738,7 @@ class SfPropertyView extends PropertyViewElement {
             selectedSection: this.selectedSection,
             editing: this.editing,
             changed: this.changed,
-            errors: this.inputErrors.size ? new Map([...this.errors, ...this.inputErrors]) : this.errors,
+            errors: this.inputErrors.size ? new Map([...this.errors, ...this.heldErrors]) : this.errors,
             // An entry that is not a value yet holds both saves (port 1.16.0):
             // Save is drawn disabled while there is one, with the count of what
             // is wrong beside it and each message under its field.
@@ -5251,8 +5259,8 @@ class SfPropertyView extends PropertyViewElement {
         const {errorList} = this;
         this.conflict = errorList.length === 1 ? this._saidElsewhere(errorList[0]) : null;
         this.requestComponentUpdate("errors");
-        return {answer: "refused", reason: this.inputErrors.size ? "input_invalid" : "required",
-            errors: Object.fromEntries(new Map([...errors, ...this.inputErrors]))};
+        return {answer: "refused", reason: this.heldErrors.size ? "input_invalid" : "required",
+            errors: Object.fromEntries(new Map([...errors, ...this.heldErrors]))};
     }
 
     // «Field: error» of a field in a section not open now, null for one drawn.
@@ -5295,7 +5303,7 @@ class SfPropertyView extends PropertyViewElement {
 
     // The errors of the surface in the order their fields stand.
     get errorList() {
-        const all = this.inputErrors.size ? new Map([...this.errors, ...this.inputErrors]) : this.errors;
+        const all = this.inputErrors.size ? new Map([...this.errors, ...this.heldErrors]) : this.errors;
         if (!all.size) return [];
         const labels = new Map();
         for (const section of this.sections ?? []) for (const group of section?.groups ?? []) {
@@ -5533,7 +5541,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!target) return null;
         this._askFields();
         const missing = this.quick ? new Set() : this._missingRequired();
-        if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
+        if (this.heldErrors.size || missing.size) return this._refuseWithErrors(missing);
         this._sendImagesAgain();
         if (this._filesComing.length) return this._checkReason() ? (this._saving = this._saveAfterFiles(() => this._saveAs("group", {confirm}))) : null;
         // Nothing changed: Save leaves the group as it is (Save is never
@@ -5648,7 +5656,7 @@ class SfPropertyView extends PropertyViewElement {
         if (this.saveKeys.pending() || this.recordOnItsWay) return null;
         this._askFields();
         const missing = this._missingRequired();
-        if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
+        if (this.heldErrors.size || missing.size) return this._refuseWithErrors(missing);
         const creating = this._pressedAs ? this._pressedAs === "create" : this.mode === "create";
         this._sendImagesAgain();
         if (this._filesComing.length) return creating || this._checkReason() ? (this._saving = this._saveAfterFiles(() => this._saveAs(creating ? "create" : "save", {confirm}))) : null;

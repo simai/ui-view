@@ -2,8 +2,15 @@
   "$comment": "sf-view-flow, standard simai.smart-component 1.4 (vocabulary 1.1.5): properties as a block in a flow. Design: ui-view docs/design/sf-view-flow.md. The confirm surface (SIMAI Framework helpers/confirm-surface.js) gives the states, the expiry, the answer and expired events and the actions open, answer, confirm and cancel; the field values are sf-view-properties' js/field-value.js over the Framework field renderers.",
   "id": "smart.view-flow",
   "tag": "sf-view-flow",
-  "version": "1.5.5",
+  "version": "1.5.6",
   "x-history": [
+    {
+      "version": "1.5.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-hidden-mistake-holds-nothing",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
     {
       "version": "1.5.5",
       "kind": "patch",
@@ -921,6 +928,13 @@
           "to": "1.5.5",
           "changes": [
             "A field of a question drawn anew with a mistake its control reported says it under itself."
+          ]
+        },
+        {
+          "from": "1.5.5",
+          "to": "1.5.6",
+          "changes": [
+            "A wrong entry of a field its condition hides holds no Send."
           ]
         }
       ]

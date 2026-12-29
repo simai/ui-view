@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.5",
+  "version": "1.5.6",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -580,6 +580,13 @@
         "changes": [
           "A field of a question drawn anew with a mistake its control reported says it under itself."
         ]
+      },
+      {
+        "from": "1.5.5",
+        "to": "1.5.6",
+        "changes": [
+          "A wrong entry of a field its condition hides holds no Send."
+        ]
       }
     ]
   },
@@ -589,7 +596,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "0997a48980a89b4c4aa262c81815cb509dc19e80704966c9e5fe45065a457aaa"
+        "sha256": "7b08cc3cd820ff234959084749b7b1878b3ec44ffc930281cb031893fd31df36"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",

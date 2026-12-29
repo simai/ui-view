@@ -61,15 +61,15 @@ test('an incomplete entry a control reports is held per field, and only that con
 test('both saves stop while an entry is not a value, and Save is never disabled', () => {
   // 1.18.0 (C305 (1)): a short field's window saves through the same Save,
   // with its one value; a window holds one field, so nothing else is required.
-  assert.match(view, /async saveGroup\(\{confirm = null\} = \{\}\) \{\n\s+if \(this\.openAll\) return this\.saveAll\(\{confirm\}\);\n(?:\s+\/\/[^\n]*\n)*\s+if \(this\.saveKeys\.pending\(\) \|\| this\.recordOnItsWay\) return null;\n(?:\s+\/\/[^\n]*\n)*\s+const target = this\.editing \?\? this\.quick;\n\s+if \(!target\) return null;\n\s+this\._askFields\(\);\n\s+const missing = this\.quick \? new Set\(\) : this\._missingRequired\(\);\n\s+if \(this\.inputErrors\.size \|\| missing\.size\) return this\._refuseWithErrors\(missing\);/u);
-  assert.match(view, /async saveAll\(\{confirm = null\} = \{\}\) \{\n\s+if \(this\.saveKeys\.pending\(\) \|\| this\.recordOnItsWay\) return null;\n\s+this\._askFields\(\);\n\s+const missing = this\._missingRequired\(\);\n\s+if \(this\.inputErrors\.size \|\| missing\.size\) return this\._refuseWithErrors\(missing\);/u);
-  assert.match(body(view, '    _refuseWithErrors(errors) {'), /answer: "refused", reason: this\.inputErrors\.size \? "input_invalid" : "required"/u);
+  assert.match(view, /async saveGroup\(\{confirm = null\} = \{\}\) \{\n\s+if \(this\.openAll\) return this\.saveAll\(\{confirm\}\);\n(?:\s+\/\/[^\n]*\n)*\s+if \(this\.saveKeys\.pending\(\) \|\| this\.recordOnItsWay\) return null;\n(?:\s+\/\/[^\n]*\n)*\s+const target = this\.editing \?\? this\.quick;\n\s+if \(!target\) return null;\n\s+this\._askFields\(\);\n\s+const missing = this\.quick \? new Set\(\) : this\._missingRequired\(\);\n\s+if \(this\.heldErrors\.size \|\| missing\.size\) return this\._refuseWithErrors\(missing\);/u);
+  assert.match(view, /async saveAll\(\{confirm = null\} = \{\}\) \{\n\s+if \(this\.saveKeys\.pending\(\) \|\| this\.recordOnItsWay\) return null;\n\s+this\._askFields\(\);\n\s+const missing = this\._missingRequired\(\);\n\s+if \(this\.heldErrors\.size \|\| missing\.size\) return this\._refuseWithErrors\(missing\);/u);
+  assert.match(body(view, '    _refuseWithErrors(errors) {'), /answer: "refused", reason: this\.heldErrors\.size \? "input_invalid" : "required"/u);
   const saves = template.match(/<sf-button[^>]*?data-action="save"[\s\S]*?><\/sf-button>/gu) ?? [];
   assert.ok(saves.length >= 1, 'Save is drawn');
   for (const save of saves) assert.doesNotMatch(save, /\?disabled=/u, 'Save is never disabled');
   assert.doesNotMatch(template, /context\.inputsInvalid/u);
   // The reason: the count beside Save reads the merged errors.
-  assert.match(view, /errors: this\.inputErrors\.size \? new Map\(\[\.\.\.this\.errors, \.\.\.this\.inputErrors\]\) : this\.errors/u);
+  assert.match(view, /errors: this\.inputErrors\.size \? new Map\(\[\.\.\.this\.errors, \.\.\.this\.heldErrors\]\) : this\.errors/u);
   assert.equal((template.match(/\$\{context\.errorsText\}: \$\{context\.errors\.size\}/gu) ?? []).length, 2);
 });
 

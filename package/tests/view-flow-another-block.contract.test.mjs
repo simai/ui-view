@@ -81,6 +81,20 @@ test('its errors, its sentence, its answer and its controls go too', () => {
   assert.equal(one.asks.length, 1, 'who waits for the answer to the block before is told');
 });
 
+test('a wrong entry of a field its condition hides holds no Send (1.5.6)', () => {
+  const one = new Flow();
+  one.setAttribute('mode', 'edit');
+  const fields = [{key: 'kind', value: ''}, {key: 'phone', value: '', when: {visible: {field: 'kind', op: 'empty'}}}];
+  one.fields = fields;
+  one.changeField(fields[1], '+7 9');
+  one.reportFieldError(fields[1], 'not whole');
+  one.answer({accepted: true});
+  assert.equal(one.state, 'open');
+  one.changeField(fields[0], 'x');
+  one.answer({accepted: true});
+  assert.equal(one.state, 'pending');
+});
+
 test('a Send on the way holds back the block it was for, not the next', () => {
   const one = block();
   one.answer({accepted: true});

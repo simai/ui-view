@@ -286,14 +286,17 @@ class SfViewFlow extends Surface {
         if (accepted !== null && this.mode !== "edit") return refused("view");
         if (accepted === true && this.shownState === "open" && !this.getProp("disabled")) {
             const groups = this.blockGroups;
-            this._askedErrors.askAll(this._answeredFields());
+            const answered = this._answeredFields();
+            this._askedErrors.askAll(answered);
             const missing = missingRequired(groups, this._changed);
-            if (missing.length || this._inputErrors.size) {
+            // A field its condition hides is not sent and holds nothing.
+            const wrong = answered.map((field) => String(field.key)).filter((key) => this._inputErrors.has(key));
+            if (missing.length || wrong.length) {
                 const word = this.requiredErrorText;
                 for (const key of missing) this._errors.set(key, word);
                 this._message = this.getProp("invalidText") || this.sfWord("invalid-text");
                 this.requestComponentUpdate("errors");
-                this.whenRendered(() => this.focusField(missing[0] ?? [...this._inputErrors.keys()][0]), {next: true});
+                this.whenRendered(() => this.focusField(missing[0] ?? wrong[0]), {next: true});
                 return refused("invalid");
             }
             this._sent = answerValues(groups, this._changed);
