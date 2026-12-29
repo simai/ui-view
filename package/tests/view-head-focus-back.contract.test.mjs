@@ -103,3 +103,40 @@ test('shut, and then the person goes on, another window opens or the head is tak
   const root = off.head.root; root.remove = () => {}; off.head.detach(); off.head.root = root; off.shown.shut = false; off.end();
   assert.equal(off.page.activeElement, off.body);
 });
+// sf-button-icon carries the inert of its host on the button inside and lets it go with its
+// own render, after the head's last one: nobody tried again (sf-view 1.57.11).
+test('the button opens after the last render of the head: its own render gives the focus, unless the person went on', async () => {
+  const watching = new Set();
+  globalThis.MutationObserver = class { constructor(say) { this.say = say; } observe(node, how) { Object.assign(this, {node, how}); watching.add(this); } disconnect() { watching.delete(this); } };
+  const shut = (name = 'clear') => {
+    const one = stand(); one.shown.shut = true; const heard = {};
+    Object.assign(one.page, {addEventListener: (type, say) => { heard[type] = say; }, removeEventListener: (type) => { delete heard[type]; }});
+    if (name === 'clear') click(one.head, name); else act(one.head, name);
+    one.end(); one.end();
+    assert.equal(watching.size, 1, 'one watch');
+    return Object.assign(one, {heard, opens: () => { one.shown.shut = false; for (const each of [...watching]) each.say([], each); }});
+  };
+  try {
+    for (const [name, to] of [['clear', 'filter'], ['value-reset', 'status']]) {
+      const one = shut(name); const [watch] = watching;
+      assert.equal(watch.node, one.head.root);
+      assert.deepEqual([watch.how.attributeFilter, watch.how.subtree, watch.how.childList], [['inert', 'disabled'], true, true]);
+      watch.say([], watch);
+      assert.equal(one.page.activeElement, one.body, 'still shut');
+      await wait(1300); one.opens();
+      assert.equal(one.page.activeElement, to, name);
+      assert.deepEqual([one.head._focusBack, watching.size, Object.keys(one.heard)], [null, 0, []], 'nothing waits on');
+    }
+    for (const type of ['focusin', 'pointerdown']) {
+      const one = shut(); one.heard[type]();
+      assert.deepEqual([one.head._focusBack, watching.size, Object.keys(one.heard)], [null, 0, []], type);
+      one.shown.shut = false; one.end();
+      assert.equal(one.page.activeElement, one.body, `${type}: the person went on`);
+    }
+    const again = shut(); click(again.head, 'clear');
+    assert.equal(watching.size, 0, 'another press of the filter');
+    again.head._focusBack = null;
+    const off = shut(); const root = off.head.root; root.remove = () => {}; off.head.detach(); off.head.root = root;
+    assert.equal(watching.size, 0, 'the head taken off');
+  } finally { delete globalThis.MutationObserver; }
+});

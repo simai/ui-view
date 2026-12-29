@@ -374,7 +374,7 @@ export class ListHead {
         const layout = this.view.shadowRoot?.querySelector?.('[part="layout"]');
         layout?.style.removeProperty("--sf-view--head-offset");
         layout?.style.removeProperty("--sf-view--stuck-head");
-        this._focusBack = null;
+        this._waitFocus(null);
         this.root?.remove();
         this.root = null;
         this.mode = null;
@@ -1599,9 +1599,9 @@ export class ListHead {
     // Once the read has ended it goes to the same field's button, or to the
     // filter's where the field is gone. A focus that stands anywhere is left, and
     // so is one lost under another window of the head. A button still shut over a
-    // list left takes none: the next render, which opens it, tries again.
+    // list left takes none: what opens it tries again (_watchShut).
     _queryFrom(key, patch) {
-        this._focusBack = {key, tries: 20};
+        this._waitFocus({key, tries: 20});
         this._query(patch);
     }
 
@@ -1613,11 +1613,11 @@ export class ListHead {
         const again = () => {
             if (this._focusBack !== back) return;
             back.waits = false;
-            if (!this.root?.isConnected || (back.tries -= 1) < 0) this._focusBack = null;
+            if (!this.root?.isConnected || (back.tries -= 1) < 0) this._waitFocus(null);
             else this._returnFocus();
         };
         const lost = () => !page.activeElement || page.activeElement === page.body;
-        if (back.shut && !lost()) { this._focusBack = null; return; }
+        if (back.shut && !lost()) { this._waitFocus(null); return; }
         if (!this.open && lost()) {
             const field = back.key && [...this.root?.querySelectorAll?.("[data-fields] [data-field]") ?? []].find((node) => node.getAttribute("data-field") === back.key);
             const node = field || this.root?.querySelector?.(".sf-view-head-filter, .sf-view-head-filter-icon");
@@ -1626,12 +1626,33 @@ export class ListHead {
             if (button?.getClientRects().length) {
                 button.focus({preventScroll: true});
                 back.shut = lost();
-                if (!back.shut) this._focusBack = null;
+                if (!back.shut) this._waitFocus(null);
+                else this._watchShut(back);
                 return;
             }
         }
         back.waits = true;
         globalThis.setTimeout(again, 50);
+    }
+
+    // A drawn button lets go of its host's inert or disabled with a render of its own,
+    // after the head's last one. It is waited for until the person goes on.
+    _watchShut(back) {
+        const page = globalThis.document;
+        if (back.stop || typeof globalThis.MutationObserver !== "function") return;
+        const watch = new globalThis.MutationObserver(() => this._returnFocus());
+        const end = () => this._waitFocus(null);
+        back.stop = () => {
+            watch.disconnect();
+            for (const type of ["focusin", "pointerdown"]) page.removeEventListener(type, end, true);
+        };
+        for (const type of ["focusin", "pointerdown"]) page.addEventListener(type, end, true);
+        watch.observe(this.root, {attributes: true, attributeFilter: ["inert", "disabled"], subtree: true, childList: true});
+    }
+
+    _waitFocus(back) {
+        this._focusBack?.stop?.();
+        this._focusBack = back;
     }
 
     _closeAll() {

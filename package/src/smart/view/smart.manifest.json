@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.10",
+  "version": "1.57.11",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2490,6 +2490,13 @@
         "to": "1.57.10",
         "changes": [
           "index.js _syncSearchBoxes; js/head.js _leaveSearch. No new text keys. Contract test view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.10",
+        "to": "1.57.11",
+        "changes": [
+          "js/head.js _returnFocus, _watchShut, _waitFocus. No new text keys. Contract test view-head-focus-back; probe view-another-list."
         ]
       }
     ]

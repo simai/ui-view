@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.11",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "On a phone the focus is given back to the filter's button also where the button opens after the head's last draw: after a filter refused and «Очистить» it stayed on the page. Nothing to change in a page.",
+      "summary": "js/head.js _returnFocus, _watchShut, _waitFocus. No new text keys. Contract test view-head-focus-back; probe view-another-list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.10",
       "recorded_on": "2026-12-29",
       "change": "patch",
