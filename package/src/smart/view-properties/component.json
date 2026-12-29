@@ -2,8 +2,15 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.42",
+  "version": "1.47.43",
   "x-history": [
+    {
+      "version": "1.47.43",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk N2 (2026-12-29): an answer to group.load took the focus out of a search or a new name for a moment",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
     {
       "version": "1.47.42",
       "kind": "patch",
@@ -3683,6 +3690,13 @@
           "to": "1.47.42",
           "changes": [
             "index.js _sayTyped: saveGroup and saveAll have the field typed in say its text first, as a press of Save does by taking the focus; a whole text goes with the save, a refused one answers {answer: refused, reason: input_invalid} and the edit stays open with the field's words. A box that is no field is not left. _fieldTyped finds the field, in _leaveTyped too. Contract test property-view-typed-under-save."
+          ]
+        },
+        {
+          "from": "1.47.42",
+          "to": "1.47.43",
+          "changes": [
+            "index.js _leaveTyped: a box typed in that is of no field is left alone by an answer, for no answer draws it over; a field no control answers for says its text as before. Contract test property-view-typed-under-save."
           ]
         }
       ]

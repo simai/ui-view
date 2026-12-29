@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.43",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk N2 (2026-12-29): an answer to group.load took the focus out of a search or a new name for a moment",
+      "summary": "index.js _leaveTyped: a box typed in that is of no field is left alone by an answer, for no answer draws it over; a field no control answers for says its text as before. Contract test property-view-typed-under-save.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.42",
       "recorded_on": "2026-12-29",
       "change": "patch",

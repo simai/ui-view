@@ -535,3 +535,26 @@ test('a box of the card that is no field is not left for a save, nor a number sa
     assert.deepEqual([values(number).day, number.controls.day.left], [4, 0]);
   } finally { page.activeElement = null; }
 });
+
+// 1.47.43: a search or a new name typed in the card while an answer comes.
+test('an answer leaves a box that is no field where it is', async () => {
+  try {
+    for (const read of [true, false]) {
+      const one = card('group');
+      one.hostPort.capabilities = read ? ['group-load'] : [];
+      one._shownGroups = () => [{section: 's', group: 'g'}];
+      if (read) one._readShownGroups('started', {force: true});
+      else {
+        one.enter('name', 'Another');
+        save(one);
+      }
+      await settle();
+      let left = 0;
+      const box = {isConnected: true, matches: () => true, focus() { page.activeElement = box; }, blur() { left += 1; page.activeElement = null; }};
+      page.activeElement = box;
+      one._onTyped({type: 'input', composedPath: () => [box]});
+      await answer(one, applied('group'));
+      assert.deepEqual([left, page.activeElement === box, one.fieldAt('day').field.value], [0, true, NEW], read ? 'group.load' : 'group.save');
+    }
+  } finally { page.activeElement = null; }
+});

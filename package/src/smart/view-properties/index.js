@@ -4363,10 +4363,11 @@ class SfPropertyView extends PropertyViewElement {
             this._typing = {seat: this.entrySeat, ...at, said: typed.said};
             this._stand(at.key, at.control);
         }
-        // A box no control answers for says its text now, or it is drawn over. Where nothing
+        // A field no control answers for says its text now, or it is drawn over; a search or a
+        // new name is drawn by no answer. Where nothing
         // was typed there is nothing to say: leaving a field and entering it again would
         // select what a number with steppers holds, and the next letter take its place.
-        else if (typed && !typed.sent) this._commitTyping();
+        else if (at) this._commitTyping();
         // One marked before stays asked.
         const key = this._typing?.key;
         this._askFields(this.askedErrors.has(key) ? null : key);
