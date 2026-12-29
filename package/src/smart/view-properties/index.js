@@ -4708,9 +4708,7 @@ class SfPropertyView extends PropertyViewElement {
     // would be marked as wrong half typed. Anything else is said as ever, and asked about.
     _leaveTyped() {
         this._typing = null;
-        let active = globalThis.document?.activeElement;
-        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-        const path = this._typed && this._typed[0] === active ? this._typed : [];
+        const path = this._typedNow() ?? [];
         for (const field of path.length ? (this.quick ? [this.fieldAt(this.quick.key)?.field].filter(Boolean) : this._askedFields()) : []) {
             const key = String(field.key ?? "");
             const at = path.indexOf(this._fieldRoot(key));
@@ -4720,10 +4718,22 @@ class SfPropertyView extends PropertyViewElement {
             if (this.standing.get(key)?.control !== control) this.standing.set(key, {control, value: this.fieldValues().get(key)});
             break;
         }
-        if (!this._typing) this._commitTyping();
+        // A box no control answers for says its text now, or it is drawn over. Where nothing
+        // was typed there is nothing to say: leaving a field and entering it again would
+        // select what a number with steppers holds, and the next letter take its place.
+        if (path.length && !this._typing) this._commitTyping();
         // One marked before stays asked.
         const key = this._typing?.key;
         this._askFields(this.askedErrors.has(key) ? null : key);
+    }
+
+    // What is typed in since the save was sent and not left: its path from the box out. A
+    // control may say a letter from its own node (a number with steppers), the box within it.
+    _typedNow() {
+        let active = globalThis.document?.activeElement;
+        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+        const box = this._typed?.[0];
+        return active && (box === active || box?.contains?.(active)) ? this._typed : null;
     }
 
     // The text is said once its box is left, or says its change itself: from then on its
@@ -4734,7 +4744,8 @@ class SfPropertyView extends PropertyViewElement {
             this._typed = path;
             return;
         }
-        if (this._typed?.[0] !== path[0]) return;
+        const box = this._typed?.[0];
+        if (box !== path[0] && !box?.contains?.(path[0])) return;
         const {_typing: at} = this;
         this._typed = null;
         if (at) setTimeout(() => {
@@ -5881,7 +5892,7 @@ class SfPropertyView extends PropertyViewElement {
             // summary (set-errors); the card's own form focuses them itself.
             const form = this.formEdit ? this._formOf(target.group) : null;
             if (form?.setErrors) form.setErrors({errors: Object.fromEntries(this.errors)});
-            else this._focusErrorsAfterRender = this.errors.size > 0;
+            else this._focusErrorsAfterRender = this.errors.size > 0 && !this._typedNow();
             if (!this.errors.size) this._focusSaveAgain();
             this.requestComponentUpdate("errors");
             return answer;
@@ -6036,7 +6047,7 @@ class SfPropertyView extends PropertyViewElement {
         }
         if (answer.answer === "refused") {
             this._takeRefusal(answer);
-            this._focusErrorsAfterRender = this.errors.size > 0;
+            this._focusErrorsAfterRender = this.errors.size > 0 && !this._typedNow();
             if (!this.errors.size) this._focusSaveAgain();
             this.requestComponentUpdate("errors");
             return answer;

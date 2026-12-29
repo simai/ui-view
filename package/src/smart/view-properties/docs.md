@@ -288,6 +288,8 @@ button back, with the focus if nothing else took it.
 - A text half typed or refused stays in its field when the answer brings another value of that field, which is what
   the entry is compared with from then on (since 1.47.32). The answer marks nothing under the field typed in at
   that moment: a mistake is said when the field is left or Save is pressed (since 1.47.34).
+  The focus, the caret and the selection of that field stay as they are too, and a refusal does not take the person
+  out of it to the mistake it names (since 1.47.36).
 - What is entered while the save is on its way stays an unsaved entry after it,
   and the edit stays open with it; after a create it is an edit of the new
   record. `sf-form` holds its fields read-only meanwhile, so there is none.

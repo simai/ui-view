@@ -265,3 +265,85 @@ test('a field of rows: the rows stay as they are under a cell half typed', async
   await answer(one, with_(NEW));
   assert.deepEqual([one.controls.day.shown, one.controls.day.value, one.fieldAt('day').field.value], ['31.1', rows(OLD), rows(NEW)]);
 });
+
+// 1.47.36: the number with steppers says each letter itself, from its own node after the
+// box's event, says its text once it is left and selects all of it once it is entered.
+class Steps extends Day {
+  constructor(card, key) { super(card, key); this.localName = 'sf-input-quantity'; this.left = 0; }
+  get validity() { return {valid: true, badInput: false}; }
+  contains(node) { return node === this || node === this.box; }
+  hear(type, from) { this.card._onTyped({type, composedPath: () => (from === this.box ? [this.box, this] : [this])}); }
+  // What the box shows after a render, with what a person sees of the caret.
+  enter() {
+    const steps = this;
+    this.box = {isConnected: true, all: false, matches: () => true, focus() { page.activeElement = this; this.all = true; },
+      blur() { page.activeElement = null; steps.left += 1; steps.hear('focusout', this); }};
+    this.box.focus();
+    this.box.all = false;
+  }
+  press(letter) {
+    const text = this.box.all ? letter : `${this.shown}${letter}`;
+    this.box.all = false;
+    this.hear('input', this.box);
+    this.tell(text);
+  }
+  tell(text) {
+    this.hear('input', this);
+    this.value = text;
+    if (this.card.formEdit) this.card.changeField({...this.card.fieldAt(this.key).field, entrySeat: this.card.entrySeat}, Number(text));
+    else this.host.setFieldValue(this.field, Number(text));
+  }
+}
+const steps = (mode, form) => {
+  const one = card(mode, form);
+  one.fieldAt('day').field.value = null;
+  if (form) one.formEdit = one._formEditOf('s', 'g');
+  one.controls.day = new Steps(one, 'day');
+  one.render();
+  one.enter('name', 'Another');
+  save(one);
+  one.controls.day.enter();
+  return one;
+};
+for (const [mode, form] of MODES) test(`${mode}${form ? ', drawn by the form' : ''}: an answer leaves the number being typed where it is`, async () => {
+  try {
+    const one = steps(mode, form);
+    await settle();
+    const {day} = one.controls;
+    day.press('1');
+    await answer(one, applied(mode, null));
+    assert.deepEqual([page.activeElement === day.box, day.left, day.box.all], [true, 0, false], 'not left, nothing selected');
+    day.press('2');
+    await settle();
+    assert.deepEqual([Number(day.shown), one.changed.get('day')], [12, 12]);
+    // The arrows of the keyboard say the value from the control alone, and that it changed.
+    save(one);
+    await settle();
+    day.tell('13');
+    day.hear('change', day);
+    await answer(one, applied(mode, 12));
+    assert.deepEqual([page.activeElement === day.box, day.left, day.box.all, one.changed.get('day')], [true, 0, false, 13]);
+  } finally { page.activeElement = null; }
+});
+
+test('a field only entered during the save is not left and entered again', async () => {
+  try {
+    const one = steps('edit', false);
+    await settle();
+    await answer(one, applied('edit', 7));
+    const {day} = one.controls;
+    assert.deepEqual([page.activeElement === day.box, day.left, day.shown, one.changed.size], [true, 0, 7, 0]);
+  } finally { page.activeElement = null; }
+});
+
+test('a refusal takes the person to its mistake, but not out of a field being typed in', async () => {
+  try {
+    for (const typed of [true, false]) {
+      const one = steps('edit', false);
+      await settle();
+      if (typed) one.controls.day.press('1');
+      await answer(one, {answer: 'refused', errors: {name: 'Taken'}});
+      assert.equal(Boolean(one._focusErrorsAfterRender), !typed);
+    }
+  } finally { page.activeElement = null; }
+});

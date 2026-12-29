@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.36",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "SIMAI View build runs (a number with steppers typed in while a save is on its way)",
+      "summary": "The answer to a save leaves the field a person types in as it is: the focus is not taken and given back, so a number with steppers does not select its text and the next digit is added to it (12, not 2). A refusal does not move the focus out of a field typed in since the save was sent.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.35",
       "recorded_on": "2026-12-29",
       "change": "patch",

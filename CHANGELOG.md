@@ -50,6 +50,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.36: the answer to a save no longer takes the focus out of the field a person types in and gives it
+  back. A number with steppers selected its text on that, and the next digit took its place: 2 was saved for 12. A
+  refusal does not take the person out of that field either.
 - `sf-view-properties` 1.47.35: the bundle no longer carries its own copy of the Framework's glyph list, of the words the
   glyphs are searched by, and of the clipboard: core publishes all three.
 - `sf-view-properties` 1.47.34: the answer to a save says no mistake under the field a person is typing in: it is said
