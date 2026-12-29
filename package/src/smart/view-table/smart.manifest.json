@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.28",
+  "version": "1.46.29",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -45,13 +45,18 @@
       "smart.empty-state",
       "smart.file-preview",
       "smart.input",
+      "smart.input-choice",
       "smart.input-color",
       "smart.input-country",
       "smart.input-date",
+      "smart.input-quantity",
       "smart.list-item",
       "smart.menu-context",
       "smart.modal",
       "smart.pagination",
+      "smart.popover",
+      "smart.progress-bar",
+      "smart.progress-scale",
       "smart.radio",
       "smart.reference-link",
       "smart.resizer",
@@ -3441,6 +3446,13 @@
         "changes": [
           "_releaseHostColumns forgets the layer, the one that waits for the end of a drag, the frozen widths and the reset."
         ]
+      },
+      {
+        "from": "1.46.28",
+        "to": "1.46.29",
+        "changes": [
+          "relations and composition.uses name sf-input-choice, sf-input-quantity, sf-popover, sf-progress-bar, sf-progress-scale (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -3466,7 +3478,7 @@
       },
       {
         "path": "src/smart/view-table/rule.js",
-        "sha256": "c36bb22570c26da32ecd91a7966ae263caefb2de9286b6477a4fd1a4e3e691b7"
+        "sha256": "90554a3fea23a48fa235339104b2efbf566ce15afb6aaa05eb742bf614519ecc"
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",

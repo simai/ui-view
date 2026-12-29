@@ -2,8 +2,15 @@
   "$comment": "sf-view-flow, standard simai.smart-component 1.4 (vocabulary 1.1.5): properties as a block in a flow. Design: ui-view docs/design/sf-view-flow.md. The confirm surface (SIMAI Framework helpers/confirm-surface.js) gives the states, the expiry, the answer and expired events and the actions open, answer, confirm and cancel; the field values are sf-view-properties' js/field-value.js over the Framework field renderers.",
   "id": "smart.view-flow",
   "tag": "sf-view-flow",
-  "version": "1.5.7",
+  "version": "1.5.8",
   "x-history": [
+    {
+      "version": "1.5.8",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
     {
       "version": "1.5.7",
       "kind": "patch",
@@ -563,6 +570,20 @@
       ]
     },
     {
+      "name": "cl-input-lookup",
+      "lazy": true,
+      "$comment": [
+        "A record, a relation or a paged lookup edited, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-progress-bar",
+      "lazy": true,
+      "$comment": [
+        "A percent or a number shown as a meter, drawn by the shared renderer set."
+      ]
+    },
+    {
       "name": "align-items/default",
       "$comment": [
         "The utility classes its templates write, asked for with the component (SIMAI Framework loader: a Framework component gets them from template-utilities.generated.json, a package component names them here); fetched after the first paint, they moved the drawn parts -- the bulk band's gap came 0 -> 8 and the band 8 px down some 150 ms in (View 1.8.1 acceptance, queue #172). The list is scripts/generate-template-utilities.mjs run over the overlay."
@@ -949,6 +970,13 @@
           "to": "1.5.7",
           "changes": [
             "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+          ]
+        },
+        {
+          "from": "1.5.7",
+          "to": "1.5.8",
+          "changes": [
+            "relations and composition.uses name sf-input-lookup, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
           ]
         }
       ]

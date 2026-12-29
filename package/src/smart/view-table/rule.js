@@ -61,6 +61,16 @@ SF.RuleLoader['cl-view-table'] = {
     { name: 'tooltip', lazy: true },
     // The layout switch in the toolbar (C31).
     { name: 'cl-segmented' },
+    // A choice in the filter is a list of checks, drawn by the shared renderer set.
+    { name: 'cl-input-choice', lazy: true },
+    // A number edited with steps and a filter's «last N days», drawn by the shared renderer set.
+    { name: 'cl-input-quantity', lazy: true },
+    // The filter window the shared set publishes on the page (SF.fieldRenderers.filterWindow.open): a page with the table alone has it from here.
+    { name: 'cl-popover', lazy: true },
+    // A percent or a number shown as a meter in a cell.
+    { name: 'cl-progress-bar', lazy: true },
+    // A percent or a number shown as a scale in a cell.
+    { name: 'cl-progress-scale', lazy: true },
     // The utility classes its templates write, asked for with the component (SIMAI Framework loader: a Framework component gets them from template-utilities.generated.json, a package component names them here); fetched after the first paint, they moved the drawn parts -- the bulk band's gap came 0 -> 8 and the band 8 px down some 150 ms in (View 1.8.1 acceptance, queue #172). The list is scripts/generate-template-utilities.mjs run over the overlay.
     { name: 'align-items/default' },
     { name: 'border-collapse/default' },

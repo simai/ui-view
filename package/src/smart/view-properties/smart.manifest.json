@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.44",
+  "version": "1.47.45",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -56,13 +56,18 @@
       "smart.input-color",
       "smart.input-country",
       "smart.input-date",
+      "smart.input-image",
       "smart.input-lookup",
+      "smart.input-quantity",
+      "smart.input-rich",
       "smart.input-textarea",
       "smart.list",
       "smart.list-description",
       "smart.list-item",
       "smart.list-timeline",
       "smart.menu",
+      "smart.menu-context",
+      "smart.modal",
       "smart.popover",
       "smart.profile-picker",
       "smart.progress-bar",
@@ -2666,6 +2671,13 @@
         "changes": [
           "index.js: the getters of the words named once are made before settingSetters, which gives each its setter, as it did before 1.47.40; they no longer wait for core to add one at the first card. Contract test property-view-typed-under-save."
         ]
+      },
+      {
+        "from": "1.47.44",
+        "to": "1.47.45",
+        "changes": [
+          "relations and composition.uses name sf-input-quantity, sf-input-image, sf-input-rich, sf-menu-context, sf-modal (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -2735,7 +2747,7 @@
       },
       {
         "path": "src/smart/view-properties/rule.js",
-        "sha256": "ef538301d79b018d447b6fd6393ef370498a36071500cd70f5469c20c0defe83"
+        "sha256": "44214acc7ad13aabe1322bfb545fe74419576add657b112409baff836bdbbc5d"
       },
       {
         "path": "src/core/contracts/ports/simai.property-view-port/1.4.0/port.json",

@@ -905,6 +905,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.29",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-input-choice, sf-input-quantity, sf-popover, sf-progress-bar, sf-progress-scale (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.28",
       "recorded_on": "2026-12-29",
       "change": "patch",
@@ -1622,6 +1631,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/pagination/index.js (sf-pagination 1.7: «Show more» within reach, C167; a deleting action listed last, C116), moved; the provenance and the version follow. Nothing of its own; nothing to change for a host. 1.19.7 and 1.19.8 are ui-pro's own patched copies, never this set's.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-properties",
+      "version": "1.47.45",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-input-quantity, sf-input-image, sf-input-rich, sf-menu-context, sf-modal (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
     },
     {
       "unit": "smart.view-properties",
@@ -2615,6 +2633,15 @@
     },
     {
       "unit": "smart.view-flow",
+      "version": "1.5.8",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-input-lookup, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "unit": "smart.view-flow",
       "version": "1.5.7",
       "recorded_on": "2026-12-29",
       "change": "patch",
@@ -2792,6 +2819,15 @@
       "consumer": "Nothing to change for a host: only the SIMAI Framework file it builds in moved with the repin.",
       "summary": "Over SIMAI Framework ui-078a4b4c6f6e (ui-source 10145e63b9dc) the Framework file it builds in, src/smart/helpers/confirm-surface.js, moved; the provenance and the version follow. Nothing of its own; nothing to change for a host.",
       "evidence": "https://github.com/simai/ui-view/commit/e214dd608fdcf39cea527676fc522afd718922d4"
+    },
+    {
+      "unit": "smart.view-board",
+      "version": "1.6.5",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
     },
     {
       "unit": "smart.view-board",
@@ -3002,6 +3038,15 @@
     },
     {
       "unit": "smart.view-cards",
+      "version": "1.7.5",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "unit": "smart.view-cards",
       "version": "1.7.4",
       "recorded_on": "2026-12-28",
       "change": "patch",
@@ -3188,6 +3233,15 @@
       "consumer": "New: sf-view layout=\"cards\" draws it, where the author turned cards on (C297); a host answers the window {page, per_page: 24} with {records, total, has_next}.",
       "summary": "New: the cards layout (owner decisions C297, C306): records as .sf-card in a grid whose columns follow its width (sizes S, M, L), a cover in a frame of one ratio drawn by the layout (cover or contain, lazy), the title in two lines and up to four fields in the «Кратко» place, «Показать ещё» over the window {page, per_page: 24}, one Tab stop with the arrows by rows, a selection for sf-bulk-actions, empty states by sf-empty-state.",
       "evidence": "control/evidence/2026-11-18-view-cards"
+    },
+    {
+      "unit": "smart.view-calendar",
+      "version": "1.4.4",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "summary": "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it.",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
     },
     {
       "unit": "smart.view-calendar",

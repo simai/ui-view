@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -35,8 +35,11 @@
       "smart.button-icon",
       "smart.checkbox",
       "smart.empty-state",
+      "smart.file-preview",
       "smart.icon",
+      "smart.input-color",
       "smart.menu-context",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.sortable",
@@ -671,6 +674,13 @@
         "changes": [
           "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page."
         ]
+      },
+      {
+        "from": "1.6.4",
+        "to": "1.6.5",
+        "changes": [
+          "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -700,7 +710,7 @@
       },
       {
         "path": "src/smart/view-board/rule.js",
-        "sha256": "33e969c5a7d269607fa1d05b5a1d5d88514a46216fb0f84c71e4633d0045077f"
+        "sha256": "b626c69a940b491fef4bf7f96d123eb8a2bd44e1d5201adb5f7fefbe7a5c7037"
       },
       {
         "path": "src/smart/view-board/docs.md",

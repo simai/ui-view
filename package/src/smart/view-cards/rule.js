@@ -34,5 +34,11 @@ SF.RuleLoader['cl-view-cards'] = {
     { name: 'cl-tag' },
     { name: 'cl-reference-link' },
     { name: 'cl-progress-scale' },
+    // A file on a card, drawn by the shared renderer set.
+    { name: 'cl-file-preview', lazy: true },
+    // A colour on a card, drawn by the shared renderer set.
+    { name: 'cl-input-color', lazy: true },
+    // A percent or a number shown as a meter, drawn by the shared renderer set.
+    { name: 'cl-progress-bar', lazy: true },
   ],
 };

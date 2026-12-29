@@ -2,8 +2,15 @@
   "$comment": "sf-view-cards, standard simai.smart-component 1.4 (vocabulary 1.1.5): the cards layout of the view set (a gallery of record cards; owner decisions C297, C306). Study: ui-control control/research/2026-11-18-cards-view. The card is .sf-card, the cover the layout's own frame, the card fields the Framework field renderers' cell output, «Показать ещё» sf-pagination in its more look, empty states sf-empty-state, menus SF.menu.open, the selection bar sf-bulk-actions where the pair has it.",
   "id": "smart.view-cards",
   "tag": "sf-view-cards",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "x-history": [
+    {
+      "version": "1.7.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
     {
       "version": "1.7.4",
       "kind": "patch",
@@ -463,6 +470,27 @@
     },
     {
       "name": "cl-progress-scale"
+    },
+    {
+      "name": "cl-file-preview",
+      "lazy": true,
+      "$comment": [
+        "A file on a card, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-color",
+      "lazy": true,
+      "$comment": [
+        "A colour on a card, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-progress-bar",
+      "lazy": true,
+      "$comment": [
+        "A percent or a number shown as a meter, drawn by the shared renderer set."
+      ]
     }
   ],
   "templates": {
@@ -803,6 +831,13 @@
           "to": "1.7.4",
           "changes": [
             "index.js _leaveList. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.7.4",
+          "to": "1.7.5",
+          "changes": [
+            "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
           ]
         }
       ]

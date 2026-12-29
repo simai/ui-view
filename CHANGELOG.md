@@ -50,6 +50,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-table` 1.46.29, `sf-view-flow` 1.5.8, `sf-view-board` 1.6.5, `sf-view-cards` 1.7.5, `sf-view-calendar` 1.4.4: what
+  the shared field code draws is named in `relations`, `composition.uses` and the set's passport: in the table the list of
+  checks, the number with steps, the filter's window and the meter and scale of a cell; in the block a lookup and the meter;
+  on the board, the cards and the calendar a file, a colour and the meter. A host that copies the files these lists name gets
+  them all; each is fetched when first drawn, as before.
+- `sf-view-properties` 1.47.45: the parts the shared field code draws are named among what the card needs: the number with steps, the image, the formatted text, the menus and the reason window. They are fetched when first drawn, as before, so the first show loads nothing more.
 - `sf-view-properties` 1.47.44: a word given to the card as a property (`card.saveText`) has its setter from the first, as before 1.47.40, not from the first card built.
 - `sf-view-properties` 1.47.43: an answer that comes while a person types in a search or a new name in the card leaves the cursor there; it was taken out and given back.
 - `sf-view-properties` 1.47.42: a save the page asks for (`save-group`, a hot key of its own) while a person types in a field: a whole text goes with the save, one the field does not take keeps the edit open and the field says why. The edit closed and the text was lost.

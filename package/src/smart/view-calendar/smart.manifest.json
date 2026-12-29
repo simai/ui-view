@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-calendar",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "title": "Calendar",
   "summary": "The calendar layout of the view set: month, week, day and list; records on the days of their date field, a move or a stretch is a change of the date fields the host settles. sf-view layout=\"calendar\" draws it over the date window.",
   "kind": "smart",
@@ -34,9 +34,12 @@
       "smart.button-icon",
       "smart.checkbox",
       "smart.empty-state",
+      "smart.file-preview",
       "smart.icon",
+      "smart.input-color",
       "smart.input-date",
       "smart.menu-context",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.segmented",
@@ -681,6 +684,13 @@
         "changes": [
           "Another list: a record held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList. Nothing to change in a page."
         ]
+      },
+      {
+        "from": "1.4.3",
+        "to": "1.4.4",
+        "changes": [
+          "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -710,7 +720,7 @@
       },
       {
         "path": "src/smart/view-calendar/rule.js",
-        "sha256": "2d30d6b8d5c1ee294eca75cc32805559f0f617371af05ab9948bfb335e45bd62"
+        "sha256": "6193760c5ad66ddc872d5abc22b16299af5ca4a13076992ac3c65dcf9cb6e21e"
       },
       {
         "path": "src/smart/view-calendar/docs.md",

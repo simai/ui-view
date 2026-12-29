@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -34,9 +34,12 @@
       "smart.button-icon",
       "smart.checkbox",
       "smart.empty-state",
+      "smart.file-preview",
       "smart.icon",
+      "smart.input-color",
       "smart.menu-context",
       "smart.pagination",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.skeleton",
@@ -591,6 +594,13 @@
         "changes": [
           "index.js _leaveList. Contract test view-another-list."
         ]
+      },
+      {
+        "from": "1.7.4",
+        "to": "1.7.5",
+        "changes": [
+          "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -620,7 +630,7 @@
       },
       {
         "path": "src/smart/view-cards/rule.js",
-        "sha256": "3fb7709c3231d6ee8d64e0e137e8f8cb21ca6b965a2cb379a38730e3e272c3ce"
+        "sha256": "dafd118455c85a9ff0548d629d6c96264e9a72bd3f117770e4c4d49378679d01"
       },
       {
         "path": "src/smart/view-cards/docs.md",

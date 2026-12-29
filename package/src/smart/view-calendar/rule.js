@@ -36,6 +36,12 @@ SF.RuleLoader['cl-view-calendar'] = {
     { name: 'cl-reference-link' },
     { name: 'cl-progress-scale' },
     { name: 'cl-icon' },
+    // A file on a card, drawn by the shared renderer set.
+    { name: 'cl-file-preview', lazy: true },
+    // A colour on a card, drawn by the shared renderer set.
+    { name: 'cl-input-color', lazy: true },
+    // A percent or a number shown as a meter, drawn by the shared renderer set.
+    { name: 'cl-progress-bar', lazy: true },
     // The utility classes its templates write, asked for with the component (SIMAI Framework loader: a Framework component gets them from template-utilities.generated.json, a package component names them here); fetched after the first paint, they moved the drawn parts -- the bulk band's gap came 0 -> 8 and the band 8 px down some 150 ms in (View 1.8.1 acceptance, queue #172). The list is scripts/generate-template-utilities.mjs run over the overlay.
     { name: 'align-items/default' },
     { name: 'display/default' },
