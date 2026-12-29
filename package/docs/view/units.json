@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.34",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "Nothing to change in a page. The answer to a save no longer says a mistake under the field a person is typing in at that moment; it is said when the field is left or Save is pressed.",
+      "summary": "A text still being typed when the answer to a save comes is left in its box unsaid: the field shows no mistake for it and the edit stays open. The card took the focus from the box and gave it back, and the control judged the half typed text. The text is said when its box is left, and asked about when Save or a way out is pressed.",
+      "evidence": "control/evidence/2026-12-29-card-collection/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.33",
       "recorded_on": "2026-12-29",
       "change": "patch",

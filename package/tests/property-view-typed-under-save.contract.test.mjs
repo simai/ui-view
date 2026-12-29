@@ -146,6 +146,62 @@ for (const [mode, form] of MODES) {
   });
 }
 
+// 1.47.34: the person is still in the field when the answer comes.
+function typing(one, text, key = 'day') {
+  const day = one.controls[key];
+  const box = {value: text, isConnected: true, matches: () => true, focus() { page.activeElement = box; }, blur() {
+    page.activeElement = null;
+    one._onTyped?.({type: 'change', composedPath: () => [box, day]});
+    day.type(box.value);
+  }};
+  page.activeElement = box;
+  one.typed = (next) => { box.value = next; one._onTyped?.({type: 'input', composedPath: () => [box, day]}); };
+  one.typed(text);
+  return box;
+}
+for (const [mode, form] of MODES) test(`${mode}${form ? ', drawn by the form' : ''}: an answer marks nothing under the hands of the person`, async () => {
+  try {
+    for (const [end, value, changed] of [['31.12', undefined, 0], ['2026-12-31', '2026-12-31', 1], [NEW, undefined, 0], [mode === 'create' ? '' : OLD, mode === 'create' ? null : OLD, 1]]) {
+      let box;
+      const one = await under(mode, form, (_day, at) => { box = typing(at, '31.1'); });
+      const {day, due} = one.controls;
+      assert.deepEqual([page.activeElement === box, day.text, one.inputErrors.size, one.changed.size], [true, null, 0, 0], 'not left, no mistake');
+      assert.deepEqual([day.value, due.shown, one.openAll || Boolean(one.editing)], [mode === 'create' ? '' : OLD, NEW, true], 'not drawn anew, the edit is open');
+      one.typed(end);
+      box.blur();
+      await settle();
+      const wrong = end === '31.12';
+      assert.deepEqual([day.shown, one.inputErrors.get('day'), one.changed.get('day'), one.changed.size], [end, wrong ? 'not a date: 31.12' : undefined, value, changed], end);
+    }
+  } finally { page.activeElement = null; }
+});
+
+test('a text said by the letter and put back to what was sent does not hold the edit open', async () => {
+  try {
+    const one = card('edit');
+    one.enter('name', 'Another');
+    save(one);
+    await settle();
+    typing(one, 'Another', 'due');
+    one.enter('name', 'Another');
+    await answer(one, applied('edit'));
+    assert.equal(one.openAll, true, 'the attribute mode holds it');
+    assert.equal(one._heldSince(), false);
+  } finally { page.activeElement = null; }
+});
+
+test('a text not left when the person asks to go is said, and asked about', async () => {
+  try {
+    const one = card('edit');
+    one.enter('name', 'Another');
+    save(one);
+    await settle();
+    typing(one, '31.1');
+    assert.equal(one._laterFields(), 1);
+    assert.equal(one.inputErrors.get('day'), 'not a date: 31.1');
+  } finally { page.activeElement = null; }
+});
+
 test('a day sent, and another half typed over it', async () => {
   for (const [mode, form] of MODES) {
     const one = card(mode, form);

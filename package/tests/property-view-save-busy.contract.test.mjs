@@ -23,7 +23,7 @@ const method = (head) => {
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 };
 const raiseSave = ['_raiseSave(intent, payload, options)', 'async _raiseSave(intent, payload, options)'].find(has);
-const NEW = ['_releaseSave()', '_entriesSince(sent, kept)', '_wordsSince()', '_heldSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
+const NEW = ['_releaseSave()', '_entriesSince(sent, kept, answered = false)', '_wordsSince()', '_heldSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
   '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_reasonValue()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
@@ -47,7 +47,7 @@ function card(form) {
     recordActions: ['record.edit', 'record.delete'], mayEdit: true, reasonRequired: false, conflictText: 'conflict', leaveAsk: null, switchAsk: null, leaving: null, _sentEntries: null, _leaveAt: 0,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent(event) { this.events.push(event.type); }, requestComponentUpdate() {}, _forgetGoneEntries() {}, sfEmit(name) { this.events.push(name); },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this._dropEntries(); },
-    _askFields() {}, _keepStanding() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
+    _askFields() {}, _keepStanding() {}, _leaveTyped() { this._commitTyping(); this._askFields(); }, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
     _resetReason() {}, _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     editGroup(section, group) { this.opened.push(group); this.editing = {section, group}; }, _focusSaveOfEdit() {},

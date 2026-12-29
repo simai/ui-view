@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.33",
+  "version": "1.47.34",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2589,6 +2589,13 @@
         "changes": [
           "What was asked for the record before is not taken for the next one when collection or record-id changes: a late page of the history (it threw), a late neighbour (it turned the card), a late answer to a view write (it became the arrangement of the other collection), a history not offered, the values a create was sent. A collection named for the first time while there is no record yet reads the record in it."
         ]
+      },
+      {
+        "from": "1.47.33",
+        "to": "1.47.34",
+        "changes": [
+          "A text still being typed when the answer to a save comes is left in its box unsaid: the field shows no mistake for it and the edit stays open. The card took the focus from the box and gave it back, and the control judged the half typed text. The text is said when its box is left, and asked about when Save or a way out is pressed."
+        ]
       }
     ]
   },
@@ -2598,7 +2605,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "df15fbe4882b26755906e0e15aaf29e0f5a41b70e7de963e8e4cbb1d6e896ef1"
+        "sha256": "f47cce391b68ecc93d47f70e156513ec435a678c2b8e0357c49b1d48695b86d3"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
@@ -2666,7 +2673,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "33fed145056de137631601c5018fbebed4231e3546a7afc762090d2731d17a06"
+        "sha256": "8ebae10d598afd9a2eefd2bd2bf5611bf82d73fffefb0d21470a01976d228539"
       }
     ],
     "generated_runtime": []

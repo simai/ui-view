@@ -25,7 +25,7 @@ const method = (head) => {
 const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
   'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_cancelled(answer)', '_hostWords(answer)', '_saveUnanswered(answer)',
   '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
-  'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept)', '_wordsSince()', '_heldSince()',
+  'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept, answered = false)', '_wordsSince()', '_heldSince()',
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
   'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
@@ -58,7 +58,7 @@ function card(form) {
       return true;
     },
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') { this._dropEntries(); this.leaveAsk = null; } },
-    _askFields() {}, _keepStanding() {}, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
+    _askFields() {}, _keepStanding() {}, _leaveTyped() { this._commitTyping(); this._askFields(); }, _missingRequired: () => new Map(), _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}),
     _resetReason() {}, _reasonValue: () => '', _showSection() {}, _commitFocusedEntry() {}, _commitTyping() {}, _focusSaveAgain() {}, _rereadAfterConflict: async () => {}, announceSaved() {}, markSaved() {},
     _takeSections(record) { if (record?.sections) this.sections = record.sections; }, _takeRefusal(answer) { this.conflict = answer.message ?? null; }, load: async () => {},
     _formEditOf: () => null, _keepFormEntries() {}, _focusSaveOfEdit() {}, _emitStep(direction) { this.steps.push(direction); return {outcome: 'applied'}; }, _quickPopover: () => null,
