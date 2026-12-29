@@ -431,7 +431,7 @@ function renderEditRow(context, field) {
     const disabled = Boolean(field.when) && context.fieldDisabled(field);
     if (field.when) field = context.conditionedField(field);
     const key = String(field.key ?? '');
-    const error = context.errors.get(key);
+    const error = context.errors.get(key) ?? context.lostWords?.get(key);
     return html`
         <div class="sf-list-description-row sf-property-view-field sf-property-view-row sf-property-view-row--edit" data-field=${key}>
             <div class="sf-list-description-label sf-property-view-field-label" id=${`sf-property-view-label-${context.recordId || 'record'}-${key}`}>${String(field.label ?? key)}${field.required
@@ -595,7 +595,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
-            ${fieldError(editing ? context.errors.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
+            ${fieldError(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             ${(!editing && error) || arrangementError
                     ? html`<div class="sf-property-view-field-error color-error" role="alert">${(!editing && error) || arrangementError}</div>`
                     : nothing}

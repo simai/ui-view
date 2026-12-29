@@ -37,6 +37,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.29: a date the field did not take (past its limit, half typed), another section and back: the
+  field has its former day, and the words that said why stay under it till it is changed, saved or cancelled. They hold no save.
+  The words were gone (since 1.47.19, in no release).
 - `sf-view-properties` 1.47.28: a value past its limit, or of a wrong form, says why again when the field is come back to:
   another section, the list of sections, the history, the rare fields, one section instead of the feed, another width.
   The save was held and the field stood without a mark (since 1.47.19, in no release).

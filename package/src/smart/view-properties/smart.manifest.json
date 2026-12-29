@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.28",
+  "version": "1.47.29",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2554,6 +2554,13 @@
         "changes": [
           "index.js _askedRoot: a control drawn anew is asked once it has drawn itself. A mistake that holds the save stays at its field after another section, the list of sections, the history, the rare fields, one section instead of the feed and another width. Contract test property-view-mistake-stays; probe save-asks-fields, scene section."
         ]
+      },
+      {
+        "from": "1.47.28",
+        "to": "1.47.29",
+        "changes": [
+          "index.js lostWords, _askAnew, _sayLost, _touchLost. The words of a text that went with its control hold no save and are not counted; they go when the field is changed, the save applies, the entries are let go of. Contract test property-view-mistake-stays."
+        ]
       }
     ]
   },
@@ -2563,11 +2570,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "0443de62ccf26c3281572963504d577dfc379cf408c8c162a98998326609de74"
+        "sha256": "762ef28b9827054d250847ff99012cf2ec1214cf2a8f8da98e099d968afaaeb7"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "25cfda914060df2c75a339ee86327647695dd03e3cef9ef15e6b10532961791a"
+        "sha256": "ac432606ca5f14509e69777c9e53132b6b44c0e532a18eac2eba45edef2d7946"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",

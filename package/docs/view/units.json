@@ -1571,6 +1571,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.29",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "A date the field did not take, another section and back: the field has its former day, and the words that said why stay under it.",
+      "summary": "index.js lostWords, _askAnew, _sayLost, _touchLost. The words of a text that went with its control hold no save and are not counted; they go when the field is changed, the save applies, the entries are let go of. Contract test property-view-mistake-stays.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.28",
       "recorded_on": "2026-12-29",
       "change": "patch",

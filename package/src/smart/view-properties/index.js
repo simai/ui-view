@@ -537,6 +537,7 @@ class SfPropertyView extends PropertyViewElement {
         this.controlErrors = new Set();
         // The keys of inputErrors a drawn field was asked for (_askFields).
         this.askedErrors = this._fieldAsking();
+        this._lostTouched = (event) => this._touchLost(event.currentTarget);
         this.conflict = null;
         // A save the host will make only once confirmed (port 1.14.0): what it
         // said the save will do and the digest it issued for it, held until the
@@ -3739,6 +3740,7 @@ class SfPropertyView extends PropertyViewElement {
             // Save is drawn disabled while there is one, with the count of what
             // is wrong beside it and each message under its field.
             controlErrors: this.controlErrors,
+            lostWords: this.lostWords,
             canPickRecords: this.canPickRecords,
             canUploadFiles: this.canUploadFiles,
             // The base captures the host's slot content in connectedCallback,
@@ -4957,6 +4959,7 @@ class SfPropertyView extends PropertyViewElement {
         // Any change of a value is a new client key, even one put back later.
         if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
         this.errors.delete(key);
+        this.lostWords?.delete(key);
         // An image taken out or replaced: its file on the way is of no use.
         const uploads = this.uploads.get(key);
         if (uploads?.some((item) => item.replaces && !this._chosenHere(key, item))) {
@@ -5049,17 +5052,68 @@ class SfPropertyView extends PropertyViewElement {
     // the entry is no more: its mistake stood under a right value and shut Save. In a
     // section not open it holds the save, as before.
     _forgetGoneEntries() {
-        if (!this.askedErrors.held?.size) return;
+        if (!this.askedErrors.held?.size && !this.lostWords.size) return;
         this.whenRendered(() => {
-            const edited = new Set(this._askedFields().map((field) => String(field.key ?? "")));
-            for (const [key, control] of [...this.askedErrors.held]) {
-                if (control.isConnected) continue;
-                if (this.controlErrors.has(key)) this.askedErrors.delete(key);
-                // Another cell of the same field may be wrong as well.
-                else if (edited.has(key) && this._fieldRoot(key)) this.askedErrors.ask(this.fieldAt(key)?.field);
-                else if (!edited.has(key)) this.askedErrors.hold(key, null);
-            }
+            // sf-form draws its fields after the card.
+            const form = this.formEdit ? this._formOf(this.editing?.group) : null;
+            if (form?.isRendered === false) form.whenRendered(() => this._askGone());
+            else this._askGone();
         }, {next: true});
+    }
+
+    _askGone() {
+        const edited = new Set(this._askedFields().map((field) => String(field.key ?? "")));
+        for (const [key, control] of [...this.askedErrors.held]) {
+            if (control.isConnected) continue;
+            if (this.controlErrors.has(key)) this.askedErrors.delete(key);
+            // Another cell of the same field may be wrong as well.
+            else if (edited.has(key) && this._fieldRoot(key)) this._askAnew(key);
+            else if (!edited.has(key)) this.askedErrors.hold(key, null);
+        }
+        this._sayLost();
+    }
+
+    // What a field said of a text that went with its control (a date it did not take):
+    // drawn anew the field has the day before it, and says these words under it, so the
+    // text is not lost in silence. No mistake: it holds no save and is not counted. Till
+    // the field is changed, the save applies, or the entries are let go of (entrySeat).
+    get lostWords() {
+        if (!this._lost || this._lost.seat !== this.entrySeat) this._lost = {seat: this.entrySeat, words: new Map()};
+        return this._lost.words;
+    }
+
+    _askAnew(key) {
+        const field = this.fieldAt(key)?.field;
+        const control = this.askedErrors.held.get(key);
+        const said = this.inputErrors.get(key);
+        this.askedErrors.ask(field);
+        // A value the field gave is still in it, and right by now.
+        if (!said || this.askedErrors.has(key) || control.isConnected || String(control.sfFormValue?.() ?? "") !== "") return;
+        this.lostWords.set(key, said);
+        // Beside Save it said what holds the save.
+        if (this.conflict === `${field?.label ?? key}: ${said}`) this.conflict = null;
+        this._sayLost();
+        this.requestComponentUpdate("errors");
+    }
+
+    // The card draws the words itself; in a group sf-form draws they are put on the control.
+    _sayLost() {
+        for (const [key, words] of this.lostWords) {
+            const root = this._fieldRoot(key);
+            root?.addEventListener?.("change", this._lostTouched, true);
+            if (!root || !this.formEdit || root.hasAttribute("invalid")) continue;
+            root.setAttribute("error-message", words);
+            root.setAttribute("invalid", "");
+        }
+    }
+
+    _touchLost(root) {
+        for (const [key, words] of [...this.lostWords]) {
+            if (this._fieldRoot(key) !== root) continue;
+            this.lostWords.delete(key);
+            if (this.formEdit && root.getAttribute("error-message") === words) for (const name of ["invalid", "error-message"]) root.removeAttribute(name);
+            this.requestComponentUpdate("errors");
+        }
     }
 
     // Where a field is asked. Drawn anew, a control judges its value once it has drawn
@@ -5072,7 +5126,7 @@ class SfPropertyView extends PropertyViewElement {
         const late = all.filter((node) => node.isRendered === false && !all.some((outer) => outer !== node && outer.contains(node)));
         if (!late.length) return root;
         Promise.all(late.map((node) => node.whenRendered())).then(() => {
-            if (this.askedErrors.has(key)) this.askedErrors.ask(this.fieldAt(key)?.field);
+            if (this.askedErrors.has(key)) this._askAnew(key);
         });
         return null;
     }
@@ -5552,6 +5606,7 @@ class SfPropertyView extends PropertyViewElement {
             this.controlErrors.delete(key);
             this.askedErrors.delete(key);
         }
+        this.lostWords?.clear();
         this.errors.clear();
         this.conflict = null;
     }
