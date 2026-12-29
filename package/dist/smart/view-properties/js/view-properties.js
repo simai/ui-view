@@ -970,7 +970,10 @@ class SfPropertyView extends PropertyViewElement {
     this.groupReads = new Map();
     this.groupsReading = new Set(); // The record record.create answered whole, until its own read answers.
 
-    this._madeRecord = null; // Entries made while a create was on its way, held as an edit of the
+    this._madeRecord = null; // What record.create was sent, {id, values}, until the record it made is
+    // read (sentValues).
+
+    this._made = null; // Entries made while a create was on its way, held as an edit of the
     // record it made until that record's own read answers.
 
     this._carriedOver = false; // A group refused as unknown-group, by the revision it was refused at:
@@ -984,7 +987,16 @@ class SfPropertyView extends PropertyViewElement {
     // cannot overwrite a field somebody else saved meanwhile.
 
     this.editing = null;
-    this.changed = new Map();
+    this.changed = new Map(); // Which entries a drawn control writes for: its field carries the number
+    // (forEntries in the template), another one once they are let go of. What a
+    // control says after that (a file or a colour chosen in a window of the
+    // system's, a value on a timer) is of no record here and is written nowhere.
+
+    this.entrySeat = 0; // Another record asked for: counted, and the record still drawn until its
+    // answer is here (recordOnItsWay).
+
+    this.recordTurn = 0;
+    this._recordBefore = null;
     this.errors = new Map(); // What is wrong with an entry a field control reports it cannot write
     // yet (inputErrors). The view's own, so a host's refusal does not
     // replace them; a save waits until they are put right.
@@ -997,6 +1009,9 @@ class SfPropertyView extends PropertyViewElement {
     this.controlErrors = new Set(); // The keys of inputErrors a drawn field was asked for (_askFields).
 
     this.askedErrors = this._fieldAsking();
+
+    this._lostTouched = event => this._touchLost(event.currentTarget);
+
     this.conflict = null; // A save the host will make only once confirmed (port 1.14.0): what it
     // said the save will do and the digest it issued for it, held until the
     // person confirms or goes back to editing. Nothing is written meanwhile,
@@ -1011,6 +1026,7 @@ class SfPropertyView extends PropertyViewElement {
     this.changeReason = null;
     this.reasonOpen = false;
     this.reasonText = "";
+    this._reasonHeld = "";
     this.reasonError = ""; // Candidate records for a reference field, per field: the page the host
     // last answered with and the search it was answered for. Held for
     // rendering only, and dropped when the search changes -- a page is not the
@@ -1025,7 +1041,12 @@ class SfPropertyView extends PropertyViewElement {
     // because a progress bar over a transfer it does not perform would be a
     // bar that lies.
 
-    this.uploads = new Map(); // How the arrangement resolved and what this person may change about it,
+    this.uploads = new Map();
+    this._filesFailed = 0; // The save that waits for them, and who is told when one is settled.
+
+    this._filesWait = null;
+    this._filesTurns = [];
+    this._pressedAs = null; // How the arrangement resolved and what this person may change about it,
     // as the host stated it. Absent means the view cannot be configured, and
     // no control that would lead there is drawn.
 
@@ -1112,6 +1133,90 @@ class SfPropertyView extends PropertyViewElement {
 
   get collection() {
     return this.getAttribute("collection") || String(this.record?.collection ?? "");
+  } // What a control holds that is no entry yet (a comma half typed, a currency
+  // without its amount) is kept under this object, a new one for every seat.
+
+
+  get entriesKey() {
+    if (this._entriesKey?.seat !== this.entrySeat) this._entriesKey = {
+      seat: this.entrySeat
+    };
+    return this._entriesKey;
+  } // Asked where a control is drawn; the answer says whether its entries are still the card's.
+
+
+  drawnFor() {
+    const seat = this.entrySeat;
+    return () => this.entrySeat === seat;
+  } // Typing waits with the rest, but not in a record just made whose create was
+  // answered with its number alone: the form on screen is its own.
+
+
+  get entriesWait() {
+    return this.recordOnItsWay && !this._carriedOver;
+  } // Another record is asked for and the one before is still drawn: what it shows
+  // is read and nothing of it is written, for the card names the other already.
+
+
+  get recordOnItsWay() {
+    return Boolean(this._recordBefore) && this.record === this._recordBefore;
+  } // A create answered with its number alone gives no record to draw, and the
+  // empty object still drawn called every value just sent missing. What was sent
+  // is drawn over it until the record is read, also after a read that failed.
+  // Drawn only: the record, its revision and what is unsaved know nothing of it.
+
+
+  get sentValues() {
+    return this._made && this._made.id === String(this.recordId ?? "") ? this._made.values : null;
+  }
+
+  asDrawn(field) {
+    const key = String(field?.key ?? "");
+    return this.sentValues?.has(key) ? { ...field,
+      value: this.sentValues.get(key)
+    } : field;
+  } // The value a field stays drawn with while its control holds a text that is no entry,
+  // {control, value} by key: drawn with another, the control drops the text. The record's
+  // value is all the same what an entry is compared with. For one set of entries.
+
+
+  get standing() {
+    if (!this._standing || this._standing.seat !== this.entrySeat) this._standing = {
+      seat: this.entrySeat,
+      fields: new Map()
+    };
+    return this._standing.fields;
+  }
+
+  standingValue(field) {
+    const one = this.standing.get(String(field.key ?? ""));
+    return one?.control.isConnected ? one.value : field.value;
+  } // Another value of the record may come: before it does.
+
+
+  _keepStanding() {
+    if (!this.askedErrors.held?.size) return;
+    const values = this.fieldValues();
+
+    for (const [key, control] of this.askedErrors.held) {
+      if (control.isConnected && values.has(key) && this.standing.get(key)?.control !== control) this.standing.set(key, {
+        control,
+        value: values.get(key)
+      });
+    }
+  } // The text put right to the value the field stood with: its control says no change, and
+  // it is one where the record holds another by now.
+
+
+  _settleStanding() {
+    for (const [key, {
+      control,
+      value
+    }] of this.standing) {
+      if (this.askedErrors.has(key) || !control.isConnected || String(control.sfFormValue?.() ?? "") !== String(control.value ?? "")) continue;
+      const field = this.fieldAt(key)?.field;
+      if (field) this.changeField(field, value ?? null);
+    }
   }
 
   get showRare() {
@@ -1220,7 +1325,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   async deleteRecord() {
-    if (this.mode === "view" || this.mode === "create" || !this.recordActions.includes("record.delete")) return false;
+    if (this.recordOnItsWay || this.mode === "view" || this.mode === "create" || !this.recordActions.includes("record.delete")) return false;
     if (this.reasonRequired) return this._askDelete({
       summary: "",
       digest: null,
@@ -1247,7 +1352,8 @@ class SfPropertyView extends PropertyViewElement {
   }) {
     // One write at a time, as a save (the busy guard): «Удалить» pressed
     // twice asked the host twice.
-    if (this.saveKeys.pending()) return null;
+    if (this.saveKeys.pending() || this.recordOnItsWay) return null;
+    const turn = this.recordTurn;
     const asked = {
       record_id: this.recordId || null,
       collection: this.collection || null,
@@ -1269,7 +1375,7 @@ class SfPropertyView extends PropertyViewElement {
       answer: answer?.answer ?? null
     }); // Another record stands in the card by now: the answer is not its own.
 
-    return (this.recordId || null) === asked.record_id ? answer : null;
+    return turn === this.recordTurn && (this.recordId || null) === asked.record_id ? answer : null;
   }
 
   _deleteAnswered(answer) {
@@ -1281,7 +1387,7 @@ class SfPropertyView extends PropertyViewElement {
     } // The person said no to the host's question: nothing to report.
 
 
-    if (answer.reason === "cancelled") {
+    if (this._cancelled(answer)) {
       this._setState("ready");
 
       return false;
@@ -1289,7 +1395,7 @@ class SfPropertyView extends PropertyViewElement {
     // before it were wiped at once, so no delete ever said why.
 
 
-    this._setState("ready", String(answer.message || (answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteFailedText", this) : answer.reason || this.viewDeniedText)));
+    this._setState("ready", this._hostWords(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteFailedText", this));
 
     this.requestComponentUpdate("delete-refused");
     return false;
@@ -1308,6 +1414,9 @@ class SfPropertyView extends PropertyViewElement {
     digest = null,
     reason = null
   }) {
+    // The question is about this record: with another one in the card it closes,
+    // and its «Удалить» deletes nothing.
+    const turn = this.recordTurn;
     const registry = globalThis.customElements;
     const missing = ["sf-modal", "sf-confirm", "sf-input-textarea"].filter(tag => !registry?.get?.(tag));
 
@@ -1316,6 +1425,8 @@ class SfPropertyView extends PropertyViewElement {
         timeout: 10000
       })).catch(() => null);
     }
+
+    if (turn !== this.recordTurn) return false;
 
     if (!registry?.get?.("sf-modal") || !registry?.get?.("sf-confirm")) {
       this.message = this.viewDeniedText;
@@ -1392,6 +1503,7 @@ class SfPropertyView extends PropertyViewElement {
     drawField();
     modal.append(ask);
     document.body.append(modal);
+    this._deleteWindow = modal;
 
     const fieldError = message => {
       if (!input) return;
@@ -1417,6 +1529,14 @@ class SfPropertyView extends PropertyViewElement {
       ask.addEventListener("sf-confirm-answer", async event => {
         if (event.target !== ask) return;
         if (!event.detail?.accepted) return;
+
+        if (turn !== this.recordTurn) {
+          event.preventDefault();
+          modal.close?.();
+          finish(false);
+          return;
+        }
+
         const text = reasonOf();
 
         if (input && text.length > inputLimit) {
@@ -1482,7 +1602,7 @@ class SfPropertyView extends PropertyViewElement {
 
         this._deleteAnswered(answer);
       });
-      requestAnimationFrame(() => modal.open?.());
+      requestAnimationFrame(() => turn === this.recordTurn ? modal.open?.() : finish(false));
     });
   }
 
@@ -1738,6 +1858,7 @@ class SfPropertyView extends PropertyViewElement {
   syncPanelOpen() {
     // The host closed it itself: nothing waits to be left.
     if (!this.panelOpen) this.leaving = null;
+    if (this.panel && !this.panelOpen) this._reasonHeld = "";
     this.requestComponentUpdate("panel-open");
   } // ---------- the manifest's values (§4) ----------
 
@@ -1827,7 +1948,9 @@ class SfPropertyView extends PropertyViewElement {
   setSectionsView(value) {
     const choice = SECTIONS_VIEWS.includes(value) ? value : "auto";
 
-    const key = this._sectionsViewKey(); // Held on the element too, for a store that refuses.
+    const key = this._sectionsViewKey();
+
+    this._leaveFields(); // Held on the element too, for a store that refuses.
 
 
     this._sectionsViewHeld = { ...(this._sectionsViewHeld ?? {}),
@@ -2309,7 +2432,7 @@ class SfPropertyView extends PropertyViewElement {
     };
 
     for (const field of form.fields ?? []) {
-      if (this.changed.has(field.key)) value[field.key] = this.changed.get(field.key);
+      if (this.changed.has(field.key)) value[field.key] = this.changed.get(field.key);else if (field.key === REASON_KEY && this.reasonText) value[field.key] = this.reasonText;
     }
 
     this.formEdit = { ...form,
@@ -2376,6 +2499,8 @@ class SfPropertyView extends PropertyViewElement {
 
 
   get openAll() {
+    // The save of a group after a wait is that group's, whatever the mode is by then (_saveAs).
+    if (this._pressedAs === "group") return false;
     return this.mode === "create" || (this.mode === "edit" || this.editAll) && this.mayEdit;
   } // C305 (1): group | group+quick | none; group+quick by default wherever
   // the record may be edited, the same short fields the table edits at the
@@ -2878,6 +3003,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   toggleFavourite() {
+    if (this.recordOnItsWay) return false;
     const next = !this.favourite;
     this.toggleAttribute("favourite", next);
     this.requestComponentUpdate("favourite");
@@ -3053,7 +3179,8 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   openPanelMenu(anchor) {
-    // The history level's «⋯»: which events it shows.
+    if (this.recordOnItsWay) return null; // The history level's «⋯»: which events it shows.
+
     if (this.historyOpen && !this.historySide) {
       const fieldsOnly = JSON.stringify(this.historyFeed?.kinds ?? null) === JSON.stringify(["update"]);
       return this.openStandardMenu(anchor, {
@@ -3192,6 +3319,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   chooseMenuItem(id) {
+    if (this.recordOnItsWay && !["copy-link", "open-full"].includes(id)) return false;
     if (id === "configure") return this.startConfiguringView();
     if (id === "save-as-mine") return this.saveAsMine();
 
@@ -3219,6 +3347,9 @@ class SfPropertyView extends PropertyViewElement {
       this.quick = null;
       this.editing = null;
       this.formEdit = null;
+
+      this._takeReason();
+
       this.editAll = true;
       this.requestComponentUpdate("editing");
       return true;
@@ -3255,17 +3386,37 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   static get observedAttributes() {
-    return [...(super.observedAttributes ?? []), "record-id", "hidden", "open", "full", "section"];
+    return [...(super.observedAttributes ?? []), "record-id", "collection", "hidden", "open", "full", "section"];
   }
 
   attributeChangedCallback(name, previous, next) {
     super.attributeChangedCallback?.(name, previous, next);
-    if (previous === next || !this.isConnected) return; // Without a port there is nothing to read: the view stays loading and
+    if (previous === next) return; // The same number in another collection is another record. Named for the
+    // first time, a collection the record did not say is the one it was read in.
+
+    const said = previous || String(this.record?.collection ?? "");
+    const turned = name === "record-id" || name === "collection" && said !== "" && said !== this.collection && Boolean(this.recordId || this.mode === "create"); // Off the page nothing is read, so the entries of the record are let go
+    // of when the card is put back (onConnected).
+
+    if (!this.isConnected) {
+      if (turned && this.record) this._recordMoved = true;
+      return;
+    } // Without a port there is nothing to read: the view stays loading and
     // the port, when it comes, reads the record (setHostPort). Read here,
     // a record-id the page printed failed at once with «port not
     // connected» while the element upgraded, before it asked for a port.
+    // The field typed in says its value first, for the record it belongs to:
+    // said once it is taken off the page, it became an entry of the next one.
 
-    if (name === "record-id" && this.hostPort) this.load("record-id-changed");
+
+    if (turned && this.hostPort) {
+      // The form of a record just made goes on as that record's: not left.
+      if (this._goesOn !== next) this._commitTyping({
+        stay: false
+      });
+      this.load("record-id-changed");
+    }
+
     if (name === "hidden" || name === "open" || name === "full") this.syncPanelOpen(); // The section a host opens the card on, written after it drew: the
     // card turns to it when the record has it (and says nothing back:
     // the host chose it).
@@ -3657,14 +3808,7 @@ class SfPropertyView extends PropertyViewElement {
     this.wideMedia = typeof globalThis.matchMedia === "function" ? globalThis.matchMedia(WIDE_MEDIA_QUERY) : null;
     this.wide = this.wideMedia ? this.wideMedia.matches : true;
 
-    this._onWideChange = event => {
-      this.wide = event.matches; // Leaving the phone arrangement leaves its navigation behind: a section
-      // screen is a phone idea, and keeping the state would show a desktop a
-      // single section with a back arrow and no way to see the others.
-
-      if (this.wide) this.phoneSection = null;
-      this.requestComponentUpdate("viewport");
-    };
+    this._onWideChange = event => this._widthChanged(event.matches);
 
     this.wideMedia?.addEventListener?.("change", this._onWideChange);
     this.sideMedia = typeof globalThis.matchMedia === "function" ? globalThis.matchMedia(SIDE_MEDIA_QUERY) : null;
@@ -3706,7 +3850,8 @@ class SfPropertyView extends PropertyViewElement {
     // record-id after it places the part) asks the host nothing yet: the
     // record-id it is given reads it (attributeChangedCallback).
 
-    if (this.hostPort && (this.recordId || this.mode === "create")) this.load("connected");else if (!this.hostPort) this._requestHostPort();
+    if (this.hostPort && (this.recordId || this.mode === "create")) this.load(this._recordMoved ? "record-id-changed" : "connected");else if (!this.hostPort) this._requestHostPort();
+    this._recordMoved = false;
   } // The shared convention for a component that takes a host port: ask for one
   // rather than wait to be given it, so a consumer composing this inside
   // something else does not have to find the element and call a method on it.
@@ -3836,7 +3981,7 @@ class SfPropertyView extends PropertyViewElement {
     const take = field => {
       if (!field || field.key === undefined || field.key === null) return;
       const key = String(field.key);
-      values.set(key, this.changed.has(key) ? this.changed.get(key) : field.value);
+      values.set(key, this.changed.has(key) ? this.changed.get(key) : this.asDrawn(field).value);
     };
 
     for (const section of this.sections ?? []) {
@@ -3886,6 +4031,16 @@ class SfPropertyView extends PropertyViewElement {
     const hidden = this._hiddenByCondition();
 
     return Object.fromEntries([...this.changed].filter(([key]) => !hidden.has(key)));
+  } // The entries that are not values and hold the save: less those of a field its
+  // condition hides, which is not sent. Shown again, it holds the save and says why.
+
+
+  get heldErrors() {
+    if (!this.inputErrors.size) return this.inputErrors;
+
+    const hidden = this._hiddenByCondition();
+
+    return new Map([...this.inputErrors].filter(([key]) => !hidden.has(key)));
   } // The host as the renderer set reads a field shown: its formatFieldValue
   // first, and for a date it did not format, the date in the page's language
   // (format-date), as sf-view-table's cells read it. A date stood in the card
@@ -3933,7 +4088,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   startQuick(section, group, key) {
-    if (!this.quickEdit || this.editing) return false; // The window held for its save on its way (holdQuick).
+    if (!this.quickEdit || this.editing || this.recordOnItsWay) return false; // The window held for its save on its way (holdQuick).
 
     if (this.quick && this.quick.key !== String(key) && this._saveOnItsWay()) return false;
     this.quick = {
@@ -3941,6 +4096,7 @@ class SfPropertyView extends PropertyViewElement {
       group: String(group),
       key: String(key)
     };
+    this.entrySeat += 1;
     this.changed.clear();
 
     this._clearInputs();
@@ -3958,6 +4114,10 @@ class SfPropertyView extends PropertyViewElement {
     this._releaseSave();
 
     this.quick = null;
+
+    this._resetReason();
+
+    this.entrySeat += 1;
     this.changed.clear();
 
     this._clearInputs();
@@ -3980,11 +4140,11 @@ class SfPropertyView extends PropertyViewElement {
     confirm = null
   } = {}) {
     const quick = this.quick;
-    if (!quick || this.saveKeys.pending()) return null;
+    if (!quick || this.saveKeys.pending() || this.recordOnItsWay) return null;
 
     this._askFields();
 
-    if (!this.changed.has(quick.key) && !this.inputErrors.size) {
+    if (!this.changed.has(quick.key) && !this.inputErrors.size && !this._filesComing.length) {
       this._quickPopover(quick.key)?.close?.();
       this.endQuick();
       return null;
@@ -4067,7 +4227,7 @@ class SfPropertyView extends PropertyViewElement {
     });
     const value = Object.fromEntries(this.visible(found.fields, {
       conditions: false
-    }).filter(field => field.value !== undefined && field.value !== null).map(field => [String(field.key ?? ""), field.value])); // The reason (C460): a field of the form below the group's own, when
+    }).map(field => [String(field.key ?? ""), this.standingValue(field)]).filter(([, held]) => held !== undefined && held !== null)); // The reason (C460): a field of the form below the group's own, when
     // the record requires one or the person opened it (the sf-form edit
     // has no place for «Указать причину» in its footer; see docs.md).
 
@@ -4104,7 +4264,7 @@ class SfPropertyView extends PropertyViewElement {
 
   submitForm(event) {
     event?.preventDefault?.();
-    if (!this.formEdit || !this.editing || this.saveKeys.pending()) return null;
+    if (!this.formEdit || !this.editing || this.saveKeys.pending() || this.recordOnItsWay) return null;
     const value = event?.detail?.value ?? {};
     if (REASON_KEY in value) this.setReason(value[REASON_KEY]);
 
@@ -4112,7 +4272,9 @@ class SfPropertyView extends PropertyViewElement {
       if (field.key === REASON_KEY) continue;
       const at = this.fieldAt(field.key);
       if (!at) continue;
-      const next = value[field.key];
+      const next = value[field.key]; // Drawn under a text not taken, and no entry.
+
+      if (!this.changed.has(field.key) && this.standing.has(field.key) && JSON.stringify(next ?? null) === JSON.stringify(this.standingValue(at.field) ?? null)) continue;
       const same = JSON.stringify(next ?? null) === JSON.stringify(at.field.value ?? null);
       if (same || next === undefined) this.changed.delete(field.key);else this.changed.set(field.key, next);
     }
@@ -4126,8 +4288,8 @@ class SfPropertyView extends PropertyViewElement {
   } // The way out of unsaved entries asks first (C159 (6)); since C462 with
   // two answers: "save" saves and goes on once the save applies (a
   // refusal, a conflict or the host's confirmation keeps the entries
-  // where they are), "discard" drops them and goes on; "stay" (Esc) keeps
-  // editing. true and false are read as "discard" and "stay", the answers
+  // where they are), "discard" drops them and goes on; "stay" (Esc, the
+  // cross) keeps editing. true and false are read as "discard" and "stay", the answers
   // of the sf-confirm this question was before.
 
 
@@ -4148,7 +4310,7 @@ class SfPropertyView extends PropertyViewElement {
 
       this._commitFocusedEntry();
 
-      if (this.unsavedFields || this.confirmation || this.conflict) {
+      if (this.unsavedFields || this._heldSince() || this.confirmation || this.conflict) {
         this.requestComponentUpdate("leave");
         return result;
       }
@@ -4165,6 +4327,10 @@ class SfPropertyView extends PropertyViewElement {
 
       this._dropEntries();
     } else {
+      // The question goes with the focus in it: back to the Save that stays.
+      this._focusSwitchAfterRender = {
+        save: this.editing && !this.openAll ? this.editing.group : null
+      };
       this.requestComponentUpdate("leave");
       return null;
     }
@@ -4178,6 +4344,7 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     if (ask.kind === "configure") return this._enterConfiguring(ask.then);
+    if (ask.kind === "view") return this._goToView(ask.id);
     return this.closePanel(ask.reason, {
       asked: true
     });
@@ -4192,6 +4359,7 @@ class SfPropertyView extends PropertyViewElement {
     this.quick = null;
     this.editAll = false;
     this.formEdit = null;
+    this.entrySeat += 1;
     this.changed.clear();
 
     this._clearInputs();
@@ -4202,6 +4370,7 @@ class SfPropertyView extends PropertyViewElement {
 
     this._resetReason();
 
+    this._reasonHeld = "";
     this.requestComponentUpdate("editing");
   } // RC-5, RC-6 step(direction): the next or the previous record in the
   // order of the view the panel was opened from. The card never reads the
@@ -4252,22 +4421,29 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _saveOnItsWay() {
-    return Boolean(this._sentEntries) && this.saveKeys.pending();
+    return Boolean(this._sentEntries || this._filesWait) && this.saveKeys.pending();
   } // What leaving would lose: every unsaved field, and while a save is on its
   // way only what was entered after it was sent.
 
 
   _laterFields() {
-    if (!this._saveOnItsWay()) return this.unsavedFields;
-    return new Set([...this._entriesSince(this._sentEntries, true).keys(), ...this.inputErrors.keys()]).size;
+    if (!this._saveOnItsWay()) return this.unsavedFields; // Waiting for a file, it carries all that is entered by then.
+
+    if (this._filesWait) return this.inputErrors.size;
+    return new Set([...this._entriesSince(this._sentEntries, true).keys(), ...this.inputErrors.keys(), ...this._filesComing]).size;
   } // The later entries go, those on their way stand as they were sent.
 
 
   _dropLater() {
-    this.changed = new Map(this._sentEntries);
+    this.entrySeat += 1;
+    if (!this._filesWait) this.changed = new Map(this._sentEntries);
+    const {
+      uploads
+    } = this;
 
     this._clearInputs();
 
+    if (this._filesWait) this.uploads = uploads;
     this.errors.clear();
 
     if (this.formEdit) {
@@ -4317,12 +4493,12 @@ class SfPropertyView extends PropertyViewElement {
       outcome: "refused",
       reason: "saving"
     };
-    const was = this.leaving; // Arranging keeps the card open, so nobody is locked in: pressed again it
-    // goes on waiting. Entered over a save without an answer it would drop what a
+    const was = this.leaving; // Arranging and another view keep the card open, so nobody is locked in:
+    // pressed again they go on waiting. Entered over a save without an answer it would drop what a
     // refusal has to give back. «Отмена» of the edit is the way out.
 
-    if (was?.kind === "configure" && way.kind === "configure") {
-      was.then = way.then;
+    if (was?.kind === way.kind && ["configure", "view"].includes(way.kind)) {
+      Object.assign(was, way);
       return held;
     }
 
@@ -4360,7 +4536,7 @@ class SfPropertyView extends PropertyViewElement {
       this.editGroup(way.section, way.group, {
         focus: way.focus
       });
-    } else if (way.kind === "configure") this._enterConfiguring(way.then);else if (way.kind === "record") way.go();else if (way.kind === "close") this.closePanel(way.reason);
+    } else if (way.kind === "configure") this._enterConfiguring(way.then);else if (way.kind === "view") await this._goToView(way.id);else if (way.kind === "record") way.go();else if (way.kind === "close") this.closePanel(way.reason);
   } // The window of one value pressed away (Escape, a press outside, its value
   // again) while its save is on its way stays until the answer, so that a
   // refusal has a place to stand; the save closes it. Pressed away again it
@@ -4425,6 +4601,9 @@ class SfPropertyView extends PropertyViewElement {
       outcome: "refused",
       reason: "unavailable"
     };
+
+    this._leaveFields();
+
     this.historyOpen = true;
     this.phoneSection = null;
     this.sfEmit("history", {
@@ -4440,6 +4619,9 @@ class SfPropertyView extends PropertyViewElement {
   closeHistory() {
     if (!this.historyOpen) return false;
     this.historyOpen = false;
+
+    this._forgetGoneEntries();
+
     this.requestComponentUpdate("history");
     return true;
   } // «Только изменения полей» / «Все события» (the history's «⋯»).
@@ -4634,6 +4816,12 @@ class SfPropertyView extends PropertyViewElement {
     const props = this.getPropsContext();
     return this.createTemplateContext({ ...props,
       component: this,
+      entrySeat: this.entrySeat,
+      entriesKey: this.entriesKey,
+      collection: this.collection,
+      switchAtFoot: this.switchAtFoot,
+      recordOnItsWay: this.recordOnItsWay,
+      entriesWait: this.entriesWait,
       hostPort: this.hostPort,
       viewHost: this.viewHost,
       size: this.size,
@@ -4680,11 +4868,12 @@ class SfPropertyView extends PropertyViewElement {
       selectedSection: this.selectedSection,
       editing: this.editing,
       changed: this.changed,
-      errors: this.inputErrors.size ? new Map([...this.errors, ...this.inputErrors]) : this.errors,
+      errors: this.inputErrors.size ? new Map([...this.errors, ...this.heldErrors]) : this.errors,
       // An entry that is not a value yet holds both saves (port 1.16.0):
       // Save is drawn disabled while there is one, with the count of what
       // is wrong beside it and each message under its field.
       controlErrors: this.controlErrors,
+      lostWords: this.lostWords,
       canPickRecords: this.canPickRecords,
       canUploadFiles: this.canUploadFiles,
       // The base captures the host's slot content in connectedCallback,
@@ -4875,6 +5064,41 @@ class SfPropertyView extends PropertyViewElement {
     if (answer?.message) return String(answer.message);
     const key = VIEW_REFUSALS[String(answer?.reason ?? answer?.code ?? "")];
     return key ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this) : fallback;
+  } // The host's own sentence, else "": its reason is a code and is never said.
+
+
+  _hostWords(answer) {
+    return typeof answer?.message === "string" ? answer.message.trim() : "";
+  } // The person said no to the host's own question (reason cancelled): no
+  // failure, and nothing is said but the host's words, if it sent any.
+
+
+  _cancelled(answer) {
+    return answer?.reason === "cancelled" && ["refused", "unavailable"].includes(answer.answer) && !this._hostWords(answer);
+  } // What was asked for did not come and nothing on the card says so: the host's
+  // words, else the card's own (word), in the page's notification area, where
+  // sf-view says an answer of its list. The line over the record is out of
+  // sight on a long card; it serves a Framework without SF.notify.
+
+
+  _sayAnswer(answer, word) {
+    if (this._cancelled(answer)) return;
+    const title = this._hostWords(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, word, this);
+
+    if (typeof globalThis.SF?.notify === "function") {
+      const source = answer.reason ? `sf-view-properties:${answer.reason}` : "sf-view-properties";
+      globalThis.SF.notify({
+        status: "error",
+        title,
+        duration: 7000,
+        source,
+        key: `${source}:${title}`
+      });
+      return;
+    }
+
+    this.message = title;
+    this.requestComponentUpdate("answer");
   } // cause: the technical text of a raise that threw, for the page alone.
 
 
@@ -4912,6 +5136,10 @@ class SfPropertyView extends PropertyViewElement {
   async _raise(intent, payload, {
     stale = () => false
   } = {}) {
+    // The last word on what an act missed: until the record asked for is here
+    // the host is only read from.
+    if (this.recordOnItsWay && !["record.load", "group.load", "view.profile", "record.neighbours", "record.history", "field.options"].includes(intent)) return null;
+
     if (!this.hostPort) {
       this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "statePortNotConnected", this));
 
@@ -4979,7 +5207,18 @@ class SfPropertyView extends PropertyViewElement {
   async load(reason = "requested") {
     // Another record in the same panel (C305 (4)): what was open for the
     // last one is not this one's.
-    if (reason === "record-id-changed") {
+    const turned = reason === "record-id-changed";
+
+    if (turned) {
+      this.recordTurn = (this.recordTurn ?? 0) + 1;
+      this._recordBefore = this.record ?? null;
+      this._carriedOver = false;
+      this._standardMenu?.close?.({
+        restoreFocus: false
+      });
+      this._deleteWindow?.close?.();
+      this._deleteWindow = null;
+
       this._dropEntries();
 
       this.leaveAsk = null;
@@ -4992,17 +5231,24 @@ class SfPropertyView extends PropertyViewElement {
 
     this.loadFailure = null;
     const epoch = ++this.epoch;
-    const creating = this.mode === "create";
     const byGroup = this.readsByGroup;
 
     if (byGroup) {
       this.groupEpoch += 1;
       this.groupReads = new Map();
       this.groupsReading = new Set();
-    } // With group-load the first read is a group: group null answers the
+    } // The page may write mode, collection and record-id one after another:
+    // one read, of what they are together.
+
+
+    if (turned) {
+      await null;
+      if (epoch !== this.epoch || !this.isConnected) return null;
+    }
+
+    const creating = this.mode === "create"; // With group-load the first read is a group: group null answers the
     // group the panel opens on, with the whole arrangement and every other
     // group's field count, and names the group it carries.
-
 
     const answer = byGroup ? await this._raise("group.load", {
       record_id: this.recordId || null,
@@ -5048,8 +5294,12 @@ class SfPropertyView extends PropertyViewElement {
         message: String(answer.message ?? answer.cause ?? "")
       });
       return answer;
-    }
+    } // It is here: what was drawn of the record before writes nothing into it.
 
+
+    if (this.entriesWait) this.entrySeat += 1;
+    this._recordBefore = null;
+    this._made = null;
     this.record = byGroup ? { ...(answer.record ?? {}),
       revision: answer.revision ?? answer.record?.revision ?? null
     } : answer.record ?? null;
@@ -5133,6 +5383,10 @@ class SfPropertyView extends PropertyViewElement {
 
   _takeSections(record) {
     if (!Array.isArray(record?.sections)) return;
+
+    this._keepStanding();
+
+    this._made = null;
     const incoming = copy(record.sections);
 
     if (!this.readsByGroup) {
@@ -5181,7 +5435,7 @@ class SfPropertyView extends PropertyViewElement {
   _readShownGroups(reason = "started", {
     force = false
   } = {}) {
-    if (!this.readsByGroup || !this.record) return [];
+    if (!this.readsByGroup || !this.record || this.recordOnItsWay) return [];
     const current = this.revision;
     const reads = [];
 
@@ -5217,14 +5471,22 @@ class SfPropertyView extends PropertyViewElement {
 
     if (answer.answer === "refused" && answer.reason === "unknown-group") {
       const refusedAt = this.revision;
-      if (this.groupsRefused.get(group) === refusedAt) return answer;
+
+      if (this.groupsRefused.get(group) === refusedAt) {
+        this._sayAnswer(answer, "historyMoreFailedText");
+
+        return answer;
+      }
+
       this.groupsRefused.set(group, refusedAt);
       await this.load("requested");
       return answer;
     }
 
     if (answer.answer !== "applied") {
-      this.requestComponentUpdate("group-reading");
+      this.requestComponentUpdate("group-reading"); // A call that broke is said by _raise already.
+
+      if (answer.reason !== "host-threw") this._sayAnswer(answer, "historyMoreFailedText");
       return answer;
     }
 
@@ -5253,6 +5515,10 @@ class SfPropertyView extends PropertyViewElement {
 
   async _rereadAfterConflict(answer) {
     if (this.readsByGroup) {
+      this._commitTyping();
+
+      this._askFields();
+
       if (answer?.revision !== undefined && answer.revision !== null && this.record) {
         this.record = { ...this.record,
           revision: answer.revision
@@ -5273,6 +5539,11 @@ class SfPropertyView extends PropertyViewElement {
       stale: () => epoch !== this.epoch
     });
     if (!read || read.answer !== "applied" || !read.record) return read;
+
+    this._commitTyping();
+
+    this._askFields();
+
     this.record = read.record;
 
     this._takeSections(read.record);
@@ -5293,51 +5564,173 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   async startFieldUpload(field, items) {
+    if (this.recordOnItsWay || field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return null;
     const key = String(field.key ?? "");
     const chosen = Array.isArray(items) ? items : [];
     if (!chosen.length) return null; // Recorded before anything is sent, because the component is the only
     // thing that knows what the person chose: sf-file-upload fills its own
     // list and every render writes this one over it.
+    // An image is drawn from the chosen file at once (renderImageEdit): the
+    // stored one takes its place.
 
-    this.uploads.set(key, [...this.getFieldUploads(field), ...chosen]);
+    const uploads = this.uploads;
+    const queue = chosen.map(item => this._chosenHere(key, item) ? { ...item,
+      replaces: true
+    } : item);
+    uploads.set(key, [...this.getFieldUploads(field), ...queue]);
     this.requestComponentUpdate("uploads");
 
-    for (const item of chosen) {
+    for (const item of queue) {
       const answer = await this._raise("field.upload", {
         record_id: this.recordId || null,
         collection: this.collection || null,
         field: key,
         file: item.file ?? item
       }, {
-        stale: () => !this.uploads.has(key)
-      });
-      if (!answer) return null;
+        stale: () => this.uploads !== uploads
+      }); // Another record or edit by now: the file was chosen in the one that is gone.
+
+      if (this.uploads !== uploads) return null;
       const current = this.getFieldUploads(field);
+
+      if (!answer) {
+        // The card was off the page when it came: the rest was not sent.
+        uploads.set(key, current.map(entry => queue.includes(entry) ? { ...entry,
+          state: "error",
+          errorMessage: ""
+        } : entry));
+        this._filesFailed += 1;
+
+        this._fileSettled();
+
+        return null;
+      } // Removed or replaced by another image meanwhile.
+
+
+      if (!current.includes(item)) continue;
 
       if (answer.answer === "applied" && answer.file) {
         // A stored file is a value change like any other: it joins what
         // the person has changed and waits for the save button. Nothing
-        // about the record is written here.
-        const held = this.changed.has(key) ? this.changed.get(key) : field.value;
+        // about the record is written here. The field as it is now: a
+        // save may have written another file meanwhile.
+        const held = this.changed.has(key) ? this.changed.get(key) : this.asDrawn(this.fieldAt(key)?.field ?? field).value;
         const list = Array.isArray(held) ? held : held ? [held] : [];
-        this.changed.set(key, [...list, answer.file]);
+
+        const own = this._chosenHere(key, item);
+
+        if (!own) this.changed.set(key, [...list, answer.file]);else this.changed.set(key, Array.isArray(held) ? list.map(file => file === own ? answer.file : file) : answer.file);
+        this.uploads.set(key, current.filter(entry => entry !== item));
+        this.errors.delete(key);
+      } else if (this._cancelled(answer)) {
+        // The file the person changed their mind about is not in the list.
+        if (this._chosenHere(key, item)) this.changed.delete(key);
         this.uploads.set(key, current.filter(entry => entry !== item));
         this.errors.delete(key);
       } else {
+        // Without the host's words the file's line says its own («Не
+        // загрузился»), and nothing stands under the field.
+        const words = this._hostWords(answer);
+
+        this._filesFailed += 1;
         this.uploads.set(key, current.map(entry => entry === item ? { ...entry,
           state: "error",
-          errorMessage: answer.message || (answer.reason === "host-threw" ? "" : answer.reason) || ""
+          errorMessage: words
         } : entry));
 
-        if (answer.answer === "refused" && answer.reason) {
-          this.errors.set(key, String(answer.message || answer.reason));
+        if (answer.answer === "refused") {
+          if (words) this.errors.set(key, words);else this.errors.delete(key);
         }
       }
 
-      this.requestComponentUpdate("uploads");
+      this._fileSettled();
     }
 
     return this;
+  } // The value drawn from the file itself while it is on its way.
+
+
+  _chosenHere(key, item) {
+    return [this.changed.get(key)].flat().find(held => held?.file && held.file === item?.file) ?? null;
+  } // The fields whose file is still on its way: unsaved, as what is typed (since 1.47.9).
+
+
+  get _filesComing() {
+    return [...this.uploads].filter(([, items]) => items.some(item => !["error", "done"].includes(item.state))).map(([key]) => key);
+  }
+
+  _fileSettled() {
+    for (const turn of this._filesTurns.splice(0)) turn();
+
+    this.requestComponentUpdate("uploads");
+  } // A save over a file on its way waits for it and sends everything together;
+  // a file that does not arrive stops it, and what was entered stays. The
+  // caller holds the promise in _saving: a way out taken meanwhile waits for it.
+
+
+  async _saveAfterFiles(save) {
+    const {
+      uploads,
+      _filesFailed: failed
+    } = this;
+    const wait = this._filesWait = {};
+    const done = this.saveKeys.begin("field.upload");
+    this.requestComponentUpdate("saving");
+
+    while (this._filesWait === wait && this.uploads === uploads && this._filesFailed === failed && this._filesComing.length) {
+      await new Promise(turn => {
+        this._filesTurns.push(turn);
+      });
+    } // Let go of: «Отменить», closing, another record.
+
+
+    if (this._filesWait !== wait) return null;
+    this._filesWait = null;
+    done();
+    this.requestComponentUpdate("saving");
+    if (this.uploads !== uploads) return null;
+    if (this._filesFailed === failed) return save();
+    this.conflict ||= (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+
+    this._focusSaveAgain();
+
+    return null;
+  } // The save after the wait, as what was pressed ("group", "create" or
+  // "save"): the page may have turned the mode meanwhile. A group goes alone,
+  // though its card is a form open all at once by then: what was entered
+  // elsewhere in it is no part of that save and stays.
+
+
+  _saveAs(pressed, options) {
+    const {
+      changed,
+      openAll
+    } = this;
+    this._pressedAs = pressed;
+    const own = openAll && pressed === "group" ? new Set(this._editedFields().map(({
+      key
+    }) => String(key ?? ""))) : null;
+    const rest = [...changed].filter(([key]) => own && !own.has(key));
+
+    for (const [key] of rest) changed.delete(key);
+
+    try {
+      return pressed === "group" ? this.saveGroup(options) : this.saveAll(options);
+    } finally {
+      for (const [key, value] of rest) changed.set(key, value);
+
+      this._pressedAs = null;
+    }
+  } // An image that did not arrive has no «Повторить» of its own, and what is
+  // drawn is not a stored file: the next save sends it again.
+
+
+  _sendImagesAgain() {
+    for (const [key, items] of [...this.uploads]) {
+      const at = items.findIndex(item => item.replaces && item.state === "error");
+      const field = at < 0 ? null : this.fieldAt(key)?.field;
+      if (field) this.retryFieldUpload(field, at);
+    }
   }
 
   retryFieldUpload(field, index) {
@@ -5346,7 +5739,11 @@ class SfPropertyView extends PropertyViewElement {
     const item = current[Number(index)];
     if (!item) return null;
     this.uploads.set(key, current.filter(entry => entry !== item));
-    return this.startFieldUpload(field, [item]);
+    return this.startFieldUpload(field, [{ ...item,
+      state: "process",
+      progress: 0,
+      errorMessage: ""
+    }]);
   } // A reference value was activated. The component asks and decides nothing:
   // following the href would be routing for the consumer, and opening a window
   // itself would be deciding whether a half-edited window may be covered.
@@ -5368,6 +5765,14 @@ class SfPropertyView extends PropertyViewElement {
       value,
       answer: answer?.answer ?? null
     });
+
+    if (answer && answer.answer !== "applied" && answer.reason !== "port-not-connected") {
+      // A record that did not open is no state of this one: it stays ready.
+      if (answer.reason === "host-threw" && this.record) this._setState("ready");
+
+      this._sayAnswer(answer, "stateUnavailable");
+    }
+
     return answer;
   } // Whether the panel is modeless where it floats (modal="false", view
   // round 32): sf-drawer modal="false", no scrim, nothing held.
@@ -5548,7 +5953,23 @@ class SfPropertyView extends PropertyViewElement {
       reason: "prevented"
     };
   } // «Сохранить изменения?» -- no block's name (owner decision C462).
+  // The edited group asks. Where it is not drawn -- another section chosen since,
+  // the list of sections in a side panel, a view without it, a rare one hidden
+  // again -- the question was nowhere: the foot asks.
 
+
+  get switchAtFoot() {
+    if (!this.switchAsk || !this.editing || this.openAll || this.configuring) return false;
+    const {
+      section: key,
+      group
+    } = this.editing;
+    const sections = this.visible(this.sections);
+    const section = sections.find(entry => String(entry.key) === key);
+    if (!section || !this.visible(section.groups).some(entry => String(entry.key) === group)) return true;
+    if (this.sectionsFeed || sections.length < 2) return false;
+    return (this.sectionsLayout === "level" ? this.phoneSection : this.selectedSection) !== key;
+  }
 
   get switchQuestion() {
     if (!this.switchAsk || !this.editing) return "";
@@ -5560,7 +5981,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   get unsavedFields() {
-    return new Set([...this.changed.keys(), ...this.inputErrors.keys()]).size;
+    return new Set([...this.changed.keys(), ...this.inputErrors.keys(), ...this._filesComing]).size;
   } // A field reports its value when it loses focus, so a time typed and left
   // focused is not counted until then. Closing takes the focus first, and the
   // field reports before the count is read.
@@ -5579,7 +6000,9 @@ class SfPropertyView extends PropertyViewElement {
   // reports, and the focus stays where it is.
 
 
-  _commitTyping() {
+  _commitTyping({
+    stay = true
+  } = {}) {
     let active = globalThis.document?.activeElement;
 
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
@@ -5588,7 +6011,7 @@ class SfPropertyView extends PropertyViewElement {
 
     this._commitFocusedEntry();
 
-    if (active.isConnected && !active.disabled) active.focus({
+    if (stay && active.isConnected && !active.disabled) active.focus({
       preventScroll: true
     });
   } // What a person pastes is a page they can open, so the host's address is
@@ -5691,6 +6114,9 @@ class SfPropertyView extends PropertyViewElement {
 
   closePhoneSection() {
     if (this.phoneSection === null) return false;
+
+    this._leaveFields();
+
     this.phoneSection = null;
     this.requestComponentUpdate("phone-section");
     return true;
@@ -5809,6 +6235,8 @@ class SfPropertyView extends PropertyViewElement {
     this.selectedSection = String(key);
 
     this._keepFormEntries();
+
+    this._forgetGoneEntries();
 
     this.requestComponentUpdate("section"); // Read as the feed (C456), every section is drawn: the choice
     // scrolls its heading to the line under the head.
@@ -5938,25 +6366,65 @@ class SfPropertyView extends PropertyViewElement {
 
 
   changeField(field, value) {
-    const key = String(field.key ?? ""); // Back to what the record holds is no change. A control is drawn with
+    if (this.entriesWait || field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return this;
+    const key = String(field.key ?? "");
+    this.standing?.delete(key); // Back to what the record holds is no change. A control is drawn with
     // the change it made, so it compares a later entry with that and not
     // with the record: a time put back to the stored one was written.
+    // Nor with what a create was sent, drawn until the record is read.
 
-    const stored = Object.hasOwn(field ?? {}, "value") && value !== undefined && JSON.stringify(value) === JSON.stringify(field.value ?? null);
+    const stored = !this.sentValues?.has(key) && Object.hasOwn(field ?? {}, "value") && value !== undefined && JSON.stringify(value) === JSON.stringify(field.value ?? null);
     const held = this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined;
     if (value === undefined || stored) this.changed.delete(key);else this.changed.set(key, value); // Any change of a value is a new client key, even one put back later.
 
-    if ((this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held) this.saveKeys.forget();
+    const entered = (this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined) !== held;
+    if (entered) this.saveKeys.forget();
     this.errors.delete(key);
-    if (this.askedErrors.has(key)) this.askedErrors.ask(field); // A confirmation described the save as it stood; an entry changed after
+    this.lostWords?.delete(key); // An image taken out or replaced: its file on the way is of no use.
+
+    const uploads = this.uploads.get(key);
+
+    if (uploads?.some(item => item.replaces && !this._chosenHere(key, item))) {
+      this.uploads.set(key, uploads.filter(item => !item.replaces || this._chosenHere(key, item)));
+
+      this._fileSettled();
+    } // Another value the page gives to a field not on screen: the mistake was of the one
+    // before it, and there is no control to ask. A control says whose it is (entrySeat).
+
+
+    const typed = field?.entrySeat !== undefined;
+
+    if (entered && !typed && this.inputErrors?.has(key) && !this._fieldRoot(key)) {
+      for (const held of [this.inputErrors, this.controlErrors, this.askedErrors]) held.delete(key);
+    } else if (this.askedErrors.has(key)) {
+      this._typedKey = typed ? key : null;
+      this.askedErrors.ask(field);
+      this._typedKey = null;
+    } // A field this change hides is asked while it is on the page.
+
+
+    if (entered) for (const gone of this._hiddenByCondition?.() ?? []) {
+      if (this._fieldRoot(gone)) this.askedErrors.ask(this.fieldAt(gone)?.field);
+    } // A confirmation described the save as it stood; an entry changed after
     // it is a different save, and the question goes until save is pressed again.
 
     this.confirmation = null;
+
+    this._forgetGoneEntries();
+
     this.requestComponentUpdate("changed");
     return this;
   }
 
   _clearInputs() {
+    // The files chosen in this edit go with it: one that arrives later is
+    // written nowhere.
+    if (this.uploads?.size) {
+      this.uploads = new Map();
+
+      this._fileSettled();
+    }
+
     this.inputErrors.clear();
     this.controlErrors.clear();
     this.askedErrors.clear();
@@ -5972,6 +6440,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   reportFieldError(field, message) {
+    if (this.entriesWait || field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return this;
     const key = String(field?.key ?? "");
     if (!key) return this;
     const before = this.inputErrors.get(key);
@@ -5995,19 +6464,172 @@ class SfPropertyView extends PropertyViewElement {
 
   _askFields() {
     const at = this.quick ? this.fieldAt(this.quick.key)?.field : null;
-    const fields = this.quick ? [at].filter(Boolean) : this._editedFields();
-    this.askedErrors.askAll(fields);
+    this.askedErrors.askAll(this.quick ? [at].filter(Boolean) : this._askedFields());
+  } // The fields edited, and one a mistake is held for that is only out of sight (a
+  // rare one hidden again): not one its condition hides, which is not sent.
+
+
+  _askedFields() {
+    const hidden = this.askedErrors.held?.size ? this._hiddenByCondition() : null;
+    const held = hidden ? [...this.askedErrors.keys()].filter(key => !hidden.has(key)).map(key => this.fieldAt(key)?.field).filter(Boolean) : [];
+    return [...this._editedFields(), ...held];
+  } // Fields go off the page, or are drawn anew: what one refuses is in its control
+  // alone, so it is asked while it is there, and its mistake holds the save.
+
+
+  _leaveFields() {
+    this._askFields();
+
+    this._forgetGoneEntries();
+  }
+
+  _widthChanged(wide) {
+    this._leaveFields();
+
+    this.wide = wide; // Leaving the phone arrangement leaves its navigation behind: a section
+    // screen is a phone idea, and keeping the state would show a desktop a
+    // single section with a back arrow and no way to see the others.
+
+    if (wide) this.phoneSection = null;
+    this.requestComponentUpdate("viewport");
+  } // What a field refused is held in its control. The control gone and the field drawn
+  // anew (its section opened again, its condition met again) or hidden by its condition,
+  // the entry is no more: its mistake stood under a right value and shut Save. In a
+  // section not open it holds the save, as before.
+
+
+  _forgetGoneEntries() {
+    if (!this.askedErrors.held?.size && !this.lostWords.size) return;
+    this.whenRendered(() => {
+      // sf-form draws its fields after the card.
+      const form = this.formEdit ? this._formOf(this.editing?.group) : null;
+      if (form?.isRendered === false) form.whenRendered(() => this._askGone());else this._askGone();
+    }, {
+      next: true
+    });
+  }
+
+  _askGone() {
+    const edited = new Set(this._askedFields().map(field => String(field.key ?? "")));
+
+    for (const [key, control] of [...this.askedErrors.held]) {
+      if (control.isConnected) continue;
+      if (this.controlErrors.has(key)) this.askedErrors.delete(key); // Another cell of the same field may be wrong as well.
+      else if (edited.has(key) && this._fieldRoot(key)) this._askAnew(key);else if (!edited.has(key)) this._askAnew(key, false);
+    } // The form goes on with the record's value of a field whose control is gone.
+
+
+    const gone = this.formEdit ? [...this.standing].filter(([, {
+      control
+    }]) => !control.isConnected) : [];
+
+    if (gone.length) {
+      for (const [key] of gone) this.standing.delete(key);
+
+      this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+
+      this._keepFormEntries();
+
+      this.requestComponentUpdate("form");
+    }
+
+    this._sayLost();
+  } // What a field said of a text that went with its control (a date it did not take):
+  // drawn anew the field has the day before it, and says these words under it, so the
+  // text is not lost in silence. No mistake: it holds no save and is not counted. Till
+  // the field is changed, the save applies, or the entries are let go of (entrySeat).
+
+
+  get lostWords() {
+    if (!this._lost || this._lost.seat !== this.entrySeat) this._lost = {
+      seat: this.entrySeat,
+      words: new Map()
+    };
+    return this._lost.words;
+  } // Not `shown`: its condition hides the field, which holds nothing then.
+
+
+  _askAnew(key, shown = true) {
+    const field = this.fieldAt(key)?.field;
+    const control = this.askedErrors.held.get(key);
+    const said = this.inputErrors.get(key);
+    if (shown) this.askedErrors.ask(field);else this.askedErrors.hold(key, null); // A value the field gave is still in it, and right by now.
+
+    if (!said || this.askedErrors.has(key) || control.isConnected || String(control.sfFormValue?.() ?? "") !== "") return;
+    this.lostWords.set(key, said);
+    this._sentWords?.delete(key); // Beside Save it said what holds the save.
+
+    if (this.conflict === `${field?.label ?? key}: ${said}`) this.conflict = null;
+
+    this._sayLost();
+
+    this.requestComponentUpdate("errors");
+  } // The card draws the words itself; in a group sf-form draws they are put on the control.
+
+
+  _sayLost() {
+    for (const [key, words] of this.lostWords) {
+      const root = this._fieldRoot(key);
+
+      root?.addEventListener?.("change", this._lostTouched, true);
+      if (!root || !this.formEdit || root.hasAttribute("invalid")) continue;
+      root.setAttribute("error-message", words);
+      root.setAttribute("invalid", "");
+    }
+  } // The words said since the save on its way was sent: its answer takes none of them.
+
+
+  _wordsSince() {
+    return [...(this.lostWords ?? [])].filter(([key]) => !this._sentWords?.has(key));
+  } // A text its field refused while the save was on its way, or the words of one that is
+  // gone, keeps the edit open. It is no value, so never a change: the next save carries
+  // nothing for it. A field the
+  // answer left out has nowhere to say it.
+
+
+  _heldSince() {
+    return [...this.askedErrors.keys(), ...this._wordsSince().map(([key]) => key)].some(key => this.fieldAt(key));
+  }
+
+  _touchLost(root) {
+    for (const [key, words] of [...this.lostWords]) {
+      if (this._fieldRoot(key) !== root) continue;
+      this.lostWords.delete(key);
+      if (this.formEdit && root.getAttribute("error-message") === words) for (const name of ["invalid", "error-message"]) root.removeAttribute(name);
+      this.requestComponentUpdate("errors");
+    }
+  } // Where a field is asked. Drawn anew, a control judges its value once it has drawn
+  // itself, after the card: asked before, it had nothing to say, and the mistake held
+  // was let go of. Till then the field is as one not drawn, and it is asked after.
+  // Typed into, it judges at once, drawn or not.
+
+
+  _askedRoot(key) {
+    const root = this._fieldRoot(key);
+
+    if (!root || this._typedKey === key || !this.askedErrors.has(key)) return root;
+    const all = [root, ...(root.querySelectorAll?.("*") ?? [])].filter(node => node.localName?.startsWith("sf-") && node.validity);
+    const late = all.filter(node => node.isRendered === false && !all.some(outer => outer !== node && outer.contains(node)));
+    if (!late.length) return root;
+    Promise.all(late.map(node => node.whenRendered())).then(() => {
+      if (this.askedErrors.has(key)) this._askAnew(key);
+    });
+    return null;
   }
 
   _fieldAsking() {
     return new _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__.FieldAsking({
       errors: this.inputErrors,
       reported: this.controlErrors,
-      rootOf: key => this._fieldRoot(key),
+      rootOf: key => this._askedRoot(key),
       fieldOf: key => this.fieldAt(key)?.field,
       isOff: field => this.fieldDisabled(field),
       isChanged: key => this.changed.has(key),
-      update: () => this.requestComponentUpdate("errors")
+      update: () => {
+        this._settleStanding();
+
+        this.requestComponentUpdate("errors");
+      }
     });
   } // Whether a field's condition turns it off now (port 1.14.0 when.enabled).
   // The renderer set draws such a field disabled where it draws disabled and
@@ -6035,7 +6657,7 @@ class SfPropertyView extends PropertyViewElement {
   editGroup(section, group, {
     focus = null
   } = {}) {
-    if (!this.mayEdit) return this; // Another group's «Изменить» over unsaved entries (view round 32, item
+    if (!this.mayEdit || this.recordOnItsWay) return this; // Another group's «Изменить» over unsaved entries (view round 32, item
     // 4; Larena save-placement study §3): the entries were dropped without
     // a word and without the cancel event. The edited group asks first --
     // Save, Don't save, Cancel -- and the other group opens on the answer.
@@ -6076,6 +6698,7 @@ class SfPropertyView extends PropertyViewElement {
     this._releaseSave();
 
     this.switchAsk = null;
+    if (this.quick) this._resetReason();
     this.quick = null;
     this.editing = {
       section: String(section),
@@ -6083,13 +6706,16 @@ class SfPropertyView extends PropertyViewElement {
     }; // sf-form draws the group when it draws every field (C182, VP-19);
     // its fields and saved value are kept for the whole edit.
 
-    this._resetReason();
+    this._takeReason();
 
     this.formEdit = this._formEditOf(section, group);
     this._focusFieldAfterRender = focus === null || focus === undefined ? null : String(focus);
+    this.entrySeat += 1;
     this.changed.clear();
 
     this._clearInputs();
+
+    this._keepFormEntries();
 
     this.errors.clear();
     this.conflict = null;
@@ -6115,6 +6741,9 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   cancelEdit() {
+    // A save that waits for a file has sent nothing yet: it is given up.
+    if (this._filesWait) this._releaseSave();
+
     if (this.quick) {
       this._quickPopover(this.quick.key)?.close?.();
       return this.endQuick() && this;
@@ -6158,6 +6787,7 @@ class SfPropertyView extends PropertyViewElement {
 
       this._releaseSave();
 
+      this.entrySeat += 1;
       this.changed.clear();
 
       this._clearInputs();
@@ -6188,6 +6818,7 @@ class SfPropertyView extends PropertyViewElement {
 
     this._resetReason();
 
+    this.entrySeat += 1;
     this.changed.clear();
 
     this._clearInputs();
@@ -6262,7 +6893,7 @@ class SfPropertyView extends PropertyViewElement {
       const key = String(field.key ?? "");
       const value = values.get(key);
       const empty = value === undefined || value === null || value === "" || Array.isArray(value) && value.length === 0;
-      if (empty) missing.set(key, this.requiredErrorText);
+      if (empty && !this._filesComing.includes(key)) missing.set(key, this.requiredErrorText);
     }
 
     return missing;
@@ -6291,8 +6922,8 @@ class SfPropertyView extends PropertyViewElement {
     this.requestComponentUpdate("errors");
     return {
       answer: "refused",
-      reason: this.inputErrors.size ? "input_invalid" : "required",
-      errors: Object.fromEntries(new Map([...errors, ...this.inputErrors]))
+      reason: this.heldErrors.size ? "input_invalid" : "required",
+      errors: Object.fromEntries(new Map([...errors, ...this.heldErrors]))
     };
   } // «Field: error» of a field in a section not open now, null for one drawn.
 
@@ -6309,10 +6940,12 @@ class SfPropertyView extends PropertyViewElement {
 
   _fieldsOnScreen() {
     const here = [];
-    const elsewhere = [];
+    const elsewhere = []; // Over the list of sections, or under the history, none is.
+
+    const at = this.historyOpen ? null : this.sectionsLayout === "level" && !this.configuring ? this.phoneSection : this.selectedSection;
 
     for (const section of this.visible(this.sections)) {
-      const open = this.sectionsFeed || String(section.key) === String(this.selectedSection);
+      const open = this.sectionsFeed || String(section.key) === String(at);
 
       for (const group of this.visible(section.groups)) (open ? here : elsewhere).push(...this.visible(group.fields));
     }
@@ -6349,12 +6982,12 @@ class SfPropertyView extends PropertyViewElement {
     }) : null;
     if (beside) rest.push(beside);
     const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
-    this.conflict = [...new Set(said)].join(" ") || null;
+    this.conflict = [...new Set(said)].join(" ") || (this.errors.size || this._cancelled(answer) ? null : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this));
   } // The errors of the surface in the order their fields stand.
 
 
   get errorList() {
-    const all = this.inputErrors.size ? new Map([...this.errors, ...this.inputErrors]) : this.errors;
+    const all = this.inputErrors.size ? new Map([...this.errors, ...this.heldErrors]) : this.errors;
     if (!all.size) return [];
     const labels = new Map();
 
@@ -6437,15 +7070,19 @@ class SfPropertyView extends PropertyViewElement {
   // one once the save applies (a refusal, a conflict or a host's
   // confirmation keeps the edit where it is); "discard" («Отмена») drops
   // the entries as Cancel does -- the same sf-view-properties-cancel event
-  // -- and opens it; "cancel" (Esc only, no button) keeps editing.
+  // -- and opens it; "cancel" (Esc or the cross, no
+  // third answer) keeps editing.
 
 
   async answerSwitch(answer) {
     const ask = this.switchAsk;
+    const atFoot = this.switchAtFoot;
     this.switchAsk = null;
     if (!ask) return null;
 
     if (answer === "save") {
+      // Asked at the foot: what a refusal has to say stands at the group.
+      if (atFoot) this._showSection(this.editing.section);
       this._switchAfterSave = ask;
       const result = await this._saveOrWait();
 
@@ -6574,6 +7211,7 @@ class SfPropertyView extends PropertyViewElement {
   _raiseSave(intent, payload, options) {
     const done = this.saveKeys.begin(intent);
     this._sentEntries = intent === "record.delete" ? null : new Map(this.changed);
+    this._sentWords = new Set(this.lostWords?.keys());
     this.requestComponentUpdate("saving");
     this._saving = this._raise(intent, payload, options).finally(() => {
       done();
@@ -6587,6 +7225,7 @@ class SfPropertyView extends PropertyViewElement {
 
   _releaseSave() {
     this.leaving = null;
+    this._filesWait = null;
     if (this.saveKeys.release()) this.requestComponentUpdate("saving");
   } // What the surface holds that this save did not carry: an entry changed
   // while the save was on its way, and one put back to what the record held
@@ -6594,7 +7233,14 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _entriesSince(sent, kept) {
-    if (kept) this._commitTyping();
+    if (kept) {
+      this._commitTyping(); // What a field refused is asked for wherever the focus is by now.
+
+
+      this._askFields();
+
+      this._keepStanding();
+    }
 
     const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -6602,10 +7248,6 @@ class SfPropertyView extends PropertyViewElement {
     if (kept) for (const key of sent.keys()) {
       const field = this.changed.has(key) ? null : this.fieldAt(key)?.field;
       if (field && Object.hasOwn(field, "value")) left.set(key, field.value ?? null);
-    } // A text its field refused meanwhile keeps the edit open with it.
-
-    if (kept) for (const key of this.askedErrors.keys()) {
-      if (!left.has(key)) left.set(key, this.changed.get(key) ?? this.fieldAt(key)?.field?.value ?? null);
     }
     return left;
   } // The save applied: only the later entries stay, with what is wrong in them.
@@ -6615,11 +7257,13 @@ class SfPropertyView extends PropertyViewElement {
     this.changed = new Map(left);
 
     for (const key of [...this.inputErrors.keys()]) {
-      if (left.has(key)) continue;
+      if (left.has(key) || this.askedErrors.has(key) && this.fieldAt(key)) continue;
       this.inputErrors.delete(key);
       this.controlErrors.delete(key);
       this.askedErrors.delete(key);
     }
+
+    for (const key of this._sentWords ?? []) this.lostWords?.delete(key);
 
     this.errors.clear();
     this.conflict = null;
@@ -6648,7 +7292,7 @@ class SfPropertyView extends PropertyViewElement {
     }); // Before anything moves: a held press must not make the answer on its
     // way stale, nor say what is wrong in what is typed meanwhile.
 
-    if (this.saveKeys.pending()) return null; // A short field's window saves as its group does, with its one value.
+    if (this.saveKeys.pending() || this.recordOnItsWay) return null; // A short field's window saves as its group does, with its one value.
 
     const target = this.editing ?? this.quick;
     if (!target) return null;
@@ -6656,11 +7300,20 @@ class SfPropertyView extends PropertyViewElement {
     this._askFields();
 
     const missing = this.quick ? new Set() : this._missingRequired();
-    if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing); // Nothing changed: Save leaves the group as it is (Save is never
+    if (this.heldErrors.size || missing.size) return this._refuseWithErrors(missing);
+
+    this._sendImagesAgain();
+
+    if (this._filesComing.length) return this._checkReason() ? this._saving = this._saveAfterFiles(() => this._saveAs("group", {
+      confirm
+    })) : null; // Nothing changed: Save leaves the group as it is (Save is never
     // disabled, C182 (7)).
 
     if (this.changed.size === 0) {
       if (this.quick) return this.saveQuick();
+
+      this._holdReason();
+
       this.formEdit = null;
       this.editing = null;
       this.errors.clear();
@@ -6720,14 +7373,20 @@ class SfPropertyView extends PropertyViewElement {
 
       this._takeSections(this.record);
 
-      const written = Object.keys(values);
+      const written = Object.keys(values); // Asked over what was entered during this save and taken back since:
+      // nothing is left to ask about, and what was asked for opens.
+
+      let asked = null;
 
       if (kept) {
         this._keepEntries(left); // Something was entered meanwhile: the edit stays open with it.
 
 
-        if (!left.size) {
+        if (!left.size && !this._filesComing.length && !this._heldSince()) {
           if (this.quick) this._quickPopover(this.quick.key)?.close?.();
+          asked = this.switchAsk;
+          this.switchAsk = null;
+          this.entrySeat += 1;
           this.editing = null;
           this.quick = null;
           this.formEdit = null;
@@ -6747,6 +7406,15 @@ class SfPropertyView extends PropertyViewElement {
         record: null
       };
       if (this.historySide) this.loadHistory();
+
+      if (asked) {
+        this._showSection(asked.section);
+
+        this.editGroup(asked.section, asked.group, {
+          focus: asked.focus
+        });
+      }
+
       return answer;
     }
 
@@ -6792,15 +7460,21 @@ class SfPropertyView extends PropertyViewElement {
   async saveAll({
     confirm = null
   } = {}) {
-    if (this.saveKeys.pending()) return null;
+    if (this.saveKeys.pending() || this.recordOnItsWay) return null;
 
     this._askFields();
 
     const missing = this._missingRequired();
 
-    if (this.inputErrors.size || missing.size) return this._refuseWithErrors(missing);
-    if (this.mode !== "create" && this.changed.size === 0) return null;
-    const creating = this.mode === "create";
+    if (this.heldErrors.size || missing.size) return this._refuseWithErrors(missing);
+    const creating = this._pressedAs ? this._pressedAs === "create" : this.mode === "create";
+
+    this._sendImagesAgain();
+
+    if (this._filesComing.length) return creating || this._checkReason() ? this._saving = this._saveAfterFiles(() => this._saveAs(creating ? "create" : "save", {
+      confirm
+    })) : null;
+    if (!creating && this.changed.size === 0) return null;
 
     const values = this._savedValues();
 
@@ -6854,24 +7528,53 @@ class SfPropertyView extends PropertyViewElement {
 
 
         if (this.editAll) {
-          this.editAll = left.size > 0;
+          this.editAll = left.size > 0 || this._filesComing.length > 0 || this._heldSince();
           this.markSaved(written);
         }
       }
 
       if (creating) {
-        const id = answer.record_id ?? answer.record?.record_id ?? null;
+        const id = answer.record_id ?? answer.record?.record_id ?? null; // What was entered while the create was on its way, with the controls
+        // it is typed in and what they said is wrong.
+
+        const later = left.size > 0 || this._filesComing.length > 0 || kept && this._heldSince();
+
+        const {
+          uploads,
+          entrySeat,
+          entriesKey,
+          phoneSection,
+          standing
+        } = this;
+        const wrong = [...this.controlErrors].map(key => [key, this.inputErrors.get(key)]);
+
+        const words = this._wordsSince();
+
+        const refused = [...(this.askedErrors?.held ?? [])].map(([key, control]) => [key, {
+          control,
+          message: this.inputErrors.get(key)
+        }]);
+        this._goesOn = kept && later && id !== null ? String(id) : null;
+        const [collection, recordId] = [this.collection, this.recordId];
         this.dispatchEvent(new CustomEvent("sf-view-properties-created", {
           bubbles: true,
           composed: true,
           detail: {
             record_id: id,
-            collection: this.collection || null
+            collection: collection || null
           }
-        })); // Let go of, and another record is typed in here by now: the
+        })); // The page turned the card elsewhere on hearing it: it stays there.
+        // Turned to the record just made, by the page itself, it goes on; so it does
+        // where the page names the collection for the first time.
+
+        if (collection && this.collection !== collection || this.recordId !== recordId && this.recordId !== String(id)) {
+          this._goesOn = null;
+          return answer;
+        } // Let go of, and another record is typed in here by now: the
         // page is told, what is typed stays.
 
-        if (!kept && left.size) return answer; // The new object is shown as any object is: read, with what
+
+        if (!kept && later) return answer; // The new object is shown as any object is: read, with what
         // this person may do with it.
 
         if (id !== null) {
@@ -6880,10 +7583,17 @@ class SfPropertyView extends PropertyViewElement {
           // still create it asked for the empty object again, whose
           // late answer replaced the created record (no edit, no id).
           // Closing asked for meanwhile is of this record too.
-          const leaving = this.leaving;
+          const {
+            leaving
+          } = this;
+          this._made = {
+            id: String(id),
+            values: new Map(Object.entries(values))
+          };
           this.setAttribute("mode", "auto");
           this.setAttribute("record-id", String(id));
           this.leaving = leaving;
+          this._goesOn = null;
 
           if (answer.record) {
             this.record = answer.record;
@@ -6899,8 +7609,30 @@ class SfPropertyView extends PropertyViewElement {
           // unsaved edit of the new record (record-id dropped it).
 
 
-          if (left.size && this.recordId === String(id)) {
+          if (later && this.recordId === String(id)) {
             this._keepEntries(left);
+
+            Object.assign(this, {
+              uploads,
+              entrySeat,
+              _entriesKey: entriesKey,
+              phoneSection,
+              _standing: {
+                seat: entrySeat,
+                fields: standing
+              }
+            });
+
+            for (const [key, said] of words) this.lostWords.set(key, said);
+
+            for (const [key, refusal] of refused) this.askedErrors.hold(key, refusal);
+
+            for (const [key, message] of wrong) {
+              this.inputErrors.set(key, message);
+              this.controlErrors.add(key);
+            }
+
+            this._forgetGoneEntries();
 
             this.editAll = true; // What this person may do with it comes with the read
             // still on its way: without the right to edit there is
@@ -6918,7 +7650,14 @@ class SfPropertyView extends PropertyViewElement {
 
       this.record = answer.record ?? this.record;
 
-      this._takeSections(answer.record);
+      this._takeSections(answer.record); // A field the record has no more takes its mistake with it.
+
+
+      if (kept) {
+        this._keepEntries(left);
+
+        if (this.editAll) this.editAll = left.size > 0 || this._filesComing.length > 0 || this._heldSince();
+      }
 
       this._setState("ready");
 
@@ -6957,6 +7696,14 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _saveUnanswered(answer) {
+    if (this._cancelled(answer)) {
+      this.conflict = null;
+
+      this._focusSaveAgain();
+
+      return answer;
+    }
+
     const words = answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
 
     this._setState("error", words);
@@ -7006,7 +7753,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   get reasonOffered() {
-    if (this.mode === "view" || this.mode === "create") return false;
+    if (this._pressedAs ? this._pressedAs === "create" : ["view", "create"].includes(this.mode)) return false;
     return Boolean(this.hostPort?.capabilities?.includes?.("change-reason")) || Boolean(this.confirmation?.reason);
   } // How a reason is taken now: the confirmation's own (confirm.reason)
   // while the host asks, else the record's (change_reason).
@@ -7070,6 +7817,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   setReason(value) {
+    if (this.recordOnItsWay) return this;
     this.reasonText = typeof value === "string" ? value : String(value ?? "");
 
     if (this.reasonError) {
@@ -7096,6 +7844,22 @@ class SfPropertyView extends PropertyViewElement {
       fields: [...form.fields, this._reasonFieldDescriptor()],
       value
     };
+  } // A reason typed with no field changed is of no edit: it is held over the
+  // edit's end and stands in the next edit of this record (since 1.47.8).
+
+
+  _holdReason() {
+    if (this._reasonValue()) this._reasonHeld = this.reasonText;
+
+    this._resetReason();
+
+    return this._reasonHeld;
+  }
+
+  _takeReason() {
+    this.reasonText = this._holdReason();
+    this.reasonOpen = Boolean(this.reasonText);
+    this._reasonHeld = "";
   }
 
   _resetReason() {
@@ -7309,6 +8073,8 @@ class SfPropertyView extends PropertyViewElement {
 
 
   async _viewProfileIntent(intent, payload) {
+    // Refused before the count: that drops the answer of the record on its way.
+    if (this.recordOnItsWay) return null;
     const epoch = ++this.epoch;
     const answer = await this._raise(intent, {
       record_id: this.recordId || null,
@@ -7343,7 +8109,41 @@ class SfPropertyView extends PropertyViewElement {
   // broken rather than absent.
 
 
-  async selectViewProfile(id) {
+  selectViewProfile(id) {
+    return this._readView(id);
+  } // Another view chosen by the person: what is unsaved is asked about first,
+  // as before arranging, and a save on its way is waited for (since 1.47.7).
+
+
+  _chooseView(id) {
+    if (this.recordOnItsWay) return null;
+    const wanted = String(id ?? "");
+    if (wanted === this.viewProfile || !this.viewProfiles.some(profile => profile.id === wanted)) return null;
+
+    this._commitFocusedEntry();
+
+    const way = {
+      kind: "view",
+      id: wanted
+    };
+    if (this._laterFields()) return this._askLeave(way);
+    return this._holdLeave(way) ?? this._readView(wanted, {
+      asked: true
+    });
+  } // The question, or the save waited for, took the focus: back to the picker.
+
+
+  _goToView(id) {
+    this._focusAfterRender('[data-action="view-profile"]');
+
+    return this._readView(id, {
+      asked: true
+    });
+  }
+
+  async _readView(id, {
+    asked = false
+  } = {}) {
     const wanted = String(id ?? "");
     if (!wanted || wanted === this.viewProfile) return null;
     if (!this.viewProfiles.some(profile => profile.id === wanted)) return null;
@@ -7358,20 +8158,47 @@ class SfPropertyView extends PropertyViewElement {
     if (!answer) return null;
 
     if (answer.answer !== "applied") {
+      // Chosen by the page while a record was on its way: its answer was
+      // dropped for this one, so the record is read again.
+      if (this.recordOnItsWay) {
+        await this.load("requested");
+        return answer;
+      }
+
       this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this) : undefined));
 
       return answer;
-    }
+    } // The view alone came while another record is on its way: that is read now.
 
+
+    if (this.recordOnItsWay && !answer.record) return this.load("requested"); // It is here: what was drawn of the record before writes nothing into it.
+
+    if (this.recordOnItsWay) this.entrySeat += 1;
+    this._recordBefore = null;
     this.record = answer.record ?? this.record;
 
     this._takeSections(answer.record);
 
-    this.view = answer.record?.view ?? this.view;
-    this.editing = null;
-    this.changed.clear();
+    this.view = answer.record?.view ?? this.view; // A whole form arranged is open again after: a file that came meanwhile
+    // stays. So does what was entered since the person was asked.
 
-    this._clearInputs();
+    this._commitTyping();
+
+    if (asked && this.unsavedFields) {
+      if (this.formEdit) {
+        this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+
+        this._keepFormEntries();
+      }
+    } else if (!(this.configuring && this.openAll)) {
+      if (this.editing) this[asked ? "_holdReason" : "_resetReason"]();
+      this.editing = null;
+      this.switchAsk = null;
+      this.entrySeat += 1;
+      this.changed.clear();
+
+      this._clearInputs();
+    }
 
     this._setState("ready");
 
@@ -7413,6 +8240,8 @@ class SfPropertyView extends PropertyViewElement {
 
 
   toggleShowRare() {
+    this._leaveFields();
+
     this.toggleAttribute("show-rare", !this.showRare);
     this.requestComponentUpdate("show-rare");
     return this.showRare;
@@ -7497,7 +8326,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   startConfiguringView(then = null) {
-    if (!this.canConfigureView) return false;
+    if (!this.canConfigureView || this.recordOnItsWay) return false;
 
     if (!this.configuring) {
       this._commitFocusedEntry();
@@ -7539,8 +8368,29 @@ class SfPropertyView extends PropertyViewElement {
     this._bindSectionDropTarget();
 
     this.entryErrors = new Map(); // A whole form is left without its «Отмена»: that asks the page to close.
+    // It is open again after, so a reason typed before any field stays.
 
-    if (this.openAll && !this.editAll && !this.quick) this._dropEntries();else this.cancelEdit();
+    if (this.openAll && !this.editAll && !this.quick) {
+      const {
+        reasonOpen,
+        reasonText,
+        reasonError
+      } = this;
+
+      this._dropEntries();
+
+      Object.assign(this, {
+        reasonOpen,
+        reasonText,
+        reasonError
+      });
+    } else {
+      const reason = this._holdReason();
+
+      this.cancelEdit();
+      this._reasonHeld = reason;
+    }
+
     this.requestComponentUpdate("configuring"); // Arranging shows every group; those not read yet are read now.
 
     this._readShownGroups("started");
@@ -8573,7 +9423,7 @@ class SfPropertyView extends PropertyViewElement {
   get headLine() {
     const head = this.viewHead;
     const subtitle = head.subtitle.map(key => {
-      const field = this.headField(key);
+      const field = this.asDrawn(this.headField(key));
       const value = this.changed?.has?.(key) ? this.changed.get(key) : field?.value;
       const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.valueText)(field, value, this.viewHost) : "";
       return text ? {
@@ -8582,7 +9432,7 @@ class SfPropertyView extends PropertyViewElement {
       } : null;
     }).filter(Boolean);
     let status = null;
-    const stage = head.status ? this.headField(head.status) : null;
+    const stage = head.status ? this.asDrawn(this.headField(head.status)) : null;
 
     if (stage) {
       const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
@@ -9612,19 +10462,25 @@ class FieldErrorDirective extends lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.
     this.control = null;
     this.message = '';
     this.target = null;
+    this.anew = null;
   }
 
   render() {
     return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  }
+  } // `own`: the control reported the mistake itself (setFieldError) and says it, but
+  // only the one it was made in. Drawn anew with it (another section and back), the
+  // field says it from here, unless its control does already or its cells do.
+
 
   update(part, [message, {
     missing = false,
-    size = '1'
+    size = '1',
+    own = false
   } = {}]) {
-    const words = message ? String(message) : '';
     const parent = part.parentNode;
     const root = parent?.querySelector?.(':scope > .sf-property-view-field-value') ?? parent;
+    if (!message || !own) this.anew = false;else this.anew ??= !root?.querySelector?.(COMPOSITE) && !speakingControl(root)?.hasAttribute('invalid');
+    const words = message && (!own || this.anew) ? String(message) : '';
     const control = words ? speakingControl(root, {
       missing
     }) : null;
@@ -9632,8 +10488,9 @@ class FieldErrorDirective extends lit_directive_js__WEBPACK_IMPORTED_MODULE_1__.
 
     if (control) {
       if (control.getAttribute('error-message') !== words) control.setAttribute('error-message', words);
-      if (!control.hasAttribute('invalid')) control.setAttribute('invalid', '');
-      control.setAttribute(HOST_MARK, '');
+      if (!control.hasAttribute('invalid')) control.setAttribute('invalid', ''); // Its own mistake the control takes off itself, the moment it is right.
+
+      if (!own) control.setAttribute(HOST_MARK, '');
       this.control = control;
       this.message = words;
     }
@@ -9681,12 +10538,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _set_fields_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("db94c32f22be");
-/* harmony import */ var _choice_row_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("442be3123430");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__, _choice_row_js__WEBPACK_IMPORTED_MODULE_3__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _set_fields_js__WEBPACK_IMPORTED_MODULE_2__, _choice_row_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("977a77987048");
+/* harmony import */ var _set_fields_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("db94c32f22be");
+/* harmony import */ var _choice_row_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("442be3123430");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _set_fields_js__WEBPACK_IMPORTED_MODULE_3__, _choice_row_js__WEBPACK_IMPORTED_MODULE_4__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _set_fields_js__WEBPACK_IMPORTED_MODULE_3__, _choice_row_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__);
+
 
 
 
@@ -9706,10 +10566,18 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 //   emptyText      what an empty value reads as
 //   canUploadFiles, canPickRecords   whether the host offers those
 
-function renderFieldValue(context, field, editing, {
+function renderFieldValue(context, field, editing, options) {
+  const content = drawFieldValue(context, field, editing, options); // The ticks of a long choice and the rest have ids of their own (control-id.js).
+
+  return editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${content}${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__.ownIds)(context.component?.id || 'sf-field', String(field.key ?? ''))}` : content;
+}
+
+function drawFieldValue(context, field, editing, {
   disabled = false
 } = {}) {
-  const key = String(field.key ?? '');
+  const key = String(field.key ?? ''); // What a create was sent stands for the value until the record is read.
+
+  field = context.component?.asDrawn?.(field) ?? field;
   const editHost = {
     setFieldValue: (target, value) => context.component.changeField(target, value),
     // A control that knows its entry is not a value yet says so here (port
@@ -9732,7 +10600,8 @@ function renderFieldValue(context, field, editing, {
   // controls, with the edit host above, before the Framework renderers are
   // asked for a type they do not draw.
 
-  const own = (0,_set_fields_js__WEBPACK_IMPORTED_MODULE_2__.renderSetField)(field, context.changed.has(key) && editing ? context.changed.get(key) : field.value, editing, editHost, {
+  const value = !editing ? field.value : context.changed.has(key) ? context.changed.get(key) : context.component?.standingValue ? context.component.standingValue(field) : field.value;
+  const own = (0,_set_fields_js__WEBPACK_IMPORTED_MODULE_3__.renderSetField)(field, value, editing, editHost, {
     node: context.component,
     size: context.size,
     viewHost: context.viewHost,
@@ -9756,8 +10625,8 @@ function renderFieldValue(context, field, editing, {
   // every editor (C165, FK-11): the group sf-form draws for it, here too.
 
 
-  if (editing && (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_3__.isRowChoice)(field)) {
-    return (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_3__.renderChoiceRow)(field, context.changed.has(key) ? context.changed.get(key) : field.value, editHost, {
+  if (editing && (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_4__.isRowChoice)(field)) {
+    return (0,_choice_row_js__WEBPACK_IMPORTED_MODULE_4__.renderChoiceRow)(field, value, editHost, {
       disabled
     });
   }
@@ -9766,7 +10635,7 @@ function renderFieldValue(context, field, editing, {
   const content = editing ? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_1__.renderEditField)(listed ? { ...field,
     type: 'lookup',
     propertyType: 'lookup'
-  } : field, context.changed.has(key) ? context.changed.get(key) : field.value, editHost, // A field its condition turns off is drawn disabled where the set
+  } : field, value, editHost, // A field its condition turns off is drawn disabled where the set
   // draws disabled apart from read-only (a choice as buttons).
   {
     size: context.size,
@@ -10434,17 +11303,22 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var _set_fields_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("f59c8bcdc90a");
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("f44b979883f0");
-/* harmony import */ var _money_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("d69ebe7e288e");
-/* harmony import */ var _rows_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("ebc72103d8b6");
-/* harmony import */ var _requisites_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("06dfc7b3b9d9");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_3__, _money_js__WEBPACK_IMPORTED_MODULE_5__, _rows_js__WEBPACK_IMPORTED_MODULE_6__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_3__, _money_js__WEBPACK_IMPORTED_MODULE_5__, _rows_js__WEBPACK_IMPORTED_MODULE_6__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("977a77987048");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("06a40de06677");
+/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("43090d1c8307");
+/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("f44b979883f0");
+/* harmony import */ var _money_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d69ebe7e288e");
+/* harmony import */ var _rows_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("ebc72103d8b6");
+/* harmony import */ var _requisites_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("06dfc7b3b9d9");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_error_js__WEBPACK_IMPORTED_MODULE_4__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _money_js__WEBPACK_IMPORTED_MODULE_7__, _rows_js__WEBPACK_IMPORTED_MODULE_8__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_error_js__WEBPACK_IMPORTED_MODULE_4__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _money_js__WEBPACK_IMPORTED_MODULE_7__, _rows_js__WEBPACK_IMPORTED_MODULE_8__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__);
+
+
 
 
 
@@ -10556,7 +11430,7 @@ const TEXT = {
 const WORDS_OF = 'sf-view-properties';
 
 function word(node, key, vars = {}) {
-  let text = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageText)(TEXT, key, node, WORDS_OF);
+  let text = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageText)(TEXT, key, node, WORDS_OF);
 
   for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
 
@@ -10565,7 +11439,7 @@ function word(node, key, vars = {}) {
 
 
 function rowsWord(node, count) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
   if (count === 1) return word(node, 'row1');
 
   if (locale.startsWith('ru')) {
@@ -10591,12 +11465,17 @@ const OFFERED_CURRENCIES = ['RUB', 'USD', 'EUR', 'CNY', 'KZT', 'BYN', 'AED', 'TR
 // canonical («12.5»); drawn back as such it would move the caret under the
 // person typing «12,50». So the typed text is kept per control and shown while
 // it still reads as the value, and dropped when the control is left.
+// Kept for one set of entries where the node names it (entriesKey): what was half
+// typed for one record stood in the next. A handler keeps the maps it was drawn with.
+
+const heldBy = node => node?.entriesKey ?? node;
 
 const DRAFTS = new WeakMap();
 
 const draftsOf = node => {
-  if (!DRAFTS.has(node)) DRAFTS.set(node, new Map());
-  return DRAFTS.get(node);
+  const held = heldBy(node);
+  if (!DRAFTS.has(held)) DRAFTS.set(held, new Map());
+  return DRAFTS.get(held);
 }; // The controls a person has left: a message stands under a control only then,
 // as a masked string's does.
 
@@ -10604,23 +11483,24 @@ const draftsOf = node => {
 const LEFT = new WeakMap();
 
 const leftOf = node => {
-  if (!LEFT.has(node)) LEFT.set(node, new Set());
-  return LEFT.get(node);
+  const held = heldBy(node);
+  if (!LEFT.has(held)) LEFT.set(held, new Set());
+  return LEFT.get(held);
 };
 
 const redraw = node => node?.requestComponentUpdate?.('changed');
 
 function shownText(node, path, value, locale) {
   const draft = draftsOf(node).get(path);
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(value);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(value);
   if (!read.ok) return String(value ?? '');
 
   if (typeof draft === 'string') {
-    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(draft);
+    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(draft);
     if (typed.ok && typed.value === read.value) return draft;
   }
 
-  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.editableDecimal)(read.value, locale);
+  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.editableDecimal)(read.value, locale);
 } // The mistake of a typed decimal, or null: not a number, more digits after the
 // point than allowed, outside the bounds.
 
@@ -10630,30 +11510,30 @@ function decimalError(node, raw, {
   min = null,
   max = null
 } = {}) {
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(raw);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(raw);
   if (!read.ok) return word(node, 'notNumber');
   if (read.value === null) return null;
 
-  if (maxFraction !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.fractionDigits)(read.value) > maxFraction) {
+  if (maxFraction !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.fractionDigits)(read.value) > maxFraction) {
     return maxFraction === 0 ? word(node, 'fractionNone') : word(node, 'fractionMax', {
       n: maxFraction
     });
   }
 
-  const value = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.toDecimal)(read.value);
-  const low = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.toDecimal)(min);
-  const high = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.toDecimal)(max);
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(node);
+  const value = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(read.value);
+  const low = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(min);
+  const high = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(max);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
 
-  if (low && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.compare)(value, low) < 0 || high && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.compare)(value, high) > 0) {
+  if (low && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.compare)(value, low) < 0 || high && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.compare)(value, high) > 0) {
     if (low && high) return word(node, 'range', {
-      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.formatDecimal)(min, locale),
-      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.formatDecimal)(max, locale)
+      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(min, locale),
+      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(max, locale)
     });
     return low ? word(node, 'atLeast', {
-      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.formatDecimal)(min, locale)
+      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(min, locale)
     }) : word(node, 'atMost', {
-      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.formatDecimal)(max, locale)
+      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(max, locale)
     });
   }
 
@@ -10677,15 +11557,17 @@ function decimalInput(node, {
   check,
   write
 }) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const drafts = draftsOf(node);
+  const left = leftOf(node);
   const text = shownText(node, path, value, locale);
   const error = check(text);
-  const shown = error && leftOf(node).has(path) ? error : '';
+  const shown = error && left.has(path) ? error : '';
 
   const typed = event => {
     const raw = event.target?.value ?? '';
-    draftsOf(node).set(path, raw);
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(raw);
+    drafts.set(path, raw);
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(raw);
     write(read.ok ? read.value : raw, check(raw));
   };
 
@@ -10706,8 +11588,8 @@ function decimalInput(node, {
                 @input=${typed}
                 @change=${typed}
                 @focusout=${() => {
-    draftsOf(node).delete(path);
-    leftOf(node).add(path);
+    drafts.delete(path);
+    left.add(path);
     redraw(node);
   }}
         ></sf-input>
@@ -10756,7 +11638,7 @@ function percentTemplate(field) {
 
 function renderPercentView(field, value, ctx) {
   if (['scale', 'meter'].includes(percentTemplate(field)) && value !== null && value !== undefined && value !== '') {
-    const drawn = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderViewField)({ ...field,
+    const drawn = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderViewField)({ ...field,
       value
     }, value, ctx.viewHost, {
       size: ctx.size
@@ -10764,22 +11646,23 @@ function renderPercentView(field, value, ctx) {
     if (drawn !== null && drawn !== undefined && drawn !== lit__WEBPACK_IMPORTED_MODULE_0__.nothing) return drawn;
   }
 
-  const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(ctx.node));
+  const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- money ---------------------------------------------------------------------
 
 
 function renderMoneyEdit(field, value, host, ctx) {
   const node = ctx.node;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
   const path = ctx.path ?? String(field.key ?? '');
   const fixed = typeof field.currency === 'string' && field.currency ? field.currency : null;
-  const parts = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.moneyParts)(value, fixed); // A currency chosen before an amount is typed waits here: a value is an
+  const parts = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(value, fixed); // A currency chosen before an amount is typed waits here: a value is an
   // amount and its currency, never a currency alone.
 
   const currencyPath = `${path}#currency`;
-  const currency = parts.currency || draftsOf(node).get(currencyPath) || null;
-  const minor = currency ? (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyOf)(currency, locale).minor : null;
+  const drafts = draftsOf(node);
+  const currency = parts.currency || drafts.get(currencyPath) || null;
+  const minor = currency ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(currency, locale).minor : null;
 
   const check = text => {
     const error = decimalError(node, text, {
@@ -10788,7 +11671,7 @@ function renderMoneyEdit(field, value, host, ctx) {
       max: field.max ?? null
     });
     if (error) return error;
-    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(text).value !== null && !currency ? word(node, 'chooseCurrency') : null;
+    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(text).value !== null && !currency ? word(node, 'chooseCurrency') : null;
   };
 
   const write = (amount, error, code = currency) => {
@@ -10805,7 +11688,7 @@ function renderMoneyEdit(field, value, host, ctx) {
     size: ctx.size,
     label: field.label || field.key,
     required: field.required,
-    textEnd: fixed ? (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyOf)(fixed, locale).sign : '',
+    textEnd: fixed ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(fixed, locale).sign : '',
     placeholder: field.placeholder,
     check,
     write
@@ -10828,22 +11711,22 @@ function renderMoneyEdit(field, value, host, ctx) {
     type: 'text',
     size: '1',
     value: code,
-    text: `${code} ${(0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyOf)(code, locale).sign === code ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyOf)(code, locale).sign}`.trim(),
+    text: `${code} ${(0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).sign === code ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).sign}`.trim(),
     selected: code === currency
   }))}
                     @change=${event => {
     const code = event.detail?.value || null;
-    draftsOf(node).set(currencyPath, code);
+    drafts.set(currencyPath, code);
     const typed = parts.amount;
 
     if (typed !== null && typed !== '') {
-      const nextMinor = code ? (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyOf)(code, locale).minor : null;
+      const nextMinor = code ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).minor : null;
       const error = decimalError(node, typed, {
         maxFraction: nextMinor,
         min: field.min ?? null,
         max: field.max ?? null
       }) || (code ? null : word(node, 'chooseCurrency'));
-      write((0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(typed).ok ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.readDecimal)(typed).value : typed, error, code);
+      write((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(typed).ok ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(typed).value : typed, error, code);
     } else {
       redraw(node);
     }
@@ -10858,12 +11741,12 @@ function moneyText(field, value, locale) {
   const {
     amount,
     currency
-  } = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.moneyParts)(value, fixed);
-  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyDisplayOf)(field));
+  } = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(value, fixed);
+  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(field));
 }
 
 function renderMoneyView(field, value, ctx) {
-  const text = moneyText(field, value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(ctx.node));
+  const text = moneyText(field, value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view sf-view-fields-amount">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- number inside a row -----------------------------------------------------------
 // A number cell of a row is a decimal string as a money amount is: the
@@ -10892,7 +11775,7 @@ function renderDecimalEdit(field, value, host, ctx) {
 }
 
 function decimalText(field, value, locale) {
-  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.formatDecimal)(value, locale);
+  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(value, locale);
   return text && field.unit ? `${text} ${field.unit}` : text;
 } // --- items: rows over columns ------------------------------------------------------
 
@@ -10906,19 +11789,19 @@ function cellText(column, cell, columns, locale, viewHost) {
         const {
           amount,
           currency
-        } = (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnCurrency)(column, columns));
-        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyDisplayOf)(column));
+        } = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnCurrency)(column, columns));
+        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(column));
       }
 
     case 'percent':
-      return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.percentText)(cell, locale);
+      return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(cell, locale);
 
     case 'number':
       return decimalText(column, cell, locale);
 
     default:
       {
-        const shown = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderViewField)({ ...column,
+        const shown = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderViewField)({ ...column,
           value: cell
         }, cell, viewHost, {
           size: '1'
@@ -10930,12 +11813,12 @@ function cellText(column, cell, columns, locale, viewHost) {
 
 function totalText(column, total, columns, locale) {
   if (column.propertyType === 'money') {
-    const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnCurrency)(column, columns);
-    return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.currencyDisplayOf)(column));
+    const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnCurrency)(column, columns);
+    return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(column));
   }
 
-  if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.decimalString)(total), locale);
-  return decimalText(column, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_4__.decimalString)(total), locale);
+  if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), locale);
+  return decimalText(column, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), locale);
 } // A column's share of the row: text widest, a yes-or-no narrowest.
 
 
@@ -10970,19 +11853,21 @@ function track(column) {
 }
 
 function itemsSummary(field, rows, columns, ctx) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(ctx.node);
-  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.rowTotals)(rows, columns);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node);
+  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowTotals)(rows, columns);
   const first = columns.find(column => Object.hasOwn(totals, column.key) && column.propertyType === 'money') ?? columns.find(column => Object.hasOwn(totals, column.key));
   const count = rowsWord(ctx.node, rows.length);
   return first ? `${count}, ${word(ctx.node, 'total').toLowerCase()} ${totalText(first, totals[first.key], columns, locale)}` : count;
 }
+
+let rowNumber = 0;
 
 function renderItemsTable(field, rows, columns, ctx, {
   editing,
   host
 }) {
   const node = ctx.node;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
   const key = String(field.key ?? '');
   const minRows = Number.isInteger(field.minRows) ? field.minRows : 0;
   const maxRows = Number.isInteger(field.maxRows) ? field.maxRows : 1000; // Fewer rows than the field asks for are drawn as empty rows to fill in,
@@ -10991,12 +11876,14 @@ function renderItemsTable(field, rows, columns, ctx, {
   const drawn = editing ? [...rows, ...Array.from({
     length: Math.max(0, minRows - rows.length)
   }, () => ({}))] : rows;
-  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.rowTotals)(rows, columns);
+  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowTotals)(rows, columns);
   const hasTotals = Object.keys(totals).length > 0;
   const template = `${columns.map(track).join(' ')}${editing ? ' auto' : ''}`; // Every cell's mistake, by row and column, reported as one for the field:
   // the field holds the save while any cell does.
 
   const errors = cellErrorsOf(node, key);
+  const drafts = draftsOf(node);
+  const left = leftOf(node);
 
   const reportCells = () => {
     const any = [...errors.values()].some(Boolean);
@@ -11004,7 +11891,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   };
 
   const writeRows = next => {
-    const computed = next.map(row => (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.computeRow)(row, columns, locale));
+    const computed = next.map(row => (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.computeRow)(row, columns, locale));
     host.setFieldValue(field, computed.length ? computed : null);
   };
 
@@ -11013,16 +11900,55 @@ function renderItemsTable(field, rows, columns, ctx, {
     }));
     if (cell === null || typeof cell === 'undefined' || cell === '') delete next[index][column.key];else next[index][column.key] = cell;
     writeRows(next.slice(0, Math.max(rows.length, index + 1)));
-  }; // Rows move: what was typed in a cell and is not a value yet goes with the
-  // cell's place, so the drafts of this field are dropped.
+  }; // Rows move, and what is held by the path of a cell -- what was typed, its mistake,
+  // whether the cell was left -- goes with its row; a row taken out takes its own along.
+  // `to` gives the new index of a row, null for the one taken out. Each row has a number
+  // of its own, and a place given another row draws other controls: a date half typed
+  // stood in the next row. The rows that stay in their place keep theirs.
 
 
-  const reshape = next => {
-    for (const path of [...draftsOf(node).keys()]) if (path.startsWith(`${key}[`)) draftsOf(node).delete(path);
+  const rowsPath = `${key}#rows`;
+  const numbers = [...(drafts.get(rowsPath) ?? [])].slice(0, drawn.length);
 
-    for (const path of [...leftOf(node)]) if (path.startsWith(`${key}[`)) leftOf(node).delete(path);
+  while (numbers.length < drawn.length) numbers.push(rowNumber += 1);
 
-    errors.clear();
+  if (editing) drafts.set(rowsPath, numbers);
+
+  const reshape = (next, to = null) => {
+    if (to) {
+      const start = `${key}[`;
+
+      const moved = path => {
+        if (!path.startsWith(start)) return path;
+        const end = path.indexOf(']', start.length);
+        const at = to(Number(path.slice(start.length, end)));
+        return at === null ? null : `${start}${at}${path.slice(end)}`;
+      };
+
+      const follow = (held, put) => {
+        const all = [...held];
+        held.clear();
+
+        for (const one of all) put(one);
+      };
+
+      for (const held of [drafts, errors]) follow(held, ([path, one]) => {
+        const now = moved(path);
+        if (now !== null) held.set(now, one);
+      });
+
+      follow(left, path => {
+        const now = moved(path);
+        if (now !== null) left.add(now);
+      });
+      const now = [];
+      numbers.forEach((number, index) => {
+        const at = to(index);
+        if (at !== null) now[at] = number;
+      });
+      drafts.set(rowsPath, now);
+    }
+
     reportCells();
     writeRows(next);
   };
@@ -11032,7 +11958,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     const value = row[column.key];
 
     if (!editing || column.compute || field.readonly === true || column.readonly === true) {
-      const text = cellText(column, column.compute && editing ? (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.computeRow)(row, columns, locale)[column.key] : value, columns, locale, ctx.viewHost);
+      const text = cellText(column, column.compute && editing ? (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.computeRow)(row, columns, locale)[column.key] : value, columns, locale, ctx.viewHost);
       return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text ${column.compute ? 'color-on-surface-variant' : ''}" data-computed=${column.compute ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${text ?? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-on-surface-variant">—</span>`}</span>`;
     }
 
@@ -11066,13 +11992,18 @@ function renderItemsTable(field, rows, columns, ctx, {
 
       default:
         {
-          const control = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderEditField)(cellField, value, cellHost, {
+          const control = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderEditField)(cellField, value, cellHost, {
             size: ctx.size
           });
-          return control ?? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
+          return control ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${control}${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_4__.fieldError)(errors.get(path), {
+            size: ctx.size,
+            own: true
+          })}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
         }
     }
   };
+
+  const swap = (one, other) => at => at === one ? other : at === other ? one : at;
 
   const rowActions = index => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <span class="sf-view-items-actions flex items-cross-center gap-1/3" role="cell">
@@ -11082,7 +12013,7 @@ function renderItemsTable(field, rows, columns, ctx, {
                     @click=${() => {
     const next = rows.slice();
     [next[index - 1], next[index]] = [next[index], next[index - 1]];
-    reshape(next);
+    reshape(next, swap(index - 1, index));
   }}></sf-button-icon>
             <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="keyboard_arrow_down"
                     data-action="row-down" ?disabled=${index >= rows.length - 1}
@@ -11090,12 +12021,12 @@ function renderItemsTable(field, rows, columns, ctx, {
                     @click=${() => {
     const next = rows.slice();
     [next[index + 1], next[index]] = [next[index], next[index + 1]];
-    reshape(next);
+    reshape(next, swap(index, index + 1));
   }}></sf-button-icon>
             <sf-button-icon size="1/2" appearance="ghost" scheme="secondary" icon="delete"
                     data-action="row-remove" ?disabled=${drawn.length <= minRows || index >= rows.length}
                     title=${word(node, 'removeRow')} aria-label=${word(node, 'removeRow')}
-                    @click=${() => reshape(rows.filter((_row, at) => at !== index))}></sf-button-icon>
+                    @click=${() => reshape(rows.filter((_row, at) => at !== index), at => at === index ? null : at > index ? at - 1 : at)}></sf-button-icon>
         </span>
     `;
 
@@ -11104,7 +12035,7 @@ function renderItemsTable(field, rows, columns, ctx, {
         <span class="sf-view-items ${editing ? 'sf-view-items--edit' : ''}" data-items=${key} role="table"
               aria-label=${field.label || key} style=${`--sf-view-items-columns: ${template}`}>
             <span class="sf-view-items-head" role="row">
-                ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading ${_rows_js__WEBPACK_IMPORTED_MODULE_6__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="columnheader">${column.label || column.key}${editing && column.required && !column.compute ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>`)}
+                ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="columnheader">${column.label || column.key}${editing && column.required && !column.compute ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>`)}
                 ${editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading" role="columnheader"></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </span>
             ${drawn.map((row, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -11112,16 +12043,16 @@ function renderItemsTable(field, rows, columns, ctx, {
     n: index + 1
   })}>
                     ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                        <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_6__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
+                        <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
                             <span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${column.label || column.key}</span>
-                            ${cell(row, index, column)}
+                            ${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__.keyed)(editing ? numbers[index] : 0, cell(row, index, column))}
                         </span>`)}
                     ${editing ? rowActions(index) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 </span>`)}
             ${hasTotals && rows.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <span class="sf-view-items-row sf-view-items-totals" role="row" data-totals="true">
                         ${columns.map((column, at) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                            <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_6__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''} ${Object.hasOwn(totals, column.key) ? '' : 'sf-view-items-cell--blank'}" role="cell" data-column=${column.key}>
+                            <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''} ${Object.hasOwn(totals, column.key) ? '' : 'sf-view-items-cell--blank'}" role="cell" data-column=${column.key}>
                                 ${Object.hasOwn(totals, column.key) ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${word(node, 'total')}: ${column.label || column.key}</span><span class="sf-view-items-text sf-view-items-total">${totalText(column, totals[column.key], columns, locale)}</span>` : at === 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text sf-view-items-total-word">${word(node, 'total')}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             </span>`)}
                         ${editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span role="cell"></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -11140,24 +12071,25 @@ function renderItemsTable(field, rows, columns, ctx, {
 const CELL_ERRORS = new WeakMap();
 
 function cellErrorsOf(node, key) {
-  if (!CELL_ERRORS.has(node)) CELL_ERRORS.set(node, new Map());
-  const all = CELL_ERRORS.get(node);
+  const held = heldBy(node);
+  if (!CELL_ERRORS.has(held)) CELL_ERRORS.set(held, new Map());
+  const all = CELL_ERRORS.get(held);
   if (!all.has(key)) all.set(key, new Map());
   return all.get(key);
 }
 
 function renderItemsEdit(field, value, host, ctx) {
-  return renderItemsTable(field, (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.rowsOf)(value), (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnsOf)(field), ctx, {
+  return renderItemsTable(field, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value), (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx, {
     editing: true,
     host
   });
 }
 
 function renderItemsView(field, value, ctx) {
-  const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.rowsOf)(value);
+  const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value);
   if (!rows.length) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  if (ctx.summary) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnsOf)(field), ctx)}</span>`;
-  return renderItemsTable(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnsOf)(field), ctx, {
+  if (ctx.summary) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx)}</span>`;
+  return renderItemsTable(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx, {
     editing: false,
     host: null
   });
@@ -11177,8 +12109,8 @@ const REQUISITE_LENGTH = {
 };
 
 function requisiteParts(field) {
-  const named = Array.isArray(field.parts) ? field.parts.map(String) : _requisites_js__WEBPACK_IMPORTED_MODULE_7__.REQUISITE_PARTS;
-  return _requisites_js__WEBPACK_IMPORTED_MODULE_7__.REQUISITE_PARTS.filter(part => named.includes(part));
+  const named = Array.isArray(field.parts) ? field.parts.map(String) : _requisites_js__WEBPACK_IMPORTED_MODULE_9__.REQUISITE_PARTS;
+  return _requisites_js__WEBPACK_IMPORTED_MODULE_9__.REQUISITE_PARTS.filter(part => named.includes(part));
 }
 
 function compoundParts(field) {
@@ -11209,14 +12141,15 @@ function renderRequisitesEdit(field, value, host, ctx) {
   const key = String(field.key ?? '');
   const parts = requisiteParts(field);
   const held = objectOf(value);
-  const errors = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_7__.requisiteErrors)(held, parts);
+  const errors = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_9__.requisiteErrors)(held, parts);
+  const leftParts = leftOf(node);
 
   const write = (part, text) => {
     const cleaned = part === 'kpp' ? text.replace(/\s/gu, '').toUpperCase() : text.replace(/\D/gu, '');
     const next = compoundValue(parts, { ...held,
       [part]: cleaned
     });
-    const mistakes = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_7__.requisiteErrors)(next ?? {}, parts); // Nothing typed in a field that is not required is no mistake.
+    const mistakes = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_9__.requisiteErrors)(next ?? {}, parts); // Nothing typed in a field that is not required is no mistake.
 
     const blank = next === null && field.required !== true;
     host.setFieldValue(field, next);
@@ -11227,7 +12160,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
         <span class="sf-view-fields-compound grid gap-1 w-full min-w-0" data-compound=${key}>
             ${parts.map(part => {
     const path = `${key}.${part}`;
-    const left = leftOf(node).has(path);
+    const left = leftParts.has(path);
     const blank = Object.keys(held).length === 0 && field.required !== true;
     const message = left && !blank && errors[part] ? word(node, errors[part]) : '';
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -11246,7 +12179,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
                                 @input=${event => write(part, String(event.target?.value ?? ''))}
                                 @change=${event => write(part, String(event.target?.value ?? ''))}
                                 @focusout=${() => {
-      leftOf(node).add(path);
+      leftParts.add(path);
       redraw(node);
     }}
                         ></sf-input>
@@ -11294,14 +12227,19 @@ function renderCompoundEdit(field, value, host, ctx) {
     };
     const partCtx = { ...ctx,
       path
-    };
-    const control = SET_CONTROLS[part.propertyType]?.edit(partField, held[part.key], partHost, partCtx) ?? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderEditField)(partField, held[part.key], partHost, {
+    }; // The set's own control says its mistake itself, drawn anew too.
+
+    const drawn = SET_CONTROLS[part.propertyType]?.edit(partField, held[part.key], partHost, partCtx);
+    const control = drawn ?? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderEditField)(partField, held[part.key], partHost, {
       size: ctx.size
     });
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <span class="sf-view-fields-part flex flex-col gap-1/4 min-w-0 ${part.width === 'full' ? 'sf-view-fields-part--wide' : ''}" data-part=${part.key}>
                         <span class="sf-view-fields-part-label color-on-surface-variant">${partField.label}${part.required ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>
-                        ${control ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                        ${control ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${drawn ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,_field_error_js__WEBPACK_IMPORTED_MODULE_4__.fieldError)(errors.get(path), {
+      size: ctx.size,
+      own: true
+    })}
                     </span>`;
   })}
         </span>
@@ -11315,7 +12253,7 @@ function renderCompoundView(field, value, ctx) {
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view sf-view-fields-compound-view">${shown.map((part, at) => {
     const own = SET_CONTROLS[part.propertyType]?.view({ ...part
     }, held[part.key], ctx);
-    const content = own ?? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderViewField)({ ...part
+    const content = own ?? (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderViewField)({ ...part
     }, held[part.key], ctx.viewHost, {
       size: ctx.size
     }) ?? String(held[part.key]);
@@ -11378,19 +12316,19 @@ function renderSetField(field, value, editing, host, ctx) {
 /** A field's value as one line of text: «1 500,50 ₽», «2 строки, итого 2 499,99 ₽». */
 
 function setFieldText(field, value, node) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_3__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
 
   switch (String(field?.propertyType || field?.type || '')) {
     case 'money':
       return moneyText(field, value, locale);
 
     case 'percent':
-      return (0,_money_js__WEBPACK_IMPORTED_MODULE_5__.percentText)(value, locale);
+      return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(value, locale);
 
     case 'items':
       {
-        const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.rowsOf)(value);
-        return rows.length ? itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_6__.columnsOf)(field), {
+        const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value);
+        return rows.length ? itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), {
           node
         }) : '';
       }
@@ -11431,7 +12369,14 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 
 
 
- // The arrangement, drawn in the component's own light DOM. Not in a shadow root:
+ // The field as its control is given it: with the entries it was drawn for. What
+// the control says once they are let go of is written nowhere (index.js, entrySeat).
+
+function forEntries(context, field) {
+  return { ...field,
+    entrySeat: context.entrySeat
+  };
+} // The arrangement, drawn in the component's own light DOM. Not in a shadow root:
 // the field controls are Smart elements whose stylesheets are document-level, and
 // a document stylesheet does not cross a shadow boundary. sf-view slots its
 // children for exactly this reason and says so beside the slot; the first version
@@ -11441,6 +12386,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_
 // included: a hidden field a person cannot see is a field they cannot show again,
 // and «показать редкие поля» is a reading choice rather than part of the
 // arrangement being edited.
+
 
 function listed(context, entries) {
   return context.configuring ? entries ?? [] : context.visible(entries);
@@ -11532,7 +12478,7 @@ function renderViewChooser(context) {
       shared: false
     }
   }}
-                    @sf-profile-picker-select=${event => context.component.selectViewProfile(event.detail.id)}
+                    @sf-profile-picker-select=${event => context.component._chooseView(event.detail.id)}
             ></sf-profile-picker>
         </div>
     `;
@@ -11562,6 +12508,7 @@ function renderConfigureBar(context) {
                     size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                     text=${context.doneConfiguringText}
                     data-action="done-configuring"
+                    ?disabled=${context.recordOnItsWay}
                     @click=${() => context.component.commitConfiguringView()}
             ></sf-button>
             ${publish ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-button
@@ -11570,6 +12517,7 @@ function renderConfigureBar(context) {
                     size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                     text=${context.word('publishViewText')}
                     data-action="publish-view"
+                    ?disabled=${context.recordOnItsWay}
                     @click=${() => context.component.publishConfiguringView()}
             ></sf-button>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             <sf-button
@@ -11591,7 +12539,13 @@ function renderConfigureBar(context) {
 function renderFieldSettings(context, field, key) {
   // The template (variant) is chosen once in the field (C302 (2), C311 (6),
   // RC-9): the card view no longer offers it.
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+  // Of one field of one record: a field typed in says its last change as the
+  // render takes it off the page (Chrome), the record of another collection there.
+  const still = context.component.drawnFor();
+
+  const set = patch => still() ? context.component.setFieldView(key, patch) : false;
+
+  return (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(key, (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <sf-popover placement="bottom-end" width="16rem" label=${context.fieldSettingsText}
                     data-settings-for=${key}>
             <sf-button-icon
@@ -11614,7 +12568,7 @@ function renderFieldSettings(context, field, key) {
                             aria-label=${context.fieldLabelText}
                             placeholder=${String(field.label ?? key)}
                             value=${String(field.label ?? '')}
-                            @change=${event => context.component.setFieldView(key, {
+                            @change=${event => set({
     label: String(event.target?.value ?? '').trim() || null
   })}
                     ></sf-input>
@@ -11628,7 +12582,7 @@ function renderFieldSettings(context, field, key) {
                             aria-label=${context.hintText}
                             placeholder=${context.hintText}
                             value=${String(field.hint ?? '')}
-                            @change=${event => context.component.setFieldView(key, {
+                            @change=${event => set({
     hint: event.target?.value ?? ''
   })}
                     ></sf-input>
@@ -11639,14 +12593,14 @@ function renderFieldSettings(context, field, key) {
                             size="1/2"
                             data-action="width"
                             ?checked=${field.width === 'full'}
-                            @change=${event => context.component.setFieldView(key, {
+                            @change=${event => set({
     width: event.target?.checked ? 'full' : 'half'
   })}
-                    ></sf-switch>
+                    ></sf-switch>${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.ownIds)('sf-field-width', key)}
                 </label>
             </div>
         </sf-popover>
-    `;
+    `));
 } // The two controls a field carries while the view is arranged: taking it out of
 // this area and where everything else about it lives. They sit at the end of the
 // field, on the ladder the rest of the panel uses.
@@ -11749,12 +12703,15 @@ function renderEntryName(context, kind, key, label, titleClass) {
         `;
   }
 
+  const still = context.component.drawnFor();
+
   const commit = event => {
+    if (!still()) return;
     const input = event.target?.closest?.('.sf-property-view-rename')?.querySelector('sf-input');
     context.component.renameEntry(kind, key, input?.value ?? label);
   };
 
-  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+  return (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <span class="sf-property-view-rename flex items-cross-center gap-1/4 grow min-w-0">
             <sf-input
                     size="1/2"
@@ -11795,7 +12752,7 @@ function renderEntryName(context, kind, key, label, titleClass) {
                     @click=${() => context.component.cancelRenaming()}
             ></sf-button-icon>
         </span>
-    `;
+    `);
 } // A value is a way in. Reading a record and changing it are the same screen in the
 // mockup: a person presses the value and its group opens for editing, with a pen
 // showing that it can be. Only a readonly field, a field already being edited and
@@ -11858,18 +12815,19 @@ function renderEditRow(context, field) {
   const disabled = Boolean(field.when) && context.fieldDisabled(field);
   if (field.when) field = context.conditionedField(field);
   const key = String(field.key ?? '');
-  const error = context.controlErrors?.has(key) ? null : context.errors.get(key);
+  const error = context.errors.get(key) ?? context.lostWords?.get(key);
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-list-description-row sf-property-view-field sf-property-view-row sf-property-view-row--edit" data-field=${key}>
             <div class="sf-list-description-label sf-property-view-field-label" id=${`sf-property-view-label-${context.recordId || 'record'}-${key}`}>${String(field.label ?? key)}${field.required ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-required" aria-hidden="true">*</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${field.hint ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-help-mark class="sf-list-description-help sf-property-view-hint" size=${context.size === '1/2' ? '1/3' : '1/2'}
                                          label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</div>
             <div class="sf-list-description-value">
-                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, true, {
+                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), true, {
     disabled
-  })}</div>
+  }))}</div>
                 ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(error, {
     missing: error === context.requiredErrorText,
-    size: context.size
+    size: context.size,
+    own: Boolean(context.controlErrors?.has(key))
   })}
             </div>
         </div>
@@ -11913,10 +12871,11 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
     }
   }}>
             <span class="sf-property-view-quick-label">${label}</span>
-            ${open ? (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, true) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(error, {
+            ${open ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), true)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(open ? context.errors.get(key) : null, {
     missing: error === context.requiredErrorText,
-    size: context.size
+    size: context.size,
+    own: Boolean(context.controlErrors?.has(key))
   })}
             ${conflict ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             ${open && context.confirmation ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-confirm
@@ -11947,8 +12906,9 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
   const disabled = !context.configuring && Boolean(field.when) && context.fieldDisabled(field);
   if (!context.configuring && field.when) field = context.conditionedField(field);
   const key = String(field.key ?? ''); // A message the field's own control draws under itself (port 1.16.0: an
-  // incomplete masked string) is not drawn a second time here; it still
-  // counts among the errors beside Save, and still holds the save.
+  // incomplete masked string) is not drawn a second time here, but where the
+  // field is drawn anew (js/field-error.js); it still counts among the errors
+  // beside Save, and still holds the save.
 
   const error = context.controlErrors?.has(key) ? null : context.errors.get(key);
   const arrangementError = context.configuring ? context.entryError('field', key) : null;
@@ -11983,7 +12943,10 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                 ${field.rare ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-rare color-on-surface-variant">${context.rareText}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 ${field.inherited && !editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-inherited color-on-surface-variant">${context.inheritedText}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </div>
-            ${editing || context.configuring || field.readonly === true || !context.mayEdit || context.openAll ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, editing, {
+            ${editing || context.configuring || field.readonly === true || !context.mayEdit || context.openAll ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${editing // Other entries, another control: one kept would show what was half typed before.
+  ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), true, {
+    disabled
+  })) : (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), false, {
     disabled
   })}</div>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                         <button
@@ -12005,13 +12968,14 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
     context.component.editGroup(sectionKey, groupKey);
   }}
                         >
-                            ${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, editing)}
+                            ${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), editing)}
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(editing ? error : null, {
+            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {
     missing: error === context.requiredErrorText,
-    size: context.size
+    size: context.size,
+    own: Boolean(context.controlErrors?.has(key))
   })}
             ${!editing && error || arrangementError ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-error color-error" role="alert">${!editing && error || arrangementError}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>
@@ -12035,7 +12999,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
 // fence was right and the clever fix was wrong: this component does render a table,
 // so it fetches cl-view-table.
 //
-// One element per record and group (Larena, record card tabs): every section
+// One element per record (of its collection) and group (Larena, record card tabs): every section
 // draws its related group in this one template spot, so lit kept the element
 // and wrote only port-group on it -- «Сайты» went on listing the licences
 // through the port it was given for them, and «Показать все» opened them.
@@ -12043,7 +13007,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
 
 
 function renderRelatedList(context, group, groupKey) {
-  return (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(`${context.recordId || ''}:${groupKey}`, (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+  return (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(`${context.collection || ''}:${context.recordId || ''}:${groupKey}`, (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <sf-view
                 class="sf-property-view-related"
                 chrome=""
@@ -12120,13 +13084,20 @@ function renderAddField(context, groupKey) {
             ></sf-button-icon>
         </sf-dropdown>
     `;
+} // A field is drawn by its key, and one not shown keeps its place: a control kept for the place
+// held a half-typed date under the name of another, and one shown above took the focus.
+
+
+function byKey(all, shown, draw) {
+  return (all ?? []).map(field => shown.includes(field) ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(String(field.key ?? ''), draw(field)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing);
 }
 
 function renderGroup(context, section, group) {
   const groupKey = String(group.key ?? ''); // On a surface open all at once (edit, create) every group is open; a
-  // group the host keeps closed stays shown.
+  // group the host keeps closed stays shown. Arranged, it is read as any card
+  // is: there is no Save to what would be typed.
 
-  const editing = context.openAll && group.kind !== 'related' && group.editable !== false || context.editing?.group === groupKey && context.editing?.section === String(section.key ?? '');
+  const editing = context.openAll && !context.configuring && group.kind !== 'related' && group.editable !== false || context.editing?.group === groupKey && context.editing?.section === String(section.key ?? '');
   const fields = listed(context, group.fields);
   const configuring = context.configuring;
   const groupError = configuring ? context.entryError('group', groupKey) : null;
@@ -12161,7 +13132,7 @@ function renderGroup(context, section, group) {
   if (!editing && !configuring && group.kind !== 'related') {
     const readRows = waiting > 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${Array.from({
       length: waiting
-    }, (_, at) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-list-description-row sf-property-view-row" aria-hidden="true"><dt class="sf-list-description-label"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 w-2/3"></div></div></dt><dd class="sf-list-description-value"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div></dd></div>`)}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${fields.map(field => renderReadRow(context, field, String(section.key ?? ''), groupKey))}`;
+    }, (_, at) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-list-description-row sf-property-view-row" aria-hidden="true"><dt class="sf-list-description-label"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 w-2/3"></div></div></dt><dd class="sf-list-description-value"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div></dd></div>`)}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${byKey(group.fields, fields, field => renderReadRow(context, field, String(section.key ?? ''), groupKey))}`;
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
             <section class="sf-property-view-group sf-property-view-group--list" data-group=${groupKey} aria-busy=${reading ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>
                 ${titled || readEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-list-description-head sf-property-view-group-header">
@@ -12220,7 +13191,7 @@ function renderGroup(context, section, group) {
       }
 
       const at = context.component.fieldAt(event.detail?.key);
-      if (at) context.component.changeField(at.field, event.detail?.value);
+      if (at) context.component.changeField(forEntries(context, at.field), event.detail?.value);
     }}
                 ></sf-form>
                 ${context.switchAsk ? renderSwitchAsk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -12243,7 +13214,7 @@ function renderGroup(context, section, group) {
                                     tabindex="-1"
                             ></sf-button></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 </div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-                ${fields.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-list-description-part sf-property-view-group-fields" role="group" aria-label=${String(group.label ?? groupKey)}>${fields.map(field => renderEditRow(context, field))}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                ${fields.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-list-description-part sf-property-view-group-fields" role="group" aria-label=${String(group.label ?? groupKey)}>${byKey(group.fields, fields, field => renderEditRow(context, field))}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 ${renderGroupEditBar(context)}
             </section>`;
   }
@@ -12251,7 +13222,8 @@ function renderGroup(context, section, group) {
   const rows = waiting > 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${Array.from({
     length: waiting
   }, (_, at) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-skeleton sf-skeleton--animation-pulse" aria-hidden="true">
-            <div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div>`)}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${fields.map(field => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`;
+            <div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div>`)}` // Arranged, nothing is typed, and the sortable moves the rows.
+  : configuring ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${fields.map(field => renderField(context, field, editing, String(section.key ?? ''), groupKey))}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${byKey(group.fields, fields, field => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <section class="sf-property-view-group ${groupSurface(context)} flex flex-col gap-2 ${editing ? 'sf-property-view-group--editing' : ''} ${group.kind === 'related' && !editing && !configuring ? 'sf-property-view-group--related' : ''}"
                  data-group=${groupKey}
@@ -12646,6 +13618,7 @@ function renderReasonField(context) {
   if (!context.reasonShown) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing; // The wrapper takes the full row: the Framework draws the field's host as display:contents.
 
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-reason"><sf-input-textarea
+            ?inert=${context.recordOnItsWay}
             data-reason="edit"
             size=${context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             name="reason"
@@ -12678,17 +13651,35 @@ function renderReasonButton(context) {
             data-action="reason"
             @click=${() => context.component.openReason()}
     ></sf-button></span>`;
+} // The line of a question over unsaved entries: its words and the cross at the
+// end, the SIMAI Framework's close as the panel's head draws it. To stay is Esc
+// or the cross (C464), never a third answer: a phone has no Esc. Named by the
+// word itself, not by the page's close-label, which names the card's close.
+
+
+function renderAskLine(context, question, action, stay) {
+  return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
+        <div class="sf-property-view-switch-line">
+            <p class="sf-property-view-switch-question" aria-hidden="true">${question}</p>
+            <sf-button-close
+                    size="1/2"
+                    aria-label=${context.word('closeLabel')}
+                    data-action=${action}
+                    @click=${stay}
+            ></sf-button-close>
+        </div>
+    `;
 } // «Изменить» of another group over unsaved entries: the edited group asks in
 // place of its bar, where its Save stood. Owner decision C462 (2026-12-08,
 // with its detail in C464): «Сохранить изменения?» without the block's name
 // and two answers only, never a third -- «Сохранить» saves and «Отмена»
-// drops the entries, and both go on to the group asked for; Esc stays where
-// it is. It replaces the three answers of view round 32, item 4. The look of
+// drops the entries, and both go on to the group asked for; Esc and the
+// cross stay where it is. It replaces the three answers of view round 32, item 4. The look of
 // the card's inline question (sf-confirm appearance="inline", C166): a
 // quiet plate, the question, the answers at the start; sf-confirm's own
 // decline stays put, so the two are drawn here with the Framework's
 // buttons. The focus comes to Save when it is asked and goes back to the
-// pressed «Изменить» on Esc.
+// pressed «Изменить» on Esc and the cross.
 
 
 function renderSwitchAsk(context) {
@@ -12701,7 +13692,7 @@ function renderSwitchAsk(context) {
     event.stopPropagation();
     context.component.answerSwitch('cancel');
   }}>
-            <p class="sf-property-view-switch-question" aria-hidden="true">${context.switchQuestion}</p>
+            ${renderAskLine(context, context.switchQuestion, 'switch-stay', () => context.component.answerSwitch('cancel'))}
             <div class="sf-property-view-switch-actions">
                 <sf-button
                         appearance="default"
@@ -12770,6 +13761,7 @@ function renderOpenAllBar(context) {
                     text=${creating ? context.createText : context.saveText}
                     data-action=${creating ? 'create' : 'save'}
                     ?loading=${context.saving}
+                    ?inert=${context.recordOnItsWay}
                     @click=${() => context.component.saveAll()}
             ></sf-button>
             <sf-button
@@ -12789,7 +13781,7 @@ function renderOpenAllBar(context) {
 // (C159 (6)), in the foot. Owner decision C462 (2026-12-08, detail in C464):
 // the same two answers as everywhere in the family, no block name and never
 // a third -- «Сохранить» saves and then closes (or steps), «Отмена» drops
-// the entries and closes (or steps); Esc stays. Drawn as the switch's
+// the entries and closes (or steps); Esc and the cross stay. Drawn as the switch's
 // question, with the Framework's buttons, the look of sf-confirm inline.
 
 
@@ -12804,7 +13796,7 @@ function renderLeaveAsk(context) {
     event.stopPropagation();
     context.component.answerLeave('stay');
   }}>
-                <p class="sf-property-view-switch-question" aria-hidden="true">${question}</p>
+                ${renderAskLine(context, question, 'leave-stay', () => context.component.answerLeave('stay'))}
                 <div class="sf-property-view-switch-actions">
                     <sf-button
                             appearance="default"
@@ -12831,15 +13823,17 @@ function renderLeaveAsk(context) {
 function renderActions(context, {
   panel = false
 } = {}) {
-  if (context.leaveAsk) return renderLeaveAsk(context); // A surface placed to show the object has no footer of its own (owner,
+  if (context.leaveAsk) return renderLeaveAsk(context);
+  if (context.switchAtFoot) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${renderReasonField(context)}${renderSwitchAsk(context)}`; // A surface placed to show the object has no footer of its own (owner,
   // 2026-10-14): a reader sees values, not controls that would refuse.
 
-  if (context.mode === 'view') return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  if (context.openAll) return renderOpenAllBar(context); // While the view is arranged the foot carries that mode's controls instead:
-  // saving a record and arranging the view it is read in are two modes, and a
+  if (context.mode === 'view') return lit__WEBPACK_IMPORTED_MODULE_0__.nothing; // While the view is arranged the foot carries that mode's controls instead,
+  // on a surface open all at once too: it had no way out of the mode. Saving
+  // a record and arranging the view it is read in are two modes, and a
   // bar holding both would offer a save for something nobody was editing.
 
   if (context.configuring) return renderConfigureBar(context);
+  if (context.openAll) return renderOpenAllBar(context);
   if (context.editing && context.confirmation && context.formEdit) return renderConfirmation(context); // A panel's foot holds the host's own actions, slotted as `footer`.
   // Deleting is a row of the head's «⋯» (C289 (3), C180 (2)): a foot stands
   // for two actions or more, never for one delete.
@@ -12956,10 +13950,10 @@ function renderUnplaced(context) {
 
 function renderMenuControl(context) {
   const items = context.panelMenuItems;
-  const host = context.hasHostSlot('menu') ? context.hostSlot('menu') : null; // The views are chosen from this menu too, so more than one of them is a
-  // reason for it to stand even with nothing else in it.
+  const host = context.hasHostSlot('menu') ? context.hostSlot('menu') : null; // «Вид: …» is a row of this menu for a person who arranges the view (others
+  // choose above the fields, C311 (5)): without it «⋯» opened nothing.
 
-  const views = !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
+  const views = context.canConfigureView && !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
   const record = (context.recordMenuItems?.length ?? 0) > 0 || context.canDeleteRecord;
   if (!items.length && !host && !views && !record && !context.menuOnTheWay) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing; // Always the menu, never the one item drawn in its place. The place is the
   // panel's own: what belongs in it depends on the task, and a consumer that
@@ -12978,6 +13972,7 @@ function renderMenuControl(context) {
                 scheme="on-surface"
                 size=${context.panel ? '1/2' : context.controlSize ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 icon="more_horiz"
+                ?inert=${context.recordOnItsWay}
                 data-action="menu"
                 ?loading=${context.deleting}
                 aria-haspopup="menu"
@@ -13102,6 +14097,7 @@ function renderPanelHead(context) {
                         icon="star"
                         pressed=${context.favourite ? 'true' : 'false'}
                         data-action="favourite"
+                        ?inert=${context.recordOnItsWay}
                         aria-label=${context.favouriteLabel}
                         title=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
@@ -13112,6 +14108,7 @@ function renderPanelHead(context) {
                         icon="star"
                         ?filled=${context.favourite}
                         data-action="favourite"
+                        ?inert=${context.recordOnItsWay}
                         aria-pressed=${context.favourite ? 'true' : 'false'}
                         aria-label=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
@@ -13576,6 +14573,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         ${lineTabsDrawn(context, sections) ? renderSectionTabs(context, sections) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
+             ?inert=${context.entriesWait}
              @pointerdown=${event => context.component.sectionSwipeStart(event)}
              data-section-swipe=${context.sectionsLayout === 'phone' ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}
@@ -13869,7 +14867,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.47.1","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string","cause":{"type":"string","optional":true}},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.47.32","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string","cause":{"type":"string","optional":true}},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 

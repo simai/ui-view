@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.6.0",
+  "version": "1.6.4",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -205,12 +205,7 @@
               "records": {
                 "type": "array"
               },
-              "cursor": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
+              "cursor": {},
               "total": {
                 "type": "number"
               }
@@ -281,12 +276,7 @@
             "type": "string"
           },
           "before": {},
-          "revision": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
+          "revision": {},
           "how": {
             "type": "string"
           }
@@ -339,12 +329,7 @@
           "lane": {
             "type": "string"
           },
-          "cursor": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
+          "cursor": {},
           "offset": {
             "type": "number"
           }
@@ -518,8 +503,8 @@
       "version": 2
     },
     "runtime_pair": {
-      "ui_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad",
-      "ui_smart_revision": "62b1d9b6dc8d390837b7daa7c28a4543297521ad"
+      "ui_revision": "0000000000000000000000000000000000000000",
+      "ui_smart_revision": "0000000000000000000000000000000000000000"
     },
     "aliases": [],
     "deprecations": [],
@@ -658,6 +643,34 @@
         "changes": [
           "index.js emptyContext and the event refresh, js/templates/default.js renderBrick, the sheet's __state row, relation empty-state (lazy). Contract test and probe view-refusal-drops-records (new)."
         ]
+      },
+      {
+        "from": "1.6.0",
+        "to": "1.6.1",
+        "changes": [
+          "index.js _leaveList. Contract test view-another-list."
+        ]
+      },
+      {
+        "from": "1.6.1",
+        "to": "1.6.2",
+        "changes": [
+          "Another list: a card held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList, _onCheck, _onSortableMove. Nothing to change in a page."
+        ]
+      },
+      {
+        "from": "1.6.2",
+        "to": "1.6.3",
+        "changes": [
+          "A card taken while the new list loads moves nowhere. index.js _leaveList, _onDragState. Nothing to change in a page."
+        ]
+      },
+      {
+        "from": "1.6.3",
+        "to": "1.6.4",
+        "changes": [
+          "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page."
+        ]
       }
     ]
   },
@@ -667,7 +680,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "febf9d7b8cf1f939aec52b218208ab75d690e08fc8cf2d552adf2af3cc62eebd"
+        "sha256": "917955c5d30e123345987e23b5202344fd5b362cc6ef33a38ec19f0d02225c09"
       },
       {
         "path": "src/smart/view-board/js/board.js",

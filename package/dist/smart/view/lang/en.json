@@ -138,6 +138,7 @@
     "move-title": "Move «{label}»",
     "notice-action-not-allowed": "That action is not available for the chosen record.",
     "notice-capability-not-provided": "The host does not support that action.",
+    "notice-columns-not-saved": "The columns were not saved.",
     "notice-confirm-required": "The action has to be confirmed first.",
     "notice-conflict": "The data changed. Read the view again and repeat the action.",
     "notice-failed": "The action was not carried out.",

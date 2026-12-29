@@ -793,6 +793,10 @@ SF.RuleLoader.registerPackage("view", {
         },
         {
           "lazy": true,
+          "name": "cl-drawer"
+        },
+        {
+          "lazy": true,
           "name": "cl-sortable"
         },
         {

@@ -12589,6 +12589,42 @@ function warnOfAnswer(intent, answer, source) {
 
 /***/ },
 
+/***/ "650f46ede6f0"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   keyWord: () => (/* binding */ keyWord),
+/* harmony export */   nameControls: () => (/* binding */ nameControls)
+/* harmony export */ });
+// SIMAI View package core (package.json simai.core, ui-builder libs/packageCore.js):
+// built once as smart/view-common and taken by the other View bundles as
+// SF.runtimeModule("view/control-id", 1) instead of a copy in each bundle.
+// An id of its own for every control of a window, a sheet or a card's field.
+//
+// The Framework numbers a control without an id by its place on the page as it
+// is drawn, and its label points at that number. A sheet is drawn before the
+// table and then moves to the end of the page, and rows arrive at any time: two
+// controls took one number, and a press on the words «Состояние» in the filter
+// sheet ticked the first such box of the page, «выбрать все строки».
+//
+// A box of a row is named by the row's key (keyWord). For the rest the id is the
+// instance's name, the window's key and a number that is never
+// given twice. Not the option's own key: lit keeps an element for another option
+// of the same list, and what the Framework wrote inside keeps the first id.
+const NUMBERED = ["checkbox", "radio", "switch", "input-choice", "input-date", "dropdown", "segmented", "slider-range", "tabs"].map(name => `sf-${name}:not([id])`).join();
+let given = 0;
+/** Names the controls under `root` that have no id. Called as they are drawn, before they draw themselves. */
+
+function nameControls(root, instance, key) {
+  for (const control of root?.querySelectorAll?.(NUMBERED) ?? []) control.id = `${instance}--${key}--${given += 1}`;
+}
+/** A key as a word of an id. The Framework turns every run of other signs into one «-», so they are spelled out. */
+
+const keyWord = key => String(key).replace(/[^a-z0-9]/giu, sign => `_${sign.codePointAt(0).toString(16)}_`);
+
+/***/ },
+
 /***/ "0cd8094b1ad3"
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
@@ -12885,20 +12921,21 @@ class FieldAsking {
 __webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _answer_warning_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("f86f4f3fe6ad");
-/* harmony import */ var _density_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("0cd8094b1ad3");
-/* harmony import */ var _field_decimal_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("8c9da4143364");
-/* harmony import */ var _field_html_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("19b06d08b3b4");
-/* harmony import */ var _field_renderers_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("bb89c8c80ed7");
-/* harmony import */ var _field_validity_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("bbf8881e0b23");
-/* harmony import */ var _lit_directives_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("3a6f8a4d52c2");
-/* harmony import */ var _manifest_actions_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("aa2b9d5e1b2d");
-/* harmony import */ var _markup_table_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("3e17b0209d62");
-/* harmony import */ var _menu_open_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("33fdf5974e1b");
-/* harmony import */ var _option_badge_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("65c64e2e5964");
-/* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("43d0a1c2a69a");
-/* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("9c730c77f65d");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_decimal_js__WEBPACK_IMPORTED_MODULE_2__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_4__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_6__]);
-([_field_decimal_js__WEBPACK_IMPORTED_MODULE_2__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_4__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_6__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _control_id_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("650f46ede6f0");
+/* harmony import */ var _density_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("0cd8094b1ad3");
+/* harmony import */ var _field_decimal_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("8c9da4143364");
+/* harmony import */ var _field_html_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("19b06d08b3b4");
+/* harmony import */ var _field_renderers_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("bb89c8c80ed7");
+/* harmony import */ var _field_validity_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("bbf8881e0b23");
+/* harmony import */ var _lit_directives_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("3a6f8a4d52c2");
+/* harmony import */ var _manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("aa2b9d5e1b2d");
+/* harmony import */ var _markup_table_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("3e17b0209d62");
+/* harmony import */ var _menu_open_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("33fdf5974e1b");
+/* harmony import */ var _option_badge_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("65c64e2e5964");
+/* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("43d0a1c2a69a");
+/* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("9c730c77f65d");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_decimal_js__WEBPACK_IMPORTED_MODULE_3__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_5__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_7__]);
+([_field_decimal_js__WEBPACK_IMPORTED_MODULE_3__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_5__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_7__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 // Package view: its shared core, smart/view-common, built once.
 // Registers its modules with the page's runtime; the package's components
 // ask for them as SF.runtimeModule("view/<module>", 1).
@@ -12916,20 +12953,22 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_fie
 
 
 
+
 const modules = {
   "answer-warning": _answer_warning_js__WEBPACK_IMPORTED_MODULE_0__,
-  "density": _density_js__WEBPACK_IMPORTED_MODULE_1__,
-  "field-decimal": _field_decimal_js__WEBPACK_IMPORTED_MODULE_2__,
-  "field-html": _field_html_js__WEBPACK_IMPORTED_MODULE_3__,
-  "field-renderers": _field_renderers_js__WEBPACK_IMPORTED_MODULE_4__,
-  "field-validity": _field_validity_js__WEBPACK_IMPORTED_MODULE_5__,
-  "lit-directives": _lit_directives_js__WEBPACK_IMPORTED_MODULE_6__,
-  "manifest-actions": _manifest_actions_js__WEBPACK_IMPORTED_MODULE_7__,
-  "markup-table": _markup_table_js__WEBPACK_IMPORTED_MODULE_8__,
-  "menu-open": _menu_open_js__WEBPACK_IMPORTED_MODULE_9__,
-  "option-badge": _option_badge_js__WEBPACK_IMPORTED_MODULE_10__,
-  "preferences": _preferences_js__WEBPACK_IMPORTED_MODULE_11__,
-  "table-words": _table_words_js__WEBPACK_IMPORTED_MODULE_12__
+  "control-id": _control_id_js__WEBPACK_IMPORTED_MODULE_1__,
+  "density": _density_js__WEBPACK_IMPORTED_MODULE_2__,
+  "field-decimal": _field_decimal_js__WEBPACK_IMPORTED_MODULE_3__,
+  "field-html": _field_html_js__WEBPACK_IMPORTED_MODULE_4__,
+  "field-renderers": _field_renderers_js__WEBPACK_IMPORTED_MODULE_5__,
+  "field-validity": _field_validity_js__WEBPACK_IMPORTED_MODULE_6__,
+  "lit-directives": _lit_directives_js__WEBPACK_IMPORTED_MODULE_7__,
+  "manifest-actions": _manifest_actions_js__WEBPACK_IMPORTED_MODULE_8__,
+  "markup-table": _markup_table_js__WEBPACK_IMPORTED_MODULE_9__,
+  "menu-open": _menu_open_js__WEBPACK_IMPORTED_MODULE_10__,
+  "option-badge": _option_badge_js__WEBPACK_IMPORTED_MODULE_11__,
+  "preferences": _preferences_js__WEBPACK_IMPORTED_MODULE_12__,
+  "table-words": _table_words_js__WEBPACK_IMPORTED_MODULE_13__
 };
 
 function register() {
@@ -12957,15 +12996,20 @@ __webpack_async_result__();
 __webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   guard: () => (/* reexport safe */ lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__.guard),
-/* harmony export */   keyed: () => (/* reexport safe */ lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__.keyed)
+/* harmony export */   guard: () => (/* reexport safe */ lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_3__.guard),
+/* harmony export */   keyed: () => (/* reexport safe */ lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_4__.keyed),
+/* harmony export */   ownIds: () => (/* binding */ ownIds)
 /* harmony export */ });
-/* harmony import */ var lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("fc5ce1a4b1d8");
-/* harmony import */ var lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("9d9903b87148");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__]);
-var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
-lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_async_dependencies_result__[0];
-/* harmony import */ var lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("0816a19adc72");
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("2a080a730149");
+/* harmony import */ var _control_id_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("650f46ede6f0");
+/* harmony import */ var lit_directives_guard_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("fc5ce1a4b1d8");
+/* harmony import */ var lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("9d9903b87148");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit_directive_js__WEBPACK_IMPORTED_MODULE_0__, lit__WEBPACK_IMPORTED_MODULE_1__, lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_4__]);
+([lit_directive_js__WEBPACK_IMPORTED_MODULE_0__, lit__WEBPACK_IMPORTED_MODULE_1__, lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var lit_directive_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit_directive_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_4__);
 // SIMAI View package core (package.json simai.core, ui-builder libs/packageCore.js):
 // built once as smart/view-common and taken by the other View bundles as
 // SF.runtimeModule("view/lit-directives", 1) instead of a copy in each bundle.
@@ -12974,6 +13018,22 @@ lit_directives_keyed_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_async_dependenc
 // a bundle that imported a directive itself carried a second copy of that core.
 
 
+
+
+
+/** Ids of their own for the controls of a template's content (control-id.js): `${content}${ownIds(instance, key)}`. */
+
+const ownIds = (0,lit_directive_js__WEBPACK_IMPORTED_MODULE_0__.directive)(class extends lit_directive_js__WEBPACK_IMPORTED_MODULE_0__.Directive {
+  render() {
+    return lit__WEBPACK_IMPORTED_MODULE_1__.nothing;
+  }
+
+  update(part, [instance, key]) {
+    (0,_control_id_js__WEBPACK_IMPORTED_MODULE_2__.nameControls)(part.startNode?.parentNode, instance, key);
+    return lit__WEBPACK_IMPORTED_MODULE_1__.nothing;
+  }
+
+});
 __webpack_async_result__();
 } catch(e) { __webpack_async_result__(e); } });
 

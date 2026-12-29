@@ -2,8 +2,120 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.8",
+  "version": "1.46.24",
   "x-history": [
+    {
+      "version": "1.46.24",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.23",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A condition typed in the table's own filter window and not applied does not come back after the window is closed by a press outside or Escape. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.22",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "«Filter» of a list without the view's own head opened nothing on a phone (since 1.46.14): it waited for sf-drawer to say it has rendered, which sf-drawer never does. The sheet opens; where no sf-drawer comes, the window at the button does. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.21",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "Another list in sf-view: a condition typed in the filter's window and not applied, and a search waiting for its pause, were kept for the new list. They go with the list they were typed for. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.20",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list whose host declares column widths.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.19",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list in the same view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.18",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list in the same view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.17",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.16",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "In sf-view, a list turned into another one closes the menu of its records, and a choice made late does nothing; the marks go.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.15",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "«Сбросить» in «Фильтр» resets the filter and leaves the person's columns alone. Before this version it wiped them: which columns were hidden, their order, widths and pins, in the browser and, where the host keeps them, on the host. It unticks the fields, or ticks those of the open saved view, and «Применить» takes the conditions off, as in the list with head=\"list\"; on the tab of the saved views it drops what was not applied. In the window of one field it takes the condition off and closes. A field unticked in «Фильтр» takes its condition along; the condition went on without a field to show it. Another saved view chosen in the same window opens with all its own fields and conditions, and a field the window does not list keeps its condition. After «Сбросить фильтры» in an empty list, or «Очистить» at the fields, a filter set from the window works, and no saved view is taken for the open one; it was lost until a view was chosen or the page loaded anew.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.46.14",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list on a phone without head=\"list\" on its sf-view opens «Фильтр», and the window of one field, as the bottom sheet the head opens: a heading, the close, the buttons at the foot; it was a window over the whole screen with no heading, its close under it. A list drawn wide by layout=\"list\" opens the window at its button, as a table does. A table is as it was at every width. In a table cell the first of several values, when it alone is wider than its cell, ends in an ellipsis; it was cut at both ends. What does not fit folds into «+N» as before, with two layouts of the page and not one for each value folded. In a view renamed in its row of the filter window the two buttons have names, «Отмена: …» and «Сохранить: …» with the view's own; a screen reader heard neither.",
+      "evidence": "control/evidence/2026-12-28-view-larena-1228/README.md"
+    },
+    {
+      "version": "1.46.13",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Words only. The reference says what applyQueryResult answers: {outcome: applied}, or {outcome: refused, reason: stale} with nothing changed; it said a boolean, which the method no longer gives. A host that reads the answer as true or false takes a refusal for an applied answer: read outcome.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.46.12",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. Where the person kept a width for every column shown and together they are narrower than the table, the last data column takes the room that is left; its kept width is not written over and is the least it has. The other columns stand exactly on theirs. The room was shared by all of them, so a drag of one edge moved the columns beside it (150 px kept and drawn at 252), and an edge did not stay where it was let go. The last column dragged itself, where a host's column of actions stands after it, gives the room to the one before it; that is remembered while the page is open. A last column with maxWidth is passed over. Widths the host declared, or kept in other units than pixels, are laid out as before.",
+      "evidence": "control/evidence/2026-12-27-view-resize-spare-room/README.md"
+    },
+    {
+      "version": "1.46.11",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. The widths a person kept are drawn the same on every opening of the page. Where every column has one, the table's spare room, shared between all the columns, was counted into the system ones, so the least width of the table, and every column with it, came out by what came first: the rows, the host's column_settings or the font. The columns are written again whenever the kept widths change, also when their sum does not. A list that gets narrower (the window, a panel docked beside it) is fitted to its new room and does not scroll sideways for nothing. The focus is not lost to the page where a head or a cell was drawn anew under its own open menu, the window of the columns or the cell's editor: it goes to the head or the row that stands there now.",
+      "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
+    },
+    {
+      "version": "1.46.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. A column of several values (badges, tags) that was narrow once -- a window or a docked panel made it fold values into «+N» -- gets its width back with the room: its content is measured with all its values, not with those still shown. A value wider than the room left in its cell is folded whole, as before.",
+      "evidence": "control/evidence/2026-12-27-view-badges-fold/README.md"
+    },
+    {
+      "version": "1.46.9",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. In an sf-view given another port (port-owner, port-record, port-group) whose host names no columns, the table reads and writes columnSettings and widths under preferences-key again; it had stopped for good after the first list whose host kept them, so a change was kept nowhere. A column widened by its edge, or fitted to its content, keeps whole pixels rounded up: the columns nobody touched were kept up to half a pixel narrower than they were, and a name went onto two lines. Then the last data column nobody sized keeps no width: it gives its spare room to the one that grows, so the table does not scroll sideways while there is any, and settings.save_personal and the browser's record carry no width for it. Widths kept before are drawn as they were, the last column's too. The menu of a column's head opens through SF.menu.open, the page's one menu of actions, so it stays beside the head on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet (C495); at a right click it is the table's own menu at the point, as before. A head drawn anew while its menu is open gets the choice and the focus.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
     {
       "version": "1.46.8",
       "kind": "patch",
@@ -1179,10 +1291,7 @@
         },
         "rows": "list"
       },
-      "summary": "Apply rows answering the newest pending context query. Returns false and changes nothing for a stale, repeated or unknown sequence.",
-      "x-returns": {
-        "type": "boolean"
-      }
+      "summary": "Apply rows answering the newest pending context query and answer {outcome: applied}. For a stale, repeated or unknown sequence, or rows that are no list, nothing changes and the answer is {outcome: refused, reason: stale}."
     },
     "clear-selection": {
       "summary": "Clear the explicit selection of this instance; emits the selection port once when it changes."
@@ -1421,6 +1530,13 @@
     {
       "name": "cl-menu-context",
       "lazy": true
+    },
+    {
+      "name": "cl-drawer",
+      "lazy": true,
+      "$comment": [
+        "The filter windows of a list on a phone are the bottom sheet, as the list head's are (Larena, 2026-12-28)."
+      ]
     },
     {
       "name": "cl-sortable",
@@ -3643,6 +3759,118 @@
           "to": "1.46.8",
           "changes": [
             "index.js _takeHostColumns; the browser's columnSettings and widths are left alone after it. Contract test and probe view-columns-per-view."
+          ]
+        },
+        {
+          "from": "1.46.8",
+          "to": "1.46.9",
+          "changes": [
+            "index.js _releaseHostColumns, called by sf-view; freezeColumnsWidthForResize, widthBesideResized, heldSpareRoomKey, spareRoomColumnKey, readFittedWidths, measureContentWidths, fitColumnToContent. Contract tests view-columns-per-view and table-resize-keeps-widths, probes view-another-port-columns and table-resize-keeps-widths."
+          ]
+        },
+        {
+          "from": "1.46.9",
+          "to": "1.46.10",
+          "changes": [
+            "js/templates/default.css: while the table is measured (sf-table-measuring) the folded values stand in their line and «+N» is out of it. Contract test and probe table-values-fold."
+          ]
+        },
+        {
+          "from": "1.46.10",
+          "to": "1.46.11",
+          "changes": [
+            "index.js measureContentWidths reads the system columns without the share of the spare room they are drawn with, and says changed when the person's widths, the column of the spare room or the room itself do; readFittedWidths counts the system columns as measured. Contract test and probe table-first-width. returnToHead, returnToRow and closeContextMenu give the focus a frame later, by returnFocus, to what stands now. Contract test view-menus-beside, probe view-menus-beside."
+          ]
+        },
+        {
+          "from": "1.46.11",
+          "to": "1.46.12",
+          "changes": [
+            "index.js spareRoomColumnKey, keptRoomColumnKey, passedOver, passSpareRoom, freezeColumnsWidthForResize, spareRoomContent, widthBesideResized, applyColumnWidths; js/templates/default.js columnStyle. Contract test and probe table-spare-room."
+          ]
+        },
+        {
+          "from": "1.46.12",
+          "to": "1.46.13",
+          "changes": [
+            "component.json apply-query-result: the summary, and no x-returns; docs/docs.md. Words only, index.js is as it was. Contract test composition-routing-table."
+          ]
+        },
+        {
+          "from": "1.46.13",
+          "to": "1.46.14",
+          "changes": [
+            "index.js: renderFilterSheet and drawFilterSheet, sf-drawer placement=\"bottom\" in place of .sf-table-context-layer[data-sf-sheet] and .sf-table-sheet-close, for a list below list-below only. fitCellValues reads every width at once. default.css: .sf-table-cell-values[data-sf-first-cut]. aria-label on the two buttons of a rename (cellEditCancel, cellEditApply). Contract tests table-filter-sheet, table-values-cut; browser probes table-filter-sheet, table-values-fold."
+          ]
+        },
+        {
+          "from": "1.46.14",
+          "to": "1.46.15",
+          "changes": [
+            "index.js: resetFilterDraft and resetFilterValue at the two buttons in place of requestColumnSettingsReset; that method stays for a page that calls it. getMergedFilterDraftData drops the value of a field switched off in the open view, selectTempFilterTemplate leaves the draft's fields and conditions behind for another view, filterWindowFields lists the window's fields, «Применить» of the filter window says filter-change where a condition went. filter.unnamed holds the conditions while no saved view is chosen. Contract tests table-filter-reset and view-filter-reset, browser probe table-filter-reset."
+          ]
+        },
+        {
+          "from": "1.46.15",
+          "to": "1.46.16",
+          "changes": [
+            "index.js _leaveList. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.46.16",
+          "to": "1.46.17",
+          "changes": [
+            "Another list closes the table's own windows (a filter saved under a name, the filter, the columns) and lets go of a row being dragged. index.js _leaveList. Nothing to change in a page."
+          ]
+        },
+        {
+          "from": "1.46.17",
+          "to": "1.46.18",
+          "changes": [
+            "The rows of the list left are inert while the new one loads, and what was opened over them closes with its first answer. index.js _leaveList, js/templates/default.js. Nothing to change in a page."
+          ]
+        },
+        {
+          "from": "1.46.18",
+          "to": "1.46.19",
+          "changes": [
+            "The table asks the view whether its rows are of the list before instead of keeping its own copy. index.js _leaveList. Nothing to change in a page."
+          ]
+        },
+        {
+          "from": "1.46.19",
+          "to": "1.46.20",
+          "changes": [
+            "The table's least width counts a declared width at what it is drawn at: px, rem and em; in px what it holds above its content is still given back first. The fitting counts rem and em the same way. Columns beside a narrow declared one stand on their own widths again, a long text at its cap. index.js givenWidth, leastDrawnWidth, measureContentWidths, readFittedWidths. Nothing to change in a page. Contract test table-first-width."
+          ]
+        },
+        {
+          "from": "1.46.20",
+          "to": "1.46.21",
+          "changes": [
+            "index.js _leaveList, _leaveSearch. No new text keys. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.46.21",
+          "to": "1.46.22",
+          "changes": [
+            "index.js openFilterSheet, renderContextMenu, closeContextMenu. No new text keys. Contract test table-filter-sheet; probe table-filter-sheet."
+          ]
+        },
+        {
+          "from": "1.46.22",
+          "to": "1.46.23",
+          "changes": [
+            "index.js closeContextMenu, disconnectedCallback. No new text keys. Contract test table-window-last-change."
+          ]
+        },
+        {
+          "from": "1.46.23",
+          "to": "1.46.24",
+          "changes": [
+            "The controls of the filter windows have ids of their own. The Framework numbers a control by its place on the page, so a box of the sheet shared the id of the box that marks all rows, and a press on a field's words marked the rows. The boxes of the rows are named by their rows."
           ]
         }
       ]

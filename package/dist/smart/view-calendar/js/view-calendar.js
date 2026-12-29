@@ -1165,12 +1165,35 @@ class SfViewCalendar extends CalendarElement {
     this._focus = day;
     this.requestComponentUpdate("picked");
     if (!quiet) this._say(`${this.cap(this.dayName(day))}: ${this.eventsCount(this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.onDay)(event, day)).length)}`);
+  } // The list becomes another one (sf-view): the open menu was of its records.
+
+
+  _leaveList() {
+    this._listTurns = (this._listTurns ?? 0) + 1;
+    if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({
+      reason: "api",
+      restoreFocus: false
+    });
+    this._pick = null; // A record held is of the list before, and so is a move not answered yet.
+
+    this._endDrag();
+
+    this._endRowHold();
+
+    this._pending.clear();
+
+    this.clearSelection();
   }
 
   _menu(options) {
     const menu = globalThis.SF?.menu;
     if (typeof menu?.open !== "function") return Promise.resolve(null);
-    return Promise.resolve(menu.open(options)).catch(() => null);
+    const turn = this._listTurns;
+    this._menuTurn = turn ?? 0;
+    return Promise.resolve(menu.open(options)).catch(() => null).then(answer => {
+      this._menuTurn = null;
+      return turn === this._listTurns ? answer : null;
+    });
   }
 
   _found(id) {
@@ -1629,11 +1652,13 @@ class SfViewCalendar extends CalendarElement {
 
       this._say(this._movedText(key, move));
     } else {
-      this._write(key, move.before);
+      this._write(key, move.before); // The person said no to the host's own question: the event goes back,
+      // and it is said as a drag let go of, not as a refusal.
 
+
+      const cancelled = (result.code || result.reason) === "cancelled" && !result.message;
       const reason = this.refusalText(result.message || result.reason || "", result.code ?? result.reason ?? "");
-
-      this._refuse(this.word("not-moved-text", {
+      if (cancelled) this._say(this.word("drop-cancelled-text"));else this._refuse(this.word("not-moved-text", {
         title: move.title,
         reason
       }));
@@ -3294,7 +3319,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "64dcad8f4d7f"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-calendar","tag":"sf-view-calendar","version":"1.4.0","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"mode":{"type":"enum","values":["month","week","day","list"],"optional":true},"date":{"type":"string","default":""},"time-zone":{"type":"string","default":""},"week-start":{"type":"number","optional":true,"integer":true,"min":0,"max":7},"locale":{"type":"string","default":""},"now":{"type":"string","default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"truncated":{"type":"boolean","default":false},"undated-total":{"type":"number","optional":true,"integer":true,"min":0},"undated-open":{"type":"boolean","default":false},"records":{"type":"list","default":[]},"undated":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"timeZone":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"rules":{"type":"list","default":[]},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","patch":"object","from":"object","revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"date":"string","time":{"type":"string","optional":true},"field":"string"},"own-verb":true},"range":{"carries":{"from":"string","to":"string","mode":"string","window":"object","context":"object"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"mode":"string","undated_open":"boolean"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"set-mode":{"with":{"mode":"string"}},"go-to":{"with":{"day":"string"}},"focus-record":{"with":{"id":"id"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-calendar-gap":{"type":"length","state":"default"},"--sf-view-calendar-line":{"type":"color","state":"default"},"--sf-view-calendar-day-background":{"type":"color","state":"default"},"--sf-view-calendar-out-background":{"type":"color","state":"default"},"--sf-view-calendar-refused-opacity":{"type":"number","state":"default"},"--sf-view-calendar-hour":{"type":"length","state":"default"},"--sf-view-calendar-per-day":{"type":"number","state":"default"},"--sf-view-calendar-undated-width":{"type":"length","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-calendar","tag":"sf-view-calendar","version":"1.4.3","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"mode":{"type":"enum","values":["month","week","day","list"],"optional":true},"date":{"type":"string","default":""},"time-zone":{"type":"string","default":""},"week-start":{"type":"number","optional":true,"integer":true,"min":0,"max":7},"locale":{"type":"string","default":""},"now":{"type":"string","default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"truncated":{"type":"boolean","default":false},"undated-total":{"type":"number","optional":true,"integer":true,"min":0},"undated-open":{"type":"boolean","default":false},"records":{"type":"list","default":[]},"undated":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"timeZone":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"rules":{"type":"list","default":[]},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","patch":"object","from":"object","revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"date":"string","time":{"type":"string","optional":true},"field":"string"},"own-verb":true},"range":{"carries":{"from":"string","to":"string","mode":"string","window":"object","context":"object"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"mode":"string","undated_open":"boolean"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"set-mode":{"with":{"mode":"string"}},"go-to":{"with":{"day":"string"}},"focus-record":{"with":{"id":"id"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-calendar-gap":{"type":"length","state":"default"},"--sf-view-calendar-line":{"type":"color","state":"default"},"--sf-view-calendar-day-background":{"type":"color","state":"default"},"--sf-view-calendar-out-background":{"type":"color","state":"default"},"--sf-view-calendar-refused-opacity":{"type":"number","state":"default"},"--sf-view-calendar-hour":{"type":"length","state":"default"},"--sf-view-calendar-per-day":{"type":"number","state":"default"},"--sf-view-calendar-undated-width":{"type":"length","state":"default"}}}');
 
 /***/ },
 
