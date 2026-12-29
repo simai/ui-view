@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.36",
+  "version": "1.47.37",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -2610,6 +2610,13 @@
         "changes": [
           "The answer to a save leaves the field a person types in as it is: the focus is not taken and given back, so a number with steppers does not select its text and the next digit is added to it (12, not 2). A refusal does not move the focus out of a field typed in since the save was sent."
         ]
+      },
+      {
+        "from": "1.47.36",
+        "to": "1.47.37",
+        "changes": [
+          "A host that reads by group (group-load): a text typed while the group is read again after a conflict stays in its field, with its mistake said once it is left. It was replaced by the value read, without a word."
+        ]
       }
     ]
   },
@@ -2619,7 +2626,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "ae9278f175acd408e9d2ec0050ee18c30210eabc14cfbc555192cb13f71df72b"
+        "sha256": "c4066828729136e42502795362f25a88ee5cf531319ea9163b318788aa6d747b"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",

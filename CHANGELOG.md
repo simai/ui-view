@@ -50,6 +50,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   also where the button can take it only after the head has been drawn.
 - `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
 - `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
+- `sf-view-properties` 1.47.37: with a host that reads by group, a text typed while the group is read again after a conflict
+  stays in its field. The value read took its place without a word.
 - `sf-view-properties` 1.47.36: the answer to a save no longer takes the focus out of the field a person types in and gives it
   back. A number with steppers selected its text on that, and the next digit took its place: 2 was saved for 12. A
   refusal does not take the person out of that field either.

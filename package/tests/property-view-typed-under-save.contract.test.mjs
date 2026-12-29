@@ -347,3 +347,33 @@ test('a refusal takes the person to its mistake, but not out of a field being ty
     }
   } finally { page.activeElement = null; }
 });
+
+// 1.47.37: a host that reads by group (group-load) is asked for the group after a conflict.
+async function readsGroup(mode) {
+  const one = card(mode);
+  one.hostPort.capabilities = ['group-load'];
+  one._shownGroups = () => [{section: 's', group: 'g'}];
+  one.groupReads.set('g', one.revision);
+  one.enter('name', 'Another');
+  save(one);
+  await settle();
+  one.waits.shift()({answer: 'conflict', revision: '2'});
+  await settle();
+  assert.equal(one.sent.at(-1)[0], 'group.load');
+  return one;
+}
+for (const mode of ['edit', 'group']) test(`${mode}: a text typed while the group is read after a conflict stays`, async () => {
+  try {
+    const left = await readsGroup(mode);
+    left.controls.day.type('31.1');
+    await answer(left, {answer: 'applied', revision: '2', record: record('r1', NEW)});
+    assert.deepEqual([left.controls.day.shown, left.inputErrors.get('day'), left.controls.due.shown, left.fieldAt('day').field.value], ['31.1', 'not a date: 31.1', NEW, NEW]);
+    const one = await readsGroup(mode);
+    const box = typing(one, '31.1');
+    await answer(one, {answer: 'applied', revision: '2', record: record('r1', NEW)});
+    assert.deepEqual([page.activeElement === box, one.controls.day.value, one.inputErrors.size], [true, OLD, 0], 'not left, not drawn anew');
+    box.blur();
+    await settle();
+    assert.deepEqual([one.controls.day.shown, one.inputErrors.get('day')], ['31.1', 'not a date: 31.1']);
+  } finally { page.activeElement = null; }
+});

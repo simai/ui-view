@@ -4305,6 +4305,8 @@ class SfPropertyView extends PropertyViewElement {
             if (answer.reason !== "host-threw") this._sayAnswer(answer, "historyMoreFailedText");
             return answer;
         }
+        // What was typed since this group was asked for is left to the person.
+        this._leaveTyped();
         const revision = answer.revision ?? answer.record?.revision ?? this.record?.revision ?? null;
         this.record = {...this.record, ...(answer.record ?? {}), revision};
         this._takeChangeReason(answer);

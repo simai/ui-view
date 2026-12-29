@@ -1625,6 +1625,15 @@
     },
     {
       "unit": "smart.view-properties",
+      "version": "1.47.37",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "SIMAI Framework desk, acceptance of 1.47.32 (N1)",
+      "summary": "A host that reads by group (group-load): a text typed while the group is read again after a conflict stays in its field, with its mistake said once it is left. It was replaced by the value read, without a word.",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "unit": "smart.view-properties",
       "version": "1.47.36",
       "recorded_on": "2026-12-29",
       "change": "patch",
