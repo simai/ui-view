@@ -887,6 +887,15 @@
     },
     {
       "unit": "smart.view-table",
+      "version": "1.46.26",
+      "recorded_on": "2026-12-29",
+      "change": "patch",
+      "consumer": "The tooltip of a cut text opens for the pointer alone and always says the cell it stands at; a name, a status or a first value over 80 letters has its whole text in a title and no tooltip. A host has nothing to change.",
+      "summary": "The trigger of a name is its text again, not its link; the words are emptied when the pointer leaves; longer than the tooltip's two lines (C160) a text has a title alone.",
+      "evidence": "control/evidence/2026-12-29-clipped-cell-text/README.md"
+    },
+    {
+      "unit": "smart.view-table",
       "version": "1.46.25",
       "recorded_on": "2026-12-29",
       "change": "patch",

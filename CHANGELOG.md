@@ -26,9 +26,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   none and gives another object is taken to show another list.
 - `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
   taken for the answer to this one, as long as nothing was sent here yet.
-- `sf-view-table` 1.46.25: a status, a plain text and the first of several values that their cell cuts with «…» say
-  their whole text in the table's tooltip when the pointer is over them, as a name did. A cut name says it on the keyboard
-  focus too. A text with a title of its own keeps that alone; a name over 80 letters had both and has the tooltip alone.
+- `sf-view-table` 1.46.26: a status, a plain text and the first of several values that their cell cuts with «…» say
+  their whole text when the pointer is over them, as a name did: up to 80 letters in the table's tooltip, longer ones, a name
+  too, in a title, for the tooltip holds two lines. One hint, never two.
 - `sf-view-table` 1.46.24, `sf-view` 1.57.13, `sf-view-properties` 1.47.27, `sf-view-flow` 1.5.7: a press on the words of a field
   in the filter sheet of a list with row marks and no saved views sets that field. It marked rows of the list instead,
   the first field all of them, and the marks stayed after the sheet was closed. Every control of a window, of the head's

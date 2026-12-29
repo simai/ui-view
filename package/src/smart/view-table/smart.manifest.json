@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.25",
+  "version": "1.46.26",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3420,6 +3420,13 @@
         "changes": [
           "markClippedTitles covers .sf-table-cell-text, .sf-table-status and a cut first value; the trigger of a name is its link; a name has no title beside the tooltip."
         ]
+      },
+      {
+        "from": "1.46.25",
+        "to": "1.46.26",
+        "changes": [
+          "The trigger of a name is its text again, not its link; the words are emptied when the pointer leaves; longer than the tooltip's two lines (C160) a text has a title alone."
+        ]
       }
     ]
   },
@@ -3429,11 +3436,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "bad17fd92dd3b3af291139ea617961206c30ba539a44fdc4f2882f14fe7ac5e0"
+        "sha256": "66b5bb7d6706464786001bff4da331ec52489b84d7da39887b94844f0e2a0071"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "b92630c50581764bf688ce6860c4a637d68c195d97a764cb70ca0ccaa0b04342"
+        "sha256": "07b98fa194cb69a8818329f87edecde5a2d7ed51f441b11dd7384a3dc34daa9a"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",

@@ -1257,7 +1257,7 @@ export function renderTableTemplate(context) {
         // the drawn rows the parity they have in the whole list.
         const spacer = (height, key) => html`<tr class="sf-table-window-spacer" aria-hidden="true" data-sf-window-spacer=${key}><td colspan=${span} style=${`block-size: ${Math.max(0, Math.round(height))}px`}></td></tr>`;
         const fullCell = (row, column, kind) => {
-            const value = column.key === titleColumn ? renderTitleLink(context, row, renderCellValue(row, column, {named: kind === 'title'})) : renderCellValue(row, column);
+            const value = column.key === titleColumn ? renderTitleLink(context, row, renderCellValue(row, column)) : renderCellValue(row, column);
             // A key cell's second line on a phone (C259): the value of the
             // column the host names in key_line, quiet, one line.
             const line = component.keyLineOf?.(column);
@@ -1305,7 +1305,7 @@ export function renderTableTemplate(context) {
                 if (cellKinds[cellIndex] === 'title' && mark?.kind === 'text') {
                     // The name as text: two lines by its cell (C146 (7)).
                     kinds.push('text');
-                    values.push('sf-table-cell-text', nothing, mark.text);
+                    values.push('sf-table-cell-text', mark.text.length > 80 ? mark.text : nothing, mark.text);
                 } else if (mark?.kind === 'box') {
                     kinds.push('box');
                     values.push(mark.id ?? nothing, `sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
@@ -1385,8 +1385,7 @@ export function renderTableTemplate(context) {
             </tr>`;
     }
 
-    // `named`: the record's name, whose whole text is the table's tooltip and no title.
-    function renderCellValue(row, column, {named = false} = {}) {
+    function renderCellValue(row, column) {
         if (!column || !row) {
             return nothing;
         }
@@ -1445,7 +1444,7 @@ export function renderTableTemplate(context) {
             const state = context.component.listStatus(column, row);
             return state ? html`<span class="sf-table-status flex items-cross-center gap-1/3" data-status=${state.dot}>
                 <span class="sf-dot sf-dot--${state.dot}" aria-hidden="true"><span class="sf-dot-item"></span></span>
-                <span>${state.word}</span></span>` : nothing;
+                <span title=${state.word.length > 80 ? state.word : nothing}>${state.word}</span></span>` : nothing;
         }
         // A plain value of a fact column draws as its type does (LV3-12: the
         // phone row's roles put money and dates raw in pills in the table).
@@ -1503,7 +1502,7 @@ export function renderTableTemplate(context) {
         if (LONG_TEXT_TYPES.has(column.propertyType ?? column.property_type ?? column.type)
                 && (typeof value === "string" || typeof value === "number")) {
             const text = context.component?.cellText?.(column, value) ?? String(value);
-            return html`<span class="sf-table-cell-clip" title=${named ? nothing : text}>${text}</span>`;
+            return html`<span class="sf-table-cell-clip" title=${text}>${text}</span>`;
         }
 
         // The renderer set is asked before the shapes below, because a typed
@@ -1583,7 +1582,7 @@ export function renderTableTemplate(context) {
         // in a list made one row as tall as the screen (owner, 2026-10-12). The
         // whole text is the record's, and a long one reads in full on hover.
         const text = String(value);
-        return html`<span class="sf-table-cell-text" title=${!named && text.length > 80 ? text : nothing}>${text}</span>`;
+        return html`<span class="sf-table-cell-text" title=${text.length > 80 ? text : nothing}>${text}</span>`;
     }
 
     // The totals at the foot (owner decision C296, q-totals B): a row for the

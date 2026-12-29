@@ -198,8 +198,9 @@ const LONG_TEXT_CELL_TYPES = new Set(['text', 'textarea', 'markdown', 'html']);
 
 // What a cell cuts with «…» (markClippedTitles), and the values that say their
 // whole text themselves.
-const CLIPPABLE = "tbody td :is(.sf-table-cell-text, .sf-table-cell-clip, .sf-table-status > :last-child, .sf-table-cell-values[data-sf-first-cut] > :first-child)";
+const CLIPPABLE = "tbody td :is(.sf-table-cell-text, .sf-table-status > :last-child, .sf-table-cell-values[data-sf-first-cut] > :first-child)";
 const TIP_TRIGGER = "tbody [data-tooltip]";
+const TITLED_VALUES = "tbody td .sf-table-cell-values[title]";
 const ownTip = (tip) => `sf-reference-link, .sf-tag-container, [title], [data-tooltip]:not([data-tooltip="${tip}"])`;
 
 // The box a cell value is drawn in: a Smart element that is display: contents
@@ -9817,9 +9818,13 @@ class SfTable extends TableElement {
 
     // A text cut by its cell -- a name by its two lines (C146 (7)), a plain
     // text, a status, the first of several values -- has its whole text in the
-    // table's one Framework tooltip; one that fits has none. A name's trigger
-    // is its link, so the keyboard focus shows it too. One with a title or a
-    // tooltip of its own keeps that alone.
+    // table's one Framework tooltip; one that fits has none. One with a title
+    // or a tooltip of its own keeps that alone, and one longer than the
+    // tooltip's two lines (C160) has a title.
+    // The pointer alone opens it: it is in one place, and leaves one before it
+    // comes to the next. The Framework's controller (1.8.3) does not hand an
+    // open surface over, so with the link of a name as a trigger the focus and
+    // the pointer said one row's name over another's cell.
     markClippedTitles() {
         const table = this.refs.table?.value;
         if (!table) return;
@@ -9827,37 +9832,46 @@ class SfTable extends TableElement {
         const own = ownTip(tip);
         // Every size read before anything is written.
         const cut = new Set();
+        const titled = new Map();
         for (const text of table.querySelectorAll(CLIPPABLE)) {
-            const first = text.parentElement.hasAttribute("data-sf-first-cut");
+            const box = text.parentElement;
+            const first = box.hasAttribute("data-sf-first-cut");
             if (first ? text.matches(own) || text.querySelector(own) : text.hasAttribute("title")
                 || !(text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1)) continue;
-            cut.add(first ? cellValueBox(text) : text.closest(".sf-table-title-link") ?? text);
+            const words = text.textContent.trim();
+            if (first && words.length > 80) titled.set(box, words);
+            else cut.add(first ? cellValueBox(text) : text);
         }
+        for (const box of table.querySelectorAll(TITLED_VALUES)) if (!titled.has(box)) box.removeAttribute("title");
+        for (const [box, words] of titled) if (box.getAttribute("title") !== words) box.setAttribute("title", words);
         for (const trigger of table.querySelectorAll(TIP_TRIGGER)) {
             if (trigger.getAttribute("data-tooltip") === tip && !cut.has(trigger)) trigger.removeAttribute("data-tooltip");
         }
-        const surface = cut.size ? document.getElementById(tip) : null;
-        // Its own, or the first trigger let go of would take it from the others.
-        surface?.setAttribute("role", "tooltip");
+        // The surface's own role, or the first trigger let go of would take it
+        // from the others.
+        if (cut.size) document.getElementById(tip)?.setAttribute("role", "tooltip");
         for (const trigger of cut) if (trigger.getAttribute("data-tooltip") !== tip) trigger.setAttribute("data-tooltip", tip);
-        // The tooltip says the text the pointer or the focus is on, written
-        // before the tooltip opens; and says it anew when a draw changed it.
+        // The words are those of the text under the pointer, written before
+        // the tooltip opens and anew when a draw changed them; none while the
+        // pointer is on no cut text, or a reader heard another cell's.
         const say = (trigger) => {
+            this._tipTrigger = trigger;
             const words = document.getElementById(tip)?.querySelector(".sf-tooltip-text");
-            const text = trigger.textContent.trim();
+            const text = trigger?.textContent.trim() ?? "";
             if (words && words.textContent !== text) words.textContent = text;
         };
-        if (cut.has(this._tipTrigger)) say(this._tipTrigger);
+        if (this._tipTrigger) say(cut.has(this._tipTrigger) ? this._tipTrigger : null);
         if (this._titleTipTable === table) return;
         this._titleTipTable = table;
-        const write = (event) => {
-            const trigger = event.target instanceof Element ? event.target.closest(TIP_TRIGGER) : null;
-            if (trigger?.getAttribute("data-tooltip") !== tip) return;
-            this._tipTrigger = trigger;
-            say(trigger);
+        const triggerOf = (node) => {
+            const trigger = node instanceof Element ? node.closest(TIP_TRIGGER) : null;
+            return trigger?.getAttribute("data-tooltip") === tip ? trigger : null;
         };
-        table.addEventListener("pointerover", write, true);
-        table.addEventListener("focusin", write, true);
+        table.addEventListener("pointerover", (event) => say(triggerOf(event.target)), true);
+        // A finger lifted leaves the tooltip shown for a while.
+        table.addEventListener("pointerout", (event) => {
+            if (event.pointerType !== "touch" && triggerOf(event.relatedTarget) !== this._tipTrigger) say(null);
+        }, true);
     }
 
     // ─── the table as a grid (owner decision C146 (8)) ──────────────────────

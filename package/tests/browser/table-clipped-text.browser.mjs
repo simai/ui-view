@@ -11,7 +11,9 @@
 //   and after a column is given a width and another one;
 // - the pointer over a cut one shows its whole text, on two lines at most and
 //   inside the window; over a whole one it shows nothing;
-// - the keyboard focus on a cut name shows it, and Escape hides it;
+// - the focus on a cut name while the pointer rests on another cell: the tooltip stays at
+//   the pointer's cell with its words, and goes with the pointer;
+// - a name of 200 letters has its whole text in one title, and no tooltip;
 // - what has a title or a tooltip of its own (a text over 80 letters, sf-tag)
 //   has no second one;
 // - rows drawn anew under a pointer that rests: the tooltip says the new text.
@@ -34,6 +36,8 @@ const BODY = `<main id="box"><sf-view id="v" aria-label="Заявки" preferenc
     kinds:long?[{value:'long',text:KINDS[0].label},{value:'short',text:'Да'}]:[{value:'short',text:'Да'}],
     tags:long?[{value:'long',text:KINDS[0].label}]:[{value:'short',text:'Да'}]}};
   var ROWS=[row(1,true),row(2,false),row(3,true)];
+  // Two hundred letters: more than the tooltip holds.
+  ROWS[2].title=('Поставка, монтаж и пусконаладка оборудования для лаборатории контроля качества '.repeat(3)).slice(0,199)+'я';
   window.OTHER=[Object.assign({},row(1,true),{note:'Другая страница: согласовать спецификацию и получить подпись руководителя отдела'}),row(2,true),row(3,false)];
   var port={version:'1.18.0',capabilities:['row-actions'],describe:function(){return {fields:COLS}},
     raise:function(intent,p){return Promise.resolve(intent==='query.change'?{answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:3,echo:{sort:[],per_page:20}}}:{answer:'applied'})}};
@@ -67,7 +71,7 @@ await probe({ok: 'TABLE_CLIPPED_TEXT_OK', body: BODY, engines: ['chromium', 'fir
     const shown = () => page.evaluate(() => {
       const open = [...document.querySelectorAll('.sf-tooltip')].filter((one) => !one.hidden && one.getClientRects().length);
       return open.map((one) => { const text = one.querySelector('.sf-tooltip-text'); const box = one.getBoundingClientRect();
-        return {text: text.textContent.trim(), whole: text.scrollHeight <= text.clientHeight + 1, inside: box.left >= -0.5 && box.right <= innerWidth + 0.5}; });
+        return {x: box.left + box.width / 2, top: box.top, bottom: box.bottom, text: text.textContent.trim(), whole: text.scrollHeight <= text.clientHeight + 1, inside: box.left >= -0.5 && box.right <= innerWidth + 0.5}; });
     });
     const target = (one) => { const [id, key] = one.at.split(' '); return page.locator(`#t tbody tr[data-row-id="${id}"] td[data-key="${key}"] ${{title: '.sf-table-cell-text', state: '.sf-table-status > :last-child', note: '.sf-table-cell-text', kinds: '.sf-badge-text'}[key]}`); };
     const away = async () => { await page.mouse.move(2, 2); await page.waitForTimeout(500); };
@@ -107,19 +111,24 @@ await probe({ok: 'TABLE_CLIPPED_TEXT_OK', body: BODY, engines: ['chromium', 'fir
       await away();
       want((await shown()).length === 0, `${one.at}: the tooltip stays after the pointer`, await shown());
     }
-    // A press of a key first: the focus is the keyboard's.
-    const name = seen.find((one) => one.key === 'title' && one.tip);
-    if (name) {
-      await page.keyboard.press('Tab');
-      await page.locator(`#t tbody tr[data-row-id="${name.at.split(' ')[0]}"] .sf-table-title-link`).focus();
-      await page.waitForTimeout(500);
-      const open = await shown();
-      want(open.length === 1 && open[0].text === name.text, 'the focus on a cut name does not show it', open);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(300);
-      want((await shown()).length === 0, 'Escape leaves the tooltip', await shown());
-      await page.evaluate(() => document.activeElement.blur());
-    }
+    const long = seen.find((one) => one.at === 'r3 title');
+    want(long.cut && long.title && !long.tip && long.text.length === 200, 'the name of 200 letters has not one title alone', long);
+    want(await target(long).evaluate((node) => node.closest('[title]').getAttribute('title')) === long.text, 'the title is not the whole name');
+    want((await over(long)).length === 0, 'the name of 200 letters shows a tooltip beside its title');
+    await away();
+    // The pointer rests on one cell, the focus is on the name of a row.
+    const rested = seen.find((one) => one.at === 'r1 note');
+    await over(rested);
+    await page.keyboard.press('Tab');
+    await page.locator('#t tbody tr[data-row-id="r1"] .sf-table-title-link').focus();
+    await page.waitForTimeout(500);
+    const both = await shown();
+    const place = await target(rested).boundingBox();
+    want(both.length === 1 && both[0].text === rested.text, 'the focus on a name changed the words of the tooltip', both);
+    want(both.every((one) => Math.min(Math.abs(one.bottom - place.y), Math.abs(one.top - place.y - place.height)) < 24), 'the tooltip does not stand at its cell', {both, place});
+    await away();
+    want((await shown()).length === 0, 'the tooltip stays after the pointer', await shown());
+    await page.evaluate(() => document.activeElement.blur());
     // Other rows under a pointer that rests on the text.
     await over({at: 'r1 note'});
     await page.evaluate(() => document.getElementById('t').setRows(window.OTHER));
