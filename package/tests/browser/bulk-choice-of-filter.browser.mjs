@@ -18,6 +18,10 @@
 // - the marked records deleted from a page with no mark: the bar goes with them;
 // - all 450 chosen, ten records come, a page is turned: nothing is sent, the bar says
 //   460, and the second press sends 460;
+// - all 450 chosen and the page box of page 2 taken off, all 21 and the one row of the
+//   last page: it is not all any more, and the action goes to the 20 of page 1;
+// - two marked on the board and in the calendar's list, then another filter: none is
+//   left, and no bar;
 // - the list is read again while the bar's «⋯» is open, and while its button has the
 //   focus: the menu stays open, the focus where it was;
 // - all are chosen and the list sorted: the choice stays, and the action is sent
@@ -28,11 +32,14 @@
 // ENGINES=chromium narrows the browsers.
 import {probe} from '../fixtures/probe-stand.mjs';
 
-const body = (scene) => `<main><sf-view id="v" aria-label="Страницы" heading="Страницы" head="list" collection="pages" ${scene.kind === 'cards' ? 'layout="cards"' : ''}>
+const body = (scene) => `<main><sf-view id="v" aria-label="Страницы" heading="Страницы" head="list" collection="pages" ${scene.kind === 'table' ? '' : `layout="${scene.kind}"`}>
 <sf-view-table slot="content" aria-label="Страницы"></sf-view-table><sf-pagination slot="pagination" page-size="20"></sf-pagination></sf-view></main><script>
 (function(){
   var K=[{value:'module',label:'Модуль'},{value:'service',label:'Сервис'},{value:'report',label:'Отчёт'}],ALL=[];window.writes=[];
   for(var i=0;i<450;i++)ALL.push({id:'r'+(i+1),revision:'1',actions:['view'],title:(i%9===4?'Биллинг ':'Решение ')+(1001+i),kind:K[i%3].value});
+  var NOW=new Date(),DAY=[NOW.getFullYear(),String(NOW.getMonth()+1).padStart(2,'0'),String(NOW.getDate()).padStart(2,'0')].join('-');
+  if(${Boolean(scene.few)})ALL.length=${scene.few ?? 0};
+  if(${['board', 'calendar'].includes(scene.kind)}){ALL.length=12;ALL.forEach(function(r){r.day=DAY})}
   var C=[{key:'title',label:'Название',role:'title',list:'title',sortable:true},{key:'kind',label:'Вид',list:'supporting',property_type:'choice',options:K}];
   var F=[{key:'kind',label:'Вид',propertyType:'choice',filter:{enabled:true,control:'multi-select',operators:['in'],defaultOperator:'in',options:K}}];
   var values=function(f){return f?(Array.isArray(f)?f:f.values||[].concat(f.value||[])):[]};
@@ -44,9 +51,11 @@ const body = (scene) => `<main><sf-view id="v" aria-label="Страницы" hea
     if(n==='query.count')return Promise.resolve({answer:'applied',data:{total:pick(q).length,total_exact:true}});
     if(p.action_id==='delete'&&!p.confirm)return Promise.resolve({answer:'refused',reason:'confirm_required',data:{confirm:{digest:'d1',summary:'Удалить '+p.confirmed_total}}});
     if(n!=='query.change'){if(window.take)ALL=ALL.filter(function(row){return (p.record_ids||[]).indexOf(row.id)<0});window.writes.push({intent:n,all:n==='bulk.apply_under_filter'?window.pick(p).length:(p.record_ids||[]).length,ids:p.record_ids||[],confirmed:p.confirmed_total,filters:p.filters,search:p.search});return Promise.resolve({answer:'applied'})}
-    var r=pick(q);if((q.sort||[]).length)r.reverse();var per=+q.per_page||20,g=+q.page||1;
-    return new Promise(function(d){setTimeout(function(){d({answer:'applied',sequence:p.sequence,data:{columns:C,records:r.slice((g-1)*per,g*per),${scene.marks === 'no number' ? 'has_next:g*per<r.length' : 'total:r.length,total_exact:true'},
-      echo:{filters_chosen:q.filters_chosen||Object.keys(q.filters||{}),filters:q.filters||{},search:q.search||'',sort:q.sort||[],page:g,per_page:per}}})},60)})}};
+    var r=pick(q);if((q.sort||[]).length)r.reverse();var per=+q.per_page||20,g=+q.page||1,more={};
+    if('${scene.kind}'==='board')more={layouts:{board:{lane_field:'kind'}},lanes:K.map(function(s){var own=r.filter(function(x){return x.kind===s.value});return {value:s.value,key:s.value,label:s.label,records:own,total:own.length}})};
+    if('${scene.kind}'==='calendar'){C=C.filter(function(c){return c.key!=='day'}).concat({key:'day',label:'День',property_type:'date'});more={layouts:{calendar:{date_field:'day'}}}}
+    return new Promise(function(d){setTimeout(function(){if(p.reason==='undated')return d({answer:'applied',data:{records:[],total:0}});d({answer:'applied',sequence:p.sequence,data:Object.assign(more,{columns:C,records:r.slice((g-1)*per,g*per),${scene.marks === 'no number' ? 'has_next:g*per<r.length' : 'total:r.length,total_exact:true'},
+      echo:{filters_chosen:q.filters_chosen||Object.keys(q.filters||{}),filters:q.filters||{},search:q.search||'',sort:q.sort||[],page:g,per_page:per}})})},60)})}};
   customElements.whenDefined('sf-view').then(function(){var v=document.getElementById('v');
     v.bulkActions=[{id:'publish',label:'Опубликовать',icon:'publish'},{id:'delete',label:'Удалить',icon:'delete'}];v.setHostPort(port)});
   customElements.whenDefined('sf-view-table').then(function(){var t=document.querySelector('#v sf-view-table');if(t&&t.setFilterFields)t.setFilterFields([{key:'kind',label:'Вид',filter:F[0].filter}])});
@@ -55,7 +64,9 @@ const body = (scene) => `<main><sf-view id="v" aria-label="Страницы" hea
 const scenes = [1440, 390].flatMap((width) => [['table', 'filter'], ['table', 'search'], ['cards', 'filter']]
   .map(([kind, by]) => ({name: `${kind} ${by}`, kind, by, width, theme: 'light', loads: 1}))
   .concat(['page', 'sort', 'filter', 'search'].map((by) => ({name: `one box after ${by}`, kind: 'table', marks: true, by, width, theme: 'light', loads: 1})))
-  .concat(['no number', 'no mark here', 'number grows', 'menu open'].map((marks) => ({name: marks, kind: 'table', marks, by: 'page', width, theme: 'light', loads: 1}))));
+  .concat(['no number', 'no mark here', 'number grows', 'menu open'].map((marks) => ({name: marks, kind: 'table', marks, by: 'page', width, theme: 'light', loads: 1})))
+  .concat(['table', 'cards'].flatMap((kind) => [undefined, 21].map((few) => ({name: `${kind}, all ${few ?? 450}, page 2 taken off`, kind, few, marks: 'taken off', by: 'page', width, theme: 'light', loads: 1}))))
+  .concat(['board', 'calendar'].map((kind) => ({name: `${kind}, another filter`, kind, marks: 'own marks', by: 'filter', width, theme: 'light', loads: 1}))));
 
 await probe({ok: 'BULK_CHOICE_OF_FILTER_OK', engines: (process.env.ENGINES || 'chromium,webkit,firefox').split(','), scenes, body, steps: async ({page, scene, phone, want, press}) => {
   const seen = (css) => page.locator(css).filter({visible: true});
@@ -108,8 +119,51 @@ await probe({ok: 'BULK_CHOICE_OF_FILTER_OK', engines: (process.env.ENGINES || 'c
   const sent = () => page.evaluate(() => window.writes.splice(0));
   const found = scene.by === 'search' ? 50 : 150;
 
+  if (scene.marks === 'own marks') {
+    const board = scene.kind === 'board';
+    const box = board ? '.sf-view-board__card label.sf-checkbox' : '.sf-view-calendar__row label.sf-checkbox';
+    await seen(board ? '#v .sf-view-board__card' : '#v .sf-view-calendar').first().waitFor({timeout: 20000}); await settled();
+    if (!board) { await page.evaluate(() => { document.querySelector('#v sf-view-calendar').mode = 'list'; }); await settled(); }
+    const marks = () => page.evaluate((tag) => { const node = document.querySelector(`#v ${tag}`); return {ids: node.selected, boxes: node.querySelectorAll('sf-checkbox input:checked').length}; }, `sf-view-${scene.kind}`);
+    // Its box; where a phone shows none, Space on the record.
+    for (const at of [0, 1]) {
+      if (await seen(`#v ${box}`).count() > at) await press(seen(`#v ${box}`).nth(at));
+      else { await seen(board ? '#v .sf-view-board__card' : '#v .sf-view-calendar__row').nth(at).focus(); await page.keyboard.press('Space'); }
+      await settled();
+    }
+    want((await marks()).ids.length === 2, 'two are marked', await marks());
+    await page.evaluate(() => document.getElementById('v').changeQuery({filters: {kind: ['service']}, filters_chosen: ['kind']}, 'filter')); await total(4); await settled();
+    const left = await marks();
+    want(left.ids.length === 0 && left.boxes === 0, 'another filter: nothing is marked', left);
+    const bars = await seen('#v sf-bulk-actions button').count();
+    want(bars === 0, 'and no bar', bars);
+    want((await sent()).length === 0, 'nothing went by itself');
+    return;
+  }
   await records().first().waitFor({timeout: 20000}); await settled();
   let now;
+  if (scene.marks === 'taken off') {
+    const all_ = scene.few ?? 450;
+    // The cards ask 24 a page unless told: the same 20 as the table.
+    if (scene.kind === 'cards') { await page.evaluate(() => { const v = document.getElementById('v'); v._cardsPageSize = 20; v.changeQuery({page: 1}, 'page-change'); }); await total(all_); await settled(); }
+    await chooseAll();
+    now = await bar();
+    want(now.all && now.total === all_, `all ${all_} are chosen`, now);
+    await press(page.locator('#v > sf-pagination nav .sf-pagination-direction--next button')); await total(all_); await settled();
+    const shown = await records().count();
+    want((await bar()).all && shown === (scene.few ? 1 : 20), 'page 2 is of all', [await bar(), shown]);
+    if (scene.kind === 'table' && !scene.few) await markPage();
+    else await press(records().first().locator(scene.kind === 'cards' ? 'label.sf-checkbox' : ':is(td[data-key="select"], .sf-table-list-select) label.sf-checkbox'));
+    await settled();
+    // One card of the 20 taken off leaves the other 19 marked.
+    const left = scene.kind === 'cards' && !scene.few ? 39 : 20;
+    now = await bar();
+    want(!now.all && !now.cards && now.count === left, `not all any more: ${left}`, now);
+    await act('Опубликовать');
+    const went = await sent();
+    want(went.length === 1 && went[0].intent === 'bulk.apply_selected' && went[0].ids.length === left && !went[0].ids.includes('r21'), `the action goes to the ${left} marked`, went);
+    return;
+  }
   if (['no number', 'no mark here', 'number grows', 'menu open'].includes(scene.marks)) {
     const answered = async () => { await settled(); await page.waitForFunction(() => document.getElementById('v').pending === null); await settled(); };
     const turn = async (to) => { await press(page.locator(`#v > sf-pagination nav .sf-pagination-direction--${to} button`)); await answered(); };

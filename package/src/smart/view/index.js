@@ -4905,13 +4905,13 @@ class SfDataView extends DataViewElement {
 
     // Nothing is marked any more, in no kind.
     _endChoice() {
+        // The board and the calendar hold their marks themselves, and the view has none of them.
+        for (const kind of [this.board, calendarOf(this)]) if (kind?.selected?.length) kind.clearSelection?.();
         const pagination = this.pagination;
         if (!pagination?.actionForAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
         this._marksOf = null;
         this._allMarkedOf = null;
         if (pagination?.actionForAll) pagination.setState?.({actionForAll: false});
-        this.board?.clearSelection?.();
-        calendarOf(this)?.clearSelection?.();
         this.clearSelection();
     }
 
@@ -6941,7 +6941,15 @@ class SfDataView extends DataViewElement {
             // new page clears its marks while it still holds the old rows,
             // and those were taken for unmarked.
             const rows = (this.cappedRecords ?? this.table?.getTableData?.().rows ?? []).map((row) => row?.id);
-            this._noteMarks(rows, event.detail?.ids ?? []);
+            const marked = event.detail?.ids ?? [];
+            // A row taken off ends «all», whatever the number of marks: the rows of a
+            // later page were drawn marked with their marks held, so taking all of
+            // them off left the number as it was, and all went to the action.
+            if (this.pagination?.actionForAll) {
+                const on = new Set(marked.map(String));
+                if (rows.some((id) => !on.has(String(id)))) this.pagination.setActionForAll?.(false);
+            }
+            this._noteMarks(rows, marked);
             this.pagination?.setState?.({selectedCount: this._bulkIds().length});
             this._renderBulkBand();
             return;

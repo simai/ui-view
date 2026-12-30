@@ -33,6 +33,9 @@ update: take the marks off before another filter, page or order.
   are there still. Until now they stood until the pages were read again. So where the host gives no number.
 - With all chosen and another number of records since (records came or went), nothing is sent: the new number is shown,
   and the next press sends it. The action went with the new number at once.
+- With all chosen, a row or a whole page taken off is not all any more, on any page. The box of page 2 taken off, or the
+  one row of a last page, left «all» standing, and the action went to all.
+- The marks of the board and of the calendar go with the filter too: they outlived it.
 
 ## 1.30.0 — 2026-12-30
 
