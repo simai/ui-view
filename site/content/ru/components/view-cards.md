@@ -5,7 +5,7 @@ profile: reference
 
 # Карточки
 
-:badge[sf-view-cards]{variant=main scheme=on-surface size=1} :badge[Версия 1.7.2]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
+:badge[sf-view-cards]{variant=main scheme=on-surface size=1} :badge[Версия 1.7.4]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
 
 Карточки показывают записи сеткой: у каждой — обложка (картинка из поля-файла), название и до четырёх полей. Колонок столько, сколько вмещает ширина: на телефоне одна, у маленьких карточек две. Под сеткой — «Показать ещё»: приложение отдаёт следующие 24 записи, сетка их добавляет.
 
@@ -116,13 +116,13 @@ Escape снимает отметку. «Показать ещё» добавля
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-09476f4276ec` (версия 1.28.4) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-e75569bc3251` (версия 1.30.1) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-cards>` |
 | Назначение | Раскладка карточек набора представлений: записи карточками в сетке, колонок столько, сколько вмещает ширина; обложку рисует раскладка, под ней — название и до четырёх полей на месте «Кратко»; «Показать ещё» добавляет следующую страницу. sf-view с layout="cards" рисует её там, где автор её включил. |
-| Контракт | `smart.view-cards`, версия `1.7.2` |
+| Контракт | `smart.view-cards`, версия `1.7.4` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 
 ### Атрибуты
@@ -153,7 +153,7 @@ Escape снимает отметку. «Показать ещё» добавля
 
 События приходят на сам элемент и всплывают.
 
-- `sf-view-cards-open` — `detail`: `{ id, trigger: string, picture?: integer, picture_src?: string }`. Нажатие на карточку, Enter или «Открыть» в её меню (слово open; trigger pointer|keyboard|menu|api): приложение открывает карточку записи (sf-view-properties рядом со списком).
+- `sf-view-cards-open` — `detail`: `{ id, trigger: string, picture: number, picture_src: string }`. Нажатие на карточку, Enter или «Открыть» в её меню (слово open; trigger pointer|keyboard|menu|api): приложение открывает карточку записи (sf-view-properties рядом со списком).
 - `sf-view-cards-select` — `detail`: `{ ids: array, all: boolean }`. Изменился выбор (словарь `select`); `all` — `true`, пока «Выбраны все N» охватывает весь список под фильтром, и `false`, когда это заканчивается.
 - `sf-view-cards-more` — `detail`: `{ page: number, offset: number, per_page: number }`. «Показать ещё»: приложение отвечает следующей страницей; sf-view добавляет её (records), приложение без sf-view вызывает appendRecords.
 - `sf-view-cards-menu` — `detail`: `{ id }`. Меню карточки сейчас откроется (правая кнопка, Shift+F10, «⋯»); отмените событие, чтобы нарисовать своё.
@@ -187,7 +187,7 @@ Escape снимает отметку. «Показать ещё» добавля
 
 ## Источник
 
-- `simai/ui-view@09476f4276ec:package/src/smart/view-cards`
+- `simai/ui-view@e75569bc3251:package/src/smart/view-cards`
 
 ## См. также
 

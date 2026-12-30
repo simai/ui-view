@@ -5,7 +5,7 @@ profile: reference
 
 # Шапка списка
 
-:badge[sf-view]{variant=main scheme=on-surface size=1} :badge[head="list"]{variant=tonal scheme=on-surface size=1} :badge[Версия 1.53.8]{variant=tonal scheme=neutral size=1}
+:badge[sf-view]{variant=main scheme=on-surface size=1} :badge[head="list"]{variant=tonal scheme=on-surface size=1} :badge[Версия 1.57.17]{variant=tonal scheme=neutral size=1}
 
 Шапка списка стоит над записями. В строке заголовка — название списка. Строка действий отвечает, **что показать**: значок представления, «Фильтр» с закладкой, поля фильтра, «Очистить», поиск, «Создать» и меню «⋯». Значок представления открывает под ней полосу представления — **как показать**: открытое представление и его меню по уровням, способ показа («Таблица», «Канбан», «Карточки», «Календарь»), «Колонки» и «Вид». Число записей — внизу, в подвале списка.
 
@@ -139,7 +139,7 @@ view.setHostPort({
 | Намерение | Когда |
 |:---|:---|
 | `query.change` | фильтр, поиск, представление, способ показа |
-| `view.open {key}`, `view.save`, `view.save_shared`, `view.delete` | меню представлений и «Изменено» |
+| `view.open {key}`, `view.save`, `view.save_shared` | меню представлений и «Изменено» |
 | `preferences.save {preferences, base_revision}` | размер страницы, полоса представления, открытое представление — при `personal-preferences` |
 | `filter.save`, `filter.update`, `filter.rename`, `filter.share`, `filter.default`, `filter.delete` | сохранённые фильтры: закладка «Фильтра» и его окно |
 | `settings.save {layer, view, type, patch, base_revision}` | строка «Вид»: сохраняется сразу, для этого человека (`layer: "personal"`) |

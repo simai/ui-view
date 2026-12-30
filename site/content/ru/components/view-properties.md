@@ -5,7 +5,7 @@ profile: reference
 
 # Карточка записи
 
-:badge[sf-view-properties]{variant=main scheme=on-surface size=1} :badge[Версия 1.40.2]{variant=tonal scheme=neutral size=1}
+:badge[sf-view-properties]{variant=main scheme=on-surface size=1} :badge[Версия 1.47.32]{variant=tonal scheme=neutral size=1}
 
 Карточка записи показывает одну запись: её свойства в разделах и группах, каждое своим [типом](/ru/properties/) — строка, текст, число, выбор, дата, флажок, ссылка на другую запись, файл. Группу можно открыть на правку и сохранить.
 
@@ -122,15 +122,15 @@ document.addEventListener('sf-host-port-request', (event) => {
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-09476f4276ec` (версия 1.28.4) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-e75569bc3251` (версия 1.30.1) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-properties>` |
 | Назначение | Поля одного объекта по разделам, группам и полям; каждое поле рисует набор рендереров своего типа, данные идут через отдельный порт хоста. Группа редактируется и сохраняется одной ревизией по кнопке, а значение ссылочного поля выбирается из кандидатов элемента постранично. Парный компонент к представлению данных: то показывает набор записей, этот — один объект. |
-| Контракт | `smart.view-properties`, версия `1.40.2` |
+| Контракт | `smart.view-properties`, версия `1.47.32` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
-| Порт | `simai.property-view-port`, версии с `1.0.0` по `1.24.0` |
+| Порт | `simai.property-view-port`, версии с `1.0.0` по `1.25.0` |
 
 ### Атрибуты
 
@@ -225,7 +225,7 @@ document.addEventListener('sf-host-port-request', (event) => {
 
 События приходят на сам элемент и всплывают.
 
-- `sf-view-properties-close` — `detail`: `{ reason, record_id, unsaved_fields: array, asked: boolean }`. Панель просит её закрыть (кнопкой закрытия, Esc, нажатием на затемнённую страницу или «Отмена») и сообщает, сколько полей пропадёт: изменённых и не сохранённых или введённых и ещё не ставших значением. Карточка сначала спрашивает человека о несохранённом; `asked` — true, если человек уже выбрал «Закрыть без сохранения», и хосту не нужно спрашивать снова.
+- `sf-view-properties-close` — `detail`: `{ reason, record_id, unsaved_fields: array, asked: boolean }`. Панель просит закрыть её (кнопкой закрытия, Esc, нажатием на затемнённую страницу или «Отмена») и сообщает, сколько полей потеряется: изменённых и не сохранённых либо введённых, но ещё не ставших значением. Если есть несохранённый ввод, карточка сначала спрашивает человека; `asked` — `true`, когда он уже выбрал «Закрыть без сохранения», и хосту спрашивать второй раз не нужно. Пока сохранение в пути, считается только введённое после него.
 - `sf-view-properties-open-full` — `detail`: `{ id, address: string, record_id }`. Пользователь запросил этот объект на полной странице по адресу, который передал хост.
 - `sf-view-properties-saved` — `detail`: `{ id, revision?: string }`. Факт после применённого сохранения (`group.save` или `record.save`): `{id, revision}`.
 - `sf-view-properties-failed` — `detail`: `{ reason: string, message?: string }`. Факт после записи, которую не удалось прочитать, `{reason, message}`: код хоста (`record-unknown` для устаревшей ссылки) и его фраза.
@@ -233,7 +233,7 @@ document.addEventListener('sf-host-port-request', (event) => {
 - `sf-view-properties-delete` — `detail`: `{ collection: string, revision: string, answer: string, record_id }`. Запрошено и получило ответ удаление записи, словарь §5 delete: `{record_id, collection, revision, answer}`. Прежнее `sf-property-view-delete-record` приходит следом до 2027-01-01.
 - `sf-view-properties-created` — `detail`: `{ collection: string|null, record_id }`. Форма создания создала объект; хост может перейти к его собственному месту. Компонент показывает новый объект в режиме auto.
 - `sf-view-properties-cancel` — `detail`: `{ mode, scope?, section?: string, group?: string }`. Правка отменена; то, что человек набрал, отброшено. Поверхность, открытая целиком (правка, создание), не передаёт `scope`, и хост решает, куда это ведёт (панель закрывается); отмена одной группы передаёт `scope: group` с разделом и группой, чтобы хост, следящий за несохранённым, знал, что ввод отброшен. Событие отправляется и тогда, когда человек нажимает «Изменить» другой группы поверх несохранённого ввода и на вопрос о сохранении отвечает «Не сохранять», — до того как та группа откроется.
-- `sf-view-properties-state` — `detail`: `{ state: string, message: string }`.
+- `sf-view-properties-state` — `detail`: `{ state: string, message: string, cause?: string }`.
 - `sf-view-properties-address-copy` — `detail` не описан. Адрес окна скопирован, или браузер отказал в доступе к буферу обмена.
 - `sf-view-properties-favourite` — `detail`: `{ collection: string|null, favourite: boolean, record_id }`. Нажата звезда. Передаёт запись, коллекцию и запрошенное состояние; компонент ничего не меняет, пока хост не установит favourite обратно.
 - `sf-view-properties-step` — `detail`: `{ direction, record_id, next_record_id }`. Alt+↓ / Alt+↑ (или `step()`) просит следующую или предыдущую запись представления, из которого открыта панель. Хост, объявивший `record-neighbours`, называет соседа в своём текущем виде (`record.neighbours {record_id, collection}` с ответом `{listed, previous: {record_id}, next: {record_id}}`): событие несёт его как `next_record_id`, и карточка открывает его, если страница не отменила событие. Иначе соседа открывает страница (`sf-view recordBeside`) в той же панели по `record-id`. При несохранённом карточка сначала спрашивает.
@@ -302,7 +302,7 @@ document.addEventListener('sf-host-port-request', (event) => {
 
 ## Источник
 
-- `simai/ui-view@09476f4276ec:package/src/smart/view-properties`
+- `simai/ui-view@e75569bc3251:package/src/smart/view-properties`
 
 ## См. также
 
