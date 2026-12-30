@@ -6,7 +6,7 @@ import {tableClass} from './fixtures/class-harness.mjs';
 // Escape in the list takes the marks off, as on the board and the cards (C295,
 // C148 (3)); in the rows it did nothing when the bar stood in the list head.
 // The real table under the real sf-view; the focus, the page and the layer
-// stack are stand-ins. By the keyboard: tests/browser, probe bulk-orders-page.
+// stack are stand-ins. By the keyboard: tests/browser/bulk-orders-page.browser.mjs.
 class Element {
   constructor(tag, {classes = [], attrs = {}, parent = null, type = ''} = {}) { Object.assign(this, {tag, classes, attrs, parent, type}); }
   matches(list) {
