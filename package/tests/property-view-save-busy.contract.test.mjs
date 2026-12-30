@@ -23,7 +23,7 @@ const method = (head) => {
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 };
 const raiseSave = ['_raiseSave(intent, payload, options)', 'async _raiseSave(intent, payload, options)'].find(has);
-const NEW = ['_releaseSave()', '_entriesSince(sent, kept, answered = false)', '_wordsSince()', '_heldSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
+const NEW = ['_releaseSave()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
   '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_reasonValue()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
@@ -162,6 +162,22 @@ test('a host that never answers is let go of by Cancel; its late answer does not
   refused.waiting[0].fail(new Error('late'));
   await first;
   assert.deepEqual([refused.conflict, refused.getAttribute('data-state')], [null, 'ready']);
+});
+
+// The desk on simai/ui-pro 04ee4ee7, 2026-12-30: the same value typed for the second record
+// was taken for the first one's, the card turned to that and the second was lost.
+test('the same value typed after Cancel is of the second record; with nothing typed the record made is shown', async () => {
+  for (const again of [true, false]) {
+    const one = card('create');
+    type(one, 'name', 'A');
+    const first = save(one);
+    one.cancelEdit();
+    if (again) type(one, 'name', 'A');
+    one.waiting[0].answer(stored(one));
+    await first;
+    assert.deepEqual([one.mode, one.recordId, Object.fromEntries(one.changed)], again ? ['create', null, {name: 'A'}] : ['auto', 'r9', {}]);
+    assert.ok(one.events.includes('sf-view-properties-created'), 'the page is told of the one made');
+  }
 });
 
 test('«Сохранить» of the questions waits for the save on its way and goes on after it', async () => {

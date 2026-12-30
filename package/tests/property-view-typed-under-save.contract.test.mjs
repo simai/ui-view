@@ -458,6 +458,20 @@ for (const part of ['enabled', 'visible']) test(`a field ${part === 'enabled' ? 
   }
 });
 
+// A card without a panel stays after its Cancel: the late answer of the create finds a text
+// of the second record that is no entry yet.
+test('Cancel during a create, then a text its field refuses: the late answer leaves it', async () => {
+  const one = card('create');
+  one.enter('name', 'Another');
+  save(one);
+  await settle();
+  one.cancelEdit();
+  await settle();
+  one.controls.day.type('31.1');
+  await answer(one, applied('create'));
+  assert.deepEqual([one.getAttribute('mode'), one.getAttribute('record-id'), one.controls.day.shown, one.inputErrors.get('day'), one.changed.size], ['create', null, '31.1', 'not a date: 31.1', 0]);
+});
+
 // 1.47.41: the save waits for a file on its way and goes by itself while the person types on.
 async function afterFile(mode, form, type) {
   const one = card(mode, form);

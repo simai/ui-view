@@ -25,7 +25,7 @@ const method = (head) => {
 const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
   'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_refusedForReason(answer)', '_cancelled(answer)', '_hostWords(answer)', '_saveUnanswered(answer)',
   '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
-  'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept, answered = false)', '_wordsSince()', '_heldSince()',
+  'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()',
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
   'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',

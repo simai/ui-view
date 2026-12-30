@@ -118,6 +118,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-properties` (number with the round): a date field that was empty and held a refused text, hidden by a date typed
   beside it (`when.visible`), keeps no empty entry: with that date taken back it shows the date the host wrote, and the next
   save does not empty it.
+- `sf-view-properties` (number with the round): in a card without a panel «Отмена» is pressed while a create is on its way,
+  and another record is typed: the late answer of the first leaves it also where the value typed is the same as before, or
+  is still a text in its field. The card turned to the record made and what was typed was lost.
 - Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
   name.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in

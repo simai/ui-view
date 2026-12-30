@@ -5403,9 +5403,10 @@ class SfPropertyView extends PropertyViewElement {
 
     // What the surface holds that this save did not carry: an entry changed
     // while the save was on its way, and one put back to what the record held
-    // before it. Read before the record is replaced.
-    _entriesSince(sent, kept, answered = false) {
-        if (kept) {
+    // before it. Read before the record is replaced. Of a save whose entries were
+    // `dropped` (Cancel) nothing is left: all there is came after it.
+    _entriesSince(sent, kept, answered = false, dropped = false) {
+        if (kept || dropped) {
             if (answered) this._leaveTyped();
             else {
                 this._typing = null;
@@ -5414,6 +5415,10 @@ class SfPropertyView extends PropertyViewElement {
                 this._askFields();
             }
             this._keepStanding();
+        }
+        if (dropped) {
+            this._sentWords = null;
+            return new Map(this.changed);
         }
         const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
         const left = new Map([...this.changed].filter(([key, value]) => !sent.has(key) || !same(value, sent.get(key))));
@@ -5495,7 +5500,7 @@ class SfPropertyView extends PropertyViewElement {
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey("group.save", request);
         const sent = new Map(this.changed);
-        const releases = this.saveKeys.releases;
+        const {entrySeat: seat, saveKeys: {releases}} = this;
         const answer = await this._raiseSave("group.save", payload, {stale: () => epoch !== this.epoch});
         if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
@@ -5504,7 +5509,7 @@ class SfPropertyView extends PropertyViewElement {
         if (this._askedToConfirm(answer)) return answer;
         if (this._refusedForReason(answer)) return answer;
         if (answer.answer === "applied") {
-            const left = this._entriesSince(sent, kept, true);
+            const left = this._entriesSince(sent, kept, true, !kept && this.entrySeat !== seat);
             if (kept) this._resetReason();
             this.record = answer.record ? {...answer.record, revision: answer.revision ?? answer.record.revision}
                 : {...this.record, revision: answer.revision ?? this.record?.revision ?? null};
@@ -5605,7 +5610,7 @@ class SfPropertyView extends PropertyViewElement {
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey(intent, request);
         const sent = new Map(this.changed);
-        const releases = this.saveKeys.releases;
+        const {entrySeat: seat, saveKeys: {releases}} = this;
         const answer = await this._raiseSave(intent, payload, {stale: () => epoch !== this.epoch});
         if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
@@ -5616,7 +5621,8 @@ class SfPropertyView extends PropertyViewElement {
         if (!creating && this._refusedForReason(answer)) return answer;
         if (answer.answer === "applied") {
             const written = Object.keys(values);
-            const left = this._entriesSince(sent, kept, true);
+            const dropped = !kept && this.entrySeat !== seat;
+            const left = this._entriesSince(sent, kept, true, dropped);
             if (kept) {
                 this._resetReason();
                 this._keepEntries(left);
@@ -5630,7 +5636,7 @@ class SfPropertyView extends PropertyViewElement {
                 const id = answer.record_id ?? answer.record?.record_id ?? null;
                 // What was entered while the create was on its way, with the controls
                 // it is typed in and what they said is wrong.
-                const later = left.size > 0 || this._filesComing.length > 0 || (kept && this._heldSince());
+                const later = left.size > 0 || this._filesComing.length > 0 || ((kept || dropped) && this._heldSince());
                 const {uploads, entrySeat, entriesKey, phoneSection, standing, _typing} = this;
                 const wrong = [...this.controlErrors].map((key) => [key, this.inputErrors.get(key)]);
                 const words = this._wordsSince();
