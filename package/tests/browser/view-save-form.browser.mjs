@@ -21,7 +21,7 @@
 //   under the pointer, and the width dropped is the one on screen, kept by the host
 //   in the view just saved;
 // - drag-before: dropped before the answer: the width is still on screen after it,
-//   and the host keeps it.
+//   and the host keeps it, be it in the view before.
 // The console clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
@@ -70,24 +70,30 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   var DRAG=${JSON.stringify(Boolean(drag))},layers={'':{revision:1,columns:{}}};
   if(DRAG)COLS.push({key:'owner',label:'Владелец'},{key:'plan',label:'Тариф'});
   window.__open='';window.__layers=layers;window.__writes=[];
+  // As Larena's: a new view's layer is what its layout.columns say, and the columns
+  // of an answer have the layer of the view open in them.
+  var LOOK=['visible','order','width','min_width','priority','sticky','pinned'];
+  var layerOf=function(layout){var made={};((layout||{}).columns||[]).forEach(function(column){var own={};LOOK.forEach(function(name){if(column[name]!=null)own[name]=column[name]});made[column.key]=own});return {revision:1,columns:made}};
+  var drawn=function(){return DRAG?COLS.map(function(column){return Object.assign({},column,layers[window.__open].columns[column.key])}):COLS};
   var columns=function(key){var own=layers[key]=layers[key]||{revision:1,columns:{}};
     return DRAG?{column_settings:JSON.parse(JSON.stringify({layers:{personal:own},target:{kind:key?'saved_view':'personal',key:key||null,revision:own.revision}}))}:{}};
   window.__hold=function(){window.__wait=new Promise(function(done){window.__release=done})};
   var port={version:'1.19.0',capabilities:['saved-views','shared-saved-views'].concat(DRAG?['personal-column-settings']:[]),
     describe:function(){return {fields:[],layouts:['table'],permissions:{shared_settings:true}}},
     raise:async function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
-      if(intent==='query.change'){window.__reads+=1;return {answer:'applied',sequence:p.sequence,data:Object.assign(columns(window.__open),{columns:COLS,records:ROWS,total:ROWS.length,saved_views:views(),echo:{sort:[],page:1,per_page:20,filters:{}}})};}
+      if(intent==='query.change'){window.__reads+=1;return {answer:'applied',sequence:p.sequence,data:Object.assign(columns(window.__open),{columns:drawn(),records:ROWS,total:ROWS.length,saved_views:views(),echo:{sort:[],page:1,per_page:20,filters:{}}})};}
       if(DRAG&&intent==='view.open'){window.__open=p.key;return {answer:'applied',data:columns(p.key)};}
       if(DRAG&&intent==='settings.save_personal'){var own=layers[window.__open];
         window.__writes.push({view:window.__open,revision:p.base_revision,columns:p.columnSettings});
         if(p.base_revision!==own.revision)return {answer:'conflict',current_revision:own.revision,data:columns(window.__open)};
         layers[window.__open]={revision:own.revision+1,columns:p.columnSettings};
-        return {answer:'applied',data:columns(window.__open)};}
+        return {answer:'applied',data:Object.assign(columns(window.__open),{columns:drawn()})};}
       if(intent!=='view.save'&&intent!=='view.save_shared')return {answer:'applied'};
       window.__sent.push({intent:intent,key:p.key,revision:p.revision});
       if(window.__wait)await window.__wait;
       var held=stored[p.key];
       if(held&&p.revision!==held.revision)return {answer:'conflict',reason:'stale-revision',current_revision:held.revision,data:{saved_views:views()}};
+      if(DRAG&&!held)layers[p.key]=layerOf(p.layout);
       stored[p.key]=Object.assign({},held,p,{revision:'r3',level:intent==='view.save'?'personal':'shared'});
       return {answer:'applied',data:{saved_views:views()}};}};
   customElements.whenDefined('sf-view').then(function(){document.getElementById('v').setHostPort(port)});
