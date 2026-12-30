@@ -16,6 +16,10 @@
 // - a row of the second page applied is named with no request of its own;
 // - a host that searches: the row comes with the first answer, and «пчелка»
 //   shows «Пчёлка»;
+// - the field renderers held back and a kept «равно»: the field pressed, the
+//   window says «Загрузка данных» and fills by itself, the row ticked; «Применить»
+//   leaves the condition as it was and asks for nothing, there and in the window
+//   opened next, once the renderers are here;
 // - a field whose options are written in it: its rows, its name, no request;
 // - the table's own filter over the same address: its rows, the pages, «пчелка».
 import {resolve, join, extname, sep} from 'node:path';
@@ -38,7 +42,8 @@ const file = (path) => {
   return null;
 };
 
-const PAGE = (theme, none) => `<!doctype html>
+const LATE = "{client:{operator:'eq',value:'42'},status:{operator:'in',values:['old']}}";
+const PAGE = (theme, none = false, late = false) => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
@@ -57,7 +62,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 (function(){
   var FIELDS=[{key:'client',label:'Клиент',type:'record',filter:{control:'entity-multi-select',operators:['eq','in'],defaultOperator:'in',optionsSource:{type:'endpoint',url:'/options?field_key=client'}}}];
   FIELDS.push({key:'status',label:'Статус',type:'choice',filter:{control:'multi-select',operators:['in'],defaultOperator:'in',options:[{value:'new',label:'Новый'},{value:'old',label:'Старый'}]}});
-  var kept=${none ? '{}' : "{client:{operator:'in',values:['42']},status:{operator:'in',values:['old']}}"};
+  var kept=${none ? '{}' : late ? LATE : "{client:{operator:'in',values:['42']},status:{operator:'in',values:['old']}}"};
   window.__asked=[];
   var port={version:'1.19.0',capabilities:['row-actions','saved-filters'],
     describe:function(){return {fields:FIELDS,layouts:['table'],permissions:{}}},
@@ -87,7 +92,7 @@ const EMPTY = process.env.EXPECT === 'empty';
 const KINDS = {chromium, webkit, firefox};
 const ENGINES = (process.env.ENGINES ?? 'chromium,webkit,firefox').split(',');
 const SCENES = ENGINES.flatMap((engine) => [[1440, 'light'], [390, 'light'], ...(engine === 'chromium' ? [[1440, 'dark'], [390, 'dark']] : [])]
-  .flatMap(([width, theme]) => (EMPTY ? ['pages'] : ['none', 'pages', 'search', 'table']).map((kind) => ({engine, width, theme, kind, searchable: kind === 'search' || kind === 'table'}))));
+  .flatMap(([width, theme]) => (EMPTY ? ['pages'] : ['none', 'pages', 'search', 'late', 'table']).map((kind) => ({engine, width, theme, kind, searchable: kind !== 'none' && kind !== 'pages'}))));
 const SHOTS = process.env.PROBE_SHOTS;
 // The table's own filter: the chip opens it.
 async function tableFilter({page, host, fail, shot}) {
@@ -112,6 +117,51 @@ async function tableFilter({page, host, fail, shot}) {
   await shot('refused');
 }
 
+// A field pressed before the code of the field renderers is here, on a kept «равно».
+async function early({page, code, name, fail, button, said, shot}) {
+  const here = () => page.evaluate(() => Boolean(globalThis.SF?.fieldRenderers?.renderFilterField || globalThis.SF?.fieldRenderers?.filterWindow));
+  const asked = () => page.evaluate(() => window.__asked.map((one) => one.filters ?? null));
+  for (let wait = 0; wait < 100 && !code.held; wait += 1) await page.waitForTimeout(100);
+  // Without these two the scene proves nothing.
+  if (!code.held) fail('the code of the field renderers is asked for and held');
+  if (await here()) fail('the field renderers are not here at the press');
+  await page.waitForTimeout(700);
+  const before = await asked();
+  const kept = await said();
+  await button.click();
+  const panel = page.locator('.sf-view-head-panel[data-kind="value:client"]').filter({visible: true}).first();
+  await panel.waitFor();
+  const meanwhile = (await panel.innerText()).trim();
+  if (!/^Загрузка данных/u.test(meanwhile)) fail('the window says that the data are loading', meanwhile);
+  if (await panel.getByRole('button', {name: /^Применить/u}).count()) fail('nothing to apply while the window is loading');
+  if (await here()) fail('the field renderers are still not here while the window says so');
+  await shot('loading');
+  code.come();
+  const unchanged = async (place, window) => {
+    await window.getByText('Клиент № 1', {exact: true}).filter({visible: true}).first().waitFor();
+    await window.locator('input[type="search"]').first().waitFor();
+    const ticked = await window.locator('.sf-choice-input').evaluateAll((all) => all.filter((one) => one.checked || one.getAttribute('aria-checked') === 'true')
+      .map((one) => (one.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ').trim()));
+    if (ticked.length !== 1 || !/Ромашка/u.test(ticked[0])) fail(`${place}: the row of the kept «равно» is ticked, and it alone`, ticked);
+    await shot(place);
+    await page.getByRole('button', {name: /^Применить/u}).filter({visible: true}).first().click();
+    await window.waitFor({state: 'hidden'});
+    await page.waitForTimeout(700);
+    const after = await asked();
+    if (after.length !== before.length) fail(`${place}: «Применить» with nothing changed asks for nothing`, after.slice(before.length));
+    const now = await page.evaluate(() => document.getElementById('v').query?.filters?.client ?? null);
+    if (now?.operator !== 'eq' || String(now?.value) !== '42') fail(`${place}: the condition stays «равно» 42`, now);
+    const title = await said();
+    if (title.text !== 'Клиент 1' || !/Ромашка$/u.test(title.title ?? '')) fail(`${place}: the button still says the condition`, title);
+    return {ticked, now, title};
+  };
+  const first = await unchanged('early', panel);
+  if (!await here()) fail('the field renderers have come');
+  await button.click();
+  const second = await unchanged('next', page.locator('[data-sf-filter-window="client"]').filter({visible: true}).first());
+  results.push({scene: name, held: code.held, meanwhile, kept, first, second});
+}
+
 const failures = [];
 const results = [];
 const running = {};
@@ -125,10 +175,14 @@ try {
     const context = await browser.newContext({viewport: {width: scene.width, height: scene.width < 768 ? 844 : 900}, colorScheme: scene.theme, hasTouch: scene.width < 768});
     const host = {asked: [], refuse: false, open: null};
     host.ready = new Promise((done) => { host.open = done; });
+    // The code of the field renderers, held back in the scene «late» alone.
+    const code = {held: 0, come: null};
+    code.ready = new Promise((done) => { code.come = done; });
+    if (scene.kind !== 'late') code.come();
     await context.route('http://probe.test/**', async (route) => {
       const url = new URL(route.request().url());
       const path = decodeURIComponent(url.pathname);
-      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: scene.kind === 'table' ? TABLE : PAGE(scene.theme, scene.kind === 'none')});
+      if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: scene.kind === 'table' ? TABLE : PAGE(scene.theme, scene.kind === 'none', scene.kind === 'late')});
       if (path === '/options') {
         const get = (key) => url.searchParams.get(key);
         const request = {selected: url.searchParams.getAll('selected_values[]'), cursor: get('cursor'), search: get('search')};
@@ -145,6 +199,10 @@ try {
       }
       const target = file(path);
       if (!target) return route.fulfill({status: 404, body: ''});
+      if (scene.kind === 'late' && /\/field-renderers\/js\/field-renderers(?:\.min)?\.js$/u.test(path)) {
+        code.held += 1;
+        await code.ready;
+      }
       const type = TYPES[extname(target)] ?? 'application/octet-stream';
       return route.fulfill({status: 200, contentType: /^(text|application\/json)/u.test(type) ? `${type}; charset=utf-8` : type, body: readFileSync(target)});
     });
@@ -175,6 +233,11 @@ try {
         continue;
       }
       await button.waitFor({state: 'visible', timeout: 20000});
+      if (scene.kind === 'late') {
+        host.open();
+        await early({page, code, name, fail, button, said, shot});
+        continue;
+      }
       await page.evaluate(() => globalThis.SF.whenFieldRenderers());
       if (EMPTY) {
         await button.click();
@@ -250,6 +313,7 @@ try {
     finally {
       if (errors.length) fail('console', errors);
       host.open();
+      code.come();
       await context.close();
     }
   }
