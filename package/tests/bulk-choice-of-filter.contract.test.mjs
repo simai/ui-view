@@ -205,3 +205,55 @@ test('the list read again gives the bar no new actions when they are the same', 
   one.host._renderBulkBand();
   assert.notEqual(one.host._bulkBar.actions, actions);
 });
+
+// The desk on 819810c5: all chosen, page 2, its rows taken off: as many marks as
+// before were left, and the bar went on saying all.
+const pageOf = (one) => one.host.records.map((record) => String(record.id));
+for (const [total, left] of [[450, 20], [21, 20]]) for (const kind of ['table', 'cards']) for (const how of ['the page', 'one row']) {
+  test(`${kind}, all ${total} chosen, ${how} of page 2 taken off: it is not all any more`, async () => {
+    const one = await filtered({kind});
+    if (one.cards) one.store.size = 20;
+    one.total = total;
+    await one.read({page: 1}, 'refresh');
+    await one.choose(null);
+    assert.equal(one.bar()[0], true);
+    await one.read({page: 2});
+    await new Promise((done) => { setTimeout(done, 60); });
+    await settle();
+    const here = pageOf(one);
+    assert.deepEqual([one.bar()[0], here.length], [true, total === 21 ? 1 : 20]);
+    const off = how === 'the page' ? here : here.slice(0, 1);
+    if (one.cards) for (const id of off) one.cards._setSelected(id, false);
+    else if (how === 'the page') { one.table.updateRows((row) => { const next = {...row, selected: false, checked: false}; return {...next, select: one.table.getDefaultRowCell(one.table.TABLE_SELECT_COLUMN, next)}; }, 'select'); }
+    else one.table.applyRowSelection(off[0], false);
+    await settle();
+    const marks = left + here.length - off.length;
+    assert.deepEqual([one.bar(), one.host.markedIds.length], [[false, String(marks), false], marks]);
+    await one.press('selection');
+    const sent = one.store.asked.filter(([intent]) => intent.startsWith('bulk.'));
+    assert.deepEqual([sent.length, sent[0]?.[0], sent[0]?.[1].record_ids.length, off.some((id) => sent[0]?.[1].record_ids.includes(id))], [1, 'bulk.apply_selected', marks, false]);
+  });
+}
+
+// The desk on 819810c5: the board and the calendar hold their marks themselves,
+// and those outlived the filter. The parts themselves: the browser probe.
+for (const kind of ['board', 'calendar']) for (const [way, query, stays] of [
+  ['another filter', {filters: B}], ['a search', {search: 'coffee'}], ['another view', {view: {id: 'mine', type: kind}}], ['another page', {page: 2}, true],
+]) {
+  test(`${kind}, two marked, ${way}: ${stays ? 'the marks stay' : 'nothing is marked, before the answer too'}`, async () => {
+    const one = await filtered();
+    // A list just opened: no kind has given its marks to the view yet.
+    one.host._marksOf = null;
+    let marks = ['1', '2'];
+    const part = {localName: `sf-view-${kind}`, get selected() { return [...marks]; }, clearSelection() { marks = []; }};
+    if (kind === 'board') Object.defineProperty(one.host, 'board', {configurable: true, get: () => part});
+    else { const find = one.host.querySelector.bind(one.host); one.host.querySelector = (css) => (css.includes('sf-view-calendar') ? part : find(css)); }
+    const asked = one.host.changeQuery(query, 'filter');
+    assert.deepEqual(marks, stays ? ['1', '2'] : []);
+    // Marked over the old records while the answer is on its way.
+    if (!stays) marks = ['3'];
+    await asked;
+    await settle();
+    assert.deepEqual(marks, stays ? ['1', '2'] : []);
+  });
+}
