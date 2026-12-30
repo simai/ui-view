@@ -23,7 +23,7 @@ const setState = ['_setState(state, message = "", {cause = ""} = {})', '_setStat
 const notRead = source.match(/^const groupNotRead = [\s\S]*?;$/mu)[0];
 const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', `${notRead}
 return class {
-${['async load(reason = "requested")', 'async saveAll({confirm = null} = {})', setState, 'async _raise(intent, payload, {stale = () => false} = {})',
+${['async load(reason = "requested")', '_saveKind()', 'async saveAll({confirm = null} = {})', setState, 'async _raise(intent, payload, {stale = () => false} = {})',
     'get readsByGroup()', '_takeSections(record)', '_shownGroups()', '_readShownGroups(reason = "started", {force = false} = {})',
     'async _readGroup(section, group, reason)', '_takeChangeReason(answer)'].map(method).join('\n')}
 }`)(warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {});

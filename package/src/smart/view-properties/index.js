@@ -5516,9 +5516,9 @@ class SfPropertyView extends PropertyViewElement {
             ...(confirm ? {confirm} : {}),
         };
         this.confirmation = null;
-        this._savedAs = this._saveKind();
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey("group.save", request);
+        this._savedAs = this._saveKind();
         const sent = new Map(this.changed);
         const {entrySeat: seat, saveKeys: {releases}} = this;
         const answer = await this._raiseSave("group.save", payload, {stale: () => epoch !== this.epoch});
@@ -5627,9 +5627,9 @@ class SfPropertyView extends PropertyViewElement {
                 ...(confirm ? {confirm} : {}),
             };
         this.confirmation = null;
-        this._savedAs = this._saveKind();
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey(intent, request);
+        this._savedAs = this._saveKind();
         const sent = new Map(this.changed);
         const {entrySeat: seat, saveKeys: {releases}} = this;
         const answer = await this._raiseSave(intent, payload, {stale: () => epoch !== this.epoch});
