@@ -16,6 +16,24 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
+## Unreleased, 1.30.1: what is marked stays with its records and its filter
+
+Over view 1.30.0. An action over marked rows could go to records nobody had chosen. Until the
+update: take the marks off before another filter, page or order.
+
+- `sf-view-table` 1.46.31: a page marked whole does not mark the rows drawn after it. With another filter or search
+  they came marked and an action went to them; on another page or in another order they were drawn marked and joined
+  the choice as soon as one box was touched. A mark is of its record.
+- `sf-view` 1.57.17: another filter, saved filter, search or view leaves nothing marked: not «Выбраны все N», not a
+  page, not a row; nor does it come back with the filter before. All 150 of a filter became all 450 when it was
+  cleared. Another page, another order and «Показать ещё» keep the marks on their records; with all chosen the rows
+  that come are marked. An action over all is sent with the query and the number it was chosen with.
+  What is marked over the old rows while another query or view is on its way goes too. After a group action that made
+  the list shorter the marks of the pages not shown go, those of the rows shown stay: nothing says which of the others
+  are there still. Until now they stood until the pages were read again. So where the host gives no number.
+- With all chosen and another number of records since (records came or went), nothing is sent: the new number is shown,
+  and the next press sends it. The action went with the new number at once.
+
 ## 1.30.0 — 2026-12-30
 
 Over view 1.29.1 (`release/view-1.29.1`, tag view-24e6695ce876), the same SIMAI Framework

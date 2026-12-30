@@ -12,8 +12,8 @@
 // - a marked record of the first page changed elsewhere meanwhile: the host
 //   refuses the whole batch, nothing is written, the marks stay, the bar says
 //   it of the records by name; the page read again, the action is done;
-// - the host does a part (one of the three goes): the marks of the others stay,
-//   and after the first page is read again the bar counts the two left;
+// - the host does a part (one of the three goes): nothing says which of the pages
+//   not shown, so their marks go and do not come back (one rule with Pro);
 // - another search: no bar, nothing to send.
 import {probe} from '../fixtures/probe-stand.mjs';
 
@@ -143,7 +143,7 @@ await probe({ok: 'VIEW_MARKS_OVER_PAGES_OK', body, scenes, steps: async ({page, 
     want((await writes()).length === 1, 'a part done: the host was asked', await writes());
     await turn('prev');
     await shown('Страница 2');
-    want(await count() === 2, 'a part done: the bar counts the two left once the page is read', await count());
+    want(await count() === 0, 'a part done: no mark of a page not shown is left', await count());
   }
 
   await start();

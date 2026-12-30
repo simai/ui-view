@@ -1012,6 +1012,8 @@ class SfTable extends TableElement {
     // a listener reads them. Answers false when a listener refused a
     // cancelable request.
     emitTableEvent(verb, detail = {}, options = {}) {
+        // «All N» of the table's own bar is of the filter and search it was chosen under.
+        if (verb === "filter-change" || verb === "search-change") this._bulkAll = false;
         return this.sfEmit(verb, detail, options);
     }
 
@@ -1373,9 +1375,7 @@ class SfTable extends TableElement {
             : -1;
         const from = anchorIndex < 0 ? index : Math.min(anchorIndex, index);
         const to = anchorIndex < 0 ? index : Math.max(anchorIndex, index);
-        // The page box is cleared first: a row cell asks `settingsChecked`
-        // whether it is marked, so leaving it set would mark the rows this call
-        // is unmarking back again.
+        // The page box is cleared first and read again from the rows after.
         this.set({settingsChecked: false});
         this.updateRows((row, position) => (position < from || position > to ? row : {
             ...row,
@@ -8970,7 +8970,9 @@ class SfTable extends TableElement {
             const key = this.getRowKey(row);
             return this.createRowComponentCell(column.rowComponent, {
                 id: key ? this.boxId("row", key) : undefined,
-                checked: this.state.settingsChecked ? true : Boolean(row?.selected || row?.checked),
+                // The row's own mark, never the box's of the page: a page marked
+                // whole marked every row drawn after it, of another filter too.
+                checked: Boolean(row?.selected || row?.checked),
                 value: row?.id ?? row?.value ?? "",
                 ariaLabel: this.getRowSelectLabel(row),
                 "@change": (event) => {

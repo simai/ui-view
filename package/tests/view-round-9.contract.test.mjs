@@ -38,7 +38,7 @@ test('L-2: the bar\'s events go the band\'s ways', () => {
   assert.match(bar, /"sf-bulk-actions-select-page", \(\) => this\._setBulkForAll\(false\)/u);
   assert.match(bar, /"sf-bulk-actions-clear", \(\) => this\.clearSelection\(\)/u);
   const action = body('async _onBulkBarAction');
-  assert.match(action, /const total = this\.total;[\s\S]*this\.applyUnderFilter\(String\(id\), total\)/u, 'all under the filter: bulk.apply_under_filter over the confirmed total');
+  assert.match(action, /const total = !of \? this\.total : [\s\S]*this\.applyUnderFilter\(String\(id\), total, of\)/u, 'all under the filter: bulk.apply_under_filter over the confirmed total');
   assert.match(action, /this\._action\(\{action_id: String\(id\), record_ids: ids\}, \{selectedBulk: true\}\)/u, 'the marked rows: bulk.apply_selected');
   assert.match(action, /this\._bulkResult\(answer, \{ids, scope, id: String\(id\), total\}\)/u);
   assert.match(body('_setBulkForAll'), /this\.pagination\?\.setActionForAll\?\.\(on\)/u, 'the page row keeps the for-all state');
