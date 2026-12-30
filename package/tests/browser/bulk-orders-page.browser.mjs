@@ -54,7 +54,7 @@ try {
   for (const width of [1440, 390]) for (const head of [true, false]) {
     const scene = `${width}, ${head ? 'head="list"' : 'no list head'}`;
     const check = (what, right, found) => { if (!right) failures.push({scene, what, found}); console.log(`${right ? 'ok  ' : 'FAIL'} ${scene}: ${what}${right ? '' : ` ${JSON.stringify(found)}`}`); };
-    const context = await browser.newContext({viewport: {width, height: width < 768 ? 844 : 500}, locale: 'ru-RU'});
+    const context = await browser.newContext({viewport: {width, height: width < 768 ? 844 : head ? 500 : 400}, locale: 'ru-RU'});
     const errors = [];
     await context.route('**/*', (route) => {
       const {origin, pathname} = new URL(route.request().url());
@@ -82,7 +82,7 @@ try {
       const at = root && seen(root) ? root.getBoundingClientRect() : null;
       const table = (() => { const all = document.createRange(); all.selectNodeContents(document.querySelector('sf-view-table')); return all.getBoundingClientRect(); })();
       return {count: Number(node?.getAttribute('count') ?? 0), text: at ? root.innerText.replace(/\s+/gu, ' ') : '', top: at?.top, bottom: at?.bottom, tableTop: table.top, tableBottom: table.bottom,
-        last: Boolean(node?.parentElement?.matches('[data-sf-view-head]') && !node.nextElementSibling), window: innerHeight,
+        last: Boolean(node?.parentElement?.matches('[data-sf-view-head]') && !node.nextElementSibling), window: innerHeight, scrolled: scrollY,
         log: document.querySelector('[data-log]').textContent, marks: document.querySelector('sf-view').markedIds?.length ?? null,
         focus: `${document.activeElement?.localName} ${document.activeElement?.getAttribute('data-row-id') ?? ''}`.trim()};
     });
@@ -187,12 +187,15 @@ try {
       check('two marked: «Выбрано 2»', is.count === 2 && is.text.includes('Выбрано 2'), is);
       if (head) check('the bar is the last row of the head, over the table', is.last && is.bottom <= is.tableTop + 1, is);
       await shot('two');
-      // The page is scrolled inside the list: the head's bar at the top, the bar of its own at the bottom.
-      await page.evaluate(() => { const at = (() => { const all = document.createRange(); all.selectNodeContents(document.querySelector('sf-view-table')); return all.getBoundingClientRect(); })(); scrollTo(0, scrollY + at.top + Math.min(at.height / 2, 350)); });
+      // The page is scrolled inside the list: the head's bar at the top, the bar of its own at the
+      // bottom. There the table must still go below the window, or the bar stands under the list, in
+      // its own place: half of what is below is scrolled, in a window low enough to leave some.
+      if (!head) await page.evaluate((below) => scrollTo(0, scrollY + below / 2), Math.max(0, is.tableBottom - is.window));
+      else await page.evaluate(() => { const at = (() => { const all = document.createRange(); all.selectNodeContents(document.querySelector('sf-view-table')); return all.getBoundingClientRect(); })(); scrollTo(0, scrollY + at.top + Math.min(at.height / 2, 350)); });
       await rest();
       is = await now();
       if (head) check('scrolled: the bar holds the top with the head', is.top >= 0 && is.bottom < is.window / 2 && is.tableTop < 0, is);
-      else check('scrolled: the bar holds the bottom of the window', is.tableBottom > is.window && Math.abs(is.bottom - is.window) <= 2, is);
+      else check('scrolled: the bar holds the bottom of the window', is.scrolled > 0 && is.tableBottom > is.window && Math.abs(is.bottom - is.window) <= 2, is);
       await shot('scrolled');
       await page.evaluate(() => scrollTo(0, 0));
       await rest();
