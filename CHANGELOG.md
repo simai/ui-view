@@ -58,7 +58,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   (`filter.optionsSource`, type `endpoint`) opens its window with them, 50 a page, with the retry after a refusal; it
   opened empty. The request is the one of the table's filter. The search is there once the host has answered
   `searchable: true`. Pressed before the field renderers are loaded, a field's window says «Загрузка данных», not nothing,
-  and fills when they come; where they do not, it says so, and the next press asks for them again.
+  and fills when they come; where they do not, it says so, and the next press asks for them again. A kept condition of one value («equals», «not equal») is ticked in the window as
+  any of or none of; «Apply» with nothing changed sends nothing, and another single value goes in the kept form.
 - `sf-view` (number with the round): the tooltip of such a field's button and the name offered for a filter say the names
   the address gives («любой из Ромашка»), not the values («любой из 42»). They are asked for once, when the condition is
   first shown, and again when the window opens or the page's language changes. Until the answer, and after a refusal, the

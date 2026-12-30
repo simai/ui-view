@@ -348,7 +348,7 @@ function ownWindow({head, view}) {
     for (const name of Object.keys(found)) delete found[name];
     const walk = (template) => { for (const [at, value] of (template?.values ?? []).entries()) {
       const name = /([.@?]?[\w-]+)=["']?$/u.exec(template.strings[at])?.[1];
-      if (['.items', '.provider', '?searchable'].includes(name)) found[name] = value;
+      if (['.items', '.provider', '?searchable', '.value'].includes(name)) found[name] = value;
       for (const one of Array.isArray(value) ? value : [value]) if (one?.strings) walk(one);
     } };
     walk(body.drawn);
@@ -403,4 +403,70 @@ test('the field renderers that do not come are told of, and the next press asks 
   } finally {
     globalThis.SF.fieldRenderers = own;
   }
+});
+
+// What the person's «Apply» leaves of a kept condition, and how many queries go.
+async function applied(kept, change = null, field = CLIENT) {
+  host();
+  const {head, view} = headOf({client: kept}, {field});
+  let queries = 0;
+  const query = head._query;
+  head._query = (patch) => { queries += 1; query(patch); };
+  let given = null;
+  const own = renderers.filterWindow.open;
+  renderers.filterWindow.open = async ({value}) => { given = value; return {action: 'apply', value: {...structuredClone(value), ...change}}; };
+  try {
+    await head._openWindow('client', {});
+  } finally {
+    renderers.filterWindow.open = own;
+  }
+  return {given, kept: view.query.filters.client, queries, saved: head._activeFilters().client};
+}
+
+test('«Apply» with nothing changed leaves the kept condition as it is and asks for nothing', async () => {
+  for (const kept of [{operator: 'eq', value: '42'}, {operator: 'eq', value: 42}, {value: '42'}, {operator: 'neq', value: '42'}, {operator: 'ne', value: '42'},
+    {operator: 'not_eq', value: '42'}, {operator: 'gt', value: '42'}, {operator: 'contains', value: 'Ром'}, {operator: 'empty', value: true},
+    {operator: 'in', values: ['42']}, {operator: 'not_in', values: ['42', '7']}]) {
+    const {kept: left, queries, saved} = await applied(kept);
+    assert.deepEqual([left, queries, saved], [kept, 0, kept], JSON.stringify(kept));
+  }
+});
+
+test('a kept condition of one value is a ticked row, and another value goes in its form', async () => {
+  for (const [operator, listed] of [['eq', 'in'], ['neq', 'not_in'], ['ne', 'not_in']]) {
+    const {given, kept, saved} = await applied({operator, value: '42'}, {values: ['7']});
+    assert.deepEqual(given, {operator: listed, values: ['42']}, 'no value key beside the values');
+    assert.deepEqual([kept, saved], [{operator, value: '7'}, {operator, value: '7'}]);
+  }
+  // Two values are a list where the field takes one; not equal is said as it is.
+  assert.deepEqual((await applied({operator: 'eq', value: '42'}, {values: ['42', '7']})).kept, {operator: 'in', values: ['42', '7']});
+  const only = {...CLIENT, filter: {...CLIENT.filter, operators: ['eq']}};
+  assert.equal((await applied({operator: 'eq', value: '42'}, {values: ['42', '7']}, only)).kept.operator, 'eq');
+  assert.equal((await applied({operator: 'eq', value: '42'}, {operator: 'not_in'})).kept.operator, 'not_in');
+  const page = headOf({client: {operator: 'neq', value: '42'}});
+  page.draw();
+  await settle();
+  assert.equal(page.button().title, 'Клиент: ни один из Ромашка');
+});
+
+test('the head\'s own window: the kept value is ticked, the search row comes with the first answer, «Apply» as in the other', async () => {
+  host({searchable: true, refuseSearch: false});
+  const page = headOf({client: {operator: 'eq', value: '42'}});
+  let queries = 0;
+  page.head._query = (patch) => { queries += 1; page.view.query = {...page.view.query, ...patch}; };
+  const {list, body, open} = ownWindow(page);
+  const button = {closest: (selector) => (selector === '[data-act]' ? button : null), getAttribute: () => 'value-apply'};
+  const press = () => page.head._onPanelClick({target: button}, body);
+  open();
+  await settle();
+  assert.deepEqual([list()['.value'], list()['?searchable']], [['42'], false]);
+  await list()['.provider']('', {cursor: null});
+  assert.deepEqual([list()['.value'], list()['?searchable']], [['42'], true]);
+  press();
+  assert.deepEqual([page.head.filters.client, queries], [{operator: 'eq', value: '42'}, 0]);
+  open();
+  await settle();
+  page.head.temp = {...page.head.temp, values: ['7']};
+  press();
+  assert.deepEqual([page.head.filters.client, queries], [{operator: 'eq', value: '7'}, 1]);
 });
