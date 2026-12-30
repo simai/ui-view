@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.31",
+  "version": "1.46.32",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3471,6 +3471,14 @@
         "changes": [
           "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes."
         ]
+      },
+      {
+        "from": "1.46.31",
+        "to": "1.46.32",
+        "changes": [
+          "The Framework's date rules are called by their names: a chip of a date says its condition, a period or a date «not set» is not taken for an empty condition, and filter-change carries the context (time zone, first day of the week).",
+          "A condition the host left out loses its chip with sf-view."
+        ]
       }
     ]
   },
@@ -3480,7 +3488,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "81d8e97b4abbe55529cdeea6b78e8b4232a1c6a38a9122f41720d5f30abfa2d0"
+        "sha256": "7f94317a52725fe70bd37eeca1463e92405200220f984f68853f80ff668f32ae"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
@@ -3500,7 +3508,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "2747ee8d4fca8e4345eb3b5f241f918f50549d8d93c62d2665d8b077605d49ec"
+        "sha256": "d67ac04a316ce5711f9401f72e979ef1708ba285915cd73e62e9e2f31f02e622"
       },
       {
         "path": "src/smart/pagination/index.js",

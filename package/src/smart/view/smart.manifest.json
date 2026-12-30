@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.21",
+  "version": "1.57.22",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2578,6 +2578,15 @@
         "changes": [
           "Back on the page's own table with the same rows, its marks are heard again. The marks of a board and of a calendar are given back once, as the kind comes back, and a list read again leaves what the person marked since."
         ]
+      },
+      {
+        "from": "1.57.21",
+        "to": "1.57.22",
+        "changes": [
+          "A condition the host names in echo.filters_rejected leaves the query and is named to the person: its field is not in colour, and it is not saved with the filter.",
+          "Today, this week and this month go as today, week and month, and «yes» or «no» as eq, to a host whose filter.operators of the field name only those. A former condition of an answer, a saved filter or the history entry is read as the present one.",
+          "«Not set» is saved with a filter."
+        ]
       }
     ]
   },
@@ -2587,7 +2596,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "80e3302723cde6a83418c54faea879ce55b803d4ac753932a83478bcc72c7d5a"
+        "sha256": "8a42796a8e4dfc4aee30362a22af9efa39dec29a84a9db86b2eb12190f2140bd"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

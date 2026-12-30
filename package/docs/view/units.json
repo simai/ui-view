@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.22",
+      "recorded_on": "2026-12-30",
+      "change": "patch",
+      "consumer": "Larena, 2026-12-30: a server that knows today, week and month and leaves an unknown condition out showed every record with the condition in colour. Nothing to change for a host; one that names what it left out in echo.filters_rejected is heard",
+      "summary": "A condition the host names in echo.filters_rejected leaves the query and is named to the person: its field is not in colour, and it is not saved with the filter. Today, this week and this month go as today, week and month, and «yes» or «no» as eq, to a host whose filter.operators of the field name only those. A former condition of an answer, a saved filter or the history entry is read as the present one. «Not set» is saved with a filter.",
+      "evidence": "https://github.com/simai/ui-view/commit/7a0ac98684844c4246bfc72cdd0acba529afe2d0"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.21",
       "recorded_on": "2026-12-30",
       "change": "patch",
@@ -956,6 +965,15 @@
       "consumer": "Nothing to change for a host: the compact list toolbar keeps its spacing when the list comes.",
       "summary": "C144: the skeleton's compact list toolbar holds the field, filter and Создать --sf-space-1 apart, as sf-view-table 1.20.1 draws them (the field no longer moves 8 when the list comes)",
       "evidence": "https://github.com/simai/ui-view/commit/961bdae11e2749f69ac7fbb744b197b74e8c4a23"
+    },
+    {
+      "unit": "smart.view-table",
+      "version": "1.46.32",
+      "recorded_on": "2026-12-30",
+      "change": "patch",
+      "consumer": "Larena, 2026-12-30: a server that knows today, week and month and leaves an unknown condition out showed every record with the condition in colour. Nothing to change for a host; one that names what it left out in echo.filters_rejected is heard",
+      "summary": "The Framework's date rules are called by their names: a chip of a date says its condition, a period or a date «not set» is not taken for an empty condition, and filter-change carries the context (time zone, first day of the week). A condition the host left out loses its chip with sf-view.",
+      "evidence": "https://github.com/simai/ui-view/commit/7a0ac98684844c4246bfc72cdd0acba529afe2d0"
     },
     {
       "unit": "smart.view-table",

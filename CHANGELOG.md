@@ -54,6 +54,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` 1.57.21: back on a table the page wrote itself, with the same rows, what is marked or unmarked from then on
   counts. The table showed three marks, the bar said two and the action went to two. Back on a board or a calendar, a
   list read again no longer brings back the marks of before in place of the person's.
+- `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken
+  off the list and named to the person. Until now the field stayed in colour over every record. A host whose
+  `filter.operators` of a field names `today`, `week`, `month` and not `period` is sent those for today, this week and
+  this month; one that names `eq` and not `in` is sent «yes» or «no» as `eq`. The other periods are still offered for
+  such a field; chosen, they are named as not applied. «Not set» is saved with a filter. The chip of a date in the table
+  says its condition, and `sf-view-table-filter-change` carries `context` `{timeZone, weekStart}`.
 - `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
   is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
   none and gives another object is taken to show another list.
