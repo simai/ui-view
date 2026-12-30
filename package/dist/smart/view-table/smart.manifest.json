@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.24",
+  "version": "1.46.31",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3413,6 +3413,13 @@
         "changes": [
           "The controls of the filter windows have ids of their own. The Framework numbers a control by its place on the page, so a box of the sheet shared the id of the box that marks all rows, and a press on a field's words marked the rows. The boxes of the rows are named by their rows."
         ]
+      },
+      {
+        "from": "1.46.24",
+        "to": "1.46.31",
+        "changes": [
+          "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes. (1.46.25 to 1.46.30 are numbers of the next round.)"
+        ]
       }
     ]
   },
@@ -3422,7 +3429,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "ceefb496744273a5d0209862562139e1aca082ba6aede201d701c6472deba953"
+        "sha256": "e685f1a38b519d06700bd9740f021fce55533d384d5148e1d3988cf82cdce62d"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

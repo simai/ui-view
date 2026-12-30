@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.13",
+  "version": "1.57.17",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2512,6 +2512,13 @@
         "changes": [
           "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group."
         ]
+      },
+      {
+        "from": "1.57.13",
+        "to": "1.57.17",
+        "changes": [
+          "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with. (1.57.14 to 1.57.16 are numbers of the next round.)"
+        ]
       }
     ]
   },
@@ -2521,7 +2528,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "80042e0832794d2ce7381b334c01ad73d2d4131e4c89e2e4c7e11fd53420dcd9"
+        "sha256": "da4e7bba45597235aea0dd9d7d7077d0087cf01d301d655a00f1c8851a3b1cce"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2545,7 +2552,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "022d09e287985f56dce64053ac5558423fa9416525221b7cbea4e817614b3a29"
+        "sha256": "277e34a154fd8d1f437f066e3cd22ad867f7f9c7b5e957f7e0ae0f25e535e614"
       }
     ],
     "generated_runtime": []
