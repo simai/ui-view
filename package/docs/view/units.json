@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.19",
+      "recorded_on": "2026-12-30",
+      "change": "patch",
+      "consumer": "The acceptance desk on 558e5f0e, 2026-12-30 (B1): a page that writes its own sf-view-table into the list and lets the person change the kind",
+      "summary": "clearSelection() and a changed filter, search or view take the marks off a table put aside too; what such a table says of its marks is not taken for the kind on screen.",
+      "evidence": "control/evidence/2026-12-30-view-clear-selection-code/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.18",
       "recorded_on": "2026-12-30",
       "change": "patch",

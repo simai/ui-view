@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.18",
+  "version": "1.57.19",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2557,6 +2557,13 @@
         "changes": [
           "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413)."
         ]
+      },
+      {
+        "from": "1.57.18",
+        "to": "1.57.19",
+        "changes": [
+          "clearSelection() and a changed filter, search or view take the marks off a table put aside too; what such a table says of its marks is not taken for the kind on screen."
+        ]
       }
     ]
   },
@@ -2566,7 +2573,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "993b779817a03d4d883ff900295d818248ed4d5d32526d7dd2958c3f8fdcc251"
+        "sha256": "0e12d2459e9fe3319f34ae5ce728a021ecb2072340866a2b799e42e512dd2542"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

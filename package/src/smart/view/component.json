@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.57.18",
+  "version": "1.57.19",
   "x-history": [
+    {
+      "version": "1.57.19",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "The acceptance desk on 558e5f0e, 2026-12-30 (B1): a page that writes its own sf-view-table into the list and lets the person change the kind",
+      "evidence": "control/evidence/2026-12-30-view-clear-selection-code/README.md"
+    },
     {
       "version": "1.57.18",
       "kind": "patch",
@@ -3281,6 +3288,13 @@
           "to": "1.57.18",
           "changes": [
             "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413)."
+          ]
+        },
+        {
+          "from": "1.57.18",
+          "to": "1.57.19",
+          "changes": [
+            "clearSelection() and a changed filter, search or view take the marks off a table put aside too; what such a table says of its marks is not taken for the kind on screen."
           ]
         }
       ]

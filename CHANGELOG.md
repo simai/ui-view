@@ -46,6 +46,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   the marks of the table, the cards, the board and the calendar on every page, of the kinds not on screen too, and
   «Для всех (N)». Nothing goes to the host. The cross of the bar takes off the marks of the kind on screen, as before.
   A filter, a search or a view ends the marks of a board, a calendar or cards put aside too.
+- `sf-view` 1.57.19: so do both for a table the page wrote itself: put aside with its rows, it came back with their
+  boxes on, and the action went to them.
 - `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
   is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
   none and gives another object is taken to show another list.

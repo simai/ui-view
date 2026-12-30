@@ -3229,6 +3229,11 @@ class SfDataView extends DataViewElement {
         return [...(this.children ?? [])].filter((child) => isTag(child, tag));
     }
 
+    // The page's own table while another kind is on screen: its rows stay, their boxes with them.
+    _tablesAside() {
+        return this._partsInside("sf-view-table").filter((table) => table !== this.table);
+    }
+
     _otherParts() {
         const kinds = ["sf-view-cards", "sf-view-board", "sf-view-calendar"];
         return [...new Set([this.cards, this.board, this.querySelector(tagSelector("sf-view-calendar")), ...kinds.flatMap((tag) => this._partsInside(tag))])].filter(Boolean);
@@ -4860,7 +4865,7 @@ class SfDataView extends DataViewElement {
         this._allMarkedOf = null;
         if (this.pagination?.actionForAll) this.pagination.setState?.({actionForAll: false});
         // The kinds not on screen as well: each part holds its own marks.
-        for (const part of this._otherParts()) part.clearSelection?.();
+        for (const part of [...this._tablesAside(), ...this._otherParts()]) part.clearSelection?.();
         this._marksOf = null;
         this._clearMarks();
         this._allLeft = null;
@@ -4919,9 +4924,10 @@ class SfDataView extends DataViewElement {
 
     // Nothing is marked any more, in no kind.
     _endChoice() {
-        // The board, the calendar and the cards hold marks of their own, also while
-        // another kind is on screen, and the view may have none of them.
+        // The board, the calendar, the cards and a table put aside hold marks of their
+        // own while another kind is on screen, and the view may have none of them.
         for (const kind of this._otherParts()) if (kind.selected?.length) kind.clearSelection?.();
+        for (const table of this._tablesAside()) if (table.getSelectedRecordIds?.().length) table.clearSelection?.();
         const pagination = this.pagination;
         if (!pagination?.actionForAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
         this._marksOf = null;
@@ -6969,6 +6975,8 @@ class SfDataView extends DataViewElement {
             // table's marks are the ones held for it (C413), not what a table
             // drawn with the other kind's records says.
             if (this._holdMarks || this._ownHeld) return;
+            // What a table put aside says is no word of the kind on screen.
+            if (this._tablesAside().includes(event.target)) return;
             // The rows the table holds now: their marks are what it says,
             // the marks of other pages stay (LV2-2).
             // The records the view gave it, not its own rows: a table answering a

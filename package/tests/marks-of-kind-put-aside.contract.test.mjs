@@ -110,3 +110,51 @@ for (const kind of ['board', 'cards', 'calendar']) for (const own of [true, fals
     assert.deepEqual(await one.act(), [['1', '2']]);
   });
 }
+
+// The desk on 558e5f0e: the page's own table is put aside with its rows, and back on
+// it the same rows are not given again, so their boxes stood and went to the action.
+async function parked(total) {
+  const one = await list({total, kind: 'cards'});
+  const {host, table} = one;
+  table.localName = 'sf-view-table';
+  Object.defineProperty(host, 'table', {configurable: true, get: () => (host.layoutKind === 'table' ? table : null)});
+  let others = [...host.children];
+  Object.defineProperty(host, 'children', {configurable: true, get: () => [table, ...others], set: (all) => { others = all.filter((child) => child !== table); }});
+  one.turn = async (kind) => { host.switchLayout(kind); await settle(); await new Promise((done) => { setTimeout(done, 60); }); await settle(); };
+  one.say = () => ({boxes: [...table.getSelectedRecordIds()].map(String), marks: host.markedIds.length, bar: host._bulkBar.getAttribute('count')});
+  await one.turn('table');
+  for (const id of ['1', '2']) table.applyRowSelection(id, true);
+  await settle();
+  assert.equal(one.say().bar, '2', 'the scene: two are marked');
+  await one.turn('cards');
+  return one;
+}
+const NONE = {boxes: [], marks: 0, bar: '0'};
+for (const total of [5, 60]) for (const [what, act] of [
+  ['clearSelection()', (one) => one.host.clearSelection()],
+  ['a filter all its rows pass', (one) => one.read({filters: {status: ['b']}}, 'filter')],
+  ['a filter there and back', async (one) => { await one.read({filters: {status: ['b']}}, 'filter'); await one.read({filters: {}}, 'filter'); }],
+]) {
+  test(`the page's own table of ${total}, put aside: ${what}: back on it nothing is marked and nothing is sent`, async () => {
+    const one = await parked(total);
+    await act(one);
+    await settle();
+    await one.turn('table');
+    assert.deepEqual(one.say(), NONE);
+    await one.press('selection');
+    assert.deepEqual(one.store.asked.filter(([intent]) => intent.startsWith('bulk.')), []);
+  });
+}
+test('the page\'s own table put aside: with no call between, its marks come back (C413)', async () => {
+  const one = await parked(5);
+  await one.turn('table');
+  assert.deepEqual(one.say(), {boxes: ['1', '2'], marks: 2, bar: '2'});
+});
+test('what a table put aside says of its marks is not taken for the cards on screen', async () => {
+  const one = await parked(5);
+  one.cards._setSelected('3', true);
+  await settle();
+  one.table.clearSelection();
+  await settle();
+  assert.deepEqual([[...one.host.markedIds].map(String), [...one.cards.selected].map(String)], [['3'], ['3']]);
+});
