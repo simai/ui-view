@@ -79,6 +79,16 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   own view of that name, where there is one, is the one written.
 - `sf-view-table` (number with the round): in `sf-view` that window has no «Сделать по умолчанию»: `simai.dataview-port`
   has no action for the view a list opens with, and the tick did nothing. A table without `sf-view` keeps it.
+- `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change makes a
+  view of the person's own beside it (`view.save`, a new key, no `revision`), or writes their own of that name. It was
+  sent under the key of the view for everyone: a host might take that for the person's, and everyone lost it. The view on
+  screen stays, with nothing left to save; pressed again it is the same view of one's own.
+- `sf-view` (number with the round): in a list without a head the table's «Сохранить» on a system view, or on one for
+  everyone the person may not change, does the same. On a system view nothing was sent and nothing said.
+- `sf-view-table` (number with the round): in `sf-view` «Сохранить для всех» under the name of one's own view makes a view
+  for everyone beside it (a new key); one's own stays. It was given to everyone in place of one's own.
+- `sf-view-table` (number with the round): in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
+  умолчанию», for the same reason as the window «Сохранить». A table without `sf-view` keeps it.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in
   the general words, without the name of the view.
 - `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element

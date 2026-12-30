@@ -2455,14 +2455,15 @@ class SfTable extends TableElement {
     }
 
     // The view a name typed in the window «Сохранить» writes into. In sf-view a
-    // view for everyone is not made one's own by its name: a host may put the
-    // person's in place of it, for everybody. Without the tick the name of a
-    // shared or a system view is a new view of the person's, beside it.
+    // view is not taken to another level by its name: a host may put the new one
+    // in place of it. Without the tick the name of a shared or a system view is a
+    // new view of the person's beside it, with the tick the name of one's own a
+    // new one for everyone.
     templateOfName(label, shared) {
         const named = this.getFilterTemplates().filter((template) => template.label === label);
         if (this._sharesViews === undefined) return named[0];
         const at = (level) => named.find((template) => templateLevel(template) === level);
-        return at(shared ? 'shared' : 'personal') ?? at('') ?? (shared ? at('personal') : undefined);
+        return at(shared ? 'shared' : 'personal') ?? at('');
     }
 
     // Whether a saved filter sets conditions: its tags, its values, or the
@@ -6703,8 +6704,9 @@ class SfTable extends TableElement {
                 // The standard menu's rows (owner, 2026-10-14), not link
                 // buttons; a delete is marked as one, a restore is not.
                 {id: 'rename', text: this.text('renameText'), icon: 'edit'},
-                {id: 'default', text: isDefaultTemplate ? this.text('defaultTemplateText') : this.text('makeDefaultLabel'),
-                    icon: isDefaultTemplate ? 'remove' : 'check'},
+                // Not in sf-view: the port has no word for it (newSaveForm).
+                ...(this._sharesViews === undefined ? [{id: 'default', text: isDefaultTemplate ? this.text('defaultTemplateText') : this.text('makeDefaultLabel'),
+                    icon: isDefaultTemplate ? 'remove' : 'check'}] : []),
                 {id: 'delete', text: isDeleted ? this.text('restoreText') : this.text('deleteActionText'),
                     icon: isDeleted ? 'restore_from_trash' : 'delete', danger: !isDeleted},
             ],

@@ -9,7 +9,7 @@ import * as treeModel from '../src/smart/view/js/tree.js';
 import * as cardsWiring from '../src/smart/view/js/cards.js';
 // The calendar layout's side of the view (view/js/calendar.js), supplied the same way.
 import * as calendarAdapter from '../src/smart/view/js/calendar.js';
-import {conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} from '../src/smart/view/js/head.js';
+import {conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel} from '../src/smart/view/js/head.js';
 import {answerActions, settingSetters} from '../src/smart/view-table/js/manifest-actions.js';
 import {warnOfAnswer} from '../src/smart/view-common/answer-warning.js';
 
@@ -143,7 +143,7 @@ vm.runInNewContext(source, {
   ...treeModel,
   ...cardsWiring,
   ...calendarAdapter,
-  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint,
+  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel,
   document: {createElement: (tag) => new FakeChild(tag)},
 });
 const DataView = elements.get('sf-view');

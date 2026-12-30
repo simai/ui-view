@@ -284,6 +284,17 @@ export const openedLook = (view) => {
         kind: typeof kind === "string" && kind ? kind : null};
 };
 
+// The level of a saved view: system, shared, personal, or "" where it names none.
+export const viewLevel = (view) => {
+    const level = String(view?.level ?? view?.kind ?? "");
+    // package is simai.dataview-port 1.15.0's name of system, read as
+    // system until 2027-01-01 (port 1.16.0, journal
+    // value-dataview-saved-view-level-package-to-system).
+    if (level === "system" || level === "package") return "system";
+    if (level === "personal" || level === "own" || view?.mine === true) return "personal";
+    return level === "shared" || level === "all" ? "shared" : "";
+};
+
 // Whether a set or a view changed elsewhere since it was opened and no other
 // revision says so: the host cannot answer a conflict, so the view does.
 // told is what the person was told of (sf-view _toldOf): the contents, by their
@@ -1333,16 +1344,7 @@ export class ListHead {
         return id === null || id === undefined || id === "" || String(id) === String(this.defaultView?.key ?? "");
     }
 
-    viewLevel(view) {
-        const level = String(view?.level ?? view?.kind ?? "");
-        // package is simai.dataview-port 1.15.0's name of system, read as
-        // system until 2027-01-01 (port 1.16.0, journal
-        // value-dataview-saved-view-level-package-to-system).
-        if (level === "system" || level === "package") return "system";
-        if (level === "personal" || level === "own" || view?.mine === true) return "personal";
-        if (level === "shared" || level === "all") return "shared";
-        return "";
-    }
+    viewLevel(view) { return viewLevel(view); }
 
     // The order and the page size the person changed in the open view, each
     // with what «Сбросить изменения» brings back. A view keeps its order
@@ -2706,9 +2708,9 @@ export class ListHead {
     // «Сохранить» of a changed view (R6 / C440, VL-105; VL-80 and VL-99
     // superseded): the open view saved as it is shown, at once, at the level
     // the person may write -- a shared view with the right to change shared
-    // views for everyone; a system view, a shared one without the right, or a
-    // personal one as the person's own version of it (view.save personal
-    // under its key). The settings changed here and waiting for this press go
+    // views for everyone; a shared one without the right as the person's own
+    // beside it (_saveBeside); a system view or a personal one with view.save
+    // under its key. The settings changed here and waiting for this press go
     // with it (R19, _commitSettings). A new view is the views list's «+».
     _saveOpenView() {
         if (!this.viewChanged) return;
@@ -2717,10 +2719,22 @@ export class ListHead {
         if (!view || !level) return;
         if (!this.viewSavable) return;
         if (level === "shared") return this._saveViewForAll();
+        if (this.viewLevel(view) === "shared") return this._saveBeside(view);
         if (this._viewMoved(view, "view.save")) return;
         const pending = this._settings;
         this._commitSettings();
         this._keepPending(pending, view, this.view.saveView?.({key: view.key, label: view.label ?? view.name ?? view.key, revision: this._viewRevision(view), level: "personal", settings: {...(view.settings ?? {}), ...this._viewFields(view), layout: this.kind}}));
+        this._settings = null;
+        this.render();
+    }
+
+    // A view for everyone the person may not change: never written under its
+    // key, a host might take it for the person's and everyone would lose it.
+    _saveBeside(view) {
+        const {key, revision, held} = this.view._ownBeside(view);
+        const pending = this._settings;
+        this._commitSettings();
+        this._keepPending(pending, view, this.view.saveView?.({key, label: view.label ?? view.name ?? view.key, revision, level: "personal", settings: {...(held.settings ?? {}), ...this._viewFields(view), layout: this.kind}}, {from: view}));
         this._settings = null;
         this.render();
     }

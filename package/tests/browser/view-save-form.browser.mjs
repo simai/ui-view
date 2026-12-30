@@ -55,7 +55,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   var COLS=[{key:'title',label:'Заявка',role:'title'},{key:'state',label:'Состояние'}];
   var ROWS=[0,1,2,3,4,5].map(function(i){return {id:'r'+i,revision:'1',actions:['view'],title:'Заявка '+i,state:'Новая'}});
   var make=function(key,label){return {key:key,label:label,level:'personal',revision:'r1',query:{},layout:{},settings:{filter_fields:['state']}}};
-  var stored={all:make('all','Все'),mine:make('mine','Мои')};
+  var stored={all:make('all','Все'),mine:Object.assign(make('mine','Мои'),{level:'shared'})};
   var views=function(){return JSON.parse(JSON.stringify(Object.keys(stored).map(function(key){return stored[key]})))};
   window.__sent=[];window.__reads=0;
   window.__theirs=function(){stored.mine.revision='r2';stored.mine.settings={filter_fields:['title']}};

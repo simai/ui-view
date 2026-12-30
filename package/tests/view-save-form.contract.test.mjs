@@ -77,6 +77,7 @@ const theirs = (one, key, over = {}) => one.stored.set(key, {...one.stored.get(k
 const NEW_NAME = '{"key":"NEW","label":"Next","query":{"sort":[],"per_page":25},"roles":{},"layout":{"columns":[{"key":"title"}]},"settings":{"filter_fields":[]}}';
 const NO_REVISION = '{"key":"b","label":"Mine","query":{"sort":[],"per_page":25},"roles":{},"layout":{"columns":[{"key":"title"}]},"settings":{"filter_fields":[]}}';
 const LIST = () => [view('a', 'All'), view('b', 'Mine')];
+const TEAM = () => LIST().map((one) => ({...one, level: 'shared'}));
 
 test('under the name of a view there the form sends its revision; saved, the window closes', async () => {
   const one = await page(LIST());
@@ -92,7 +93,7 @@ test('a view changed elsewhere is not written over: the form stays as filled in,
   for (const [name, conflict, lists] of [['said bare', () => ({}), true], ['with its revision', (held) => ({current_revision: held.revision}), true],
     ['with the list', (_held, stored) => ({data: {saved_views: copy([...stored.values()])}}), true], ['with its revision, no list read', (held) => ({current_revision: held.revision}), false]]) {
     for (const key of ['a', 'b']) {
-      const one = await page(LIST(), {conflict, lists, shares: {share_views: true}});
+      const one = await page(TEAM(), {conflict, lists, shares: {share_views: true}});
       const label = one.stored.get(key).label;
       theirs(one, key);
       const held = copy(one.stored.get(key));
@@ -372,7 +373,11 @@ test('«Сохранить для всех»: offered by the right and the capab
   await settle();
   assert.deepEqual([one.intents[1], Object.hasOwn(one.sent[1], 'target')], ['view.save', false]);
   assert.equal(JSON.stringify({...one.sent[1], key: 'NEW', label: 'Next'}), NEW_NAME, 'the bytes of one\'s own');
-  // Under the name of a view there: over its revision too.
+  // Under the name of a view for everyone there: over its revision too.
+  one.stored.get('b').level = 'shared';
+  await one.host.refresh('refresh');
+  await settle();
+  one.table.setTemplates(Object.fromEntries(one.host.savedViews.map((item) => [item.key, item])));
   theirs(one, 'b');
   one.open('Mine');
   one.tick(true);
@@ -410,7 +415,6 @@ test('without the tick the name of a view for everyone, or of a system one, is a
       await settle();
       assert.equal(one.intents[2], 'view.save_shared', why);
       if (['shared', 'all'].includes(level)) assert.deepEqual([one.sent[2].key, one.sent[2].revision], ['t', 'r5'], why);
-      else if (lists) assert.equal(one.sent[2].key, mine.key, `${why}: one\'s own is there, and is given to everyone`);
       else assert.ok(!['t', mine.key].includes(one.sent[2].key), `${why}: a key of its own`);
     }
   }
@@ -429,6 +433,58 @@ test('one\'s own of the same name is the one written, wherever it stands; a view
   old.press();
   await settle();
   assert.equal(old.sent[0].key, 'p');
+});
+
+test('with the tick the name of one\'s own view is a view for everyone beside it; one\'s own stays', async () => {
+  const one = await page(LIST(), {shares: {shared_settings: true}});
+  const own = copy(one.stored.get('b'));
+  one.open('Mine');
+  one.tick(true);
+  one.press();
+  await settle();
+  assert.match(one.sent[0].key, /^filter_template_\d+$/u);
+  assert.deepEqual([one.intents, one.sent[0].target, one.sent[0].revision, one.isOpen(), one.said], [['view.save_shared'], 'shared', undefined, false, []]);
+  assert.deepEqual(one.stored.get('b'), own);
+});
+
+// «Сохранить» of the table itself. A system view: «Only personal and shared views can be written» was thrown, nothing said.
+test('«Сохранить» on a system view, or on one for everyone without the right, saves one\'s own beside it', async () => {
+  const kept = {filter_fields: ['status'], x_host: {a: 1}};
+  for (const [level, shares] of [['system', {share_views: true}], ['package', null], ['shared', null], ['all', {}]]) {
+    for (const lists of [true, false]) {
+      const team = {...view('t', 'Team', 'r5'), level, roles: {editors: ['write']}, settings: kept, query: {sort: [], per_page: 25, dataview_id: 'board'}};
+      const one = await page([team], {lists, shares});
+      await one.save('t');
+      const why = `${level}, ${lists ? 'listed' : 'not listed'}`;
+      const [mine] = one.sent;
+      assert.deepEqual([one.intents, one.said, one.stored.get('t')], [['view.save'], [], team], why);
+      assert.match(mine.key, /^view-/u, why);
+      assert.deepEqual([mine.label, mine.revision, mine.roles, mine.settings.x_host, mine.query.dataview_id], ['Team', undefined, team.roles, {a: 1}, 'board'], why);
+      one.stored.get(mine.key).level = 'personal';
+      if (lists) { await one.host.refresh('refresh'); await settle(); }
+      await one.save('t');
+      assert.deepEqual([one.sent[1].key, one.stored.size, one.said], [mine.key, 2, []], `${why}: the same one again`);
+    }
+  }
+});
+
+test('«Сохранить» on a view for everyone with the right, or where the host does not say, is as it was', async () => {
+  for (const shares of [{share_views: true}, undefined]) {
+    const one = await page([{...view('t', 'Team', 'r5'), level: 'shared'}], {shares: shares ?? {share_views: true}});
+    if (!shares) { delete one.host.hostPort.describe; one.host._rightsPort = null; }
+    await one.save('t');
+    assert.deepEqual([one.intents, one.sent[0].key, one.sent[0].revision], [['view.save_shared'], 't', 'r5'], JSON.stringify(shares));
+  }
+});
+
+test('a new name of a system view is refused by the host in words, not thrown', async () => {
+  const one = await page([{...view('t', 'Team', 'r5'), level: 'system'}]);
+  const {raise} = one.host.hostPort;
+  one.host.hostPort.raise = (intent, payload) => (intent === 'view.save' ? {answer: 'refused', reason: 'forbidden'} : raise(intent, payload));
+  one.table.setTemplates({t: {...view('t', 'Team', 'r5'), level: 'system'}});
+  one.table.saveFilterTemplatePatch('t', {label: 'Другое'});
+  await settle();
+  assert.equal(one.said.length, 1);
 });
 
 test('the rights are asked for once, of a host that shares views, and not for a list with its own head', async () => {
