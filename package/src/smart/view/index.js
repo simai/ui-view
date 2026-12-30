@@ -358,6 +358,20 @@ const canonical = (value) => JSON.stringify(value, (key, item) => (item && typeo
 // Whether an answer is not said: every one (true), a conflict alone, or those a function names.
 const quietAbout = (quiet, answer) => (typeof quiet === "function" ? quiet(answer) : quiet === "conflict" ? answer.answer === "conflict" : quiet);
 
+// Every reason the list is read for: a change the person made to what is
+// asked, and a read of the list's own. Only the first, once answered, takes
+// away the message on a condition the host left out; a reason in neither
+// leaves it standing. An act of the person's the list does by itself (the kept
+// view opened on load) is _byItself.
+const READS = Object.freeze({
+    person: Object.freeze(["head", "search", "filter", "sort", "page-change", "page-size-change", "query-change", "history",
+        "view-switch", "layout-change", "settings-change"]),
+    // The same question again, or another part of it: «Бесконечно» asks the next
+    // one alone, the calendar other days when it turns narrow.
+    list: Object.freeze(["connected", "host-connected", "refresh", "retry", "after-write", "record-unknown", "show-more", "lane-more",
+        "calendar-range", "undated", "table-context", "settings-late", "settings-conflict", "settings-reset"]),
+});
+
 // What a port offers, as the projection drew it.
 const capabilitiesKey = (port) => canonical([...(port?.capabilities ?? [])].map(String).sort());
 
@@ -1471,7 +1485,7 @@ class SfDataView extends DataViewElement {
 
     // Shown over the card, not in it. `role` follows what happened: an error is
     // an alert, a refusal is a message.
-    notify(text, {kind = "error", code = ""} = {}) {
+    notify(text, {kind = "error", code = "", duration = 7000} = {}) {
         // The page's one notification area (SF.notify, Framework
         // ui-82fc0ba882ba): the view's messages go where every other message
         // goes, and a notification centre records them from sf-notification
@@ -1487,12 +1501,14 @@ class SfDataView extends DataViewElement {
                 status: kind === "error" ? "error" : "warning",
                 title: text,
                 // Long enough to read a sentence, as the band's was.
-                duration: 7000,
+                duration,
                 source: code ? `sf-view:${code}` : "sf-view",
                 key: code ? `sf-view:${code}` : undefined,
             });
             return this;
         }
+        // The one on a condition left out goes by _closeRefused.
+        if (!text && this._notice && this._refusedNotice?.parentNode === this._notice) return this;
         const band = this.noticeBand;
         band.replaceChildren();
         if (!text) {
@@ -1510,13 +1526,16 @@ class SfDataView extends DataViewElement {
         // Long enough to read a sentence, and it can be closed at once. A
         // message that stays until it is dismissed ends up covering something,
         // which is how the overlay before it went wrong.
-        toast.setAttribute("duration", "7000");
+        toast.setAttribute("duration", String(duration));
         // The code is for the people who read codes, and they read it in the
         // inspector: shown as a second line it was a raw identifier under a
         // sentence, which the owner read as noise (2026-10-12).
         if (code) toast.setAttribute("data-sf-code", code);
         // Closed, not asked to close: sf-toast-close is the cancelable request now.
-        toast.addEventListener("sf-toast-closed", () => this.notify(""));
+        toast.addEventListener("sf-toast-closed", () => {
+            if (toast === this._refusedNotice) this._refusedNotice = null;
+            this.notify("");
+        });
         band.append(toast);
         return this;
     }
@@ -3227,6 +3246,8 @@ class SfDataView extends DataViewElement {
     // the sending (OF_THE_LIST in _raise), the presses (_layRowsLeft), and a
     // part asks for it (left), also one put aside meanwhile.
     _leaveList() {
+        // What was said of the old list goes with the first answer of the new one.
+        this._byPerson = true;
         if (!this.hostPort) return;
         this._rowsLeft = true;
         this._letGo();
@@ -3438,12 +3459,15 @@ class SfDataView extends DataViewElement {
             .filter((key, at, all) => all.indexOf(key) === at && conditionActive(chosen[key]));
         if (!refused.length) return "";
         const own = this._queryApplied;
+        // Over a read of the list's own, what was left out before stays named.
+        const left = this._refusedLeft = {...(this._refusedSaid && !this._byPerson ? this._refusedLeft : {}),
+            ...Object.fromEntries(refused.map((key) => [key, chosen[key]]))};
         // Said again when the renderers or the language come (_sayRefusedAgain).
         this._refusedWords = () => {
-            const named = refused.map((key) => {
+            const named = Object.keys(left).map((key) => {
                 const field = this._head?.field?.(key);
                 const label = field?.label ?? (this.columns ?? []).find((one) => one?.key === key)?.label ?? key;
-                const words = field ? this._head._conditionWords(field, chosen[key]) : "";
+                const words = field ? this._head._conditionWords(field, left[key]) : "";
                 return `«${words ? `${label}: ${words}` : label}»`;
             });
             return own || pageWord(DATA_VIEW_TEXT, named.length > 1 ? "noticeFiltersLeftOut" : "noticeFilterLeftOut", this, {vars: {filters: named.join(", ")}});
@@ -3456,27 +3480,60 @@ class SfDataView extends DataViewElement {
         return this._refusedWords();
     }
 
+    // Said until the person changes what is asked or closes it: the condition
+    // is out of the query, so no later read would name it again.
     _tellRefused(text) {
+        const stands = this._refusedSaid && !this._byPerson && (!text || text === this._refusedSaid);
+        this._byPerson = false;
+        if (stands) {
+            this._setState(this._dataState, this._refusedSaid);
+            return;
+        }
+        this._closeRefused();
         this._refusedSaid = text;
         if (!text) return;
-        this._refusedAt = Date.now();
         this._setState(this._dataState, text);
-        this.notify(text, {kind: "warning"});
+        this._noticeRefused();
+    }
+
+    // A notice of its own: another message of the view does not take its place.
+    _noticeRefused() {
+        this.notify(this._refusedSaid, {kind: "warning", duration: 0});
+        this._refusedNotice = this._notifyHandle ?? this._notice?.firstElementChild ?? null;
+        this._notifyHandle = null;
+    }
+
+    // Whether there was one to close: the person may have closed it.
+    _closeRefused() {
+        const notice = this._refusedNotice;
+        this._refusedNotice = null;
+        if (!notice) return false;
+        if (!this._notice || notice.parentNode !== this._notice) return notice.close?.() !== false;
+        this.notify("");
+        return true;
     }
 
     // The same sentence once its words are here: a list opened by a reload is
-    // answered before the renderers and the page's language have come. The
-    // notice only while it is still up (notify: 7 s).
+    // answered before the renderers and the page's language have come.
     _sayRefusedAgain() {
+        const was = this._refusedSaid;
+        if (!was || !this.isConnected) return;
+        const text = this._refusedSaid = this._refusedWords();
+        if (text === was) return;
         const status = this.shadowRoot?.querySelector('[part="status"]');
-        if (!this._refusedSaid || !this.isConnected || status?.textContent !== this._refusedSaid) return;
-        const text = this._refusedWords();
-        if (text === this._refusedSaid) return;
-        this._refusedSaid = text;
-        status.textContent = text;
-        if (Date.now() - this._refusedAt >= 7000) return;
-        this.notify("");
-        this.notify(text, {kind: "warning"});
+        if (status?.textContent === was) status.textContent = text;
+        if (this._closeRefused()) this._noticeRefused();
+    }
+
+    // What the list does with no press of the person's (READS).
+    _byItself(act) {
+        const held = this._ownAct;
+        this._ownAct = true;
+        try {
+            return act();
+        } finally {
+            this._ownAct = held;
+        }
     }
 
     // A refused query leaves no record of the last answer on screen, in any
@@ -3958,6 +4015,7 @@ class SfDataView extends DataViewElement {
                 if (intent === "view.open") {
                     this._endChoice();
                     this._viewOpened = true;
+                    if (quiet !== true) this._byPerson = true;
                 }
                 const given = this._ownColumns(intent, answer.data, columnScope, columnWrites);
                 // Where a node may go is an answer to a question, not a view of
@@ -3978,7 +4036,7 @@ class SfDataView extends DataViewElement {
                 if (this._reopenFilter) {
                     const id = this._reopenFilter;
                     this._reopenFilter = null;
-                    if (filterId(this.query) === id) this._head?._useSaved?.(id, {quiet: true});
+                    if (filterId(this.query) === id) this._byItself(() => this._head?._useSaved?.(id, {quiet: true}));
                 }
                 if (query && !answer.data) throw new TypeError("Applied query has no data");
                 // What a write changed of the open view or filter -- its contents,
@@ -3986,7 +4044,7 @@ class SfDataView extends DataViewElement {
                 // compared the list with the view as it was before «Сохранить»,
                 // showed the save again and sent it over the old revision.
                 if (!query && !lane) this._writeHistory();
-                if (intent === "view.open") this.refresh("view-switch");
+                if (intent === "view.open") this._byItself(() => this.refresh("view-switch"));
                 // A write that changed no record cannot have changed the rows.
                 // Column settings — order, width, visibility, pinning — used to
                 // fall into this branch and re-query the whole page, so moving a
@@ -4230,7 +4288,7 @@ class SfDataView extends DataViewElement {
         if (this._historyLook && this._historyLook.key === this._openedLook?.key) this._openedLook = this._historyLook;
         this._historyLook = null;
         this._syncSearchBoxes?.(this.query.search ?? "");
-        this.refresh("history");
+        this._byItself(() => this.refresh("history"));
     }
 
     _followHistory() {
@@ -4377,7 +4435,7 @@ class SfDataView extends DataViewElement {
         if (first && !opened && Number.isInteger(size) && size > 0 && size !== Number(this.query.per_page)) {
             this._pageSizeDeclared = true;
             Promise.resolve().then(() => {
-                if (this.isConnected && size !== Number(this.query.per_page)) this.changeQuery({per_page: size, page: 1}, "page-size-change");
+                if (this.isConnected && size !== Number(this.query.per_page)) this._byItself(() => this.changeQuery({per_page: size, page: 1}, "page-size-change"));
             });
         }
     }
@@ -4389,6 +4447,7 @@ class SfDataView extends DataViewElement {
         const sequence = ++this.sequence;
         this.pending = sequence;
         this._queryReason = reason;
+        if (!this._ownAct && READS.person.includes(reason)) this._byPerson = true;
         // Show more continues the list; every other reason replaces it. The
         // answer carries no reason of its own, so it is remembered here.
         this.continuing = reason === "show-more";
@@ -4631,11 +4690,6 @@ class SfDataView extends DataViewElement {
         // The empty result is shown by the table, in its own body. The view only
         // announces it, so a search that finds nothing moves nothing.
         this._setState(this.records.length ? "populated" : "empty", this.records.length ? "" : pageText(DATA_VIEW_TEXT, "emptyText", this));
-        if (!refused && inPlace && this._refusedSaid) {
-            // The port's answer over the printed one: what that one said stands.
-            this._setState(this._dataState, this._refusedSaid);
-            return;
-        }
         this.notify("");
         this._tellRefused(refused);
     }
@@ -6256,7 +6310,7 @@ class SfDataView extends DataViewElement {
         this.query = {...rest,
             ...(before.query.filters_chosen !== undefined ? {filters_chosen: copy(before.query.filters_chosen)} : {}),
             ...(before.query.view !== undefined ? {view: copy(before.query.view)} : {})};
-        if (before.kind !== this.layoutKind) this.switchLayout?.(before.kind);
+        if (before.kind !== this.layoutKind) this._byItself(() => this.switchLayout?.(before.kind));
         this._head?.render?.();
     }
 
@@ -6292,7 +6346,7 @@ class SfDataView extends DataViewElement {
             this.query = {...this.query, view: {id: view.key ?? null, type: layout}};
             this._storedSwitch = true;
             try {
-                this.switchLayout(layout);
+                this._byItself(() => this.switchLayout(layout));
             } finally {
                 this._storedSwitch = false;
             }
@@ -6355,7 +6409,7 @@ class SfDataView extends DataViewElement {
             if (sized && size !== Number(this.query.per_page)) {
                 this._pageSizeDeclared = true;
                 // The list already shows the view: only the size is asked again.
-                if (showing) return this.changeQuery({per_page: size, page: 1}, "page-size-change");
+                if (showing) return this._byItself(() => this.changeQuery({per_page: size, page: 1}, "page-size-change"));
                 this.query = {...this.query, per_page: size, page: 1};
             }
             if (showing) return;
@@ -6363,7 +6417,7 @@ class SfDataView extends DataViewElement {
             const before = {query: copy(this.query), kind: this.layoutKind};
             // view.open for this key is asked quietly (openView).
             this._keptOpening = offered ? key : null;
-            if (typeof this._head?._openSavedView === "function") this._head._openSavedView(key);
+            if (typeof this._head?._openSavedView === "function") this._byItself(() => this._head._openSavedView(key));
             else if (offered) this.openView(key);
             this._keptOpening = null;
             // The view's own answer (view.open; the head's query where the

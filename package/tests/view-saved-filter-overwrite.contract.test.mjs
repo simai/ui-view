@@ -129,7 +129,7 @@ test('an empty filter is one like any other; one listed empty and answered whole
   const self = selfOf({savedFilters: [blank]});
   self._noteFilterAnswer({saved_filter: '7', filters: {}}, listed(SEVEN));
   assert.deepEqual([self._openedFilter, self._unopenedFilter, self._reopenFilter], [null, '7', '7']);
-  assert.match(view, /if \(filterId\(this\.query\) === id\) this\._head\?\._useSaved\?\.\(id, \{quiet: true\}\);/u);
+  assert.match(view, /if \(filterId\(this\.query\) === id\) this\._byItself\(\(\) => this\._head\?\._useSaved\?\.\(id, \{quiet: true\}\)\);/u);
 });
 
 test('opened by the host with a condition already changed, it is the filter still', () => {

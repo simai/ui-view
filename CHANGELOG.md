@@ -62,6 +62,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   this month; one that names `eq` and not `in` is sent «yes» or «no» as `eq`. The other periods are still offered for
   such a field; chosen, they are named as not applied. «Not set» is saved with a filter. The chip of a date in the table
   says its condition, and `sf-view-table-filter-change` carries `context` `{timeZone, weekStart}`.
+- `sf-view` 1.57.22: that message stands until the person closes it or changes what is asked: the filter, the search, the
+  order, the page, the view. A read of the list's own leaves it: the kept view opened on load, the read after a write or
+  after `view.open`, the port's answer over a printed one.
+- `sf-view` 1.57.22: `{operator: "today" | "week" | "month"}` set by a page or kept in a saved filter now goes as
+  `{operator: "period", value: "today" | "this-week" | "this-month"}` to a host that lists no `filter.operators` for the
+  field; it went as it was. Such a host lists its operators, or takes `period`.
 - `sf-view` 1.57.22: the tooltip of a field's button is said again when the page's language comes; after a reload it stayed
   English («this week», «no or not set»). The name offered for a filter says «Не задано», «Да» and «Нет» and never a
   condition's name in the query («period this-week»).

@@ -14,6 +14,10 @@
 //   colour, nothing said;
 // - any other: either not offered (a pair whose window lists only what the host
 //   names) or every row, the field not in colour, a message that names it.
+// - with a view kept from the last visit: a reload over an entry that holds a
+//   condition the host leaves out. The list reads itself again for that view;
+//   one message stands after it, every row is there, the field is not in
+//   colour, and «Сегодня» chosen next takes the message away (1440 and 390).
 // 1440, 768 and 390 light, 1440 dark; the console clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
@@ -37,6 +41,7 @@ const file = (path) => {
 
 const PERIODS = ['Сегодня', 'Вчера', 'Эта неделя', 'Прошлая неделя', 'Последние 7 дней', 'Этот месяц', 'Прошлый месяц', 'Этот год', 'Последние N дней'];
 const TAKEN = {'Сегодня': 'today', 'Эта неделя': 'week', 'Этот месяц': 'month'};
+const KEPT = 'вид с прошлого раза';
 const PAGE = (theme) => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
@@ -48,7 +53,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 <script src="/distr/core/js/core.js"></script>
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root">
-<sf-view id="v" aria-label="Заявки" heading="Заявки" head="list" collection="orders" size="1/2">
+<sf-view id="v" aria-label="Заявки" heading="Заявки" head="list" collection="orders" preferences-key="orders" size="1/2">
   <sf-view-table slot="content" aria-label="Заявки"></sf-view-table>
   <sf-pagination slot="pagination" top="false" page-size="20" page-sizes="20,50"></sf-pagination>
 </sf-view></main>
@@ -67,14 +72,16 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   window.__all=ROWS.length;window.__in={};
   Object.keys(SPAN).forEach(function(key){window.__in[key]=ROWS.filter(function(row){return row.due>=SPAN[key][0]&&row.due<=SPAN[key][1]}).length});
   window.__asked=[];
-  var port={version:'1.19.0',capabilities:['row-actions','saved-filters'],
+  var KEPT=location.search==='?kept',VIEWS=KEPT?{saved_views:[{key:'all',label:'Все',default:true},{key:'v2',label:'Мои'}]}:{};
+  var port={version:'1.19.0',capabilities:['row-actions','saved-filters'].concat(KEPT?['saved-views']:[]),
     describe:function(){return {fields:FIELDS,layouts:['table'],permissions:{}}},
     raise:function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
+      if(intent==='view.open'){window.__opened=(window.__opened||0)+1;return Promise.resolve({answer:'applied',data:{}});}
       if(intent!=='query.change')return Promise.resolve({answer:'applied',data:{saved_filters:[]}});
       var q=p.query||{},chosen=q.filters||{},due=chosen.due,rows=ROWS,bad=[];window.__asked.push(q);
       if(due){if(SPAN[due.operator])rows=ROWS.filter(function(row){return row.due>=SPAN[due.operator][0]&&row.due<=SPAN[due.operator][1]});else bad=['due'];}
-      return Promise.resolve({answer:'applied',sequence:p.sequence,data:{columns:COLS,records:rows,total:rows.length,saved_filters:[],
-        echo:{filters_chosen:q.filters_chosen||['due'],filters:chosen,filters_rejected:bad,search:q.search||'',sort:q.sort||[],page:1,per_page:20,saved_filter:null}}})}};
+      return Promise.resolve({answer:'applied',sequence:p.sequence,data:Object.assign({columns:COLS,records:rows,total:rows.length,saved_filters:[],
+        echo:Object.assign({filters_chosen:q.filters_chosen||['due'],filters:chosen,filters_rejected:bad,search:q.search||'',sort:q.sort||[],page:1,per_page:20,saved_filter:null},q.view?{view:q.view}:{})},VIEWS)})}};
   customElements.whenDefined('sf-view').then(function(){document.getElementById('v').setHostPort(port)});
 })();
 </script></body></html>`;
@@ -83,10 +90,59 @@ const SCENES = [{width: 1440, theme: 'light'}, {width: 1440, theme: 'dark'}, {wi
 const SHOTS = process.env.PROBE_SHOTS;
 const failures = [];
 const results = [];
+// The field's window with the conditions' list open; the period's line of it.
+async function openPeriods(page, button, period) {
+  await button.click();
+  await page.locator('.sf-filter-window-condition .sf-dropdown-field').filter({visible: true}).first().click();
+  await page.locator('[role="listbox"] [role="option"]').filter({visible: true}).first().waitFor();
+  return page.locator('[role="listbox"] [role="option"]').filter({hasText: new RegExp(`^\\s*${period}\\s*$`, 'u')}).first();
+}
+
+async function apply(page) {
+  const before = await page.evaluate(() => window.__asked.length);
+  await page.getByRole('button', {name: /^Применить/u}).filter({visible: true}).first().click();
+  await page.waitForFunction((from) => window.__asked.length > from, before);
+  await page.waitForTimeout(700);
+}
+
+const colour = (page) => page.evaluate(() => document.querySelector('#v .sf-view-head-fields sf-button[data-field="due"]')?.getAttribute('scheme') === 'primary');
+
+// The person opened «Мои» last; the entry holds a condition the host leaves out.
+async function keptView({page, button, rows, said, fail, name, scene}) {
+  await page.evaluate(() => document.getElementById('v').openView('v2'));
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    const view = document.getElementById('v');
+    history.replaceState({...history.state, sfView: {[view.historyKey]: {page: 1, search: '', filters: {due: {operator: 'period', value: 'last-7-days'}}, filters_chosen: ['due'], saved_filter: null}}}, '');
+  });
+  await page.reload();
+  await button.waitFor({state: 'visible', timeout: 20000});
+  await page.waitForFunction(() => window.__opened > 0 && window.__asked.length > 1);
+  await page.waitForTimeout(1500);
+  const read = async () => ({rows: await rows(), colour: await colour(page), said: await said(),
+    notices: await page.evaluate(() => [...document.querySelectorAll('sf-toast, .sf-toast')].filter((node) => !node.parentElement?.closest('sf-toast, .sf-toast') && /Срок/u.test(node.textContent)).length),
+    asked: await page.evaluate(() => window.__asked.length), view: await page.evaluate(() => document.getElementById('v').query.view?.id ?? null)});
+  const after = await read();
+  results.push({scene: name, ...after});
+  if (SHOTS) await page.screenshot({path: join(SHOTS, `period-kept-${scene.width}-${scene.theme}.png`)});
+  const all = await page.evaluate(() => window.__all);
+  if (after.view !== 'v2') fail('the kept view is open', after);
+  if (after.rows !== all) fail('every row', after);
+  if (after.colour) fail('a condition left out does not look applied', after);
+  if (after.notices !== 1 || !/Срок/u.test(after.said)) fail('one message names the condition after the list read itself again', after);
+  const option = await openPeriods(page, button, 'Сегодня');
+  await option.scrollIntoViewIfNeeded();
+  await option.click();
+  await apply(page);
+  const chosen = await read();
+  if (chosen.notices !== 0 || /Срок/u.test(chosen.said)) fail('a filter the host applied takes the message away', chosen);
+  if (!chosen.colour) fail('the field is in colour', chosen);
+}
+
 const browser = await chromium.launch(process.env.PROBE_CHANNEL
   ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
 try {
-  for (const scene of SCENES) for (const period of PERIODS) {
+  for (const scene of SCENES) for (const period of [...PERIODS, ...(scene.width !== 768 && scene.theme === 'light' ? [KEPT] : [])]) {
     const name = `${period} ${scene.width} ${scene.theme}`;
     const fail = (check, got = null) => failures.push({scene: name, check, got});
     const context = await browser.newContext({viewport: {width: scene.width, height: scene.width < 768 ? 844 : 900}, colorScheme: scene.theme, hasTouch: scene.width < 768});
@@ -110,17 +166,16 @@ try {
     const said = () => page.evaluate(() => [...document.querySelectorAll('sf-toast')].map((node) => `${node.getAttribute('heading') ?? ''} ${node.textContent}`).join(' ')
       + (document.getElementById('v').shadowRoot?.querySelector('[part="status"]')?.textContent ?? ''));
     try {
-      await page.goto('http://probe.test/');
+      await page.goto(`http://probe.test/${period === KEPT ? '?kept' : ''}`);
       const button = page.locator('#v .sf-view-head-fields [data-field="due"]').first();
       await button.waitFor({state: 'visible', timeout: 20000});
       await page.waitForFunction(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length === window.__all);
       await page.evaluate(() => globalThis.SF.whenFieldRenderers());
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
-      await button.click();
-      await page.locator('.sf-filter-window-condition .sf-dropdown-field').filter({visible: true}).first().click();
-      await page.locator('[role="listbox"] [role="option"]').filter({visible: true}).first().waitFor();
-      const option = page.locator('[role="listbox"] [role="option"]').filter({hasText: new RegExp(`^\\s*${period}\\s*$`, 'u')}).first();
+      if (period === KEPT) await keptView({page, button, scene, rows, said, fail, name});
+      else {
+      const option = await openPeriods(page, button, period);
       const offered = await option.count() > 0;
       results.push({scene: name, offered});
       if (!offered) {
@@ -128,12 +183,9 @@ try {
       } else {
         await option.scrollIntoViewIfNeeded();
         await option.click();
-        const before = await page.evaluate(() => window.__asked.length);
-        await page.getByRole('button', {name: /^Применить/u}).filter({visible: true}).first().click();
-        await page.waitForFunction((from) => window.__asked.length > from, before);
-        await page.waitForTimeout(700);
+        await apply(page);
         const {all, taken, sent} = await page.evaluate(() => ({all: window.__all, taken: window.__in, sent: window.__asked.at(-1).filters?.due}));
-        const state = {rows: await rows(), colour: await page.evaluate(() => document.querySelector('#v .sf-view-head-fields sf-button[data-field="due"]')?.getAttribute('scheme') === 'primary'), said: await said(), sent};
+        const state = {rows: await rows(), colour: await colour(page), said: await said(), sent};
         Object.assign(results.at(-1), state);
         if (SHOTS) await page.screenshot({path: join(SHOTS, `period-${PERIODS.indexOf(period)}-${scene.width}-${scene.theme}.png`)});
         if (TAKEN[period]) {
@@ -145,6 +197,7 @@ try {
           if (state.colour) fail('a condition left out does not look applied', state);
           if (!/Срок/u.test(state.said)) fail('the message names the condition', state);
         }
+      }
       }
     } catch (error) { fail('the walk stopped', String(error.message).split('\n').slice(0, 3).join(' ')); }
     if (errors.length) fail('console', errors);

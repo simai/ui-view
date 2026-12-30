@@ -34,7 +34,7 @@ test('R19 (VL-115): a setting waits for «Сохранить»; the reset writes
   assert.match(table, /clearPendingView\(\) \{/u);
   const view = read('src/smart/view/index.js');
   assert.match(view, /this\._takeSavedViews\(data\.saved_views\);\n\s+this\._openStoredLayout\(\);/u);
-  assert.match(view, /_openStoredLayout\(\) \{[\s\S]*?if \(this\._pageLayout != null && this\._pageLayout !== ""\) return;[\s\S]*?this\.switchLayout\(layout\);/u);
+  assert.match(view, /_openStoredLayout\(\) \{[\s\S]*?if \(this\._pageLayout != null && this\._pageLayout !== ""\) return;[\s\S]*?this\.switchLayout\(layout\)\);/u);
 });
 
 test('R17 (VL-119): «Фильтр» alone, the set saves in the row, «+ Сохранить текущий как новый» in «Сохранённые»', () => {

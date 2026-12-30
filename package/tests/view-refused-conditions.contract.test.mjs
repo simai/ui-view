@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {realRenderers} from './fixtures/real-renderers.mjs';
 
@@ -9,7 +10,9 @@ import {realRenderers} from './fixtures/real-renderers.mjs';
 // answers as Larena's DataviewFilterQuery and StorageWorkbenchDataviewPort do.
 const notes = [];
 const entry = {state: null, replaceState(state) { this.state = JSON.parse(JSON.stringify(state)); }};
-globalThis.SF = {notify: ({title, status}) => { notes.push([status, title]); return {close() {}}; }};
+const up = new Set();
+globalThis.SF = {notify: ({title, status}) => { const note = [status, title]; notes.push(note); up.add(note); return {close: () => up.delete(note)}; }};
+const standing = () => [...up].map(([, title]) => title);
 globalThis.history = entry;
 await realRenderers();
 const {DataView, ListHead, connect, tick} = await import('./fixtures/view-harness.mjs');
@@ -32,21 +35,26 @@ const larena = (fields, {all = false, silent = false} = {}) => (query) => {
   return {columns: fields, records: Array.from({length: total}, (_one, at) => ({id: String(at)})), total,
     echo: {...(sets ? {filters_chosen: query.filters_chosen, filters: chosen, saved_filter: query.saved_filter} : {filters_chosen: chosen, filters: applied}),
       ...(silent ? {filters_chosen: undefined, filters: applied} : {}),
-      filters_rejected: rejected, search: query.search ?? '', sort: query.sort ?? [], page: query.page ?? 1, per_page: 20}};
+      filters_rejected: rejected, ...(query.view ? {view: query.view} : {}), search: query.search ?? '', sort: query.sort ?? [], page: query.page ?? 1, per_page: 20}};
 };
-async function listOf({fields = FIELDS, answer = larena(fields), history = null, savedFilters = null, message = '', printed = null, keep = false} = {}) {
+async function listOf({fields = FIELDS, answer = larena(fields), history = null, savedFilters = null, message = '', printed = null, keep = false, capabilities = [], other = null, kept = null, layouts = null} = {}) {
   const view = new DataView();
   view.setAttribute('collection', 'orders');
+  if (layouts) view.canDrawLayout = () => true;
+  if (kept) view._storedPreferences = () => ({lastView: kept});
   entry.state = history ? {sfView: {orders: plain(history)}} : null;
   if (printed) view._firstAnswer = {...plain(answer(printed)), query: printed};
   const asked = [];
   notes.length = 0;
-  view.hostPort = {version: '1.19.0', capabilities: ['saved-filters', 'bulk-under-filter'], raise: async (intent, payload) => {
+  up.clear();
+  view.hostPort = {version: '1.19.0', capabilities: ['saved-filters', 'bulk-under-filter', ...capabilities], raise: async (intent, payload) => {
     asked.push([intent, plain(payload)]);
+    const own = other?.(intent, payload, answer);
+    if (own) return own;
     return intent === 'query.change' ? {answer: 'applied', ...(message ? {message} : {}), sequence: payload.sequence, data: {...answer(payload.query), ...(savedFilters ? {saved_filters: savedFilters} : {})}} : {answer: 'applied'};
   }};
   // The list's head without its page: what it holds, nothing drawn.
-  const head = Object.assign(new ListHead(view, {text: (key) => key, raise() {}}), {description: {fields}, render() {}, attach() {}, detach() {}, describe() {}});
+  const head = Object.assign(new ListHead(view, {text: (key) => key, raise() {}}), {description: {fields, ...(layouts ? {layouts} : {})}, render() {}, attach() {}, detach() {}, describe() {}});
   Object.defineProperty(view, '_head', {get: () => head, set() {}});
   connect(view);
   for (let turn = 0; turn < 3; turn += 1) await tick();
@@ -254,4 +262,151 @@ test('Larena after its change: period taken and today, week, month still named, 
       assert.deepEqual(notes, []);
     }
   }
+});
+
+const REFUSED = {due: period('last-7-days')};
+const SAID = 'The filter «Due: in the last 7 days» was not applied. The records are shown without it.';
+const reload = {page: 1, search: '', filters: REFUSED, filters_chosen: ['due'], saved_filter: null};
+const turns = async (count = 14) => { for (let turn = 0; turn < count; turn += 1) await tick(); };
+const stands = (view, why) => {
+  assert.deepEqual(standing(), [SAID], why);
+  assert.equal(view.shadowRoot.status.textContent, SAID, why);
+};
+const gone = (view, why) => {
+  assert.deepEqual(standing(), [], why);
+  assert.equal(view.shadowRoot.status.textContent, '', why);
+};
+const reasons = (asked) => asked.filter(([intent]) => intent === 'query.change').map(([, payload]) => payload.reason);
+
+test('R1: a reload with a kept view: the list reads itself again and the message stands', async () => {
+  const base = larena(FIELDS);
+  const views = [{key: 'all', label: 'All', default: true}, {key: 'v2', label: 'Two'}];
+  for (const capabilities of [['saved-views'], []]) {
+    const {view, asked} = await listOf({history: reload, keep: true, kept: 'v2', capabilities, answer: (query) => ({...base(query), saved_views: views}),
+      other: (intent) => (intent === 'view.open' ? {answer: 'applied', data: {}} : null)});
+    await turns();
+    assert.ok(reasons(asked).includes('view-switch'), reasons(asked).join());
+    assert.equal(asked.some(([intent]) => intent === 'view.open'), capabilities.length > 0);
+    stands(view, capabilities.join());
+    assert.equal(notes.length, 1, 'said once');
+    await view.changeQuery({search: 'a'}, 'search');
+    gone(view);
+  }
+  // The view's stored kind, opened by the list too.
+  const {view, asked} = await listOf({history: reload, keep: true, layouts: ['table', 'board'], answer: (query) => ({...base(query), saved_views: [{key: 'all', label: 'All', default: true, layout: 'board'}]})});
+  await turns();
+  assert.ok(reasons(asked).includes('layout-change'), reasons(asked).join());
+  assert.deepEqual(standing(), [SAID]);
+});
+
+test('R1: a view the person opens: its own refusal stands over the read after it, and the one before goes', async () => {
+  const {view, choose} = await listOf({capabilities: ['saved-views'], other: (intent, payload, answer) => (intent !== 'view.open' ? null
+    : {answer: 'applied', data: payload.key === 'v2' ? answer({filters: REFUSED, page: 1}) : {}})});
+  await view.openView('v2');
+  await turns();
+  stands(view);
+  await view.openView('v3');
+  await turns();
+  gone(view);
+  await choose({filters: REFUSED});
+  stands(view);
+});
+
+test('R1: every read is the person\'s change or the list\'s own; only the first takes the message away', async () => {
+  const source = readFileSync(new URL('../src/smart/view/index.js', import.meta.url), 'utf8');
+  const READS = new Function(`${/const READS = [\s\S]*?\n\}\);/u.exec(source)[0]} return READS;`)();
+  const all = [...READS.person, ...READS.list];
+  assert.equal(new Set(all).size, all.length, 'in one group only');
+  const files = ['index.js', 'js/head.js', 'js/cards.js', 'js/calendar.js'].map((name) => readFileSync(new URL(`../src/smart/view/${name}`, import.meta.url), 'utf8')).join('\n');
+  const used = [...files.matchAll(/\.refresh(?:\?\.)?\("([a-z-]+)"\)|\bchangeQuery\((?:[^;\n]*), "([a-z-]+)"\)|reason: "(refresh|undated|lane-more|settings-late)"/gu)].map((found) => found[1] ?? found[2] ?? found[3]);
+  assert.ok(new Set(used).size >= 20, String(new Set(used).size));
+  for (const reason of used) assert.ok(all.includes(reason), `${reason} is in no group`);
+  for (const reason of [...READS.list.filter((one) => one !== 'undated' && one !== 'lane-more'), 'a-reason-to-come']) {
+    const {view, choose} = await listOf();
+    await choose({filters: REFUSED});
+    await view.refresh(reason);
+    await turns(3);
+    stands(view, reason);
+    assert.equal(notes.length, 1, reason);
+  }
+  for (const reason of READS.person) {
+    const {view, choose} = await listOf();
+    await choose({filters: REFUSED});
+    await view.refresh(reason);
+    await turns(3);
+    gone(view, reason);
+  }
+});
+
+test('R1: a filter changed for one the host applies: no message; one asked while the list reads itself is not lost', async () => {
+  const {view, choose} = await listOf();
+  await choose({filters: REFUSED});
+  await choose({filters: {due: period('today')}});
+  assert.equal(view.total, 2);
+  gone(view);
+  await choose({filters: REFUSED});
+  view.changeQuery({filters: {due: period('today')}}, 'head');
+  view.refresh('after-write');
+  await turns(3);
+  gone(view, 'the later answer is the answer to the change as well');
+});
+
+test('R1: a read of its own that leaves out one more names both; a record written in place leaves the message', async () => {
+  const {view, choose} = await listOf();
+  await choose({filters: REFUSED});
+  view.query.filters = {note: {operator: 'not_contains', value: 'x'}};
+  await view.refresh('settings-late');
+  assert.equal(standing().length, 1);
+  assert.match(standing()[0], /«Due: in the last 7 days», «Note: /u);
+  await choose({filters: REFUSED});
+  view._applyRecordPatch([]);
+  stands(view);
+  // Another message of the view neither takes its place nor holds it.
+  view.notify('A write failed');
+  assert.deepEqual(standing(), [SAID, 'A write failed']);
+  await choose({search: 'a'});
+  assert.deepEqual(standing(), []);
+});
+
+test('R1: closed by the person it is not shown again; another list takes it away', async () => {
+  const {view, choose} = await listOf();
+  await choose({filters: REFUSED});
+  up.clear();
+  await view.refresh('after-write');
+  assert.deepEqual(standing(), []);
+  assert.equal(notes.length, 1);
+  await choose({filters: REFUSED});
+  stands(view);
+  const port = view.hostPort;
+  view.setHostPort({...port});
+  await turns(3);
+  gone(view, 'another list');
+});
+
+test('R1: the port\'s answer over the printed one, the same or another, leaves the message', async () => {
+  const query = {page: 1, search: '', sort: [], filters: REFUSED};
+  for (const more of [0, 1]) {
+    let printed = true;
+    const base = larena(FIELDS);
+    const answer = (asked) => { const data = base(asked); if (!printed && more) { data.records.push({id: 'new'}); data.total += 1; } printed = false; return data; };
+    const {view} = await listOf({printed: query, keep: true, answer});
+    assert.equal(view.total, 5 + more);
+    stands(view, `more ${more}`);
+  }
+});
+
+test('N3: what was left out goes from the entry still to be asked and from the table\'s fields', async () => {
+  const {view} = await listOf();
+  const dropped = [];
+  Object.defineProperty(view, 'table', {configurable: true, value: {_dropFilterValues: (keys) => dropped.push(keys)}});
+  view.query.filters = plain(REFUSED);
+  view._historyQuery = plain({...reload, filters: {...REFUSED, note: {operator: 'eq', value: 'x'}}});
+  view._dropRefused({filters_rejected: ['due']});
+  assert.deepEqual(Object.keys(view._historyQuery.filters), ['note']);
+  assert.deepEqual(dropped, [['due']]);
+});
+
+test('N3: the calendar asks for the records without a date in the host\'s form too', () => {
+  const calendar = readFileSync(new URL('../src/smart/view/js/calendar.js', import.meta.url), 'utf8');
+  assert.match(calendar, /raise\("query\.change", view\._forHost\(\{sequence, reason: "undated", query\}\)/u);
 });

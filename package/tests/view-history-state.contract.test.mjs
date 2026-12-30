@@ -51,7 +51,7 @@ test('1: the query is kept in the history entry with the port\'s own keys, never
   // entry's own keys are asked again inside it.
   assert.doesNotMatch(body(view, '    _openLastView() {'), /_historyQuery/u);
   assert.match(view, /else if \(this\.isConnected\) this\._askHistoryAgain\(\);/u);
-  assert.match(body(view, '    _askHistoryAgain() {'), /this\._historyQuery = null;[\s\S]*this\.refresh\("history"\);/u);
+  assert.match(body(view, '    _askHistoryAgain() {'), /this\._historyQuery = null;[\s\S]*this\._byItself\(\(\) => this\.refresh\("history"\)\);/u);
 });
 
 test('1b: reading and writing the entry, driven', () => {
