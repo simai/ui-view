@@ -1079,6 +1079,11 @@ class SfDataView extends DataViewElement {
         // The table's own layout (auto, list or table) as the page wrote it
         // before the first switch, given back when «Таблица» is chosen.
         if (this._tableLayout === undefined) this._tableLayout = fromTag === "sf-view-table" ? this.getAttribute("layout") : null;
+        // What was marked under another query ends before the kind leaving keeps its own.
+        if (fromTag !== toTag) {
+            this._sameViewNamed();
+            this._keepChoice();
+        }
         const marked = this._layoutSelection();
         // Back to the table: the layout the page wrote for it (auto, list or
         // table), or none -- the table's own default, as before the board.
@@ -1108,7 +1113,7 @@ class SfDataView extends DataViewElement {
             const coming = this._marksOf?.[marksKind(toTag)];
             this._ownHeld = coming && coming.key === this._markKey() && coming.ids.size ? [...coming.ids.values()] : null;
             this._ownHeldSequence = this.sequence;
-            this._takeForAll(this._allMarkedOf[marksKind(toTag)]);
+            this._takeForAll(this._allMarkedOf?.[marksKind(toTag)]);
             // The cards ask their own page size (24, C306) and the calendar
             // asks days, not pages: the list's page size is kept while either
             // is on screen and comes back with the table or the board (the
@@ -4479,6 +4484,7 @@ class SfDataView extends DataViewElement {
             // after the first answer (the kept one, C464) is what Back or a
             // reload of this entry brings back, not the one asked first.
             if (!this.continuing) this._writeHistory();
+            this._sameViewNamed(true);
         }
         if (Number.isSafeInteger(data.total)) this._totalOf = this._markKey();
         // The rows on screen are of this query from here on: what was marked over
@@ -4901,6 +4907,22 @@ class SfDataView extends DataViewElement {
         const total = this._knownTotal;
         if (counted || of.total === undefined) Object.assign(of, {total: total ?? undefined, exact: total !== null});
         return of;
+    }
+
+    // The view on screen gets its name in the query with the first change of the kind; the
+    // host's answer may name it, and the saved filter, or leave the name out: the list is
+    // the same, so what is marked stays (C413).
+    _sameViewNamed(byHost = false) {
+        const was = this._choiceKey;
+        const key = this._markKey();
+        if (was === undefined || was === key) return;
+        const [before, now] = [JSON.parse(was), JSON.parse(key)];
+        for (const at of byHost ? [2, 3] : [3]) if (!before[at] || !now[at]) before[at] = now[at] = "";
+        if (JSON.stringify(before) !== JSON.stringify(now)) return;
+        for (const kept of [this._allOf, this._allLeft, this._acted, ...Object.values(this._allMarkedOf ?? {}), ...Object.values(this._marksOf ?? {})]) if (kept?.key === was) kept.key = key;
+        if (this._totalOf === was) this._totalOf = key;
+        if (this._listOf === was) this._listOf = key;
+        this._choiceKey = key;
     }
 
     // Nothing is marked any more, in no kind.
