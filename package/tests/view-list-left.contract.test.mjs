@@ -182,7 +182,7 @@ function withHead(one) {
 }
 function boardIn(moved) {
   const Board = fromSource('src/smart/view-board/index.js', 'SfViewBoard', {}); const board = Object.create(Board.prototype);
-  Object.assign(board, {_held: null, _pending: new Map(), _refusals: new Map(), clearSelection() {}, requestComponentUpdate() {}, _check: () => ({ok: true}), _listLane: () => 'done', moveRecord: (id) => moved.push(id)});
+  Object.assign(board, {_selected: new Set(), _held: null, _pending: new Map(), _refusals: new Map(), clearSelection() {}, requestComponentUpdate() {}, _check: () => ({ok: true}), _listLane: () => 'done', moveRecord: (id) => moved.push(id)});
   Object.defineProperty(board, 'boardLanes', {value: []});
   return Object.assign(board, node());
 }

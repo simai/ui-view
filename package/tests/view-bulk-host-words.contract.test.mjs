@@ -48,7 +48,7 @@ async function press({answer, scope = 'selection', place = 'row', action = 'publ
   }
   host._bulkBar = bar;
   host._bulkIds = () => ['7', '8'];
-  host.clearSelection = () => { order.push(['clear']); bar.removeAttribute('all-selected'); bar.setAttribute('count', '0'); };
+  host._clearMarks = () => { order.push(['clear']); bar.removeAttribute('all-selected'); bar.setAttribute('count', '0'); };
   let answered;
   bar.onEmit = (verb, detail) => { if (verb === 'action') answered = host._onBulkBarAction({detail}); };
   lines.length = 0; notices.length = 0;

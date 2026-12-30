@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.18",
+      "recorded_on": "2026-12-30",
+      "change": "patch",
+      "consumer": "Larena, 2026-12-30: a page that holds a list takes the whole choice off with one call",
+      "summary": "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413).",
+      "evidence": "control/evidence/2026-12-30-view-1301-row-choice-code/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.17",
       "recorded_on": "2026-12-30",
       "change": "patch",

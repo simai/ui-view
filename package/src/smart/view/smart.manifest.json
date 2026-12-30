@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.17",
+  "version": "1.57.18",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -674,10 +674,11 @@
       }
     },
     "clearSelection": {
-      "summary": "The action clear-selection.",
+      "summary": "Take off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». Nothing is sent to the host. Changing the filter, the search or the view does it by itself.",
       "arguments": [],
       "returns": {
-        "type": "object"
+        "type": "object",
+        "description": "{outcome: 'applied'}, also when nothing was marked."
       }
     },
     "notify": {
@@ -2549,6 +2550,13 @@
         "changes": [
           "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with."
         ]
+      },
+      {
+        "from": "1.57.17",
+        "to": "1.57.18",
+        "changes": [
+          "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413)."
+        ]
       }
     ]
   },
@@ -2558,7 +2566,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "3821ca4b0b0de01b572fcff4977f3566fc22444188002d7d1b6bba4c917acf62"
+        "sha256": "993b779817a03d4d883ff900295d818248ed4d5d32526d7dd2958c3f8fdcc251"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2566,7 +2574,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "c97a8906a532590810b122cb8466a3da9d97b1c1d5febd17aed98e512f57e18b"
+        "sha256": "42d120e390e83107be39bade0abf66a98b7a8c0dd2595152bbcda11954f3e7b3"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

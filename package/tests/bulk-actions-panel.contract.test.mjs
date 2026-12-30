@@ -63,9 +63,9 @@ test('the cross announces the end of a selection it does not own', async () => {
   assert.match(view, /"sf-pagination-apply", "sf-pagination-load-more",\s*"sf-pagination-selection-clear",/u, 'the view listens for it');
   assert.match(
     view,
-    /clearSelection\(\) \{\s*this\.table\?\.clearSelection\?\.\(\);/u,
+    /_clearMarks\(\) \{\s*this\.table\?\.clearSelection\?\.\(\);/u,
   );
-  assert.match(view, /if \(event\.type === "sf-pagination-selection-clear"\) return this\.clearSelection\(\);/u);
+  assert.match(view, /if \(event\.type === "sf-pagination-selection-clear"\) return this\._clearMarks\(\);/u);
   assert.doesNotMatch(pagination, /_selectedIds|selectionSet/u, 'the pagination keeps no selection of its own');
 });
 

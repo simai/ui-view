@@ -3219,7 +3219,7 @@ class SfDataView extends DataViewElement {
         this._allMarkedOf = null;
         this._acted = null;
         this._seenRecords = null;
-        this.clearSelection();
+        this._clearMarks();
         this._takeForAll(null);
         this._allLeft = null;
     }
@@ -4561,7 +4561,7 @@ class SfDataView extends DataViewElement {
             band.querySelector('[data-sf-bulk="for-all"]')
                 .addEventListener("change", (event) => pagination.setActionForAll?.(Boolean(event.target?.checked)));
             band.querySelector('[data-sf-bulk="clear"]')
-                .addEventListener("click", () => this.clearSelection());
+                .addEventListener("click", () => this._clearMarks());
         }
         for (const node of band.querySelectorAll("[data-sf-bulk]")) {
             parts[node.dataset.sfBulk] = node;
@@ -4676,7 +4676,7 @@ class SfDataView extends DataViewElement {
             bar.addEventListener("sf-bulk-actions-action", (event) => this._onBulkBarAction(event));
             bar.addEventListener("sf-bulk-actions-select-all", () => this._setBulkForAll(true));
             bar.addEventListener("sf-bulk-actions-select-page", () => this._setBulkForAll(false));
-            bar.addEventListener("sf-bulk-actions-clear", () => this.clearSelection());
+            bar.addEventListener("sf-bulk-actions-clear", () => this._clearMarks());
             // The bar says what it shows in its host state data-state after
             // its own drawing, a turn after count changes (× sets count 0 here
             // while the bar still reads "shown"): the head's row follows it.
@@ -4806,7 +4806,7 @@ class SfDataView extends DataViewElement {
             // stays (sf-bulk-actions place="row").
             const ok = scope === "all" ? total : ids.length;
             const action = (bar.actions ?? []).find((item) => String(item?.id) === String(id));
-            if (!bar.getAttribute?.("place") || bar.getAttribute("place") !== "row" || isDestructiveAction(action ?? {id})) this.clearSelection();
+            if (!bar.getAttribute?.("place") || bar.getAttribute("place") !== "row" || isDestructiveAction(action ?? {id})) this._clearMarks();
             // The host's own words are the only ones said (Larena, 2026-12-27): the
             // page says them, or the view those of a warning (answer-warning.js).
             // «Готово: N» beside them was a second message, and N, the number of
@@ -4853,7 +4853,21 @@ class SfDataView extends DataViewElement {
         );
     }
 
+    // Nothing is marked in any kind, on any page, and not all under the filter: for
+    // the page that holds the list. A question still open over a choice asks in vain.
     clearSelection() {
+        this._allOf = null;
+        this._allMarkedOf = null;
+        if (this.pagination?.actionForAll) this.pagination.setState?.({actionForAll: false});
+        // The kinds not on screen as well: each part holds its own marks.
+        for (const part of this._otherParts()) part.clearSelection?.();
+        this._marksOf = null;
+        this._clearMarks();
+        this._allLeft = null;
+    }
+
+    // The marks of the kind on screen alone (C413): × of the bar, a delete done.
+    _clearMarks() {
         this.table?.clearSelection?.();
         this._marks = null;
         this._ownHeld = null;
@@ -4905,14 +4919,15 @@ class SfDataView extends DataViewElement {
 
     // Nothing is marked any more, in no kind.
     _endChoice() {
-        // The board and the calendar hold their marks themselves, and the view has none of them.
-        for (const kind of [this.board, calendarOf(this)]) if (kind?.selected?.length) kind.clearSelection?.();
+        // The board, the calendar and the cards hold marks of their own, also while
+        // another kind is on screen, and the view may have none of them.
+        for (const kind of this._otherParts()) if (kind.selected?.length) kind.clearSelection?.();
         const pagination = this.pagination;
         if (!pagination?.actionForAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
         this._marksOf = null;
         this._allMarkedOf = null;
         if (pagination?.actionForAll) pagination.setState?.({actionForAll: false});
-        this.clearSelection();
+        this._clearMarks();
     }
 
     // The choice a kind left with (C413) comes back under the same query only.
@@ -6915,7 +6930,7 @@ class SfDataView extends DataViewElement {
         }
         // The panel's cross says the selection is over. The rows hold it, so
         // the view passes the word on rather than tracking a copy of its own.
-        if (event.type === "sf-pagination-selection-clear") return this.clearSelection();
+        if (event.type === "sf-pagination-selection-clear") return this._clearMarks();
         if (event.type === "sf-pagination-action-change" || event.type === "sf-pagination-action-for-all-change") {
             // The chooser and For-all live in the band now; the pagination still
             // holds their state, so the band is redrawn when it changes.

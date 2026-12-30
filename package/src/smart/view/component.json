@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.57.17",
+  "version": "1.57.18",
   "x-history": [
+    {
+      "version": "1.57.18",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "Larena, 2026-12-30: a page that holds a list takes the whole choice off with one call",
+      "evidence": "control/evidence/2026-12-30-view-1301-row-choice-code/README.md"
+    },
     {
       "version": "1.57.17",
       "kind": "patch",
@@ -1653,7 +1660,13 @@
         "description": "A promise of the port answer, as saveColumnSettings returns it, including {answer: 'unavailable', reason: 'no-base-revision'}."
       }
     },
-    "clear-selection": {},
+    "clear-selection": {
+      "summary": "Take off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». Nothing is sent to the host. Changing the filter, the search or the view does it by itself.",
+      "x-returns": {
+        "type": "object",
+        "description": "{outcome: 'applied'}, also when nothing was marked."
+      }
+    },
     "notify": {
       "with": {
         "text": "string",
@@ -3261,6 +3274,13 @@
           "to": "1.57.17",
           "changes": [
             "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with."
+          ]
+        },
+        {
+          "from": "1.57.17",
+          "to": "1.57.18",
+          "changes": [
+            "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413)."
           ]
         }
       ]

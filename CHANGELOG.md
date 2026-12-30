@@ -42,6 +42,10 @@ update: take the marks off before another filter, page or order.
 Repairs reported by Larena, over the round below. A host that opens records itself has one
 thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 
+- `sf-view` 1.57.18: `clearSelection()` is described as a public method and takes the whole choice off with one call:
+  the marks of the table, the cards, the board and the calendar on every page, of the kinds not on screen too, and
+  «Для всех (N)». Nothing goes to the host. The cross of the bar takes off the marks of the kind on screen, as before.
+  A filter, a search or a view ends the marks of a board, a calendar or cards put aside too.
 - `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
   is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
   none and gives another object is taken to show another list.
