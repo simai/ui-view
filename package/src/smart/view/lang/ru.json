@@ -109,6 +109,7 @@
     "head-size-l": "Крупные",
     "head-size-m": "Средние",
     "head-size-s": "Малые",
+    "head-unavailable": "недоступно",
     "head-unshare": "Только для меня",
     "head-update": "Обновить",
     "head-update-filter": "Обновить «{name}»",

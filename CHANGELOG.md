@@ -54,6 +54,20 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` 1.57.21: back on a table the page wrote itself, with the same rows, what is marked or unmarked from then on
   counts. The table showed three marks, the bar said two and the action went to two. Back on a board or a calendar, a
   list read again no longer brings back the marks of before in place of the person's.
+- `sf-view` (number with the round): in the list's head a filter field whose options are at an address
+  (`filter.optionsSource`, type `endpoint`) opens its window with them, 50 a page, with the retry after a refusal; it
+  opened empty. The request is the one of the table's filter. The search is there once the host has answered
+  `searchable: true`.
+- `sf-view` (number with the round): the tooltip of such a field's button and the name offered for a filter say the names
+  the address gives («любой из Ромашка»), not the values («любой из 42»). They are asked for once, when the condition is
+  first shown, and again when the window opens or the page's language changes. Until the answer, and after a refusal, the
+  button has the count alone. A value the answer does not name is «недоступно» (`head-unavailable`). A host with such
+  fields gets one request more for each condition shown after a load.
+- `sf-view-table` (number with the round): over `optionsSource` with `searchable: true` the filter's window shows what the
+  host has found as it came. It was sifted once more by the name: «Пчёлка» found by «пчелка», or a client found by the
+  phone, was hidden. Until the answer to a new word the options before stay under the loading line; a refusal is shown in
+  their place, with the retry. Opened again, the window has the whole list. Options written in the field and a host that
+  does not search are as they were.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken
   off the list and named to the person: «Фильтр «Срок: за последние 7 дней» не применён. Показаны записи без него.», or
   in the `message` of the host's answer where it has one. So after a reload, Back and a page printed with the condition.

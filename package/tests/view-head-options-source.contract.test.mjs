@@ -1,0 +1,320 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {realRenderers} from './fixtures/real-renderers.mjs';
+
+// A field whose options are at an address (filter.optionsSource, type endpoint;
+// Larena, 2026-12-30: a client, a person, a linked record). The head opened its
+// window empty and said the value's number, «Клиент: любой из 42». The window and
+// the words here are the Framework's own module; only the answers are written.
+const ORIGIN = 'https://list.test';
+globalThis.location = {href: `${ORIGIN}/orders`, origin: ORIGIN};
+globalThis.document = {documentElement: {lang: 'ru', getAttribute: () => 'ru'}, querySelectorAll: () => []};
+const renderers = await realRenderers();
+const ru = JSON.parse(readFileSync(new URL('../src/smart/field-renderers/lang/ru.json', import.meta.url), 'utf8')).runtime;
+globalThis.SF.language.registerPack({schema: 'simai.language-pack', schema_version: 1, lang: 'ru', words: {'sf-field-renderers': ru}});
+const {ListHead} = await import('./fixtures/view-harness.mjs');
+const {renderFilterWindowField} = await import('../src/smart/field-renderers/index.js');
+// Not there before this change: the first test then says what the window held.
+const {OptionNames} = await import('../src/smart/view-common/options-source.js').catch(() => ({}));
+
+const CLIENTS = Array.from({length: 120}, (_, at) => ({value: String(at + 1), label: at === 41 ? 'Ромашка' : `Клиент № ${at + 1}`}));
+const ADDRESS = '/admin/filter-options?field_key=client';
+const CLIENT = {key: 'client', label: 'Клиент', type: 'record',
+  filter: {control: 'entity-multi-select', defaultOperator: 'in', operators: ['eq', 'in'], optionsSource: {type: 'endpoint', url: ADDRESS}}};
+const settle = async (turns = 12) => { for (let turn = 0; turn < turns; turn += 1) await new Promise((done) => setImmediate(done)); };
+
+// The host: Larena's answers, 50 a page, a search refused with 422.
+function host({searchable = false, refuseSearch = true} = {}) {
+  const asked = [];
+  const made = {asked, down: false, wait: null, gone: new Set(), label: (one) => one.label, searchable};
+  globalThis.fetch = async (url, {signal} = {}) => {
+    const query = new URL(url).searchParams;
+    const request = {selected: query.getAll('selected_values[]'), cursor: query.get('cursor'), search: query.get('search'), limit: query.get('limit'), signal};
+    asked.push(request);
+    await made.wait;
+    if (signal?.aborted) throw Object.assign(new Error('aborted'), {name: 'AbortError'});
+    const answer = (status, body) => ({ok: status < 400, status, json: async () => body});
+    if (made.down) return answer(503, {status: 'unavailable', items: [], selected: [], message: 'later'});
+    if (request.search !== null && refuseSearch) return answer(422, {status: 'rejected', items: [], selected: []});
+    const known = CLIENTS.filter((one) => !made.gone.has(one.value)).map((one) => ({value: one.value, label: made.label(one)}));
+    const found = known.filter((one) => !request.search || one.label.includes(request.search));
+    const from = Number(request.cursor ?? 0);
+    return answer(200, {status: 'ok', sequence: Number(query.get('sequence')), searchable: made.searchable,
+      items: found.slice(from, from + 50), next_cursor: from + 50 < found.length ? String(from + 50) : null,
+      selected: known.filter((one) => request.selected.includes(one.value))});
+  };
+  return made;
+}
+
+// A head over a box that keeps the buttons written into it as nodes.
+function headOf(filters, {field = CLIENT, page = {lang: 'ru'}} = {}) {
+  const buttons = new Map();
+  let html = '';
+  const box = {hidden: false, draws: 0, toggleAttribute() {}, addEventListener() {}, querySelector: () => null,
+    get innerHTML() { return html; },
+    set innerHTML(text) {
+      html = text;
+      box.draws += 1;
+      buttons.clear();
+      for (const [tag, key] of text.matchAll(/<sf-button [^>]*?data-field="([^"]+)"[^>]*>/gu)) {
+        const attributes = new Map([...tag.matchAll(/([\w-]+)="([^"]*)"/gu)].map(([, name, value]) => [name, value]));
+        const node = {closest: (name) => (name === 'sf-button' ? node : null), getAttribute: (name) => attributes.get(name) ?? null, hasAttribute: (name) => attributes.has(name),
+          setAttribute: (name, value) => attributes.set(name, value), removeAttribute: (name) => attributes.delete(name)};
+        buttons.set(key, node);
+      }
+    },
+    querySelectorAll: (selector) => (selector === '[data-field]' ? [...buttons.values()] : [])};
+  const said = [];
+  const view = {query: {filters, filters_chosen: Object.keys(filters)}, savedViews: [], savedFilters: [], instanceId: 'v', isConnected: true,
+    getAttribute: () => null, renders: () => true, closest: () => ({getAttribute: () => page.lang}), _sayRefusedAgain: () => said.push(1)};
+  const head = new ListHead(view, {text: (key) => (key === 'headUnavailable' ? 'недоступно' : key), raise() {}, OptionNames});
+  Object.assign(head, {description: {fields: [field]}, mode: 'desktop'});
+  Object.defineProperty(head, 'root', {writable: true, value: {isConnected: true, querySelector: (selector) => (selector === '[data-fields]' ? box : null), querySelectorAll: () => []}});
+  head._query = (patch) => { view.query = {...view.query, ...patch}; head._renderFields(); };
+  head._waitFocus = () => {};
+  const button = () => { const node = buttons.get('client'); return {text: node?.getAttribute('text'), title: node?.getAttribute('title') ?? null}; };
+  return {head, view, box, page, said, button, draw: () => { head._renderFields(); return button(); }};
+}
+
+// What the window's list is given: its rows in hand, the host's pages, its search row.
+function drawnList(field, entry) {
+  const found = {};
+  const bind = (template) => {
+    for (const [at, value] of (template?.values ?? []).entries()) {
+      const name = /([.@?]?[\w-]+)=["']?$/u.exec(template.strings[at])?.[1];
+      if (['.items', '.provider', '?searchable'].includes(name)) found[name] = value;
+      for (const one of Array.isArray(value) ? value : [value]) if (one?.strings) bind(one);
+    }
+  };
+  bind(renderFilterWindowField(field, {filterWindow: true, getFilterControlValue: () => entry, patchTempFilterValue() {}, getFieldText: (key) => key,
+    getFilterOperatorLabel: (key) => key, getVisibleFilterOptions: (one) => one.filter.options ?? [], getFilterOptionsProvider: (one) => one?.filter?.provider ?? null}));
+  return {rows: found['.items'] ?? [], pages: found['.provider'] ?? null, searchable: found['?searchable'] === true};
+}
+
+// Opens the window as a press does; answer is what the person ends it with.
+async function opened(head, answer = null) {
+  let given = null;
+  const own = renderers.filterWindow.open;
+  renderers.filterWindow.open = async (options) => { given = options; return typeof answer === 'function' ? answer(drawnList(options.field, options.value)) : answer; };
+  try {
+    await head._openWindow('client', {});
+  } finally {
+    renderers.filterWindow.open = own;
+  }
+  return {field: given.field, ...drawnList(given.field, given.value)};
+}
+
+test('the window of a field with an address holds the options of the address', async () => {
+  host();
+  const {rows, pages} = await opened(headOf({client: {operator: 'in', values: ['42']}}).head);
+  const first = pages ? (await pages('', {cursor: null, limit: 20})).items : [];
+  assert.ok(rows.length + first.length > 0, 'the window opened empty');
+  assert.ok([...rows, ...first].some((one) => one.value === '42' && one.label === 'Ромашка'), 'the chosen client has its row and its name');
+});
+
+test('the list is read a page at a time, and a refusal can be asked again', async () => {
+  const made = host();
+  const {rows, pages, searchable} = await opened(headOf({}).head);
+  assert.deepEqual([rows, searchable, made.asked.length], [[], false, 0], 'nothing is asked before the window is there');
+  const first = await pages('', {cursor: null});
+  assert.deepEqual([first.items.length, first.nextCursor], [50, '50']);
+  const second = await pages('', {cursor: first.nextCursor});
+  assert.deepEqual([second.items.length, second.items[0].value, second.nextCursor], [50, '51', '100']);
+  made.down = true;
+  await assert.rejects(pages('', {cursor: second.nextCursor}), 'the list says the refusal and offers «Повторить»');
+  made.down = false;
+  const third = await pages('', {cursor: second.nextCursor});
+  assert.deepEqual([third.items.length, third.nextCursor], [20, null]);
+  assert.deepEqual(made.asked.map((one) => [one.cursor, one.limit, one.search]), [[null, '50', null], ['50', '50', null], ['100', '50', null], ['100', '50', null]]);
+  // As the table asks: the values chosen go with every request, the word without its outer spaces.
+  const chosen = await opened(headOf({client: {operator: 'in', values: ['42']}}).head);
+  await chosen.pages('  ', {cursor: '50'});
+  assert.deepEqual([made.asked.at(-1).selected, made.asked.at(-1).search], [['42'], null]);
+  const stop = new AbortController();
+  const left = pages('', {cursor: null, signal: stop.signal});
+  stop.abort();
+  await assert.rejects(left, {name: 'AbortError'});
+});
+
+test('an address of another origin is not asked', async () => {
+  const made = host();
+  const field = {...CLIENT, filter: {...CLIENT.filter, optionsSource: {type: 'endpoint', url: 'https://other.test/clients'}}};
+  const page = headOf({client: {operator: 'in', values: ['42']}}, {field});
+  assert.deepEqual(page.draw(), {text: 'Клиент 1', title: null});
+  await settle();
+  await assert.rejects((await opened(page.head)).pages('', {}), /cross_origin/u);
+  assert.equal(made.asked.length, 0);
+});
+
+test('the search row is there only for a host that searches; a refusal is said', async () => {
+  const made = host({searchable: true, refuseSearch: false});
+  const list = {searchable: null, closest: () => ({getAttribute: () => 'client'}), toggleAttribute(_name, on) { this.searchable = on; }};
+  globalThis.document.querySelectorAll = (selector) => (selector === '[data-sf-filter-window] sf-input-choice' ? [list] : []);
+  try {
+    const {head} = headOf({});
+    let pages;
+    await opened(head, async (drawn) => {
+      assert.equal(drawn.searchable, false, 'the host has not said yet');
+      pages = drawn.pages;
+      await pages('', {cursor: null});
+      assert.equal(list.searchable, true, 'the row comes with the first answer');
+    });
+    assert.equal((await opened(head)).searchable, true, 'and is there at once the next time');
+    assert.deepEqual((await pages(' Ромаш ', {cursor: null})).items.map((one) => one.label), ['Ромашка']);
+    assert.equal(made.asked.at(-1).search, 'Ромаш');
+    const many = await pages('Клиент', {cursor: null});
+    assert.deepEqual([many.items.length, (await pages('Клиент', {cursor: many.nextCursor})).items.length], [50, 50], 'the cursor goes on through what is found');
+
+    // A refusal of the search is said, with «Повторить»; the list before is not given for it.
+    host({searchable: true});
+    await opened(headOf({}).head, async (drawn) => {
+      await drawn.pages('', {});
+      await assert.rejects(drawn.pages('Ромаш', {}));
+      assert.equal((await drawn.pages('', {})).items.length, 50);
+    });
+
+    host({searchable: true});
+    const never = headOf({}, {field: {...CLIENT, filter: {...CLIENT.filter, searchable: false}}}).head;
+    list.searchable = null;
+    await opened(never, async (drawn) => { await drawn.pages('', {}); });
+    assert.deepEqual([list.searchable, (await opened(never)).searchable], [null, false], 'the host said «no search» for the field');
+  } finally {
+    globalThis.document.querySelectorAll = () => [];
+  }
+});
+
+test('a kept condition: one request, then the name; the buttons are not drawn anew', async () => {
+  const made = host();
+  let answer;
+  made.wait = new Promise((done) => { answer = done; });
+  const page = headOf({client: {operator: 'in', values: ['42']}});
+  assert.deepEqual(page.draw(), {text: 'Клиент 1', title: null}, 'no number while the name is on the way');
+  assert.equal(page.head._suggestName(), 'Клиент');
+  page.draw();
+  page.head._fieldsKey = null; // another page of records, the buttons drawn again
+  page.draw();
+  assert.equal(made.asked.length, 1);
+  assert.deepEqual(made.asked[0].selected, ['42']);
+  const draws = page.box.draws;
+  answer();
+  await settle();
+  assert.deepEqual([page.button(), page.box.draws], [{text: 'Клиент 1', title: 'Клиент: любой из Ромашка'}, draws]);
+  assert.equal(page.head._suggestName(), 'Клиент: Ромашка');
+  assert.ok(page.said.length, 'the message on a condition left out is said again');
+  page.draw();
+  assert.deepEqual([page.box.draws, made.asked.length], [draws, 1]);
+});
+
+test('a refused request leaves the count, and the window asks again', async () => {
+  const made = host();
+  made.down = true;
+  const page = headOf({client: {operator: 'in', values: ['42']}});
+  page.draw();
+  await settle();
+  assert.deepEqual(page.draw(), {text: 'Клиент 1', title: null});
+  assert.equal(made.asked.length, 1, 'not again by itself');
+  made.down = false;
+  const {rows, pages} = await opened(page.head);
+  assert.deepEqual(rows, []);
+  assert.equal((await pages('', {cursor: null})).items[0].label, 'Ромашка');
+  assert.equal(page.button().title, 'Клиент: любой из Ромашка');
+});
+
+test('a value chosen in the window is named at once with no request', async () => {
+  const made = host();
+  const page = headOf({client: {operator: 'in', values: []}});
+  page.draw();
+  await opened(page.head, async ({pages}) => { await pages('', {}); return {action: 'apply', value: {operator: 'in', values: ['7', '42']}}; });
+  assert.deepEqual(page.button(), {text: 'Клиент 2', title: 'Клиент: любой из Клиент № 7, Ромашка'});
+  await settle();
+  assert.equal(made.asked.length, 1);
+});
+
+test('a value the host does not name is unavailable, and can be taken off', async () => {
+  const made = host();
+  made.gone.add('100');
+  const page = headOf({client: {operator: 'in', values: ['42', '100']}});
+  page.draw();
+  await settle();
+  assert.equal(page.button().title, 'Клиент: любой из Ромашка, недоступно');
+  assert.equal(page.head._suggestName(), 'Клиент: Ромашка, недоступно');
+  const {rows, pages} = await opened(page.head);
+  assert.deepEqual(rows.map((one) => one.label), ['Ромашка']);
+  assert.deepEqual((await pages('', {})).items.filter((one) => one.value === '100').map((one) => one.label), ['недоступно']);
+  made.gone.clear();
+  await pages('', {});
+  assert.equal(page.button().title, 'Клиент: любой из Ромашка, Клиент № 100', 'the window asks for it again');
+});
+
+test('more than a hundred values are asked for in parts', async () => {
+  const made = host();
+  const page = headOf({client: {operator: 'in', values: CLIENTS.map((one) => one.value)}});
+  page.draw();
+  await settle(40);
+  assert.deepEqual(made.asked.map((one) => one.selected.length), [100, 20]);
+  assert.ok(page.button().title.endsWith('Клиент № 120'));
+});
+
+test('another language: asked once again, the names before stand until the answer', async () => {
+  const made = host();
+  const page = headOf({client: {operator: 'in', values: ['42']}});
+  page.draw();
+  await settle();
+  let answer;
+  made.wait = new Promise((done) => { answer = done; });
+  made.label = (one) => `Client ${one.value}`;
+  page.page.lang = 'de';
+  page.draw();
+  page.draw();
+  assert.match(page.button().title, /Ромашка$/u);
+  answer();
+  await settle();
+  assert.match(page.button().title, /Client 42$/u);
+  assert.equal(made.asked.length, 2);
+  made.down = true;
+  page.page.lang = 'fr';
+  page.draw();
+  await settle();
+  page.draw();
+  assert.match(page.button().title, /Client 42$/u);
+  assert.equal(made.asked.length, 3);
+});
+
+test('the host\'s own options, «Я» and conditions with no value ask for nothing', async () => {
+  const made = host();
+  const own = {...CLIENT, filter: {...CLIENT.filter, options: [{value: '42', label: 'Свой'}]}};
+  assert.equal(headOf({client: {operator: 'in', values: ['42']}}, {field: own}).draw().title, 'Клиент: любой из Свой');
+  const person = {...CLIENT, type: 'user', filter: {...CLIENT.filter, control: undefined}};
+  const me = headOf({client: {operator: 'in', values: ['@me']}}, {field: person});
+  assert.equal(me.draw().title, 'Клиент: любой из Я');
+  assert.doesNotMatch(me.head._suggestName(), /@me/u);
+  assert.equal(headOf({client: {operator: 'empty', value: true}}).draw().title, 'Клиент: не задано');
+  await settle();
+  assert.equal(made.asked.length, 0);
+  // One value kept outside a list is named too.
+  const one = headOf({client: {operator: 'eq', value: '42'}});
+  assert.deepEqual(one.draw(), {text: 'Клиент 1', title: null});
+  await settle();
+  assert.match(one.button().title, /Ромашка$/u);
+});
+
+test('a head taken off asks for nothing more', async () => {
+  const made = host();
+  let answer;
+  made.wait = new Promise((done) => { answer = done; });
+  const page = headOf({client: {operator: 'in', values: ['42']}});
+  page.draw();
+  page.head.names.clear();
+  assert.equal(made.asked[0].signal.aborted, true);
+  answer();
+  await settle();
+  assert.equal(page.button().title, null);
+});
+
+test('the view gives the head the names, and the word is in both languages', () => {
+  const read = (path) => readFileSync(new URL(`../src/smart/${path}`, import.meta.url), 'utf8');
+  assert.match(read('view/index.js'), /new ListHead\(this, \{[\s\S]{0,200}?OptionNames,/u);
+  assert.match(read('view/js/head.js'), /this\.names\?\.clear\(\);\n\s+this\.root\?\.remove/u);
+  for (const [language, word] of [['ru', 'недоступно'], ['en', 'unavailable']]) assert.ok(read(`view/lang/${language}.json`).includes(`"head-unavailable": "${word}"`));
+});

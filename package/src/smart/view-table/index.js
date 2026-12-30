@@ -33,6 +33,7 @@ function relativeDay(value) {
     return new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
 }
 import {menuOpen} from "../view-common/menu-open.js";
+import {askOptions, optionsAddress} from "../view-common/options-source.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {roving} from "../../core/js/roving.js";
 import BundledPreferences from "../view-common/preferences.js";
@@ -5260,14 +5261,12 @@ class SfTable extends TableElement {
     }
 
     getEndpointFilterPage(field = {}) {
-        const source = field.filter?.optionsSource;
-        if (source?.type !== 'endpoint' || typeof source.url !== 'string' || !source.url.trim() || !field.key) {
-            return null;
-        }
+        const address = optionsAddress(field);
+        if (!address) return null;
         let page = this._filterOptionPages.get(field.key);
-        if (!page || page.url !== source.url) {
+        if (!page || page.url !== address) {
             page?.controller?.abort();
-            page = {url: source.url, items: [], selected: [], nextCursor: null, status: 'idle', sequence: 0, searchable: false};
+            page = {url: address, items: [], selected: [], nextCursor: null, status: 'idle', sequence: 0, searchable: false, search: '', wanted: ''};
             this._filterOptionPages.set(field.key, page);
             queueMicrotask(() => {
                 if (this.isConnected && this._filterOptionPages.get(field.key) === page) {
@@ -5281,48 +5280,24 @@ class SfTable extends TableElement {
     async loadEndpointFilterPage(field = {}, cursor = null, search = '') {
         const page = this.getEndpointFilterPage(field);
         if (!page || !this.isConnected) return false;
-        let url;
-        try {
-            url = new URL(page.url, globalThis.location?.href);
-            if (url.origin !== globalThis.location?.origin) throw new TypeError('filter_options_cross_origin');
-        } catch {
-            page.status = 'error';
-            this.requestComponentUpdate('filter-options');
-            return false;
-        }
+        const asked = page.searchable ? search : '';
         page.controller?.abort();
         const controller = new AbortController();
         const sequence = ++page.sequence;
         page.controller = controller;
         page.status = 'loading';
-        url.searchParams.set('limit', '50');
-        url.searchParams.set('sequence', String(sequence));
-        if (cursor) url.searchParams.set('cursor', cursor);
-        else url.searchParams.delete('cursor');
-        if (search && page.searchable) url.searchParams.set('search', search);
-        else url.searchParams.delete('search');
-        url.searchParams.delete('selected_values[]');
-        for (const value of this.getFilterControlValue(field.key).values || []) {
-            if (typeof value === 'string') url.searchParams.append('selected_values[]', value);
-        }
         this.requestComponentUpdate('filter-options');
         try {
-            const response = await fetch(url, {credentials: 'same-origin', signal: controller.signal, headers: {Accept: 'application/json'}});
-            const answer = await response.json();
+            const answer = await askOptions(page.url, {sequence, cursor, search: asked,
+                selected: this.getFilterControlValue(field.key).values || [], signal: controller.signal});
             if (page.sequence !== sequence || this._filterOptionPages.get(field.key) !== page || !this.isConnected) return false;
-            if (!response.ok || answer?.status !== 'ok' || answer.sequence !== sequence
-                || !Array.isArray(answer.items) || !Array.isArray(answer.selected)
-                || (answer.next_cursor !== null && typeof answer.next_cursor !== 'string')) {
-                throw new TypeError('filter_options_answer_invalid');
-            }
-            const clean = (items) => items.filter((item) => typeof item?.value === 'string' && item.value
-                && typeof item?.label === 'string' && item.label).map(({value, label}) => ({value, label}));
             const merged = new Map((cursor ? page.items : []).map((item) => [item.value, item]));
-            for (const item of clean(answer.items)) merged.set(item.value, item);
+            for (const item of answer.items) merged.set(item.value, item);
             page.items = [...merged.values()];
-            page.selected = clean(answer.selected);
-            page.nextCursor = answer.next_cursor;
-            page.searchable = answer.searchable === true;
+            page.selected = answer.selected;
+            page.nextCursor = answer.nextCursor;
+            page.searchable = answer.searchable;
+            page.search = asked;
             page.status = 'ready';
             this.requestComponentUpdate('filter-options');
             return true;
@@ -5349,15 +5324,23 @@ class SfTable extends TableElement {
                 [fieldKey]: String(value || ''),
             },
         };
-        this.requestComponentUpdate('filter-option-search');
-
         const field = this.getFilterField(fieldKey);
         const page = field && this.getEndpointFilterPage(field);
-        if (page?.searchable) {
-            clearTimeout(page.searchTimer);
-            page.searchTimer = setTimeout(() => this.loadEndpointFilterPage(field, null, String(value || '').trim()), 200);
+        const search = String(value || '').trim();
+        if (page?.searchable && page.wanted !== search) {
+            this._searchFilterOptions(field, page, search, 200);
         }
+        this.requestComponentUpdate('filter-option-search');
+    }
 
+    // The answer to the word before is no answer to this one, on its way or not.
+    _searchFilterOptions(field, page, search, delay) {
+        page.wanted = search;
+        page.controller?.abort();
+        page.sequence += 1;
+        page.status = 'loading';
+        clearTimeout(page.searchTimer);
+        page.searchTimer = setTimeout(() => this.loadEndpointFilterPage(field, null, search), delay);
     }
 
     filterUpdate() {
@@ -5405,6 +5388,17 @@ class SfTable extends TableElement {
     getVisibleFilterOptions(field = {}) {
         const options = this.getFilterOptions(field);
         const search = this.getFilterOptionSearch(field.key);
+        // A host that searches is believed: it may find by a phone number, or
+        // «Пчёлка» by «пчелка». The rows before stay under the loading line until
+        // the answer to a new word, and go where the host refused it.
+        const page = this.getEndpointFilterPage(field);
+
+        if (page?.searchable) {
+            // The window opened again has no word: the list is asked for whole.
+            if (page.wanted !== search.trim()) this._searchFilterOptions(field, page, search.trim(), 0);
+            if (page.search !== search.trim() && page.status === 'error') return [];
+            return page.search ? page.items : options;
+        }
 
         if (!search) {
             return options;
