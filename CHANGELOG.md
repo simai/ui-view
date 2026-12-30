@@ -121,6 +121,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-properties` (number with the round): in a card without a panel «Отмена» is pressed while a create is on its way,
   and another record is typed: the late answer of the first leaves it also where the value typed is the same as before, or
   is still a text in its field. The card turned to the record made and what was typed was lost.
+- `sf-view-table` (number with the round): a column held by the mouse, its edge or its heading, while the page puts another
+  list under the view (`setHostPort`) is let go of with the list before. Dropped once the new list was on screen it was saved
+  in the columns the host of the new list keeps.
 - Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
   name.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in
