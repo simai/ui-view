@@ -110,6 +110,8 @@ A card without a cover centres its box and «⋯» on the title's first line
 (since 1.0.7). The box of a card (or Space) marks it; once something is marked every card
 shows its box. The marks go to `sf-bulk-actions` (C295) with the host's
 actions where the pair has it, else to the same strip of `sf-button`.
+A card's own menu has of those actions the ones its record names in `actions`
+(1.7.5); a record with no such list is offered them all.
 
 Since 1.4.0 `keep-selection` keeps the marks of records not on screen (sf-view
 sets it: the marks hold across pages and display kinds, LV2-2), and

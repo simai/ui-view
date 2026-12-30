@@ -115,6 +115,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   всех (N)» too, as the cross of the bar does. What lies over the list closes first: a menu, a window, a tooltip, a cell
   being edited; a field keeps its Escape. With nothing marked the press is left to the window the list stands in. With the
   bar in the list head it did nothing in the rows; with the bar at the bottom one press from a box took the marks off.
+- `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
+  the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
+  «Выбрать» stay; a record that sends no `actions` is offered all, as before.
 - `sf-view-properties` (number with the round): a date field that was empty and held a refused text, hidden by a date typed
   beside it (`when.visible`), keeps no empty entry: with that date taken back it shows the date the host wrote, and the next
   save does not empty it.

@@ -610,7 +610,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "59ff414a417e39c68cb30c822b38f9313f82ee8c76c427fc484f677c9d69d7be"
+        "sha256": "efc02b091cce3fb9098e47b048d5f50fe1da3ce601a518b5fff4ad138484212e"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",
@@ -634,7 +634,7 @@
       },
       {
         "path": "src/smart/view-cards/docs.md",
-        "sha256": "086485175a1bc4b487c45ce839335bb872026f907f513dd569eb1e3475b3a13e"
+        "sha256": "1a773e7252ddbb3780801c744ce0cc86caf916b3c5ddcc324ac87c31e526bb59"
       }
     ],
     "generated_runtime": []

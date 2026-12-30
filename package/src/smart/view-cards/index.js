@@ -661,9 +661,13 @@ class SfViewCards extends CardsElement {
         const selected = this._selected.has(key);
         const entries = [{id: "open", text: this.word("open-text"), icon: "open_in_new"}];
         if (this.getProp("selectable") !== false) entries.push({id: "select", text: this.word(selected ? "deselect-text" : "select-short-text"), icon: selected ? "check_box_outline_blank" : "check_box"});
-        if (this._actions.length) {
+        // As a row of the table: a record that names its actions is offered those
+        // alone, one that names none is offered them all.
+        const own = Array.isArray(record.actions) && record.actions.every((one) => typeof one === "string") ? record.actions : null;
+        const offered = this._actions.filter((action) => !own || own.includes(String(action.id)));
+        if (offered.length) {
             entries.push({type: "separator"});
-            for (const action of this._actions) entries.push({id: `act:${action.id}`, text: action.text, ...(action.icon ? {icon: action.icon} : {}), ...(action.status ? {status: action.status} : {})});
+            for (const action of offered) entries.push({id: `act:${action.id}`, text: action.text, ...(action.icon ? {icon: action.icon} : {}), ...(action.status ? {status: action.status} : {})});
         }
         const card = this.querySelector(`${CARD}[data-id="${escape(key)}"]`);
         return this._menu({...(point ? {x: point[0], y: point[1]} : {anchor: anchor ?? card ?? this}), entries, label: title}).then((chosen) => {
