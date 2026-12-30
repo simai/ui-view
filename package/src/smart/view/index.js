@@ -3957,6 +3957,7 @@ class SfDataView extends DataViewElement {
         // The list is loading meanwhile: the head names the view asked for, and
         // the rows and columns under it are still those of the view left. No
         // limit: it ends when the host answers or the connection breaks.
+        if (intent === "view.open") this._sendHeldColumns(this._columnScope);
         while (intent === "view.open" && (this._columnScope.next || this._columnScope.reading)) {
             const left = this._columnScope;
             left.opens = (left.opens ?? 0) + 1;
@@ -6218,7 +6219,10 @@ class SfDataView extends DataViewElement {
         const sent = {
             key, label, revision, query: how,
             roles: copy(roles ?? held?.roles ?? {}),
-            layout: copy(layout ?? {...(held?.layout && typeof held.layout === "object" ? held.layout : {}), columns: this.columns}),
+            // Under another view than the open one, the columns as the table shows them:
+            // a host need not bring the person's changes back in the columns it lists.
+            layout: opens ? {...copy(layout ?? held?.layout ?? {}), columns: this._shownColumns()}
+                : copy(layout ?? {...(held?.layout && typeof held.layout === "object" ? held.layout : {}), columns: this.columns}),
             // With the layout switch the view's list or table rides with it (C31).
             settings: copy(settings ?? {...(this.columnSettings ?? {}),
                 ...(this.table?.hasLayoutSwitch && this.table.chosenLayout ? {layout: this.table.chosenLayout} : {})}),
@@ -6231,7 +6235,19 @@ class SfDataView extends DataViewElement {
         if (!opens) return writing;
         const asked = from ? String(from.key) : null;
         if (asked !== null) this._besideAsked.add(asked);
-        return this._openSaved(writing, {from, sent, opened}).finally(() => this._besideAsked.delete(asked));
+        // What the person changes of the columns from here on is the new view's: it waits.
+        const scope = this._columnScope;
+        scope.saving = (scope.saving ?? 0) + 1;
+        return this._openSaved(writing, {from, sent, opened}).finally(() => {
+            this._besideAsked.delete(asked);
+            if (scope.saving) scope.saving -= 1;
+            if (!scope.saving) this._sendHeldColumns(scope);
+        });
+    }
+
+    _shownColumns() {
+        const settings = this.table?.getColumnSettings?.() ?? {};
+        return copy(this.columns).map((column) => ({...column, ...copy(settings[column.key] ?? {})}));
     }
 
     // Where a view for everyone, or a system one, is saved as the person's own: always
@@ -6328,16 +6344,25 @@ class SfDataView extends DataViewElement {
         this._openedLook = openedLook(view);
         this._placeBefore = null;
         this._placeWritten(sent.query);
+        const {held} = this._columnScope;
+        this._columnScope.held = null;
         this._columnScope = {writes: 0, sending: false, next: null, idle: null};
         this._takeColumnSettings(settings);
+        // Changed since the press: over the columns of the new view, and written there.
+        const own = held && settings ? this.table?._overHostColumns?.(this._columnLayer, held.columnSettings) : null;
+        if (own) this._columnLayerGiven = this.table;
         this._giveColumnLayer(this.table);
+        if (held) held.answer(this._saveOwnColumns(own ?? held.columnSettings, held.options));
         this._keepOpened(key);
         this._shownView = key;
         const {table} = this;
         if (table && !this.listHead) {
+            // The table keeps the fields and the conditions on screen with the view chosen in it.
+            const shown = {tags: table.getCurrentFilterTags?.(), values: table.getCurrentFilterValues?.()};
             table._sfViewTemplates = canonical(this.savedViews);
             table.setTemplates?.(Object.fromEntries(this.savedViews.map((one) => [one.key, one])));
             this._syncTableView();
+            if (shown.tags) table.set((state) => ({filter: table.patchFilterTemplateData(state.filter ?? {}, shown)}));
         }
         // A read of the list on its way names the view before: asked again under this one.
         if (this.pending !== null) this._byItself(() => this.refresh(this._queryReason));
@@ -6430,12 +6455,18 @@ class SfDataView extends DataViewElement {
                     .then((answer) => { if (!moved && turn === this._viewTurn) unsaved(); return answer; });
             }
             const revision = this._savedRevision(view, stored, form);
-            return this.saveView({key: view.key, label, revision, level,
+            const opens = form && key !== (this._openedLook?.key ?? this._givenView);
+            // Saved by the window under another view: what is changed after the press alone is still to save.
+            const dirty = opens && table?.state?.filterDataDirty === true;
+            let moved = false;
+            if (dirty) table.set({filterDataDirty: false});
+            const saving = this.saveView({key: view.key, label, revision, level,
                 roles: view.roles, layout: view.layout,
                 // The form knows the fields of the filter; the rest of what the
                 // host keeps with the view goes back as it is, as «Сохранить» sends it.
                 settings: form && stored?.settings ? {...copy(stored.settings), ...view.settings} : view.settings},
-            form ? {words: this._formWords(label, key, revision, table), taken: table?._saveForm?.taken?.map((one) => this.savedViews.find(({key: own}) => String(own) === String(one.key))).filter(Boolean), opens: key !== (this._openedLook?.key ?? this._givenView)} : {});
+            form ? {words: this._formWords(label, key, revision, table), taken: table?._saveForm?.taken?.map((one) => this.savedViews.find(({key: own}) => String(own) === String(one.key))).filter(Boolean), opens, opened: () => { moved = true; }} : {});
+            return dirty ? saving.finally(() => { if (!moved && this.table === table) table.set({filterDataDirty: true}); }) : saving;
         }));
     }
 
@@ -6856,7 +6887,7 @@ class SfDataView extends DataViewElement {
             this._columnScope = {writes: 0, sending: false, next: null, idle: null};
         }
         // A newer change of the person's waits to be saved: it stays on screen.
-        if (this._columnScope.next) return;
+        if (this._columnScope.next || this._columnScope.held) return;
         // A layer named without its columns (the port requires them) says nothing of them.
         if (layers?.personal && !layers.personal.columns) return;
         const columns = layers?.personal?.columns;
@@ -6876,8 +6907,19 @@ class SfDataView extends DataViewElement {
     // One save of the person's columns at a time, each against the revision
     // the one before was answered with. A change made meanwhile waits; only
     // the newest does, each being the whole layer.
-    _saveOwnColumns(columnSettings, options) {
+    _saveOwnColumns(columnSettings, options, queued = false) {
         const scope = this._columnScope;
+        // The screen is on its way into another view (saveView): not written into this
+        // one; it goes with the screen, or here when that view is not opened. One queued
+        // before the press is this view's.
+        if (scope.saving && !queued) {
+            if (!scope.held) {
+                const held = scope.held = {};
+                held.answered = new Promise((resolve) => { held.answer = resolve; });
+            }
+            Object.assign(scope.held, {columnSettings: copy(columnSettings), options});
+            return scope.held.answered;
+        }
         if (scope.sending) {
             const waiting = scope.next ?? {};
             if (!scope.next) {
@@ -6934,9 +6976,16 @@ class SfDataView extends DataViewElement {
             const waiting = scope.next;
             scope.next = null;
             if (!waiting) return;
-            if (scope === this._columnScope) return void waiting.answer(this._saveOwnColumns(waiting.columnSettings, waiting.options));
+            if (scope === this._columnScope) return void waiting.answer(this._saveOwnColumns(waiting.columnSettings, waiting.options, true));
             waiting.answer(this._columnsLeft(scope));
         });
+    }
+
+    _sendHeldColumns(scope) {
+        const {held} = scope;
+        scope.saving = 0;
+        scope.held = null;
+        if (held) held.answer(scope === this._columnScope ? this._saveOwnColumns(held.columnSettings, held.options) : this._columnsLeft(scope));
     }
 
     // Changed after the other view was already asked for: that view's columns

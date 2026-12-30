@@ -21,7 +21,8 @@
 //   under the pointer, and the width dropped is the one on screen, kept by the host
 //   in the view just saved;
 // - drag-before: dropped before the answer: the width is still on screen after it,
-//   and the host keeps it, be it in the view before.
+//   and the host keeps it in the view just saved.
+// Either way by one write of the columns, and the view left does not get the width.
 // The console clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
@@ -279,7 +280,8 @@ async function dragged({page, fail, name, shot, drag}) {
   if (host.sent.length !== 1) fail('one save of the view', host.sent);
   if (host.rows !== 6) fail('the rows stay', host.rows);
   const kept = Object.entries(host.layers).filter(([, layer]) => near(parseFloat(layer.columns[key]?.width), dropped)).map(([view]) => view);
-  if (drag === 'drag-under' ? !kept.includes(host.sent[0].key) : !kept.length) fail(drag === 'drag-under' ? 'the host keeps the width in the view just saved' : 'the host keeps the width', {kept, writes: host.writes});
+  if (kept.join() !== host.sent[0].key) fail('the host keeps the width in the view just saved, and in no other', {kept, writes: host.writes});
+  if (host.writes.length !== 1 || host.writes[0].view !== host.sent[0].key) fail('one write of the columns, into the view just saved', host.writes);
 }
 
 const KINDS = {chromium, webkit, firefox};

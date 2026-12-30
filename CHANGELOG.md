@@ -103,6 +103,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   `refresh`), where the answer does not list them, and one `view.open`. The key is the one the answer names (`key`), else the
   one sent, where the host lists it. Not saved, not listed or not opened by the host, or another view opened meanwhile: the
   list stays on its view, with the change still to save.
+- `sf-view` (number with the round): the columns of such a view are written as the table shows them, with the widths, the
+  order and the hidden ones; a host that did not list them back was sent them without. Changed while the save is on its
+  way, they wait (`settings.save_personal`) and go into the new view by one write, over its own; not saved, they go into
+  the view that stays open. An edge under the pointer does not move. In a list without a head the fields and the
+  conditions of the filter stay on screen; what is changed of them after the press is still to save.
 - `sf-view-table` (number with the round): in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
   умолчанию», for the same reason as the window «Сохранить». A table without `sf-view` keeps it.
 - Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
