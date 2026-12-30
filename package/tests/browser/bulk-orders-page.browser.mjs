@@ -8,6 +8,11 @@
 // 390, with the list head and without it, in Chromium. Escape from a row's box
 // takes the marks off in two presses at most, as on the board and the cards;
 // the first leaves the focus on the row. The line «note» says how many it took.
+// An open row menu, tooltip or cell editor (1440: a phone's list has none) takes
+// Escape first: it closes, the marks stand. The example has no cell to edit, so
+// for these steps its host also lets the amount be written.
+// Nothing leaves the probe: the icons are drawn with the build's own font, and
+// anything asked of another host is a failure that names the address.
 // PROBE_SHOTS=<folder> writes pictures.
 import {dirname, extname, join, resolve, sep} from 'node:path';
 import {existsSync, readFileSync, statSync} from 'node:fs';
@@ -39,7 +44,7 @@ const file = (path) => {
 };
 const PAGE = (head) => `<!doctype html><html lang="ru" class="theme-light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css"><style>${read('index.css')}</style>
-<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={cacheVersion:'p',pluginListVersion:'p',theme:false,preloader:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
+<script>window.sfPath='/distr/';window.sfSmartPath='/distr/';window.SF_BOOT_CONFIG={cacheVersion:'p',pluginListVersion:'p',theme:false,preloader:{enabled:false},icons:{enabled:false},packages:{view:{base:'/distr/smart/'}}};</script>
 <script src="/distr/core/lang/ru.js"></script><script src="/distr/core/js/core.js"></script></head>
 <body>${head ? read('index.html') : read('index.html').replace(' head="list"', '')}<div style="block-size:900px"></div><script type="module">${read('index.js')}</script></body></html>`;
 
@@ -50,15 +55,19 @@ try {
     const scene = `${width}, ${head ? 'head="list"' : 'no list head'}`;
     const check = (what, right, found) => { if (!right) failures.push({scene, what, found}); console.log(`${right ? 'ok  ' : 'FAIL'} ${scene}: ${what}${right ? '' : ` ${JSON.stringify(found)}`}`); };
     const context = await browser.newContext({viewport: {width, height: width < 768 ? 844 : 500}, locale: 'ru-RU'});
-    await context.route('http://probe.test/**', (route) => {
-      const {pathname} = new URL(route.request().url());
+    const errors = [];
+    await context.route('**/*', (route) => {
+      const {origin, pathname} = new URL(route.request().url());
+      if (origin !== 'http://probe.test') {
+        errors.push(`asked of another host: ${route.request().url()}`);
+        return route.fulfill({status: 204, body: ''});
+      }
       if (pathname === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(head)});
       const target = file(pathname);
       return target ? route.fulfill({status: 200, contentType: `${TYPES[extname(target)] ?? 'application/octet-stream'}${/js|css|json/u.test(extname(target)) ? '; charset=utf-8' : ''}`, body: readFileSync(target)}) : route.fulfill({status: 404, body: ''});
     });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
-    const errors = [];
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text().slice(0, 300)); });
@@ -114,6 +123,58 @@ try {
       await rest();
       check('Escape in the bar takes the marks off', (await now()).count === 0, await now());
     };
+    // What lies over the list closes by the first Escape and the marks stand; then
+    // the list takes them off as before.
+    const over = async (name, open, shown, most = 2) => {
+      await box(0).click();
+      await box(1).click();
+      await rest();
+      await open();
+      for (let turn = 0; turn < 20 && !await shown(); turn += 1) await page.waitForTimeout(250);
+      const [there, before] = [await shown(), await now()];
+      check(`${name}: open over two marked rows`, there && before.count === 2, {there, ...before});
+      await shot(`over-${name.replaceAll(' ', '-')}`);
+      await page.keyboard.press('Escape');
+      await rest();
+      const [left, after] = [await shown(), await now()];
+      check(`${name}: Escape closes it`, there && !left, {there, left});
+      check(`${name}: both marks stand`, after.count === 2 && after.marks === 2, after);
+      let presses = 0;
+      while (presses < most && (await now()).count) {
+        await page.keyboard.press('Escape');
+        await rest();
+        presses += 1;
+      }
+      const last = await now();
+      console.log(`note ${scene}: ${name} closed, focus on ${after.focus}, ${last.count} marked after ${presses} more`);
+      check(`${name}: then the marks go, in ${most} presses at most`, last.count === 0 && last.marks === 0, last);
+      // The next step starts with nothing marked and the pointer off the list.
+      if (last.count) await bar.locator('.sf-bulk-actions__clear button:visible').first().click();
+      await page.mouse.move(0, 0);
+      await rest();
+    };
+    const layers = async () => {
+      const menu = rows.nth(1).locator('button[data-sf-row-menu]');
+      // The focus comes back to «≡», and its name may show as a tooltip: one press more.
+      await over('row menu', () => menu.click(), async () => await page.getByRole('menuitem').filter({visible: true}).count() > 0, 3);
+      await over('tooltip', () => menu.hover(), () => page.evaluate(() => [...document.querySelectorAll('.sf-tooltip')].some((one) => !one.closest('[hidden]') && one.getClientRects().length > 0)));
+      if (width < 768) return;
+      await page.evaluate(() => {
+        const view = document.querySelector('sf-view');
+        const port = view.hostPort;
+        view.setHostPort({...port, capabilities: [...port.capabilities, 'inline-edit'], raise: async (intent, payload) => {
+          const answer = await port.raise(intent, payload);
+          for (const record of answer.data?.records ?? []) record.editable = ['amount'];
+          return answer;
+        }});
+      });
+      await rest();
+      const editor = page.locator('.sf-table-cell-editor');
+      await over('cell editor', async () => {
+        await rows.nth(1).locator('td[data-key="amount"]').click();
+        await page.keyboard.press('F2');
+      }, async () => await editor.count() > 0);
+    };
     const shot = (name) => (process.env.PROBE_SHOTS ? page.screenshot({path: join(process.env.PROBE_SHOTS, `bulk-orders-${width}-${head ? 'head' : 'dock'}-${name}.png`)}) : null);
     try {
       await page.goto('http://probe.test/');
@@ -144,6 +205,7 @@ try {
       check(head ? 'applied: the marks stay' : 'applied: the bar and the marks go', head ? is.count === 2 && is.marks === 2 : is.count === 0 && !is.text, is);
       if (!head) {
         await escapes();
+        await layers();
         continue;
       }
       await press('Напомнить клиенту');
@@ -174,6 +236,7 @@ try {
       await rest();
       check('× takes the marks off', (await now()).count === 0, await now());
       await escapes();
+      await layers();
     } catch (error) {
       check('the scene runs to its end', false, String(error.message).split('\n')[0]);
     } finally {
