@@ -2729,8 +2729,8 @@ export class ListHead {
     // «Сохранить» of a changed view (R6 / C440, VL-105; VL-80 and VL-99
     // superseded): the open view saved as it is shown, at once, at the level
     // the person may write -- a shared view with the right to change shared
-    // views for everyone; a shared one without the right as the person's own
-    // beside it (_saveBeside); a system view or a personal one with view.save
+    // views for everyone; a shared one without the right, or a system one, as
+    // the person's own beside it (_saveBeside); a personal one with view.save
     // under its key. The settings changed here and waiting for this press go
     // with it (R19, _commitSettings). A new view is the views list's «+».
     _saveOpenView() {
@@ -2740,7 +2740,7 @@ export class ListHead {
         if (!view || !level) return;
         if (!this.viewSavable) return;
         if (level === "shared") return this._saveViewForAll();
-        if (this.viewLevel(view) === "shared") return this._saveBeside(view);
+        if (["shared", "system"].includes(this.viewLevel(view))) return this._saveBeside(view);
         if (this._viewMoved(view, "view.save")) return;
         const pending = this._settings;
         this._commitSettings();
@@ -2750,7 +2750,8 @@ export class ListHead {
     }
 
     // A view for everyone the person may not change: never written under its
-    // key, a host might take it for the person's and everyone would lose it. The
+    // key, a host might take it for the person's and everyone would lose it; a
+    // system one no host writes. The
     // list goes over to the person's own (sf-view _openSaved).
     _saveBeside(view) {
         // Pressed again while the first is on its way: what was changed since waits.

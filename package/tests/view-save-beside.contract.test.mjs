@@ -254,6 +254,38 @@ test('a conflict over a new view names one this list did not know: the next pres
   assert.deepEqual([one.sent[0].label, one.sent[0].revision, one.held.get('theirs').revision], ['Team 2', undefined, 'r7']);
 });
 
+test('after a conflict, and after a host kept the view under a key of its own, the next one goes under another key', async () => {
+  for (const kept of [false, true]) {
+    const one = await page([team()], kept ? {ownKey: 'h1'} : {});
+    const asked = [];
+    const {raise} = one.view.hostPort;
+    one.view.hostPort.raise = async (intent, payload, ...rest) => {
+      if (intent !== 'view.save') return raise(intent, payload, ...rest);
+      asked.push(payload.key);
+      return kept || asked.length > 1 ? raise(intent, payload, ...rest) : {answer: 'conflict', current_revision: 'r7'};
+    };
+    await one.save(fields(one, ['city']));
+    if (kept) { one.head._openSavedView('t'); await settle(); }
+    await one.save(fields(one, []));
+    assert.equal(asked.length, 2, String(kept));
+    assert.notEqual(asked[0], asked[1], String(kept));
+  }
+});
+
+test('a changed system view is saved as one\'s own beside it, never under its key', async () => {
+  for (const level of ['system', 'package']) {
+    for (const permissions of [{}, {share_views: true}]) {
+      const one = await page([team({level})], {permissions});
+      const was = copy(one.held.get('t'));
+      await one.save(fields(one, ['city']));
+      const [mine] = one.sent;
+      assert.deepEqual([one.sent.length, mine.intent, mine.label, mine.revision, mine.key === 't'], [1, 'view.save', 'Team', undefined, false], level);
+      assert.deepEqual([mine.settings.filter_fields, mine.settings.x_host, mine.roles], [['city'], 1, {editors: ['write']}], level);
+      assert.deepEqual([one.held.get('t'), one.open(), one.head.viewChanged, one.said], [was, mine.key, false, []], level);
+    }
+  }
+});
+
 test('the order saved in one\'s own is no change waiting any more; one pressed meanwhile is', async () => {
   const one = await page([team()]);
   // As a press on a column's heading does (_onEvent).

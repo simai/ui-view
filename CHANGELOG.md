@@ -79,11 +79,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   own view of that name, where there is one, is the one written.
 - `sf-view-table` (number with the round): in `sf-view` that window has no «Сделать по умолчанию»: `simai.dataview-port`
   has no action for the view a list opens with, and the tick did nothing. A table without `sf-view` keeps it.
-- `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change makes a
-  view of the person's own beside it (`view.save`, a new key, no `revision`), never over another of theirs: the name
+- `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change, or on a
+  system one, makes a view of the person's own beside it (`view.save`, a new key, no `revision`), never over another of theirs: the name
   taken, it goes with the first number free («Мои сделки 2»). The names are compared without the letter case and the
   spaces around them. Where the person has this very view already, it is opened and nothing is written. It was
-  sent under the key of the view for everyone: a host might take that for the person's, and everyone lost it. Pressed
+  sent under the key of the open view: a host might take everyone's for the person's, and everyone lost it; a system
+  one was always refused. Pressed
   again while the first is on its way it sends nothing.
 - `sf-view` (number with the round): in a list without a head the table's «Сохранить» on a system view, or on one for
   everyone the person may not change, does the same. On a system view nothing was sent and nothing said.
