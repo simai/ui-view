@@ -18,10 +18,13 @@
 //   condition the host leaves out. The list reads itself again for that view;
 //   one message stands after it, every row is there, the field is not in
 //   colour, and «Сегодня» chosen next takes the message away (1440 and 390).
-// 1440, 768 and 390 light, 1440 dark; the console clean.
+// 1440, 768 and 390 light, 1440 dark; the console clean. In Chromium, WebKit and
+// Firefox (ENGINES=chromium narrows them).
+// - the message stands while the field's window is open: it lies on no part of
+//   «Применить», and the button is what a press there meets.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
-import {chromium} from 'playwright';
+import {chromium, firefox, webkit} from 'playwright';
 
 if (!process.argv[2]) throw new Error('Build output root is required');
 const out = resolve(process.argv[2]);
@@ -124,7 +127,7 @@ async function keptView({page, button, rows, said, fail, name, scene}) {
     asked: await page.evaluate(() => window.__asked.length), view: await page.evaluate(() => document.getElementById('v').query.view?.id ?? null)});
   const after = await read();
   results.push({scene: name, ...after});
-  if (SHOTS) await page.screenshot({path: join(SHOTS, `period-kept-${scene.width}-${scene.theme}.png`)});
+  if (SHOTS) await page.screenshot({path: join(SHOTS, `period-kept-${scene.engine}-${scene.width}-${scene.theme}.png`)});
   const all = await page.evaluate(() => window.__all);
   if (after.view !== 'v2') fail('the kept view is open', after);
   if (after.rows !== all) fail('every row', after);
@@ -133,17 +136,40 @@ async function keptView({page, button, rows, said, fail, name, scene}) {
   const option = await openPeriods(page, button, 'Сегодня');
   await option.scrollIntoViewIfNeeded();
   await option.click();
+  await page.waitForTimeout(500);
+  const met = await page.evaluate(() => {
+    const shown = (node) => node.getClientRects().length > 0;
+    const button = [...document.querySelectorAll('button')].find((node) => shown(node) && /^\s*Применить/u.test(node.textContent));
+    const box = (node) => { const {left, top, right, bottom} = node.getBoundingClientRect(); return {left, top, right, bottom}; };
+    if (!button) return {button: null};
+    const own = box(button);
+    // The message's own drawn card: the element around it may have no box.
+    const cards = [...document.querySelectorAll('sf-toast, sf-toast *, .sf-toast')].filter((node) => shown(node) && /Срок/u.test(node.textContent)).map(box);
+    const over = cards.map((card) => Math.max(0, Math.min(own.right, card.right) - Math.max(own.left, card.left)) * Math.max(0, Math.min(own.bottom, card.bottom) - Math.max(own.top, card.top)));
+    const points = [[0.5, 0.5], [0.1, 0.2], [0.9, 0.2], [0.1, 0.8], [0.9, 0.8]].map(([x, y]) => {
+      const node = document.elementFromPoint(own.left + (own.right - own.left) * x, own.top + (own.bottom - own.top) * y);
+      return Boolean(node && (button.contains(node) || node.contains(button) && !node.closest('sf-toast, .sf-toast')));
+    });
+    return {button: own, message: cards[0] ?? null, covered: Math.round(Math.max(0, ...over)), points};
+  });
+  results.push({scene: `${name}, the window over the message`, ...met});
+  if (SHOTS) await page.screenshot({path: join(SHOTS, `period-kept-window-${scene.engine}-${scene.width}.png`)});
+  if (!met.button || !met.message) fail('the scene: the message stands beside «Применить»', met);
+  else if (met.covered > 0 || met.points.includes(false)) fail('the message covers «Применить»', met);
   await apply(page);
   const chosen = await read();
   if (chosen.notices !== 0 || /Срок/u.test(chosen.said)) fail('a filter the host applied takes the message away', chosen);
   if (!chosen.colour) fail('the field is in colour', chosen);
 }
 
-const browser = await chromium.launch(process.env.PROBE_CHANNEL
-  ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
+const KINDS = {chromium, webkit, firefox};
+for (const engine of (process.env.ENGINES ?? 'chromium,webkit,firefox').split(',')) {
+const browser = await KINDS[engine].launch(engine === 'chromium' && process.env.PROBE_CHANNEL
+  ? {channel: process.env.PROBE_CHANNEL, headless: true, ignoreDefaultArgs: ['--hide-scrollbars']}
+  : engine === 'chromium' ? {headless: true, ignoreDefaultArgs: ['--hide-scrollbars']} : {});
 try {
-  for (const scene of SCENES) for (const period of [...PERIODS, ...(scene.width !== 768 && scene.theme === 'light' ? [KEPT] : [])]) {
-    const name = `${period} ${scene.width} ${scene.theme}`;
+  for (const scene of SCENES.map((one) => ({...one, engine}))) for (const period of [...PERIODS, ...(scene.width !== 768 && scene.theme === 'light' ? [KEPT] : [])]) {
+    const name = `${engine} ${period} ${scene.width} ${scene.theme}`;
     const fail = (check, got = null) => failures.push({scene: name, check, got});
     const context = await browser.newContext({viewport: {width: scene.width, height: scene.width < 768 ? 844 : 900}, colorScheme: scene.theme, hasTouch: scene.width < 768});
     await context.route('http://probe.test/**', (route) => {
@@ -159,7 +185,7 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
     page.on('console', (message) => {
-      if (message.type() === 'error' || (message.type() === 'warning' && !/preload/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
+      if (message.type() === 'error' || (engine === 'chromium' && message.type() === 'warning' && !/preload/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
     });
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     const rows = () => page.evaluate(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length);
@@ -187,7 +213,7 @@ try {
         const {all, taken, sent} = await page.evaluate(() => ({all: window.__all, taken: window.__in, sent: window.__asked.at(-1).filters?.due}));
         const state = {rows: await rows(), colour: await colour(page), said: await said(), sent};
         Object.assign(results.at(-1), state);
-        if (SHOTS) await page.screenshot({path: join(SHOTS, `period-${PERIODS.indexOf(period)}-${scene.width}-${scene.theme}.png`)});
+        if (SHOTS) await page.screenshot({path: join(SHOTS, `period-${PERIODS.indexOf(period)}-${scene.engine}-${scene.width}-${scene.theme}.png`)});
         if (TAKEN[period]) {
           if (state.rows !== taken[TAKEN[period]]) fail('the rows of the period', state);
           if (!state.colour) fail('the field is in colour', state);
@@ -205,6 +231,7 @@ try {
   }
 } finally {
   await browser.close();
+}
 }
 
 if (process.env.PROBE_JSON) writeFileSync(process.env.PROBE_JSON, `${JSON.stringify({results, failures}, null, 1)}\n`);
