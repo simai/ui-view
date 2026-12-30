@@ -33,7 +33,7 @@
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const body = (scene) => `<main><sf-view id="v" aria-label="Страницы" heading="Страницы" head="list" collection="pages" ${scene.kind === 'table' ? '' : `layout="${scene.kind}"`}>
-<sf-view-table slot="content" aria-label="Страницы"></sf-view-table><sf-pagination slot="pagination" page-size="20"></sf-pagination></sf-view></main><script>
+${scene.kind === 'table' ? '<sf-view-table slot="content" aria-label="Страницы"></sf-view-table>' : ''}<sf-pagination slot="pagination" page-size="20"></sf-pagination></sf-view></main><script>
 (function(){
   var K=[{value:'module',label:'Модуль'},{value:'service',label:'Сервис'},{value:'report',label:'Отчёт'}],ALL=[];window.writes=[];
   for(var i=0;i<450;i++)ALL.push({id:'r'+(i+1),revision:'1',actions:['view'],title:(i%9===4?'Биллинг ':'Решение ')+(1001+i),kind:K[i%3].value});
@@ -112,7 +112,8 @@ await probe({ok: 'BULK_CHOICE_OF_FILTER_OK', engines: (process.env.ENGINES || 'c
   };
   const markPage = async () => {
     if (scene.kind === 'table') await press(seen(phone ? '#v .sf-table-list-head label.sf-checkbox' : '#v thead th[data-key="select"] label.sf-checkbox'));
-    else { await press(records().first().locator('label.sf-checkbox')); await settled(); await act('Выбрать все'); }
+    // «Выбрать все» is offered once every card of the page is marked.
+    else { const cards = await records().count(); for (let at = 0; at < cards; at += 1) await press(records().nth(at).locator('label.sf-checkbox')); await settled(); await act('Выбрать все'); }
     await settled();
   };
   const chooseAll = async () => { await markPage(); if (!(await bar()).all) await act('Выбрать все'); };
@@ -167,7 +168,7 @@ await probe({ok: 'BULK_CHOICE_OF_FILTER_OK', engines: (process.env.ENGINES || 'c
   if (['no number', 'no mark here', 'number grows', 'menu open'].includes(scene.marks)) {
     const answered = async () => { await settled(); await page.waitForFunction(() => document.getElementById('v').pending === null); await settled(); };
     const turn = async (to) => { await press(page.locator(`#v > sf-pagination nav .sf-pagination-direction--${to} button`)); await answered(); };
-    const words = () => page.evaluate(() => { const node = document.querySelector('#v sf-bulk-actions'); return node && node.getClientRects().length ? node.innerText.trim() : ''; });
+    const words = () => page.evaluate(() => { const node = document.querySelector('#v sf-bulk-actions .sf-bulk-actions'); return node && node.getClientRects().length ? node.innerText.trim() : ''; }); // its row: the element itself has no box (display: contents)
     const says = async (number, what) => { const text = await words(); want(new RegExp(`(^|\\D)${number}(\\D|$)`, 'u').test(text), what, text); };
     const box = async (at) => { await press(records().nth(at).locator(':is(td[data-key="select"], .sf-table-list-select) label.sf-checkbox')); await settled(); };
     if (scene.marks === 'number grows') {
@@ -211,7 +212,8 @@ await probe({ok: 'BULK_CHOICE_OF_FILTER_OK', engines: (process.env.ENGINES || 'c
     if (scene.marks === 'no number') {
       await page.evaluate(() => document.getElementById('v').changeQuery({page: 1, sort: [{key: 'title', direction: 'desc'}]}, 'sort')); await answered();
       await says(2, 'another order keeps them');
-      await page.evaluate(() => document.getElementById('v').changeQuery({page: 2, sort: []}, 'sort')); await answered();
+      await page.evaluate(() => document.getElementById('v').changeQuery({page: 1, sort: []}, 'sort')); await answered();
+      await turn('next'); // an order begins at page 1
       await box(0);
       await says(3, 'and one of this page');
     }
