@@ -115,6 +115,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   всех (N)» too, as the cross of the bar does. What lies over the list closes first: a menu, a window, a tooltip, a cell
   being edited; a field keeps its Escape. With nothing marked the press is left to the window the list stands in. With the
   bar in the list head it did nothing in the rows; with the bar at the bottom one press from a box took the marks off.
+- `sf-view-properties` (number with the round): a date field that was empty and held a refused text, hidden by a date typed
+  beside it (`when.visible`), keeps no empty entry: with that date taken back it shows the date the host wrote, and the next
+  save does not empty it.
 - Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
   name.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in

@@ -9,7 +9,7 @@ import {cardClass, fromSource} from './fixtures/class-harness.mjs';
 // of the field, and the text its control refused, or that is half typed, stays in it.
 const page = {activeElement: null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}};
 globalThis.document = page;
-const Card = cardClass({SaveKeys, FieldAsking, CSS: {escape: String}, document: page, versionAtLeast: () => true, fieldConditions: () => ({visible: true, enabled: true}),
+const Card = cardClass({SaveKeys, FieldAsking, CSS: {escape: String}, document: page, versionAtLeast: () => true, fieldConditions: (field, values) => ({visible: !(field.when?.visible === 'no due' && values.get('due')), enabled: !(field.when?.enabled === 'no due' && values.get('due'))}),
   CustomEvent: class { constructor(type, init) { Object.assign(this, {type}, init); } }});
 const draw = fromSource('src/smart/view-properties/js/field-value.js', 'drawFieldValue', {renderSetField: () => null, isRowChoice: () => false,
   renderEditField: (field, value, host) => ({field, value, host})});
@@ -420,6 +420,41 @@ test('a field the answer closes is drawn with the record\'s value at once, and n
     one.askedErrors.hold('day', null);
     one._settleStanding();
     assert.deepEqual([one.changed.size, one.inputErrors.size], [0, 0], `${mode} ${closed}`);
+  }
+});
+
+// The one way a page has to it: a date beside closes the field and is asked about in the
+// same turn, by Escape, before the card is drawn anew. The field was empty; with the date
+// beside taken back it is there again, with the date the server holds.
+for (const part of ['enabled', 'visible']) test(`a field ${part === 'enabled' ? 'turned off' : 'hidden'} by a date typed beside it keeps no empty entry`, async () => {
+  for (const [mode, form] of MODES.filter(([one]) => one !== 'create')) for (const cleared of [false, true]) {
+    const one = card(mode, form);
+    one.fieldAt('day').field.value = null;
+    one.controls.day.value = '';
+    one.enter('name', 'Another');
+    save(one);
+    await settle();
+    one.controls.day.type('31.1');
+    const given = applied(mode);
+    given.record.sections[0].groups[0].fields[1].when = {[part]: 'no due'};
+    given.record.sections[0].groups[0].fields[2].value = null;
+    await answer(one, given);
+    assert.deepEqual([one.controls.day.shown, one.fieldAt('day').field.value], ['31.1', NEW], mode);
+    one.enter('due', '2026-12-31');
+    // Drawn over with the value it stood with, and asked before it is gone.
+    one.controls.day.text = null;
+    one.askedErrors.hold('day', null);
+    one._settleStanding();
+    assert.deepEqual([...one.changed], [['due', '2026-12-31']], mode);
+    if (cleared) {
+      one.controls.day.isConnected = false;
+      one.enter('due', null);
+      assert.deepEqual([[...one.changed], one.standingValue(one.fieldAt('day').field)], [[], NEW], mode);
+      one.enter('name', 'A third');
+    }
+    save(one);
+    await settle();
+    assert.deepEqual(values(one), cleared ? {name: 'A third'} : {due: '2026-12-31'}, mode);
   }
 });
 
