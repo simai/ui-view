@@ -280,7 +280,9 @@ const SAVED_FILTER_INTENTS = new Set(["filter.save", "filter.update", "filter.re
 const filterId = (query) => (query?.saved_filter === undefined || query.saved_filter === null || query.saved_filter === "" ? null : String(query.saved_filter));
 
 // The saved view a query names, as text; "" where it names none.
-// What a person changes of a column, by the names a layout keeps (_sameSaved).
+// What a listed view is made of, and what a person changes of a column, by the names a
+// layout keeps (_sameSaved).
+const VIEW_KEYS = ["key", "label", "name", "level", "kind", "mine", "revision", "query", "roles", "layout", "settings", "data"];
 const COLUMN_LOOK = ["visible", "hidden", "order", "width", "min_width", "priority", "sticky", "pinned"];
 
 const viewId = (query) => String(query?.view?.id ?? "");
@@ -6245,15 +6247,22 @@ class SfDataView extends DataViewElement {
         return {key, ...freeViewName(viewName(view), own)};
     }
 
-    // Whether a view the host lists is the one about to be written: the order, the page
-    // size, the roles, the settings and the columns. A host may keep less of a column than
-    // it is sent; whatever is not known to be the same is another.
+    // Whether a view the host lists is the one about to be written: its query but the
+    // page and what names the view, the roles, the settings, the columns and the rest of
+    // the layout. One that keeps a condition, a search or the archived records is another:
+    // View writes none of them. A host may keep less of a column than it is sent; whatever
+    // is not known to be the same, a key unknown here with anything in it too, is another.
     _sameSaved(view, sent) {
-        const order = ({query}) => canonical([orderOf(query?.sort), Number(query?.per_page) || 0]);
+        // Empty and absent are one.
+        const holds = (value) => value != null && value !== "" && !(typeof value === "object" && !Object.keys(value).length);
+        const rest = (object, known) => Object.entries(object ?? {}).filter(([name, value]) => !known.includes(name) && holds(value)).sort();
+        if (rest(view, VIEW_KEYS).length || rest(view.data, ["template_default", "template_save_for_all"]).length) return false;
+        const query = ({query, layout}) => canonical([orderOf(query?.sort), Number(query?.per_page) || 0,
+            rest(query, ["sort", "per_page", "page", "view", "filters_chosen"]), rest(layout, ["columns"])]);
         const kept = ({roles, settings}) => canonical([Object.entries(roles ?? {}).sort(), {...settings,
             filter_fields: [...(settings?.filter_fields ?? [])].sort()}]);
         const [mine, now] = [view, sent].map(({layout}) => (Array.isArray(layout?.columns) ? layout.columns.map(projectColumn) : null));
-        if (order(view) !== order(sent) || kept(view) !== kept(sent) || !mine || !now || mine.length !== now.length) return false;
+        if (query(view) !== query(sent) || kept(view) !== kept(sent) || !mine || !now || mine.length !== now.length) return false;
         return mine.every((column, at) => column?.key === now[at]?.key
             && Object.entries(column).every(([name, value]) => canonical(value ?? null) === canonical(now[at][name] ?? null))
             && COLUMN_LOOK.every((name) => (now[at][name] ?? null) === null || Object.hasOwn(column, name)));

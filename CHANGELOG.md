@@ -82,7 +82,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change, or on a
   system one, makes a view of the person's own beside it (`view.save`, a new key, no `revision`), never over another of theirs: the name
   taken, it goes with the first number free («Мои сделки 2»). The names are compared without the letter case and the
-  spaces around them. Where the person has this very view already, it is opened and nothing is written. It was
+  spaces around them. Where the person has this very view already, it is opened and nothing is written; one that keeps a
+  condition, a search, the archived records or a key `sf-view` does not know is another view. It was
   sent under the key of the open view: a host might take everyone's for the person's, and everyone lost it; a system
   one was always refused. Pressed
   again while the first is on its way it sends nothing.

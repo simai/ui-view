@@ -226,6 +226,25 @@ test('one\'s own that is this very view already is opened, and nothing is writte
   }
 });
 
+test('one\'s own with a condition, a search, the archived records or a key unknown here is another view', async () => {
+  const same = {roles: {editors: ['write']}, settings: {x_host: 1, filter_fields: ['city'], layout: 'table'}};
+  const query = (over) => ({query: {...team().query, ...over}});
+  const layout = (over) => ({layout: {columns: [{key: 'title'}], ...over}});
+  for (const [name, over, wrote] of [['a condition', query({filters: {status: {operator: 'eq', value: 'new'}}}), true], ['a search', query({search: 'abc'}), true],
+    ['the archived records', query({include_archived: true}), true], ['a saved filter', query({saved_filter: 'f1'}), true], ['an unknown key of the query', query({x_scope: 'all'}), true],
+    ['another type kept by the host', query({dataview_id: 'table'}), true], ['an unknown key of the view', {x_rows: [1]}, true], ['an unknown key of its data', {data: {values: {a: 1}}}, true],
+    ['an unknown key of the layout', layout({x_group: 'city'}), true],
+    // As Larena lists a view without them; the page and what names the view do not count.
+    ['empty ones', {...query({filters: {}, search: '', saved_filter: null, x_scope: []}), data: {template_save_for_all: false}, x_rows: null}, false],
+    ['the page and the name', query({page: 3, view: {id: 'm'}, filters_chosen: ['x']}), false]]) {
+    const one = await page([team(), mine({...same, ...over})]);
+    const was = copy(one.held.get('m'));
+    await one.save(fields(one, ['city']));
+    assert.deepEqual([one.sent.length, one.sent[0]?.label, one.open() === 'm', one.head.viewChanged], wrote ? [1, 'Team 2', false, false] : [0, undefined, true, false], name);
+    assert.deepEqual(one.held.get('m'), was, name);
+  }
+});
+
 test('a width the person has on screen and their own view has not is another view', async () => {
   const one = await page([team(), mine({roles: {editors: ['write']}, settings: {layout: 'table', filter_fields: ['city'], x_host: 1}})]);
   one.view.columns = [{key: 'title', width: 120}];
