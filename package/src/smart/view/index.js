@@ -3248,6 +3248,7 @@ class SfDataView extends DataViewElement {
     _leaveList() {
         // What was said of the old list goes with the first answer of the new one.
         this._byPerson = true;
+        this._listsAsked = null;
         if (!this.hostPort) return;
         this._rowsLeft = true;
         this._letGo();
@@ -3751,7 +3752,10 @@ class SfDataView extends DataViewElement {
                 this._openedLook = this._toldOf(opened, listed, this.savedViews.find((one) => String(one?.key) === opened.key), answer, (one) => openedLook(one).print);
             }
         }
-        if (answer.answer === "conflict" && Array.isArray(views)) this._takeSavedViews(views);
+        if (answer.answer !== "conflict") return;
+        // Any view, not the open one alone: the next press goes over what the host holds now.
+        if (Array.isArray(views)) this._takeSavedViews(views);
+        else this._askListsAgain();
     }
 
     // A conflict of the host over the open filter or view: what the person is
@@ -3771,7 +3775,16 @@ class SfDataView extends DataViewElement {
 
     // The saved views and filters as the host has them now, without the rows:
     // those on screen, the page and «Показать ещё» stay as they are.
-    async _askListsAgain() {
+    _askListsAgain() {
+        if (this._listsAsked) return this._listsAsked;
+        const asked = this._listsAsked = this._readLists().finally(() => {
+            if (this._listsAsked === asked) this._listsAsked = null;
+        });
+        return asked;
+    }
+
+    // Answers whether the views came.
+    async _readLists() {
         const {epoch, sequence} = this;
         let data = null;
         try {
@@ -3779,13 +3792,15 @@ class SfDataView extends DataViewElement {
         } catch {
             // The next conflict asks again.
         }
-        if (!this.isConnected || epoch !== this.epoch || sequence !== this.sequence) return;
-        if (Array.isArray(data?.saved_views)) this._takeSavedViews(data.saved_views);
-        if (!Array.isArray(data?.saved_filters)) return;
+        if (!this.isConnected || epoch !== this.epoch || sequence !== this.sequence) return false;
+        const views = Array.isArray(data?.saved_views);
+        if (views) this._takeSavedViews(data.saved_views);
+        if (!Array.isArray(data?.saved_filters)) return views;
         this._takeSavedFilters(data.saved_filters);
         // Deleted meanwhile: «Сохранить» beside it goes (_takeSavedFilterRevision).
         const opened = this._openedFilter?.id;
         if (opened != null && !this.savedFilters.some((one) => String(one?.id) === opened)) this._head?.render?.();
+        return views;
     }
 
     // The conflict the host cannot answer: the open filter or view changed
@@ -6181,9 +6196,29 @@ class SfDataView extends DataViewElement {
                 this._unsavedPress = true;
                 return null;
             }
-            return this.saveView({key: view.key, label, revision: view.revision, level,
+            return this.saveView({key: view.key, label, revision: changed === "form" ? this._formRevision(view, stored) : view.revision, level,
                 roles: view.roles, layout: view.layout, settings: view.settings});
         }));
+    }
+
+    // The form knows the name alone. Under the name of a view there it goes over
+    // the revision that view was opened at, else the one listed; after a refusal
+    // over the one the person was told of. A new name has none.
+    _formRevision(view, stored) {
+        if (!stored) return undefined;
+        const opened = this._openedLook?.key === String(view.key) ? this._openedLook.revision : null;
+        return view.revision ?? opened ?? stored.revision;
+    }
+
+    // What the form waits for: whether it is saved, and after a conflict the
+    // revision the host holds now, once the list of views has it.
+    async _formAnswer(view, saving) {
+        const [answer] = await saving;
+        if (answer?.answer !== "conflict") return {saved: answer?.answer === "applied"};
+        // The list just read, else what the host named, else the list as it was.
+        const read = Array.isArray(answer.data?.saved_views) || await this._listsAsked === true;
+        const held = this.savedViews.find((one) => String(one?.key) === String(view.key))?.revision;
+        return {key: String(view.key), revision: read ? held : answer.current_revision ?? answer.data?.current_revision ?? held};
     }
 
     // The view chosen in the table's picker. Until the host opens it the rows,
@@ -7211,8 +7246,11 @@ class SfDataView extends DataViewElement {
             // array of them, from a table before it, is read until 2027-01-01.
             const detail = event.detail ?? {};
             const templates = Array.isArray(detail.templates) ? detail.templates : detail;
-            return this._saveTemplates((Array.isArray(templates) ? templates : [templates]).filter((view) => view?.key),
-                event.target?._templateChange);
+            const changed = event.target?._templateChange;
+            const given = (Array.isArray(templates) ? templates : [templates]).filter((view) => view?.key);
+            const saving = this._saveTemplates(given, changed);
+            if (changed === "form" && given.length) event.target._templateAnswer = this._formAnswer(given[0], saving);
+            return saving;
         }
         // The table's own views picker: the view opened is kept, a deleted one forgotten.
         if (intent === "view.open") return this._openTemplate(copy(event.detail ?? {}));

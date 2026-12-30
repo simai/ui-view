@@ -660,6 +660,10 @@ class SfTable extends TableElement {
         this._filterTemplatesLoaded = false;
         // The new views asked for and not listed yet: label -> key.
         this._newTemplateKeys = new Map();
+        // The window «Сохранить» that is open: its ticks, whether it waits for
+        // the answer, and the revision a refused save goes over next.
+        this._saveForm = null;
+        this._savingNames = new Set();
         this.tempSettings = null;
         this.state = {
             settingsChecked: false,
@@ -2239,6 +2243,9 @@ class SfTable extends TableElement {
         if (this.isContextMenuEvent(event)) {
             return;
         }
+        // The message on a save refused, or the question of the host about it,
+        // stands over the form: answered, the form is still there.
+        if (this._saveForm && event.composedPath?.().some((node) => node.matches?.('.sf-notifications, [role="dialog"], [role="alertdialog"]'))) return;
 
         // Nothing in the column settings window is pending any more -- the pin,
         // the tick and the order each apply as they are made -- so a click away
@@ -3115,7 +3122,7 @@ class SfTable extends TableElement {
                 null;
             return {
                 filter: nextFilter,
-                saveInputValue: selectedTemplate?.label || "",
+                ...(this._saveForm ? {} : {saveInputValue: selectedTemplate?.label || ""}),
             };
         });
 
@@ -4328,7 +4335,8 @@ class SfTable extends TableElement {
 
             return {
                 filter: nextFilter,
-                saveInputValue: selectedTemplate?.label || "",
+                // The name typed in the window that is open is the person's.
+                ...(this._saveForm ? {} : {saveInputValue: selectedTemplate?.label || ""}),
             };
         });
     }
@@ -4424,7 +4432,7 @@ class SfTable extends TableElement {
             y,
             position,
         } = data;
-        const template = this.getSelectedFilterTemplate();
+        const form = this._saveForm ??= this.newSaveForm();
         return html`
             <sf-menu-context
                     size=${this.menuSize}
@@ -4467,7 +4475,8 @@ class SfTable extends TableElement {
                                         position="end"
                                         root-class="content-main-between"
                                         value="1"
-                                        ?checked=${template?.data.template_default}
+                                        ?checked=${form.template_default}
+                                        @change=${(e) => { form.template_default = Boolean(e.target.checked); }}
                                         label="${this.text('makeDefaultLabel')}"
                                 ></sf-checkbox>
                                 <sf-checkbox size=${this.size}
@@ -4475,7 +4484,8 @@ class SfTable extends TableElement {
                                         position="end"
                                         root-class="content-main-between"
                                         value="1"
-                                        ?checked=${template?.data.template_save_for_all}
+                                        ?checked=${form.template_save_for_all}
+                                        @change=${(e) => { form.template_save_for_all = Boolean(e.target.checked); }}
                                         label="${this.text('saveForEveryoneLabel')}"
                                 ></sf-checkbox>
                         </form>
@@ -4484,6 +4494,7 @@ class SfTable extends TableElement {
                 <div class="sf-table-context-bottom sf-context-menu-footer">
                     <sf-button size=${this.size}
                             ?disabled=${this.state.saveInputValue.length === 0}
+                            ?loading=${form.saving === true || this._savingNames.has(this.state.saveInputValue)}
                             @click="${() => {
                                 this.saveFilterTemplate();
                             }}" root-class="flex-1" text="${this.text('applyText')}"></sf-button>
@@ -4499,10 +4510,21 @@ class SfTable extends TableElement {
         `;
     }
 
+    // The ticks as they stand on the view chosen when the window opens.
+    newSaveForm() {
+        const data = this.getSelectedFilterTemplate()?.data ?? {};
+        return {template_default: Boolean(data.template_default), template_save_for_all: Boolean(data.template_save_for_all)};
+    }
+
+    // On its own the table closes the window with the event. Inside sf-view the
+    // answer is waited for (_templateAnswer, set while the event is out): saved,
+    // the window goes; not saved, it stays as the person filled it in.
     saveFilterTemplate() {
         const form = this.refs.templateForm.value;
         if (!form || !this.keepsFilterTemplates()) return false;
         const formData = Object.fromEntries(new FormData(form));
+        const open = this._saveForm;
+        if (open?.saving || this._savingNames.has(formData.template_name)) return false;
         const {templates} = this.state.filter;
         const prevTemplate = templates.filter((template) => {
             return template.label === formData.template_name;
@@ -4512,6 +4534,7 @@ class SfTable extends TableElement {
         let template = {
             key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(formData.template_name),
             label: formData.template_name,
+            ...(prevTemplate && open?.over?.key === String(prevTemplate.key) && open.over.revision != null ? {revision: open.over.revision} : {}),
             selected: true,
             data: {
                 ...formData,
@@ -4520,9 +4543,30 @@ class SfTable extends TableElement {
             }
         };
 
-        this.emitTableEvent('template-save', {templates: [this.withFilterFieldSettings(template)]});
+        this._templateChange = 'form';
+        try {
+            this.emitTableEvent('template-save', {templates: [this.withFilterFieldSettings(template)]});
+        } finally {
+            this._templateChange = null;
+        }
+        const answer = this._templateAnswer;
+        this._templateAnswer = null;
         this.tempSettings = null;
-        this.closeContextMenu();
+        if (answer) this.settleSaveForm(open, formData.template_name, answer);
+        else this.closeContextMenu();
+    }
+
+    // Closed meanwhile, or opened anew, the window is not this one: it is left alone.
+    async settleSaveForm(form, name, asked) {
+        const names = this._savingNames;
+        names.add(name);
+        if (form) form.saving = true;
+        this.requestComponentUpdate('table');
+        const {saved = false, ...over} = await asked.catch(() => null) ?? {};
+        names.delete(name);
+        if (form) Object.assign(form, {saving: false, over});
+        if (saved && form && this._saveForm === form) this.closeContextMenu();
+        else this.requestComponentUpdate('table');
     }
 
     getColumnItems() {
@@ -5576,6 +5620,7 @@ class SfTable extends TableElement {
         // Dropped after the window: Chrome sends the last change of a field in it
         // as it is taken off the page.
         if (this.state?.contextMenu?.open) this.closeContextMenu(false);
+        this._savingNames = new Set();
         this.tempSettings = null;
         // A row taken and not yet dropped goes nowhere.
         this._reorderDrag = null;
@@ -9422,6 +9467,7 @@ class SfTable extends TableElement {
                 open: false,
             }
         });
+        this._saveForm = null;
         this.stopContextMenuPositions();
         // A field typed in and still focused says its last change as it is taken off
         // the page (Chrome): a draft dropped before that stays dropped.

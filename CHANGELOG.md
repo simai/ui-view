@@ -54,6 +54,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` 1.57.21: back on a table the page wrote itself, with the same rows, what is marked or unmarked from then on
   counts. The table showed three marks, the bar said two and the action went to two. Back on a board or a calendar, a
   list read again no longer brings back the marks of before in place of the person's.
+- `sf-view`, `sf-view-table` (numbers with the round): the table's window «Сохранить» under the name of a view there sends
+  that view's `revision`, so a view another person changed meanwhile is a conflict and not written over. The window waits
+  for the answer: saved, it closes; not saved, it stays with the name and the ticks, and the next press goes over the
+  revision the host holds now. A second press while it waits sends nothing. After a conflict over any view the list reads
+  its saved views again. A new name, a host without revisions and a table without `sf-view` are as they were.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken
   off the list and named to the person: «Фильтр «Срок: за последние 7 дней» не применён. Показаны записи без него.», or
   in the `message` of the host's answer where it has one. So after a reload, Back and a page printed with the condition.
