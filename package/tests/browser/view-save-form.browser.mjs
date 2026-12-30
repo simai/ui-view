@@ -15,6 +15,13 @@
 // - a press on the message, and on its cross, leaves the window open; the next
 //   «Применить» goes over the new revision, for everyone, and closes it; a press
 //   on the page closes it.
+// A column's edge dragged while the save is on its way, at 1440 and 768 (390 has
+// no edges); the host keeps the person's columns, one layer for each view:
+// - drag-under: the answer comes with the button of the mouse down: the edge stays
+//   under the pointer, and the width dropped is the one on screen, kept by the host
+//   in the view just saved;
+// - drag-before: dropped before the answer: the width is still on screen after it,
+//   and the host keeps it.
 // The console clean.
 import {resolve, join, extname, sep} from 'node:path';
 import {existsSync, readFileSync, statSync, writeFileSync} from 'node:fs';
@@ -36,7 +43,7 @@ const file = (path) => {
   return null;
 };
 
-const PAGE = (theme) => `<!doctype html>
+const PAGE = (theme, drag = false) => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
 <script>
@@ -59,11 +66,23 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
   var views=function(){return JSON.parse(JSON.stringify(Object.keys(stored).map(function(key){return stored[key]})))};
   window.__sent=[];window.__reads=0;
   window.__theirs=function(){stored.mine.revision='r2';stored.mine.settings={filter_fields:['title']}};
+  // The person's columns, one layer for each view, where the scene drags one.
+  var DRAG=${JSON.stringify(Boolean(drag))},layers={'':{revision:1,columns:{}}};
+  if(DRAG)COLS.push({key:'owner',label:'Владелец'},{key:'plan',label:'Тариф'});
+  window.__open='';window.__layers=layers;window.__writes=[];
+  var columns=function(key){var own=layers[key]=layers[key]||{revision:1,columns:{}};
+    return DRAG?{column_settings:JSON.parse(JSON.stringify({layers:{personal:own},target:{kind:key?'saved_view':'personal',key:key||null,revision:own.revision}}))}:{}};
   window.__hold=function(){window.__wait=new Promise(function(done){window.__release=done})};
-  var port={version:'1.19.0',capabilities:['saved-views','shared-saved-views'],
+  var port={version:'1.19.0',capabilities:['saved-views','shared-saved-views'].concat(DRAG?['personal-column-settings']:[]),
     describe:function(){return {fields:[],layouts:['table'],permissions:{shared_settings:true}}},
     raise:async function(intent,p){p=JSON.parse(JSON.stringify(p||{}));
-      if(intent==='query.change'){window.__reads+=1;return {answer:'applied',sequence:p.sequence,data:{columns:COLS,records:ROWS,total:ROWS.length,saved_views:views(),echo:{sort:[],page:1,per_page:20,filters:{}}}};}
+      if(intent==='query.change'){window.__reads+=1;return {answer:'applied',sequence:p.sequence,data:Object.assign(columns(window.__open),{columns:COLS,records:ROWS,total:ROWS.length,saved_views:views(),echo:{sort:[],page:1,per_page:20,filters:{}}})};}
+      if(DRAG&&intent==='view.open'){window.__open=p.key;return {answer:'applied',data:columns(p.key)};}
+      if(DRAG&&intent==='settings.save_personal'){var own=layers[window.__open];
+        window.__writes.push({view:window.__open,revision:p.base_revision,columns:p.columnSettings});
+        if(p.base_revision!==own.revision)return {answer:'conflict',current_revision:own.revision,data:columns(window.__open)};
+        layers[window.__open]={revision:own.revision+1,columns:p.columnSettings};
+        return {answer:'applied',data:columns(window.__open)};}
       if(intent!=='view.save'&&intent!=='view.save_shared')return {answer:'applied'};
       window.__sent.push({intent:intent,key:p.key,revision:p.revision});
       if(window.__wait)await window.__wait;
@@ -75,7 +94,8 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 })();
 </script></body></html>`;
 
-const SCENES = [{width: 1440, theme: 'light'}, {width: 1440, theme: 'dark'}, {width: 768, theme: 'light'}, {width: 390, theme: 'light'}];
+const SCENES = [{width: 1440, theme: 'light'}, {width: 1440, theme: 'dark'}, {width: 768, theme: 'light'}, {width: 390, theme: 'light'},
+  ...[1440, 768].flatMap((width) => ['drag-under', 'drag-before'].map((drag) => ({width, theme: 'light', drag})))];
 const SHOTS = process.env.PROBE_SHOTS;
 const failures = [];
 const results = [];
@@ -186,18 +206,88 @@ async function walk({page, fail, name, shot}) {
   if ((await state()).open) fail('a press on the page closes the window');
 }
 
+// The window's name filled in, «Применить» pressed and the answer held; then a
+// column's edge taken.
+async function dragged({page, fail, name, shot, drag}) {
+  const table = page.locator('#v sf-view-table');
+  await page.waitForFunction(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length === 6);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(600);
+  await table.evaluate((node) => {
+    const button = node.querySelector('.sf-table-toolbar-start button');
+    node.openContextMenu({currentTarget: button, target: button, preventDefault() {}, stopPropagation() {}, composedPath: () => [button]}, {type: 'bottom', menu: 'filter-favorites', parent: true});
+  });
+  const form = page.locator(FORM).filter({visible: true}).first();
+  await form.waitFor();
+  await page.waitForTimeout(500);
+  await form.locator('sf-input input').fill('Черновик');
+  await page.evaluate(() => window.__hold());
+  await form.locator('.sf-context-menu-footer sf-button').first().click();
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => ({sent: window.__sent, open: window.__open}));
+  if (before.sent.length !== 1 || before.sent[0].intent !== 'view.save' || before.open !== '') fail('the save is on its way before the edge is taken', before);
+  // The first column with its edge clear of the window.
+  const found = await table.evaluate((node) => {
+    for (const cell of node.querySelectorAll('thead th[data-key]')) {
+      const edge = cell.querySelector('.sf-table-column-resizer');
+      if (!edge) continue;
+      const box = edge.getBoundingClientRect();
+      const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+      if (document.elementFromPoint(x, y)?.closest('.sf-table-column-resizer') === edge) return {key: cell.dataset.key, x, y};
+    }
+    return null;
+  });
+  if (!found) return fail('a column has an edge to take');
+  const {key, x, y} = found;
+  const width = () => table.evaluate((node, one) => node.querySelector(`thead th[data-key="${one}"]`)?.getBoundingClientRect().width ?? null, key);
+  const near = (one, other) => one !== null && Math.abs(one - other) <= 1.5;
+  const answered = async () => {
+    await page.evaluate(() => { window.__release(); window.__wait = null; });
+    await page.waitForFunction(() => window.__open === window.__sent[0].key).catch(() => fail('the host is told that the view saved is open'));
+    await page.waitForTimeout(700);
+  };
+  const from = await width();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y, {steps: 5});
+  const under = await width();
+  if (!near(under, from + 30)) fail('the edge goes with the pointer', {from, under});
+  if (drag === 'drag-under') {
+    await answered();
+    await shot('drag-under');
+    const still = await width();
+    if (!near(still, under)) fail('the answer moves no edge under the pointer', {under, still});
+  }
+  await page.mouse.move(x + 60, y, {steps: 5});
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  const dropped = await width();
+  if (!near(dropped, from + 60)) fail('the width is the one dropped', {from, dropped});
+  if (drag === 'drag-before') await answered();
+  await page.waitForTimeout(700);
+  await shot('drag-after');
+  const last = await width();
+  if (!near(last, dropped)) fail('the width dropped is still on screen after the answer', {dropped, last});
+  const host = await page.evaluate(() => ({sent: window.__sent, writes: window.__writes, layers: window.__layers, open: window.__open, rows: document.querySelectorAll('#v sf-view-table [data-row-id]').length}));
+  results.push({scene: name, step: drag, key, from, under, dropped, last, ...host});
+  if (host.sent.length !== 1) fail('one save of the view', host.sent);
+  if (host.rows !== 6) fail('the rows stay', host.rows);
+  const kept = Object.entries(host.layers).filter(([, layer]) => near(parseFloat(layer.columns[key]?.width), dropped)).map(([view]) => view);
+  if (drag === 'drag-under' ? !kept.includes(host.sent[0].key) : !kept.length) fail(drag === 'drag-under' ? 'the host keeps the width in the view just saved' : 'the host keeps the width', {kept, writes: host.writes});
+}
+
 const KINDS = {chromium, webkit, firefox};
 for (const engine of (process.env.ENGINES ?? 'chromium,webkit,firefox').split(',')) {
   const browser = await KINDS[engine].launch(engine !== 'chromium' ? {}
     : {...(process.env.PROBE_CHANNEL ? {channel: process.env.PROBE_CHANNEL} : {}), headless: true, ignoreDefaultArgs: ['--hide-scrollbars']});
   try {
     for (const scene of SCENES) {
-      const name = `${engine} ${scene.width} ${scene.theme}`;
+      const name = `${engine} ${scene.width} ${scene.theme}${scene.drag ? ` ${scene.drag}` : ''}`;
       const fail = (check, got = null) => failures.push({scene: name, check, got});
       const context = await browser.newContext({viewport: {width: scene.width, height: scene.width < 768 ? 844 : 900}, colorScheme: scene.theme, hasTouch: scene.width < 768});
       await context.route('http://probe.test/**', (route) => {
         const path = decodeURIComponent(new URL(route.request().url()).pathname);
-        if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(scene.theme)});
+        if (path === '/') return route.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body: PAGE(scene.theme, scene.drag)});
         const target = file(path);
         if (!target) return route.fulfill({status: 404, body: ''});
         const type = TYPES[extname(target)] ?? 'application/octet-stream';
@@ -211,10 +301,10 @@ for (const engine of (process.env.ENGINES ?? 'chromium,webkit,firefox').split(',
         if (message.type() === 'error' || (engine === 'chromium' && message.type() === 'warning' && !/preload/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
       });
       page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-      const shot = async (step) => { if (SHOTS) await page.screenshot({path: join(SHOTS, `save-form-${step}-${engine}-${scene.width}-${scene.theme}.png`)}); };
+      const shot = async (step) => { if (SHOTS) await page.screenshot({path: join(SHOTS, `save-form-${step}-${engine}-${scene.width}-${scene.theme}${scene.drag ? `-${scene.drag}` : ''}.png`)}); };
       try {
         await page.goto('http://probe.test/');
-        await walk({page, fail, name, shot});
+        await (scene.drag ? dragged : walk)({page, fail, name, shot, drag: scene.drag});
       } catch (error) { fail('the walk stopped', String(error.message).split('\n').slice(0, 3).join(' ')); }
       if (errors.length) fail('console', errors);
       await context.close();
