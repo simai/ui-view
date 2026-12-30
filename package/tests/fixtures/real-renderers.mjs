@@ -29,8 +29,12 @@ export async function realRenderers() {
   return globalThis.SF.fieldRenderers;
 }
 
-/** The names core says a page may call: SF.<name> to its members, null where it lists none. */
+/** The names core publishes on SF: a name to its members, the internal ones too; null where it lists none. */
 export function coreNames() {
   const {globals} = JSON.parse(readFileSync(new URL('../../src/core/contracts/public-js-api.json', import.meta.url), 'utf8'));
-  return new Map(globals.map(({name, members}) => [name, Array.isArray(members) && members.length ? new Set(members) : null]));
+  // The Loader has methods its list leaves out (getCustomElementRules).
+  const loader = readFileSync(new URL('../../src/core/js/loader.js', import.meta.url), 'utf8');
+  const methods = [...loader.matchAll(/^SFLoaderPlugin\.prototype\.(\w+) =/gmu)].map(([, name]) => name);
+  return new Map(globals.map(({name, members = [], internal_members: internal = []}) => [name,
+    members.length ? new Set([...members, ...internal, ...(name === 'SF.Loader' ? methods : [])]) : null]));
 }
