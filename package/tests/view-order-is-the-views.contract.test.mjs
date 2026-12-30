@@ -80,7 +80,8 @@ for (const level of ['personal', 'shared', 'system']) {
     await page.press('_saveOpenView');
     assert.deepEqual(page.last('view.save').query.sort, DATE);
     assert.deepEqual(page.state(), [false, false]);
-    assert.deepEqual(copy(page.list[0].query.sort), DATE);
+    // Shared, without the right to it: in one's own beside it, the view for everyone stays.
+    assert.deepEqual([copy(page.list[0].query.sort), page.last('view.save').key === 'A'], level === 'shared' ? [NAME, false] : [DATE, true]);
   });
 }
 
