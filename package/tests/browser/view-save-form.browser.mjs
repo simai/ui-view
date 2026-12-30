@@ -7,7 +7,7 @@
 // the name of a view another person changed meanwhile. By real presses, at 1440
 // light and dark, 768 and 390 light, in Chromium, WebKit and Firefox
 // (ENGINES=chromium narrows them):
-// - the two ticks and the name stand over a list read and drawn again;
+// - the name and «Сохранить для всех» stand over a list read and drawn again;
 // - while the answer is on its way the button says so at its own width, a second
 //   press sends nothing, and the keyboard is still in the window after it;
 // - refused: the message names the view and the button's words, the window stays
@@ -109,14 +109,14 @@ async function walk({page, fail, name, shot}) {
       loading: button.hasAttribute('loading'), width: Math.round(button.getBoundingClientRect().width * 10) / 10,
       words: button.textContent.trim(), focus: root.contains(active), active: `${active?.tagName ?? ''} ${active?.getAttribute?.('name') ?? ''}`.trim()};
   }, FORM);
-  const same = (one, over = {}) => one.open && one.name === 'Мои' && one.ticks.length === 2 && one.ticks.every(Boolean) && Object.entries(over).every(([key, value]) => one[key] === value);
+  const same = (one, over = {}) => one.open && one.name === 'Мои' && one.ticks.length === 1 && one.ticks[0] === true && Object.entries(over).every(([key, value]) => one[key] === value);
 
   await open();
   await form.locator('sf-input input').fill('Мои');
   for (const box of await form.locator('sf-checkbox').all()) await box.click();
   const filled = await state();
   results.push({scene: name, step: 'filled', ...filled});
-  if (!same(filled, {loading: false})) fail('the name and the two ticks, as pressed', filled);
+  if (!same(filled, {loading: false})) fail('the name and the one tick, as pressed', filled);
   await page.evaluate(() => window.__theirs());
   // Drawn again under the open window. The read brings the other person's revision.
   const reads = await page.evaluate(() => window.__reads);
@@ -124,7 +124,7 @@ async function walk({page, fail, name, shot}) {
   await page.waitForFunction((from) => window.__reads > from, reads);
   await page.waitForTimeout(500);
   const drawn = await state();
-  if (!same(drawn)) fail('the name and the ticks stand over a list drawn again', drawn);
+  if (!same(drawn)) fail('the name and the tick stand over a list drawn again', drawn);
 
   await page.evaluate(() => window.__hold());
   // «Мои» is not the view on screen, so the revision listed goes: put back to the
@@ -180,7 +180,7 @@ async function walk({page, fail, name, shot}) {
   if (JSON.stringify(sent) !== JSON.stringify([{intent: 'view.save_shared', key: 'mine', revision: 'r1'}, {intent: 'view.save_shared', key: 'mine', revision: 'r2'}])) fail('over the new revision, for everyone', sent);
 
   await open();
-  if ((await state()).ticks?.[1] !== false) fail('opened anew, «Сохранить для всех» is not set', await state());
+  if ((await state()).ticks?.[0] !== false) fail('opened anew, «Сохранить для всех» is not set', await state());
   await page.mouse.click(4, 4);
   await page.waitForTimeout(500);
   if ((await state()).open) fail('a press on the page closes the window');

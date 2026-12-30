@@ -73,6 +73,14 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   `shared_settings` or `share_views` in the host's `describe().permissions` and the capability `shared-saved-views`.
   A list without a head asks such a host for `describe()` once. The tick is not set on opening. A table without
   `sf-view` keeps it as it was.
+- `sf-view-table` (number with the round): in `sf-view` the table's window «Сохранить» without «Сохранить для всех», under
+  the name of a view for everyone or of a system one, makes a view of the person's own beside it (`view.save`, a new key,
+  no `revision`). It was written under the key of the other: a host might take everyone's view for the person's. One's
+  own view of that name, where there is one, is the one written.
+- `sf-view-table` (number with the round): in `sf-view` that window has no «Сделать по умолчанию»: `simai.dataview-port`
+  has no action for the view a list opens with, and the tick did nothing. A table without `sf-view` keeps it.
+- Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in
+  the general words, without the name of the view.
 - `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element
   moved in the page keeps it.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken

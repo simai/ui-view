@@ -12,6 +12,7 @@ const Table = tableClass();
 const WORDS = JSON.parse(readFileSync(new URL('../src/smart/view/lang/en.json', import.meta.url), 'utf8'));
 const pageText = (key) => WORDS.runtime[key.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`)];
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const drawn = (template) => JSON.stringify(template, (_key, value) => (typeof value === 'function' ? undefined : value));
 const settle = async (turns = 10) => { for (let turn = 0; turn < turns; turn += 1) await tick(); };
 const view = (key, label, revision = 'r1') => ({key, label, level: 'personal', ...(revision ? {revision} : {}), query: {sort: [], per_page: 25}, layout: {columns: [{key: 'title'}]}, settings: {filter_fields: ['status']}});
 
@@ -58,9 +59,9 @@ async function page(list, {conflict = () => ({}), lists = true, applied = () => 
   const one = {host, table, stored, sent, intents, reads, said, port, draw,
     isOpen: () => table.state.contextMenu?.open === true && table._saveForm !== null,
     open(name) { table.closeContextMenu(false); table.set({contextMenu: {open: true, menu: 'filter-favorites'}}); draw(); if (name) table.set({saveInputValue: name}); },
-    tick(at, checked) { handlers(draw(), 'change', '').filter((handler) => /form\.template_/u.test(String(handler)))[at]({target: {checked}}); },
+    tick(checked) { handlers(draw(), 'change', '').find((handler) => /form\.template_save_for_all/u.test(String(handler)))({target: {checked}}); },
     // The tick «Сохранить для всех» as drawn, whatever the template nests.
-    offered: () => JSON.stringify(draw(), (_key, value) => (typeof value === 'function' ? undefined : value)).includes('template_save_for_all'),
+    offered: (name = 'template_save_for_all') => drawn(draw()).includes(name),
     // «Сохранить» itself, over what the list brought last.
     async save(key) { table.setTemplates(Object.fromEntries(host.savedViews.map((item) => [item.key, item]))); table.dispatchFilterTemplateSave(key); await settle(); },
     press() {
@@ -91,19 +92,19 @@ test('a view changed elsewhere is not written over: the form stays as filled in,
   for (const [name, conflict, lists] of [['said bare', () => ({}), true], ['with its revision', (held) => ({current_revision: held.revision}), true],
     ['with the list', (_held, stored) => ({data: {saved_views: copy([...stored.values()])}}), true], ['with its revision, no list read', (held) => ({current_revision: held.revision}), false]]) {
     for (const key of ['a', 'b']) {
-      const one = await page(LIST(), {conflict, lists});
+      const one = await page(LIST(), {conflict, lists, shares: {share_views: true}});
       const label = one.stored.get(key).label;
       theirs(one, key);
       const held = copy(one.stored.get(key));
       one.open(label);
-      one.tick(0, true);
+      one.tick(true);
       one.press();
       await settle();
       const why = `${name}, ${key}`;
       assert.deepEqual(one.stored.get(key), held, why);
       assert.equal(one.said.length, 1, why);
       assert.equal(one.isOpen(), true, why);
-      assert.deepEqual([one.table.state.saveInputValue, one.table._saveForm.template_default, one.table._saveForm.saving], [label, true, false], why);
+      assert.deepEqual([one.table.state.saveInputValue, one.table._saveForm.template_save_for_all, one.table._saveForm.saving], [label, true, false], why);
       if (lists) assert.deepEqual(copy(one.host.savedViews.find((item) => item.key === key).settings), {filter_fields: ['theirs']}, 'what it holds now is on the page');
       one.press();
       await settle();
@@ -206,7 +207,7 @@ test('refused or unavailable: the form stays; a list read meanwhile does not tak
     const {raise} = one.host.hostPort;
     one.host.hostPort.raise = (intent, payload) => { if (!intent.startsWith('view.save')) return raise(intent, payload); if (answer instanceof Error) throw answer; return answer; };
     one.open('Next');
-    one.tick(1, true);
+    one.tick(true);
     one.press();
     await settle();
     one.table.setTemplates({a: view('a', 'All', 'r9')});
@@ -354,10 +355,11 @@ test('«Сохранить для всех»: offered by the right and the capab
     const one = await page(LIST(), {shares});
     one.open('Next');
     assert.equal(one.offered(), offered, JSON.stringify(shares));
+    assert.equal(one.offered('template_default'), false, 'the port has no word for the view a list opens with');
   }
   const one = await page(LIST(), {shares: {shared_settings: true}});
   one.open('Next');
-  one.tick(1, true);
+  one.tick(true);
   one.press();
   await settle();
   assert.deepEqual([one.intents, one.sent[0].target], [['view.save_shared'], 'shared']);
@@ -373,10 +375,60 @@ test('«Сохранить для всех»: offered by the right and the capab
   // Under the name of a view there: over its revision too.
   theirs(one, 'b');
   one.open('Mine');
-  one.tick(1, true);
+  one.tick(true);
   one.press();
   await settle();
   assert.deepEqual([one.intents[2], one.sent[2].revision, one.isOpen(), one.table._saveForm.template_save_for_all], ['view.save_shared', 'r1', true, true]);
+});
+
+test('without the tick the name of a view for everyone, or of a system one, is a view of one\'s own beside it', async () => {
+  for (const level of ['shared', 'all', 'system', 'package']) {
+    const team = {...view('t', 'Team', 'r5'), level, settings: {filter_fields: ['status'], x_host: 1}};
+    for (const lists of [true, false]) {
+      const one = await page([view('a', 'All'), team], {lists, shares: {share_views: true}});
+      one.open('Team');
+      one.press();
+      await settle();
+      const why = `${level}, ${lists ? 'listed' : 'not listed'}`;
+      const [mine] = one.sent;
+      assert.match(mine.key, /^filter_template_\d+$/u, why);
+      assert.deepEqual([one.intents[0], mine.revision, one.isOpen(), one.said], ['view.save', undefined, false, []], why);
+      assert.deepEqual(one.stored.get('t'), team, `${why}: everyone\'s stays`);
+      assert.equal(JSON.stringify({...mine, key: 'NEW', label: 'Next'}), NEW_NAME, `${why}: a new view of one\'s own`);
+      // Once more: one's own, not a third one.
+      one.stored.get(mine.key).level = 'personal';
+      if (lists) { await one.host.refresh('refresh'); await settle(); one.table.setTemplates(Object.fromEntries(one.host.savedViews.map((item) => [item.key, item]))); }
+      one.open('Team');
+      one.press();
+      await settle();
+      assert.equal(one.sent[1].key, mine.key, why);
+      assert.deepEqual([one.stored.size, one.said], [3, []], why);
+      // With the tick: everyone's; a system view is never written.
+      one.open('Team');
+      one.tick(true);
+      one.press();
+      await settle();
+      assert.equal(one.intents[2], 'view.save_shared', why);
+      if (['shared', 'all'].includes(level)) assert.deepEqual([one.sent[2].key, one.sent[2].revision], ['t', 'r5'], why);
+      else if (lists) assert.equal(one.sent[2].key, mine.key, `${why}: one\'s own is there, and is given to everyone`);
+      else assert.ok(!['t', mine.key].includes(one.sent[2].key), `${why}: a key of its own`);
+    }
+  }
+});
+
+test('one\'s own of the same name is the one written, wherever it stands; a view without a level as before', async () => {
+  const one = await page([{...view('t', 'Team'), level: 'shared'}, view('m', 'Team', 'r7')]);
+  one.open('Team');
+  one.press();
+  await settle();
+  assert.deepEqual([one.sent[0].key, one.sent[0].revision], ['m', 'r7']);
+  const plain = view('p', 'Plain');
+  delete plain.level;
+  const old = await page([plain]);
+  old.open('Plain');
+  old.press();
+  await settle();
+  assert.equal(old.sent[0].key, 'p');
 });
 
 test('the rights are asked for once, of a host that shares views, and not for a list with its own head', async () => {
@@ -396,6 +448,8 @@ test('the rights are asked for once, of a host that shares views, and not for a 
   // The table on its own keeps its tick.
   const table = new Table();
   assert.equal(table._sharesViews, undefined);
+  const own = drawn(table.renderFilterFavoritesContextMenu({x: 0, y: 0}));
+  assert.ok(own.includes('template_default') && own.includes('template_save_for_all'), 'the page reads both');
 });
 
 // The requests as 27d0496d sent them, to the byte.

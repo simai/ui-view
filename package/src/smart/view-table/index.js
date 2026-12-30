@@ -185,6 +185,14 @@ function checkedRecordIds(value) {
 // portal are all derived from this counter, never from the component name.
 let tableInstances = 0;
 
+// The level of a saved view as the list's head reads it (ListHead viewLevel).
+const templateLevel = (view) => {
+    const level = String(view?.level ?? view?.kind ?? "");
+    if (level === "system" || level === "package") return "system";
+    if (level === "personal" || level === "own" || view?.mine === true) return "personal";
+    return level === "shared" || level === "all" ? "shared" : "";
+};
+
 // The number last given to a new view on this page (newFilterTemplateKey).
 let NEW_TEMPLATE_NUMBER = 0;
 
@@ -2432,15 +2440,28 @@ class SfTable extends TableElement {
     // had been deleted, and the new view was written over it. The time is also
     // not the number a second tab gives, nor one of a view this list does not
     // show. The same name again before the host lists it is the same view.
-    newFilterTemplateKey(label) {
-        const asked = this._newTemplateKeys.get(label);
+    newFilterTemplateKey(label, shared = false) {
+        // One name for the person and for everyone is two views.
+        const name = shared ? `shared\n${label}` : label;
+        const asked = this._newTemplateKeys.get(name);
         if (asked) return asked;
         const held = new Set(this.getFilterTemplates().map((template) => String(template.key)));
         do NEW_TEMPLATE_NUMBER = Math.max(Date.now(), NEW_TEMPLATE_NUMBER + 1);
         while (held.has(`filter_template_${NEW_TEMPLATE_NUMBER}`));
         const key = `filter_template_${NEW_TEMPLATE_NUMBER}`;
-        this._newTemplateKeys.set(label, key);
+        this._newTemplateKeys.set(name, key);
         return key;
+    }
+
+    // The view a name typed in the window «Сохранить» writes into. In sf-view a
+    // view for everyone is not made one's own by its name: a host may put the
+    // person's in place of it, for everybody. Without the tick the name of a
+    // shared or a system view is a new view of the person's, beside it.
+    templateOfName(label, shared) {
+        const named = this.getFilterTemplates().filter((template) => template.label === label);
+        if (this._sharesViews === undefined) return named[0];
+        const at = (level) => named.find((template) => templateLevel(template) === level);
+        return at(shared ? 'shared' : 'personal') ?? at('') ?? (shared ? at('personal') : undefined);
     }
 
     // Whether a saved filter sets conditions: its tags, its values, or the
@@ -4271,7 +4292,10 @@ class SfTable extends TableElement {
         nextTemplates.forEach((template) => this._keepSavedFilterFields(template));
         // Listed, by its name or by its key: the host may keep the key and write
         // the name its own way.
-        const names = new Set(nextTemplates.map((template) => template.label));
+        const names = new Set(nextTemplates.flatMap((template) => {
+            const level = this._sharesViews === undefined ? '' : templateLevel(template);
+            return [...(level === 'shared' || level === 'system' ? [] : [template.label]), ...(level === 'shared' || level === '' ? [`shared\n${template.label}`] : [])];
+        }));
         const keys = new Set(nextTemplates.map((template) => String(template.key)));
         for (const [label, key] of [...this._newTemplateKeys]) {
             if (names.has(label) || keys.has(key)) this._newTemplateKeys.delete(label);
@@ -4469,8 +4493,8 @@ class SfTable extends TableElement {
                                         })
                                     }}
                             ></sf-input>
-                            <div class="flex flex-col gap-1/2">
-                                <sf-checkbox size=${this.size}
+                            ${this._sharesViews === false ? nothing : html`<div class="flex flex-col gap-1/2">
+                                ${this._sharesViews ? nothing : html`<sf-checkbox size=${this.size}
                                         name="template_default"
                                         position="end"
                                         root-class="content-main-between"
@@ -4478,8 +4502,8 @@ class SfTable extends TableElement {
                                         ?checked=${form.template_default}
                                         @change=${(e) => { form.template_default = Boolean(e.target.checked); }}
                                         label="${this.text('makeDefaultLabel')}"
-                                ></sf-checkbox>
-                                ${this._sharesViews === false ? nothing : html`<sf-checkbox size=${this.size}
+                                ></sf-checkbox>`}
+                                <sf-checkbox size=${this.size}
                                         name="template_save_for_all"
                                         position="end"
                                         root-class="content-main-between"
@@ -4487,10 +4511,10 @@ class SfTable extends TableElement {
                                         ?checked=${form.template_save_for_all}
                                         @change=${(e) => { form.template_save_for_all = Boolean(e.target.checked); }}
                                         label="${this.text('saveForEveryoneLabel')}"
-                                ></sf-checkbox>`}
+                                ></sf-checkbox>
+                            </div>`}
                         </form>
                     </div>
-                </div>
                 <div class="sf-table-context-bottom sf-context-menu-footer">
                     <sf-button size=${this.size}
                             ?disabled=${this.state.saveInputValue.length === 0}
@@ -4519,7 +4543,8 @@ class SfTable extends TableElement {
     }
 
     // sf-view: whether the person may save a view for everyone here. Not said
-    // (the table on its own), the tick is there and the page reads it.
+    // (the table on its own), both ticks are there and the page reads them. In
+    // sf-view «Сделать по умолчанию» is not drawn: the port has no word for it.
     _setSharesViews(shares) {
         if (this._sharesViews === shares) return;
         this._sharesViews = shares;
@@ -4535,14 +4560,12 @@ class SfTable extends TableElement {
         const formData = Object.fromEntries(new FormData(form));
         const open = this._saveForm;
         if (open?.saving || this._savingNames.has(formData.template_name)) return false;
-        const {templates} = this.state.filter;
-        const prevTemplate = templates.filter((template) => {
-            return template.label === formData.template_name;
-        })?.[0]
+        const shared = this._sharesViews === true && Boolean(formData.template_save_for_all);
+        const prevTemplate = this.templateOfName(formData.template_name, shared);
         const values = this.getCurrentFilterValues();
         const tags = this.getCurrentFilterTags();
         let template = {
-            key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(formData.template_name),
+            key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(formData.template_name, shared),
             label: formData.template_name,
             ...(prevTemplate && open?.over?.key === String(prevTemplate.key) ? {revision: open.over.revision} : {}),
             selected: true,
