@@ -31,7 +31,7 @@ import paginationEn from "../pagination/lang/en.json";
 import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
-import {ListHead, conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} from "./js/head.js";
+import {ListHead, conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} from "./js/head.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, dropCalendar, onCalendarEvent, syncCalendar} from "./js/calendar.js";
 // Whether the pair carries the group actions bar sf-bulk-actions (C295):
@@ -3399,6 +3399,52 @@ class SfDataView extends DataViewElement {
         if (brick !== undefined) element.emptyContext = brick;
     }
 
+    // What an intent carries, copied, with its conditions as the host takes
+    // them (hostFilters): in the query, on its own or in a saved filter.
+    _forHost(payload) {
+        const sent = copy(payload);
+        const fields = [...(this._head?.description?.fields ?? []), ...(this.table?.filterFields ?? []), ...(this.columns ?? [])];
+        for (const part of [sent, sent?.query, sent?.filter]) {
+            if (part?.filters && typeof part.filters === "object" && !Array.isArray(part.filters)) part.filters = hostFilters(part.filters, fields);
+        }
+        return sent;
+    }
+
+    // The conditions of an answer: one that comes back as it was sent is the
+    // person's own again, the rest are read in the present names.
+    _readFilters(echoed) {
+        const asked = this.query.filters ?? {};
+        return normalFilters(Object.fromEntries(Object.entries(copy(echoed) ?? {}).map(([key, entry]) => [key,
+            Object.hasOwn(asked, key) && conditionActive(entry) && sameFilters({[key]: entry}, {[key]: asked[key]}) ? asked[key] : entry])));
+    }
+
+    // The conditions the host did not apply (echo.filters_rejected): it answered
+    // with the rows as if they were not there, and may send them back as chosen.
+    // They leave the query, so no field, chip or saved filter shows them applied;
+    // the sentence that names them is the answer.
+    _dropRefused(echo, asked = this.query.filters) {
+        const chosen = {...asked, ...this.query.filters};
+        const refused = (Array.isArray(echo?.filters_rejected) ? echo.filters_rejected : []).map(String)
+            .filter((key, at, all) => all.indexOf(key) === at && conditionActive(chosen[key]));
+        if (!refused.length) return "";
+        const named = refused.map((key) => {
+            const label = this._head?.field?.(key)?.label ?? (this.columns ?? []).find((one) => one?.key === key)?.label ?? key;
+            const words = this._head?._summary?.(key, chosen[key])?.words;
+            return words ? `${label}: ${words}` : label;
+        });
+        const filters = {...this.query.filters};
+        for (const key of refused) delete filters[key];
+        this.query = {...this.query, filters};
+        this.table?._dropFilterValues?.(refused);
+        return `${named.join("; ")}. ${pageText(DATA_VIEW_TEXT, "noticeRefused", this)} ${pageText(DATA_VIEW_TEXT, "stateRefusedChange", this)}`;
+    }
+
+    _tellRefused(text) {
+        if (!text) return;
+        this._setState(this._dataState, text);
+        this.notify(text, {kind: "warning"});
+    }
+
     // A refused query leaves no record of the last answer on screen, in any
     // layout: the board and the calendar hold copies of their own.
     _dropRecords() {
@@ -3638,7 +3684,7 @@ class SfDataView extends DataViewElement {
         const {epoch, sequence} = this;
         let data = null;
         try {
-            data = (await this.hostPort.raise("query.change", {sequence, query: copy(this._layoutQuery()), reason: "refresh"}, {signal: this._controller?.signal}))?.data;
+            data = (await this.hostPort.raise("query.change", this._forHost({sequence, query: this._layoutQuery(), reason: "refresh"}), {signal: this._controller?.signal}))?.data;
         } catch {
             // The next conflict asks again.
         }
@@ -3816,7 +3862,7 @@ class SfDataView extends DataViewElement {
         // The marked rows an action goes to, and the list's number before it.
         const acted = this._markedActed(intent, payload);
         try {
-            const answer = await this.hostPort.raise(intent, copy(payload), {signal: this._controller?.signal});
+            const answer = await this.hostPort.raise(intent, this._forHost(payload), {signal: this._controller?.signal});
             // Before the checks under it: a write already done is told of even
             // when the person has left this list. The view's own messages are
             // cleared by the next answer; this one is not among them.
@@ -4098,11 +4144,17 @@ class SfDataView extends DataViewElement {
         this._openedFilter = id !== null && kept?.id === id && kept.filters && typeof kept.filters === "object" ? {...copy(kept), revision: kept.revision ?? null, returned: true} : null;
     }
 
+    // A part of the query as the history entry keeps it: the conditions as the
+    // host takes them, since a reload asks before the list has said its fields.
+    _kept(key) {
+        return key === "filters" ? this._forHost({filters: this.query.filters}).filters : this.query[key];
+    }
+
     _writeHistory() {
         const history = globalThis.history;
         if (!history?.replaceState || !this.isConnected) return;
         const query = {};
-        for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this.query[key]);
+        for (const key of HISTORY_KEYS) if (this.query[key] !== undefined) query[key] = copy(this._kept(key));
         // Beside the query, what the open saved filter was opened with: after a
         // reload it tells the person's change from the filter's own contents.
         if (this._openedFilter && this._openedFilter.id === filterId(this.query)) query.opened_filter = copy(this._openedFilter);
@@ -4135,7 +4187,7 @@ class SfDataView extends DataViewElement {
         const entry = this._historyQuery;
         this._historyQuery = null;
         if (!entry) return;
-        const differs = Object.keys(entry).some((key) => canonical(entry[key]) !== canonical(this.query[key]));
+        const differs = Object.keys(entry).some((key) => canonical(entry[key]) !== canonical(this._kept(key)));
         if (!differs) return;
         this.query = {...this.query, ...copy(entry)};
         this._openHistoryFilter();
@@ -4150,7 +4202,7 @@ class SfDataView extends DataViewElement {
         const entry = this._readHistoryQuery();
         if (!entry) return;
         const now = {};
-        for (const key of Object.keys(entry)) now[key] = this.query[key];
+        for (const key of Object.keys(entry)) now[key] = this._kept(key);
         if (canonical(now) === canonical(entry)) return;
         this._historyQuery = entry;
         this._applyHistoryQuery();
@@ -4354,6 +4406,7 @@ class SfDataView extends DataViewElement {
             && Object.keys(patch).every((key) => key === "filters_chosen" || canonical(patch[key]) === canonical(before[key]));
         this.query = {...this.query, ...copy(patch)};
         this._anchorFirst = null;
+        if (patch.filters && !Array.isArray(patch.filters)) this.query.filters = normalFilters(this.query.filters);
         // A kind the page or the host asks for is chosen (R19).
         if (patch.view && typeof patch.view === "object" && patch.view.type) this._kindChosen = true;
         if (!["page-change", "page-size-change", "show-more"].includes(reason)) this.query.page = 1;
@@ -4370,6 +4423,7 @@ class SfDataView extends DataViewElement {
         // the page; a different one is taken in place: the rows keyed by id,
         // only the changed ones redrawn, in one render, no skeleton between.
         let inPlace = false;
+        let refused = "";
         if (this._revalidating) {
             this._revalidating = false;
             const printed = this._printedAnswer;
@@ -4391,6 +4445,12 @@ class SfDataView extends DataViewElement {
                 }
                 if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
                 this._openLastView();
+                const refused = this._dropRefused(data.echo);
+                if (refused) {
+                    this._writeHistory();
+                    this._head?.render?.();
+                }
+                this._tellRefused(refused);
                 return;
             }
             inPlace = Boolean(printed);
@@ -4501,14 +4561,16 @@ class SfDataView extends DataViewElement {
             // 1.x, an object) or, for the list head, the keys of the chosen
             // filter fields (study section 7, a list) beside filters.
             const chosenKeys = Array.isArray(echo.filters_chosen) ? echo.filters_chosen : null;
+            const askedFilters = this.query.filters;
             this.query = {
-                ...this.query, filters: copy((chosenKeys ? echo.filters : echo.filters_chosen ?? echo.filters) ?? {}),
+                ...this.query, filters: this._readFilters((chosenKeys ? echo.filters : echo.filters_chosen ?? echo.filters) ?? {}),
                 search: echo.search ?? "", sort: copy(echo.sort ?? []),
                 page: echo.page ?? 1, per_page: echo.per_page ?? VIEW_DEFAULT_PAGE_SIZE,
                 ...(chosenKeys ? {filters_chosen: copy(chosenKeys)} : {}),
                 ...(echo.saved_filter !== undefined ? {saved_filter: echo.saved_filter} : {}),
                 ...(echo.view && typeof echo.view === "object" ? {view: copy(echo.view)} : {}),
             };
+            refused = this._dropRefused(echo, askedFilters);
             // The entry keeps the query as the host answered it: a view opened
             // after the first answer (the kept one, C464) is what Back or a
             // reload of this entry brings back, not the one asked first.
@@ -4534,6 +4596,7 @@ class SfDataView extends DataViewElement {
         // announces it, so a search that finds nothing moves nothing.
         this._setState(this.records.length ? "populated" : "empty", this.records.length ? "" : pageText(DATA_VIEW_TEXT, "emptyText", this));
         this.notify("");
+        this._tellRefused(refused);
     }
 
     // What a count belongs to. Search, filters and page size change what the
@@ -6503,7 +6566,7 @@ class SfDataView extends DataViewElement {
         const asked = this.columnSettings?.target;
         let answer = null;
         try {
-            answer = await this.hostPort.raise("query.change", {sequence: this.sequence, query: copy(this._layoutQuery()), reason: "settings-late"}, {signal: this._controller?.signal});
+            answer = await this.hostPort.raise("query.change", this._forHost({sequence: this.sequence, query: this._layoutQuery(), reason: "settings-late"}), {signal: this._controller?.signal});
         } catch {
             // As a refused one.
         }

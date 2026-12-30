@@ -173,12 +173,16 @@ function fieldType(field) {
     return String(field?.filter?.control || field?.propertyType || field?.property_type || field?.type || field?.dataType || "text");
 }
 
+// The conditions that are whole without a value, the former ones included.
+const WHOLE_CONDITIONS = new Set(["empty", "not_empty", "not-empty", "today", "week", "month"]);
+
 // Whether a condition picks anything: a list with values, a value that is not
 // empty, or an operator that needs none (a period carries its name; empty and
 // not empty carry true).
 export function conditionActive(entry) {
     if (!entry || typeof entry !== "object") return false;
     if (Array.isArray(entry.values)) return entry.values.length > 0;
+    if (WHOLE_CONDITIONS.has(entry.operator)) return true;
     const value = entry.value;
     if (Array.isArray(value)) return value.some((item) => item !== "" && item != null);
     if (value === true || value === false) return true;
@@ -206,10 +210,49 @@ function conditionText(value, key = "") {
 }
 export const sameCondition = (a, b) => conditionText(a) === conditionText(b);
 
+// A condition as the Framework names it now: today, week and month are periods
+// by name, not-empty is not_empty (SF.fieldRenderers.dateFilter.normalizeEntry).
+// As it is where the renderers are not loaded.
+function normalEntry(entry) {
+    const read = globalThis.SF?.fieldRenderers?.dateFilter?.normalizeEntry;
+    if (typeof read !== "function" || !entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+    return read(entry) ?? entry;
+}
+export const normalFilters = (filters) => Object.fromEntries(Object.entries(filters ?? {}).map(([key, entry]) => [key, normalEntry(entry)]));
+
+// A condition as the host takes it: by filter.operators of its field. A host
+// that names a former condition and not the present one is sent the former; one
+// that names eq and not in is sent «yes» or «no» as eq. Without the list, or
+// where the list has no word for it, the condition goes as it is.
+function hostEntry(entry, field) {
+    const operators = field?.filter?.operators;
+    const now = normalEntry(entry);
+    if (!Array.isArray(operators) || !now || typeof now !== "object" || Array.isArray(now) || operators.includes(now.operator)) return now;
+    for (const operator of operators) {
+        const read = normalEntry({operator});
+        if (read.operator !== now.operator || (read.value !== undefined && read.value !== now.value)) continue;
+        return {...now, operator, ...(read.value === undefined ? {} : {value: null})};
+    }
+    const [only, ...more] = now.operator === "in" && Array.isArray(now.values) ? now.values : [];
+    return typeof only === "boolean" && !more.length && operators.includes("eq") ? {operator: "eq", value: only} : now;
+}
+export const hostFilters = (filters, fields) => Object.fromEntries(Object.entries(filters ?? {})
+    .map(([key, entry]) => {
+        const own = fields.filter((one) => one?.key === key);
+        return [key, own.length ? hostEntry(entry, own.find((one) => Array.isArray(one.filter?.operators))) : entry];
+    }));
+
+// Two conditions compared: in the present names, «yes» as eq the same as in.
+function comparable(entry) {
+    const now = normalEntry(entry);
+    if (now?.operator === "eq" && typeof now.value === "boolean") return {operator: "in", values: [now.value]};
+    return WHOLE_CONDITIONS.has(now?.operator) ? {operator: now.operator} : now;
+}
+
 // A saved filter's fields, and whether two sets hold the same: the same
 // fields and the same conditions that pick anything.
 const setFields = (set) => (Array.isArray(set?.fields) ? set.fields.map(String) : Object.keys(set?.filters ?? {}));
-const activeOnly = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)));
+const activeOnly = (filters) => Object.fromEntries(Object.entries(filters ?? {}).filter(([, entry]) => conditionActive(entry)).map(([key, entry]) => [key, comparable(entry)]));
 export const sameFilters = (a, b) => sameCondition(activeOnly(a), activeOnly(b));
 export const sameSet = (a, b) => sameFilters(a?.filters, b?.filters) && same(setFields(a).sort(), setFields(b).sort());
 
@@ -804,7 +847,7 @@ export class ListHead {
         const opened = this.openedFilter;
         if (!item || !opened || String(item.id) !== opened.id || this.view._queryRefused === true) return false;
         if (!this.fields.length) return false;
-        if (Object.keys(opened.filters).some((key) => !this.field(key) && !sameCondition(opened.filters[key], this.filters[key]))) return false;
+        if (Object.keys(opened.filters).some((key) => !this.field(key) && !sameCondition(comparable(opened.filters[key]), comparable(this.filters[key])))) return false;
         return this.changed;
     }
 
@@ -1520,11 +1563,12 @@ export class ListHead {
     // The condition in words (C293, C294, C300): the Framework's own chip words
     // where the pair has them, else the values' labels or the operator and value.
     _conditionWords(field, entry) {
-        const own = globalThis.SF?.fieldRenderers?.dateFilterChipText;
+        const own = globalThis.SF?.fieldRenderers?.dateFilter?.chipText;
         if (typeof own === "function" && DATE_TYPES.has(fieldType(field))) {
             try {
-                const words = own(field, entry, this.view);
-                if (words) return String(words);
+                // «Срок: на этой неделе»: the head says the field itself.
+                const words = String(own({...field, label: ""}, entry, this.view) ?? "").replace(/^\s*:\s*/u, "");
+                if (words) return words;
             } catch {
                 // the pair's words are an extra; the plain words follow
             }

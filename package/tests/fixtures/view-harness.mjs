@@ -21,9 +21,9 @@ import {isDestructiveAction, orderActions} from '../../src/smart/pagination/js/a
 const json = (path) => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../..', path), 'utf8'));
 // The list head's plain functions, its one import left out (the menu it opens).
 const headSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/smart/view/js/head.js'), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
-const {conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
+const {ListHead, conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 const manifestImports = {
-  conditionActive, holdPresses, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint,
+  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint,
   manifest: json('src/smart/view/component.json'),
   aliases: json('src/smart/view/aliases.json'),
   en: json('src/smart/view/lang/en.json'),
@@ -153,10 +153,12 @@ vm.runInNewContext(source, {
   ...treeModel,
   ...cardsWiring,
   ...calendarAdapter,
+  // The page's own, when a test supplies one before it loads this file.
+  SF: globalThis.SF, history: globalThis.history,
   document: {createElement: (tag) => new FakeChild(tag)},
 });
 const DataView = elements.get('sf-view');
 const connect = (view) => { view.isConnected = true; view.connectedCallback(); };
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-export {DataView, FakeChild, FakeTable, connect, json, root, tick};
+export {DataView, FakeChild, FakeTable, ListHead, connect, json, root, tick};

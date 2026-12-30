@@ -534,11 +534,15 @@ table.setTemplates([
 
 ```js
 {
-  selectedTemplateKey: 'default',
+  templateKey: 'default',
+  templateLabel: 'Все',
   values: {},
   tags: {},
+  context: {timeZone: 'Europe/Moscow', weekStart: 1},
 }
 ```
+
+`context` говорит серверу, как считать периоды («Эта неделя»): часовой пояс и первый день недели страницы.
 
 ### `removeFilterTag(id = null)`
 

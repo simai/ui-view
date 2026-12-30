@@ -2881,6 +2881,23 @@ class SfTable extends TableElement {
         this.requestComponentUpdate('table');
     }
 
+    // The conditions sf-view's host did not apply leave the table's filter
+    // with their chips. No event: the list on screen is already without them.
+    _dropFilterValues(keys = []) {
+        const held = this.getCurrentFilterValues();
+        if (!keys.some((key) => held[key] !== undefined)) return;
+        this.set((prevState) => {
+            const filter = prevState.filter || {};
+            const values = {...this.getCurrentFilterValues(filter)};
+            const tags = {...this.getCurrentFilterTags(filter)};
+            for (const key of keys) {
+                delete values[key];
+                if (tags[key]) tags[key] = {...tags[key], count: undefined, active: false};
+            }
+            return {filter: this.patchFilterTemplateData(filter, {tags, values})};
+        });
+    }
+
     // «Сбросить» of one field's window (C312): its condition goes and the
     // window closes; the field stays in the filter.
     resetFilterValue(key) {
@@ -3060,15 +3077,17 @@ class SfTable extends TableElement {
             tags: this.getCurrentFilterTags(filter),
         };
         const api = this.dateFilterApi();
-        if (api && typeof api.buildFilterRequest === "function") {
-            try {
-                const context = typeof this.getFilterContext === "function" ? this.getFilterContext() : undefined;
-                const request = api.buildFilterRequest(payload.values, {node: this, context});
-                if (request && typeof request === "object") {
-                    if (request.values) payload.values = request.values;
-                    if (request.context) payload.context = request.context;
-                }
-            } catch { /* the values as written */ }
+        if (api) {
+            // Each condition by its present name (today, week and month are
+            // periods), a host that lists the former one keeps it; beside them
+            // the time zone and the first day of the week.
+            const fields = this.getFilterFields?.() || [];
+            const given = Object.entries(payload.values || {});
+            payload.values = Object.fromEntries(given.map(([key, entry]) => {
+                const operators = fields.find((field) => field?.key === key)?.filter?.operators;
+                return [key, Array.isArray(operators) && operators.includes(entry?.operator) ? entry : api.normalizeEntry(entry)];
+            }));
+            payload.context = api.requestContext(this, this.getFilterContext?.());
         }
         return payload;
     }
@@ -5042,28 +5061,30 @@ class SfTable extends TableElement {
     // SF.fieldRenderers.dateFilter. Without it the table reads as before.
     dateFilterApi() {
         const api = globalThis.SF?.fieldRenderers?.dateFilter;
-        return api && typeof api.isEmptyFilterEntry === "function" ? api : null;
+        return api && typeof api.isEmptyEntry === "function" ? api : null;
     }
 
     filterChipText(key, tag = {}) {
         const api = this.dateFilterApi();
         const label = tag?.label ?? key;
-        if (!api || typeof api.dateFilterChipText !== "function") return label;
+        if (!api) return label;
         const field = (this.getFilterFields?.() || []).find((item) => item?.key === key);
         const type = field?.propertyType ?? field?.type ?? field?.dataType ?? tag?.control;
         if (!["date", "datetime", "period"].includes(type)) return label;
         const entry = this.getCurrentFilterValues?.()?.[key];
         if (!entry || this.isEmptyFilterEntry(entry)) return label;
         try {
-            return api.dateFilterChipText({...field, label}, entry, this) || label;
+            return api.chipText({...field, label}, entry, this) || label;
         } catch {
             return label;
         }
     }
 
     isEmptyFilterEntry(entry) {
+        // «Не задано» of a yes-or-no field is a value: null in its list.
+        if (Array.isArray(entry?.values) && entry.values.includes(null)) return false;
         const api = this.dateFilterApi();
-        if (api) return api.isEmptyFilterEntry(entry);
+        if (api) return api.isEmptyEntry(entry);
         if (!entry || typeof entry !== "object") {
             return this.isEmptyFilterValue(entry);
         }

@@ -1052,10 +1052,15 @@
         "tags": {
           "type": "object",
           "summary": "The active filter chips, keyed by filter field."
+        },
+        "context": {
+          "type": "object",
+          "optional": true,
+          "summary": "What a period is counted by (C293): {timeZone, weekStart} of the page."
         }
       },
       "own-verb": true,
-      "summary": "Request a host-side query after the active filter changes: Apply in the filter window, a chip removed, or the filter cleared. A data view turns it into query.change with filters from values. The detail is the table's getFilterPayload(): the selected template's own data fields spread first, then these four.",
+      "summary": "Request a host-side query after the active filter changes: Apply in the filter window, a chip removed, or the filter cleared. A data view turns it into query.change with filters from values. The detail is the table's getFilterPayload(): the selected template's own data fields spread first, then these.",
       "x-detail": "also the selected template's data"
     },
     "query": {

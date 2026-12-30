@@ -41,7 +41,7 @@ test('1: the query is kept in the history entry with the port\'s own keys, never
   // Written at every query but show more, before it is asked.
   assert.match(view, /if \(!this\.continuing\) this\._runStart = Number\(this\.query\.page\) \|\| 1;\n\s+if \(!this\.continuing\) this\._writeHistory\(\);/u);
   // And again from the answer's echo: a view opened after the first answer (the kept one, C464) is the entry's.
-  assert.match(view, /\.\.\.\(echo\.view && typeof echo\.view === "object" \? \{view: copy\(echo\.view\)\} : \{\}\),\n\s+\};\n(\s+\/\/.*\n)+\s+if \(!this\.continuing\) this\._writeHistory\(\);/u);
+  assert.match(view, /\.\.\.\(echo\.view && typeof echo\.view === "object" \? \{view: copy\(echo\.view\)\} : \{\}\),\n\s+\};\n\s+refused = this\._dropRefused\(echo, askedFilters\);\n(\s+\/\/.*\n)+\s+if \(!this\.continuing\) this\._writeHistory\(\);/u);
   // Read before the printed query is seeded, applied over it, and Back inside the document followed.
   assert.match(view, /this\._historyQuery = this\._readHistoryQuery\(\);\n\s+this\._seedPageSize\(\);\n\s+this\._seedPrintedQuery\(\);\n\s+this\._applyHistoryQuery\(\);\n\s+globalThis\.addEventListener\?\.\("popstate", \(\) => this\._followHistory\(\), \{signal: this\._controller\.signal\}\);/u);
   assert.match(view, /\.\.\.copy\(this\._keptState \?\? \{\}\), \.\.\.copy\(this\._historyQuery \?\? \{\}\)\};/u);
@@ -55,14 +55,14 @@ test('1: the query is kept in the history entry with the port\'s own keys, never
 });
 
 test('1b: reading and writing the entry, driven', () => {
-  // The five methods taken out of the class and run over a fake history.
-  const source = ['get historyKey() {', '_readHistoryQuery() {', '_applyHistoryQuery() {', '_openHistoryFilter() {', '_writeHistory() {', '_followHistory() {']
+  // The methods taken out of the class and run over a fake history.
+  const source = ['get historyKey() {', '_readHistoryQuery() {', '_applyHistoryQuery() {', '_openHistoryFilter() {', '_forHost(payload) {', '_kept(key) {', '_writeHistory() {', '_followHistory() {']
     .map((head) => body(view, `    ${head}`)).join('\n');
   const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
   const canonical = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
     ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]])) : item));
   const HISTORY_KEYS = ['page', 'per_page', 'search', 'sort', 'filters', 'filters_chosen', 'saved_filter'];
-  const Fake = new Function('copy', 'canonical', 'HISTORY_KEYS', 'filterId', `return class {\n${source}\n}`)(copy, canonical, HISTORY_KEYS,
+  const Fake = new Function('copy', 'canonical', 'HISTORY_KEYS', 'hostFilters', 'filterId', `return class {\n${source}\n}`)(copy, canonical, HISTORY_KEYS, (filters) => filters,
     (query) => (query?.saved_filter == null ? null : String(query.saved_filter)));
   const writes = [];
   const history = {state: {sfRegion: true, scroll: 10},

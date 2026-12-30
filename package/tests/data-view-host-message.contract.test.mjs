@@ -5,6 +5,7 @@ import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import * as treeModel from '../src/smart/view/js/tree.js';
+import {conditionActive, hostFilters, normalFilters, sameFilters} from '../src/smart/view/js/head.js';
 // The cards layout's wiring (sf-view 1.21.0, view/js/cards.js).
 import * as cardsWiring from '../src/smart/view/js/cards.js';
 // The calendar layout's side of the view (view/js/calendar.js), supplied the same way.
@@ -123,7 +124,7 @@ class FakeElement extends EventNode {
 
 const elements = new Map();
 vm.runInNewContext(source, {
-  holdPresses() {},
+  conditionActive, holdPresses() {}, hostFilters, normalFilters, sameFilters,
   HTMLElement: FakeElement,
   customElements: {get: (name) => elements.get(name), define: (name, value) => elements.set(name, value)},
   CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },

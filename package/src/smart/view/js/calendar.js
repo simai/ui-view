@@ -166,7 +166,7 @@ async function askUndated(view, sequence, calendar) {
     query.context = contextOf(view);
     let answer = null;
     try {
-        answer = await view.hostPort.raise("query.change", copy({sequence, reason: "undated", query}), {signal: view._controller?.signal});
+        answer = await view.hostPort.raise("query.change", view._forHost({sequence, reason: "undated", query}), {signal: view._controller?.signal});
     } catch {
         answer = null;
     }
