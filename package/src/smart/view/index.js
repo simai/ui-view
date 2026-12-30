@@ -22,6 +22,7 @@ import {answerActions, settingSetters} from "../view-common/manifest-actions.js"
 import {warnOfAnswer} from "../view-common/answer-warning.js";
 import {nameControls} from "../view-common/control-id.js";
 import {menuOpen} from "../view-common/menu-open.js";
+import {OptionNames} from "../view-common/options-source.js";
 import manifest from "./component.json";
 import aliases from "./aliases.json";
 import en from "./lang/en.json";
@@ -3212,6 +3213,7 @@ class SfDataView extends DataViewElement {
             this._head = new ListHead(this, {
                 text: (key) => pageText(DATA_VIEW_TEXT, key, this),
                 raise: (intent, payload) => this._raise(intent, payload),
+                OptionNames,
             });
             this._ensureElements(["sf-button", "sf-button-icon", "sf-segmented", "sf-badge", "sf-input", "sf-popover", "sf-drawer",
                 "sf-tabs", "sf-checkbox", "sf-radio", "sf-icon", "sf-menu-context", "sf-settings"])?.catch?.(() => {});

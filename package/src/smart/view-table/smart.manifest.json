@@ -3488,7 +3488,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "c607779efd5317b7a671b334b97d2ebf592163917a7e5355a84ac54e35fdb46a"
+        "sha256": "1adccf39ebec3c71769697bb41851e142abe775b40e2579c89d33933181fb34b"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
@@ -3508,7 +3508,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "d67ac04a316ce5711f9401f72e979ef1708ba285915cd73e62e9e2f31f02e622"
+        "sha256": "eea1a70e93122f4a8a6fef9e62c50b01f2e8b5aeb82b49bed6dc2df0083be14c"
       },
       {
         "path": "src/smart/pagination/index.js",

@@ -109,6 +109,7 @@
     "head-size-l": "Large",
     "head-size-m": "Medium",
     "head-size-s": "Small",
+    "head-unavailable": "unavailable",
     "head-unshare": "Only for me",
     "head-update": "Update",
     "head-update-filter": "Update «{name}»",

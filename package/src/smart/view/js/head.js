@@ -163,6 +163,8 @@ const KINDS = {
 };
 const LIST_TYPES = new Set(["choice", "choices", "multi-select", "single-select", "user", "boolean", "record",
     "relation", "lookup", "entity-multi-select", "entity-single-select", "file", "color"]);
+// The person themself: the Framework gives this value its row and its word.
+const ME = "@me";
 const DATE_TYPES = new Set(["date", "datetime", "date-range", "period"]);
 const esc = (text) => String(text ?? "").replace(/[&<>"']/gu, (letter) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[letter]);
 const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
@@ -306,11 +308,20 @@ export function holdPresses(node, on) {
 }
 
 export class ListHead {
-    // view: the sf-view; text(key): its words; raise(intent, payload): its port.
-    constructor(view, {text, raise}) {
+    // view: the sf-view; text(key): its words; raise(intent, payload): its port;
+    // OptionNames: the names of fields whose options are at an address
+    // (view-common/options-source.js).
+    constructor(view, {text, raise, OptionNames = null}) {
         this.view = view;
         this.text = text;
         this.raise = raise;
+        this.names = OptionNames && new OptionNames({
+            values: (field) => this._unlisted(field, this.filters[field.key]),
+            language: () => String((this.view.closest?.("[lang]") ?? globalThis.document?.documentElement)?.getAttribute?.("lang") ?? ""),
+            said: () => this._sayNames(),
+            unavailable: () => this.text("headUnavailable"),
+            searchable: (field, on) => this._setSearchRow(field, on),
+        });
         this.description = null;
         this.mode = null;
         this.open = null;
@@ -418,6 +429,7 @@ export class ListHead {
         layout?.style.removeProperty("--sf-view--head-offset");
         layout?.style.removeProperty("--sf-view--stuck-head");
         this._waitFocus(null);
+        this.names?.clear();
         this.root?.remove();
         this.root = null;
         this.mode = null;
@@ -778,8 +790,77 @@ export class ListHead {
         return typeof api?.open === "function" && typeof api?.summary === "function" ? api : null;
     }
 
+    // Whether a field's options are asked from an address of the host.
+    _addressed(field) { return this.names?.has(field) === true; }
+
+    // A condition on a field with an address, in the form of a list.
+    _listedEntry(field, entry) {
+        const value = entry?.value;
+        const one = typeof value === "number" || (typeof value === "string" && value.trim() !== "");
+        return one && !Array.isArray(entry.values) && this._addressed(field) ? {...entry, value: null, values: [String(value)]} : entry;
+    }
+
+    // The values of a condition that only the address can name.
+    _unlisted(field, entry) {
+        if (!this._addressed(field)) return [];
+        const own = new Set(this._ownOptions(field).map((option) => String(option.value)));
+        const values = this._listedEntry(field, entry)?.values;
+        return [...new Set((Array.isArray(values) ? values : []).filter((value) => (typeof value === "string" && value !== "") || typeof value === "number").map(String))]
+            .filter((value) => value !== ME && !own.has(value));
+    }
+
+    // Whether a condition holds a value whose name has not come: its number is
+    // not said.
+    _nameless(field, entry) {
+        return this._unlisted(field, entry).some((value) => this.names.name(field, value) === null && !this.names.unavailable(field, value));
+    }
+
+    // Names have come. They are only in the tooltips, the name offered for a
+    // filter and the message on a condition left out: the buttons stay as they
+    // are, one may hold the focus or an open window.
+    _sayNames() {
+        if (!this.root) return;
+        const said = this._saidFields();
+        if (this._fieldsKey !== null && this._fieldsLook(said, false) === this._fieldsBare) {
+            for (const inner of this.root.querySelector("[data-fields]")?.querySelectorAll("[data-field]") ?? []) {
+                const node = inner.closest("sf-button") ?? inner;
+                const title = this._fieldTitle(inner.getAttribute("data-field"), said);
+                if (title) node.setAttribute("title", title);
+                else node.removeAttribute("title");
+            }
+            if (!this._fieldsDirty) this._fieldsKey = this._fieldsLook(said);
+        }
+        this._sayName();
+        this.view._sayRefusedAgain?.();
+        // The head's own window of a field, where it is the one drawn.
+        if (this.open?.end) this._renderOpen();
+    }
+
+    // The search row of the open window, once the host has said whether it
+    // searches.
+    _setSearchRow(field, on) {
+        const filter = this._windowGiven?.key === field.key ? this._windowGiven.filter : null;
+        if (!filter || !this._maySearch(field)) return;
+        filter.searchable = on;
+        for (const node of globalThis.document?.querySelectorAll?.("[data-sf-filter-window] sf-input-choice") ?? []) {
+            if (node.closest("[data-sf-filter-window]").getAttribute("data-sf-filter-window") === field.key) node.toggleAttribute("searchable", on);
+        }
+    }
+
+    _maySearch(field) { return field.filter?.searchable !== false && field.filter?.search !== "off"; }
+
+    // A field with an address as its window is opened: the names known in hand,
+    // the rest a page at a time. The search row is there only where the host has
+    // said that it searches.
+    _pagedField(field) {
+        if (!this._addressed(field) || typeof field.filter.provider === "function") return this._windowField(field);
+        const options = this._options(field).filter((option) => !this.names.unavailable(field, String(option.value)));
+        return {...field, filter: {...field.filter, options, provider: this.names.provider(field), searchable: this._maySearch(field) && this.names.searchable(field)}};
+    }
+
     // A field as the filter window reads it: a list's options in filter.options.
-    _windowField(field) {
+    _windowField(field, entry = this.filters[field.key]) {
+        if (this._addressed(field)) return {...field, filter: {...field.filter, options: this._options(field, entry)}};
         return LIST_TYPES.has(fieldType(field)) && !field.filter?.options && !field.options && !field.filter?.optionsSource?.items
             ? {...field, filter: {...(field.filter ?? {}), options: this._options(field)}} : field;
     }
@@ -789,10 +870,11 @@ export class ListHead {
     _windowSummary(field, entry) {
         const api = field ? this.filterWindow : null;
         try {
-            const answer = api?.summary(this._windowField(field), entry ?? {}, this.view);
+            const listed = this._listedEntry(field, entry);
+            const answer = api?.summary(this._windowField(field, listed), listed ?? {}, this.view);
             if (!answer || typeof answer !== "object") return null;
             const count = Number.isSafeInteger(answer.count) && answer.count > 0 ? answer.count : 0;
-            return {active: answer.active === true, count, words: String(answer.words ?? "")};
+            return {active: answer.active === true, count, words: this._nameless(field, listed) ? "" : String(answer.words ?? "")};
         } catch {
             return null; // the summary is the pair's; the head's own words follow
         }
@@ -1525,10 +1607,12 @@ export class ListHead {
                 this.view._sayRefusedAgain?.();
             }).catch(() => {});
         }
-        // The words are in it: they change with the language, which comes in a
-        // file of its own after the first draw («this week», «на этой неделе»).
-        const said = new Map(this.chosen.map((name) => [name, this._summary(name, this.filters[name])]));
-        const key = JSON.stringify([Boolean(api), this.chosen, [...said], this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.savable(open), this.mode, this.clearable, this.text("headClear")]);
+        for (const name of this.chosen) {
+            const field = this.field(name);
+            if (this._addressed(field)) this.names.want(field);
+        }
+        const said = this._saidFields();
+        const key = this._fieldsLook(said);
         if (key === this._fieldsKey) return;
         // A field's window that is open stays open: it is redrawn when it closes.
         if (this.open?.kind?.startsWith("value:") && !phone) {
@@ -1536,6 +1620,7 @@ export class ListHead {
             return;
         }
         this._fieldsKey = key;
+        this._fieldsBare = this._fieldsLook(said, false);
         this._fieldsDirty = false;
         const parts = [];
         if (phone && filterName) {
@@ -1544,9 +1629,9 @@ export class ListHead {
         }
         for (const name of this.chosen) {
             const field = this.field(name);
-            const {active, count, words} = said.get(name);
+            const {active, count} = said.get(name);
             const look = `appearance="tonal" scheme="${active ? "primary" : "on-surface"}"`;
-            const title = active && words ? `${field.label}: ${words}` : "";
+            const title = this._fieldTitle(name, said);
             // With the Framework's window the button opens it itself (on the
             // body, a bottom sheet on a phone); else the head's own popover.
             const own = phone || api;
@@ -1569,6 +1654,21 @@ export class ListHead {
         }
     }
 
+    _saidFields() { return new Map(this.chosen.map((name) => [name, this._summary(name, this.filters[name])])); }
+
+    // What the fields' buttons are drawn from. The words are in it: they change
+    // with the language, which comes in a file of its own after the first draw
+    // («this week», «на этой неделе»).
+    _fieldsLook(said, words = true) {
+        const open = this.openFilter;
+        return JSON.stringify([Boolean(this.filterWindow), this.chosen, [...said].map(([name, one]) => [name, words ? one : {...one, words: ""}]), this.chosen.map((name) => this.filters[name] ?? null), open ? String(open.name ?? "") : "", this.changed, this.savable(open), this.mode, this.clearable, this.text("headClear")]);
+    }
+
+    _fieldTitle(name, said) {
+        const {active, words} = said.get(name) ?? {};
+        return active && words ? `${this.field(name).label}: ${words}` : "";
+    }
+
     // The condition in words (C293, C294, C300): the Framework's own chip words
     // where the pair has them, a list's labels, else what the button's tooltip
     // says («нет или не задано»). Before the renderers are here the operator and
@@ -1585,8 +1685,11 @@ export class ListHead {
                 // the pair's words are an extra; the plain words follow
             }
         }
-        const options = this._options(field);
-        const listed = Array.isArray(entry?.values) && !entry.values.some((value) => value === null || typeof value === "boolean");
+        entry = this._listedEntry(field, entry);
+        // A value is not said by its number while its name is on the way.
+        if (this._nameless(field, entry)) return "";
+        const options = this._options(field, entry);
+        const listed = Array.isArray(entry?.values) && !entry.values.includes(ME) && !entry.values.some((value) => value === null || typeof value === "boolean");
         if (!listed || !["in", "any", "eq", undefined].includes(entry.operator)) {
             const words = this._windowSummary(field, entry)?.words;
             if (words) return words;
@@ -1607,7 +1710,15 @@ export class ListHead {
         return this.table?.getFilterOperatorLabel?.(operator, field) ?? String(operator);
     }
 
-    _options(field) {
+    // A field's options; of one with an address, the host's own and the names
+    // known of the values the condition holds.
+    _options(field, entry = this.filters[field?.key]) {
+        const own = this._ownOptions(field);
+        const more = this._unlisted(field, entry).map((value) => ({value, label: this.names.unavailable(field, value) ? this.text("headUnavailable") : this.names.name(field, value)}));
+        return [...own, ...more.filter((option) => option.label !== null)];
+    }
+
+    _ownOptions(field) {
         const options = field?.filter?.options ?? field?.options ?? field?.filter?.optionsSource?.items ?? [];
         return Array.isArray(options) ? options.map((option) => (typeof option === "object" ? {...option, value: option.value ?? option.id ?? option.key, label: option.label ?? option.title ?? option.name ?? String(option.value ?? option.id ?? "")} : {value: option, label: String(option)})) : [];
     }
@@ -2280,11 +2391,13 @@ export class ListHead {
         const field = this.field(key);
         if (!api || !field || !anchor) return null;
         let answer = null;
+        const given = this._windowGiven = this._pagedField(field);
         try {
-            answer = await api.open({anchor, field: this._windowField(field), value: copy(this.filters[key] ?? {}), size: this.size});
+            answer = await api.open({anchor, field: given, value: copy(this._listedEntry(field, this.filters[key]) ?? {}), size: this.size});
         } catch {
             answer = null;
         }
+        if (this._windowGiven === given) this._windowGiven = null;
         if (!answer || (answer.action !== "apply" && answer.action !== "reset")) return answer;
         const filters = {...this.filters};
         if (answer.action === "apply" && answer.value && typeof answer.value === "object" && this._active(key, answer.value)) filters[key] = copy(answer.value);
@@ -2301,12 +2414,26 @@ export class ListHead {
         if (!field || !body) return;
         body.className = "sf-view-head-panel";
         body.setAttribute("data-kind", `value:${key}`);
-        const renderers = globalThis.SF?.fieldRenderers?.renderFilterField
-            ? globalThis.SF.fieldRenderers
-            : await globalThis.SF?.whenFieldRenderers?.().catch(() => null);
+        const open = this.open;
+        let renderers = globalThis.SF?.fieldRenderers;
+        if (!renderers?.renderFilterField) {
+            // Pressed before the field renderers are here: the window says so and
+            // fills when they come.
+            body.innerHTML = this._note(this.text("stateLoading"));
+            renderers = await globalThis.SF?.whenFieldRenderers?.().catch(() => null);
+        }
+        if (this.open !== open || open?.body !== body) return;
         const render = globalThis.SF?.render;
         const html = globalThis.SF?.html;
-        if (!renderers?.renderFilterField || !render || !html || this.open?.body !== body) return;
+        if (!renderers?.renderFilterField || !render || !html) {
+            body.innerHTML = this._note(this.text("stateLoadFailed"));
+            return;
+        }
+        // The body may hold another window's markup or the line above.
+        if (open.end?.parentNode !== body) {
+            open.end = globalThis.document.createComment("");
+            body.replaceChildren(open.end);
+        }
         const size = this.size;
         const host = {
             size,
@@ -2337,8 +2464,9 @@ export class ListHead {
             getEndpointFilterPage: () => null,
             loadEndpointFilterPage: () => null,
         };
-        const options = LIST_TYPES.has(fieldType(field)) && !field.filter?.options && !field.options && !field.filter?.optionsSource?.items
-            ? {...field, filter: {...(field.filter ?? {}), options: this._options(field)}} : field;
+        const options = this._pagedField(field);
+        // The Framework's own list asks for the pages.
+        if (options.filter?.provider) delete host.renderFilterOption;
         const words = this.temp && conditionActive(this.temp) ? this._conditionWords(field, this.temp) : "";
         render(html`
             <div class="sf-view-head-value">${renderers.renderFilterField(options, host)}</div>
@@ -2346,7 +2474,7 @@ export class ListHead {
             <div class="sf-view-head-foot">
                 <sf-button data-act="value-apply" size=${size} text=${this.text("headApply")}></sf-button>
                 <sf-button data-act="value-reset" size=${size} appearance="outline" scheme="on-surface" text=${this.text("headReset")}></sf-button>
-            </div>`, body);
+            </div>`, body, {renderBefore: open.end});
         this.view._nameControls?.(body, "head");
     }
 
@@ -3078,6 +3206,10 @@ export class ListHead {
     // offered in the window where the person has not written their own.
     wordsChanged() {
         this.render();
+        this._sayName();
+    }
+
+    _sayName() {
         const input = this.open?.kind === "save" ? this.open.body?.querySelector?.("[data-name]") : null;
         if (!input || (input.value ?? input.getAttribute("value")) !== this._suggested) return;
         const name = this._suggestName();

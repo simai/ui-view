@@ -83,6 +83,21 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   the general words, without the name of the view.
 - `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element
   moved in the page keeps it.
+- `sf-view` (number with the round): in the list's head a filter field whose options are at an address
+  (`filter.optionsSource`, type `endpoint`) opens its window with them, 50 a page, with the retry after a refusal; it
+  opened empty. The request is the one of the table's filter. The search is there once the host has answered
+  `searchable: true`. Pressed before the field renderers are loaded, a field's window says «Загрузка данных», not nothing,
+  and fills when they come; where they do not, it says so, and the next press asks for them again.
+- `sf-view` (number with the round): the tooltip of such a field's button and the name offered for a filter say the names
+  the address gives («любой из Ромашка»), not the values («любой из 42»). They are asked for once, when the condition is
+  first shown, and again when the window opens or the page's language changes. Until the answer, and after a refusal, the
+  button has the count alone. A value the answer does not name is «недоступно» (`head-unavailable`). A host with such
+  fields gets one request more for each condition shown after a load.
+- `sf-view-table` (number with the round): over `optionsSource` with `searchable: true` the filter's window shows what the
+  host has found as it came. It was sifted once more by the name: «Пчёлка» found by «пчелка», or a client found by the
+  phone, was hidden. Until the answer to a new word the options before stay under the loading line; a refusal is shown in
+  their place, with the retry. Opened again, the window has the whole list. Options written in the field and a host that
+  does not search are as they were.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken
   off the list and named to the person: «Фильтр «Срок: за последние 7 дней» не применён. Показаны записи без него.», or
   in the `message` of the host's answer where it has one. So after a reload, Back and a page printed with the condition.

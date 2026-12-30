@@ -116,13 +116,13 @@ test('C311 (5): no views submenu; a person who cannot arrange chooses in a selec
 
 test('C310: the list head opens the Framework filter window where the pair has it', () => {
   assert.match(head, /typeof api\?\.open === "function" && typeof api\?\.summary === "function" \? api : null/u);
-  assert.match(head, /answer = await api\.open\(\{anchor, field: this\._windowField\(field\), value: copy\(this\.filters\[key\] \?\? \{\}\), size: this\.size\}\);/u);
+  assert.match(head, /answer = await api\.open\(\{anchor, field: given, value: copy\(this\._listedEntry\(field, this\.filters\[key\]\) \?\? \{\}\), size: this\.size\}\);/u);
   assert.match(head, /if \(!answer \|\| \(answer\.action !== "apply" && answer\.action !== "reset"\)\) return answer;/u);
-  assert.match(head, /const answer = api\?\.summary\(this\._windowField\(field\), entry \?\? \{\}, this\.view\);/u);
+  assert.match(head, /const answer = api\?\.summary\(this\._windowField\(field, listed\), listed \?\? \{\}, this\.view\);/u);
   // count only above 0; colour while active; words in the tooltip
   assert.match(head, /const count = Number\.isSafeInteger\(answer\.count\) && answer\.count > 0 \? answer\.count : 0;/u);
   assert.match(head, /scheme="\$\{active \? "primary" : "on-surface"\}"/u);
-  assert.match(head, /const title = active && words \? `\$\{field\.label\}: \$\{words\}` : "";/u);
+  assert.match(head, /return active && words \? `\$\{this\.field\(name\)\.label\}: \$\{words\}` : "";/u);
   // the window composition («Выбрано», footer) is not built here
   assert.doesNotMatch(head, /Выбрано:|Снять все/u);
 });
