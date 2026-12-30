@@ -318,3 +318,13 @@ test('the view gives the head the names, and the word is in both languages', () 
   assert.match(read('view/js/head.js'), /this\.names\?\.clear\(\);\n\s+this\.root\?\.remove/u);
   for (const [language, word] of [['ru', 'недоступно'], ['en', 'unavailable']]) assert.ok(read(`view/lang/${language}.json`).includes(`"head-unavailable": "${word}"`));
 });
+
+test('nothing chosen and no window open: no request at the load of a page', async () => {
+  const made = host();
+  const page = headOf({});
+  page.view.query.filters_chosen = ['client'];
+  assert.deepEqual(page.draw(), {text: 'Клиент', title: null});
+  page.head._suggestName();
+  await settle();
+  assert.equal(made.asked.length, 0);
+});
