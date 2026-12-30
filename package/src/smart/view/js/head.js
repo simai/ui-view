@@ -832,6 +832,8 @@ export class ListHead {
         }
         this._sayName();
         this.view._sayRefusedAgain?.();
+        // The head's own window of a field, where it is the one drawn.
+        if (this.open?.end) this._renderOpen();
     }
 
     // The search row of the open window, once the host has said whether it
@@ -2412,12 +2414,26 @@ export class ListHead {
         if (!field || !body) return;
         body.className = "sf-view-head-panel";
         body.setAttribute("data-kind", `value:${key}`);
-        const renderers = globalThis.SF?.fieldRenderers?.renderFilterField
-            ? globalThis.SF.fieldRenderers
-            : await globalThis.SF?.whenFieldRenderers?.().catch(() => null);
+        const open = this.open;
+        let renderers = globalThis.SF?.fieldRenderers;
+        if (!renderers?.renderFilterField) {
+            // Pressed before the field renderers are here: the window says so and
+            // fills when they come.
+            body.innerHTML = this._note(this.text("stateLoading"));
+            renderers = await globalThis.SF?.whenFieldRenderers?.().catch(() => null);
+        }
+        if (this.open !== open || open?.body !== body) return;
         const render = globalThis.SF?.render;
         const html = globalThis.SF?.html;
-        if (!renderers?.renderFilterField || !render || !html || this.open?.body !== body) return;
+        if (!renderers?.renderFilterField || !render || !html) {
+            body.innerHTML = this._note(this.text("stateLoadFailed"));
+            return;
+        }
+        // The body may hold another window's markup or the line above.
+        if (open.end?.parentNode !== body) {
+            open.end = globalThis.document.createComment("");
+            body.replaceChildren(open.end);
+        }
         const size = this.size;
         const host = {
             size,
@@ -2458,7 +2474,7 @@ export class ListHead {
             <div class="sf-view-head-foot">
                 <sf-button data-act="value-apply" size=${size} text=${this.text("headApply")}></sf-button>
                 <sf-button data-act="value-reset" size=${size} appearance="outline" scheme="on-surface" text=${this.text("headReset")}></sf-button>
-            </div>`, body);
+            </div>`, body, {renderBefore: open.end});
         this.view._nameControls?.(body, "head");
     }
 

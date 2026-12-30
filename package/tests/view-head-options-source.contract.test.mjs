@@ -328,3 +328,79 @@ test('nothing chosen and no window open: no request at the load of a page', asyn
   await settle();
   assert.equal(made.asked.length, 0);
 });
+
+// The head's own window, drawn where a field is pressed before the field
+// renderers are here. The body keeps what is written and what is drawn into it.
+function ownWindow({head, view}) {
+  const body = {className: '', attributes: {}, note: '', drawn: null, kids: [],
+    setAttribute(name, value) { this.attributes[name] = value; },
+    set innerHTML(text) { this.note = text; this.drawn = null; this.kids = []; },
+    replaceChildren(...kids) { this.note = ''; this.drawn = null; this.kids = kids; for (const kid of kids) kid.parentNode = this; }};
+  globalThis.document.createComment = () => ({parentNode: null});
+  globalThis.SF.html = (strings, ...values) => ({strings, values});
+  globalThis.SF.render = (template, into, options) => {
+    assert.equal(options?.renderBefore?.parentNode, into, 'drawn into a body with nothing left in it');
+    into.drawn = template;
+  };
+  view._nameControls = () => {};
+  const found = {};
+  const list = () => {
+    for (const name of Object.keys(found)) delete found[name];
+    const walk = (template) => { for (const [at, value] of (template?.values ?? []).entries()) {
+      const name = /([.@?]?[\w-]+)=["']?$/u.exec(template.strings[at])?.[1];
+      if (['.items', '.provider', '?searchable'].includes(name)) found[name] = value;
+      for (const one of Array.isArray(value) ? value : [value]) if (one?.strings) walk(one);
+    } };
+    walk(body.drawn);
+    return found;
+  };
+  return {body, list, open: () => head._show('value:client', {}, body)};
+}
+
+test('a field pressed before the field renderers come: the loading line, then the options by themselves', async () => {
+  const made = host({searchable: true, refuseSearch: false});
+  const own = globalThis.SF.fieldRenderers;
+  let come;
+  globalThis.SF.fieldRenderers = undefined;
+  globalThis.SF.whenFieldRenderers = () => new Promise((done) => { come = () => { globalThis.SF.fieldRenderers = own; done(own); }; });
+  try {
+    const page = headOf({client: {operator: 'in', values: ['42']}});
+    made.down = true; // the names were asked for and refused: the window asks again
+    const {body, list, open} = ownWindow(page);
+    open();
+    assert.match(body.note, /stateLoading/u, 'the window is not empty meanwhile');
+    come();
+    await settle();
+    assert.equal(body.note, '');
+    const provider = list()['.provider'];
+    assert.equal(typeof provider, 'function');
+    await assert.rejects(provider('', {cursor: null}), 'a refusal is the list\'s to say, with «Повторить»');
+    made.down = false;
+    const answer = await provider('', {cursor: null});
+    assert.deepEqual([answer.items[0].label, answer.items.length], ['Ромашка', 50]);
+    await settle();
+    assert.equal(list()['.provider'], provider, 'the list is not asked anew when it is drawn again');
+    assert.deepEqual([list()['.items'].map((one) => one.label), list()['?searchable']], [['Ромашка'], true], 'the name and the search row come with the answer');
+  } finally {
+    globalThis.SF.fieldRenderers = own;
+  }
+});
+
+test('the field renderers that do not come are told of, and the next press asks again', async () => {
+  host();
+  const own = globalThis.SF.fieldRenderers;
+  globalThis.SF.fieldRenderers = undefined;
+  globalThis.SF.whenFieldRenderers = () => Promise.reject(new Error('404'));
+  try {
+    const {body, list, open} = ownWindow(headOf({}));
+    open();
+    await settle();
+    assert.match(body.note, /stateLoadFailed/u);
+    globalThis.SF.whenFieldRenderers = () => { globalThis.SF.fieldRenderers = own; return Promise.resolve(own); };
+    open();
+    await settle();
+    assert.equal(typeof list()['.provider'], 'function');
+  } finally {
+    globalThis.SF.fieldRenderers = own;
+  }
+});
