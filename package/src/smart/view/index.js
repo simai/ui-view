@@ -2048,6 +2048,11 @@ class SfDataView extends DataViewElement {
         this._readPrintedPageSize();
         this._readBulkActionsAttribute();
         super.connectedCallback();
+        // The page's words come in files of their own, after the first draw.
+        this._languageOff ??= globalThis.SF?.language?.onChange?.(() => {
+            this._head?.wordsChanged?.();
+            this._sayRefusedAgain();
+        });
         // Alt+Down / Alt+Up from the list while a record card is open beside it
         // (C305 (4), VR2-3): the card steps to the next or the previous record
         // as it does with the focus inside it, and the list's place follows.
@@ -2857,6 +2862,8 @@ class SfDataView extends DataViewElement {
     }
 
     disconnectedCallback() {
+        this._languageOff?.();
+        this._languageOff = null;
         this._footerWidth?.disconnect();
         this._footerWidth = null;
         this.epoch += 1;
@@ -3430,23 +3437,45 @@ class SfDataView extends DataViewElement {
         const refused = (Array.isArray(echo?.filters_rejected) ? echo.filters_rejected : []).map(String)
             .filter((key, at, all) => all.indexOf(key) === at && conditionActive(chosen[key]));
         if (!refused.length) return "";
-        const named = refused.map((key) => {
-            const label = this._head?.field?.(key)?.label ?? (this.columns ?? []).find((one) => one?.key === key)?.label ?? key;
-            const words = this._head?._summary?.(key, chosen[key])?.words;
-            return `«${words ? `${label}: ${words}` : label}»`;
-        });
+        const own = this._queryApplied;
+        // Said again when the renderers or the language come (_sayRefusedAgain).
+        this._refusedWords = () => {
+            const named = refused.map((key) => {
+                const field = this._head?.field?.(key);
+                const label = field?.label ?? (this.columns ?? []).find((one) => one?.key === key)?.label ?? key;
+                const words = field ? this._head._conditionWords(field, chosen[key]) : "";
+                return `«${words ? `${label}: ${words}` : label}»`;
+            });
+            return own || pageWord(DATA_VIEW_TEXT, named.length > 1 ? "noticeFiltersLeftOut" : "noticeFilterLeftOut", this, {vars: {filters: named.join(", ")}});
+        };
         const filters = {...this.query.filters};
         for (const key of refused) delete filters[key];
         this.query = {...this.query, filters};
         for (const key of refused) delete this._historyQuery?.filters?.[key];
         this.table?._dropFilterValues?.(refused);
-        return this._queryApplied || pageWord(DATA_VIEW_TEXT, named.length > 1 ? "noticeFiltersLeftOut" : "noticeFilterLeftOut", this, {vars: {filters: named.join(", ")}});
+        return this._refusedWords();
     }
 
     _tellRefused(text) {
         this._refusedSaid = text;
         if (!text) return;
+        this._refusedAt = Date.now();
         this._setState(this._dataState, text);
+        this.notify(text, {kind: "warning"});
+    }
+
+    // The same sentence once its words are here: a list opened by a reload is
+    // answered before the renderers and the page's language have come. The
+    // notice only while it is still up (notify: 7 s).
+    _sayRefusedAgain() {
+        const status = this.shadowRoot?.querySelector('[part="status"]');
+        if (!this._refusedSaid || !this.isConnected || status?.textContent !== this._refusedSaid) return;
+        const text = this._refusedWords();
+        if (text === this._refusedSaid) return;
+        this._refusedSaid = text;
+        status.textContent = text;
+        if (Date.now() - this._refusedAt >= 7000) return;
+        this.notify("");
         this.notify(text, {kind: "warning"});
     }
 

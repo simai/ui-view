@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {realRenderers} from './fixtures/real-renderers.mjs';
+
+// Larena on View 1.29.1, 2026-12-30: the name offered for a filter said «period
+// this-week», and nothing for «Не задано»; after a reload the tooltip of a
+// field's button stayed English («this week», «no or not set»), since the page's
+// language comes in a file of its own after the first draw. The words are the
+// Framework's own module and its own Russian file, which arrives as a page gets it.
+const notes = [];
+globalThis.SF = {notify: ({title}) => { const note = {title, open: true}; notes.push(note); return {close() { note.open = false; }}; }};
+globalThis.history = {state: null, replaceState(state) { this.state = JSON.parse(JSON.stringify(state)); }};
+globalThis.document = {documentElement: {lang: 'ru', getAttribute: () => 'ru'}, querySelectorAll: () => []};
+const renderers = await realRenderers();
+const {DataView, ListHead, connect, tick} = await import('./fixtures/view-harness.mjs');
+const ru = JSON.parse(readFileSync(new URL('../src/smart/field-renderers/lang/ru.json', import.meta.url), 'utf8')).runtime;
+const language = globalThis.SF.language;
+const comes = () => language.registerPack({schema: 'simai.language-pack', schema_version: 1, lang: 'ru', words: {'sf-field-renderers': ru}});
+
+const FIELDS = [{key: 'due', label: 'Срок', type: 'date'}, {key: 'paid', label: 'Оплачен', type: 'boolean'},
+  {key: 'kind', label: 'Вид', type: 'choice', filter: {options: [{value: 'a', label: 'Акт'}, {value: 'b', label: 'Договор'}]}},
+  {key: 'note', label: 'Заметка', type: 'text'}];
+const week = {operator: 'period', value: 'this-week'};
+const noOrNone = {operator: 'in', values: [false, null]};
+
+// A head over a box that keeps what was written into it.
+function headOf(filters) {
+  const box = {hidden: false, innerHTML: '', toggleAttribute() {}, querySelectorAll: () => [], querySelector: () => null, addEventListener() {}};
+  const view = {query: {filters, filters_chosen: Object.keys(filters)}, savedViews: [], savedFilters: [], instanceId: 'v', getAttribute: () => null, renders: () => true};
+  const head = new ListHead(view, {text: (key) => key, raise() {}});
+  Object.assign(head, {description: {fields: FIELDS}, mode: 'desktop'});
+  Object.defineProperty(head, 'root', {value: {isConnected: true, querySelector: (selector) => (selector === '[data-fields]' ? box : null), querySelectorAll: () => []}});
+  return {head, view, box, titles: () => [...box.innerHTML.matchAll(/data-field="(\w+)"[^>]*? title="([^"]*)"/gu)].map(([, key, title]) => [key, title])};
+}
+const drawn = (made) => { made.head._renderFields(); return made.titles(); };
+
+test('the tooltip is said again when the language comes; its place in the page is asked', () => {
+  language.forget();
+  const made = headOf({due: week, paid: noOrNone});
+  assert.deepEqual(drawn(made), [['due', 'Срок: this week'], ['paid', 'Оплачен: no or not set']]);
+  comes();
+  assert.deepEqual(drawn(made), [['due', 'Срок: на этой неделе'], ['paid', 'Оплачен: нет или не задано']]);
+  const was = made.box.innerHTML;
+  made.box.innerHTML = 'kept';
+  drawn(made);
+  assert.equal(made.box.innerHTML, 'kept', 'the same words are not drawn twice');
+  // A list in an English part of a Russian page.
+  made.view.closest = () => ({getAttribute: () => 'en'});
+  assert.deepEqual(drawn(made), [['due', 'Срок: this week'], ['paid', 'Оплачен: no or not set']]);
+  assert.notEqual(made.box.innerHTML, was);
+});
+
+test('the name offered for a filter says every condition', () => {
+  language.forget(); comes();
+  for (const [key, entry, name] of [['due', week, 'Срок: на этой неделе'], ['due', {operator: 'week', value: null}, 'Срок: на этой неделе'],
+    ['due', {operator: 'empty'}, 'Срок: пусто'], ['paid', {operator: 'in', values: [null]}, 'Оплачен: не задано'],
+    ['paid', noOrNone, 'Оплачен: нет или не задано'], ['paid', {operator: 'in', values: [true]}, 'Оплачен: да'],
+    ['paid', {operator: 'eq', value: true}, 'Оплачен: да'], ['paid', {operator: 'eq', value: false}, 'Оплачен: нет'],
+    ['kind', {operator: 'in', values: ['a', 'b']}, 'Вид: Акт, Договор']]) {
+    assert.equal(headOf({[key]: entry}).head._suggestName(), name, JSON.stringify(entry));
+  }
+  for (const entry of [{operator: 'empty'}, {operator: 'not_contains', value: 'x'}, {operator: 'not_in', values: ['a']}]) {
+    const key = entry.values ? 'kind' : 'note';
+    const {head} = headOf({[key]: entry});
+    assert.equal(head._suggestName(), `${head.field(key).label}: ${renderers.filterWindow.summary(head.field(key), entry).words}`);
+    assert.doesNotMatch(head._suggestName(), /not_|empty|: $/u);
+  }
+});
+
+test('before the renderers a condition is not said by its name in the query, nor as a gap', () => {
+  const held = globalThis.SF.fieldRenderers;
+  globalThis.SF.fieldRenderers = undefined;
+  try {
+    const {head} = headOf({due: week, paid: {operator: 'in', values: [null]}, kind: {operator: 'in', values: ['a']}});
+    assert.equal(head._suggestName(), 'Срок, Оплачен, Вид: Акт');
+  } finally { globalThis.SF.fieldRenderers = held; }
+});
+
+test('the name in an open window follows the language until the person writes their own', () => {
+  language.forget();
+  const {head} = headOf({due: week});
+  const input = {value: head._suggestName(), setAttribute() {}, getAttribute: () => null};
+  Object.assign(head, {open: {kind: 'save', body: {querySelector: () => input}}, render() {}});
+  assert.equal(input.value, 'Срок: this week');
+  comes();
+  head.wordsChanged();
+  assert.equal(input.value, 'Срок: на этой неделе');
+  input.value = 'Моё';
+  head.wordsChanged();
+  assert.equal(input.value, 'Моё');
+});
+
+test('a condition not applied, said before the renderers and the language came, is said again', async () => {
+  language.forget();
+  notes.length = 0;
+  const held = globalThis.SF.fieldRenderers;
+  globalThis.SF.fieldRenderers = undefined;
+  let load;
+  globalThis.SF.whenFieldRenderers = () => new Promise((done) => { load = done; });
+  const view = new DataView();
+  view.setAttribute('collection', 'orders');
+  view.setAttribute('head', 'list');
+  const {head} = headOf({});
+  Object.assign(head, {view, attach() {}, detach() {}, describe() {}, render() { head._renderFields(); }});
+  Object.defineProperty(view, '_head', {get: () => head, set() {}});
+  view.query.filters = {due: week};
+  view.query.filters_chosen = ['due'];
+  view.hostPort = {version: '1.19.0', capabilities: ['saved-filters'], raise: async (_intent, payload) => ({answer: 'applied', sequence: payload.sequence,
+    data: {columns: FIELDS, records: [{id: '1'}], total: 1, echo: {filters: payload.query.filters, filters_chosen: ['due'], filters_rejected: ['due'], saved_filter: null, page: 1, per_page: 20}}})};
+  connect(view);
+  for (let turn = 0; turn < 3; turn += 1) await tick();
+  const status = view.shadowRoot.status;
+  const said = () => [status.textContent, notes.filter((note) => note.open && note.title).map((note) => note.title)];
+  const sentence = status.textContent;
+  assert.doesNotMatch(sentence, /period|this-week/u);
+  try {
+    globalThis.SF.fieldRenderers = held;
+    load(held);
+    await tick();
+    assert.match(status.textContent, /«Срок: this week»/u, 'the renderers are here, the language is not');
+    comes();
+    assert.match(status.textContent, /«Срок: на этой неделе»/u);
+    assert.deepEqual(said()[1], [status.textContent], 'one notice, with the same words');
+    // Off the page it listens no more.
+    view.isConnected = false;
+    view.disconnectedCallback();
+    assert.equal(view._languageOff, null);
+  } finally { globalThis.SF.fieldRenderers = held; delete globalThis.SF.whenFieldRenderers; }
+});

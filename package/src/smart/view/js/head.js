@@ -784,23 +784,27 @@ export class ListHead {
             ? {...field, filter: {...(field.filter ?? {}), options: this._options(field)}} : field;
     }
 
+    // The window's summary of a condition, in the language of the view's place;
+    // null where the pair has none.
+    _windowSummary(field, entry) {
+        const api = field ? this.filterWindow : null;
+        try {
+            const answer = api?.summary(this._windowField(field), entry ?? {}, this.view);
+            if (!answer || typeof answer !== "object") return null;
+            const count = Number.isSafeInteger(answer.count) && answer.count > 0 ? answer.count : 0;
+            return {active: answer.active === true, count, words: String(answer.words ?? "")};
+        } catch {
+            return null; // the summary is the pair's; the head's own words follow
+        }
+    }
+
     // What a filter field button shows (C300, C310): the window's summary where
     // the pair has it -- colour while active, the number only above 0, the
     // words in the tooltip -- else the head's own count and words.
     _summary(key, entry) {
         const field = this.field(key);
-        const api = this.filterWindow;
-        if (api && field) {
-            try {
-                const answer = api.summary(this._windowField(field), entry ?? {});
-                if (answer && typeof answer === "object") {
-                    const count = Number.isSafeInteger(answer.count) && answer.count > 0 ? answer.count : 0;
-                    return {active: answer.active === true, count, words: String(answer.words ?? "")};
-                }
-            } catch {
-                // the summary is the pair's; the head's own words follow
-            }
-        }
+        const own = this._windowSummary(field, entry);
+        if (own) return own;
         const count = conditionCount(entry);
         return {active: count > 0, count, words: count ? this._conditionWords(field, entry) : ""};
     }
@@ -1516,10 +1520,15 @@ export class ListHead {
         if (!api && !this._renderersAsked && typeof globalThis.SF?.whenFieldRenderers === "function") {
             this._renderersAsked = true;
             Promise.resolve(globalThis.SF.whenFieldRenderers()).then(() => {
-                if (this.filterWindow && this.root?.isConnected) this._renderFields();
+                if (!this.filterWindow) return;
+                if (this.root?.isConnected) this._renderFields();
+                this.view._sayRefusedAgain?.();
             }).catch(() => {});
         }
-        const key = JSON.stringify([Boolean(api), this.chosen, this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.savable(open), this.mode, this.clearable, this.text("headClear")]);
+        // The words are in it: they change with the language, which comes in a
+        // file of its own after the first draw («this week», «на этой неделе»).
+        const said = new Map(this.chosen.map((name) => [name, this._summary(name, this.filters[name])]));
+        const key = JSON.stringify([Boolean(api), this.chosen, [...said], this.chosen.map((name) => this.filters[name] ?? null), filterName, this.changed, this.savable(open), this.mode, this.clearable, this.text("headClear")]);
         if (key === this._fieldsKey) return;
         // A field's window that is open stays open: it is redrawn when it closes.
         if (this.open?.kind?.startsWith("value:") && !phone) {
@@ -1535,7 +1544,7 @@ export class ListHead {
         }
         for (const name of this.chosen) {
             const field = this.field(name);
-            const {active, count, words} = this._summary(name, this.filters[name]);
+            const {active, count, words} = said.get(name);
             const look = `appearance="tonal" scheme="${active ? "primary" : "on-surface"}"`;
             const title = active && words ? `${field.label}: ${words}` : "";
             // With the Framework's window the button opens it itself (on the
@@ -1561,7 +1570,10 @@ export class ListHead {
     }
 
     // The condition in words (C293, C294, C300): the Framework's own chip words
-    // where the pair has them, else the values' labels or the operator and value.
+    // where the pair has them, a list's labels, else what the button's tooltip
+    // says («нет или не задано»). Before the renderers are here the operator and
+    // the value; a condition nobody has a word for is not said by its name in
+    // the query («period this-week»), nor as a gap.
     _conditionWords(field, entry) {
         const own = globalThis.SF?.fieldRenderers?.dateFilter?.chipText;
         if (typeof own === "function" && DATE_TYPES.has(fieldType(field))) {
@@ -1574,11 +1586,19 @@ export class ListHead {
             }
         }
         const options = this._options(field);
+        const listed = Array.isArray(entry?.values) && !entry.values.some((value) => value === null || typeof value === "boolean");
+        if (!listed || !["in", "any", "eq", undefined].includes(entry.operator)) {
+            const words = this._windowSummary(field, entry)?.words;
+            if (words) return words;
+        }
         if (Array.isArray(entry?.values)) {
+            if (!listed || String(entry.operator).startsWith("not")) return "";
             return entry.values.map((value) => options.find((option) => String(option.value) === String(value))?.label ?? value).join(", ");
         }
         const value = Array.isArray(entry?.value) ? entry.value.filter((item) => item !== "").join(" – ") : entry?.value === true ? "" : String(entry?.value ?? "");
+        if (typeof entry?.value === "boolean" && entry.operator === "eq") return "";
         const operator = entry?.operator && entry.operator !== "eq" ? this._operator(entry.operator, field) : "";
+        if (operator && operator === entry.operator) return "";
         return [operator, value].filter(Boolean).join(" ");
     }
 
@@ -3054,14 +3074,26 @@ export class ListHead {
         this._query({filters, filters_chosen: fields, ...place});
     }
 
+    // The words changed (a language came): everything said again, and the name
+    // offered in the window where the person has not written their own.
+    wordsChanged() {
+        this.render();
+        const input = this.open?.kind === "save" ? this.open.body?.querySelector?.("[data-name]") : null;
+        if (!input || (input.value ?? input.getAttribute("value")) !== this._suggested) return;
+        const name = this._suggestName();
+        input.setAttribute("value", name);
+        if (input.value !== name) input.value = name;
+    }
+
     // C440 (VL-119): the name a new set is offered -- its conditions in
     // words («Срочность: Срочно, Состояние: Новый»).
     _suggestName() {
-        return this.chosen.filter((key) => this._active(key, this.filters[key])).map((key) => {
+        this._suggested = this.chosen.filter((key) => this._active(key, this.filters[key])).map((key) => {
             const field = this.field(key);
             const words = this._conditionWords(field, this.filters[key]);
             return words ? `${field?.label ?? key}: ${words}` : String(field?.label ?? key);
         }).join(", ");
+        return this._suggested;
     }
 
     _showUndo(kept) {

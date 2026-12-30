@@ -2586,7 +2586,8 @@
           "A condition the host names in echo.filters_rejected leaves the query and is named to the person: its field is not in colour, and it is not saved with the filter.",
           "Today, this week and this month go as today, week and month, and «yes» or «no» as eq, to a host whose filter.operators of the field name only those. A former condition of an answer, a saved filter or the history entry is read as the present one.",
           "«Not set» is saved with a filter.",
-          "Words notice-filter-left-out and notice-filters-left-out (en, ru) name it, or the message of the host's answer."
+          "Words notice-filter-left-out and notice-filters-left-out (en, ru) name it, or the message of the host's answer.",
+          "A condition is said in the page's language wherever it is said: the tooltip of a field's button, the name offered for a filter and the sentence on a condition left out are said again when the renderers or the language file come; «not set», «yes» and «no» have words in the name, and a condition is not said by its name in the query."
         ]
       }
     ]
@@ -2597,7 +2598,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "fe38dbac0106985cb6cbdaefa37dca17a0b8197c0243b8817a8898fa5d9f7867"
+        "sha256": "dde58a7e626588550e073483d165d90a72f4dc47bc9cab37fbde4bab0e4af31e"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
