@@ -155,3 +155,20 @@ test('the button opens after the last render of the head: its own render gives t
     assert.equal(watching.size, 0, 'the head taken off');
   } finally { delete globalThis.MutationObserver; }
 });
+
+// «Сбросить» of the empty state goes with it, as a press on the filter does.
+test('the empty state’s reset: the filter’s button once the read has ended, or the search of a head with no filter', () => {
+  const one = stand(); one.head.waitReset(); one.head.view.changeQuery(); one.head._layListLeft();
+  assert.equal(one.page.activeElement, one.body, 'not while the list is read');
+  one.end('empty');
+  assert.equal(one.page.activeElement, 'filter');
+  const bare = stand(); bare.head.description = {fields: []}; Object.defineProperty(bare.head, 'filterShown', {value: false});
+  const asked = []; const search = {getClientRects: () => [1], matches: (selector) => selector.includes('input'), focus() { bare.page.activeElement = 'search'; }};
+  bare.head.root.querySelector = (selector) => { asked.push(selector); return selector.includes('.sf-view-head-search') ? search : null; };
+  bare.head.waitReset(); bare.head.view.changeQuery(); bare.end();
+  assert.equal(bare.page.activeElement, 'search', String(asked));
+});
+test('the empty state’s reset: a person who went on is left alone', async () => {
+  const one = stand(); one.head.waitReset(); one.head.view.changeQuery(); one.page.activeElement = 'elsewhere'; one.end(); await wait(80);
+  assert.equal(one.page.activeElement, 'elsewhere');
+});

@@ -516,7 +516,7 @@ class SfTable extends TableElement {
             const id = event.detail?.id;
             if (id === "retry") { event.stopPropagation(); this.requestRetry(); }
             else if (id === "create") { event.stopPropagation(); this._createFirst(); }
-            else if (id === "reset-query") { event.stopPropagation(); this.resetQuery(this._emptyContext?.reset ?? "both"); }
+            else if (id === "reset-query") { event.stopPropagation(); this._resetByPress(event); }
         });
         // After the row's, the head's and an open field's own keys.
         this.addEventListener("keydown", (event) => this._onEscape(event));
@@ -9661,6 +9661,22 @@ class SfTable extends TableElement {
             else this.emitTableEvent("search-change", {search: ""});
         }
         return this;
+    }
+
+    // The reset of the empty state, pressed: the button goes with the state it stands
+    // in. A focus that stood on it is handed on before it goes, to «Фильтр» of the
+    // table's own toolbar, or to its search where no filter is offered. A list with a
+    // head has no such toolbar: there the head gives it back (sf-view).
+    _resetByPress(event) {
+        const page = globalThis.document;
+        const held = page?.activeElement;
+        const holds = Boolean(held && event?.target?.contains?.(held));
+        this.resetQuery(this._emptyContext?.reset ?? "both");
+        const now = page?.activeElement;
+        if (!holds || (now && now !== held && now !== page.body)) return;
+        const bar = this.querySelector(":scope > .sf-table > .sf-table-toolbar");
+        (bar?.querySelector(".sf-table-list-filter button, .sf-table-toolbar-start > div:first-child > sf-button button")
+            ?? bar?.querySelector(".sf-search-input input, input[name=\"sf_table_search\"]"))?.focus({preventScroll: true});
     }
 
     // The brick for a table without rows: its reason, its words and its one

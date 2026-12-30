@@ -2143,6 +2143,12 @@ class SfDataView extends DataViewElement {
         ];
         for (const name of events) this.shadowRoot.addEventListener(name, this._bound);
         for (const name of events) this.addEventListener(name, this._bound);
+        // The reset of an empty table or of empty cards goes with the press: heard before
+        // they take it, while the focus still stands on it.
+        this._onEmptyReset ??= (event) => {
+            if (["reset", "reset-query"].includes(event.detail?.id) && event.target?.contains?.(globalThis.document?.activeElement)) this._head?.waitReset?.();
+        };
+        this.addEventListener("sf-empty-state-action", this._onEmptyReset, true);
         this._readDeclaredPort();
         // The list's state kept in this history entry (Back, Forward, a
         // reload of the entry): it wins over the printed defaults and the

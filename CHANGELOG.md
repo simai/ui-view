@@ -118,6 +118,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.
+- `sf-view`, `sf-view-table` (numbers with the round): «Сбросить» of an empty list goes with the state it stands in, and the
+  focus on it fell to the page. It goes to «Фильтр», under the list's head once the list is read, or to the search where
+  there is no filter. A focus the person moved meanwhile is left alone.
 - `sf-view-properties` (number with the round): a date field that was empty and held a refused text, hidden by a date typed
   beside it (`when.visible`), keeps no empty entry: with that date taken back it shows the date the host wrote, and the next
   save does not empty it.

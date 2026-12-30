@@ -1803,6 +1803,11 @@ export class ListHead {
         this._query(patch);
     }
 
+    // The reset of the empty state, pressed with the focus on it: the same.
+    waitReset() {
+        this._waitFocus({key: "", tries: 20});
+    }
+
     _returnFocus() {
         const back = this._focusBack;
         const page = globalThis.document;
@@ -1818,9 +1823,10 @@ export class ListHead {
         if (back.shut && !lost()) { this._waitFocus(null); return; }
         if (!this.open && lost()) {
             const field = back.key && [...this.root?.querySelectorAll?.("[data-fields] [data-field]") ?? []].find((node) => node.getAttribute("data-field") === back.key);
-            const node = field || this.root?.querySelector?.(".sf-view-head-filter, .sf-view-head-filter-icon");
+            // A head that offers no filter has the search.
+            const node = field || this.root?.querySelector?.(this.filterShown ? ".sf-view-head-filter, .sf-view-head-filter-icon" : ".sf-view-head-search:not([hidden]) input");
             // A drawn sf-button carries its data attributes on the button inside.
-            const button = node?.matches?.("button") ? node : node?.querySelector?.("button");
+            const button = node?.matches?.("button, input") ? node : node?.querySelector?.("button");
             if (button?.getClientRects().length) {
                 button.focus({preventScroll: true});
                 back.shut = lost();
