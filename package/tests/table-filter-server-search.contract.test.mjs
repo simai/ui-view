@@ -76,7 +76,11 @@ test('a refusal is said in place of the rows, and asked again', async (t) => {
   await made.type('клён');
   assert.equal(made.asked.length, 2);
   made.down = false;
-  await made.table.loadEndpointFilterPage(FIELD, null, 'клён');
+  made.hold = true;
+  const again = made.table.loadEndpointFilterPage(FIELD, null, 'клён');
+  assert.deepEqual([made.page().status, made.rows()], ['loading', []], 'the rows before do not come back meanwhile');
+  made.waits.shift()();
+  await again;
   assert.deepEqual([made.page().status, made.rows()], ['ready', ['Клён']]);
 });
 

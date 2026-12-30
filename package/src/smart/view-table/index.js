@@ -5266,7 +5266,7 @@ class SfTable extends TableElement {
         let page = this._filterOptionPages.get(field.key);
         if (!page || page.url !== address) {
             page?.controller?.abort();
-            page = {url: address, items: [], selected: [], nextCursor: null, status: 'idle', sequence: 0, searchable: false, search: '', wanted: ''};
+            page = {url: address, items: [], selected: [], nextCursor: null, status: 'idle', sequence: 0, searchable: false, search: '', wanted: '', refused: false};
             this._filterOptionPages.set(field.key, page);
             queueMicrotask(() => {
                 if (this.isConnected && this._filterOptionPages.get(field.key) === page) {
@@ -5298,12 +5298,15 @@ class SfTable extends TableElement {
             page.nextCursor = answer.nextCursor;
             page.searchable = answer.searchable;
             page.search = asked;
+            page.refused = false;
             page.status = 'ready';
             this.requestComponentUpdate('filter-options');
             return true;
         } catch (error) {
             if (page.sequence !== sequence || error?.name === 'AbortError') return false;
             page.status = 'error';
+            // What was found for another word does not stand under this refusal, nor while it is asked again.
+            if (page.search !== asked) page.refused = true;
             this.requestComponentUpdate('filter-options');
             return false;
         }
@@ -5396,7 +5399,7 @@ class SfTable extends TableElement {
         if (page?.searchable) {
             // The window opened again has no word: the list is asked for whole.
             if (page.wanted !== search.trim()) this._searchFilterOptions(field, page, search.trim(), 0);
-            if (page.search !== search.trim() && page.status === 'error') return [];
+            if (page.refused) return [];
             return page.search ? page.items : options;
         }
 
