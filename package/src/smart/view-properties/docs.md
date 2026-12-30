@@ -263,6 +263,10 @@ raises the same `group.save` or `record.save` again with `confirm` set to the
 digest; going back sends nothing and keeps every entry. A host whose digest no
 longer matches what the save would do asks again, and the new summary is shown:
 a person confirms what will actually happen. A create is never confirmed.
+The question is about the save it was asked over. Where the page turns the card to
+something else meanwhile (`mode="create"`, the edit of the whole record), it is not
+asked and nothing is sent; what was typed stays, and back in that edit the question
+stands again.
 
 ## A save on its way (since 1.42.0)
 

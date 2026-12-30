@@ -1712,6 +1712,25 @@ class SfPropertyView extends PropertyViewElement {
         return this.mode === "create" || ((this.mode === "edit" || this.editAll) && this.mayEdit);
     }
 
+    // Which save a press makes now: the create, the whole record or one group, and of
+    // which record.
+    _saveKind() {
+        const create = this._pressedAs ? this._pressedAs === "create" : this.mode === "create";
+        const at = this.openAll ? null : this.editing ?? this.quick;
+        return JSON.stringify([create ? "create" : at ? [at.section, at.group] : "save", this.recordId || null]);
+    }
+
+    // The host's question is about the save it was asked over. Where the page turned the
+    // card to something else, it is not asked and confirms nothing; back there it stands.
+    get confirmation() {
+        const asked = this._confirmation;
+        return asked && asked.of === this._saveKind() ? asked : null;
+    }
+
+    set confirmation(asked) {
+        this._confirmation = asked;
+    }
+
     // C305 (1): group | group+quick | none; group+quick by default wherever
     // the record may be edited, the same short fields the table edits at the
     // cell (C296).
@@ -5497,6 +5516,7 @@ class SfPropertyView extends PropertyViewElement {
             ...(confirm ? {confirm} : {}),
         };
         this.confirmation = null;
+        this._savedAs = this._saveKind();
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey("group.save", request);
         const sent = new Map(this.changed);
@@ -5607,6 +5627,7 @@ class SfPropertyView extends PropertyViewElement {
                 ...(confirm ? {confirm} : {}),
             };
         this.confirmation = null;
+        this._savedAs = this._saveKind();
         const epoch = ++this.epoch;
         const {payload, clientKey} = this._withClientKey(intent, request);
         const sent = new Map(this.changed);
@@ -5767,13 +5788,14 @@ class SfPropertyView extends PropertyViewElement {
             || !confirm || typeof confirm.digest !== "string" || !confirm.digest) return false;
         this.conflict = null;
         this.confirmation = {
+            of: this._savedAs,
             text: String(confirm.summary || answer.message || ""),
             digest: confirm.digest,
             // A host that asks the reason only at confirmation (port 1.23.0
             // confirm.reason): the field opens above the question.
             reason: confirm.reason && typeof confirm.reason === "object" && confirm.reason.offered === true ? {...confirm.reason} : null,
         };
-        if (this.confirmation.reason) {
+        if (this.confirmation?.reason) {
             this.reasonOpen = true;
             this._formWithReason();
         }
