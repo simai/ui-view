@@ -435,6 +435,9 @@ class SfDataView extends DataViewElement {
         // The view whose contents are on screen ("" none named and no list of
         // views known), and the one asked for that is not (_noteViewAsked).
         this._givenView = undefined;
+        // How many times another view was asked for, and the views a save beside is on its way from.
+        this._viewTurn = 0;
+        this._besideAsked = new Set();
         this._awaitedView = null;
         this._awaitedOpening = false;
         // The view on screen as the table's own picker is told it, the name the
@@ -3652,6 +3655,7 @@ class SfDataView extends DataViewElement {
     // is, false when the view is asked for by the query alone.
     _noteViewAsked(intent, payload) {
         if (intent === "view.open") {
+            this._viewTurn += 1;
             this._awaitedView = String(payload?.key ?? "");
             this._awaitedOpening = true;
             return;
@@ -3660,6 +3664,7 @@ class SfDataView extends DataViewElement {
         const key = viewId(payload.query);
         const first = String(this.savedViews?.[0]?.key ?? "");
         if (key === "" || key === this._givenView || key === this._awaitedView || (this._givenView === "" && key === first)) return;
+        this._viewTurn += 1;
         this._awaitedView = key;
         this._awaitedOpening = false;
     }
@@ -3824,8 +3829,9 @@ class SfDataView extends DataViewElement {
         return asked;
     }
 
-    // Answers whether the views came; null, there was no answer to take.
-    async _readLists() {
+    // Answers whether the views came; null, there was no answer to take. always:
+    // also when the list was asked for something else meanwhile.
+    async _readLists(always = false) {
         const {epoch, sequence} = this;
         let data = null;
         try {
@@ -3833,7 +3839,7 @@ class SfDataView extends DataViewElement {
         } catch {
             // The next conflict asks again.
         }
-        if (!this.isConnected || epoch !== this.epoch || sequence !== this.sequence || !data) return null;
+        if (!this.isConnected || epoch !== this.epoch || (!always && sequence !== this.sequence) || !data) return null;
         const views = Array.isArray(data?.saved_views);
         if (views) this._takeSavedViews(data.saved_views);
         if (!Array.isArray(data?.saved_filters)) return views;
@@ -3939,7 +3945,7 @@ class SfDataView extends DataViewElement {
         this._writeHistory();
     }
 
-    async _raise(intent, payload, {query = false, quiet = false, words = null} = {}) {
+    async _raise(intent, payload, {query = false, quiet = false, words = null, reads = true} = {}) {
         // A column change still waiting for the save before it belongs to the
         // view being left: it goes first, while that view is the open one.
         // The list is loading meanwhile: the head names the view asked for, and
@@ -4058,7 +4064,7 @@ class SfDataView extends DataViewElement {
                     apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
                 });
                 if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
-                return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)}, {words});
+                return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)}, {words, reads});
             }
             // A saved filter written over a revision the host has moved on
             // (desk note N4 of simai.dataview-port 1.18.0): the conflict
@@ -4105,7 +4111,7 @@ class SfDataView extends DataViewElement {
                 // Column settings — order, width, visibility, pinning — used to
                 // fall into this branch and re-query the whole page, so moving a
                 // column reloaded the view and flashed a loader at the person.
-                if (!query && !answer.data && !NO_REFRESH_AFTER.has(intent)) this.refresh("after-write");
+                if (!query && reads && !answer.data && !NO_REFRESH_AFTER.has(intent)) this.refresh("after-write");
                 // What the write changed for the rest of the page goes out on
                 // the page host's outputs (simai.interface-fragment, effects);
                 // the page's routes take it to whoever listens.
@@ -5175,7 +5181,10 @@ class SfDataView extends DataViewElement {
         if (was === undefined || was === key) return;
         const [before, now] = [JSON.parse(was), JSON.parse(key)];
         for (const at of byHost ? [2, 3] : [3]) if (!before[at] || !now[at]) before[at] = now[at] = "";
-        if (JSON.stringify(before) !== JSON.stringify(now)) return;
+        if (JSON.stringify(before) === JSON.stringify(now)) this._renameChoice(was, key);
+    }
+
+    _renameChoice(was, key) {
         for (const kept of [this._allOf, this._allLeft, this._acted, ...Object.values(this._allMarkedOf ?? {}), ...Object.values(this._marksOf ?? {})]) if (kept?.key === was) kept.key = key;
         if (this._totalOf === was) this._totalOf = key;
         if (this._listOf === was) this._listOf = key;
@@ -6173,7 +6182,7 @@ class SfDataView extends DataViewElement {
         }
     }
 
-    saveView({key, label, level = "personal", revision, roles, layout, settings} = {}, {words = null, from = null} = {}) {
+    saveView({key, label, level = "personal", revision, roles, layout, settings} = {}, {words = null, from = null, opens = false, opened = null} = {}) {
         if (!key || !label) throw new TypeError("Saved view needs key and label");
         if (!["personal", "shared"].includes(level)) throw new TypeError("Only personal and shared views can be written");
         // Shared views came with port 1.1.0 and stay in every later edition: the
@@ -6198,7 +6207,9 @@ class SfDataView extends DataViewElement {
             layout = held?.layout ?? {};
         }
         for (const key of ["filters", "filters_chosen", "saved_filter", "search", "page"]) delete how[key];
-        const writing = this._raise(level === "shared" ? "view.save_shared" : "view.save", {
+        // Under another view than the open one: not with the name of the open one in it.
+        if (opens && how.view) how.view = {...how.view, id: key};
+        const sent = {
             key, label, revision, query: how,
             roles: copy(roles ?? held?.roles ?? {}),
             layout: copy(layout ?? {...(held?.layout && typeof held.layout === "object" ? held.layout : {}), columns: this.columns}),
@@ -6206,8 +6217,12 @@ class SfDataView extends DataViewElement {
             settings: copy(settings ?? {...(this.columnSettings ?? {}),
                 ...(this.table?.hasLayoutSwitch && this.table.chosenLayout ? {layout: this.table.chosenLayout} : {})}),
             ...(level === "shared" ? {target: "shared"} : {}),
-        }, {words});
-        return from ? writing.then((answer) => { this._noteBeside(String(from.key), {query: how, settings}, answer); return answer; }) : writing;
+        };
+        const writing = this._raise(level === "shared" ? "view.save_shared" : "view.save", sent, {words, reads: !opens});
+        if (!opens) return writing;
+        const asked = from ? String(from.key) : null;
+        if (asked !== null) this._besideAsked.add(asked);
+        return this._openSaved(writing, {from, sent, opened}).finally(() => this._besideAsked.delete(asked));
     }
 
     // Where the person's own version of a view for everyone, or of a system one,
@@ -6224,23 +6239,79 @@ class SfDataView extends DataViewElement {
         return {...this._ownKeys.get(from), held: view};
     }
 
-    // The view on screen stays the one it was made from. What was changed in it is
-    // saved, in the person's own, and is no change waiting any more.
-    _noteBeside(key, {query, settings}, answer) {
-        const own = this._ownKeys?.get(key);
-        const now = answer?.answer === "applied" ? answer.revision ?? answer.data?.revision
-            : answer?.answer === "conflict" ? answer.current_revision ?? answer.data?.current_revision : null;
+    // The screen was saved under another view than the open one: that view is the
+    // open one from then on (desk, 2026-12-31: the screen stayed on the view it was
+    // made from, and a reload brought its old look back). It is what is on screen,
+    // so nothing is drawn or read anew: the rows, the scroll and the marks stay.
+    // The list of views is read without the rows, and the host is told what is
+    // open. Not saved, not listed by the host, not opened by it, or another view
+    // asked for meanwhile: the list stays where it is, with what is changed in it.
+    async _openSaved(writing, {from, sent, opened}) {
+        const {epoch} = this;
+        const turn = this._viewTurn;
+        const here = () => this.isConnected && epoch === this.epoch && !this._rowsLeft && turn === this._viewTurn;
+        const held = (key) => this.savedViews.find((one) => String(one?.key) === String(key));
+        const answer = await writing;
+        const own = from && this._ownKeys?.get(String(from.key));
+        const now = answer?.answer === "conflict" ? answer.current_revision ?? answer.data?.current_revision : null;
         if (own && now != null) own.revision = now;
-        if (answer?.answer !== "applied") return;
-        this._placeBefore = null;
-        const opened = this._openedLook;
-        if (opened?.key !== key) return;
-        const order = orderOf(query?.sort);
-        this._openedLook = {...opened, from: undefined, fields: settings?.filter_fields ?? opened.fields,
-            kind: settings?.layout ?? opened.kind, order: order.length ? order : opened.order};
-        this._placeWritten(query);
+        if (answer?.answer !== "applied" || !this.isConnected || epoch !== this.epoch) return answer;
+        const listed = Array.isArray(answer.data?.saved_views) || await this._readLists(true);
+        // The host may keep the view under a key of its own, and says which.
+        const named = answer.key ?? answer.data?.key;
+        const key = named ?? sent.key;
+        // A host that lists its views with the first answer alone: as it was sent.
+        if (named != null && listed === false && !held(key)) {
+            const {target, ...view} = copy(sent);
+            this.savedViews = [...this.savedViews, {...view, key, level: target ?? "personal", revision: answer.revision ?? answer.data?.revision}];
+        }
+        if (!here() || !held(key)) return answer;
+        const told = await this._tellOpen(key);
+        const view = held(key);
+        if (!told || !here() || !view) return answer;
+        this._openAsShown(view, sent, told);
+        opened?.();
         this._writeHistory();
         this._head?.render?.();
+        return answer;
+    }
+
+    // view.open for a view that is on screen already: of the answer only the
+    // columns' settings are taken. null, it is not opened.
+    async _tellOpen(key) {
+        if (!this.hostOffers("saved-views")) return {};
+        while (this._columnScope.next || this._columnScope.reading) await this._columnScope.idle;
+        try {
+            const answer = await this.hostPort.raise("view.open", {key}, {signal: this._controller?.signal});
+            return answer?.answer === "applied" ? answer.data ?? {} : null;
+        } catch {
+            return null;
+        }
+    }
+
+    _openAsShown(view, sent, {column_settings: settings}) {
+        const key = String(view.key);
+        const was = this._markKey();
+        // Named in the query where the list names its view there; the table's own picker does not.
+        if (this.listHead || viewId(this.query) !== "") this.query = {...this.query, view: {type: this.layoutKind, ...this.query.view, id: view.key}};
+        if (this._choiceKey === was) this._renameChoice(was, this._markKey());
+        this._givenView = this._unnamedView = key;
+        this._openedLook = openedLook(view);
+        this._placeBefore = null;
+        this._placeWritten(sent.query);
+        this._columnScope = {writes: 0, sending: false, next: null, idle: null};
+        this._takeColumnSettings(settings);
+        this._giveColumnLayer(this.table);
+        this._keepOpened(key);
+        this._shownView = key;
+        const {table} = this;
+        if (table && !this.listHead) {
+            table._sfViewTemplates = canonical(this.savedViews);
+            table.setTemplates?.(Object.fromEntries(this.savedViews.map((one) => [one.key, one])));
+            this._syncTableView();
+        }
+        // A read of the list on its way names the view before: asked again under this one.
+        if (this.pending !== null) this._byItself(() => this.refresh(this._queryReason));
     }
 
     // Pressed again while the save was on its way: still to save.
@@ -6317,10 +6388,16 @@ class SfDataView extends DataViewElement {
             // A system view is never written, a shared one not without the right:
             // the person's own beside it, with what the host holds of it.
             if (!form && (named === "system" || (named === "shared" && this._sharesRefused()))) {
-                const {key, revision, held} = this._ownBeside(view);
+                // Pressed again while the first is on its way: what was changed since waits.
+                const unsaved = () => this.table?.set?.({filterDataDirty: true});
+                if (this._besideAsked.has(key)) return void unsaved();
+                const {key: own, revision, held} = this._ownBeside(view);
                 const fields = view.settings?.filter_fields;
-                return this.saveView({key, revision, label, level: "personal", roles: held.roles, layout: view.layout,
-                    settings: {...held.settings, ...(fields ? {filter_fields: fields} : {})}}, {from: stored ?? view});
+                let moved = false;
+                const turn = this._viewTurn;
+                return this.saveView({key: own, revision, label, level: "personal", roles: held.roles, layout: view.layout,
+                    settings: {...held.settings, ...(fields ? {filter_fields: fields} : {})}}, {from: stored ?? view, opens: true, opened: () => { moved = true; }})
+                    .then((answer) => { if (!moved && turn === this._viewTurn) unsaved(); return answer; });
             }
             const revision = this._savedRevision(view, stored, form);
             return this.saveView({key: view.key, label, revision, level,
@@ -6328,7 +6405,7 @@ class SfDataView extends DataViewElement {
                 // The form knows the fields of the filter; the rest of what the
                 // host keeps with the view goes back as it is, as «Сохранить» sends it.
                 settings: form && stored?.settings ? {...copy(stored.settings), ...view.settings} : view.settings},
-            form ? {words: this._formWords(label, key, revision, table)} : {});
+            form ? {words: this._formWords(label, key, revision, table), opens: key !== (this._openedLook?.key ?? this._givenView)} : {});
         }));
     }
 
@@ -6426,16 +6503,20 @@ class SfDataView extends DataViewElement {
         if (this._rowsLeft && this._viewOfList(key)) return this._raise("view.open", {key});
         this._leaveSettings();
         this._openedView = key;
-        this._keepView(key);
-        if (this.personalLayer && key != null && String(this._personalLayer.view ?? "") !== String(key)) {
-            this._savePersonal({view: String(key)});
-        }
+        this._keepOpened(key);
         // The kept view opened on load is not the person's press: a host
         // that will not open it is not reported to them (_openKeptView, R5).
         const quiet = this._keptOpening != null && String(this._keptOpening) === String(key);
         this._keptOpening = null;
         this._viewOpening = this._raise("view.open", {key}, {quiet});
         return this._viewOpening;
+    }
+
+    _keepOpened(key) {
+        this._keepView(key);
+        if (this.personalLayer && key != null && String(this._personalLayer.view ?? "") !== String(key)) {
+            this._savePersonal({view: String(key)});
+        }
     }
 
     // The view the person opened last, kept for this list (view round 33,

@@ -81,12 +81,18 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   has no action for the view a list opens with, and the tick did nothing. A table without `sf-view` keeps it.
 - `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change makes a
   view of the person's own beside it (`view.save`, a new key, no `revision`), or writes their own of that name. It was
-  sent under the key of the view for everyone: a host might take that for the person's, and everyone lost it. The view on
-  screen stays, with nothing left to save; pressed again it is the same view of one's own.
+  sent under the key of the view for everyone: a host might take that for the person's, and everyone lost it. Pressed
+  again while the first is on its way it sends nothing.
 - `sf-view` (number with the round): in a list without a head the table's «Сохранить» on a system view, or on one for
   everyone the person may not change, does the same. On a system view nothing was sent and nothing said.
 - `sf-view-table` (number with the round): in `sf-view` «Сохранить для всех» under the name of one's own view makes a view
   for everyone beside it (a new key); one's own stays. It was given to everyone in place of one's own.
+- `sf-view` (number with the round): once the host has saved such a view, or one the table's window «Сохранить» made under
+  a name other than the open view's, the list goes over to it, and the next visit opens it. The rows, the scroll and the
+  marks stay. In place of the read of the list after the write there is one of the views alone (`query.change`,
+  `refresh`), where the answer does not list them, and one `view.open`. The key is the one the answer names (`key`), else the
+  one sent, where the host lists it. Not saved, not listed or not opened by the host, or another view opened meanwhile: the
+  list stays on its view, with the change still to save.
 - `sf-view-table` (number with the round): in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
   умолчанию», for the same reason as the window «Сохранить». A table without `sf-view` keeps it.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in

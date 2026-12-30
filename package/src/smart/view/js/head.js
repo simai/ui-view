@@ -2750,14 +2750,29 @@ export class ListHead {
     }
 
     // A view for everyone the person may not change: never written under its
-    // key, a host might take it for the person's and everyone would lose it.
+    // key, a host might take it for the person's and everyone would lose it. The
+    // list goes over to the person's own (sf-view _openSaved).
     _saveBeside(view) {
+        // Pressed again while the first is on its way: what was changed since waits.
+        if (this.view._besideAsked.has(String(view.key))) return;
         const {key, revision, held} = this.view._ownBeside(view);
-        const pending = this._settings;
-        this._commitSettings();
-        this._keepPending(pending, view, this.view.saveView?.({key, label: view.label ?? view.name ?? view.key, revision, level: "personal", settings: {...(held.settings ?? {}), ...this._viewFields(view), layout: this.kind}}, {from: view}));
+        const pending = copy(this._settings ?? {});
+        const layouts = {...held.settings?.layouts};
+        for (const [kind, entry] of Object.entries(pending)) layouts[kind] = {...layouts[kind], ...entry};
+        this.view.saveView({key, label: view.label ?? view.name ?? view.key, revision, level: "personal", settings: {...(held.settings ?? {}),
+            ...(Object.keys(layouts).length ? {layouts} : {}), ...this._viewFields(view), layout: this.kind}}, {from: view, opens: true, opened: () => this._settingsSaved(pending)});
+    }
+
+    // The settings that went into the view just opened are the person's (R19, as a
+    // new view's); one changed while it was on its way still waits.
+    _settingsSaved(pending) {
+        for (const [kind, entry] of Object.entries(pending)) {
+            for (const [key, value] of Object.entries(entry)) this.view.keepKindSetting?.(kind, key, value);
+        }
+        if (!same(this._settings ?? {}, pending)) return;
+        this.view.table?.commitPendingView?.();
         this._settings = null;
-        this.render();
+        this._baseline = null;
     }
 
     // The revision a view is written over: the one it was opened at, so a
@@ -3214,6 +3229,8 @@ export class ListHead {
     _resetView() {
         const view = this.currentView;
         if (!view) return;
+        // Left as it was saved: a save beside it on its way opens nothing.
+        this.view._viewTurn += 1;
         const place = this.placeChanges;
         const look = this.lookChanged;
         // R19 (VL-115): nothing was written before «Сохранить», so the reset

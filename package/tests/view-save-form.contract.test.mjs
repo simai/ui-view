@@ -23,6 +23,7 @@ async function page(list, {conflict = () => ({}), lists = true, applied = () => 
   const intents = [];
   const reads = [];
   const said = [];
+  const opens = [];
   let hold = null;
   let given = 0;
   const host = new DataView();
@@ -33,7 +34,7 @@ async function page(list, {conflict = () => ({}), lists = true, applied = () => 
       return {answer: 'applied', sequence: payload.sequence, data: {records: [], columns: [{key: 'title'}], total: 0,
         ...(lists || !given++ ? {saved_views: copy([...stored.values()])} : {}), echo: {sort: [], per_page: 25}}};
     }
-    if (!intent.startsWith('view.save')) return {answer: 'applied'};
+    if (!intent.startsWith('view.save')) { if (intent === 'view.open') opens.push(payload.key); return {answer: 'applied'}; }
     sent.push(copy(payload));
     intents.push(intent);
     if (hold) await hold.promise;
@@ -56,7 +57,8 @@ async function page(list, {conflict = () => ({}), lists = true, applied = () => 
   await settle();
   table.onEmit = (verb, detail) => host._onEvent({type: `sf-view-table-${verb}`, detail, target: table, currentTarget: null});
   const draw = () => table.renderFilterFavoritesContextMenu({x: 0, y: 0});
-  const one = {host, table, stored, sent, intents, reads, said, port, draw,
+  const one = {host, table, stored, sent, intents, reads, said, opens, port, draw,
+    shown: () => [host._givenView, table.state.filter.selectedTemplateKey],
     isOpen: () => table.state.contextMenu?.open === true && table._saveForm !== null,
     open(name) { table.closeContextMenu(false); table.set({contextMenu: {open: true, menu: 'filter-favorites'}}); draw(); if (name) table.set({saveInputValue: name}); },
     tick(checked) { handlers(draw(), 'change', '').find((handler) => /form\.template_save_for_all/u.test(String(handler)))({target: {checked}}); },
@@ -485,6 +487,36 @@ test('a new name of a system view is refused by the host in words, not thrown', 
   one.table.saveFilterTemplatePatch('t', {label: 'Другое'});
   await settle();
   assert.equal(one.said.length, 1);
+});
+
+test('saved under another view, by the form or beside, the list goes over to it; refused, or left meanwhile, it does not', async () => {
+  const system = () => [{...view('t', 'Team'), level: 'system'}, view('o', 'Other')];
+  const form = (name, ticked) => async (one) => { one.open(name); if (ticked) one.tick(true); one.press(); await settle(); };
+  for (const [name, list, act] of [['a system view', system, (one) => one.save('t')], ['the form, its name', system, form('Team')], ['the form, a new name', system, form('New')], ['the form, for everyone', system, form('Other', true)]]) {
+    const start = async () => { const one = await page(list(), {shares: {share_views: true}}); one.table.selectFilterTemplate('t'); one.reads.length = 0; return one; };
+    const one = await start();
+    await act(one);
+    const [{key}] = one.sent;
+    assert.ok(!['t', 'o'].includes(key), name);
+    assert.deepEqual([one.shown(), one.opens, one.reads, one.said], [[key, key], [key], ['refresh'], []], name);
+    assert.equal(one.host._openedLook.key, key, name);
+
+    const refused = await start();
+    const port = refused.host.hostPort;
+    const {raise} = port;
+    port.raise = (intent, payload) => (intent.startsWith('view.save') ? {answer: 'refused', reason: 'forbidden'} : raise(intent, payload));
+    await act(refused);
+    assert.deepEqual([refused.shown(), refused.opens], [['t', 't'], []], `${name}: refused`);
+
+    const left = await start();
+    left.hold();
+    await act(left);
+    left.table.selectFilterTemplate('o');
+    left.host._openTemplate({key: 'o'});
+    await settle();
+    await left.release();
+    assert.deepEqual([left.shown()[1], left.opens], ['o', ['o']], `${name}: left meanwhile`);
+  }
 });
 
 test('the rights are asked for once, of a host that shares views, and not for a list with its own head', async () => {
