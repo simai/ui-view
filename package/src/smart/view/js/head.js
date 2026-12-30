@@ -2755,12 +2755,12 @@ export class ListHead {
     _saveBeside(view) {
         // Pressed again while the first is on its way: what was changed since waits.
         if (this.view._besideAsked.has(String(view.key))) return;
-        const {key, revision, held} = this.view._ownBeside(view);
+        const {key, label, taken} = this.view._ownBeside(view);
         const pending = copy(this._settings ?? {});
-        const layouts = {...held.settings?.layouts};
+        const layouts = {...view.settings?.layouts};
         for (const [kind, entry] of Object.entries(pending)) layouts[kind] = {...layouts[kind], ...entry};
-        this.view.saveView({key, label: view.label ?? view.name ?? view.key, revision, level: "personal", settings: {...(held.settings ?? {}),
-            ...(Object.keys(layouts).length ? {layouts} : {}), ...this._viewFields(view), layout: this.kind}}, {from: view, opens: true, opened: () => this._settingsSaved(pending)});
+        this.view.saveView({key, label, level: "personal", settings: {...(view.settings ?? {}),
+            ...(Object.keys(layouts).length ? {layouts} : {}), ...this._viewFields(view), layout: this.kind}}, {from: view, taken, opens: true, opened: () => this._settingsSaved(pending)});
     }
 
     // The settings that went into the view just opened are the person's (R19, as a

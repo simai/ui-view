@@ -410,14 +410,16 @@ test('without the tick the name of a view for everyone, or of a system one, is a
       await settle();
       assert.equal(one.sent[1].key, mine.key, why);
       assert.deepEqual([one.stored.size, one.said], [3, []], why);
-      // With the tick: everyone's; a system view is never written.
+      // With the tick, one's own of that name there too: for everyone beside it, and over no other view of everyone.
       one.open('Team');
       one.tick(true);
       one.press();
       await settle();
       assert.equal(one.intents[2], 'view.save_shared', why);
-      if (['shared', 'all'].includes(level)) assert.deepEqual([one.sent[2].key, one.sent[2].revision], ['t', 'r5'], why);
-      else assert.ok(!['t', mine.key].includes(one.sent[2].key), `${why}: a key of its own`);
+      // A host that does not list one's own: only everyone's is known here, and it is the one on screen.
+      if (!lists && ['shared', 'all'].includes(level)) { assert.deepEqual([one.sent[2].key, one.sent[2].revision], ['t', 'r5'], why); continue; }
+      assert.ok(!['t', mine.key].includes(one.sent[2].key), `${why}: a key of its own`);
+      assert.deepEqual([one.sent[2].label, one.sent[2].revision, one.stored.get('t')], [['shared', 'all'].includes(level) ? 'Team 2' : 'Team', undefined, team], why);
     }
   }
 });
@@ -435,6 +437,19 @@ test('one\'s own of the same name is the one written, wherever it stands; a view
   old.press();
   await settle();
   assert.equal(old.sent[0].key, 'p');
+});
+
+test('with the tick a view for everyone is written by its name where one\'s own has it not, or while it is on screen', async () => {
+  const team = () => ({...view('t', 'Team', 'r5'), level: 'shared'});
+  for (const [name, list, typed, shown] of [['no other', [view('a', 'All'), team()], ' team ', 'a'], ['on screen', [team(), view('m', 'Team')], 'Team', 't']]) {
+    const one = await page(list, {shares: {share_views: true}});
+    one.table.selectFilterTemplate(shown);
+    one.open(typed);
+    one.tick(true);
+    one.press();
+    await settle();
+    assert.deepEqual([one.intents, one.sent[0].key, one.sent[0].revision], [['view.save_shared'], 't', 'r5'], name);
+  }
 });
 
 test('with the tick the name of one\'s own view is a view for everyone beside it; one\'s own stays', async () => {
@@ -465,7 +480,13 @@ test('«Сохранить» on a system view, or on one for everyone without th
       one.stored.get(mine.key).level = 'personal';
       if (lists) { await one.host.refresh('refresh'); await settle(); }
       await one.save('t');
-      assert.deepEqual([one.sent[1].key, one.stored.size, one.said], [mine.key, 2, []], `${why}: the same one again`);
+      // Listed, it is this very view: opened, not written. Not known to be there, the same one again.
+      assert.deepEqual([one.sent[1]?.key, one.stored.size, one.said], [lists ? undefined : mine.key, 2, []], why);
+      if (!lists) continue;
+      const was = copy(one.stored.get(mine.key));
+      one.host.query = {...one.host.query, per_page: 50};
+      await one.save('t');
+      assert.deepEqual([one.sent[1].label, one.sent[1].revision, one.stored.get(mine.key)], ['Team 2', undefined, was], `${why}: changed, one more`);
     }
   }
 });

@@ -34,6 +34,7 @@ function relativeDay(value) {
 }
 import {menuOpen} from "../view-common/menu-open.js";
 import {askOptions, optionsAddress} from "../view-common/options-source.js";
+import {freeViewName, sameViewName} from "../view-common/view-names.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {roving} from "../../core/js/roving.js";
 import BundledPreferences from "../view-common/preferences.js";
@@ -2458,12 +2459,18 @@ class SfTable extends TableElement {
     // view is not taken to another level by its name: a host may put the new one
     // in place of it. Without the tick the name of a shared or a system view is a
     // new view of the person's beside it, with the tick the name of one's own a
-    // new one for everyone.
+    // new one for everyone. {label, template}: the name it goes under, and the view
+    // there. Made for everyone beside one's own or a system view, it is not written
+    // over another's view of that name, but goes with the first number free.
     templateOfName(label, shared) {
-        const named = this.getFilterTemplates().filter((template) => template.label === label);
-        if (this._sharesViews === undefined) return named[0];
+        if (this._sharesViews === undefined) return {label, template: this.getFilterTemplates().find((template) => template.label === label)};
+        const all = this.getFilterTemplates();
+        const named = all.filter((template) => sameViewName(template.label, label));
         const at = (level) => named.find((template) => templateLevel(template) === level);
-        return at(shared ? 'shared' : 'personal') ?? at('');
+        const template = at(shared ? 'shared' : 'personal') ?? at('');
+        const beside = shared && (at('personal') || at('system')) && templateLevel(template) === 'shared'
+            && String(template.key) !== String(this.state.filter?.selectedTemplateKey);
+        return beside ? {label: freeViewName(label, all.filter((one) => templateLevel(one) === 'shared')).label} : {label, template};
     }
 
     // Whether a saved filter sets conditions: its tags, its values, or the
@@ -4563,12 +4570,12 @@ class SfTable extends TableElement {
         const open = this._saveForm;
         if (open?.saving || this._savingNames.has(formData.template_name)) return false;
         const shared = this._sharesViews === true && Boolean(formData.template_save_for_all);
-        const prevTemplate = this.templateOfName(formData.template_name, shared);
+        const {label, template: prevTemplate} = this.templateOfName(formData.template_name, shared);
         const values = this.getCurrentFilterValues();
         const tags = this.getCurrentFilterTags();
         let template = {
-            key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(formData.template_name, shared),
-            label: formData.template_name,
+            key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(label, shared),
+            label,
             ...(prevTemplate && open?.over?.key === String(prevTemplate.key) ? {revision: open.over.revision} : {}),
             selected: true,
             data: {

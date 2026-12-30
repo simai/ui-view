@@ -191,12 +191,67 @@ test('the settings waiting for «Сохранить» go with the view', async (
   assert.deepEqual([one.head._settings, one.head.viewChanged, one.intents.includes('settings.save')], [null, false, false]);
 });
 
-test('one\'s own of that name, there already, is written over its revision', async () => {
-  const own = team({key: 'm', level: 'personal', revision: 'r7', settings: {layout: 'table', filter_fields: [], y_host: 2}});
-  const one = await page([team(), own]);
+const mine = (over) => team({key: 'm', level: 'personal', revision: 'r7', settings: {layout: 'table', filter_fields: [], y_host: 2}, ...over});
+
+test('one\'s own of that name, there already, is never written over: the new one goes with a number', async () => {
+  // The name as a host compares it: the case and the spaces around it are no difference.
+  for (const [names, label] of [[['Team'], 'Team 2'], [['  TEAM '], 'Team 2'], [['Team', 'team 2'], 'Team 3'], [['Team', 'Team 3'], 'Team 2'], [['Team 2'], 'Team']]) {
+    const own = names.map((name, at) => mine({key: `m${at}`, label: name}));
+    const one = await page([team(), ...own]);
+    const was = copy([...one.held.values()]);
+    await one.save(fields(one, ['city']));
+    const why = names.join();
+    assert.deepEqual([one.sent[0].label, one.sent[0].revision, one.sent.length], [label, undefined, 1], why);
+    assert.deepEqual(copy([...one.held.values()]).slice(0, was.length), was, `${why}: all there were are as they were`);
+    assert.deepEqual([one.open(), one.head.viewChanged, one.held.size], [one.sent[0].key, false, was.length + 1], why);
+    // And back on the view for everyone, with another change: one more, not over it.
+    one.head._openSavedView('t');
+    await settle();
+    await one.save(fields(one, []));
+    assert.deepEqual([one.held.size, new Set([...one.held.values()].map((item) => item.label.trim().toLowerCase())).size], [was.length + 2, was.length + 1], `${why}: every name of one\'s own once`);
+  }
+});
+
+test('one\'s own that is this very view already is opened, and nothing is written', async () => {
+  const same = {roles: {editors: ['write']}, settings: {x_host: 1, filter_fields: ['city', 'status'], layout: 'table'}};
+  for (const [name, over, wrote] of [['the same', {}, false], ['with its number', {label: 'team 2'}, false], ['another order', {query: {sort: sort('desc'), per_page: 20}}, true],
+    ['another page size', {query: {sort: sort('asc'), per_page: 50}}, true], ['another setting', {settings: {...same.settings, x_host: 2}}, true], ['other roles', {roles: {}}, true],
+    ['other columns', {layout: {columns: [{key: 'title'}, {key: 'city'}]}}, true], ['a width of its own', {layout: {columns: [{key: 'title', width: 90}]}}, true]]) {
+    const first = over.label ? [mine({key: 'n'})] : [];
+    const one = await page([team(), ...first, mine({...same, ...over})]);
+    await one.save(fields(one, ['status', 'city']));
+    assert.equal(one.sent.length, wrote ? 1 : 0, name);
+    assert.deepEqual([one.open() === 'm', one.head.viewChanged, one.view._openedLook.revision === 'r7'], [!wrote, false, !wrote], name);
+    assert.deepEqual(one.held.get('m'), copy(mine({...same, ...over})), name);
+  }
+});
+
+test('a width the person has on screen and their own view has not is another view', async () => {
+  const one = await page([team(), mine({roles: {editors: ['write']}, settings: {layout: 'table', filter_fields: ['city'], x_host: 1}})]);
+  one.view.columns = [{key: 'title', width: 120}];
   await one.save(fields(one, ['city']));
-  assert.deepEqual([one.sent[0].key, one.sent[0].revision, one.held.size, one.twin.level('t')], ['m', 'r7', 2, 'shared']);
-  assert.deepEqual(one.sent[0].settings, {layout: 'table', filter_fields: ['city'], y_host: 2}, 'what the host keeps of their own');
+  assert.equal(one.sent.length, 1);
+});
+
+test('a long name is cut before its number; refused for its length, the list stays with the change to save', async () => {
+  const label = 'Я'.repeat(120);
+  const one = await page([team({label}), mine({label})]);
+  one.answers['view.save'] = () => ({answer: 'refused', reason: 'view_name_too_long', limit: 60});
+  await one.save(fields(one, ['city']));
+  assert.deepEqual([one.open(), one.head.viewChanged, one.held.size], ['t', true, 2]);
+  one.answers = {};
+  await one.save();
+  assert.equal(one.sent[0].label, `${'Я'.repeat(98)} 2`);
+});
+
+test('a conflict over a new view names one this list did not know: the next press makes another, not over it', async () => {
+  const one = await page([team()]);
+  one.answers['view.save'] = (payload) => { one.held.set('theirs', mine({key: 'theirs'})); return {answer: 'conflict', current_revision: 'r7'}; };
+  await one.save(fields(one, ['city']));
+  assert.deepEqual([one.open(), one.head.viewChanged], ['t', true]);
+  one.answers = {};
+  await one.save();
+  assert.deepEqual([one.sent[0].label, one.sent[0].revision, one.held.get('theirs').revision], ['Team 2', undefined, 'r7']);
 });
 
 test('the order saved in one\'s own is no change waiting any more; one pressed meanwhile is', async () => {

@@ -12,6 +12,7 @@ import * as calendarAdapter from '../src/smart/view/js/calendar.js';
 import {conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel} from '../src/smart/view/js/head.js';
 import {answerActions, settingSetters} from '../src/smart/view-table/js/manifest-actions.js';
 import {warnOfAnswer} from '../src/smart/view-common/answer-warning.js';
+import {freeViewName, viewName} from '../src/smart/view-common/view-names.js';
 
 // What index.js imports since it is made from its component.json (standard
 // 1.3.8): the manifest, its aliases and words, and a stand-in for the core's
@@ -143,7 +144,7 @@ vm.runInNewContext(source, {
   ...treeModel,
   ...cardsWiring,
   ...calendarAdapter,
-  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel,
+  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName,
   document: {createElement: (tag) => new FakeChild(tag)},
 });
 const DataView = elements.get('sf-view');
