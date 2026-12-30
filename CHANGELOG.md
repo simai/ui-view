@@ -16,10 +16,60 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased, 1.30.1: what is marked stays with its records and its filter
+## 1.30.1 — 2026-12-30
 
-Over view 1.30.0. An action over marked rows could go to records nobody had chosen. Until the
-update: take the marks off before another filter, page or order.
+Over view 1.30.0 (`release/view-1.30.0`, tag view-569f5f6306b0), the same SIMAI Framework pair
+`ui-1528362d8563` (ui-source `b11f57eed`): `sf-view` 1.57.17 and `sf-view-table` 1.46.31, the other
+components as they were. No port change. Evidence: ui-control
+`control/evidence/2026-12-30-view-1.30.1-release`.
+
+Checked in Chromium, WebKit and Firefox over the pair `ui-788a14cf6965` (GB41): the choice of
+rows, the owner's remarks and the first paint. Of the 180 browser probes 134 have not passed on this
+build at the release: 133 not run, green on 1.30.0, and one red for a console line of WebKit at 390
+that 1.30.0 has too. They are run on 30.12 from 20:00; a new fault found there is told here.
+
+**An action over marked rows could go to records nobody had chosen. Take this version in place of
+1.30.0.** The text of 1.30.0 does not name the fault. With every row of a page marked:
+
+- another page or another order, one mark taken off, an action: 1.30.0 sent 39 records in the test,
+  19 of them never chosen. New in 1.30.0; 1.29.1 sent nothing there;
+- another filter or search, an action: 20 new rows nobody had chosen. In 1.29.1 as well.
+
+And with all of a filter or a search chosen, the filter cleared: 150 became 450. In 1.29.1 as well.
+All three are repaired here.
+
+### What a host must know before it updates
+
+- Nothing to change. A person sees one thing anew: where the number of records has changed since all
+  were chosen, the first press shows the new number and sends nothing, the next one sends.
+- What a host must know of 1.30.0 stands, for one that comes from 1.29.1 or earlier.
+
+### Known behaviour
+
+- **Marks and a return to a table, a board or a calendar, as in 1.29.1.** After another kind of the
+  list and back, with the same rows, a mark made anew in a table the page wrote itself may show and
+  not be counted: 3 are marked, the bar says 2, and the action goes to the 2. On a board or a
+  calendar the marks from before may come back when the list is read again; they are seen, and the
+  action goes to them. The repair is for the next round.
+- **A table, a board or a calendar the page put into the list itself**, left with marks, the filter
+  changed in another kind, and back: the former marks may stay, and an action goes to them. Since
+  1.30.0; 1.29.1 kept the marks and sent nothing. On a board or a calendar they can be of records
+  the new filter hides: the bar says 2, no box or only one is on, and the action goes to records
+  not on the screen; on a board that is also the move to another lane. The repair is for the next round.
+- **For both: back on such a list press the cross in the bar, then mark anew.** It clears a table, a
+  board and a calendar, and what is marked after it counts and goes, all of it. Check the bar and the
+  rows before a delete.
+- A page calls `openView()` while the view on screen has no name, or a list with no head opens its
+  kept view on load, and rows are marked before the answer: the marks go over to the new view, «all»
+  too when both have the same number of records. The repair is for the next round.
+- Where the default view is not the first of the list, the first press of a kind asks the host for
+  the first one. Not new.
+- The mark of a record deleted on a page not shown stays when as many records came as went.
+- The rest of the known behaviour of 1.30.0 stays: digits lost in a stepper across the answer of a
+  save, the words about a half-typed date while typing, an old value for a moment in a field the
+  answer locks, the last column at 320 px with its badges folded.
+
+### Changes by component
 
 - `sf-view-table` 1.46.31: a page marked whole does not mark the rows drawn after it. With another filter or search
   they came marked and an action went to them; on another page or in another order they were drawn marked and joined
