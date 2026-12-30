@@ -143,6 +143,8 @@
     "notice-conflict": "The data changed. Read the view again and repeat the action.",
     "notice-failed": "The action was not carried out.",
     "notice-fetch-failed": "The data could not be fetched. Try again.",
+    "notice-filter-left-out": "The filter {filters} was not applied. The records are shown without it.",
+    "notice-filters-left-out": "Filters not applied: {filters}. The records are shown without them.",
     "notice-filter-gone": "This filter has been deleted. Its conditions are still on screen: save them as a new filter.",
     "notice-forbidden": "You may not do this.",
     "notice-load-failed": "The data could not be loaded.",

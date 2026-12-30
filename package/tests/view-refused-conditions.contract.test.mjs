@@ -34,14 +34,16 @@ const larena = (fields, {all = false, silent = false} = {}) => (query) => {
       ...(silent ? {filters_chosen: undefined, filters: applied} : {}),
       filters_rejected: rejected, search: query.search ?? '', sort: query.sort ?? [], page: query.page ?? 1, per_page: 20}};
 };
-async function listOf({fields = FIELDS, answer = larena(fields), history = null, savedFilters = null} = {}) {
+async function listOf({fields = FIELDS, answer = larena(fields), history = null, savedFilters = null, message = '', printed = null, keep = false} = {}) {
   const view = new DataView();
   view.setAttribute('collection', 'orders');
   entry.state = history ? {sfView: {orders: plain(history)}} : null;
+  if (printed) view._firstAnswer = {...plain(answer(printed)), query: printed};
   const asked = [];
+  notes.length = 0;
   view.hostPort = {version: '1.19.0', capabilities: ['saved-filters', 'bulk-under-filter'], raise: async (intent, payload) => {
     asked.push([intent, plain(payload)]);
-    return intent === 'query.change' ? {answer: 'applied', sequence: payload.sequence, data: {...answer(payload.query), ...(savedFilters ? {saved_filters: savedFilters} : {})}} : {answer: 'applied'};
+    return intent === 'query.change' ? {answer: 'applied', ...(message ? {message} : {}), sequence: payload.sequence, data: {...answer(payload.query), ...(savedFilters ? {saved_filters: savedFilters} : {})}} : {answer: 'applied'};
   }};
   // The list's head without its page: what it holds, nothing drawn.
   const head = Object.assign(new ListHead(view, {text: (key) => key, raise() {}}), {description: {fields}, render() {}, attach() {}, detach() {}, describe() {}});
@@ -49,13 +51,13 @@ async function listOf({fields = FIELDS, answer = larena(fields), history = null,
   connect(view);
   for (let turn = 0; turn < 3; turn += 1) await tick();
   const first = asked.at(-1)?.[1].query;
-  notes.length = 0;
+  if (!keep) notes.length = 0;
   return {view, asked, first, sent: () => asked.at(-1)[1], choose: async (patch) => { await view.changeQuery(patch, 'head'); await tick(); }};
 }
 
 test('a condition the host did not apply leaves the list and is named', async () => {
-  for (const [key, condition, words] of [['due', period('last-7-days'), 'Due: in the last 7 days'], ['due', {operator: 'empty', value: true}, 'Due: empty'],
-    ['paid', {operator: 'in', values: [true, false]}, 'Paid: '], ['note', {operator: 'not_contains', value: 'x'}, 'Note: ']]) {
+  for (const [key, condition, words] of [['due', period('last-7-days'), 'The filter «Due: in the last 7 days» was not applied. The records are shown without it.'], ['due', {operator: 'empty', value: true}, 'The filter «Due: empty» was not applied.'],
+    ['paid', {operator: 'in', values: [true, false]}, 'The filter «Paid: '], ['note', {operator: 'not_contains', value: 'x'}, 'The filter «Note: ']]) {
     for (const saved of [{}, {filters_chosen: [key], saved_filter: null}]) {
       const {view, choose} = await listOf();
       await choose({filters: {[key]: condition}, ...saved});
@@ -78,12 +80,12 @@ test('every condition left out at once: each is named, and one applied stays', a
   const none = await listOf({answer: larena(FIELDS, {all: true})});
   await none.choose({filters: two});
   assert.deepEqual(plain(none.view.query.filters), {});
-  assert.match(notes[0][1], /^Due: .+; Note: .+\. /u);
+  assert.match(notes[0][1], /^Filters not applied: «Due: .+», «Note: .+»\. The records are shown without them\.$/u);
   // Not sent back at all: named all the same.
   const silent = await listOf({answer: larena(FIELDS, {all: true, silent: true})});
   await silent.choose({filters: two});
   assert.deepEqual(plain(silent.view.query.filters), {});
-  assert.match(notes[0]?.[1] ?? '', /^Due: .+; Note: /u);
+  assert.match(notes[0]?.[1] ?? '', /^Filters not applied: «Due: .+», «Note: /u);
   const one = await listOf();
   await one.choose({filters: {...two, note: {operator: 'not_contains', value: 'x'}}});
   assert.deepEqual(plain(one.view.query.filters), {due: two.due});
@@ -176,4 +178,80 @@ test('the table reads the Framework\'s date rules by their names', () => {
   assert.equal(table.isEmptyFilterEntry({operator: 'today'}), false);
   assert.equal(table.isEmptyFilterEntry(period('')), true);
   assert.equal(table.isEmptyFilterEntry(values.paid), false);
+});
+
+test('the host\'s own sentence is said in place of the list\'s', async () => {
+  const {choose, view} = await listOf({message: '  The server does not know this period.  '});
+  await choose({filters: {due: period('last-7-days')}});
+  assert.deepEqual(notes.map(([, text]) => text), ['The server does not know this period.']);
+  assert.deepEqual(plain(view.query.filters), {});
+  // It says nothing where every condition was applied.
+  await choose({filters: {due: period('today')}});
+  assert.equal(notes.length, 1);
+});
+
+test('after a reload and after Back the list says what is true, once', async () => {
+  const old = {page: 1, search: '', filters: {due: period('last-7-days'), note: {operator: 'not_contains', value: 'x'}}, filters_chosen: ['due', 'note'], saved_filter: null};
+  const clean = (view) => {
+    assert.deepEqual(plain(view.query.filters), {});
+    assert.equal(view._head.clearable, false, '«Clear» has nothing to clear');
+    assert.equal(view._head._summary('due', view.query.filters.due).active, false);
+    assert.deepEqual(entry.state.sfView.orders.filters, {}, 'the entry is asked without them next time');
+    assert.equal(view.total, 5);
+    assert.match(view.shadowRoot.status.textContent, /^Filters not applied: «Due: .+», «Note: .+»\. /u);
+  };
+  // A reload over an entry that holds them.
+  const {view, asked} = await listOf({history: old, keep: true});
+  clean(view);
+  assert.equal(notes.length, 1);
+  assert.equal(asked.filter(([intent]) => intent === 'query.change').length, 1);
+  // Back to an entry that holds them.
+  notes.length = 0;
+  entry.state = {sfView: {orders: plain(old)}};
+  view._followHistory();
+  for (let turn = 0; turn < 3; turn += 1) await tick();
+  clean(view);
+  assert.equal(notes.length, 1);
+  // And a reload after that: no condition, no message.
+  const again = await listOf({history: entry.state.sfView.orders, keep: true});
+  assert.deepEqual(plain(again.view.query.filters), {});
+  assert.deepEqual(notes, []);
+  assert.equal(again.view.shadowRoot.status.textContent, '');
+});
+
+test('conditions in the page\'s address: the printed answer says it, the port\'s answer over it leaves it standing', async () => {
+  const query = {page: 1, search: '', sort: [], filters: {due: period('last-7-days'), note: {operator: 'not_contains', value: 'x'}}};
+  const {view, first} = await listOf({printed: query, keep: true});
+  assert.deepEqual(first.filters, {}, 'not asked again');
+  assert.deepEqual(plain(view.query.filters), {});
+  assert.equal(notes.filter(([, text]) => text).length, 1);
+  assert.match(view.shadowRoot.status.textContent, /^Filters not applied: /u);
+});
+
+test('Larena after its change: period taken and today, week, month still named, or no longer named', async () => {
+  const takes = (operators) => larena([field('due', 'Due', 'date', operators), FIELDS[1], FIELDS[2]]);
+  const both = [...DATE, 'period'];
+  // Named as before, period understood: every period is applied.
+  for (const name of ['today', 'this-week', 'this-month', 'last-7-days', 'last-month']) {
+    const {view, choose} = await listOf({answer: takes(both)});
+    await choose({filters: {due: period(name)}, filters_chosen: ['due'], saved_filter: null});
+    assert.deepEqual(plain(view.query.filters), {due: period(name)});
+    assert.equal(view.total, 2, name);
+    assert.deepEqual(notes, []);
+  }
+  // No longer named, with period named or not: a saved filter still holds the former form.
+  const without = DATE.filter((one) => !['today', 'week', 'month'].includes(one));
+  for (const named of [without, [...without, 'period']]) {
+    for (const [former, name] of [['today', 'today'], ['week', 'this-week'], ['month', 'this-month']]) {
+      const set = {id: '7', name: 'W', fields: ['due'], filters: {due: {operator: former, value: null}}, revision: 'r1'};
+      const fields = [field('due', 'Due', 'date', named), FIELDS[1], FIELDS[2]];
+      const {view, choose, sent} = await listOf({fields, answer: takes([...without, 'period']), savedFilters: [set]});
+      await choose({saved_filter: '7', filters_chosen: ['due'], filters: set.filters});
+      assert.deepEqual(sent().query.filters, {due: period(name)});
+      assert.equal(view.total, 2);
+      assert.equal(view._openedFilter?.id, '7');
+      assert.equal(view._head.changed, false);
+      assert.deepEqual(notes, []);
+    }
+  }
 });

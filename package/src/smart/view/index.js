@@ -2291,6 +2291,8 @@ class SfDataView extends DataViewElement {
         // otherwise be asked another question (stand 27 D2). Without a printed
         // query it asks what the view would have asked.
         if (!this._seedPrintedQuery({answer: data})) this.query = asked;
+        // What it says was not applied is not asked again, nor shown as chosen.
+        this._dropRefused(data.echo);
         // A printed skeleton the server sent as well goes with the first
         // answer, in the same frame.
         this._dropFirstPaint();
@@ -3420,8 +3422,9 @@ class SfDataView extends DataViewElement {
 
     // The conditions the host did not apply (echo.filters_rejected): it answered
     // with the rows as if they were not there, and may send them back as chosen.
-    // They leave the query, so no field, chip or saved filter shows them applied;
-    // the sentence that names them is the answer.
+    // They leave the query, and the history entry still to be asked, so no field,
+    // chip or saved filter shows them applied; the sentence that names them is
+    // the answer, or the host's own where it sent one (_queryApplied).
     _dropRefused(echo, asked = this.query.filters) {
         const chosen = {...asked, ...this.query.filters};
         const refused = (Array.isArray(echo?.filters_rejected) ? echo.filters_rejected : []).map(String)
@@ -3430,16 +3433,18 @@ class SfDataView extends DataViewElement {
         const named = refused.map((key) => {
             const label = this._head?.field?.(key)?.label ?? (this.columns ?? []).find((one) => one?.key === key)?.label ?? key;
             const words = this._head?._summary?.(key, chosen[key])?.words;
-            return words ? `${label}: ${words}` : label;
+            return `«${words ? `${label}: ${words}` : label}»`;
         });
         const filters = {...this.query.filters};
         for (const key of refused) delete filters[key];
         this.query = {...this.query, filters};
+        for (const key of refused) delete this._historyQuery?.filters?.[key];
         this.table?._dropFilterValues?.(refused);
-        return `${named.join("; ")}. ${pageText(DATA_VIEW_TEXT, "noticeRefused", this)} ${pageText(DATA_VIEW_TEXT, "stateRefusedChange", this)}`;
+        return this._queryApplied || pageWord(DATA_VIEW_TEXT, named.length > 1 ? "noticeFiltersLeftOut" : "noticeFilterLeftOut", this, {vars: {filters: named.join(", ")}});
     }
 
     _tellRefused(text) {
+        this._refusedSaid = text;
         if (!text) return;
         this._setState(this._dataState, text);
         this.notify(text, {kind: "warning"});
@@ -3936,7 +3941,9 @@ class SfDataView extends DataViewElement {
                     this._applyRecordPatch(answer.data.records);
                 } else if (answer.data) {
                     this._laneMore = lane ? payload.query.window.lane : null;
+                    this._queryApplied = query ? hostMessage(answer) : "";
                     this.applyProjection(given);
+                    this._queryApplied = "";
                     if (query) this._viewOpened = false;
                 }
                 if (this._reopenFilter) {
@@ -4595,6 +4602,11 @@ class SfDataView extends DataViewElement {
         // The empty result is shown by the table, in its own body. The view only
         // announces it, so a search that finds nothing moves nothing.
         this._setState(this.records.length ? "populated" : "empty", this.records.length ? "" : pageText(DATA_VIEW_TEXT, "emptyText", this));
+        if (!refused && inPlace && this._refusedSaid) {
+            // The port's answer over the printed one: what that one said stands.
+            this._setState(this._dataState, this._refusedSaid);
+            return;
+        }
         this.notify("");
         this._tellRefused(refused);
     }

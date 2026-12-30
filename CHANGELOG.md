@@ -55,7 +55,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   counts. The table showed three marks, the bar said two and the action went to two. Back on a board or a calendar, a
   list read again no longer brings back the marks of before in place of the person's.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken
-  off the list and named to the person. Until now the field stayed in colour over every record. A host whose
+  off the list and named to the person: «Фильтр «Срок: за последние 7 дней» не применён. Показаны записи без него.», or
+  in the `message` of the host's answer where it has one. So after a reload, Back and a page printed with the condition.
+  Until now the field stayed in colour over every record. A host whose
   `filter.operators` of a field names `today`, `week`, `month` and not `period` is sent those for today, this week and
   this month; one that names `eq` and not `in` is sent «yes» or «no» as `eq`. The other periods are still offered for
   such a field; chosen, they are named as not applied. «Not set» is saved with a filter. The chip of a date in the table
