@@ -1449,12 +1449,14 @@ class SfDataView extends DataViewElement {
     // is a plain sentence, with the code kept in the title for the people who
     // read codes. A code is never the message: the consumer saw
     // `minimal_cms_action_rejected` where a sentence belonged.
-    _noticeText(answer = {}, {filterGone = false, intent = ""} = {}) {
+    _noticeText(answer = {}, {filterGone = false, intent = "", words = null} = {}) {
         const message = hostMessage(answer);
         if (message) return message;
         // A saved filter deleted meanwhile: there is nothing to repeat the
         // action on, whatever the reason code of the conflict says.
         if (filterGone) return pageText(DATA_VIEW_TEXT, "noticeFilterGone", this);
+        const own = words?.(answer);
+        if (own) return own;
         // The host's own sentence wins; these are what to say when it sent
         // none. They follow the page's language like every other word.
         const keys = {
@@ -3745,12 +3747,15 @@ class SfDataView extends DataViewElement {
     _noteViewWritten(payload, answer) {
         const views = answer.data?.saved_views;
         const opened = this._openedLook;
+        const kept = answer.answer === "applied" && !Array.isArray(views) ? this._noteViewStored(payload, answer) : null;
         if (answer.answer === "applied") this._placeBefore = null;
         if (opened && opened.key === String(payload?.key)) {
             const listed = Array.isArray(views) ? views.find((one) => String(one?.key) === opened.key) : null;
             if (answer.answer === "applied") {
-                this._openedLook = listed ? openedLook(listed) : null;
-                this._lookWritten = !listed;
+                // Not listed, but its revision named: opened anew as it was sent.
+                const now = listed ?? (kept?.revision != null ? kept : null);
+                this._openedLook = now ? openedLook(now) : null;
+                this._lookWritten = !now;
                 // Pressed again while the save was on its way: still to save.
                 const {sort, per_page: size} = payload.query ?? {};
                 if (sort && canonical(orderOf(sort)) !== canonical(orderOf(this.query.sort))) this._notePlace({sort}, payload.query);
@@ -3759,11 +3764,20 @@ class SfDataView extends DataViewElement {
                 this._openedLook = this._toldOf(opened, listed, this.savedViews.find((one) => String(one?.key) === opened.key), answer, (one) => openedLook(one).print);
             }
         }
-        if (answer.answer === "applied" && !Array.isArray(views)) this._noteViewStored(payload, answer);
         if (answer.answer !== "conflict") return;
         // Any view, not the open one alone: the next press goes over what the host holds now.
         if (Array.isArray(views)) this._takeSavedViews(views);
-        else this._askListsAgain();
+        else this._askListsAgain()?.then?.((read) => this._tellOpened(String(payload.key), read));
+    }
+
+    // The list read after a conflict that named no revision: the table's next
+    // press goes over what the host holds now, or over whatever it is where the
+    // host lists no views. The head says it once more itself (quietlyMoved).
+    _tellOpened(key, read) {
+        const opened = this._openedLook;
+        if (this.listHead || read === null || opened?.key !== key || opened.told !== "unnamed") return;
+        const item = read ? this.savedViews.find((one) => String(one?.key) === key) : null;
+        this._openedLook = {...opened, revision: item?.revision ?? null, told: item ? openedLook(item).print : true};
     }
 
     // Written, and not listed with the answer: the page holds it as it was sent. The
@@ -3771,9 +3785,12 @@ class SfDataView extends DataViewElement {
     // the one before is no longer the host's, and a second save over it was refused.
     _noteViewStored(payload, answer) {
         const {label, query, roles, layout, settings} = payload;
-        const written = Object.fromEntries(Object.entries({label, query, roles, layout, settings}).filter(([, value]) => value !== undefined));
-        this.savedViews = this.savedViews.map((one) => (String(one?.key) !== String(payload.key) ? one
-            : {...one, ...copy(written), revision: answer.revision ?? answer.data?.revision ?? undefined}));
+        const written = Object.fromEntries(Object.entries({label, query, roles, layout, settings,
+            level: payload.target === "shared" ? "shared" : undefined}).filter(([, value]) => value !== undefined));
+        const same = (one) => String(one?.key) === String(payload.key);
+        this.savedViews = this.savedViews.map((one) => (same(one)
+            ? {...one, ...copy(written), revision: answer.revision ?? answer.data?.revision ?? undefined} : one));
+        return this.savedViews.find(same);
     }
 
     // A conflict of the host over the open filter or view: what the person is
@@ -3918,7 +3935,7 @@ class SfDataView extends DataViewElement {
         this._writeHistory();
     }
 
-    async _raise(intent, payload, {query = false, quiet = false} = {}) {
+    async _raise(intent, payload, {query = false, quiet = false, words = null} = {}) {
         // A column change still waiting for the save before it belongs to the
         // view being left: it goes first, while that view is the open one.
         // The list is loading meanwhile: the head names the view asked for, and
@@ -4037,7 +4054,7 @@ class SfDataView extends DataViewElement {
                     apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
                 });
                 if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
-                return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)});
+                return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)}, {words});
             }
             // A saved filter written over a revision the host has moved on
             // (desk note N4 of simai.dataview-port 1.18.0): the conflict
@@ -4124,7 +4141,7 @@ class SfDataView extends DataViewElement {
             // filter written into (_takeSavedFilterRevision).
             const listed = intent === "filter.update" && answer.answer === "conflict" ? answer.data?.saved_filters : null;
             const filterGone = Array.isArray(listed) && !listed.some((one) => String(one?.id) === String(payload?.id));
-            this._showAnswer(intent, answer, {filterGone, quiet: quietAbout(quiet, answer)});
+            this._showAnswer(intent, answer, {filterGone, quiet: quietAbout(quiet, answer), words});
             return answer;
         } catch (error) {
             if (!this.isConnected || epoch !== this.epoch || (more && sequence !== this.sequence)) return null;
@@ -4163,7 +4180,7 @@ class SfDataView extends DataViewElement {
 
     // quiet: nothing is said to the person (the kept view a host will not
     // open on load, R5); the page still gets sf-view-answer.
-    _showAnswer(intent, answer, {stated = false, quiet = false, filterGone = false} = {}) {
+    _showAnswer(intent, answer, {stated = false, quiet = false, filterGone = false, words = null} = {}) {
         // A refused batch raised from the group actions bar is said in the
         // bar's result line, next to the rows it names: a notice in the
         // corner said it a second time and, on a phone, covered the bar's
@@ -4182,7 +4199,7 @@ class SfDataView extends DataViewElement {
             && (REASON_REFUSALS.has(String(answer.reason ?? "")) || answer.reason === "confirm_required");
         if (!quiet && !inBar && !inWindow && (!stated && ["conflict", "refused"].includes(answer.answer)
             || (answer.answer === "unavailable" && intent !== "query.change"))) {
-            const text = this._noticeText(answer, {filterGone, intent});
+            const text = this._noticeText(answer, {filterGone, intent, words});
             this._setState(this.records.length ? "populated" : "empty", text);
             this.notify(text, {kind: answer.answer === "conflict" ? "warning" : "error", code: answer.reason || ""});
             // The notice of a conflict on a saved filter is remembered as the
@@ -5883,6 +5900,7 @@ class SfDataView extends DataViewElement {
             // A filter template is a saved view the table keeps by itself; in a
             // view it went nowhere, so it is offered where the host keeps views.
             table.setAttribute("filter-templates", this.hostOffers("saved-views") ? "true" : "false");
+            table._setSharesViews?.(this._tableSharesViews());
             // Row actions are the host's to claim. The intent was already
             // refused without the capability -- answered «unavailable» without
             // the host being called -- but the column and its buttons were drawn
@@ -6151,7 +6169,7 @@ class SfDataView extends DataViewElement {
         }
     }
 
-    saveView({key, label, level = "personal", revision, roles, layout, settings} = {}) {
+    saveView({key, label, level = "personal", revision, roles, layout, settings} = {}, {words = null} = {}) {
         if (!key || !label) throw new TypeError("Saved view needs key and label");
         if (!["personal", "shared"].includes(level)) throw new TypeError("Only personal and shared views can be written");
         // Shared views came with port 1.1.0 and stay in every later edition: the
@@ -6183,7 +6201,7 @@ class SfDataView extends DataViewElement {
             settings: copy(settings ?? {...(this.columnSettings ?? {}),
                 ...(this.table?.hasLayoutSwitch && this.table.chosenLayout ? {layout: this.table.chosenLayout} : {})}),
             ...(level === "shared" ? {target: "shared"} : {}),
-        });
+        }, {words});
     }
 
     // A new name for a saved view: it goes back as the host holds it. What the
@@ -6197,17 +6215,44 @@ class SfDataView extends DataViewElement {
             ...(level === "shared" ? {target: "shared"} : {})});
     }
 
+    // «Сохранить для всех» of the table's window «Сохранить»: by the right and the
+    // capability the list's head asks for (ListHead sharesViews). Without a head
+    // nothing has asked the host for the rights: once per port, and only of a
+    // host that declares the write. Until it answers the tick is not there.
+    _tableSharesViews() {
+        const port = this.hostPort;
+        if (this.listHead || !port || !this.hostOffers("shared-saved-views")) return false;
+        if (this._rightsPort !== port) {
+            this._rightsPort = port;
+            this._rights = null;
+            this._readRights(port);
+        }
+        return Boolean(this._rights?.shared_settings || this._rights?.share_views);
+    }
+
+    async _readRights(port) {
+        try {
+            const described = typeof port.describe === "function" ? await port.describe() : port.describe;
+            if (this._rightsPort !== port) return;
+            this._rights = copy(described?.permissions ?? {});
+            this.table?._setSharesViews?.(this._tableSharesViews());
+        } catch (error) {
+            globalThis.console?.warn?.(`sf-view: the host's describe() failed; a view is saved for the person alone (${error?.message ?? error}).`);
+        }
+    }
+
     // What the table's «template-save» asks for. A press on «Сохранить» writes
     // the screen. The other saves do not (`changed`): Apply on the templates
     // tab changes the choice, the order, the pin and the default mark, which
     // view.save carries no field for, so nothing is written; a new name goes
     // with what the host holds of the view. Choosing view B wrote the screen
     // over both A and B (2026-12-26).
-    _saveTemplates(templates, changed) {
+    _saveTemplates(templates, changed, table = null) {
         if (changed === "marks") return Promise.resolve([]);
         return Promise.all(templates.map((view) => {
             const label = view.label ?? view.name ?? view.key;
-            const level = view.level ?? "personal";
+            const form = changed === "form";
+            const level = form && view.data?.template_save_for_all ? "shared" : view.level ?? "personal";
             const key = String(view.key);
             const stored = this.savedViews.find((one) => String(one?.key) === key);
             if (changed === "name" && stored) return this._renameView(stored, label, level);
@@ -6216,21 +6261,45 @@ class SfDataView extends DataViewElement {
                 this._unsavedPress = true;
                 return null;
             }
-            return this.saveView({key: view.key, label, revision: changed === "form" ? this._formRevision(view, stored) : view.revision, level,
+            const revision = this._savedRevision(view, stored, form);
+            return this.saveView({key: view.key, label, revision, level,
                 roles: view.roles, layout: view.layout,
                 // The form knows the fields of the filter; the rest of what the
                 // host keeps with the view goes back as it is, as «Сохранить» sends it.
-                settings: changed === "form" && stored?.settings ? {...copy(stored.settings), ...view.settings} : view.settings});
+                settings: form && stored?.settings ? {...copy(stored.settings), ...view.settings} : view.settings},
+            form ? {words: this._formWords(label, key, revision, table)} : {});
         }));
     }
 
-    // The form knows the name alone. Under the name of a view there it goes over
-    // the revision that view was opened at, else the one listed; after a refusal
-    // over the one the person was told of (view.revision). A new name has none.
-    _formRevision(view, stored) {
-        if (!stored) return undefined;
-        const opened = this._openedLook?.key === String(view.key) ? this._openedLook.revision : null;
-        return Object.hasOwn(view, "revision") ? view.revision ?? undefined : opened ?? stored.revision;
+    // A view there goes over the revision it was opened at, not one the list
+    // brought since; one not on screen, over the one listed. After a conflict
+    // that is the one the person was told of: the open view keeps it
+    // (_noteViewWritten), the form names it (view.revision). The form knows a new
+    // name alone, which has none.
+    _savedRevision(view, stored, form) {
+        if (form && stored && Object.hasOwn(view, "revision")) return view.revision ?? undefined;
+        if (!stored) return form ? undefined : view.revision;
+        const opened = this._openedLook?.key === String(view.key) ? this._openedLook : null;
+        return (opened ? opened.revision : stored.revision) ?? undefined;
+    }
+
+    // What the form says of a view another person changed: which one, and what
+    // the next press does. Only where the answer shows that: the conflict is over
+    // the revision and names another than was sent, or says so by its reason. A
+    // view gone since, or a form closed meanwhile, has nothing to press again.
+    _formWords(name, key, sent, table) {
+        const form = table?._saveForm;
+        return (answer) => {
+            const reason = String(answer.reason ?? "");
+            if (!form || table._saveForm !== form || answer.answer !== "conflict" || !["", "stale-revision", "changed-elsewhere"].includes(reason)) return "";
+            const views = answer.data?.saved_views;
+            const listed = Array.isArray(views) ? views.find((one) => String(one?.key) === key) : null;
+            const now = answer.current_revision ?? answer.data?.current_revision ?? listed?.revision ?? null;
+            if (Array.isArray(views) && !listed) return "";
+            if (now === null ? !reason : sent === undefined || String(now) === String(sent)) return "";
+            return pageText(DATA_VIEW_TEXT, "noticeViewChanged", this)
+                .replace("{apply}", () => table.text("applyText")).replace("{name}", () => name);
+        };
     }
 
     // What the form waits for: whether it is saved, and after a conflict the
@@ -7274,7 +7343,7 @@ class SfDataView extends DataViewElement {
             const templates = Array.isArray(detail.templates) ? detail.templates : detail;
             const changed = event.target?._templateChange;
             const given = (Array.isArray(templates) ? templates : [templates]).filter((view) => view?.key);
-            const saving = this._saveTemplates(given, changed);
+            const saving = this._saveTemplates(given, changed, event.target);
             if (changed === "form" && given.length) event.target._templateAnswer = this._formAnswer(given[0], saving);
             return saving;
         }

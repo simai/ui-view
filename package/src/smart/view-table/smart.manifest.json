@@ -3488,7 +3488,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "3e4b8b528f299625eeab4f56216d1acd6cd826b6d3ce65a9658cabcb17b675de"
+        "sha256": "4f6557f1da08437ee3e2230c53d2bf468d15b38b27612115ab36b04e81115701"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

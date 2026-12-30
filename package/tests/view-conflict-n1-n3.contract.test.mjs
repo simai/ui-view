@@ -120,7 +120,7 @@ const closer = (() => {
 })();
 
 test('B1: the view remembers its own filter.update conflict notice, and only that one', () => {
-  const show = between('    _showAnswer(intent, answer, {stated = false, quiet = false, filterGone = false} = {}) {', '    // The key the person');
+  const show = between('    _showAnswer(intent, answer, {stated = false, quiet = false, filterGone = false, words = null} = {}) {', '    // The key the person');
   assert.match(show, /if \(intent === "filter\.update" && answer\.answer === "conflict"\) this\._filterConflictNotice = this\._notifyHandle \?\? this\._notice\?\.firstElementChild \?\? null;/u);
   // Recorded after the notice is shown, inside the branch that shows it.
   assert.ok(show.indexOf('this.notify(text,') < show.indexOf('this._filterConflictNotice ='));

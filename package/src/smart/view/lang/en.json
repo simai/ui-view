@@ -156,6 +156,7 @@
     "notice-saved-view-levels": "Shared views need a newer port.",
     "notice-stale-revision": "Someone changed this in the meantime. Read the view again and repeat the action.",
     "notice-unavailable": "The action is unavailable.",
+    "notice-view-changed": "Another person changed the view «{name}». Press «{apply}» again to replace it with yours, or enter another name.",
     "of-total": "{shown} of {total}",
     "records-label": "Records",
     "show-all": "Show all",

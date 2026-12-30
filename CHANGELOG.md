@@ -62,6 +62,17 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` (number with the round): that window sends back what the host keeps in the view's `settings` beside
   `filter_fields`; it was lost. Two saves in a row where the host lists the views with its first answer alone are both
   taken: the second went over the revision before the first.
+- `sf-view` (number with the round): refused in that window over another person's change, the message names the view, the
+  button and the way out: «Вид «Мои» изменил другой человек. Нажмите «Применить» ещё раз, чтобы заменить его своим, или
+  введите другое имя.» Where the answer does not show another revision, or gives another reason, the words are as before.
+- `sf-view` (number with the round): the table's «Сохранить» goes over the revision the view was opened at. A list read
+  since brought another person's, and their change was written over. One's own save moves the revision on; after a
+  conflict the next press goes over what the person was told of, as in the list's head.
+- `sf-view`, `sf-view-table` (numbers with the round): «Сохранить для всех» in the table's window writes the view for
+  everyone (`view.save_shared`); it was sent as the person's own. It is offered as in the list's head: with
+  `shared_settings` or `share_views` in the host's `describe().permissions` and the capability `shared-saved-views`.
+  A list without a head asks such a host for `describe()` once. The tick is not set on opening. A table without
+  `sf-view` keeps it as it was.
 - `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element
   moved in the page keeps it.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken

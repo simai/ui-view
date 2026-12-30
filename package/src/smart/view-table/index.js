@@ -4479,7 +4479,7 @@ class SfTable extends TableElement {
                                         @change=${(e) => { form.template_default = Boolean(e.target.checked); }}
                                         label="${this.text('makeDefaultLabel')}"
                                 ></sf-checkbox>
-                                <sf-checkbox size=${this.size}
+                                ${this._sharesViews === false ? nothing : html`<sf-checkbox size=${this.size}
                                         name="template_save_for_all"
                                         position="end"
                                         root-class="content-main-between"
@@ -4487,7 +4487,7 @@ class SfTable extends TableElement {
                                         ?checked=${form.template_save_for_all}
                                         @change=${(e) => { form.template_save_for_all = Boolean(e.target.checked); }}
                                         label="${this.text('saveForEveryoneLabel')}"
-                                ></sf-checkbox>
+                                ></sf-checkbox>`}
                         </form>
                     </div>
                 </div>
@@ -4510,10 +4510,20 @@ class SfTable extends TableElement {
         `;
     }
 
-    // The ticks as they stand on the view chosen when the window opens.
+    // The ticks as they stand on the view chosen when the window opens. Inside
+    // sf-view «Сохранить для всех» is the person's to set each time, as in the
+    // list's head: a new name typed over a view for everyone stays one's own.
     newSaveForm() {
         const data = this.getSelectedFilterTemplate()?.data ?? {};
-        return {template_default: Boolean(data.template_default), template_save_for_all: Boolean(data.template_save_for_all)};
+        return {template_default: Boolean(data.template_default), template_save_for_all: this._sharesViews === undefined && Boolean(data.template_save_for_all)};
+    }
+
+    // sf-view: whether the person may save a view for everyone here. Not said
+    // (the table on its own), the tick is there and the page reads it.
+    _setSharesViews(shares) {
+        if (this._sharesViews === shares) return;
+        this._sharesViews = shares;
+        if (this._saveForm) this.requestComponentUpdate('table');
     }
 
     // On its own the table closes the window with the event. Inside sf-view the
