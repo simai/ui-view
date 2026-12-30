@@ -76,7 +76,7 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-table` (number with the round): in `sf-view` the table's window «Сохранить» without «Сохранить для всех», under
   the name of a view for everyone or of a system one, makes a view of the person's own beside it (`view.save`, a new key,
   no `revision`). It was written under the key of the other: a host might take everyone's view for the person's. One's
-  own view of that name, where there is one, is the one written.
+  own view of that name, where the person typed it, is the one written.
 - `sf-view-table` (number with the round): in `sf-view` that window has no «Сделать по умолчанию»: `simai.dataview-port`
   has no action for the view a list opens with, and the tick did nothing. A table without `sf-view` keeps it.
 - `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change, or on a
@@ -92,6 +92,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   for everyone beside it (a new key); one's own stays. It was given to everyone in place of one's own. Where everyone has
   a view of that name too, and it is not the one on screen, the new one goes with a number. The names in that window are
   compared as above.
+- `sf-view-table` (number with the round): in `sf-view` that window opens over a view for everyone, or a system one, with
+  its name in it. Left as it is and saved without «Сохранить для всех», it goes with the first number free too, and is
+  opened where the person has this very view already; it was written over their own view of that name. A name the person
+  typed, be it the same one again, is still the name of the view to write.
 - `sf-view` (number with the round): once the host has saved such a view, or one the table's window «Сохранить» made under
   a name other than the open view's, the list goes over to it, and the next visit opens it. The rows, the scroll and the
   marks stay. In place of the read of the list after the write there is one of the views alone (`query.change`,
@@ -100,6 +104,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   list stays on its view, with the change still to save.
 - `sf-view-table` (number with the round): in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
   умолчанию», for the same reason as the window «Сохранить». A table without `sf-view` keeps it.
+- Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
+  name.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in
   the general words, without the name of the view.
 - `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element

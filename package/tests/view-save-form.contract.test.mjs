@@ -60,7 +60,9 @@ async function page(list, {conflict = () => ({}), lists = true, applied = () => 
   const one = {host, table, stored, sent, intents, reads, said, opens, port, draw,
     shown: () => [host._givenView, table.state.filter.selectedTemplateKey],
     isOpen: () => table.state.contextMenu?.open === true && table._saveForm !== null,
-    open(name) { table.closeContextMenu(false); table.set({contextMenu: {open: true, menu: 'filter-favorites'}}); draw(); if (name) table.set({saveInputValue: name}); },
+    open(name) { table.closeContextMenu(false); table.set({contextMenu: {open: true, menu: 'filter-favorites'}}); draw(); if (name) one.type(name); },
+    // Typed in the field as drawn; without it the name is the one the window opened with.
+    type(name, event = 'input') { handlers(draw(), event, '').find((handler) => /saveInputValue/u.test(String(handler)))({target: {value: name}}); },
     tick(checked) { handlers(draw(), 'change', '').find((handler) => /form\.template_save_for_all/u.test(String(handler)))({target: {checked}}); },
     // The tick «Сохранить для всех» as drawn, whatever the template nests.
     offered: (name = 'template_save_for_all') => drawn(draw()).includes(name),
@@ -437,6 +439,42 @@ test('one\'s own of the same name is the one written, wherever it stands; a view
   old.press();
   await settle();
   assert.equal(old.sent[0].key, 'p');
+});
+
+test('the name left as the window brought it is a free one with a number; typed, be it the same, it is the view of that name', async () => {
+  for (const level of ['shared', 'all', 'system', 'package']) {
+    for (const [how, act, over] of [['left', () => {}, false], ['a change without another name', (one) => one.type('Team', 'change'), false],
+      ['typed again', (one) => { one.type(''); one.type('Team'); }, true], ['changed', (one) => { one.type('m', 'change'); one.type('Team', 'change'); }, true]]) {
+      const one = await page([{...view('t', 'Team', 'r5'), level}, view('m', 'team ', 'r7'), view('n', 'Other')], {shares: {share_views: true}});
+      const was = copy([...one.stored.values()]);
+      one.table.selectFilterTemplate('t');
+      one.host.query = {...one.host.query, per_page: 50};
+      one.open();
+      assert.equal(one.table.state.saveInputValue, 'Team');
+      act(one);
+      one.press();
+      await settle();
+      const why = `${level}, ${how}`;
+      assert.deepEqual([one.intents, one.sent[0].label, one.sent[0].revision, one.sent[0].key === 'm', one.isOpen(), one.said],
+        [['view.save'], over ? 'Team' : 'Team 2', over ? 'r7' : undefined, over, false, []], why);
+      if (!over) assert.deepEqual(copy([...one.stored.values()]).slice(0, 3), was, why);
+    }
+  }
+});
+
+test('the window over one\'s own view, its name left, writes that view; this very view there already is opened', async () => {
+  const own = await page([view('m', 'Mine', 'r7'), {...view('t', 'Mine'), level: 'shared'}], {shares: {share_views: true}});
+  own.table.selectFilterTemplate('m');
+  own.open();
+  own.press();
+  await settle();
+  assert.deepEqual([own.sent[0].key, own.sent[0].label, own.sent[0].revision], ['m', 'Mine', 'r7']);
+  const same = await page([{...view('t', 'Team'), level: 'shared'}, {...view('m', 'Team', 'r7'), settings: {filter_fields: []}}], {shares: {share_views: true}});
+  same.table.selectFilterTemplate('t');
+  same.open();
+  same.press();
+  await settle();
+  assert.deepEqual([same.sent, same.host._givenView, same.isOpen(), same.said], [[], 'm', false, []]);
 });
 
 test('with the tick a view for everyone is written by its name where one\'s own has it not, or while it is on screen', async () => {

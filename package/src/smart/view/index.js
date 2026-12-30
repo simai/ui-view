@@ -6426,7 +6426,7 @@ class SfDataView extends DataViewElement {
                 // The form knows the fields of the filter; the rest of what the
                 // host keeps with the view goes back as it is, as «Сохранить» sends it.
                 settings: form && stored?.settings ? {...copy(stored.settings), ...view.settings} : view.settings},
-            form ? {words: this._formWords(label, key, revision, table), opens: key !== (this._openedLook?.key ?? this._givenView)} : {});
+            form ? {words: this._formWords(label, key, revision, table), taken: table?._saveForm?.taken?.map((one) => this.savedViews.find(({key: own}) => String(own) === String(one.key))).filter(Boolean), opens: key !== (this._openedLook?.key ?? this._givenView)} : {});
         }));
     }
 

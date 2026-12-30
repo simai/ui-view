@@ -2461,12 +2461,17 @@ class SfTable extends TableElement {
     // new view of the person's beside it, with the tick the name of one's own a
     // new one for everyone. {label, template}: the name it goes under, and the view
     // there. Made for everyone beside one's own or a system view, it is not written
-    // over another's view of that name, but goes with the first number free.
-    templateOfName(label, shared) {
+    // over another's view of that name, but goes with the first number free. So does
+    // one's own beside a shared or a system view, its name left as the window brought
+    // it: only a name the person typed is written over. taken: as sf-view _ownBeside.
+    templateOfName(label, shared, form = null) {
         if (this._sharesViews === undefined) return {label, template: this.getFilterTemplates().find((template) => template.label === label)};
         const all = this.getFilterTemplates();
         const named = all.filter((template) => sameViewName(template.label, label));
         const at = (level) => named.find((template) => templateLevel(template) === level);
+        if (!shared && form && !form.typed && ['shared', 'system'].includes(form.level)) {
+            return freeViewName(label, all.filter((one) => ['personal', ''].includes(templateLevel(one))));
+        }
         const template = at(shared ? 'shared' : 'personal') ?? at('');
         const beside = shared && (at('personal') || at('system')) && templateLevel(template) === 'shared'
             && String(template.key) !== String(this.state.filter?.selectedTemplateKey);
@@ -4492,11 +4497,13 @@ class SfTable extends TableElement {
                                     value="${this.state.saveInputValue}"
                                     name="template_name"
                                     @change=${(e) => {
+                                        if (e.target.value !== this.state.saveInputValue) form.typed = true;
                                         this.set({
                                             saveInputValue: e.target.value
                                         })
                                     }}
                                     @input=${(e) => {
+                                        form.typed = true;
                                         this.set({
                                             saveInputValue: e.target.value
                                         })
@@ -4547,8 +4554,10 @@ class SfTable extends TableElement {
     // sf-view «Сохранить для всех» is the person's to set each time, as in the
     // list's head: a new name typed over a view for everyone stays one's own.
     newSaveForm() {
-        const data = this.getSelectedFilterTemplate()?.data ?? {};
-        return {template_default: Boolean(data.template_default), template_save_for_all: this._sharesViews === undefined && Boolean(data.template_save_for_all)};
+        const over = this.getSelectedFilterTemplate();
+        const data = over?.data ?? {};
+        // typed: the person wrote in the name, be it the same one again.
+        return {level: over ? templateLevel(over) : '', typed: false, template_default: Boolean(data.template_default), template_save_for_all: this._sharesViews === undefined && Boolean(data.template_save_for_all)};
     }
 
     // sf-view: whether the person may save a view for everyone here. Not said
@@ -4570,7 +4579,8 @@ class SfTable extends TableElement {
         const open = this._saveForm;
         if (open?.saving || this._savingNames.has(formData.template_name)) return false;
         const shared = this._sharesViews === true && Boolean(formData.template_save_for_all);
-        const {label, template: prevTemplate} = this.templateOfName(formData.template_name, shared);
+        const {label, template: prevTemplate, taken = []} = this.templateOfName(formData.template_name, shared, open);
+        if (open) open.taken = taken;
         const values = this.getCurrentFilterValues();
         const tags = this.getCurrentFilterTags();
         let template = {
