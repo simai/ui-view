@@ -171,7 +171,7 @@ test('for-all asks for the number it will be applied against', async () => {
     view,
     /if \(reason === "action-for-all"\) this\.pagination\?\.setState\?\.\(\{actionForAll: false\}\);/u,
   );
-  assert.match(view, /applyUnderFilter\(actionId, confirmedTotal\)/u, 'and apply still names a confirmed total');
+  assert.match(view, /applyUnderFilter\(actionId, confirmedTotal, of = null\)/u, 'and apply still names a confirmed total');
 });
 
 test('the count port is additive, and the versions before it are untouched', async () => {

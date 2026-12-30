@@ -45,6 +45,7 @@ test('1.20.0: offered under a search, and the search goes with the number of wha
   assert.deepEqual(one.store.asked, [['bulk.apply_under_filter', {action_id: 'archive', filters: {}, confirmed_total: 3, search: 'coffee'}]]);
   one.store.asked.length = 0;
   await one.search('');
+  one.host._setBulkForAll(true);
   await one.press('all');
   assert.deepEqual(one.store.asked, [['bulk.apply_under_filter', {action_id: 'archive', filters: {}, confirmed_total: 22, search: ''}]]);
 });
@@ -69,6 +70,7 @@ for (const own of [false, true]) {
       // Without the search it is as it was, and the payload too.
       await one.search('');
       assert.equal(offered(one), '22', version);
+      one.host._setBulkForAll(true);
       await one.press('all');
       assert.deepEqual(one.store.asked, [['bulk.apply_under_filter', {action_id: 'archive', filters: {}, confirmed_total: 22}]], version);
     }
@@ -84,6 +86,7 @@ test('a page that adds the search itself gives the same value: one search, not t
     return raise(intent, {...payload, search: one.host.query.search});
   };
   await one.search(' Coffee ');
+  one.host._setBulkForAll(true);
   await one.press('all');
   assert.deepEqual(one.store.asked, [['bulk.apply_under_filter', {action_id: 'archive', filters: {}, confirmed_total: 3, search: ' Coffee '}]]);
 });
@@ -100,7 +103,8 @@ test('the number of the query before is not confirmed for the one asked', async 
   };
   one.host.changeQuery({filters: {status: ['b']}, page: 1}, 'filter');
   await settle();
-  await one.press('all');
+  // The choice went with its query (bulk-choice-of-filter); a page may still ask.
+  await one.host.applyUnderFilter('archive', 22);
   assert.deepEqual(one.store.asked, [], '22 were of the list before');
   assert.equal(one.host.total, 7, 'the number of this one is shown first');
   land();
@@ -109,6 +113,7 @@ test('the number of the query before is not confirmed for the one asked', async 
 test('a conflict of a list left meanwhile does not put its number over this one', async () => {
   const one = await found('1.19.0');
   await one.mark(['2']);
+  one.host._setBulkForAll(true);
   let answer;
   const {raise} = one.host.hostPort;
   one.host.hostPort.raise = (intent, payload) => (intent === 'bulk.apply_under_filter' ? new Promise((next) => { answer = next; }) : raise(intent, payload));

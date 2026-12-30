@@ -125,18 +125,21 @@ test('a tree: a marked node of a level not held any more goes too', async () => 
   assert.deepEqual(sent(one), [[['a', 'b'], {a: 'r-a', b: 'r-b'}]]);
 });
 
-// N1 and a part of the marked taken out: the number says how many went, not which.
-test('some of the marked went: all stay counted until the pages tell which, then those go', async () => {
+// A group action that made the list shorter: the number says how many went, not which
+// of the pages not shown. Their marks go, those of the rows shown stay (one rule with
+// Pro, 2026-12-30; until 1.30.0 they stood until the pages told).
+test('some of the marked went: the marks of the rows not shown go', async () => {
   const one = await twoPages();
   remove(one, ['1', '2']);
   await one.press('selection');
-  assert.equal(one.said().marks, 4, 'two went, four are unseen or shown: not known which');
+  // 21 moved to the first page with them.
+  assert.deepEqual([one.said().marks, one.said().shown], [0, false]);
   one.store.act = () => {};
   await one.read({page: 1});
-  assert.deepEqual([[...one.host.markedIds], one.said().words], [['3', '21'], 'Отмечено: 2']);
+  assert.deepEqual([[...one.host.markedIds], one.said().shown], [[], false], 'and do not come back');
 });
 
-test('all under the filter, some went: once the whole list is on the page, the marks of the gone go', async () => {
+test('all under the filter, some went: the marks of the rows not shown go', async () => {
   const one = await list({total: 22});
   await one.mark(['1', '2', '3']);
   await one.read({page: 2});
@@ -144,27 +147,25 @@ test('all under the filter, some went: once the whole list is on the page, the m
   one.host._setBulkForAll(true);
   remove(one, ['1', '2']);
   await one.press('all');
-  assert.equal(one.said().marks, 4);
+  assert.equal(one.said().marks, 0);
   await one.read({page: 1});
-  assert.deepEqual([[...one.host.markedIds], one.said().words], [['3', '21'], 'Отмечено: 2']);
+  assert.deepEqual([[...one.host.markedIds], one.said().shown], [[], false]);
 });
 
-test('all under the filter, some went, more pages: the bar says the number of all, and no mark goes on a guess', async () => {
+test('all under the filter, some went, more pages: the mark of the row shown stays, of the others none', async () => {
   const one = await twoPages();
   one.host._setBulkForAll(true);
   remove(one, ['50', '51']);
   await one.press('all');
   await new Promise((done) => { setTimeout(done, 60); });
-  assert.equal(one.said().words, 'all-text 58');
+  assert.deepEqual([[...one.host.markedIds], one.said().words], [['21'], 'Отмечено: 1']);
   await one.read({page: 3});
   await one.read({page: 2});
-  assert.equal(one.said().marks, 4, 'the rows gone were others');
+  assert.deepEqual([...one.host.markedIds], ['21']);
 });
 
-// C441; the desk, 2026-12-27 (1.56.6 to 1.56.8): the number fell by as many as
-// were marked and not shown, and the marks of rows still there went.
 for (const kind of ['table', 'cards']) for (const [name, gone] of [['others', ['51', '52', '53']], ['one of the marked and others', ['3', '51', '52', '53']]]) {
-  test(`${kind}: all under the filter, ${name} went, as many as are marked and not shown: every mark stays`, async () => {
+  test(`${kind}: all under the filter, ${name} went, as many as are marked and not shown: the marks of the rows shown stay`, async () => {
     const one = await twoPages({kind, size: kind === 'cards' ? 24 : 20});
     one.host._setBulkForAll(true);
     await settle();
@@ -174,24 +175,42 @@ for (const kind of ['table', 'cards']) for (const [name, gone] of [['others', ['
     for (const id of ['1', '2', '3', one.own]) assert.ok(before.includes(id));
     remove(one, gone);
     await one.press('all');
-    assert.deepEqual(marked(), before, 'nothing says which rows went');
-    if (one.cards) assert.deepEqual([...one.cards.selected].sort(), before);
+    const here = new Set(one.host.records.map((record) => record.id));
+    const left = before.filter((id) => here.has(id));
+    assert.ok(left.length < before.length);
+    assert.deepEqual(marked(), left);
+    if (one.cards) assert.deepEqual([...one.cards.selected].sort(), left);
     one.store.act = () => {};
     for (const page of [3, 1]) await one.read({page});
-    assert.deepEqual(marked(), before, 'nor do other pages');
+    assert.deepEqual(marked(), left, 'other pages bring none back');
   });
 }
 
-test('all under the filter, all the marked went: their marks go with the whole list read', async () => {
+test('all under the filter, all the marked went: their marks go at once', async () => {
   const one = await list({total: 26});
   await one.mark(['1', '2', '3']);
   await one.read({page: 2});
   one.host._setBulkForAll(true);
   remove(one, ['1', '2', '3', '4', '5', '6', '7']);
   await one.press('all');
-  assert.equal(one.said().marks, 3);
+  assert.equal(one.said().marks, 0);
   await one.read({page: 1});
   assert.deepEqual([one.host.records.length, one.said().marks, one.said().shown], [19, 0, false]);
+});
+
+test('a group action that takes nothing out keeps the marks of every page (C441)', async () => {
+  const one = await twoPages();
+  await one.press('selection');
+  assert.equal(one.said().marks, 4);
+});
+
+test('one row deleted by its own menu: the marks of the other pages stay', async () => {
+  const one = await twoPages();
+  one.host.records.forEach((record) => { record.actions = ['archive']; });
+  remove(one, ['21']);
+  await one.host._action({action_id: 'archive', record_ids: ['21']});
+  await settle();
+  assert.deepEqual([...one.host.markedIds].sort(), ['1', '2', '3']);
 });
 
 test('a revision the page gave through updateRecord() goes from another page too', async () => {
@@ -208,3 +227,74 @@ for (const [from, to] of [['1.56.7', '1.56.8'], ['1.56.8', '1.56.9'], ['1.56.9',
   assert.equal(component['x-history'].find((entry) => entry.version === to)?.kind, 'patch');
   for (const one of [component['x-registry'], json('src/smart/view/smart.manifest.json')]) assert.ok(one.compatibility.migrations.some((entry) => entry.from === from && entry.to === to));
 });
+
+// A host that says has_next and no number (the desk on Pro 25e1f287, B1).
+async function uncounted(kind) {
+  const one = await list({total: 60, kind});
+  const port = one.host.hostPort;
+  one.host.setHostPort({...port, raise: async (intent, payload) => {
+    const answer = await port.raise(intent, payload);
+    if (intent !== 'query.change') return answer;
+    const {total, total_exact: exact, ...data} = answer.data;
+    if (payload.query.sort?.length) data.records.reverse();
+    return {...answer, data: {...data, has_next: (payload.query.page ?? 1) * 20 < total}};
+  }});
+  await settle();
+  assert.equal(one.host.countKnown, false);
+  if (one.cards) for (const id of ['1', '2']) one.cards._setSelected(id, true);
+  else for (const id of ['1', '2']) one.table.applyRowSelection(id, true);
+  await settle();
+  return one;
+}
+for (const kind of ['table', 'cards']) {
+  test(`${kind}, no number from the host: the marks stay over a page and an order, and go to the host`, async () => {
+    const one = await uncounted(kind);
+    await one.read({page: 2});
+    assert.deepEqual([[...one.host.markedIds], one.said().words], [['1', '2'], 'Отмечено: 2']);
+    await one.read({page: 1, sort: [{key: 'title', direction: 'desc'}]}, 'sort');
+    assert.deepEqual([[...one.host.markedIds], one.said().words], [['1', '2'], 'Отмечено: 2']);
+    await one.read({page: 2});
+    await one.press('selection');
+    assert.deepEqual(sent(one)[0][0], ['1', '2']);
+  });
+
+  test(`${kind}, no number from the host: after an action the marks of the pages not shown go`, async () => {
+    const one = await uncounted(kind);
+    await one.read({page: 2});
+    if (one.cards) one.cards._setSelected('30', true); else one.table.applyRowSelection('30', true);
+    await settle();
+    await one.press('selection');
+    await one.host.refresh('after-write');
+    await settle();
+    assert.deepEqual([[...one.host.markedIds], one.said().words], [['30'], 'Отмечено: 1']);
+  });
+
+  test(`${kind}, counted once and the number not said again: after an action the marks not shown go`, async () => {
+    const one = await uncounted(kind);
+    Object.assign(one.host, {total: 60, countKnown: true, countedQuery: one.host._countKey(), _totalOf: one.host._markKey()});
+    await one.read({page: 2});
+    assert.deepEqual([one.host.countKnown, one.said().marks], [true, 2]);
+    remove(one, ['1', '2']);
+    await one.press('selection');
+    await one.host.refresh('after-write');
+    await settle();
+    assert.deepEqual([one.host.total, one.said().marks, one.said().shown], [60, 0, false]);
+  });
+
+  test(`${kind}: acted on from a page with no mark, the bar goes with the marks`, async () => {
+    const one = await list({total: 60, kind});
+    if (one.cards) for (const id of ['1', '2']) one.cards._setSelected(id, true);
+    else for (const id of ['1', '2']) one.table.applyRowSelection(id, true);
+    await settle();
+    await one.read({page: 2});
+    assert.equal(one.said().words, 'Отмечено: 2');
+    remove(one, ['1', '2']);
+    await one.press('selection');
+    await one.host.refresh('after-write');
+    await settle();
+    assert.deepEqual([one.said().marks, one.said().shown, one.host._bulkBar.getAttribute('count')], [0, false, '0']);
+    one.store.asked.length = 0;
+    await one.press('selection');
+    assert.deepEqual(sent(one), []);
+  });
+}

@@ -130,7 +130,7 @@ export function onCardsEvent(view, event) {
         // The cards say ids as text; the records keep the host's own.
         const ids = (detail.ids ?? []).map((id) => (view.records ?? []).find((record) => String(record.id) === String(id))?.id ?? id);
         // «Выбраны все N» (LV2-7): the action under the filter, as the table's bar asks it.
-        if (detail.scope === "all") return view.applyUnderFilter(String(detail.action), view.total);
+        if (detail.scope === "all") return view._applyToAll(String(detail.action));
         const kept = new Map(view.markedIds.map((id) => [String(id), id]));
         return view._action({action_id: String(detail.action), record_ids: ids.map((id) => kept.get(String(id)) ?? id)}, {selectedBulk: detail.scope !== "record"});
     }

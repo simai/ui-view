@@ -41,7 +41,11 @@ async function press({answer, scope = 'selection', place = 'row', action = 'publ
   bar.setAttribute('place', place);
   bar.setAttribute('count', '2');
   bar.setAttribute('total', String(TOTAL));
-  if (scope === 'all') setAttribute('all-selected', '');
+  if (scope === 'all') {
+    setAttribute('all-selected', '');
+    // What the view keeps of a choice of all (bulk-choice-of-filter).
+    host._allOf = {key: host._markKey(), search: '', filters: {}, total: TOTAL, exact: true};
+  }
   host._bulkBar = bar;
   host._bulkIds = () => ['7', '8'];
   host.clearSelection = () => { order.push(['clear']); bar.removeAttribute('all-selected'); bar.setAttribute('count', '0'); };

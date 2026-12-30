@@ -20,7 +20,7 @@ export async function list({label = 'Отмечено:', total = 22, size = 20, 
   // The footer needs the page's DOM and says nothing of the bar.
   host._drawFooter = () => {};
   const pagination = new SfPagination({...(label ? {'selected-label': label} : {}), actions: 'archive:В архив', 'page-size': String(size)});
-  Object.assign(pagination, {isConnected: true, matches: (name) => name === 'sf-pagination',
+  Object.assign(pagination, {isConnected: true, matches: (name) => name === 'sf-pagination', closest: () => host,
     sfEmit: (verb, detail) => host._onEvent({type: `sf-pagination-${verb}`, detail, target: pagination, currentTarget: null})});
   const setState = pagination.setState.bind(pagination);
   pagination.setState = (state) => {
@@ -30,7 +30,8 @@ export async function list({label = 'Отмечено:', total = 22, size = 20, 
     if (before !== after) pagination.attributeChangedCallback('selected-count', before, after);
   };
   const table = new Table();
-  Object.assign(table, {_isMounted: true, matches: (name) => name === 'sf-view-table', closest: () => host, toggleAttribute() {},
+  // Its column of boxes is on, as sf-view sets it: a new row gets its box from the table.
+  Object.assign(table, {_isMounted: true, getPropsContext: () => ({selectable: true}), matches: (name) => name === 'sf-view-table', closest: () => host, toggleAttribute() {},
     onEmit: (verb, detail) => host._onEvent({type: `sf-view-table-${verb}`, detail, target: table, currentTarget: null})});
   // The table tells of its marks after it has drawn.
   const set = table.set.bind(table);
@@ -69,7 +70,10 @@ export async function list({label = 'Отмечено:', total = 22, size = 20, 
   bar.setAttribute('place', place);
   host._bulkBar = bar;
   host._placeBulkBar = () => {};
-  host._renderBulkBand = () => host._renderBulkBar({pagination, selected: host._bulkIds(), actions: pagination.actions});
+  host._renderBulkBand = () => {
+    host._keepChoice?.();
+    return host._renderBulkBar({pagination, selected: host._bulkIds(), actions: pagination.actions});
+  };
   const mark = async (ids) => {
     const on = new Set(ids);
     table.updateRows((row) => {

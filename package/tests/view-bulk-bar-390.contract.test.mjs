@@ -85,7 +85,7 @@ test('the cards, all archived: no card is marked, nor any that comes to the list
   assert.deepEqual([one.cards.selected, one.cards.allSelected, one.said().shown], [[], false, false]);
 });
 
-test('the cards, some archived: their marks go, the marks of cards still there and of another page stay', async () => {
+test('the cards, some archived: their marks go, with those of the other page; the cards shown keep theirs', async () => {
   const one = await list({kind: 'cards', total: 30, size: 24});
   for (const id of ['1', '2', '3']) one.cards._setSelected(id, true);
   await one.read({page: 2});
@@ -95,16 +95,18 @@ test('the cards, some archived: their marks go, the marks of cards still there a
   one.store.act = () => { one.store.ids = one.store.ids.filter((id) => !['1', '2'].includes(id)); };
   await one.host._action({action_id: 'archive', record_ids: ['1', '2']}, {selectedBulk: true});
   await settle();
-  assert.deepEqual([[...one.cards.selected].sort(), one.said().words, one.said().marks], [['3', '30'], 'Отмечено: 2', 2]);
+  assert.deepEqual([[...one.cards.selected].sort(), one.said().words, one.said().marks], [['30'], 'Отмечено: 1', 1]);
 });
 
-test('an estimated number takes no marks', async () => {
+// It does not tell which of the rows not shown are there still, no more than no
+// number does: their marks go (one rule with Pro, 2026-12-30).
+test('an estimated number after an action: the marks of the rows not shown go', async () => {
   const one = await list();
   await one.mark(['1', '2']);
   one.store.exact = false;
   one.store.act = () => { one.store.ids = one.store.ids.slice(5); };
   await one.press('selection');
-  assert.equal(one.said().marks, 2);
+  assert.equal(one.said().marks, 0);
 });
 
 test('a refused action takes no marks', async () => {

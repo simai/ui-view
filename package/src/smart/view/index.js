@@ -1100,7 +1100,7 @@ class SfDataView extends DataViewElement {
             // the kind coming in starts from its own, never from these. Its
             // «Выбраны все N» is its own too.
             this._noteMarks([...this._drawnIds(fromTag)], marked);
-            (this._allMarkedOf ??= {})[marksKind(fromTag)] = Boolean(this.pagination?.actionForAll);
+            (this._allMarkedOf ??= {})[marksKind(fromTag)] = this._keepChoice();
             // The incoming kind's own marks are held until the switch's own
             // query answers: a table drawn with the records the other kind
             // showed, then cleared by its new result, says «none marked» for
@@ -1108,8 +1108,7 @@ class SfDataView extends DataViewElement {
             const coming = this._marksOf?.[marksKind(toTag)];
             this._ownHeld = coming && coming.key === this._markKey() && coming.ids.size ? [...coming.ids.values()] : null;
             this._ownHeldSequence = this.sequence;
-            const all = Boolean(this._allMarkedOf?.[marksKind(toTag)]);
-            if (Boolean(this.pagination?.actionForAll) !== all) this.pagination?.setState?.({actionForAll: all});
+            this._takeForAll(this._allMarkedOf[marksKind(toTag)]);
             // The cards ask their own page size (24, C306) and the calendar
             // asks days, not pages: the list's page size is kept while either
             // is on screen and comes back with the table or the board (the
@@ -1253,8 +1252,7 @@ class SfDataView extends DataViewElement {
             const held = this._ownHeld;
             this._ownHeld = null;
             if (held.length) this._noteMarks([], held);
-            const all = Boolean(this._allMarkedOf?.[marksKind(tag)]);
-            if (Boolean(this.pagination?.actionForAll) !== all) this.pagination?.setState?.({actionForAll: all});
+            this._takeForAll(this._allMarkedOf?.[marksKind(tag)]);
             this.pagination?.setState?.({selectedCount: this.markedIds.length});
             if (this._bulkBar || this._bulkBand) this._renderBulkBand();
         }
@@ -1290,8 +1288,31 @@ class SfDataView extends DataViewElement {
             if (typeof table?.applyRowSelection !== "function" || !this.cappedRecords?.length) return;
             const shown = new Set(this.cappedRecords.map((record) => String(record?.id)));
             const marked = new Set((table.getSelectedRecordIds?.() ?? []).map(String));
-            for (const id of ids) if (shown.has(id) && !marked.has(id)) table.applyRowSelection(id, true);
+            // All under the filter chosen: every row of it is drawn marked.
+            for (const id of allMarked ? shown : ids) if (shown.has(id) && !marked.has(id)) table.applyRowSelection(id, true);
         }
+    }
+
+    // The same rows set again (a part switched, the host port or a setting
+    // changed) keep their marks (LV4-21): the table clears its marks as it
+    // takes rows, and that clear was taken for the person's; it is not heard
+    // until the marks are back. VL-37: a new page of the same search keeps its
+    // marks too.
+    _seatRows(draw) {
+        const reseat = this.markedIds.length > 0;
+        if (reseat) this._holdMarks = (this._holdMarks ?? 0) + 1;
+        draw();
+        this._applyOwnMarks();
+        if (!reseat) return;
+        const back = () => {
+            this._holdMarks = Math.max(0, (this._holdMarks ?? 1) - 1);
+            if (this._holdMarks) return;
+            this._applyOwnMarks();
+            this.pagination?.setState?.({selectedCount: this._bulkIds().length});
+            this._renderBulkBand();
+        };
+        const frame = globalThis.requestAnimationFrame ?? ((callback) => setTimeout(callback, 16));
+        frame(() => setTimeout(back, 0));
     }
 
     // What the person changed in «Настроить вид» for a board, the cards or
@@ -3199,7 +3220,8 @@ class SfDataView extends DataViewElement {
         this._acted = null;
         this._seenRecords = null;
         this.clearSelection();
-        if (this.pagination?.actionForAll) this.pagination.setState?.({actionForAll: false});
+        this._takeForAll(null);
+        this._allLeft = null;
     }
 
     // The page's own elements of a kind, the one put aside by _swapContent too.
@@ -3712,6 +3734,8 @@ class SfDataView extends DataViewElement {
             // The list itself changed meanwhile (_askPortAgain): the view asked for was the old one's.
             if (left.gone) return null;
         }
+        // Another view is asked for: nothing marked goes over to it.
+        if (intent === "view.open") this._endChoice();
         const columnScope = this._columnScope;
         const columnWrites = columnScope.writes;
         if (!this.hostPort) {
@@ -4238,6 +4262,7 @@ class SfDataView extends DataViewElement {
 
     refresh(reason = "refresh") {
         if (!this.isConnected) return Promise.resolve(null);
+        this._keepChoice();
         this._applyPreferences();
         const sequence = ++this.sequence;
         this.pending = sequence;
@@ -4287,6 +4312,7 @@ class SfDataView extends DataViewElement {
         // are not dimmed under a loader while it goes (that state, and its
         // end, each drew the whole table again).
         const before = this.query;
+        this._keepChoice();
         this._leaveSettingsFor(patch);
         // The page the list goes back to if the next one does not come.
         if (reason === "show-more" && !(this.continuing && this.pending !== null)) this._pageBefore = before.page;
@@ -4409,7 +4435,8 @@ class SfDataView extends DataViewElement {
             this.countKnown = this.countedQuery !== null && this.countedQuery === this._countKey();
         }
         if (Number.isSafeInteger(data.total)) this.totalExact = data.total_exact !== false;
-        if (Array.isArray(data.records)) this._dropGoneMarks();
+        // Only a number that came with this answer: one counted before stays on screen.
+        if (Array.isArray(data.records)) this._dropGoneMarks(Number.isSafeInteger(data.total) && this.totalExact ? data.total : null);
         this._acceptBoard(data);
         this._noteSeen(this.records);
         acceptCards(this, data);
@@ -4454,6 +4481,14 @@ class SfDataView extends DataViewElement {
             if (!this.continuing) this._writeHistory();
         }
         if (Number.isSafeInteger(data.total)) this._totalOf = this._markKey();
+        // The rows on screen are of this query from here on: what was marked over
+        // those of another one, while this was on its way, goes with them.
+        if (Array.isArray(data.records)) {
+            const listOf = this._markKey();
+            if (this._listOf !== undefined && this._listOf !== listOf) this._endChoice();
+            this._listOf = listOf;
+        }
+        this._keepChoice();
         // The search box says what the list is searched for, whoever set it: a
         // changeQuery({search}) from page code filtered the rows and left the
         // box empty (docs trial 5). Written silently -- it is not a new search.
@@ -4479,6 +4514,7 @@ class SfDataView extends DataViewElement {
     // the host's, set on the pagination as they always were; the band only reads
     // them, so a host configures one element and sees the band in the card.
     _renderBulkBand() {
+        this._keepChoice();
         const pagination = this.pagination;
         const table = this.table;
         // The board and the calendar draw their own bar; the list's bar
@@ -4671,7 +4707,9 @@ class SfDataView extends DataViewElement {
         chosen("total", forAll ? pagination.total : null);
         chosen("all-selected", all);
         chosen("count", String(selected.length));
-        bar.actions = list;
+        // The bar is drawn with every answer: the same actions are not given again,
+        // so its open «⋯» and the focus on a button stay where they are.
+        if (canonical(bar.actions ?? []) !== canonical(list)) bar.actions = list;
         this._syncBulkRow(bar);
         return this;
     }
@@ -4714,6 +4752,7 @@ class SfDataView extends DataViewElement {
 
     _setBulkForAll(on) {
         this.pagination?.setActionForAll?.(on);
+        this._keepChoice();
         // «Выбрать все N» on the list's bar marks every card too (LV2-7).
         if (this._layoutTag() === "sf-view-cards") this.cards?.selectAll?.(Boolean(on));
         this._renderBulkBand();
@@ -4724,10 +4763,15 @@ class SfDataView extends DataViewElement {
         if (id === undefined || id === null || id === "") return undefined;
         const scope = event.detail?.scope === "all" ? "all" : "selection";
         const ids = this._bulkIds();
+        // The bar may ask before it says so, with the filter or the number
+        // changing under its question: what was agreed to is acted on.
+        const of = scope === "all" ? this._allOf ?? this._allLeft : null;
+        if (scope === "all" && !of) return undefined;
         // The number confirmed: the list read after the action has another.
-        const total = this.total;
+        const said = event.detail.count;
+        const total = !of ? this.total : Number.isSafeInteger(said) ? said : of.total;
         let answer;
-        if (scope === "all") answer = await this.applyUnderFilter(String(id), total);
+        if (of) answer = await this.applyUnderFilter(String(id), total, of);
         else {
             this._bulkBarRaising = true;
             try {
@@ -4802,7 +4846,7 @@ class SfDataView extends DataViewElement {
         const pagination = this.pagination;
         const action = pagination?.action;
         if (!action) return undefined;
-        if (pagination.actionForAll) return this.applyUnderFilter(action, this.total);
+        if (pagination.actionForAll) return this._applyToAll(action);
         return this._action(
             {action_id: action, record_ids: this._bulkIds()},
             {selectedBulk: true},
@@ -4829,7 +4873,60 @@ class SfDataView extends DataViewElement {
     // the same; a new search or filter, a bulk action done, or «Снять
     // выделение» clears them. Kept as the host's own ids, by their text.
     _markKey() {
-        return JSON.stringify([this.query?.search ?? "", this.query?.filters ?? {}]);
+        const {search, filters, saved_filter: saved, view} = this.query ?? {};
+        return JSON.stringify([search ?? "", filters ?? {}, String(saved ?? ""), String(view?.id ?? "")]);
+    }
+
+    // What is marked, one by one, by the page or «Выбраны все N», belongs to the
+    // search, the filters, the saved filter and the view it was marked under
+    // (_markKey): all 150 of a filter became all 450 when it was cleared (desk,
+    // 2026-12-30). Asked wherever the query may have changed: another one ends
+    // it all, of every kind, and it does not come back with the query; sorting
+    // and paging keep it. Answers the choice of all, its query and number with
+    // it, or null.
+    // The number is the one all were chosen with: another one is not agreed to
+    // before it is said (applyUnderFilter), or asked for by the person (count).
+    _keepChoice(counted = false) {
+        const pagination = this.pagination;
+        const key = this._markKey();
+        const other = this._choiceKey !== undefined && this._choiceKey !== key;
+        this._choiceKey = key;
+        if (other) this._endChoice();
+        if (!pagination?.actionForAll) {
+            // Kept for a question still open over it (_onBulkBarAction).
+            this._allLeft = this._allOf ?? this._allLeft;
+            return this._allOf = null;
+        }
+        const of = this._allOf ??= {key, search: this.query?.search ?? "", filters: copy(this.query?.filters ?? {})};
+        const total = this._knownTotal;
+        if (counted || of.total === undefined) Object.assign(of, {total: total ?? undefined, exact: total !== null});
+        return of;
+    }
+
+    // Nothing is marked any more, in no kind.
+    _endChoice() {
+        const pagination = this.pagination;
+        if (!pagination?.actionForAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
+        this._marksOf = null;
+        this._allMarkedOf = null;
+        if (pagination?.actionForAll) pagination.setState?.({actionForAll: false});
+        this.board?.clearSelection?.();
+        calendarOf(this)?.clearSelection?.();
+        this.clearSelection();
+    }
+
+    // The choice a kind left with (C413) comes back under the same query only.
+    _takeForAll(of) {
+        this._allLeft = this._allOf ?? this._allLeft;
+        const all = of?.key === this._markKey();
+        this._allOf = all ? of : null;
+        if (Boolean(this.pagination?.actionForAll) !== all) this.pagination?.setState?.({actionForAll: all});
+    }
+
+    // The action over the choice: its own query and number, whatever is on screen.
+    _applyToAll(action, total = this.total) {
+        const of = this._allOf;
+        return this.applyUnderFilter(action, of?.total ?? total, of);
     }
 
     _noteMarks(shown, marked) {
@@ -4866,44 +4963,37 @@ class SfDataView extends DataViewElement {
     // The marked rows an action goes to and the list's number before it, for
     // _dropGoneMarks; null where nothing marked is acted on or no exact number
     // is known. A tree counts its own levels: left out.
+    // The number of the list on screen, null where the host has not said it.
+    get _knownTotal() {
+        return this.countKnown !== false && this.totalExact && (this._totalOf ?? this._markKey()) === this._markKey() ? this.total : null;
+    }
+
     _markedActed(intent, payload) {
         if (!["bulk.apply_selected", "bulk.apply_under_filter", "record.mutate"].includes(intent)) return null;
-        if (!this.markedIds.length || this.treeMode === "tree" || this.countKnown === false || !this.totalExact) return null;
-        const on = intent === "bulk.apply_under_filter" ? null : new Set((payload?.record_ids ?? []).map(String));
+        if (!this.markedIds.length || this.treeMode === "tree") return null;
+        const on = intent === "record.mutate" ? new Set((payload?.record_ids ?? []).map(String)) : null;
         const ids = this.markedIds.map(String).filter((id) => !on || on.has(id));
-        return ids.length ? {ids, total: this.total, key: this._markKey(), chosen: on !== null} : null;
+        return ids.length ? {ids, total: this._knownTotal, key: this._markKey()} : null;
     }
 
     // An action keeps the marks (C441), for the person to act on the same rows
     // again; not those of rows it took out of the list. Archived, they stayed
     // marked with no row to show it, and the bar stood over an empty list
-    // (Larena, 2026-12-27). Taken out are the marked rows acted on that the first list
-    // read after it does not hold, when its number fell by as many at least;
-    // with the number as it was they may stand on another page, and stay marked.
-    // Where it fell by fewer, some of them went and the number does not say
-    // which: all stay marked until the pages read next tell. A row seen again
-    // is not gone; when no more are left unseen than went, those are the ones.
-    // An action over all under the filter may have taken rows not marked: its
-    // number says nothing of the marks, at the first read either. Theirs go
-    // with the whole list read: the unseen are gone.
+    // (Larena, 2026-12-27). With the number of the first list read after it as it
+    // was, every mark stays. Where a group action made it smaller, nothing says
+    // which of the records of the pages not shown are there still: their marks go,
+    // those of the rows shown stay (one rule with Pro, 2026-12-30); so where the
+    // number is not known, before the action or after it. An action over one row takes the mark of that row alone.
     // A list with nothing in it has no marked rows, whoever emptied it: an
     // action the host does in the background ends after that first read.
-    _dropGoneMarks() {
+    _dropGoneMarks(total) {
         const acted = this._acted;
         this._acted = null;
-        if (this.countKnown === false || !this.totalExact) return;
         let gone = [];
-        if (this.total === 0 && !this.records.length) gone = this.markedIds.map(String);
+        if (total === 0 && !this.records.length) gone = this.markedIds.map(String);
         else if (acted?.key === this._markKey()) {
             const here = new Set(this.records.map((record) => String(record?.id)));
-            const fell = acted.fell ?? acted.total - this.total;
-            gone = acted.ids.filter((id) => !here.has(id));
-            const whole = this.treeMode !== "tree" && !this.appended && this.records.length === this.total;
-            if (fell > 0 && !whole && (fell < gone.length || !acted.chosen)) {
-                this._acted = {...acted, ids: gone, fell};
-                return;
-            }
-            if (fell <= 0) return;
+            if (total === null || acted.total === null || total < acted.total) gone = acted.ids.filter((id) => !here.has(id));
         }
         if (!gone.length) return;
         this._noteMarks(gone, []);
@@ -5663,7 +5753,8 @@ class SfDataView extends DataViewElement {
                 // Appending leaves the rows already on screen untouched, so a
                 // row that was checked stays checked: the checkbox state lives
                 // on the row itself.
-                table.addRows?.(this.appended);
+                if (this.pagination?.actionForAll) this._seatRows(() => table.addRows?.(this.appended));
+                else table.addRows?.(this.appended);
             } else {
                 // The count under the filter (VR2-8): the grid's aria-rowcount is
                 // total + 1 and each row's aria-rowindex its place in the list.
@@ -5683,27 +5774,8 @@ class SfDataView extends DataViewElement {
                     table.removeAttribute("row-offset");
                 }
                 table.toggleAttribute?.("data-sf-view-total", known);
-                // The same rows set again (a part switched, the host port or
-                // a setting changed) keep their marks (LV4-21): the table
-                // clears its marks as it takes rows, and that clear was taken
-                // for the person's; it is not heard until the marks are back.
-                // VL-37: a new page of the same search keeps its marks too.
-                const reseat = this.markedIds.length > 0;
-                if (reseat) this._holdMarks = (this._holdMarks ?? 0) + 1;
-                table.setRows?.(this.cappedRecords, this._newResult ? "result" : "rows");
+                this._seatRows(() => table.setRows?.(this.cappedRecords, this._newResult ? "result" : "rows"));
                 this._newResult = false;
-                this._applyOwnMarks();
-                if (reseat) {
-                    const back = () => {
-                        this._holdMarks = Math.max(0, (this._holdMarks ?? 1) - 1);
-                        if (this._holdMarks) return;
-                        this._applyOwnMarks();
-                        this.pagination?.setState?.({selectedCount: this._bulkIds().length});
-                        this._renderBulkBand();
-                    };
-                    const frame = globalThis.requestAnimationFrame ?? ((callback) => setTimeout(callback, 16));
-                    frame(() => setTimeout(back, 0));
-                }
             }
             const first = this.query.sort[0];
             // The same sort and the same saved views are not set again (each
@@ -6493,7 +6565,9 @@ class SfDataView extends DataViewElement {
         return this.totalExact ? String(total) : `~${total}`;
     }
 
-    applyUnderFilter(actionId, confirmedTotal) {
+    // `of`: the choice of all the action is over (_keepChoice). Its query is sent
+    // with the number agreed to; the host answers a moved one with a conflict.
+    applyUnderFilter(actionId, confirmedTotal, of = null) {
         // An estimate is not a number anyone can confirm: count first, show the
         // exact number and stop. The person confirmed «~N», not this number,
         // so nothing is written until they confirm it (standard 1.3.8 §19.4;
@@ -6502,33 +6576,47 @@ class SfDataView extends DataViewElement {
         // answer is the conflict a moved count gives: current_total is the
         // number to confirm.
         // So is a number of another query: the list of the one on screen is not here yet.
-        if (this.searchHidesForAll) {
+        const reads = portAtLeast(this.hostPort?.version, "1.20.0");
+        if (this.searchHidesForAll || (of?.search && !reads)) {
             const answer = {answer: "unavailable", reason: "search-not-read"};
             this._showAnswer("bulk.apply_under_filter", answer);
             return Promise.resolve(answer);
         }
         const asked = this._markKey();
-        if (!this.totalExact || (this._totalOf ?? asked) !== asked) {
+        if (of ? !of.exact : !this.totalExact || (this._totalOf ?? asked) !== asked) {
             return this.count("action-for-all").then((answer) => {
                 if (!(this.totalExact && answer?.answer === "applied")) return answer;
                 this._renderBulkBand();
                 return {answer: "conflict", reason: "total-counted", current_total: this.total};
             });
         }
-        if (!Number.isSafeInteger(confirmedTotal) || confirmedTotal !== this.total) {
+        if (!Number.isSafeInteger(confirmedTotal) || (!of && confirmedTotal !== this.total)) {
             throw new TypeError("Confirm the current total before a filter-wide action");
+        }
+        // All were chosen of another number than the list has now: records came or
+        // went since. Nothing is sent; the new number is said, to be agreed to
+        // (one rule with Pro, 2026-12-30: chosen 450, sent 460).
+        const now = this._knownTotal;
+        if (of?.key === asked && now !== null && (of.total !== now || confirmedTotal !== now)) {
+            of.total = now;
+            const answer = {answer: "conflict", reason: "total-changed", current_total: now};
+            this._showAnswer("bulk.apply_under_filter", answer);
+            this._renderBulkBand();
+            return Promise.resolve(answer);
         }
         // A count that moved meanwhile is a conflict carrying the current total
         // (vocabulary §3.1): the page row shows that number at once, so the
         // person confirms what is there now, not what was.
+        const {filters, search} = of ?? this.query;
         return this._raise("bulk.apply_under_filter", {
-            action_id: actionId, filters: copy(this.query.filters), confirmed_total: confirmedTotal,
-            ...(portAtLeast(this.hostPort?.version, "1.20.0") ? {search: this.query.search ?? ""} : {}),
+            action_id: actionId, filters: copy(filters), confirmed_total: confirmedTotal,
+            ...(reads ? {search: search ?? ""} : {}),
         }).then((answer) => {
             const current = answer?.current_total ?? answer?.data?.total;
-            if (answer?.answer === "conflict" && asked === this._markKey() && Number.isSafeInteger(current) && current >= 0) {
+            if (answer?.answer === "conflict" && asked === this._markKey() && (!of || of.key === asked) && Number.isSafeInteger(current) && current >= 0) {
                 this.total = current;
                 this.totalExact = true;
+                if (of) of.total = current;
                 this.pagination?.setState?.({total: current, countKnown: true, totalExact: true});
                 this._renderBulkBand();
             }
@@ -6564,6 +6652,7 @@ class SfDataView extends DataViewElement {
         this.totalExact = answer.data.total_exact !== false;
         this.countedQuery = requested;
         this._totalOf = this._markKey();
+        this._keepChoice(true);
         this.pagination?.setState?.({counting: false, countKnown: true, totalExact: this.totalExact, total});
         if (reason === "last-page") this.pagination?.lastPage?.();
         return answer;
@@ -6830,6 +6919,9 @@ class SfDataView extends DataViewElement {
         if (event.type === "sf-pagination-action-change" || event.type === "sf-pagination-action-for-all-change") {
             // The chooser and For-all live in the band now; the pagination still
             // holds their state, so the band is redrawn when it changes.
+            // «All» chosen now is of the query as it is now.
+            if (event.detail?.["action-for-all"]) this._allOf = null;
+            this._keepChoice();
             this._renderBulkBand();
             return undefined;
         }
@@ -6852,7 +6944,7 @@ class SfDataView extends DataViewElement {
             });
         }
         if (event.type === "sf-pagination-apply") {
-            if (event.detail?.scope === "filter") return this.applyUnderFilter(event.detail.action, event.detail.total);
+            if (event.detail?.scope === "filter") return this._applyToAll(event.detail.action, event.detail.total);
             return this._action({action_id: event.detail?.action, record_ids: this._bulkIds()}, {selectedBulk: true});
         }
         if (event.type === "sf-view-table-select") {

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.16",
+  "version": "1.57.17",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2542,6 +2542,13 @@
         "changes": [
           "relations and composition.uses name sf-confirm, sf-modal, sf-input-textarea, sf-input-choice, sf-empty-state, sf-input-date, sf-input-quantity, sf-list-item, sf-slider-range (lazy: fetched when first drawn, nothing more at the first show). No line of the component's code changes."
         ]
+      },
+      {
+        "from": "1.57.16",
+        "to": "1.57.17",
+        "changes": [
+          "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with."
+        ]
       }
     ]
   },
@@ -2551,7 +2558,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "737cadc98f16c579c407a700327d87dfea5d527d1e6011d734f4a9d089e995fc"
+        "sha256": "9c39dff67cf9cfd4f2f8bc0be6cdce2c4c73dc22b000ee9270fe87ca7f6c6053"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2575,7 +2582,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "022d09e287985f56dce64053ac5558423fa9416525221b7cbea4e817614b3a29"
+        "sha256": "277e34a154fd8d1f437f066e3cd22ad867f7f9c7b5e957f7e0ae0f25e535e614"
       }
     ],
     "generated_runtime": []

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.30",
+  "version": "1.46.31",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -3460,6 +3460,13 @@
         "changes": [
           "index.js _askForEditTags, from every full drawing: with inline-edit on and a row that lets the person write a shown short column, the elements renderEditField draws for it and the page has not defined are asked of SF.Loader.ensure after the frame, in idle time, a column once. No event, no setting. Contract test table-asks-edit-fields."
         ]
+      },
+      {
+        "from": "1.46.30",
+        "to": "1.46.31",
+        "changes": [
+          "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes."
+        ]
       }
     ]
   },
@@ -3469,7 +3476,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "6037d0acd4126693edc94396f65e5a01ad5f0d432984b9921b5e884e58d5c0e9"
+        "sha256": "81d8e97b4abbe55529cdeea6b78e8b4232a1c6a38a9122f41720d5f30abfa2d0"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
