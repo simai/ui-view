@@ -4534,7 +4534,7 @@ class SfTable extends TableElement {
         let template = {
             key: prevTemplate ? prevTemplate.key : this.newFilterTemplateKey(formData.template_name),
             label: formData.template_name,
-            ...(prevTemplate && open?.over?.key === String(prevTemplate.key) && open.over.revision != null ? {revision: open.over.revision} : {}),
+            ...(prevTemplate && open?.over?.key === String(prevTemplate.key) ? {revision: open.over.revision} : {}),
             selected: true,
             data: {
                 ...formData,

@@ -2881,6 +2881,13 @@ class SfDataView extends DataViewElement {
     }
 
     disconnectedCallback() {
+        // The message on a condition left out goes with the list; an element
+        // moved in the page is connected again by then.
+        Promise.resolve().then(() => {
+            if (this.isConnected) return;
+            this._closeRefused();
+            this._refusedSaid = "";
+        });
         this._languageOff?.();
         this._languageOff = null;
         this._footerWidth?.disconnect();
@@ -3752,10 +3759,21 @@ class SfDataView extends DataViewElement {
                 this._openedLook = this._toldOf(opened, listed, this.savedViews.find((one) => String(one?.key) === opened.key), answer, (one) => openedLook(one).print);
             }
         }
+        if (answer.answer === "applied" && !Array.isArray(views)) this._noteViewStored(payload, answer);
         if (answer.answer !== "conflict") return;
         // Any view, not the open one alone: the next press goes over what the host holds now.
         if (Array.isArray(views)) this._takeSavedViews(views);
         else this._askListsAgain();
+    }
+
+    // Written, and not listed with the answer: the page holds it as it was sent. The
+    // revision is the one the answer names, else none till the host lists the views:
+    // the one before is no longer the host's, and a second save over it was refused.
+    _noteViewStored(payload, answer) {
+        const {label, query, roles, layout, settings} = payload;
+        const written = Object.fromEntries(Object.entries({label, query, roles, layout, settings}).filter(([, value]) => value !== undefined));
+        this.savedViews = this.savedViews.map((one) => (String(one?.key) !== String(payload.key) ? one
+            : {...one, ...copy(written), revision: answer.revision ?? answer.data?.revision ?? undefined}));
     }
 
     // A conflict of the host over the open filter or view: what the person is
@@ -3780,10 +3798,12 @@ class SfDataView extends DataViewElement {
         const asked = this._listsAsked = this._readLists().finally(() => {
             if (this._listsAsked === asked) this._listsAsked = null;
         });
+        // Kept past its end: the form asks what came of it (_formAnswer).
+        this._listsRead = asked;
         return asked;
     }
 
-    // Answers whether the views came.
+    // Answers whether the views came; null, there was no answer to take.
     async _readLists() {
         const {epoch, sequence} = this;
         let data = null;
@@ -3792,7 +3812,7 @@ class SfDataView extends DataViewElement {
         } catch {
             // The next conflict asks again.
         }
-        if (!this.isConnected || epoch !== this.epoch || sequence !== this.sequence) return false;
+        if (!this.isConnected || epoch !== this.epoch || sequence !== this.sequence || !data) return null;
         const views = Array.isArray(data?.saved_views);
         if (views) this._takeSavedViews(data.saved_views);
         if (!Array.isArray(data?.saved_filters)) return views;
@@ -6197,17 +6217,20 @@ class SfDataView extends DataViewElement {
                 return null;
             }
             return this.saveView({key: view.key, label, revision: changed === "form" ? this._formRevision(view, stored) : view.revision, level,
-                roles: view.roles, layout: view.layout, settings: view.settings});
+                roles: view.roles, layout: view.layout,
+                // The form knows the fields of the filter; the rest of what the
+                // host keeps with the view goes back as it is, as «Сохранить» sends it.
+                settings: changed === "form" && stored?.settings ? {...copy(stored.settings), ...view.settings} : view.settings});
         }));
     }
 
     // The form knows the name alone. Under the name of a view there it goes over
     // the revision that view was opened at, else the one listed; after a refusal
-    // over the one the person was told of. A new name has none.
+    // over the one the person was told of (view.revision). A new name has none.
     _formRevision(view, stored) {
         if (!stored) return undefined;
         const opened = this._openedLook?.key === String(view.key) ? this._openedLook.revision : null;
-        return view.revision ?? opened ?? stored.revision;
+        return Object.hasOwn(view, "revision") ? view.revision ?? undefined : opened ?? stored.revision;
     }
 
     // What the form waits for: whether it is saved, and after a conflict the
@@ -6215,10 +6238,13 @@ class SfDataView extends DataViewElement {
     async _formAnswer(view, saving) {
         const [answer] = await saving;
         if (answer?.answer !== "conflict") return {saved: answer?.answer === "applied"};
-        // The list just read, else what the host named, else the list as it was.
-        const read = Array.isArray(answer.data?.saved_views) || await this._listsAsked === true;
+        // The list just read, else what the host named. A host that gives neither
+        // leaves no revision to go over: told, the person may save without one.
+        // A read that failed is made again by the next press.
+        const read = Array.isArray(answer.data?.saved_views) || await this._listsRead;
         const held = this.savedViews.find((one) => String(one?.key) === String(view.key))?.revision;
-        return {key: String(view.key), revision: read ? held : answer.current_revision ?? answer.data?.current_revision ?? held};
+        const named = answer.current_revision ?? answer.data?.current_revision;
+        return {key: String(view.key), revision: read === true ? held : named ?? (read === false ? undefined : held)};
     }
 
     // The view chosen in the table's picker. Until the host opens it the rows,

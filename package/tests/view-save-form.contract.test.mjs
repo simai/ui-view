@@ -13,7 +13,7 @@ const settle = async (turns = 10) => { for (let turn = 0; turn < turns; turn += 
 const view = (key, label, revision = 'r1') => ({key, label, level: 'personal', ...(revision ? {revision} : {}), query: {sort: [], per_page: 25}, layout: {columns: [{key: 'title'}]}, settings: {filter_fields: ['status']}});
 
 // A host that compares the revision it is given, and takes a write without one.
-async function page(list, {conflict = () => ({}), lists = true} = {}) {
+async function page(list, {conflict = () => ({}), lists = true, applied = () => ({})} = {}) {
   const stored = new Map(list.map((one) => [one.key, one]));
   const sent = [];
   const reads = [];
@@ -34,7 +34,7 @@ async function page(list, {conflict = () => ({}), lists = true} = {}) {
     const held = stored.get(payload.key);
     if (held?.revision && payload.revision !== undefined && payload.revision !== held.revision) return {answer: 'conflict', reason: 'stale-revision', ...conflict(held, stored)};
     stored.set(payload.key, {...held, ...copy(payload), ...(held?.revision ? {revision: `${held.revision}+`} : {})});
-    return {answer: 'applied'};
+    return {answer: 'applied', ...applied(stored.get(payload.key))};
   }});
   host.notify = (text) => { if (text) said.push(text); return host; };
   host.setHostPort(port('one'));
@@ -215,6 +215,48 @@ test('a press on the message or on a question of the host leaves the form; a pre
   assert.equal(one.isOpen(), true);
   press('nothing of these');
   assert.equal(one.isOpen(), false);
+});
+
+test('the same person saves twice in a row where the views come with the first answer alone: no refusal of one\'s own save', async () => {
+  for (const [name, applied, revision] of [['no revision named', () => ({}), undefined], ['named', (held) => ({revision: held.revision}), 'r1+']]) {
+    for (const key of ['a', 'b']) {
+      const one = await page(LIST(), {lists: false, applied});
+      for (let time = 0; time < 2; time += 1) { one.open(one.stored.get(key).label); one.press(); await settle(); }
+      assert.deepEqual([one.sent.map((payload) => payload.revision), one.said], [['r1', revision], []], `${name}, ${key}`);
+      assert.equal(one.isOpen(), false);
+      // «Сохранить» itself, after the form.
+      one.table.setTemplates(Object.fromEntries(one.host.savedViews.map((item) => [item.key, item])));
+      one.table.dispatchFilterTemplateSave(key);
+      await settle();
+      assert.deepEqual(one.said, [], `${name}, ${key}: the ordinary save`);
+      assert.equal(one.sent.length, 3);
+    }
+  }
+});
+
+test('a host that gives neither the views nor the revision: told once, then saved', async () => {
+  const one = await page(LIST(), {lists: false});
+  theirs(one, 'b');
+  one.open('Mine');
+  one.press();
+  await settle();
+  assert.deepEqual([one.said.length, one.stored.get('b').settings], [1, {filter_fields: ['theirs']}]);
+  one.press();
+  await settle();
+  assert.deepEqual([one.sent.map((payload) => payload.revision), one.isOpen()], [['r1', undefined], false]);
+});
+
+test('what the host keeps in the settings of the view and the form does not know goes back', async () => {
+  const kept = {filter_fields: ['status'], x_host: {a: 1}, widths: {title: 200}};
+  const one = await page([view('a', 'All'), {...view('b', 'Mine'), settings: kept}]);
+  one.open('Mine');
+  one.press();
+  await settle();
+  assert.deepEqual(one.sent[0].settings, {...kept, filter_fields: []}, 'the fields of the filter are those on screen');
+  one.open('Next');
+  one.press();
+  await settle();
+  assert.deepEqual(one.sent[1].settings, {filter_fields: []}, 'a new one takes nothing from another');
 });
 
 // The requests as 27d0496d sent them, to the byte.

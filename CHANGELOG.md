@@ -59,6 +59,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   for the answer: saved, it closes; not saved, it stays with the name and the ticks, and the next press goes over the
   revision the host holds now. A second press while it waits sends nothing. After a conflict over any view the list reads
   its saved views again. A new name, a host without revisions and a table without `sf-view` are as they were.
+- `sf-view` (number with the round): that window sends back what the host keeps in the view's `settings` beside
+  `filter_fields`; it was lost. Two saves in a row where the host lists the views with its first answer alone are both
+  taken: the second went over the revision before the first.
+- `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element
+  moved in the page keeps it.
 - `sf-view` 1.57.22, `sf-view-table` 1.46.32: a condition the host left out and named in `echo.filters_rejected` is taken
   off the list and named to the person: «Фильтр «Срок: за последние 7 дней» не применён. Показаны записи без него.», or
   in the `message` of the host's answer where it has one. So after a reload, Back and a page printed with the condition.

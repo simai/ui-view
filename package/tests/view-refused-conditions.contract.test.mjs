@@ -410,3 +410,34 @@ test('N3: the calendar asks for the records without a date in the host\'s form t
   const calendar = readFileSync(new URL('../src/smart/view/js/calendar.js', import.meta.url), 'utf8');
   assert.match(calendar, /raise\("query\.change", view\._forHost\(\{sequence, reason: "undated", query\}\)/u);
 });
+
+test('R1: the person\'s page size over the kept view already on screen, or alone, is the list\'s own read', async () => {
+  const base = larena(FIELDS);
+  const answer = (query) => ({...base(query), saved_views: [{key: 'all', label: 'All', default: true}, {key: 'v2', label: 'Two'}]});
+  for (const layer of [{view: 'all', page_size: 50}, {page_size: 50}]) {
+    const {view, asked, choose} = await listOf({answer});
+    await choose({filters: REFUSED});
+    stands(view);
+    if (layer.view) view._openKeptView(layer);
+    else { Object.assign(view, {_layerActed: false, _personalOffered: () => true}); view._acceptPersonal(layer); }
+    await turns();
+    assert.ok(reasons(asked).includes('page-size-change'), JSON.stringify(layer));
+    stands(view, JSON.stringify(layer));
+  }
+});
+
+test('the message goes from the page with its list; the element moved in the page keeps it', async () => {
+  const {view, choose} = await listOf();
+  await choose({filters: REFUSED});
+  const move = (on) => { view.isConnected = on; if (on) view.connectedCallback(); else view.disconnectedCallback(); };
+  move(false);
+  move(true);
+  await turns();
+  stands(view, 'moved');
+  move(false);
+  await tick();
+  assert.deepEqual(standing(), []);
+  move(true);
+  await turns();
+  gone(view, 'back later: nothing is said of what was before');
+});
