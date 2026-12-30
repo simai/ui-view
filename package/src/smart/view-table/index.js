@@ -17,7 +17,7 @@ import {getParent, setParentSpace} from "../helpers/dom";
 import {setLoaderDragState} from "../helpers/loaderDragState";
 import BundledPosition from "../../core/js/position.js";
 import {holdOpenSurfaceMark} from "../../core/js/open-surface-mark.js";
-import {closeLayer, layerZIndex, openLayer} from "../../core/js/layer-stack.js";
+import {closeLayer, layerZIndex, openLayer, topLayer} from "../../core/js/layer-stack.js";
 import {followDensity} from "../view-common/density.js";
 
 // The local day of a date ("2026-11-19") or a date and time (ISO 8601) for
@@ -518,6 +518,8 @@ class SfTable extends TableElement {
             else if (id === "create") { event.stopPropagation(); this._createFirst(); }
             else if (id === "reset-query") { event.stopPropagation(); this.resetQuery(this._emptyContext?.reset ?? "both"); }
         });
+        // After the row's, the head's and an open field's own keys.
+        this.addEventListener("keydown", (event) => this._onEscape(event));
         this._portalContainer = null;
         // The prefix stays sf-table (rename plan R2): an unkeyed table's preference
         // key is built from it (sf-table/sf-table-<n>), and a renamed key would
@@ -2013,6 +2015,37 @@ class SfTable extends TableElement {
             return this.applyRowSelection(row?.id, checked, {range: event.shiftKey === true});
         }
         return this;
+    }
+
+    // Escape in the list, as on the board and the cards: from a row's own control
+    // to the row, from the row or the head the marks go (C295; C148 (3)). What
+    // lies over the list closes first, and with nothing marked the press is left
+    // to whatever the list stands in. In sf-view the marks are the view's --
+    // other pages and all under the filter too -- and go as by × of its bar,
+    // which says so.
+    _onEscape(event) {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        const target = event.target instanceof Element ? event.target : null;
+        const place = target?.closest("table, .sf-table-list, .sf-table-list-head");
+        if (!place || place.closest("sf-view-table, sf-table") !== this) return;
+        if (target.closest("textarea, select, [contenteditable]") || (target.matches("input") && !/^(checkbox|radio)$/u.test(target.type))) return;
+        if (this.columnDragActive || this._columnResizeState) return;
+        // A layer the list itself stands in, a drawer or a window, is not over it.
+        const over = topLayer();
+        if (over && ![over.owner, over.root?.()].some((one) => one?.contains?.(this))) return;
+        const list = this.closest("sf-view, sf-data-view") ?? this.getRootNode?.()?.host;
+        const view = typeof list?._clearMarks === "function" ? list : null;
+        if (!(view ? view._bulkIds() : this.getSelectedRecordIds()).length) return;
+        event.preventDefault();
+        // An open tooltip closes by the same press, and that is all it does.
+        if (document.querySelector(".sf-tooltip.active:not([hidden]), sf-tooltip.active:not([hidden])")) return;
+        const row = target.closest("tr[data-row-id], li.sf-table-list-item[data-row-id]");
+        if (row && target !== row) row.focus({preventScroll: false});
+        else if (view) view._clearMarks();
+        else {
+            this._bulkAll = false;
+            this.clearSelection();
+        }
     }
 
     clearSelection() {

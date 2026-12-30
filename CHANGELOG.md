@@ -110,6 +110,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   conditions of the filter stay on screen; what is changed of them after the press is still to save.
 - `sf-view-table` (number with the round): in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
   умолчанию», for the same reason as the window «Сохранить». A table without `sf-view` keeps it.
+- `sf-view-table` (number with the round): Escape in the list takes the marks off, as on the board and the cards: from a
+  box, a link or a button of a row the first press goes to the row, the second takes off the marks of every page, «Для
+  всех (N)» too, as the cross of the bar does. What lies over the list closes first: a menu, a window, a tooltip, a cell
+  being edited; a field keeps its Escape. With nothing marked the press is left to the window the list stands in. With the
+  bar in the list head it did nothing in the rows; with the bar at the bottom one press from a box took the marks off.
 - Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
   name.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in

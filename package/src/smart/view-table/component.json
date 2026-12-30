@@ -1488,7 +1488,8 @@
       "End": "focus:last",
       "Enter": "open",
       "Space": "toggle:selected",
-      "F2": "edit:cell"
+      "F2": "edit:cell",
+      "Escape": "dismiss"
     }
   },
   "port": {
@@ -1817,7 +1818,8 @@
       "End": "focus:last",
       "Enter": "open",
       "Space": "toggle:selected",
-      "F2": "edit:cell"
+      "F2": "edit:cell",
+      "Escape": "dismiss"
     },
     "announces": {}
   },
@@ -2543,7 +2545,7 @@
     "reserved-name": "sfPortInput stays the composition router's entry and is not part of this interface (§3.1: no sf names).",
     "actions": "the actions answer outcomes and take their parameters as one object or positionally (§4.4); focus-row {id} is new. tree-column-key, a reader, is not an action. setters stay helpers.",
     "persistence": "the person's column settings and view are kept by the host (save) and, without one, in SF.Preferences under preferences-key or table-settings-key; nothing is a persisted key of an assembly (§7.5).",
-    "key-effects": "the host: Tab reaches the table, Escape closes its open menu; a row: ArrowDown, ArrowUp, Home, End move the focus, Enter opens the record, Space marks the row.",
+    "key-effects": "the host: Tab reaches the table, Escape closes its open menu; a row: ArrowDown, ArrowUp, Home, End move the focus, Enter opens the record, Space marks the row, Escape goes from a control of the row to the row and from the row or the head takes the marks off.",
     "a11y": "role grid named by aria-label; a windowed table keeps aria-rowcount and each row's aria-rowindex; the open row carries aria-current.",
     "template": "templates.default names the Lit template js/templates/default.js, the migration form §5.2 allows; the first paint is the static snapshot, and the skeleton is derived from it (presentation.skeleton.late rows).",
     "css-variables": "the six public variables the sheet already reads; per-state colours of a selected and a current row are a later look pass (§6).",
