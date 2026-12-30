@@ -168,3 +168,74 @@ test('an order, the fields and the page size of the host\'s settings leave the m
   await settle();
   assert.deepEqual(marked(one.host), ['1', '2']);
 });
+
+// The desk on 47f68016 (N1): rows marked while view.open is on its way. The view on screen
+// has no name yet; the one in the answer of view.open is another view's.
+const PAGE = {filters: {}, search: '', sort: [], page: 1, per_page: 20};
+for (const [who, open] of [['the page', (one) => one.host.openView('mine')], ['the head', (one) => one.head._openSavedView('mine')]]) {
+  for (const answer of ['its rows and its name', 'its rows without a name', 'nothing, the list is read after it']) for (const all of [false, true]) {
+    test(`N1: ${who} opens a view, ${all ? '«for all» chosen' : 'two rows marked'} before the answer brings ${answer}: nothing goes over to it`, async () => {
+      const one = await opened({total: 60});
+      const {host} = one;
+      host.hostPort.capabilities = [...host.hostPort.capabilities, 'saved-views'];
+      const offers = host.hostOffers.bind(host);
+      host.hostOffers = (name) => name === 'saved-views' || offers(name);
+      let go;
+      const gate = new Promise((done) => { go = done; });
+      const raise = host.hostPort.raise;
+      let mine = false;
+      host.hostPort.raise = async (intent, payload) => {
+        if (intent === 'view.open') {
+          await gate;
+          mine = true;
+          const rows = {records: one.host.records, total: 60, total_exact: true};
+          return {answer: 'applied', ...(answer.startsWith('nothing') ? {} : {data: {...rows, ...(answer.endsWith('its name') ? {echo: {...PAGE, view: {id: 'mine', type: 'table'}}} : {})}})};
+        }
+        const said = await raise(intent, payload);
+        // The host names the view it shows with every list from here on.
+        return mine && intent === 'query.change' ? {...said, data: {...said.data, echo: {...PAGE, view: {id: 'mine', type: 'table'}}}} : said;
+      };
+      open(one);
+      await settle();
+      // The head has named the view asked for: the first mark ends at once with the old
+      // name. Marked again, it stands until the answer.
+      if (who === 'the head') { await one.mark(['3']); await settle(); }
+      await one.mark(all ? one.page : ['3', '4']);
+      if (all) host._setBulkForAll(true);
+      await settle();
+      assert.deepEqual([marked(host).length, one.pagination.actionForAll], [all ? 20 : 2, all], 'the scene: marked before the answer');
+      go();
+      await settle();
+      assert.deepEqual([host.query.view?.id, marked(host), one.pagination.actionForAll, [...one.table.getSelectedRecordIds()]], ['mine', [], false, []]);
+      assert.equal(host._bulkBar.getAttribute('count'), '0');
+      await host._onBulkBarAction({detail: {id: 'archive', scope: one.pagination.actionForAll ? 'all' : 'selection'}});
+      await settle();
+      assert.deepEqual(one.bulk(), []);
+      // The view is open: what is marked in it stays over the change of the kind.
+      await one.mark(['1', '2']);
+      await one.press('cards');
+      await one.press('table');
+      assert.deepEqual(marked(host), ['1', '2']);
+    });
+  }
+}
+// N2: older than this round, in 1.30.0 too.
+for (const kind of ['cards', 'board', 'calendar']) test(`N2: the default view is second in the list: the first switch to ${kind} asks for it, not for the first one`, async () => {
+  const one = await opened({views: [{key: 'mine', label: 'Мои'}, VIEWS[0]]});
+  await one.mark(['1', '2']);
+  await one.press(kind);
+  one.shows(kind);
+  assert.deepEqual([one.asked.at(-1).view.id, one.host.query.view.id], ['all', 'all']);
+  await one.press('table');
+  assert.deepEqual([one.asked.at(-1).view.id, marked(one.host)], ['all', ['1', '2']]);
+});
+test('N2: the view opened by the person is the one asked for, wherever it stands; with no default, the first', async () => {
+  const one = await opened({views: [{key: 'mine', label: 'Мои'}, VIEWS[0]]});
+  one.host.changeQuery({view: {id: 'mine', type: 'table'}}, 'view-switch');
+  await settle();
+  await one.press('cards');
+  assert.equal(one.asked.at(-1).view.id, 'mine');
+  const other = await opened({views: [{key: 'mine', label: 'Мои'}, {key: 'all', label: 'Все'}]});
+  await other.press('cards');
+  assert.equal(other.asked.at(-1).view.id, 'mine');
+});

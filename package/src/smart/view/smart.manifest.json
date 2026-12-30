@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.19",
+  "version": "1.57.20",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2564,6 +2564,13 @@
         "changes": [
           "clearSelection() and a changed filter, search or view take the marks off a table put aside too; what such a table says of its marks is not taken for the kind on screen."
         ]
+      },
+      {
+        "from": "1.57.19",
+        "to": "1.57.20",
+        "changes": [
+          "What is marked while view.open is on its way ends with its answer. The first change of the kind names the default view in the query where none is named, not the first of the list."
+        ]
       }
     ]
   },
@@ -2573,7 +2580,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "677861e35370833e326f55aa50768efba01c10175b25fbfd61133137dc00f044"
+        "sha256": "6c5649e234299a8ddab07d711ccc0ea1bb7d6371f734a4c507cf066ba2adc3ef"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

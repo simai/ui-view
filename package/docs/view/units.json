@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.20",
+      "recorded_on": "2026-12-30",
+      "change": "patch",
+      "consumer": "The acceptance desk on 47f68016, 2026-12-30 (N1, N2): a page that opens a saved view by openView(), and a list whose default view is not the first",
+      "summary": "What is marked while view.open is on its way ends with its answer. The first change of the kind names the default view in the query where none is named, not the first of the list.",
+      "evidence": "control/evidence/2026-12-30-view-1301-first-kind-press-code/README.md"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.19",
       "recorded_on": "2026-12-30",
       "change": "patch",

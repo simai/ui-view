@@ -3856,6 +3856,12 @@ class SfDataView extends DataViewElement {
             // sends that one and not the stale one of the list again.
             if (intent === "filter.update" && answer.answer === "conflict") this._takeSavedFilterRevision(payload?.id, answer);
             if (answer.answer === "applied") {
+                // Another view is here: what was marked while it was on its way goes, and
+                // the name it brings, now or with the list read after it, is not the old one's.
+                if (intent === "view.open") {
+                    this._endChoice();
+                    this._viewOpened = true;
+                }
                 const given = this._ownColumns(intent, answer.data, columnScope, columnWrites);
                 // Where a node may go is an answer to a question, not a view of
                 // the list: it is read by the move dialog and changes no rows.
@@ -3868,6 +3874,7 @@ class SfDataView extends DataViewElement {
                 } else if (answer.data) {
                     this._laneMore = lane ? payload.query.window.lane : null;
                     this.applyProjection(given);
+                    if (query) this._viewOpened = false;
                 }
                 if (this._reopenFilter) {
                     const id = this._reopenFilter;
@@ -4489,7 +4496,7 @@ class SfDataView extends DataViewElement {
             // after the first answer (the kept one, C464) is what Back or a
             // reload of this entry brings back, not the one asked first.
             if (!this.continuing) this._writeHistory();
-            this._sameViewNamed(true);
+            if (!this._viewOpened) this._sameViewNamed(true);
         }
         if (Number.isSafeInteger(data.total)) this._totalOf = this._markKey();
         // The rows on screen are of this query from here on: what was marked over

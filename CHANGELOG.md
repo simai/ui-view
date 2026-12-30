@@ -48,6 +48,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   A filter, a search or a view ends the marks of a board, a calendar or cards put aside too.
 - `sf-view` 1.57.19: so do both for a table the page wrote itself: put aside with its rows, it came back with their
   boxes on, and the action went to them.
+- `sf-view` 1.57.20: rows marked, or «Для всех (N)» chosen, while a saved view is being opened do not go over to it.
+  With no view named in the query, the first change of the kind in the head asks for the default view; it asked for the
+  first one of the list.
 - `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
   is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
   none and gives another object is taken to show another list.

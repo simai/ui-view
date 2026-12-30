@@ -2609,8 +2609,9 @@ export class ListHead {
         if (allowed === false) return this.render();
         this.view.setAttribute("data-display", kind);
         // A view that is gone keeps its name in the query: the first one drawn
-        // in its place is not opened by a change of the kind.
-        const view = {id: this.query.view?.id || (this.currentView?.key ?? null), type: kind};
+        // in its place is not opened by a change of the kind. With none named the
+        // default view is on screen, wherever it stands in the list.
+        const view = {id: this.query.view?.id || (this.openView?.key ?? null), type: kind};
         if (typeof this.view.switchLayout !== "function") return this._query({view});
         // The query names the kind, then the view swaps its layout and asks
         // the host once, with the layout's own query (a board's lane window).
