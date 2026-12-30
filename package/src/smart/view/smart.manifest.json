@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.20",
+  "version": "1.57.21",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -2571,6 +2571,13 @@
         "changes": [
           "What is marked while view.open is on its way ends with its answer. The first change of the kind names the default view in the query where none is named, not the first of the list."
         ]
+      },
+      {
+        "from": "1.57.20",
+        "to": "1.57.21",
+        "changes": [
+          "Back on the page's own table with the same rows, its marks are heard again. The marks of a board and of a calendar are given back once, as the kind comes back, and a list read again leaves what the person marked since."
+        ]
       }
     ]
   },
@@ -2580,7 +2587,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "6c5649e234299a8ddab07d711ccc0ea1bb7d6371f734a4c507cf066ba2adc3ef"
+        "sha256": "80e3302723cde6a83418c54faea879ce55b803d4ac753932a83478bcc72c7d5a"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

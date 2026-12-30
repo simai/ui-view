@@ -51,6 +51,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` 1.57.20: rows marked, or «Для всех (N)» chosen, while a saved view is being opened do not go over to it.
   With no view named in the query, the first change of the kind in the head asks for the default view; it asked for the
   first one of the list.
+- `sf-view` 1.57.21: back on a table the page wrote itself, with the same rows, what is marked or unmarked from then on
+  counts. The table showed three marks, the bar said two and the action went to two. Back on a board or a calendar, a
+  list read again no longer brings back the marks of before in place of the person's.
 - `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
   is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
   none and gives another object is taken to show another list.

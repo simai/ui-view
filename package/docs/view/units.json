@@ -5,6 +5,15 @@
   "entries": [
     {
       "unit": "smart.view",
+      "version": "1.57.21",
+      "recorded_on": "2026-12-30",
+      "change": "patch",
+      "consumer": "The author on 802d721f, 2026-12-30, a fault of View 1.29.1 and before: a page that writes its own sf-view-table, and any list changed to a board or a calendar and back",
+      "summary": "Back on the page's own table with the same rows, its marks are heard again. The marks of a board and of a calendar are given back once, as the kind comes back, and a list read again leaves what the person marked since.",
+      "evidence": "https://github.com/simai/ui-view/commit/802d721f2e162429727ced8f841a4666c9a108b5"
+    },
+    {
+      "unit": "smart.view",
       "version": "1.57.20",
       "recorded_on": "2026-12-30",
       "change": "patch",

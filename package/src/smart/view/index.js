@@ -1250,6 +1250,7 @@ class SfDataView extends DataViewElement {
         // What the person marked in this kind, on this page and others.
         const ids = [...new Set([...(this._ownHeld ?? []), ...this.markedIds].map(String))];
         const tag = this._layoutTag();
+        const returning = Boolean(this._ownHeld);
         // Once the switch's query answered, what was held is the kind's marks
         // again (a table drawn with the other kind's records, then cleared by
         // its new result, took them for unmarked), and its «Выбраны все N».
@@ -1268,6 +1269,9 @@ class SfDataView extends DataViewElement {
         // marks or without.
         if (tag === "sf-view-cards") this.cards?.setAttribute?.("bulk-bar", "false");
         if (!ids.length && !(allMarked && tag === "sf-view-cards")) return;
+        // The board and the calendar hold their marks themselves: given back once, as the
+        // kind comes back, or a list read again undid what the person marked since.
+        if (!returning && (tag === "sf-view-board" || tag === "sf-view-calendar")) return;
         if (tag === "sf-view-board") {
             const board = this.board;
             if (!board || !this.boardLanes?.length) return;
@@ -1296,6 +1300,19 @@ class SfDataView extends DataViewElement {
             // All under the filter chosen: every row of it is drawn marked.
             for (const id of allMarked ? shown : ids) if (shown.has(id) && !marked.has(id)) table.applyRowSelection(id, true);
         }
+    }
+
+    // The page's own table come back to with the rows it holds: they are not given again,
+    // so its boxes are what is marked, a change made on the way included.
+    _takeOwnRows(table) {
+        if (this.renders("select")) {
+            const rows = this.cappedRecords.map((record) => record?.id);
+            const on = table.getSelectedRecordIds?.() ?? [];
+            this._noteMarks(rows, on);
+            this._ownHeld = this.markedIds;
+            if (this._allMarkedOf?.table && on.length < rows.length) this._allMarkedOf.table = null;
+        }
+        this._applyOwnMarks();
     }
 
     // The same rows set again (a part switched, the host port or a setting
@@ -5799,6 +5816,7 @@ class SfDataView extends DataViewElement {
             if (!unchanged) table.setColumns?.(listColumns);
             if (unchanged) {
                 this._newResult = false;
+                if (this._ownHeld && this._layoutTag() === "sf-view-table") this._takeOwnRows(table);
             } else if (Array.isArray(this.appended)) {
                 // Appending leaves the rows already on screen untouched, so a
                 // row that was checked stays checked: the checkbox state lives

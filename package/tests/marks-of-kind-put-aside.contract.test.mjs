@@ -158,3 +158,81 @@ test('what a table put aside says of its marks is not taken for the cards on scr
   await settle();
   assert.deepEqual([[...one.host.markedIds].map(String), [...one.cards.selected].map(String)], [['3'], ['3']]);
 });
+
+// Left and come back to with the same rows: what the person marks and unmarks after it
+// counts, on the bar and in the action, whichever kind the page wrote itself. The table
+// showed three marks, the bar said two and the action went to two (View 1.29.1 already).
+for (const own of [true, false]) for (const kind of ['board', 'cards', 'calendar']) test(`${kind}, ${own ? 'the page\'s own' : 'made by the view'}, back on it with the same rows: a new mark and one taken off both count`, async () => {
+  const one = await stand(kind, own);
+  await one.turn(kind);
+  for (const id of ['1', '2']) one.part()._setSelected(id, true);
+  await settle();
+  await one.turn('table');
+  await one.turn(kind);
+  one.part()._setSelected('3', true);
+  await settle();
+  assert.deepEqual(one.say().marks, ['1', '2', '3']);
+  assert.equal(Number(one.say().bar), 3);
+  one.part()._setSelected('1', false);
+  await settle();
+  one.host.refresh('refresh');
+  await settle();
+  assert.deepEqual(one.say().marks, ['2', '3']);
+  assert.deepEqual((await one.act()).map((ids) => [...ids].sort()), [['2', '3']]);
+});
+const sent = (one) => one.store.asked.splice(0).filter(([intent]) => intent.startsWith('bulk.')).map(([intent, payload]) => [intent, payload.record_ids?.map(String).sort() ?? payload.confirmed_total]);
+const says = (one, ids) => assert.deepEqual(one.say(), {boxes: ids, marks: ids.length, bar: String(ids.length)});
+for (const total of [5, 60]) {
+  test(`the page's own table of ${total}, back on it with the same rows: a new mark and one taken off both count`, async () => {
+    const one = await parked(total);
+    await one.turn('table');
+    one.table.applyRowSelection('3', true);
+    await settle();
+    says(one, ['1', '2', '3']);
+    await one.press('selection');
+    assert.deepEqual(sent(one), [['bulk.apply_selected', ['1', '2', '3']]]);
+    one.table.applyRowSelection('1', false);
+    await settle();
+    says(one, ['2', '3']);
+    await one.press('selection');
+    assert.deepEqual(sent(one), [['bulk.apply_selected', ['2', '3']]]);
+  });
+  test(`the page's own table of ${total}: marked and unmarked while the answer to the switch is on its way`, async () => {
+    const one = await parked(total);
+    one.host.switchLayout('table');
+    one.table.applyRowSelection('3', true);
+    one.table.applyRowSelection('1', false);
+    await one.turn('table');
+    says(one, ['2', '3']);
+    await one.press('selection');
+    assert.deepEqual(sent(one), [['bulk.apply_selected', ['2', '3']]]);
+  });
+}
+test('the page\'s own table: the marks of its other page stay over the way there and back, with a new one', async () => {
+  const one = await parked(60);
+  await one.turn('table');
+  await one.read({page: 2});
+  one.table.applyRowSelection('21', true);
+  await settle();
+  await one.turn('cards');
+  await one.turn('table');
+  one.table.applyRowSelection('22', true);
+  await settle();
+  await one.press('selection');
+  assert.deepEqual(sent(one), [['bulk.apply_selected', ['1', '2', '21', '22']]]);
+});
+for (const off of [false, true]) test(`the page's own table with «for all», back on it${off ? ', a row taken off before the answer: not all any more' : ': all still, and sent with the number'}`, async () => {
+  const one = await parked(60);
+  await one.turn('table');
+  for (let id = 3; id <= 20; id += 1) one.table.applyRowSelection(String(id), true);
+  await settle();
+  one.host._setBulkForAll(true);
+  await settle();
+  await one.turn('cards');
+  one.host.switchLayout('table');
+  if (off) one.table.applyRowSelection('1', false);
+  await one.turn('table');
+  assert.equal(one.pagination.actionForAll, !off);
+  await one.press(off ? 'selection' : 'all');
+  assert.deepEqual(sent(one), [off ? ['bulk.apply_selected', Array.from({length: 19}, (_, at) => String(at + 2)).sort()] : ['bulk.apply_under_filter', 60]]);
+});

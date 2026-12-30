@@ -2,8 +2,15 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.57.20",
+  "version": "1.57.21",
   "x-history": [
+    {
+      "version": "1.57.21",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "The author on 802d721f, 2026-12-30, a fault of View 1.29.1 and before: a page that writes its own sf-view-table, and any list changed to a board or a calendar and back",
+      "evidence": "https://github.com/simai/ui-view/commit/802d721f2e162429727ced8f841a4666c9a108b5"
+    },
     {
       "version": "1.57.20",
       "kind": "patch",
@@ -3309,6 +3316,13 @@
           "to": "1.57.20",
           "changes": [
             "What is marked while view.open is on its way ends with its answer. The first change of the kind names the default view in the query where none is named, not the first of the list."
+          ]
+        },
+        {
+          "from": "1.57.20",
+          "to": "1.57.21",
+          "changes": [
+            "Back on the page's own table with the same rows, its marks are heard again. The marks of a board and of a calendar are given back once, as the kind comes back, and a list read again leaves what the person marked since."
           ]
         }
       ]
