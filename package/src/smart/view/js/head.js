@@ -165,6 +165,8 @@ const LIST_TYPES = new Set(["choice", "choices", "multi-select", "single-select"
     "relation", "lookup", "entity-multi-select", "entity-single-select", "file", "color"]);
 // The person themself: the Framework gives this value its row and its word.
 const ME = "@me";
+// The conditions of one value a list holds, and its own names of them.
+const LISTED = new Map([["eq", "in"], ["neq", "not_in"], ["ne", "not_in"], ["not_eq", "not_in"]]);
 const DATE_TYPES = new Set(["date", "datetime", "date-range", "period"]);
 const esc = (text) => String(text ?? "").replace(/[&<>"']/gu, (letter) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[letter]);
 const copy = (value) => (value == null ? value : JSON.parse(JSON.stringify(value)));
@@ -804,11 +806,30 @@ export class ListHead {
     // Whether a field's options are asked from an address of the host.
     _addressed(field) { return this.names?.has(field) === true; }
 
-    // A condition on a field with an address, in the form of a list.
+    // A condition of one value on a field with an address, in the form of a
+    // list, which has no word for «equals»: any of, none of. No value key is
+    // left beside the values: a host may read it first.
     _listedEntry(field, entry) {
         const value = entry?.value;
         const one = typeof value === "number" || (typeof value === "string" && value.trim() !== "");
-        return one && !Array.isArray(entry.values) && this._addressed(field) ? {...entry, value: null, values: [String(value)]} : entry;
+        const operator = entry?.operator ? LISTED.get(entry.operator) : null;
+        if (!one || Array.isArray(entry.values) || operator === undefined || !this._addressed(field)) return entry;
+        const {value: _value, ...rest} = entry;
+        return {...rest, ...(operator ? {operator} : {}), values: [String(value)]};
+    }
+
+    // The window's answer over the condition it was given: the kept one itself
+    // where nothing was changed, one value in its form, more as the list names
+    // them where the field takes that.
+    _givenEntry(field, entry) {
+        const kept = this.filters[field?.key];
+        const listed = this._listedEntry(field, kept);
+        if (listed === kept || !Array.isArray(entry?.values) || entry.operator !== listed.operator) return entry;
+        if (sameCondition(entry, listed)) return kept;
+        if (entry.values.length === 1) return {...kept, value: entry.values[0]};
+        const takes = field.filter?.operators;
+        const taken = !kept.operator || !Array.isArray(takes) || takes.some((name) => String(name).replace("-", "_") === entry.operator);
+        return taken ? entry : {...entry, operator: kept.operator};
     }
 
     // The values of a condition that only the address can name.
@@ -1950,7 +1971,7 @@ export class ListHead {
         // «Сохранить фильтр» opens: the view's own conflict notice goes (desk B1
         // of sf-view 1.53.1), so it cannot stand over the sheet's foot.
         if (kind === "save") this.view?._closeFilterConflictNotice?.();
-        if (kind.startsWith("value:")) this.temp = copy(this.filters[kind.slice(6)] ?? {});
+        if (kind.startsWith("value:")) this.temp = copy(this._listedEntry(this.field(kind.slice(6)), this.filters[kind.slice(6)]) ?? {});
         this._renderOpen();
     }
 
@@ -2402,7 +2423,7 @@ export class ListHead {
         if (this._windowGiven === given) this._windowGiven = null;
         if (!answer || (answer.action !== "apply" && answer.action !== "reset")) return answer;
         const filters = {...this.filters};
-        if (answer.action === "apply" && answer.value && typeof answer.value === "object" && this._active(key, answer.value)) filters[key] = copy(answer.value);
+        if (answer.action === "apply" && answer.value && typeof answer.value === "object" && this._active(key, answer.value)) filters[key] = copy(this._givenEntry(field, answer.value));
         else delete filters[key];
         if (same(filters, this.filters)) return answer;
         this._queryFrom(key, {filters});
@@ -3113,9 +3134,10 @@ export class ListHead {
         case "value-apply": {
             const key = this.open.kind.slice(6);
             const filters = {...this.filters};
-            if (conditionActive(this.temp)) filters[key] = copy(this.temp);
+            if (conditionActive(this.temp)) filters[key] = copy(this._givenEntry(this.field(key), this.temp));
             else delete filters[key];
             this._closeOpen();
+            if (same(filters, this.filters)) return;
             this._queryFrom(key, {filters});
             return;
         }
