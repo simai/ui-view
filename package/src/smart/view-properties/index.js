@@ -5595,6 +5595,23 @@ class SfPropertyView extends PropertyViewElement {
             save.keys = new Set([...save.keys.keys()].filter((key) => !read.has(key)));
             this._dropOwn(said);
         }
+        this._formFollows();
+    }
+
+    // sf-form shows the record as it was read, as the card's own fields do: what nobody typed
+    // takes the value the record has now, an entry stays, and so does a text not left yet or
+    // refused (standingValue). Told nothing where nothing is other: told its values, a form
+    // forgets what it marked as wrong, and is asked for it again.
+    _formFollows() {
+        const {section, group, fields, value} = this.formEdit ?? {};
+        const {groups} = this.sections.find((one) => String(one.key) === section) ?? {};
+        const now = groups?.some((one) => String(one.key) === group && !groupNotRead(one)) ? this._formEditOf(section, group) : null;
+        if (!now || (plain(now.fields) === plain(fields)
+            && now.fields.every(({key}) => key === REASON_KEY || this.changed.has(key) || plain(now.value[key]) === plain(value[key])))) return;
+        this._noteFormMarks();
+        this.formEdit = now;
+        this._keepFormEntries();
+        this._forgetGoneEntries();
     }
 
     // Put back to the record's own, and nothing carried it: no entry.

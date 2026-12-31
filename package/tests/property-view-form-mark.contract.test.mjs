@@ -297,3 +297,58 @@ test('the record moved under a text not taken, and the form is made anew at once
   const {until} = it.form().controls;
   assert.deepEqual([until.box.value, until.value, it.marks(), it.focused], ['31.12', '2026-12-12', {amount: 'At most 100', until: 'As DD.MM.YYYY'}, []]);
 });
+
+// After a conflict the record is read again (or its groups are): the form stood with the
+// values it was given at first, another person's among them unseen.
+const reread = (it, values, revision, groups) => {
+  const record = structuredClone({...it.card.record, revision, sections: it.card.sections});
+  const {fields} = record.sections[0].groups[0];
+  for (const field of fields) if (field.key in values) field.value = values[field.key];
+  if (groups) record.sections = record.sections.slice(0, 1);
+  return {answer: 'applied', revision, record};
+};
+for (const groups of [false, true]) test(`a conflict, ${groups ? 'the groups' : 'the record'} read again: a field nobody typed shows the value it has now, an entry stays`, async () => {
+  const it = stand();
+  if (groups) it.card.hostPort.capabilities.push('group-load');
+  assert.equal(it.card.readsByGroup, groups);
+  await it.draw();
+  await it.type('amount', 7);
+  await it.type('city', 'Rome');
+  assert.equal(await it.save(), 1);
+  await it.answer({answer: 'conflict', revision: '2'});
+  await it.answer(reread(it, {mail: 'other@b', amount: 9, name: null}, '2', groups));
+  await it.draw();
+  assert.deepEqual(['amount', 'mail', 'name', 'city'].map((key) => it.form()._values[key]), [7, 'other@b', undefined, 'Rome']);
+  assert.deepEqual([it.marks(), it.focused, [...it.card.changed]], [{}, [], [['amount', 7], ['city', 'Rome']]]);
+  await it.type('name', 'z');
+  it.sent.length = 0;
+  await it.save();
+  assert.deepEqual(it.sent, [{amount: 7, city: 'Rome', name: 'z'}]);
+});
+
+test('read again under an open form: what it marked as wrong is marked still, and a date not taken keeps its text', async () => {
+  const it = stand({date: 'date'});
+  await it.draw();
+  await it.type('amount', 500);
+  it.form().controls.until.type('31.12');
+  await it.type('until', it.form()._values.until);
+  it.card._askFields();
+  const before = it.marks();
+  assert.deepEqual(before, {amount: 'At most 100', until: 'As DD.MM.YYYY'});
+  it.card._takeSections(reread(it, {mail: 'other@b', until: '2026-12-12'}, '2').record);
+  it.card._settleRead(it.card.record, 0);
+  it.card.requestComponentUpdate('read');
+  await it.draw();
+  await it.draw();
+  assert.deepEqual([it.form()._values.mail, it.form()._values.amount, it.form().controls.until.box.value, it.marks(), it.focused], ['other@b', 500, '31.12', before, []]);
+});
+
+test('read again with nothing other in it, the form is told nothing', async () => {
+  const it = stand();
+  await it.draw();
+  await it.type('amount', 500);
+  const {formEdit} = it.card;
+  it.card._takeSections(reread(it, {amount: 6}, '2').record);
+  it.card._settleRead(it.card.record, 0);
+  assert.equal(it.card.formEdit, formEdit);
+});
