@@ -21,6 +21,7 @@
     }
   },
   "runtime": {
+    "actions-region-label": "Actions for the selected",
     "cancel": "Cancel",
     "close-notice-label": "Close the message",
     "confirm-apply": "Confirm",

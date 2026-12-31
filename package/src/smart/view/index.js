@@ -216,9 +216,11 @@ const TABLE_TOOLBAR_TEXT = {
 // The table footer's range words are sf-pagination's (range, range-many): a
 // board and cards say their count in the same words (view round 7), read
 // under sf-pagination, so words a product registers for it reach them too.
+// The name of the bulk bar was the page row's word too; the row drops it with its
+// band, so the words stand in the view's own files.
 const PAGINATION_RANGE_TEXT = {
-    en: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map((key) => [key, paginationEn.runtime[key]])),
-    ru: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map((key) => [key, paginationRu.runtime[key]])),
+    en: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map((key) => [key, paginationEn.runtime[key]]).concat([["actions-region-label", en.runtime["actions-region-label"]]])),
+    ru: Object.fromEntries(["range", "range-many", "page-size-text", "page-size-label", "show-more-count", "show-more-text"].map((key) => [key, paginationRu.runtime[key]]).concat([["actions-region-label", ru.runtime["actions-region-label"]]])),
 };
 // How a table's list goes on past its first page (owner decision D1,
 // 2026-11-21): «Страницами» (pages), «Показать ещё» alone (more), both --
@@ -4854,7 +4856,9 @@ class SfDataView extends DataViewElement {
         // with 40 px buttons under a 32 px head. The bar's own layout is
         // SIMAI Framework's.
         chosen("size", this.controlSize || "1/2");
-        chosen("label", rowWord(this, "actions-region-label"));
+        // As it was named: a view with no page row leaves the bar its own word.
+        chosen("label", rowWord(this, "actions-region-label")
+            || (pagination && pageWord(PAGINATION_RANGE_TEXT, "actions-region-label", this, {component: "sf-pagination"})));
         // The host's word for the count (selected-label) says how many rows are
         // marked, by the count the bar has. All under the filter is another
         // thing, said in the bar's own words, «Выбраны все 22» (C441): the

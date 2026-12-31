@@ -939,7 +939,7 @@
     },
     "actions-region-label": {
       "type": "string",
-      "summary": "The name of the group actions bar; absent, the bar's own word for the page language applies."
+      "summary": "The name of the group actions bar; absent, «Actions for the selected» in the page language, as before (a view with no page row leaves the bar its own word)."
     },
     "clear-selection-label": {
       "type": "string",

@@ -417,7 +417,7 @@
       "actions-region-label": {
         "type": "string",
         "default": "",
-        "description": "The name of the group actions bar; absent, the bar's own word for the page language applies."
+        "description": "The name of the group actions bar; absent, «Actions for the selected» in the page language, as before (a view with no page row leaves the bar its own word)."
       },
       "clear-selection-label": {
         "type": "string",
@@ -2600,7 +2600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "9c5bc8b699e1257c89c573a32709c18b9372f974c6cf095a8e1b3d9dde671c11"
+        "sha256": "229d4e19ca85e6b8151d9e5a2ff8f6d1fc3c38c156093431a5fce363530c41e0"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

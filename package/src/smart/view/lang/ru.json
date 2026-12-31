@@ -21,6 +21,7 @@
     }
   },
   "runtime": {
+    "actions-region-label": "Действия с отмеченными",
     "cancel": "Отмена",
     "close-notice-label": "Закрыть сообщение",
     "confirm-apply": "Подтвердить",

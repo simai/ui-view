@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {pageCount, rowActions, rowFlag, sizesOf} from '../src/smart/view/js/page-row.js';
 import {list, settle} from './fixtures/marked-list.mjs';
@@ -38,6 +39,19 @@ test('marks, all under the filter, the action and the cross need nothing of the 
   await settle();
   assert.deepEqual([one.bar(), one.host._forAll], [['Выбранные', '0', null, '20', '22', null], false]);
   assert.deepEqual(one.written(), []);
+});
+
+test('the bar nobody named keeps the name the page row gave it, and with no page row its own', async () => {
+  const one = await later();
+  await one.mark(['1']);
+  assert.equal(one.bar()[0], 'Actions for the selected');
+  const words = (language) => JSON.parse(readFileSync(new URL(`../src/smart/view/lang/${language}.json`, import.meta.url), 'utf8')).runtime['actions-region-label'];
+  assert.deepEqual([words('en'), words('ru')], ['Actions for the selected', 'Действия с отмеченными']);
+  one.host._bulkBar.removeAttribute('label');
+  Object.defineProperty(one.host, 'pagination', {value: null, configurable: true});
+  one.host._bulkActions = [{id: 'archive', label: 'Archive'}];
+  one.host._renderBulkBar(['1']);
+  assert.equal(one.bar()[0], null);
 });
 
 test('another number of marks takes «all» back', async () => {
