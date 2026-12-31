@@ -73,7 +73,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, _hiddenByCondition: () => new Set(), controlErrors: new Set(), askedErrors: new Map(),
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
-    _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {}, _forgetGoneEntries() {},
+    _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {}, _forgetGoneEntries() {}, _noteFormMarks() {},
     _bringTabIntoView() {}, _keepFormEntries() {}, _readShownGroups() {}, _sectionChanged() {}, contains: () => false, _commitTyping() { this._askFields(); }, _leaveTyped() { this._askFields(); }, _sayTyped() {}, _keepUnsent() {}, _typedNow: () => null,
     // The value's place of a field: drawn when its section is the open one.
     querySelector(selector) {

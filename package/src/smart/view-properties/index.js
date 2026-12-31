@@ -3314,6 +3314,8 @@ class SfPropertyView extends PropertyViewElement {
         if (!this.historyOffered) return {outcome: "refused", reason: "unavailable"};
         this._leaveFields();
         this.historyOpen = true;
+        // sf-form is made anew after it, with what was typed.
+        if (!this.historySide) this._keepFormEntries();
         this.phoneSection = null;
         this.sfEmit("history", {record_id: this.recordId || null});
         this.requestComponentUpdate("history");
@@ -4656,6 +4658,7 @@ class SfPropertyView extends PropertyViewElement {
     selectSection(key, {quiet = false} = {}) {
         this._bringTabIntoView(String(key));
         this._askFields();
+        this._noteFormMarks();
         const previous = this.selectedSection;
         this.selectedSection = String(key);
         this._keepFormEntries();
@@ -4882,7 +4885,62 @@ class SfPropertyView extends PropertyViewElement {
         // A text not left yet is in its box alone: it is said while there is one.
         if (this._typedNow()) this._commitTyping();
         else this._askFields();
+        this._noteFormMarks();
         this._forgetGoneEntries();
+    }
+
+    // The fields sf-form marks as wrong now. Made anew, the form remembers none, and
+    // the reason was gone till Save (which was held all the same).
+    _noteFormMarks() {
+        const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+        if (!form?.controlOf || form.isRendered === false) return;
+        const keys = this.formEdit.fields.map(({key}) => key).filter((key) => !this.lostWords.has(key) && (form.controlOf(key)?.hasAttribute?.("invalid")
+            || form.querySelector?.(`.sf-form-field[data-key="${CSS.escape(key)}"] .sf-form-error`)));
+        this._formMarks = {form, keys, seat: this.entrySeat};
+    }
+
+    // The form is there again: it checks those fields and the ones that hold the save, by
+    // its own words, once their controls have drawn themselves; no other field, and the
+    // focus stays. What the host refused, which no check finds, the card says on the control.
+    _markFormAgain() {
+        const marks = this._formMarks;
+        const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+        if (!marks || !form) return;
+        this._formMarks = null;
+        if (marks.seat !== this.entrySeat) return;
+        const anew = form !== marks.form;
+        // Made anew by a turn of the sections (tabs into a column), it is given what was typed.
+        const {fields, value} = this.formEdit;
+        if (anew && fields.some(({key}) => this.changed.has(key) && JSON.stringify(this.changed.get(key)) !== JSON.stringify(value[key]))) {
+            this._formMarks = marks;
+            this._keepFormEntries();
+            this.requestComponentUpdate("form");
+            this.whenRendered(() => this._markFormAgain(), {next: true});
+            return;
+        }
+        if (!form.recheck) return;
+        // The same one, given its values again (the feed turned to a section), forgot them too.
+        const keys = [...new Set([...marks.keys, ...(anew ? this.askedErrors.keys() : [])])];
+        const late = keys.map((key) => form.controlOf(key)).filter((control) => control?.isRendered === false);
+        Promise.all(late.map((control) => control.whenRendered())).then(() => {
+            if (!form.isConnected || marks.seat !== this.entrySeat) return;
+            for (const key of keys) {
+                const reason = key === REASON_KEY && !this._reasonValue();
+                const words = reason ? pageText(PROPERTY_VIEW_TEXT, "reasonRequiredText", this) : this.errors.get(key);
+                if (!reason) form.recheck(key);
+                if (words && words !== this.requiredErrorText) this._sayOnControl(form.controlOf(key), words);
+            }
+        });
+    }
+
+    // Until the field is changed; the form takes no mark off that it has not put.
+    _sayOnControl(control, words) {
+        if (!control || control.hasAttribute("invalid")) return;
+        control.setAttribute("error-message", words);
+        control.setAttribute("invalid", "");
+        control.addEventListener("change", () => {
+            if (control.getAttribute("error-message") === words) for (const name of ["invalid", "error-message"]) control.removeAttribute(name);
+        }, {capture: true, once: true});
     }
 
     // The same where the page or the window does it, and nothing was pressed: rare fields
@@ -4911,12 +4969,16 @@ class SfPropertyView extends PropertyViewElement {
     // the entry is no more: its mistake stood under a right value and shut Save. In a
     // section not open it holds the save, as before.
     _forgetGoneEntries() {
-        if (!this.askedErrors.held?.size && !this.lostWords.size) return;
+        if (!this.askedErrors.held?.size && !this.lostWords.size && !this._formMarks) return;
+        const look = () => {
+            this._askGone();
+            this._markFormAgain();
+        };
         this.whenRendered(() => {
             // sf-form draws its fields after the card.
             const form = this.formEdit ? this._formOf(this.editing?.group) : null;
-            if (form?.isRendered === false) form.whenRendered(() => this._askGone());
-            else this._askGone();
+            if (form?.isRendered === false) form.whenRendered(look);
+            else look();
         }, {next: true});
     }
 

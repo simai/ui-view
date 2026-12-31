@@ -121,6 +121,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view`, `sf-view-table` (numbers with the round): «Сбросить» of an empty list goes with the state it stands in, and the
   focus on it fell to the page. It goes to «Фильтр», under the list's head once the list is read, or to the search where
   there is no filter. A focus the person moved meanwhile is left alone.
+- `sf-view-properties` (number with the round), a group drawn by `sf-form`:
+  - Left for another section or the history and come back to, it says again what is wrong at the fields that said it: the reason
+    was gone until «Сохранить». An empty required field that was not marked is not, and the focus stays.
+  - After the history, or where the sections turn from tabs to a column, the form had the values of the record in place of what
+    was typed, and «Сохранить» dropped the entries. It has what was typed.
 - `sf-view-properties` (number with the round):
   - A right value the page gives to a field on screen takes its mistake away once the control has it; the mark stayed until Save.
   - Closing pressed while a save is on its way: a date refused after it, of which only the words under the field are left, keeps
