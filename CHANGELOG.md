@@ -133,6 +133,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   `--sf-shadow-overlay`, `--sf-surface-popup`), the classes `weight-bold` and `content-main-*`, `sf-sortable-move`, the `change`
   of `sf-input-date`, the look of buttons, the hue of a filter option's badge, and `label` of an `sf-dropdown` option. Every
   present name is in the lowest edition this set runs on.
+- `sf-view-properties` (number with the round): a group or a section that comes above another one leaves the controls below it alone.
+  They were drawn by their number in the list, so a field and the text typed in it passed to the group next to it.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.

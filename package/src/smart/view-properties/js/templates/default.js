@@ -712,8 +712,9 @@ function renderAddField(context, groupKey) {
 
 // A field is drawn by its key, and one not shown keeps its place: a control kept for the place
 // held a half-typed date under the name of another, and one shown above took the focus.
+// The groups of a section and the sections of the feed are drawn the same way.
 function byKey(all, shown, draw) {
-    return (all ?? []).map((field) => (shown.includes(field) ? keyed(String(field.key ?? ''), draw(field)) : nothing));
+    return (all ?? []).map((entry) => (shown.includes(entry) ? keyed(String(entry.key ?? ''), draw(entry)) : nothing));
 }
 
 function renderGroup(context, section, group) {
@@ -2049,14 +2050,14 @@ function renderFeedBar(context, sections) {
 function renderFeed(context, sections) {
     return html`
         <div class="sf-property-view-feed">
-            ${sections.map((section) => {
+            ${byKey(context.sections, sections, (section) => {
                 const key = String(section.key ?? '');
                 const id = `sf-property-view-section-${context.recordId || 'record'}-${key}`;
                 return html`
                     <section class="sf-property-view-feed-section" data-section=${key} aria-labelledby=${id}>
                         <h2 class="sf-property-view-feed-heading" id=${id} data-feed-section=${key}>${sectionName(context, section)}</h2>
                         <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
-                            <div class="sf-list-description-list">${context.visible(section.groups).map((group) => renderGroup(context, section, group))}</div>
+                            <div class="sf-list-description-list">${byKey(section.groups, context.visible(section.groups), (group) => renderGroup(context, section, group))}</div>
                         </div>
                     </section>`;
             })}
@@ -2266,7 +2267,7 @@ function renderBody(context, railOutside = false, withActions = true) {
                             ${renderErrorSummary(context)}
                             ${context.sectionsFeed ? renderFeed(context, sections) : html`
                             <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
-                                <div class="sf-list-description-list">${context.visible(current?.groups).map((group) => renderGroup(context, current, group))}</div>
+                                <div class="sf-list-description-list">${byKey(current?.groups, context.visible(current?.groups), (group) => renderGroup(context, current, group))}</div>
                             </div>`}
                         </div>`}
             ${!context.panel && context.historySide ? renderHistorySide(context) : nothing}

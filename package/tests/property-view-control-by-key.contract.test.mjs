@@ -37,6 +37,40 @@ test('a field keeps its control when the one above it goes or comes, and gives i
   }
 });
 
+// Larena, 2026-12-31: a whole group shown above the one being typed in (a rare one, or one whose
+// fields wait for a value) took its place, and what was typed there was lost without a word.
+// Read through the whole card: a field, a group and a section, the cells of a list of rows too.
+test('a field, a group or a section that comes above leaves every control below it', () => {
+  const template = 'src/smart/view-properties/js/templates/default.js';
+  const renderSetField = fromSource('src/smart/view-properties/js/set-fields.js', 'renderSetField',
+    {keyed, ...decimals, ...money, ...requisites, ...rows, pageLocale: () => 'en', pageText: (_table, key) => key, renderViewField: () => null, renderEditField: (field) => ({control: field.key})});
+  const node = {entriesKey: {}, requestComponentUpdate() {}};
+  const renderBody = fromSource(template, 'renderBody', {keyed, nothing, renderEntryName: () => '', fieldError: () => '',
+    renderFieldValue: (_context, field) => (field.propertyType === 'items' ? renderSetField(field, field.value, true, {setFieldValue() {}, setFieldError() {}}, {node, size: '1'}) : {control: field.key})});
+  const field = (key) => (key === 'plan' ? {key, propertyType: 'items', columns: [{key: 'day', type: 'date'}], value: [{day: '2026-01-01'}, {day: '2026-01-02'}]} : {key});
+  const sections = [{key: 'top', groups: [{key: 'one', fields: [{key: 'first'}]}]},
+    {key: 's', groups: [{key: 'rare', fields: [{key: 'extra'}]}, {key: 'g', fields: ['reason', 'kind', 'plan', 'late', 'from'].map(field)}]}];
+  for (const way of [{openAll: true, mode: 'edit'}, {openAll: true, mode: 'create'}, {openAll: false, mode: 'auto', editing: {section: 's', group: 'g'}}]) {
+    for (const [wide, sectionsFeed] of [[true, false], [false, false], [true, true]]) {
+      const entriesKey = {};
+      const draw = (...hidden) => Object.fromEntries(controls(renderBody({panel: true, component: {entriesKey}, entriesKey, ...way, wide, sectionsFeed, sections, selectedSection: 's', mayEdit: true, configuring: false,
+        visible: (list) => (list ?? []).filter((one) => !hidden.includes(one.key)), errors: new Map(), errorList: [], goneWords: new Map(), entryError: () => null, hasHostSlot: () => false, fieldChoices: () => [],
+        layerDenied: () => '', word: (key) => key, groupAt: () => 0, groupCount: 1, canChangeVisibility: () => true}, false, false)));
+      const words = JSON.stringify({...way, wide, sectionsFeed});
+      const all = ['top', 'rare', 'reason', 'late'];
+      const before = draw(...all);
+      assert.ok(before.from && before['plan[1].day'], `${words}: drawn`);
+      const same = (now, what) => { for (const key of Object.keys(before)) assert.equal(now[key], before[key], `${words}: ${what}, ${key}`); };
+      same(draw('top', 'rare', 'late'), 'a field comes first');
+      same(draw('top', 'rare', 'reason'), 'a field comes right above a date');
+      const more = draw('top', 'reason', 'late');
+      assert.ok(more.extra || !way.openAll, `${words}: the group is there`);
+      same(more, 'a group comes above');
+      same(draw('rare', 'reason', 'late'), 'a section comes above');
+    }
+  }
+});
+
 test('a row taken out or moved leaves no control to the next one; a row added touches none', () => {
   const renderSetField = fromSource('src/smart/view-properties/js/set-fields.js', 'renderSetField',
     {keyed, ...decimals, ...money, ...requisites, ...rows, pageLocale: () => 'en', pageText: (_table, key) => key, renderViewField: () => null, renderEditField: (field) => ({control: field.key})});
