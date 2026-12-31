@@ -345,7 +345,8 @@ function hasValue(value) {
 class PlainElement extends HTMLElement {
     connectedCallback() {}
 }
-const DataViewElement = elementFromManifest(manifest, {base: PlainElement, lang: {en, ru}, source: "ru", aliases});
+// The words alone of its dictionaries: nothing on a page reads the labels of the events.
+const DataViewElement = elementFromManifest(manifest, {base: PlainElement, lang: {en: {runtime: en.runtime}, ru: {runtime: ru.runtime}}, source: "ru", aliases});
 
 // The first paint's rows when nothing says how many the page asks for (sf-view-table's
 // page, its pagination-page-size default), how many fields a record of the
