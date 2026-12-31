@@ -127,6 +127,14 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
     the card open as any later entry does.
   - The group asked for with a save the host asks to confirm is forgotten when the person goes on typing or asks for another
     instead of confirming. It opened after some later save.
+- `sf-view` and `sf-view-table` (number with the round):
+  - Rows named by `value` alone have a yes/no box each; they shared one, and a box could show the state of another row.
+  - A filter saved with the text of a number (`"1"`) ticks the option of the number; unticking takes it out.
+  - «Not equal» over a list reads «none of» and is applied again as it was; it read «any of», and Apply turned it over or dropped it.
+  - A field unticked in the filter window loses its condition when a view is chosen from the window too; it went on unseen and
+    into the saved view. A view the host refuses to open changes nothing.
+  - A marked record another person deleted is no longer counted once every page was read without it; an action on the
+    marked rows was refused because of it.
 - `sf-view-properties` (number with the round): what is half typed is no longer lost without a word.
   - The sections turning from a column to tabs, to the rail or to a list by the width of the window or an attribute, and rare
     fields hidden by the page, draw the fields anew: a whole text is an entry first, a refused one leaves its words under the field.

@@ -806,14 +806,22 @@ export class ListHead {
     // Whether a field's options are asked from an address of the host.
     _addressed(field) { return this.names?.has(field) === true; }
 
-    // A condition of one value on a field with an address, in the form of a
-    // list, which has no word for «equals»: any of, none of. No value key is
-    // left beside the values: a host may read it first.
+    // Whether a field's condition is a list: options at an address or its own.
+    _isList(field) {
+        const type = fieldType(field);
+        return this._addressed(field) || (LIST_TYPES.has(type) && type !== "boolean" && type !== "file" && this._ownOptions(field).length > 0);
+    }
+
+    // A condition of one value on such a field, in the form of a list, which has
+    // no word for «equals»: any of, none of. No value key is left beside the
+    // values: a host may read it first. «Not equal» to several is none of too.
     _listedEntry(field, entry) {
         const value = entry?.value;
         const one = typeof value === "number" || (typeof value === "string" && value.trim() !== "");
         const operator = entry?.operator ? LISTED.get(entry.operator) : null;
-        if (!one || Array.isArray(entry.values) || operator === undefined || !this._addressed(field)) return entry;
+        const several = Array.isArray(entry?.values);
+        if ((several ? operator !== "not_in" : !one) || operator === undefined || !this._isList(field)) return entry;
+        if (several) return {...entry, operator};
         const {value: _value, ...rest} = entry;
         return {...rest, ...(operator ? {operator} : {}), values: [String(value)]};
     }
@@ -826,7 +834,10 @@ export class ListHead {
         const listed = this._listedEntry(field, kept);
         if (listed === kept || !Array.isArray(entry?.values) || entry.operator !== listed.operator) return entry;
         if (sameCondition(entry, listed)) return kept;
-        if (entry.values.length === 1) return {...kept, value: entry.values[0]};
+        if (entry.values.length === 1) {
+            const {values: _values, ...rest} = kept;
+            return {...rest, value: entry.values[0]};
+        }
         const takes = field.filter?.operators;
         const taken = !kept.operator || !Array.isArray(takes) || takes.some((name) => String(name).replace("-", "_") === entry.operator);
         return taken ? entry : {...entry, operator: kept.operator};
@@ -2483,11 +2494,10 @@ export class ListHead {
                 return this._options(field).filter((option) => !search || String(option.label).toLowerCase().includes(search));
             },
             renderFilterOption: (_field, option, selected) => html`<sf-checkbox size=${size} label=${option.label}
-                ?checked=${selected.has(option.value)}
+                ?checked=${[...selected].some((one) => String(one) === String(option.value))}
                 @change=${(event) => {
-                    const values = new Set(this.temp.values ?? []);
+                    const values = new Set((this.temp.values ?? []).filter((one) => String(one) !== String(option.value)));
                     if (event.target?.checked ?? event.detail?.checked) values.add(option.value);
-                    else values.delete(option.value);
                     this.temp = {...this.temp, operator: this.temp.operator ?? field.filter?.defaultOperator ?? "in", values: [...values]};
                 }}></sf-checkbox>`,
             getEndpointFilterPage: () => null,

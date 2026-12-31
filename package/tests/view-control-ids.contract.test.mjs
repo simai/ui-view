@@ -119,7 +119,7 @@ test('a row put in above the others takes no id of theirs, in the list and in th
   assert.equal(one.rowMarkupCell(row, {key: 'select'}).id, row.select.component.props.id);
   const template = readFileSync(new URL('../src/smart/view-table/js/templates/default.js', import.meta.url), 'utf8');
   assert.match(template, /'<label id=', ROW_HOLE, ' class=', ROW_HOLE/u);
-  assert.match(template, /data-cell-edit=\$\{column\.key\}\s+id=\$\{context\.component\.boxId\('edit', row\.id, column\.key\)\}/u);
+  assert.match(template, /data-cell-edit=\$\{column\.key\}\s+id=\$\{context\.component\.boxId\('edit', key, column\.key\)\}/u);
 });
 
 test('a window at its button names its controls as the sheet does', () => {

@@ -4700,7 +4700,7 @@ class SfDataView extends DataViewElement {
         }
         if (Number.isSafeInteger(data.total)) this.totalExact = data.total_exact !== false;
         // Only a number that came with this answer: one counted before stays on screen.
-        if (Array.isArray(data.records)) this._dropGoneMarks(Number.isSafeInteger(data.total) && this.totalExact ? data.total : null);
+        if (Array.isArray(data.records)) this._dropGoneMarks(Number.isSafeInteger(data.total) && this.totalExact ? data.total : null, data.records);
         this._acceptBoard(data);
         this._noteSeen(this.records);
         acceptCards(this, data);
@@ -5289,7 +5289,7 @@ class SfDataView extends DataViewElement {
     // number is not known, before the action or after it. An action over one row takes the mark of that row alone.
     // A list with nothing in it has no marked rows, whoever emptied it: an
     // action the host does in the background ends after that first read.
-    _dropGoneMarks(total) {
+    _dropGoneMarks(total, records) {
         const acted = this._acted;
         this._acted = null;
         let gone = [];
@@ -5298,6 +5298,7 @@ class SfDataView extends DataViewElement {
             const here = new Set(this.records.map((record) => String(record?.id)));
             if (total === null || acted.total === null || total < acted.total) gone = acted.ids.filter((id) => !here.has(id));
         }
+        if (this.treeMode !== "tree") gone = [...gone, ...this._unfound(records, total)];
         if (!gone.length) return;
         this._noteMarks(gone, []);
         // The cards hold their own list of marks, of every page, and their own
@@ -5309,6 +5310,35 @@ class SfDataView extends DataViewElement {
         }
         this.pagination?.setState?.({selectedCount: this.markedIds.length});
         if (this._bulkBar || this._bulkBand) this._renderBulkBand();
+    }
+
+    // The marked records no page of the list holds any more, whoever took them out.
+    // Only the pages tell it: one missed where it stood last may have moved, so it
+    // is gone when every page was read since and none brought it. `total` is the
+    // number that came with this answer, null without one.
+    _unfound(records, total) {
+        const key = JSON.stringify([this._markKey(), this.query.sort ?? [], this.query.per_page]);
+        if (this._walk?.key !== key) this._walk = {key, at: 0, pages: new Map(), seen: new Map()};
+        const {pages, seen} = this._walk;
+        const at = this._walk.at += 1;
+        const page = Number(this.query.page) || 1;
+        pages.set(page, {at, rows: records.length});
+        for (const record of records) seen.set(String(record?.id), {page});
+        const marked = this.markedIds.map(String);
+        for (const id of marked) {
+            const last = seen.get(id);
+            if (last?.page === page && !records.some((record) => String(record?.id) === id)) last.missed ??= at;
+        }
+        if (total === null) return [];
+        let since = Infinity;
+        let rows = 0;
+        for (let next = 1; rows < total; next += 1) {
+            const read = pages.get(next);
+            if (!read?.rows) return [];
+            rows += read.rows;
+            since = Math.min(since, read.at);
+        }
+        return marked.filter((id) => (seen.has(id) ? seen.get(id).missed : 0) <= since);
     }
 
     // The records a bulk action is for: every marked one, else the table's
@@ -5735,7 +5765,8 @@ class SfDataView extends DataViewElement {
     // rewrites records), or refuses; the row is then drawn from what it said.
     async setCell({id, key, value, revision} = {}) {
         if (id == null || !key) return null;
-        const record = this.records.find((entry) => String(entry.id) === String(id));
+        const byKey = (entry) => String(entry.id ?? entry.value) === String(id);
+        const record = this.records.find(byKey);
         const answer = await this._raise("record.set", {
             record_id: id, key, value,
             revision: revision ?? record?._revision ?? record?.revision ?? null,
@@ -5744,7 +5775,7 @@ class SfDataView extends DataViewElement {
         // Anything but applied leaves the record as it was, and the box shows
         // the value the host still holds.
         if (answer?.answer !== "applied") {
-            const held = this.records.find((entry) => String(entry.id) === String(id));
+            const held = this.records.find(byKey);
             this.table?.resetCellControl?.(String(id), key, held?.[key]);
         }
         return answer;
@@ -6537,6 +6568,7 @@ class SfDataView extends DataViewElement {
         this._unsavedPress = false;
         this._syncTableView();
         if (pressed && answer && answer.answer !== "applied") this.table?.set?.({filterDataDirty: true});
+        if (answer?.answer === "applied") this.table?._takeOffFields?.();
         return answer;
     }
 

@@ -298,3 +298,52 @@ for (const kind of ['table', 'cards']) {
     assert.deepEqual(sent(one), []);
   });
 }
+
+// A marked record of another page deleted by somebody else: the host refused the whole
+// batch each time, and reading every page again did not help (2026-12-27). As many may
+// have come as went, so the number tells nothing; the pages do.
+for (const kind of ['table', 'cards']) for (const came of [false, true]) {
+  test(`${kind}: marked and gone, ${came ? 'another came in its place' : 'the list is shorter'}: its mark goes once every page was read again without it`, async () => {
+    const size = kind === 'cards' ? 24 : 20;
+    const one = await twoPages({kind, size});
+    one.store.ids = [...one.store.ids.filter((id) => id !== '2'), ...(came ? ['new'] : [])];
+    one.store.act = (payload) => (payload.record_ids.includes('2') ? {answer: 'refused', reason: 'record-not-found'} : undefined);
+    await one.press('selection');
+    assert.equal(one.said().marks, 4, 'refused: all stay');
+    await one.read({page: 1});
+    assert.equal(one.said().marks, 4, 'it may stand on another page now');
+    await one.read({page: 2});
+    await one.read({page: 3});
+    assert.deepEqual([...one.host.markedIds].sort(), ['1', '3', one.own].sort());
+    assert.equal(Number(one.pagination.getAttribute('selected-count')), 3);
+    await one.press('selection');
+    assert.deepEqual(sent(one).at(-1)[0].sort(), ['1', '3', one.own].sort());
+  });
+}
+
+test('a marked record that moved to another page keeps its mark, whatever is read', async () => {
+  const one = await twoPages();
+  one.store.ids = [...one.store.ids.filter((id) => id !== '2'), '2'];
+  for (const page of [1, 2, 1, 2]) await one.read({page});
+  assert.equal(one.said().marks, 4, 'page 3 is not read yet');
+  await one.read({page: 3});
+  await one.read({page: 1});
+  assert.equal(one.said().marks, 4);
+});
+
+test('a node marked and shut away keeps its mark, and goes to the host', async () => {
+  const node = (id, more = {}) => ({id, revision: `r-${id}`, title: id, actions: [], ...more});
+  const one = await list({tree: () => ({records: [node('a', {has_children: true}), node('b')], tree: {mode: 'tree', parent: null, has_next: false}, columns: [{key: 'title', role: 'title'}]})});
+  one.store.act = undefined;
+  one.host.applyProjection({records: [node('a1'), node('a2')], tree: {mode: 'tree', parent: 'a', has_next: false}});
+  await settle();
+  one.table.applyRowSelection('a1', true);
+  await settle();
+  one.host.collapseNode('a');
+  await settle();
+  one.table.applyRowSelection('b', true);
+  await settle();
+  one.store.act = () => {};
+  await one.press('selection');
+  assert.deepEqual(sent(one).at(-1), [['a1', 'b'], {a1: 'r-a1', b: 'r-b'}]);
+});
