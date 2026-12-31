@@ -35,7 +35,7 @@ import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
 import {speakingControl} from "./js/field-error.js";
-import {FieldAsking} from "../view-common/field-validity.js";
+import {FieldAsking, fieldRefusal} from "../view-common/field-validity.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 import {SaveKeys} from "./js/client-key.js";
 
@@ -685,7 +685,7 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     get showRare() {
-        return this.getBooleanAttr("show-rare", false);
+        return this._rareDrawn || this.getBooleanAttr("show-rare", false);
     }
 
     get isEmptyRecord() {
@@ -1082,6 +1082,7 @@ class SfPropertyView extends PropertyViewElement {
         const list = tabs.querySelector("[role=tablist]");
         if (!list || list.getAttribute("aria-orientation") === "vertical") return;
         this._columnFolded = globalThis.innerWidth || 1;
+        this._leaveDrawn();
         this.requestComponentUpdate("section-column");
     }
 
@@ -1109,6 +1110,7 @@ class SfPropertyView extends PropertyViewElement {
         const size = Number.parseFloat(globalThis.getComputedStyle?.(globalThis.document?.documentElement ?? {})?.fontSize ?? "") || 16;
         if (width >= 20 * size - 0.5) return;
         this._railShortAt = this._railKey();
+        this._leaveDrawn();
         this.requestComponentUpdate("section-rail");
     }
 
@@ -1117,10 +1119,12 @@ class SfPropertyView extends PropertyViewElement {
         // A new width tries the rail again (C403).
         if (this._railShortAt && this._railShortAt !== this._railKey()) {
             this._railShortAt = null;
+            this._leaveDrawn();
             this.requestComponentUpdate("section-rail");
         }
         if (!this._columnFolded || (globalThis.innerWidth || 0) <= this._columnFolded) return;
         this._columnFolded = 0;
+        this._leaveDrawn();
         this.requestComponentUpdate("section-column");
     }
 
@@ -2316,6 +2320,7 @@ class SfPropertyView extends PropertyViewElement {
             if (this._goesOn !== next) this._commitTyping({stay: false});
             this.load("record-id-changed");
         }
+        if (name === "show-rare" || (this._drawnSectionsLayout !== undefined && this.sectionsLayout !== this._drawnSectionsLayout)) this._leaveDrawn();
         if (name === "hidden" || name === "open" || name === "full") this.syncPanelOpen();
         // The section a host opens the card on, written after it drew: the
         // card turns to it when the record has it (and says nothing back:
@@ -2852,15 +2857,26 @@ class SfPropertyView extends PropertyViewElement {
     // stays among the changes, unsent, and is sent if the field shows again.
     _savedValues() {
         const hidden = this._hiddenByCondition();
-        return Object.fromEntries([...this.changed].filter(([key]) => !hidden.has(key)));
+        // Nor is a text that is no value yet in a field that is off or read only by now.
+        return Object.fromEntries([...this.changed].filter(([key]) => !hidden.has(key) && !(this.inputErrors.has(key) && this._closedAt(key))));
     }
 
-    // The entries that are not values and hold the save: less those of a field its
-    // condition hides, which is not sent. Shown again, it holds the save and says why.
+    // The entries that are not values and hold the save: less those of a field that is hidden,
+    // off or read only by now, where nobody can put them right: it is not sent. Open again, it
+    // holds the save and says why.
     get heldErrors() {
         if (!this.inputErrors.size) return this.inputErrors;
-        const hidden = this._hiddenByCondition();
-        return new Map([...this.inputErrors].filter(([key]) => !hidden.has(key)));
+        return new Map([...this.inputErrors].filter(([key]) => !this._closedAt(key)));
+    }
+
+    _closedAt(key) {
+        const field = this.fieldAt(key)?.field ?? this.unplaced.find((one) => String(one?.key) === key);
+        return Boolean(field) && this._closed(field);
+    }
+
+    // What this save did not carry stays while the edit goes on, and is no reason for it to.
+    _keepUnsent(left, values) {
+        for (const [key, value] of this.changed) if (!left.has(key) && !Object.hasOwn(values, key)) left.set(key, value);
     }
 
     // The host as the renderer set reads a field shown: its formatFieldValue
@@ -3078,7 +3094,8 @@ class SfPropertyView extends PropertyViewElement {
             if (this.saveKeys.releases !== releases || this.leaving !== ask) return result;
             this.leaving = null;
             this._commitFocusedEntry();
-            if (this.unsavedFields || this._heldSince() || this.confirmation || this.conflict) {
+            // A text in a field closed by now goes with no save: it holds nobody.
+            if (Object.keys(this._savedValues()).length || this.heldErrors.size || this._filesComing.length || this._heldSince() || this.confirmation || this.conflict) {
                 this.requestComponentUpdate("leave");
                 return result;
             }
@@ -3570,7 +3587,7 @@ class SfPropertyView extends PropertyViewElement {
             phoneSection: this.phoneSection,
             phoneSectionLabel: this.phoneSectionLabel,
             drawerStep: this.drawerStep,
-            sectionsLayout: this.sectionsLayout,
+            sectionsLayout: (this._drawnSectionsLayout = this.sectionsLayout),
             sectionsFeed: this.sectionsFeed,
             nestedUnder: this._nestedUnderLabel || "",
             canDeleteRecord: this.canDeleteRecord,
@@ -4347,8 +4364,19 @@ class SfPropertyView extends PropertyViewElement {
     // is not a value yet -- a masked text not filled in is work the person did,
     // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
     // an entry closed without asking).
+    // Read by a page that leaves by itself (the browser's Back, open-full), it counts a text
+    // its field did not take or has not said yet too, and leaves the focus where it is.
     get unsavedFields() {
-        return new Set([...this.changed.keys(), ...this.inputErrors.keys(), ...this._filesComing]).size;
+        const keys = new Set([...this.changed.keys(), ...this.inputErrors.keys(), ...this._filesComing]);
+        const typed = this._typedNow();
+        const unsaid = typed && !typed.said && !typed.sent ? this._fieldTyped(typed)?.key : undefined;
+        if (unsaid !== undefined) keys.add(unsaid);
+        for (const field of this._askedFields()) {
+            const key = String(field.key ?? "");
+            const root = keys.has(key) || field.readonly === true || this.fieldDisabled(field) ? null : this._fieldRoot(key);
+            if (root && fieldRefusal(root, {changed: false})) keys.add(key);
+        }
+        return keys.size;
     }
 
     // A field reports its value when it loses focus, so a time typed and left
@@ -4843,8 +4871,21 @@ class SfPropertyView extends PropertyViewElement {
     // Fields go off the page, or are drawn anew: what one refuses is in its control
     // alone, so it is asked while it is there, and its mistake holds the save.
     _leaveFields() {
-        this._askFields();
+        // A text not left yet is in its box alone: it is said while there is one.
+        if (this._typedNow()) this._commitTyping();
+        else this._askFields();
         this._forgetGoneEntries();
+    }
+
+    // The same where the page or the window does it, and nothing was pressed: rare fields
+    // hidden by the attribute are drawn still, and asked as they were.
+    _leaveDrawn() {
+        this._rareDrawn = true;
+        try {
+            this._leaveFields();
+        } finally {
+            this._rareDrawn = false;
+        }
     }
 
     _widthChanged(wide) {
@@ -5361,6 +5402,9 @@ class SfPropertyView extends PropertyViewElement {
         // A host's confirmation stands between: the group opens when it applies.
         if (this.editing && this.confirmation) return;
         this._switchAfterSave = null;
+        // Only what no save carries is left, in a field closed by now: it holds nobody.
+        if (this.editing && this.changed.size && !Object.keys(this._savedValues()).length && !this.heldErrors.size
+            && !this._filesComing.length && !this._heldSince()) this.cancelEdit();
         if (!this.editing) {
             this._showSection(target.section);
             this.editGroup(target.section, target.group, {focus: target.focus});
@@ -5539,9 +5583,11 @@ class SfPropertyView extends PropertyViewElement {
             // nothing is left to ask about, and what was asked for opens.
             let asked = null;
             if (kept) {
+                const goes = left.size > 0;
+                if (goes) this._keepUnsent(left, values);
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
-                if (!left.size && !this._filesComing.length && !this._heldSince()) {
+                if (!goes && !this._filesComing.length && !this._heldSince()) {
                     if (this.quick) this._quickPopover(this.quick.key)?.close?.();
                     asked = this.switchAsk;
                     this.switchAsk = null;
@@ -5646,6 +5692,8 @@ class SfPropertyView extends PropertyViewElement {
             const left = this._entriesSince(sent, kept, true, dropped);
             if (kept) {
                 this._resetReason();
+                // The whole record goes on being edited, unless the person is on the way out.
+                if (left.size || !(creating || this.editAll || this.leaving || this._switchAfterSave)) this._keepUnsent(left, values);
                 this._keepEntries(left);
                 // Something was entered meanwhile: the edit stays open with it.
                 if (this.editAll) {

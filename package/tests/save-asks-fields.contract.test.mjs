@@ -21,13 +21,13 @@ const methods = (source, heads) => heads.filter((head) => source.includes(`\n   
 }).join('\n');
 
 const card = read('view-properties/index.js');
-const Card = new Function('FieldAsking', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
+const Card = new Function('FieldAsking', 'fieldRefusal', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
 ${methods(card, ['async saveGroup({confirm = null} = {})', '_saveKind()', 'async saveAll({confirm = null} = {})', 'async saveQuick({confirm = null} = {})',
     '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields(but = null)', '_fieldAsking()', 'get standing()', '_keepStanding()', '_stand(key, control)', '_settleStanding()', '_fieldRoot(key)', '_askedRoot(key)',
     '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
     '_commitFocusedEntry()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()', 'selectSection(key, {quiet = false} = {})'])}
-}`)(FieldAsking, {escape: String}, (_pack, key) => key, {}, () => true);
+}`)(FieldAsking, fieldRefusal, {escape: String}, (_pack, key) => key, {}, () => true);
 
 class Control extends EventTarget {
   localName = 'sf-input-quantity';
@@ -74,7 +74,7 @@ function make(form, controls, {required = false, tab = 's'} = {}) {
     conflict: null, confirmation: null, requiredErrorText: 'Заполните поле', visible: (list) => list ?? [], fieldDisabled: () => false,
     fieldValues() { return new Map(sections.flatMap((s) => s.groups.flatMap((g) => g.fields.map((f) => [f.key, this.changed.has(f.key) ? this.changed.get(f.key) : f.value])))); },
     _savedValues() { return Object.fromEntries(this.changed); }, _checkReason: () => true, _reasonPayload: () => ({}), requestComponentUpdate() {}, _forgetGoneEntries() {},
-    _bringTabIntoView() {}, _keepFormEntries() {}, _readShownGroups() {}, _sectionChanged() {}, contains: () => false, _commitTyping() { this._askFields(); }, _leaveTyped() { this._askFields(); }, _sayTyped() {},
+    _bringTabIntoView() {}, _keepFormEntries() {}, _readShownGroups() {}, _sectionChanged() {}, contains: () => false, _commitTyping() { this._askFields(); }, _leaveTyped() { this._askFields(); }, _sayTyped() {}, _keepUnsent() {}, _typedNow: () => null,
     // The value's place of a field: drawn when its section is the open one.
     querySelector(selector) {
       const key = /"(.+)"/u.exec(selector)[1];

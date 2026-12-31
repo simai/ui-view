@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
-import {FieldAsking} from '../src/smart/view-common/field-validity.js';
+import {FieldAsking, fieldRefusal} from '../src/smart/view-common/field-validity.js';
 import {cardClass, fromSource} from './fixtures/class-harness.mjs';
 
 // What is typed while a save is on its way (2026-12-29): the answer brings another value
 // of the field, and the text its control refused, or that is half typed, stays in it.
 const page = {activeElement: null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}};
 globalThis.document = page;
-const Card = cardClass({SaveKeys, FieldAsking, CSS: {escape: String}, document: page, versionAtLeast: () => true, fieldConditions: (field, values) => ({visible: !(field.when?.visible === 'no due' && values.get('due')), enabled: !(field.when?.enabled === 'no due' && values.get('due'))}),
+const Card = cardClass({SaveKeys, FieldAsking, fieldRefusal, CSS: {escape: String}, document: page, versionAtLeast: () => true, fieldConditions: (field, values) => ({visible: !(field.when?.visible === 'no due' && values.get('due')), enabled: !(field.when?.enabled === 'no due' && values.get('due'))}),
   CustomEvent: class { constructor(type, init) { Object.assign(this, {type}, init); } }});
 const draw = fromSource('src/smart/view-properties/js/field-value.js', 'drawFieldValue', {renderSetField: () => null, isRowChoice: () => false,
   renderEditField: (field, value, host) => ({field, value, host})});
@@ -705,4 +705,186 @@ test('the words named once are there when the setters of the settings are made',
   const source = readFileSync(new URL('../src/smart/view-properties/index.js', import.meta.url), 'utf8');
   const words = source.indexOf('\nfor (const [name, attribute] of OWN_WORDS) {');
   assert.ok(words > 0 && words < source.indexOf('\nsettingSetters(SfPropertyView, manifest);'));
+});
+
+// The fields are drawn anew with nothing pressed. The text a field did not take, or one
+// not left yet, was lost without a word.
+async function drawnAnew(one, turn) {
+  let late = [];
+  one.whenRendered = (call) => { late.push(call); };
+  turn();
+  one.controls.day.isConnected = false;
+  one.controls.day = new Day(one, 'day');
+  one.render();
+  late.splice(0).forEach((call) => call());
+  await settle();
+}
+const said = (one) => [one.controls.day.shown, one.changed.get('day'), one.lostWords.get('day'), one.inputErrors.size];
+const folded = {querySelector: () => ({getAttribute: () => 'horizontal'})};
+const TURNS = {
+  'the page': (one) => { one.attributes.set('sections-as', 'list'); return () => one.setAttribute('sections-as', 'tabs'); },
+  'the window': (one) => { one.attributes.set('sections-as', 'list'); one._columnFolded = 1500; return () => { globalThis.innerWidth = 2000; one._onColumnResize(); }; },
+  'the tabs that fold': (one) => { one.attributes.set('sections-as', 'list'); one.querySelector = () => folded; return () => one._checkSectionColumn(); },
+  'the page that hides rare fields': (one) => {
+    for (const {groups} of new Set([...one.sections, ...one.record.sections])) groups[0].fields[1].rare = true;
+    one.attributes.set('show-rare', '');
+    return () => {
+      one.attributes.delete('show-rare');
+      one.attributeChangedCallback('show-rare', '', null);
+      one.attributes.set('show-rare', '');
+    };
+  },
+};
+for (const [way, scene] of Object.entries(TURNS)) test(`the fields drawn anew by ${way}: a whole text is an entry, a refused one leaves its words`, async () => {
+  const room = globalThis.innerWidth;
+  try {
+    for (const left of [true, false]) for (const text of ['31.1', '2026-12-31']) {
+      globalThis.innerWidth = 1000;
+      const one = card('edit');
+      one.wide = true;
+      const turn = scene(one);
+      one._drawnSectionsLayout = one.sectionsLayout;
+      if (left) one.controls.day.type(text);
+      else typing(one, text);
+      await drawnAnew(one, turn);
+      if (!way.endsWith('rare fields')) assert.notEqual(one.sectionsLayout, one._drawnSectionsLayout, 'the scene turns the sections');
+      assert.deepEqual(said(one), text === '31.1' ? [OLD, undefined, 'not a date: 31.1', 0] : [text, text, undefined, 0], `${text} ${left}`);
+      page.activeElement = null;
+    }
+  } finally {
+    page.activeElement = null;
+    globalThis.innerWidth = room;
+  }
+});
+
+// A field closed by the one beside it. `due` given a date hides the day, or turns it off.
+function beside(mode, part, control = Day) {
+  const one = card(mode);
+  for (const {groups: [{fields}]} of new Set([...one.sections, ...one.record.sections])) {
+    fields[1].when = {[part]: 'no due'};
+    fields[1].value = control === Num ? '3' : OLD;
+    fields[2].value = null;
+  }
+  one.controls.day = new control(one, 'day');
+  one.render();
+  return one;
+}
+const given = (mode, more) => {
+  const it = applied(mode, OLD);
+  const {fields} = it.record.sections[0].groups[0];
+  Object.assign(fields[1], {when: {visible: 'no due'}}, more);
+  fields[2].value = '2026-12-31';
+  return it;
+};
+test('edit: what was typed into a field hidden by its condition is not sent and is there when it is back', async () => {
+  const one = beside('edit', 'visible');
+  one.controls.day.type('2026-12-01');
+  one.enter('due', '2026-12-31');
+  save(one);
+  await settle();
+  assert.deepEqual(values(one), {due: '2026-12-31'});
+  await answer(one, given('edit'));
+  assert.deepEqual([[...one.changed], one.unsavedFields], [[['day', '2026-12-01']], 1]);
+  assert.equal(await save(one), null, 'nothing to send while it is hidden');
+  assert.equal(one.sent.length, 1);
+  one.enter('due', null);
+  save(one);
+  await settle();
+  assert.deepEqual(values(one), {day: '2026-12-01', due: null});
+});
+
+test('group: the edit closes over a hidden entry as before, and keeps it where it goes on', async () => {
+  for (const later of [false, true]) {
+    const one = beside('group', 'visible');
+    one.controls.day.type('2026-12-01');
+    one.enter('due', '2026-12-31');
+    save(one);
+    await settle();
+    if (later) one.enter('name', 'Another');
+    await answer(one, given('group'));
+    assert.deepEqual([Boolean(one.editing), [...one.changed]], later ? [true, [['name', 'Another'], ['day', '2026-12-01']]] : [false, []]);
+  }
+});
+
+for (const mode of ['edit', 'group']) for (const part of ['enabled', 'visible']) test(`${mode}: a text that is no value yet in a field not ${part} by now holds no save and is not sent`, async () => {
+  const one = beside(mode, part, Num);
+  one.controls.day.type('5x');
+  assert.equal(one.heldErrors.size, 1);
+  one.enter('due', '2026-12-31');
+  assert.deepEqual([one.heldErrors.size, one.inputErrors.size], [0, 1]);
+  one.enter('name', 'Another');
+  save(one);
+  await settle();
+  assert.deepEqual(values(one), {name: 'Another', due: '2026-12-31'});
+  one.enter('name', 'A third');
+  await answer(one, given(mode, {value: '3', when: {[part]: 'no due'}}));
+  assert.deepEqual([[...one.changed], one.heldErrors.size], [[['name', 'A third'], ['day', '5x']], 0]);
+  one.enter('due', null);
+  assert.deepEqual([one.heldErrors.size, one.controls.day.shown], [1, '5x'], 'open again it holds the save');
+  assert.equal((await save(one))?.reason, 'input_invalid');
+  assert.equal(one.sent.length, 1);
+});
+
+// A page that leaves by itself reads unsavedFields; nothing was pressed in the card.
+for (const [mode, form] of MODES) test(`${mode}${form ? ', drawn by the form' : ''}: a page that reads what is unsaved is told of a text not taken or not left yet`, async () => {
+  try {
+    const one = card(mode, form);
+    assert.equal(one.unsavedFields, 0);
+    one.controls.day.type('31.1');
+    assert.deepEqual([one.unsavedFields, one.inputErrors.size, one.changed.size], [1, 0, 0], 'a text the field did not take, and reading it marks nothing');
+    one.enter('name', 'Another');
+    assert.equal(one.unsavedFields, 2);
+    const half = card(mode, form);
+    const box = typing(half, '2026-12-31');
+    assert.deepEqual([half.unsavedFields, page.activeElement === box], [1, true], 'not left yet, and the focus stays');
+    box.blur();
+    await settle();
+    assert.equal(half.unsavedFields, 1, 'said, it is counted once');
+  } finally { page.activeElement = null; }
+});
+
+test('the full page asked for: the listener reads the text not taken', () => {
+  const one = card('edit');
+  Object.defineProperty(one, 'address', {value: '/r1'});
+  one.controls.day.type('31.1');
+  let told = null;
+  one.onEmit = (verb) => { if (verb === 'open-full') told = one.unsavedFields; };
+  one.openFullPage();
+  assert.equal(told, 1);
+});
+
+// «Сохранить» of the question on the way out was pressed for nothing, and the card stayed.
+for (const later of [false, true]) test(`edit: left over an entry its condition hides, ${later ? 'with another entry' : 'alone'}: «Save» saves what it can and the card is left`, async () => {
+  const one = beside('edit', 'visible');
+  one.controls.day.type('2026-12-01');
+  one.enter('due', '2026-12-31');
+  save(one);
+  await settle();
+  await answer(one, given('edit'));
+  if (later) one.enter('name', 'Another');
+  const steps_ = [];
+  one._emitStep = (direction) => { steps_.push(direction); };
+  one.step('next');
+  assert.equal(one.leaveAsk?.kind, 'step', 'it is asked about');
+  const done = one.answerLeave('save');
+  await settle();
+  if (later) await answer(one, given('edit'));
+  await done;
+  assert.deepEqual([steps_, one.sent.length, one.changed.size], [['next'], later ? 2 : 1, 0]);
+});
+
+test('group: another group asked for over a hidden entry alone opens on «Сохранить», and nothing is sent', async () => {
+  const one = beside('group', 'visible');
+  one.enter('day', '2026-12-01');
+  one.enter('due', '2026-12-31');
+  save(one);
+  await settle();
+  one.enter('name', 'Another');
+  await answer(one, given('group'));
+  one.enter('name', 'A name');
+  assert.deepEqual([...one.changed], [['day', '2026-12-01']], 'the hidden entry alone');
+  one.editGroup('s', 'h');
+  assert.equal(one.switchAsk?.group, 'h', 'it is asked about');
+  await one.answerSwitch('save');
+  assert.deepEqual([one.editing, one.sent.length, one.changed.size], [{section: 's', group: 'h'}, 1, 0]);
 });

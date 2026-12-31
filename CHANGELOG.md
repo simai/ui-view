@@ -121,6 +121,14 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view`, `sf-view-table` (numbers with the round): «Сбросить» of an empty list goes with the state it stands in, and the
   focus on it fell to the page. It goes to «Фильтр», under the list's head once the list is read, or to the search where
   there is no filter. A focus the person moved meanwhile is left alone.
+- `sf-view-properties` (number with the round): what is half typed is no longer lost without a word.
+  - The sections turning from a column to tabs, to the rail or to a list by the width of the window or an attribute, and rare
+    fields hidden by the page, draw the fields anew: a whole text is an entry first, a refused one leaves its words under the field.
+  - Typed into a field its condition hides, a text stays after a save of a card in `mode="edit"`, unsent, and is there when the
+    field is back. A text that is no value yet holds no save while its field is hidden, off or read only. Where only such a text
+    is left, «Сохранить» of the question before leaving or before another group goes on; it sent nothing and stayed.
+  - `unsavedFields`, read by a page that leaves by itself (the browser's Back, `open-full`), counts a text the field did not take
+    or that is not left yet. Reading it marks nothing.
 - `sf-view-properties` (number with the round): the host's question before a save (`confirm_required`) is about the save it was
   asked over. A page that turned the card to a new record meanwhile got a second record: the confirmed save of a group went
   out as `record.create`. The question is not asked there now and nothing is sent; what was typed stays, and back in the edit

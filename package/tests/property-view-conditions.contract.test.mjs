@@ -58,7 +58,7 @@ test('the component reads the values on screen, hides by condition only outside 
   assert.match(view, /readonly: field\.readonly === true \|\| !decided\.enabled,/u);
   assert.match(view, /required: decided\.required,/u);
   // Left out of the save, never sent as empty: nothing writes null for it.
-  assert.match(view, /_savedValues\(\) \{\n\s+const hidden = this\._hiddenByCondition\(\);\n\s+return Object\.fromEntries\(\[\.\.\.this\.changed\]\.filter\(\(\[key\]\) => !hidden\.has\(key\)\)\);/u);
+  assert.match(view, /_savedValues\(\) \{\n\s+const hidden = this\._hiddenByCondition\(\);\n\s+\/\/[^\n]*\n\s+return Object\.fromEntries\(\[\.\.\.this\.changed\]\.filter\(\(\[key\]\) => !hidden\.has\(key\) && /u);
   assert.doesNotMatch(view, /hidden\.has\(key\) \? null/u);
   const template = read('src/smart/view-properties/js/templates/default.js');
   assert.match(template, /if \(!context\.configuring && field\.when\) field = context\.conditionedField\(field\);/u);
