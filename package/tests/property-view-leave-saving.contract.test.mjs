@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {sameMoment} from '../src/smart/view-common/field-validity.js';
 
 // Leaving the record card while its save is on its way (Backend, 390×844): the
 // same save already sent is not asked about, the card waits for the answer and
@@ -24,15 +25,15 @@ const method = (head) => {
 };
 const HEADS = ['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
   'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_saveKind()', '_refusedForReason(answer)', '_cancelled(answer)', '_hostWords(answer)', '_saveUnanswered(answer)',
-  '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
+  '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)', 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
   'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', '_releaseSave()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()',
   '_keepEntries(left)', '_saveLetGo(answer)', '_saveOrWait()', 'async _saveOrWait()', 'step(direction)', 'editGroup(section, group, {focus = null} = {})',
   'closePanel(reason = "close", {asked = false} = {})', 'startQuick(section, group, key)', 'endQuick(key = null)', 'async saveQuick({confirm = null} = {})',
   'get panelOpen()', 'syncPanelOpen()', 'setHostPort(host)', '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_dropLater()', '_askLeave(ask)', 'async _withdrawAsk(name)',
   '_holdLeave(way)', 'async _leaveOnAnswer(way)', 'holdQuick(key, reason)', '_leaveFor(id, go)'];
-const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
+const Card = new Function('sameMoment', 'warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', 'SUPPORTED_PORT_VERSIONS', `return class {
 ${HEADS.filter(has).map(method).join('\n')}
-}`)(warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(name, init) { Object.assign(this, {type: name}, init); } }, {}, () => true, 800, ['1.24.0']);
+}`)(sameMoment, warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(name, init) { Object.assign(this, {type: name}, init); } }, {}, () => true, 800, ['1.24.0']);
 
 const tick = async () => { for (let turn = 0; turn < 3; turn += 1) await new Promise((done) => { setImmediate(done); }); };
 const FORMS = ['create', 'whole', 'all', 'group', 'window'];

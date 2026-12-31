@@ -5,6 +5,7 @@
 import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {sameMoment} from '../../src/smart/view-common/field-validity.js';
 import {freeViewName, sameViewName, viewName} from '../../src/smart/view-common/view-names.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -46,7 +47,7 @@ const html = (strings, ...values) => ({strings, values});
 const quiet = () => undefined;
 // A name the source reads and nobody supplies here is an import: a quiet function.
 const supplied = {
-  freeViewName, sameViewName, viewName,
+  freeViewName, sameViewName, viewName, sameMoment,
   html, nothing, ref: () => nothing, elementFromManifest: (_manifest, {base}) => base, SfBaseElement: Base, settingSetters: quiet,
   pageText: (table, key) => table.ru?.[key] ?? table.en?.[key] ?? key,
   BundledPreferences: {read: () => null, write: quiet, subscribe: () => quiet},

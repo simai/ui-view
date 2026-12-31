@@ -39,7 +39,7 @@ function card({created, revision = '1', capabilities = ['group-load']}) {
     asked, attributes, isConnected: true, epoch: 0, groupEpoch: 0, groupReads: new Map(), groupsReading: new Set(), groupsRefused: new Map(),
     sections: [{key: 's', groups: KEYS.map((key) => ({key, fields: [{key: `${key}-field`, value: 'typed'}]}))}], record: null, collection: 'c', changed: new Map([['one-field', 'typed']]),
     errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, controlErrors: new Set(), editableLayers: [], selectedSection: 's', openAll: false, sectionsFeed: false, configuring: false,
-    saveKeys: {pending: () => false, settle() {}, releases: 0}, _focusSaveAgain() {}, _entriesSince: () => new Map(), _keepEntries() { this.changed.clear(); }, editAll: false, requestedSection: null,
+    saveKeys: {pending: () => false, settle() {}, releases: 0}, _focusSaveAgain() {}, _settleSave() {}, _entriesSince: () => new Map(), _keepEntries() { this.changed.clear(); }, editAll: false, requestedSection: null,
     getAttribute: (name) => attributes.get(name) ?? null, dispatchEvent() {}, requestComponentUpdate() {}, sfEmit() {},
     setAttribute(name, value) { attributes.set(name, value); if (name === 'record-id') this.reading = this.load('record-id-changed'); },
     _dropEntries() {}, _askFields() {}, _sayTyped() {}, _keepStanding() {}, _leaveTyped() {}, _missingRequired: () => new Map(), _savedValues: () => ({'one-field': 'typed'}), _resetReason() {}, _clearInputs() {},

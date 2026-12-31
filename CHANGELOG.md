@@ -115,6 +115,13 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   всех (N)» too, as the cross of the bar does. What lies over the list closes first: a menu, a window, a tooltip, a cell
   being edited; a field keeps its Escape. With nothing marked the press is left to the window the list stands in. With the
   bar in the list head it did nothing in the rows; with the bar at the bottom one press from a box took the marks off.
+- `sf-view-properties`, `sf-view-flow`, `sf-view-table` (numbers with the round), a date, a date with a time and a time:
+  - Typed where there was none and erased, it is no change: nothing of it is sent and nothing is asked on leaving. It was sent as
+    an empty text. One that is there, cleared, is sent as before.
+  - Cleared and put back, it is the record's own again, with the seconds and the zone the field does not show.
+  - In the window of a table's cell, a date and time typed over and put back cleared the cell; now it sends nothing.
+- `sf-view-properties` (number with the round), any field: a value put back to the record's after a save whose outcome is not known
+  (the host broke off, or it was let go of) goes with the next save. It was left out as no change, and the host kept the one sent first.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.

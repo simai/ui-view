@@ -38,7 +38,7 @@ import {freeViewName, sameViewName} from "../view-common/view-names.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {roving} from "../../core/js/roving.js";
 import BundledPreferences from "../view-common/preferences.js";
-import {fieldRefusal} from "../view-common/field-validity.js";
+import {fieldRefusal, sameMoment} from "../view-common/field-validity.js";
 import {keyWord, nameControls} from "../view-common/control-id.js";
 
 // Sized for what they hold rather than for reading, so they take no floor.
@@ -5641,7 +5641,8 @@ class SfTable extends TableElement {
         // here; without it they gave undefined, and the cell was sent empty.
         let wrong = null;
         const host = {setFieldValue: (_field, next) => {
-            draft = next;
+            // undefined: back to what the cell holds.
+            draft = next === undefined ? value : next;
             // An amount and its currency are two controls of one value: each
             // is drawn again with what the other holds now, as the card does.
             if (field.propertyType === "money") draw();
@@ -5650,7 +5651,7 @@ class SfTable extends TableElement {
         const field = {...column, key: column.key, label, propertyType: column.propertyType ?? column.property_type ?? column.type};
         const size = this.getPropsContext().size === "1/2" ? "1/2" : "1";
         const finish = (apply) => {
-            const changed = cellText(draft) !== cellText(value);
+            const changed = cellText(draft) !== cellText(value) && !sameMoment({...field, value}, draft);
             // What the field does not take is not sent: the window stays, with
             // the text, the field's own words and the focus on it.
             const refusal = apply && !wrong ? fieldRefusal(box, {changed}) : null;

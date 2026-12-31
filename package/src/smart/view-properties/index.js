@@ -35,7 +35,7 @@ import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
 import {speakingControl} from "./js/field-error.js";
-import {FieldAsking, fieldRefusal} from "../view-common/field-validity.js";
+import {FieldAsking, fieldRefusal, sameMoment} from "../view-common/field-validity.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
 import {SaveKeys} from "./js/client-key.js";
 
@@ -3062,7 +3062,8 @@ class SfPropertyView extends PropertyViewElement {
             // Drawn under a text not taken, and no entry.
             if (!this.changed.has(field.key) && this.standing.has(field.key)
                 && JSON.stringify(next ?? null) === JSON.stringify(this.standingValue(at.field) ?? null)) continue;
-            const same = JSON.stringify(next ?? null) === JSON.stringify(at.field.value ?? null);
+            const same = !this._inDoubt(field.key)
+                && (JSON.stringify(next ?? null) === JSON.stringify(at.field.value ?? null) || sameMoment(at.field, next));
             if (same || next === undefined) this.changed.delete(field.key);
             else this.changed.set(field.key, next);
         }
@@ -4778,9 +4779,11 @@ class SfPropertyView extends PropertyViewElement {
         // Back to what the record holds is no change. A control is drawn with
         // the change it made, so it compares a later entry with that and not
         // with the record: a time put back to the stored one was written.
-        // Nor with what a create was sent, drawn until the record is read.
-        const stored = !this.sentValues?.has(key) && Object.hasOwn(field ?? {}, "value") && value !== undefined
-            && JSON.stringify(value) === JSON.stringify(field.value ?? null);
+        // Nor with what a create was sent, drawn until the record is read, nor
+        // with what a save not answered yet carried: the host may hold that by now.
+        const stored = !this._inDoubt(key) && value !== undefined
+            && (Object.hasOwn(field ?? {}, "value") && JSON.stringify(value) === JSON.stringify(field.value ?? null)
+                || field?.entrySeat !== undefined && sameMoment(field, value));
         const held = this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined;
         if (value === undefined || stored) this.changed.delete(key);
         else this.changed.set(key, value);
@@ -5539,7 +5542,8 @@ class SfPropertyView extends PropertyViewElement {
     // sends nothing (the busy guard, js/client-key.js).
     _raiseSave(intent, payload, options) {
         const done = this.saveKeys.begin(intent);
-        this._sentEntries = intent === "record.delete" ? null : new Map(this.changed);
+        this._sentEntries = intent === "record.delete" ? null : options.sent;
+        if (this._sentEntries) (this._unanswered ??= new Set()).add({id: String(this.recordId ?? ""), keys: this._sentEntries});
         this._sentWords = new Set(this.lostWords?.keys());
         // Said and on its way: the answer says what it is now. A text not said yet stays typed.
         if (this._typed && this._sentEntries) this._typed.sent = this._typed.said;
@@ -5549,6 +5553,25 @@ class SfPropertyView extends PropertyViewElement {
             this.requestComponentUpdate("saving");
         });
         return this._saving;
+    }
+
+    // Whether the host may hold another value of the field than the record drawn: one a
+    // save carried whose outcome is not known (on its way, let go of, the host broke off).
+    _inDoubt(key) {
+        const id = String(this.recordId ?? "");
+        return Boolean(this.sentValues?.has(key)) || [...this._unanswered ?? []].some((save) => save.id === id && save.keys.has(key));
+    }
+
+    // An answer says what the host holds. Applied, every save before it is settled; with
+    // nothing written, an entry of this one put back meanwhile is the record's own again.
+    _settleSave(answer, sent) {
+        if (answer.answer === "unavailable") return;
+        for (const save of [...this._unanswered ?? []]) if (answer.answer === "applied" || save.keys === sent) this._unanswered.delete(save);
+        if (answer.answer === "applied") return;
+        for (const key of sent.keys()) {
+            const field = this.changed.has(key) && !this._inDoubt(key) ? this.fieldAt(key)?.field : null;
+            if (field && (JSON.stringify(this.changed.get(key)) === JSON.stringify(field.value ?? null) || sameMoment(field, this.changed.get(key)))) this.changed.delete(key);
+        }
     }
 
     // The person let go of the write on its way (Cancel, closing, another
@@ -5661,9 +5684,10 @@ class SfPropertyView extends PropertyViewElement {
         this._savedAs = this._saveKind();
         const sent = new Map(this.changed);
         const {entrySeat: seat, saveKeys: {releases}} = this;
-        const answer = await this._raiseSave("group.save", payload, {stale: () => epoch !== this.epoch});
+        const answer = await this._raiseSave("group.save", payload, {sent, stale: () => epoch !== this.epoch});
         if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
+        this._settleSave(answer, sent);
         const kept = this.saveKeys.releases === releases;
         if (!kept && answer.answer !== "applied") return this._saveLetGo(answer);
         if (this._askedToConfirm(answer)) return answer;
@@ -5774,9 +5798,10 @@ class SfPropertyView extends PropertyViewElement {
         this._savedAs = this._saveKind();
         const sent = new Map(this.changed);
         const {entrySeat: seat, saveKeys: {releases}} = this;
-        const answer = await this._raiseSave(intent, payload, {stale: () => epoch !== this.epoch});
+        const answer = await this._raiseSave(intent, payload, {sent, stale: () => epoch !== this.epoch});
         if (clientKey) this.saveKeys.settle(clientKey, answer);
         if (!answer) return null;
+        this._settleSave(answer, sent);
         const kept = this.saveKeys.releases === releases;
         if (!kept && answer.answer !== "applied") return this._saveLetGo(answer);
         // A create is not confirmed: record.create carries no digest.

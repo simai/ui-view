@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {sameMoment} from '../src/smart/view-common/field-validity.js';
 
 // A save of the record card is busy until the port answers (Larena): a second
 // press sends nothing, also after ten seconds and after a field was edited; the
@@ -25,13 +26,13 @@ const method = (head) => {
 const raiseSave = ['_raiseSave(intent, payload, options)', 'async _raiseSave(intent, payload, options)'].find(has);
 const NEW = ['_releaseSave()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()', '_keepEntries(left)', '_saveLetGo(answer)', ['_saveOrWait()', 'async _saveOrWait()'].find(has),
   '_saveOnItsWay()', '_laterFields()', '_holdReason()', '_takeReason()', '_reasonValue()', '_dropLater()', '_holdLeave(way)', 'async _leaveOnAnswer(way)'];
-const Card = new Function('warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
+const Card = new Function('sameMoment', 'warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
     'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_saveKind()', '_refusedForReason(answer)', '_cancelled(answer)', '_saveUnanswered(answer)',
-    '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
+    '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
     'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', 'async deleteRecord()',
     'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', '_hostWords(answer)', ...NEW.filter((head) => head && has(head))].map(method).join('\n')}
-}`)(warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {}, () => true, 800);
+}`)(sameMoment, warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {}, () => true, 800);
 
 const tick = () => new Promise((done) => { setImmediate(done); });
 // `form`: create, whole (mode="edit"), all («Изменить всё»), group.

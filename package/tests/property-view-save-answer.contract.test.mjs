@@ -40,7 +40,7 @@ const FIELDS = [{key: 'name', label: 'Name', value: 'a'}, {key: 'kind', label: '
 function card(answer, {group = false, sections = [{key: 's', groups: [{key: 'g', fields: FIELDS}]}], ...own} = {}) {
   const attributes = new Map();
   const events = [];
-  return Object.assign(new Card(), {
+  return Object.assign(new Card(), {_settleSave() {},
     events, attributes, sections, unplaced: [], showRare: false, selectedSection: 's', sectionsFeed: false,
     openAll: !group, editing: group ? {section: 's', group: 'g'} : null, quick: null, mode: 'edit', recordId: 'r1', collection: 'c',
     record: {revision: '1'}, changed: new Map([['name', 'b']]), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _chosenHere: () => null, _fileSettled() {}, inputErrors: new Map(), get heldErrors() { return this.inputErrors; }, conflict: null, message: '',

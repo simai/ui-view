@@ -14,20 +14,20 @@ const read = (path) => readFileSync(resolve(root, 'src/smart', path), 'utf8');
 const load = (path) => import(pathToFileURL(resolve(root, 'src/smart', path)).href);
 const {SaveKeys} = await load('view-properties/js/client-key.js');
 const {syncFieldValidity} = await load('helpers/form-field.js');
-const {fieldRefusal, FieldAsking} = existsSync(resolve(root, 'src/smart/view-common/field-validity.js')) ? await load('view-common/field-validity.js') : {};
+const {fieldRefusal, FieldAsking, sameMoment} = existsSync(resolve(root, 'src/smart/view-common/field-validity.js')) ? await load('view-common/field-validity.js') : {};
 const methods = (source, heads) => heads.filter((head) => source.includes(`\n    ${head} {\n`)).map((head) => {
   const at = source.indexOf(`\n    ${head} {\n`);
   return source.slice(at + 1, source.indexOf('\n    }\n', at) + 6);
 }).join('\n');
 
 const card = read('view-properties/index.js');
-const Card = new Function('FieldAsking', 'fieldRefusal', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
+const Card = new Function('sameMoment', 'FieldAsking', 'fieldRefusal', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
 ${methods(card, ['async saveGroup({confirm = null} = {})', '_saveKind()', 'async saveAll({confirm = null} = {})', 'async saveQuick({confirm = null} = {})',
     '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields(but = null)', '_fieldAsking()', 'get standing()', '_keepStanding()', '_stand(key, control)', '_settleStanding()', '_fieldRoot(key)', '_askedRoot(key)',
-    '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_clearInputs()', 'fieldAt(key)',
+    '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
     '_commitFocusedEntry()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()', 'selectSection(key, {quiet = false} = {})'])}
-}`)(FieldAsking, fieldRefusal, {escape: String}, (_pack, key) => key, {}, () => true);
+}`)(sameMoment, FieldAsking, fieldRefusal, {escape: String}, (_pack, key) => key, {}, () => true);
 
 class Control extends EventTarget {
   localName = 'sf-input-quantity';
@@ -184,14 +184,14 @@ test('a group sf-form draws is checked by the form when the save comes from a qu
 });
 
 test('the cell of a table: the window stays with a wrong entry, and letters in a number are not sent as empty', () => {
-  const Table = new Function('fieldRefusal', 'document', 'render', 'html', 'renderEditField', 'positioning', 'openLayer', 'requestAnimationFrame', `${/const cellText = [\s\S]*?;\n/u.exec(read('view-table/index.js'))?.[0] ?? ''}return class {
+  const Table = new Function('sameMoment', 'fieldRefusal', 'document', 'render', 'html', 'renderEditField', 'positioning', 'openLayer', 'requestAnimationFrame', `${/const cellText = [\s\S]*?;\n/u.exec(read('view-table/index.js'))?.[0] ?? ''}return class {
 ${methods(read('view-table/index.js'), ['openCellPopover(row, column, cell, value, label)'])}
 }`);
   const open = (control) => {
     const seen = {set: [], closed: 0};
     const box = {className: '', setAttribute() {}, querySelector: () => control, querySelectorAll: () => [control], contains: () => true};
     const values = [];
-    const table = Object.assign(new (Table(fieldRefusal, {createElement: () => box, body: {append() {}}}, () => {}, (_strings, ...parts) => { values.push(...parts); return {}; },
+    const table = Object.assign(new (Table(sameMoment, fieldRefusal, {createElement: () => box, body: {append() {}}}, () => {}, (_strings, ...parts) => { values.push(...parts); return {}; },
       (_field, _value, host) => { seen.host = host; return null; }, () => ({anchor: () => null}), () => {}, () => {}))(), {
       text: String, getPropsContext: () => ({}), closeCellPopover() { seen.closed += 1; }, setCellValue: (_row, _column, value) => seen.set.push(value)});
     table.openCellPopover({}, {key: 'n', type: 'number'}, {closest: () => null}, 5, 'N');
@@ -228,10 +228,10 @@ test('a block in a flow: a Send is stopped the same way, by the same asking', as
   const flow = read('view-flow/index.js');
   const answers = await load('view-flow/js/answer.js');
   class Surface { answer() { this.sent.push(this._sent); return 'sent'; } }
-  const Flow = new Function('Surface', 'FieldAsking', 'CSS', 'answers', 'refused', 'speakingControl', 'CONTROL', `const {answerValues, answeredFields, missingRequired, valuesOnScreen} = answers;
+  const Flow = new Function('sameMoment', 'Surface', 'FieldAsking', 'CSS', 'answers', 'refused', 'speakingControl', 'CONTROL', `const {answerValues, answeredFields, missingRequired, valuesOnScreen} = answers;
 return class extends Surface {
 ${methods(flow, ['answer(params = {})', '_fieldAsking()', '_answeredFields()', '_valueRoot(key)', 'focusField(key)', '_ofBlockBefore(field)', 'changeField(field, value)', 'reportFieldError(field, message)'])}
-}`)(Surface, FieldAsking, {escape: String}, answers, (reason) => reason, () => null, '');
+}`)(sameMoment, Surface, FieldAsking, {escape: String}, answers, (reason) => reason, () => null, '');
   const flowOf = (controls, fields = Object.keys(controls).map((key) => ({key, value: 5}))) => {
     const one = Object.assign(new Flow(), {sent: [], focused: [], _changed: new Map(), _errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, _inputErrors: new Map(), _controlErrors: new Set(), _askedErrors: new Map(),
       _message: '', _sent: null, mode: 'edit', shownState: 'open', blockGroups: answers.groupsOf({fields}), requiredErrorText: 'Заполните поле',

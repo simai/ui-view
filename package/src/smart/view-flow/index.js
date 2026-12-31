@@ -26,7 +26,7 @@ import {applied, elementFromManifest, refused} from "../../core/js/element-manif
 import {confirmSurface} from "../helpers/confirm-surface.js";
 import {renderViewFlowTemplate} from "./js/templates/default.js";
 import {speakingControl} from "../view-properties/js/field-error.js";
-import {FieldAsking} from "../view-common/field-validity.js";
+import {FieldAsking, sameMoment} from "../view-common/field-validity.js";
 import {answerValues, answeredFields, groupsOf, missingRequired, readSettle, shownFields, valuesOnScreen} from "./js/answer.js";
 import manifest from "./component.json";
 import en from "./lang/en.json";
@@ -206,8 +206,8 @@ class SfViewFlow extends Surface {
         if (this._ofBlockBefore(field)) return this;
         const key = String(field?.key ?? "");
         if (!key) return this;
-        const given = Object.hasOwn(field ?? {}, "value") && value !== undefined
-            && JSON.stringify(value) === JSON.stringify(field.value ?? null);
+        const given = value !== undefined && (Object.hasOwn(field ?? {}, "value") && JSON.stringify(value) === JSON.stringify(field.value ?? null)
+            || field?.entrySeat !== undefined && sameMoment(field, value));
         if (value === undefined || given) this._changed.delete(key);
         else this._changed.set(key, value);
         this._errors.delete(key);

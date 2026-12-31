@@ -39,6 +39,25 @@ export function fieldRefusal(root, {changed = true} = {}) {
     return null;
 }
 
+// How much of its text a day, a date with a time and a time of day show in their control.
+const MOMENTS = Object.freeze({date: 10, datetime: 16, time: 5});
+
+/**
+ * Whether a day, a date with a time or a time of day a control sends is what the field
+ * holds, to the eye. A control says it is empty with "" or null, a record without one with
+ * null, "" or nothing: a date typed and erased is no entry. One cleared has forgotten the
+ * seconds and the zone it never showed: the same day and minute put back is the record's own.
+ */
+export function sameMoment(field, value) {
+    const cut = MOMENTS[field?.propertyType ?? field?.property_type ?? field?.type ?? field?.dataType];
+    if (!cut) return false;
+    const held = field.value && typeof field.value === "object" ? field.value.value : field.value;
+    const [was, is] = [held, value].map((one) => String(one ?? "").trim().replace(" ", "T"));
+    if (!was || !is) return was === is;
+    const zone = (text) => /(?:Z|[+-]\d{2}:?\d{2})$/u.exec(text.slice(cut))?.[0] ?? "";
+    return was.slice(0, cut) === is.slice(0, cut) && ["", zone(was)].includes(zone(is));
+}
+
 // What sf-input-date says of a text it does not take. The text is in its box alone, so a
 // field drawn anew has the day before it. An empty required one has no text to keep.
 const REFUSED_TEXT = ["badInput", "rangeUnderflow", "rangeOverflow", "stepMismatch"];

@@ -38,9 +38,9 @@ function open(value, column = {}) {
   let drawn = null;
   const input = {value: '', toggleAttribute() {}, removeAttribute() {}, setAttribute() {}, querySelector: () => null, focus() {}};
   const box = {setAttribute() {}, querySelector: () => input, querySelectorAll: () => []};
-  const Table = new Function('html', 'nothing', 'render', 'renderEditField', 'fieldRefusal', 'document', 'positioning', 'openLayer', 'requestAnimationFrame', `${cellText}return class {
+  const Table = new Function('sameMoment', 'html', 'nothing', 'render', 'renderEditField', 'fieldRefusal', 'document', 'positioning', 'openLayer', 'requestAnimationFrame', `${cellText}return class {
 ${take(table, '    openCellPopover(row, column, cell, value, label) {', '\n    }\n')}
-}`)(html, null, (what) => { drawn = what; }, renderMoneyEdit, () => null, {createElement: () => box, body: {append() {}}}, () => ({anchor: () => null}), () => {}, () => {});
+}`)(() => false, html, null, (what) => { drawn = what; }, renderMoneyEdit, () => null, {createElement: () => box, body: {append() {}}}, () => ({anchor: () => null}), () => {}, () => {});
   const one = Object.assign(new Table(), {text: String, getPropsContext: () => ({}), closeCellPopover() {}, setCellValue: (_row, _column, next) => sent.push(next)});
   one.openCellPopover({}, {key: 'sum', type: 'money', ...column}, {closest: () => null}, value, 'Сумма');
   // The value of an attribute or a listener in what is drawn now, by the tag it stands in.

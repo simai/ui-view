@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {sameMoment} from '../src/smart/view-common/field-validity.js';
 
 // A write-only field (string:password, Framework field renderers) writes
 // `undefined` when the person erases what they typed. The change is taken back,
@@ -24,10 +25,10 @@ test('changeField takes a change back on undefined', () => {
 test('changeField takes a change back when the value is the stored one again', () => {
   const start = source.indexOf('    changeField(field, value) {');
   const body = source.slice(start + '    changeField(field, value) {'.length, source.indexOf('\n    }\n', start));
-  const changeField = new Function('field', 'value', body);
+  const changeField = new Function('sameMoment', `return function (field, value) {${body}\n}`)(sameMoment);
   // A change of a value ends the open client key of a save (port 1.24.0).
   let forgotten = 0;
-  const view = {changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, askedErrors: new Map(), saveKeys: {forget: () => { forgotten += 1; }}, requestComponentUpdate() {}, _forgetGoneEntries() {}, changeField};
+  const view = {changed: new Map(), errors: new Map(), uploads: new Map(), _filesComing: [], _sendImagesAgain() {}, askedErrors: new Map(), _inDoubt: () => false, saveKeys: {forget: () => { forgotten += 1; }}, requestComponentUpdate() {}, _forgetGoneEntries() {}, changeField};
   const time = {key: 'remind', value: '09:30'};
   view.changeField(time, '10:15');
   assert.equal(view.changed.get('remind'), '10:15');

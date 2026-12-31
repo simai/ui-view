@@ -612,7 +612,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "7b08cc3cd820ff234959084749b7b1878b3ec44ffc930281cb031893fd31df36"
+        "sha256": "2f2d4a5c7b4ad480d10ada195929eabe2ea732cf2e8e9f740ed374aa3562513b"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
