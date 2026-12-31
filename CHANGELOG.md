@@ -149,6 +149,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-properties` (number with the round), a group drawn by `sf-form`: a record read again under the open edit, after a conflict
   too, shows its values in the fields nobody typed, as the card's own fields do. They stood with the former values, another
   person's unseen. What was typed stays, a text not left yet too, and what was marked as wrong is marked still.
+- `sf-view-cards`, `sf-view-flow`, `sf-view-properties` (numbers with the round): the glyph of a card without a picture, the arrow and the
+  state of a flow, the pen of a field and the arrow over the fields put aside keep their size when the old icon scale goes in
+  January 2027. No step of the new one draws it, so it is given by `--sf-icon-glyph-size` from the system's token.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.

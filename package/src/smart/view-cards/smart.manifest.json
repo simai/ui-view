@@ -618,11 +618,11 @@
       },
       {
         "path": "src/smart/view-cards/js/templates/default.js",
-        "sha256": "9c34f9ca8100e6f64c09657e8a836ec9dcbcc566ea974bf07f1c2e642f94e94e"
+        "sha256": "21693b1eb720f47a503a0ce06ceaa3eb6ccfbda0ae69ef44f3119737d5a35876"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",
-        "sha256": "6f1af0593ebba7ac5a358a255ff3c8e4f97f3aa04e6c1fc882d3abc279465e20"
+        "sha256": "f16824b92f1c12cbc3b3114033bbe23fe9cac6c231179765065e5329406adbbe"
       },
       {
         "path": "src/smart/field-renderers/index.js",

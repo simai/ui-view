@@ -2691,11 +2691,11 @@
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "3c3782bf4a67fc33b1039e5586f9849db602d2bc87e8c963ce06ab701c0c1ede"
+        "sha256": "4e722b37f432baa4ee73ebf1fb8d6529014a2e31f580393c764f29a354a0d633"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "57b89d2a9616c99b0a82cc81c3f816bb868f8db0334455232c19d88dcc0c0078"
+        "sha256": "cbcd02e90c57165b74e873e176bf8cf961a49cd3a62ac573ecb9f47ac94fc5e2"
       },
       {
         "path": "src/smart/view-properties/js/client-key.js",

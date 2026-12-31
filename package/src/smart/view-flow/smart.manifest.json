@@ -620,11 +620,11 @@
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "e90c1edfe5839b230250fe7518db0bc60624a14f4f024bc7b646604bc6a8ef9a"
+        "sha256": "1318dd8d3e110b84c75755037f7a62c9ac12b9568631102c5d6e2d6f94752a84"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",
-        "sha256": "1038d743a01d1a92886644ef4f0e3463f338c570f61526fc021362ded64f23ab"
+        "sha256": "5aecf83841f89e4b2819f21f8755d9d7c24c870b12536ca4086eaaa7d51c3270"
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",

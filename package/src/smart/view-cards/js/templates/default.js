@@ -60,7 +60,7 @@ function renderCover(context, record) {
         ${cover?.src ? html`<img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
                                 width=${cover.width ?? nothing} height=${cover.height ?? nothing}>`
             : html`<span class="sf-view-cards__none">
-                <sf-icon icon=${cover?.icon ?? "image_not_supported"} size="1" aria-hidden="true"></sf-icon>
+                <sf-icon icon=${cover?.icon ?? "image_not_supported"} size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon>
                 ${cover?.icon ? nothing : html`<span>${component.word("no-cover-text")}</span>`}
             </span>`}
     </div>`;

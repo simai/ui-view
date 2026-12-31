@@ -414,7 +414,7 @@ function renderReadRow(context, field, sectionKey, groupKey) {
                                         // focus on it (C305 (1), VP-21).
                                         context.component.editGroup(sectionKey, groupKey, {focus: key});
                                     }}
-                            >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i></button>`
+                            >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i></button>`
                             : html`<span class="sf-property-view-field-value min-w-0">${renderFieldValue(context, field, false)}</span>`}
                 </span>
                 ${error && !current ? html`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : nothing}
@@ -478,7 +478,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                 data-quick=${key}
                 aria-haspopup="dialog"
                 aria-label=${`${label}: ${context.editText}`}
-        >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i></button>
+        >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i></button>
         <div slot="content" class="sf-property-view-quick-editor" data-quick-editor=${key}
              @keydown=${(event) => {
                  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target?.localName !== 'textarea'
@@ -593,7 +593,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                                 }}
                         >
                             ${renderFieldValue(context, forEntries(context, field), editing)}
-                            <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
+                            <i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
             ${fieldError(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
@@ -1580,7 +1580,7 @@ function renderUnplaced(context) {
                             ></sf-badge>`
                             : nothing}
                     </span>
-                    <sf-icon icon="chevron_right" size="1/2"></sf-icon>
+                    <sf-icon icon="chevron_right" size="1/3" data-sf-icon-scale="ladder"></sf-icon>
                 </button>
             </h3>
             <div class="sf-accordion-content" role="region">
