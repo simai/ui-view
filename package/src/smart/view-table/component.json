@@ -1985,7 +1985,7 @@
         "cancelable": false,
         "section": "§8, §16 item 20, vocabulary §9",
         "note": "vocabulary §5 select {ids}; the composition port's old detail {port: selection, value} is made by the element's adapter",
-        "summary": "Composition port output. The table emits port selection (record-ids.v1) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it."
+        "summary": "Composition port output. The table emits port selection (record-ids) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it."
       },
       {
         "from": "sf-table-query-intent",
@@ -2935,10 +2935,10 @@
         "element": "sf-view-table",
         "version": "1.0.0",
         "outputs": {
-          "selection": "record-ids.v1"
+          "selection": "record-ids"
         },
         "inputs": {
-          "context": "record-ids.v1"
+          "context": "record-ids"
         }
       },
       "columns": {
@@ -4032,7 +4032,7 @@
     },
     "alias-events": {
       "sf-port-output": {
-        "summary": "Composition port output. The table emits port selection (record-ids.v1) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
+        "summary": "Composition port output. The table emits port selection (record-ids) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
         "payload": {
           "type": "object",
           "required": [
@@ -4499,7 +4499,7 @@
         }
       },
       "sfPortInput": {
-        "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids.v1; invalid ports or values throw TypeError before any state change.",
+        "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids; invalid ports or values throw TypeError before any state change.",
         "arguments": [
           {
             "name": "port",

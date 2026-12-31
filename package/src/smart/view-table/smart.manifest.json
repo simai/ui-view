@@ -662,10 +662,10 @@
       "element": "sf-view-table",
       "version": "1.0.0",
       "outputs": {
-        "selection": "record-ids.v1"
+        "selection": "record-ids"
       },
       "inputs": {
-        "context": "record-ids.v1"
+        "context": "record-ids"
       }
     },
     "columns": {
@@ -1343,7 +1343,7 @@
       }
     },
     "sfPortInput": {
-      "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids.v1; invalid ports or values throw TypeError before any state change.",
+      "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids; invalid ports or values throw TypeError before any state change.",
       "arguments": [
         {
           "name": "port",
@@ -1971,7 +1971,7 @@
       }
     },
     "sf-port-output": {
-      "summary": "Composition port output. The table emits port selection (record-ids.v1) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
+      "summary": "Composition port output. The table emits port selection (record-ids) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
       "payload": {
         "type": "object",
         "required": [
@@ -3488,7 +3488,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "8ee8e881be29b4fdd397b19d89665d70c6d3189765090b38662ebea3b3506a76"
+        "sha256": "5c4f6fb2c825d18b1478779962661ebe991687d2fd0495d1d60b1011a189da9c"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",

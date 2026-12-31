@@ -157,8 +157,8 @@ const positioning = () => globalThis.SF?.Position || BundledPosition;
 
 // Published Composition ports (simai.composition.port-manifest.v1, sf-view-table@1.0.0).
 const SF_TABLE_PORTS = Object.freeze({
-    outputs: Object.freeze({selection: "record-ids.v1"}),
-    inputs: Object.freeze({context: "record-ids.v1"}),
+    outputs: Object.freeze({selection: "record-ids"}),
+    inputs: Object.freeze({context: "record-ids"}),
 });
 const MAX_PORT_RECORD_IDS = 1000;
 

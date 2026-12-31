@@ -5,6 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { BUILTIN_PORT_MANIFESTS } from '../src/core/js/composition/builtins.mjs';
+import { valueTypeName } from '../src/core/js/composition/routing.mjs';
 
 // Split from the ui-source test of the same stem when the package components left
 // ui-source; it runs in the overlay (ui-source at the pinned revision with this
@@ -22,8 +23,10 @@ test('sf-view-table source declares exactly the published port manifest', async 
   const published = BUILTIN_PORT_MANIFESTS.find(({ element }) => ['sf-view-table', 'sf-table'].includes(element));
   assert.deepEqual(Object.keys(published.outputs), ['selection']);
   assert.deepEqual(Object.keys(published.inputs), ['context']);
-  assert.equal(declared[1], published.outputs.selection.value);
-  assert.equal(declared[2], published.inputs.context.value);
+  // The type goes by its name; Core's own list may still say it with the former version.
+  assert.deepEqual(declared.slice(1), ['record-ids', 'record-ids']);
+  assert.equal(declared[1], valueTypeName(published.outputs.selection.value));
+  assert.equal(declared[2], valueTypeName(published.inputs.context.value));
   assert.match(source, /static get sfPorts\(\) \{\s*return SF_TABLE_PORTS;/u);
   assert.doesNotMatch(source.split('sfPortInput(port, value, meta = {}) {')[1].split('\n    applyQueryResult(')[0], /fetch\(|XMLHttpRequest|location\.|eval\(/u);
 });
