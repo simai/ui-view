@@ -15,71 +15,72 @@
     "2026-12-28, fix/view-properties-budget (sf-view-properties 1.47.3-1.47.11, over d5a830f8, pair ui-1528362d8563): view-properties js 70634 -> measured 75222; view 1.29.1 (sf-view-properties 1.47.1) stood at 73631, 609 bytes under the budget, and 1.47.3-1.47.11 add 1494 over 1.47.2 (73728): unsaved entries asked about before another view opens or the view is arranged, a file on its way waited for and kept to its record, refusals in words; the same 22 modules, no new one; budget 74240 moved to its measured size by the same rule.",
     "2026-12-29, fix/filter-reset 3033b22e (sf-view-table 1.46.20, pair ui-1528362d8563): view-table js 69180 -> measured 74117; the build before it (70e2874b, sf-view-table 1.46.13) stood under the budget, and 1.46.14-1.46.20 add some 1500 by estimate: the widths of the columns (a declared column counts at the width it is drawn at), the filter of a column (its window and its reset), another list put under the same view; no module in two bundles; budget 72704 moved to its measured size by the same rule.",
     "2026-12-29, fix/view-after-positions 94126bf3 (sf-view 1.57.9-1.57.13, pair ui-1528362d8563): view js 75268 -> measured 79141, 37 over the budget; sf-view 1.57.8 (3033b22e) stood at 78755 and the five versions add 386. 1.57.9 and 1.57.10 add 63 (measured together on 6a3dbe4b; the focus given back is not spent on a shut button; what was typed for one list is not asked of the next); 1.57.11 adds 154 (measured on 23517dda; the focus is given back when the button opens); 1.57.12 and 1.57.13 add 169 (measured together; by estimate a third for the wait that ends on a key, two thirds for the ids of the head's windows and the bulk row, one radio group per head); budget 79104 moved to its measured size by the same rule.",
-    "2026-12-31, fix/view-size-limit over 9fa01f49 (sf-view 1.57.22 and the options of a filter by address, pair ui-1528362d8563): view js 79141 -> measured 83362, 162 over the budget; budget 83200 -> 83600, 238 bytes of room, by the coordinator's decision and not by the rule above: the next round takes 1-2 KB off view instead. View 1.30.1 (47f68016) stood at 79912 and 3450 came since, by steps measured on the minified sources: marks that go with their query and stay with their records, columns kept through a save conflict 408; a condition the host left out, said in words 1735; the options of a filter at an address and their names 874; a field pressed before its renderers are here 102; a kept condition of one value 200; the rest, 131, outside the component's own sources."
+    "2026-12-31, fix/view-size-limit over 9fa01f49 (sf-view 1.57.22 and the options of a filter by address, pair ui-1528362d8563): view js 79141 -> measured 83362, 162 over the budget; budget 83200 -> 83600, 238 bytes of room, by the coordinator's decision and not by the rule above: the next round takes 1-2 KB off view instead. View 1.30.1 (47f68016) stood at 79912 and 3450 came since, by steps measured on the minified sources: marks that go with their query and stay with their records, columns kept through a save conflict 408; a condition the host left out, said in words 1735; the options of a filter at an address and their names 874; a field pressed before its renderers are here 102; a kept condition of one value 200; the rest, 131, outside the component's own sources.",
+    "2026-12-31, fix/view-lighter 8bd0d3ad (over d0973466, pair ui-1528362d8563): every budget is the size measured on that build plus 1 %, rounded up to 50 bytes, by the coordinator's decision and not by the rule above; view-board, which stood 48 bytes under its budget, too. The caps of the allowed duplicates stay, their measured sizes are new. view js 83362 -> 87194: 3986 came between 9fa01f49 and d0973466, by steps measured on the minified sources: saving a view 3214 (not over another person's change, the revision opened, the right to a view for everyone, one's own copy beside, what changes during the save); the right row and option, «none of», no condition out of sight 369; a view that keeps a condition is not the one on screen 159; the focus after the reset of an empty list 117; the rest, 127, outside the component's own sources. The labels of the events left the bundles: view -154, view-common -378. A deferred file for the windows of the head was measured and put off (about 6 KB)."
   ],
   "bundles": {
     "view": {
-      "js_gz": 83600,
-      "css_gz": 5632,
+      "js_gz": 88100,
+      "css_gz": 5550,
       "measured": {
-        "js_gz": 83362,
-        "css_gz": 4557
+        "js_gz": 87194,
+        "css_gz": 5452
       }
     },
     "view-board": {
-      "js_gz": 13312,
-      "css_gz": 3072,
+      "js_gz": 13400,
+      "css_gz": 2200,
       "measured": {
-        "js_gz": 12052,
-        "css_gz": 1810
+        "js_gz": 13264,
+        "css_gz": 2169
       }
     },
     "view-calendar": {
-      "js_gz": 23296,
-      "css_gz": 4352,
+      "js_gz": 22700,
+      "css_gz": 3400,
       "measured": {
-        "js_gz": 22043,
-        "css_gz": 3328
+        "js_gz": 22451,
+        "css_gz": 3360
       }
     },
     "view-cards": {
-      "js_gz": 12800,
-      "css_gz": 2816,
+      "js_gz": 12000,
+      "css_gz": 2000,
       "measured": {
-        "js_gz": 11706,
-        "css_gz": 1645
+        "js_gz": 11881,
+        "css_gz": 1958
       }
     },
     "view-common": {
-      "js_gz": 70912,
+      "js_gz": 71450,
       "css_gz": 0,
       "measured": {
-        "js_gz": 67310,
+        "js_gz": 70731,
         "css_gz": 0
       }
     },
     "view-flow": {
-      "js_gz": 21248,
-      "css_gz": 2816,
+      "js_gz": 21350,
+      "css_gz": 1900,
       "measured": {
-        "js_gz": 20175,
-        "css_gz": 1788
+        "js_gz": 21132,
+        "css_gz": 1850
       }
     },
     "view-properties": {
-      "js_gz": 79104,
-      "css_gz": 8448,
+      "js_gz": 75750,
+      "css_gz": 7900,
       "measured": {
-        "js_gz": 75222,
-        "css_gz": 7240
+        "js_gz": 74989,
+        "css_gz": 7800
       }
     },
     "view-table": {
-      "js_gz": 77824,
-      "css_gz": 8960,
+      "js_gz": 78150,
+      "css_gz": 8350,
       "measured": {
-        "js_gz": 74117,
-        "css_gz": 7873
+        "js_gz": 77355,
+        "css_gz": 8225
       }
     }
   },
@@ -92,7 +93,7 @@
       "max_gzip": 5376,
       "measured": {
         "modules": 2,
-        "gzip": 4118
+        "gzip": 4914
       },
       "reason": "The Framework date and number formats that the Framework confirm surface (helpers/confirm-surface.js) imports by its own path: sf-view-flow bundles the confirm surface, which only it uses, and the formats come with it."
     },
@@ -104,7 +105,7 @@
       "max_gzip": 30208,
       "measured": {
         "modules": 9,
-        "gzip": 28557
+        "gzip": 29838
       },
       "reason": "sf-view-flow draws its fields with sf-view-properties' field value, set fields, field error, money and conditions (the flow is the record's field drawing and the confirm surface put together, nothing copied). In the package core they would ride with every list (12 KB gzip more on a table-only list, measured on view modular step 1); bundled twice they cost only a page that shows a flow block and a record card together."
     }
