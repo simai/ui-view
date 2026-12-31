@@ -101,3 +101,63 @@ test('the head\'s own window ticks a number for its word and holds no value twic
     assert.deepEqual([head.temp.operator, head.temp.values], ['not_in', []]);
   } finally { globalThis.SF = held; }
 });
+
+test('the head\'s windows: a tick changes the values of «none of», the last one off takes the condition off', async () => {
+  const box = (field, entry) => {
+    const {head, asked} = headOf(field, entry);
+    const body = {setAttribute() {}, replaceChildren(end) { end.parentNode = body; }};
+    let host;
+    const html = (strings, ...values) => ({strings, values});
+    globalThis.SF = {...held, html, render: () => {}, fieldRenderers: {renderFilterField: (_field, given) => { host = given; return ''; }}};
+    return {
+      asked, async open() {
+        Object.assign(head, {open: {kind: 'value:status', body}, _closeOpen() { head.open = null; }, temp: {...head._listedEntry(head.field('status'), head.filters.status)}});
+        await head._renderValue('status', body);
+      },
+      press(value, checked) {
+        const drawn = host.renderFilterOption(field, {value, label: ''}, new Set(host.getFilterControlValue('status').values));
+        drawn.values[drawn.strings.findIndex((text) => text.endsWith('@change='))]({target: {checked}});
+      },
+      apply() { const act = {getAttribute: () => 'value-apply'}; head._onPanelClick({target: {closest: (at) => (at === '[data-act]' ? act : null)}}, body); return asked.at(-1); },
+    };
+  };
+  const held = globalThis.SF;
+  globalThis.document.createComment = () => ({});
+  try {
+    for (const operator of ['not_in', 'neq']) {
+      const field = STATUS(['in', 'not_in', 'neq']);
+      field.filter.defaultOperator = 'in';
+      const more = box(field, {operator, values: ['new', 3]});
+      await more.open();
+      more.press('old', true);
+      assert.deepEqual(more.apply(), {operator: 'not_in', values: ['new', 3, 'old']});
+      const off = box(field, {operator, values: ['new']});
+      await off.open();
+      off.press('new', false);
+      assert.equal(off.apply(), null);
+    }
+  } finally { globalThis.SF = held; }
+  // The Framework's window.
+  for (const operator of ['not_in', 'neq']) {
+    const field = STATUS(['in', 'not_in', 'neq']);
+    const {head, asked} = headOf(field, {operator, values: ['new', 3]});
+    await ended(head, (value) => ({...value, values: [...value.values, 'old']}));
+    assert.deepEqual(asked.at(-1), {operator: 'not_in', values: ['new', 3, 'old']});
+    await ended(head, (value) => ({...value, values: []}));
+    assert.equal(asked.at(-1), null);
+  }
+});
+
+test('a tick in the Framework\'s own list keeps the condition it is given', () => {
+  const field = STATUS();
+  const seen = [];
+  const drawn = renderers.renderFilterField(field, {getFilterControlValue: () => ({operator: 'not_in', values: ['new']}), patchTempFilterValue: (_key, patch) => seen.push(patch),
+    getVisibleFilterOptions: () => field.filter.options, getFilterOptionSearch: () => '', getEndpointFilterPage: () => null, getFilterOperatorLabel: String, getFieldText: () => null});
+  const walk = (one) => (Array.isArray(one) ? one.forEach(walk) : one?.values?.forEach((value, at) => {
+    if (typeof value === 'function' && one.strings[at].endsWith('change=')) value({detail: {values: ['new', 'old']}, target: {}});
+    else walk(value);
+  }));
+  walk(drawn);
+  assert.ok(seen.length > 0);
+  for (const patch of seen) assert.equal(patch.operator ?? 'not_in', 'not_in');
+});

@@ -131,6 +131,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   - Rows named by `value` alone have a yes/no box each; they shared one, and a box could show the state of another row.
   - A filter saved with the text of a number (`"1"`) ticks the option of the number; unticking takes it out.
   - «Not equal» over a list reads «none of» and is applied again as it was; it read «any of», and Apply turned it over or dropped it.
+  - A tick in a list of the table's filter window changes the values of the condition and not its sense: «none of» became
+    «any of» with the first tick. A condition of one value (`neq`, `value`) shows its option ticked and grows with the next.
   - A field unticked in the filter window loses its condition when a view is chosen from the window too; it went on unseen and
     into the saved view. A view the host refuses to open changes nothing.
   - A marked record another person deleted is no longer counted once every page was read without it; an action on the
