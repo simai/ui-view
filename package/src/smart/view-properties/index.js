@@ -99,6 +99,9 @@ const PAGED_TYPES = ["record", "relation", "user", "lookup"];
 const groupNotRead = (group) => Number.isInteger(group?.field_count) && group.field_count > 0
     && (!Array.isArray(group.fields) || group.fields.length === 0);
 
+// A value as a form says it back: empty is empty, a number in words is that number.
+const plain = (value) => (value && typeof value === "object" ? JSON.stringify(value) : String(value ?? ""));
+
 const versionAtLeast = (version, minimum) => {
     const parts = (value) => String(value ?? "").split(".").map((part) => Number.parseInt(part, 10) || 0);
     const [a, b] = [parts(version), parts(minimum)];
@@ -3059,9 +3062,10 @@ class SfPropertyView extends PropertyViewElement {
             const at = this.fieldAt(field.key);
             if (!at) continue;
             const next = value[field.key];
-            // Drawn under a text not taken, and no entry.
-            if (!this.changed.has(field.key) && this.standing.has(field.key)
-                && JSON.stringify(next ?? null) === JSON.stringify(this.standingValue(at.field) ?? null)) continue;
+            // Said as the form was given it and typed by nobody: no entry, whatever the
+            // record holds by now (another person's value, one a broken save may have
+            // written) and though a text its control did not take stands over it.
+            if (!this.changed.has(field.key) && plain(next) === plain(this.formEdit.value?.[field.key])) continue;
             const same = !this._inDoubt(field.key)
                 && (JSON.stringify(next ?? null) === JSON.stringify(at.field.value ?? null) || sameMoment(at.field, next));
             if (same || next === undefined) this.changed.delete(field.key);
@@ -3805,6 +3809,7 @@ class SfPropertyView extends PropertyViewElement {
         // With group-load the first read is a group: group null answers the
         // group the panel opens on, with the whole arrangement and every other
         // group's field count, and names the group it carries.
+        const since = this._turn;
         const answer = byGroup ? await this._raise("group.load", {
             record_id: this.recordId || null,
             collection: this.collection || null,
@@ -3858,6 +3863,7 @@ class SfPropertyView extends PropertyViewElement {
             if (byGroup) this.groupReads = new Map();
         }
         this._takeSections(this.record);
+        this._settleRead(this.record, since);
         if (this._carriedOver && !this.mayEdit) this._dropEntries();
         this._carriedOver = false;
         this.view = answer.record?.view ?? null;
@@ -3967,6 +3973,7 @@ class SfPropertyView extends PropertyViewElement {
         const epoch = this.groupEpoch;
         this.groupsReading.add(group);
         this.requestComponentUpdate("group-reading");
+        const since = this._turn;
         const answer = await this._raise("group.load", {
             record_id: this.recordId || null,
             collection: this.collection || null,
@@ -3999,6 +4006,7 @@ class SfPropertyView extends PropertyViewElement {
         this.record = {...this.record, ...(answer.record ?? {}), revision};
         this._takeChangeReason(answer);
         this._takeSections(this.record);
+        this._settleRead(answer.record, since);
         this.requestComponentUpdate("group-read");
         return answer;
     }
@@ -4020,7 +4028,7 @@ class SfPropertyView extends PropertyViewElement {
             }
             return Promise.all(this._readShownGroups("requested", {force: true}));
         }
-        const epoch = this.epoch;
+        const {epoch, _turn: since} = this;
         const read = await this._raise("record.load", {
             record_id: this.recordId || null,
             collection: this.collection || null,
@@ -4030,6 +4038,7 @@ class SfPropertyView extends PropertyViewElement {
         this._leaveTyped();
         this.record = read.record;
         this._takeSections(read.record);
+        this._settleRead(read.record, since);
         this.requestComponentUpdate("conflict-reread");
         return read;
     }
@@ -5543,20 +5552,24 @@ class SfPropertyView extends PropertyViewElement {
     _raiseSave(intent, payload, options) {
         const done = this.saveKeys.begin(intent);
         this._sentEntries = intent === "record.delete" ? null : options.sent;
-        if (this._sentEntries) (this._unanswered ??= new Set()).add({id: String(this.recordId ?? ""), keys: this._sentEntries});
+        const save = {id: String(this.recordId ?? ""), keys: this._sentEntries};
+        if (save.keys) (this._unanswered ??= new Set()).add(save);
         this._sentWords = new Set(this.lostWords?.keys());
         // Said and on its way: the answer says what it is now. A text not said yet stays typed.
         if (this._typed && this._sentEntries) this._typed.sent = this._typed.said;
         this.requestComponentUpdate("saving");
         this._saving = this._raise(intent, payload, options).finally(() => {
             done();
+            // Over, whatever is known of it: a read asked for from now on says what it did.
+            save.over = this._turn = (this._turn ?? 0) + 1;
             this.requestComponentUpdate("saving");
         });
         return this._saving;
     }
 
     // Whether the host may hold another value of the field than the record drawn: one a
-    // save carried whose outcome is not known (on its way, let go of, the host broke off).
+    // save carried whose outcome is not known (on its way, let go of, the host broke off)
+    // and no read asked for after it has said.
     _inDoubt(key) {
         const id = String(this.recordId ?? "");
         return Boolean(this.sentValues?.has(key)) || [...this._unanswered ?? []].some((save) => save.id === id && save.keys.has(key));
@@ -5567,8 +5580,25 @@ class SfPropertyView extends PropertyViewElement {
     _settleSave(answer, sent) {
         if (answer.answer === "unavailable") return;
         for (const save of [...this._unanswered ?? []]) if (answer.answer === "applied" || save.keys === sent) this._unanswered.delete(save);
-        if (answer.answer === "applied") return;
-        for (const key of sent.keys()) {
+        if (answer.answer !== "applied") this._dropOwn(sent.keys());
+    }
+
+    // The record was read, asked for after `since` saves were over: of the fields it brings
+    // those carried is no doubt left. One on its way then may have written after the read.
+    _settleRead(record, since) {
+        const read = new Set((record?.sections ?? []).flatMap((section) => section.groups ?? []).filter((group) => !groupNotRead(group))
+            .flatMap((group) => group.fields ?? []).map((field) => String(field.key ?? "")));
+        for (const save of this._unanswered ?? []) {
+            if (!(save.over <= since) || save.id !== String(this.recordId ?? "")) continue;
+            const said = [...save.keys.keys()].filter((key) => read.has(key));
+            save.keys = new Set([...save.keys.keys()].filter((key) => !read.has(key)));
+            this._dropOwn(said);
+        }
+    }
+
+    // Put back to the record's own, and nothing carried it: no entry.
+    _dropOwn(keys) {
+        for (const key of keys) {
             const field = this.changed.has(key) && !this._inDoubt(key) ? this.fieldAt(key)?.field : null;
             if (field && (JSON.stringify(this.changed.get(key)) === JSON.stringify(field.value ?? null) || sameMoment(field, this.changed.get(key)))) this.changed.delete(key);
         }

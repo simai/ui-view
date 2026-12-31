@@ -29,7 +29,7 @@ const NEW = ['_releaseSave()', '_entriesSince(sent, kept, answered = false, drop
 const Card = new Function('sameMoment', 'warnOfAnswer', 'pageText', 'copy', 'CustomEvent', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', 'LEAVE_AGAIN_MS', `return class {
 ${['async saveGroup({confirm = null} = {})', 'async saveAll({confirm = null} = {})', '_setState(state, message = "", {cause = ""} = {})',
     'async _raise(intent, payload, {stale = () => false} = {})', '_askedToConfirm(answer)', '_saveKind()', '_refusedForReason(answer)', '_cancelled(answer)', '_saveUnanswered(answer)',
-    '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
+    '_withClientKey(intent, payload)', raiseSave, 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_dropOwn(keys)', '_clearInputs()', 'fieldAt(key)', 'get unsavedFields()',
     'cancelEdit()', '_dropEntries()', 'async answerLeave(answer)', 'async answerSwitch(answer)', '_openSwitchTarget()', 'async deleteRecord()',
     'async _raiseDelete({reason = "", confirm = null})', '_deleteAnswered(answer)', '_hostWords(answer)', ...NEW.filter((head) => head && has(head))].map(method).join('\n')}
 }`)(sameMoment, warnOfAnswer, (_pack, key) => key, structuredClone, class { constructor(type, init) { Object.assign(this, {type}, init); } }, {}, () => true, 800);

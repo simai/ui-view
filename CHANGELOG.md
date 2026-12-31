@@ -122,6 +122,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   - In the window of a table's cell, a date and time typed over and put back cleared the cell; now it sends nothing.
 - `sf-view-properties` (number with the round), any field: a value put back to the record's after a save whose outcome is not known
   (the host broke off, or it was let go of) goes with the next save. It was left out as no change, and the host kept the one sent first.
+  Once the record is read again, asked for after that save was over, there is no doubt left, and a value put back is no change.
+- `sf-view-properties` (number with the round), a group drawn by `sf-form`: a field nobody typed in is not sent, though the record
+  holds another value by now. After a save that broke off or a conflict, Save sent the value the form was drawn with, and what
+  another person had written meanwhile was lost without a word.
 - `sf-view-table` (number with the round): its two Composition ports name their type `record-ids`. The Framework reads the former
   `record-ids.v1` as the same type, from the lowest edition this set runs on.
 - All components of the set (numbers with the round): the names the Framework drops in January 2027 are written as they are now, and

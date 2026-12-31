@@ -62,7 +62,7 @@ function card(mode, type, own) {
     typed(sections[0].groups[0].fields[0], 'B');
     if (mode === 'form') {
       // The form says every value it holds: what was typed into it, else what it was given.
-      one.formEdit = {group: 'g', fields: [{key: 'name'}, {key: 'due'}], value: {}};
+      one.formEdit = {group: 'g', fields: [{key: 'name'}, {key: 'due'}], value: {name: 'A', due: field.value}};
       one.submitForm({detail: {value: {name: 'B', due: one.last}}});
     } else (one.editing ? one.saveGroup() : one.saveAll());
     await settle();

@@ -24,7 +24,7 @@ const card = read('view-properties/index.js');
 const Card = new Function('sameMoment', 'FieldAsking', 'fieldRefusal', 'CSS', 'pageText', 'PROPERTY_VIEW_TEXT', 'versionAtLeast', `return class {
 ${methods(card, ['async saveGroup({confirm = null} = {})', '_saveKind()', 'async saveAll({confirm = null} = {})', 'async saveQuick({confirm = null} = {})',
     '_refuseWithErrors(errors)', '_saidElsewhere({key, label, message})', '_askFields(but = null)', '_fieldAsking()', 'get standing()', '_keepStanding()', '_stand(key, control)', '_settleStanding()', '_fieldRoot(key)', '_askedRoot(key)',
-    '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_clearInputs()', 'fieldAt(key)',
+    '_missingRequired()', '_editedFields()', '_askedFields()', '_fieldsOnScreen()', 'get errorList()', 'changeField(field, value)', '_inDoubt(key)', '_settleSave(answer, sent)', '_dropOwn(keys)', '_clearInputs()', 'fieldAt(key)',
     'reportFieldError(field, message)', 'get unsavedFields()', '_withClientKey(intent, payload)', '_raiseSave(intent, payload, options)',
     '_commitFocusedEntry()', '_entriesSince(sent, kept, answered = false, dropped = false)', '_wordsSince()', '_heldSince()', 'selectSection(key, {quiet = false} = {})'])}
 }`)(sameMoment, FieldAsking, fieldRefusal, {escape: String}, (_pack, key) => key, {}, () => true);
