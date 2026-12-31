@@ -888,3 +888,25 @@ test('group: another group asked for over a hidden entry alone opens on «Сох
   await one.answerSwitch('save');
   assert.deepEqual([one.editing, one.sent.length, one.changed.size], [{section: 's', group: 'h'}, 1, 0]);
 });
+
+test('closing pressed during the save, then a date refused, its section left and come back to: the card stays with the words of it', async () => {
+  for (const mode of ['edit', 'group', 'create']) for (const left of [true, false]) {
+    const one = card(mode);
+    const closed = [];
+    one.sfEmit = (name) => { closed.push(name); return true; };
+    one.enter('name', 'Another');
+    save(one);
+    await settle();
+    assert.equal(one.closePanel().reason, 'saving', mode);
+    if (left) {
+      one.controls.day.type('31.1');
+      one._askFields();
+      one.controls.day.isConnected = false;
+      one.controls.day = new Day(one, 'day');
+      one._forgetGoneEntries();
+      assert.deepEqual([one.inputErrors.size, [...one.lostWords]], [0, [['day', 'not a date: 31.1']]]);
+    }
+    await answer(one, applied(mode));
+    assert.deepEqual([closed.includes('close'), one.lostWords.size], [!left, left ? 1 : 0], `${mode}, ${left}`);
+  }
+});

@@ -418,3 +418,25 @@ for (const mode of ['edit', 'group']) for (const wrong of [true, false]) {
     assert.deepEqual([gone, it.words(), [...it.one.changed]], wrong ? [[], {from: 'No such date'}, []] : [['gone'], {}, []]);
   });
 }
+
+test('a value the page gives to a field on screen is asked about once the control has it', async () => {
+  for (const mode of ['edit', 'create', 'group']) for (const right of [true, false]) {
+    const it = card(mode, 'tabs');
+    it.type('amount', 500);
+    assert.equal(await it.save(), 'refused');
+    assert.deepEqual(it.said(), {amount: 'At most 100'});
+    // The control still holds what it held: it draws the given value itself, after the card.
+    const now = it.control('amount');
+    let next = null;
+    now.whenRendered = (_done, {next: later} = {}) => (later ? new Promise((done) => { next = done; }) : Promise.resolve());
+    const given = right ? 50 : 700;
+    it.one.changeField(it.one.fieldAt('amount').field, given);
+    assert.deepEqual(it.said(), {amount: 'At most 100'}, 'not judged yet');
+    now.sfFormValue = () => String(given);
+    now.judge();
+    now.judge(judge.amount(given));
+    next?.();
+    await it.settle();
+    assert.deepEqual([it.said(), await it.save()], right ? [{}, 'sent'] : [{amount: 'At most 100'}, 'refused'], `${mode}, ${given}`);
+  }
+});

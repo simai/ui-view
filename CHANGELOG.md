@@ -121,6 +121,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view`, `sf-view-table` (numbers with the round): «Сбросить» of an empty list goes with the state it stands in, and the
   focus on it fell to the page. It goes to «Фильтр», under the list's head once the list is read, or to the search where
   there is no filter. A focus the person moved meanwhile is left alone.
+- `sf-view-properties` (number with the round):
+  - A right value the page gives to a field on screen takes its mistake away once the control has it; the mark stayed until Save.
+  - Closing pressed while a save is on its way: a date refused after it, of which only the words under the field are left, keeps
+    the card open as any later entry does.
+  - The group asked for with a save the host asks to confirm is forgotten when the person goes on typing or asks for another
+    instead of confirming. It opened after some later save.
 - `sf-view-properties` (number with the round): what is half typed is no longer lost without a word.
   - The sections turning from a column to tabs, to the rail or to a list by the width of the window or an attribute, and rare
     fields hidden by the page, draw the fields anew: a whole text is an entry first, a refused one leaves its words under the field.

@@ -3262,8 +3262,9 @@ class SfPropertyView extends PropertyViewElement {
         if (this.leaving !== way) return;
         this.leaving = null;
         // Refused, a conflict, a question of the host's, no answer, or more
-        // typed since: the card stays with it, and leaving is asked for again.
-        if (answer?.answer !== "applied" || this.unsavedFields || this.conflict || this.confirmation) return;
+        // typed since, the words of a text gone with its control among it: the card
+        // stays with it, and leaving is asked for again.
+        if (answer?.answer !== "applied" || this.unsavedFields || this._heldSince() || this.conflict || this.confirmation) return;
         if (way.kind === "step") await this._emitStep(way.direction);
         else if (way.kind === "switch") {
             this._showSection(way.section);
@@ -4800,13 +4801,20 @@ class SfPropertyView extends PropertyViewElement {
             this._typedKey = typed ? key : null;
             this.askedErrors.ask(field);
             this._typedKey = null;
+            // Given by the page, the value reaches the control as it draws itself again.
+            const control = entered && !typed ? this.askedErrors.held.get(key) : null;
+            control?.whenRendered?.(null, {next: true}).then(() => {
+                if (this.askedErrors.held.get(key) === control) this._askAnew(key);
+            });
         }
         // A field this change hides is asked while it is on the page.
         if (entered) for (const gone of this._hiddenByCondition?.() ?? []) {
             if (this._fieldRoot(gone)) this.askedErrors.ask(this.fieldAt(gone)?.field);
         }
         // A confirmation described the save as it stood; an entry changed after
-        // it is a different save, and the question goes until save is pressed again.
+        // it is a different save, and the question goes until save is pressed again; the
+        // group asked for with it is asked for again.
+        if (this.confirmation) this._switchAfterSave = null;
         this.confirmation = null;
         this._forgetGoneEntries();
         this.requestComponentUpdate("changed");
@@ -5058,6 +5066,7 @@ class SfPropertyView extends PropertyViewElement {
                 // Asked under the group, which may be in a section not open now.
                 this._showSection(this.editing.section);
                 this.switchAsk = target;
+                if (this.confirmation) this._switchAfterSave = null;
                 this.confirmation = null;
                 this._focusSwitchAfterRender = "ask";
                 this.requestComponentUpdate("switch");

@@ -475,3 +475,44 @@ test('sf-view-properties 1.47.5 to 1.47.45 are patches, journalled', () => {
     for (const {migrations} of [component['x-registry'].compatibility, manifest.compatibility]) assert.ok(migrations.some((one) => one.from === from && one.to === to));
   }
 });
+
+// The wish outlived the confirmation, and the group opened after a later save.
+for (const [name, instead] of Object.entries({
+  'types on': (one) => type(one, 'AB'),
+  'asks for another and stays': (one) => { type(one, 'AB'); one.editGroup('t', 'h'); return one.answerSwitch('cancel'); },
+  cancels: (one) => { one.cancelConfirmation(); type(one, 'AB'); },
+})) test(`a confirmation not given, the person ${name}: the group asked for does not open after a later save`, async () => {
+  const one = card();
+  type(one);
+  one.editGroup('t', 'h');
+  one.answerSwitch('save');
+  await settle();
+  one.waiting[0]({answer: 'refused', reason: 'confirm_required', confirm: {summary: 'Sure?', digest: 'd'}});
+  await settle();
+  assert.ok(one.confirmation);
+  await instead(one);
+  one.saveGroup();
+  await settle();
+  one.waiting[1]({answer: 'refused', reason: 'confirm_required', confirm: {summary: 'Sure?', digest: 'd2'}});
+  await settle();
+  one.confirmSave();
+  await settle();
+  one.waiting[2]({...applied, record: record({name: 'AB'}, '2')});
+  await settle();
+  assert.deepEqual([one.sent.length, one.editing, one.selectedSection], [3, null, 's']);
+});
+
+test('a confirmation given at once opens the group asked for', async () => {
+  const one = card();
+  type(one);
+  one.editGroup('t', 'h');
+  one.answerSwitch('save');
+  await settle();
+  one.waiting[0]({answer: 'refused', reason: 'confirm_required', confirm: {summary: 'Sure?', digest: 'd'}});
+  await settle();
+  one.confirmSave();
+  await settle();
+  one.waiting[1](applied);
+  await settle();
+  assert.equal(one.editing?.group, 'h');
+});
