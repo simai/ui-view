@@ -113,9 +113,11 @@ test('a refused action takes no marks', async () => {
   const one = await list({answers: {answer: 'refused', reason: 'action-not-allowed'}});
   await one.mark(['1', '2']);
   await one.press('selection');
-  one.store.ids = one.store.ids.slice(2);
+  one.store.ids = one.store.ids.slice(1);
   await one.read({page: 1});
-  assert.equal(one.said().marks, 2, 'the rows went by another hand, as before');
+  assert.equal(one.said().marks, 2, 'a row went by another hand: it may be on the page not read yet');
+  await one.read({page: 2});
+  assert.deepEqual([...one.host.markedIds].map(String), ['2'], 'on no page');
 });
 
 test('sf-view 1.56.6 is a patch, journalled', () => {
