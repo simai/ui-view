@@ -3,7 +3,7 @@
 // Build output root is required: the free output with the set laid into
 // smart/smart (scripts/run-browser-probes.mjs makes it).
 //
-// NOT RUN YET. What a field did not take is there again when the person comes back to it
+// What a field did not take is there again when the person comes back to it
 // (sf-view-properties, the head after 14a05f89), by real typing and presses in Chromium,
 // Firefox and WebKit. A date («31.12», «31.02.2027», one past the limit), a date with a time
 // («05.11.2026») and a time off the step («10:20») are typed and left, then the person goes
@@ -71,7 +71,7 @@ await probe({ok: 'PROPERTY_VIEW_TYPED_BACK_OK', body: BODY, scenes, engines, ste
     const record = () => ({record_id: 'r1', revision: '1', title: 'Заказ', actions: ['record.edit'], sections: [
       {key: 'main', label: 'Заказ', groups: [{key: 'what', label: 'Что', columns: 1, fields: [
         field('name', 'Название', 'string'), field('need', 'Адрес', 'string', {required: true}),
-        field('amount', 'Количество', 'number', {variant: 'stepper', step: 1, max: 100}),
+        field('amount', 'Количество', 'number', {template: 'stepper', step: 1, max: 100}),
         field('day', 'Срок', 'date', {max: fits ? '2026-12-31' : '2027-12-31'}), field('at', 'Встреча', 'datetime'), field('hour', 'Время', 'time', {step: 15})]}]},
       {key: 'more', label: 'Прочее', groups: [{key: 'other', label: 'Прочее', columns: 1, fields: [{key: 'note', label: 'Заметка', propertyType: 'string', value: 'о заказе'}]}]}]});
     const card = document.getElementById('c');
@@ -184,7 +184,8 @@ await probe({ok: 'PROPERTY_VIEW_TYPED_BACK_OK', body: BODY, scenes, engines, ste
   if (late) await page.evaluate((ms) => {
     const proto = customElements.get('sf-input-date').prototype;
     const ready = proto.whenRenderedStylesReady;
-    proto.whenRenderedStylesReady = async function (...given) { await ready.apply(this, given); await new Promise((done) => { setTimeout(done, ms); }); };
+    // Before the gate is opened, as sheets that come late: until then the date is held out of sight.
+    proto.whenRenderedStylesReady = async function (...given) { await new Promise((done) => { setTimeout(done, ms); }); await ready.apply(this, given); };
   }, LATE);
 
   for (const turn of [1, 2]) {
