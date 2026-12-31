@@ -43,7 +43,8 @@ const LISTENED = Object.freeze([
     "sf-view-table-expand", "sf-view-table-load-more", "sf-view-table-reference-open", "sf-view-table-cell-set", "sf-view-table-move",
     "sf-view-table-view-change",
     "sf-pagination-change", "sf-pagination-load-more", "sf-pagination-count", "sf-view-save",
-    // Until 2027-01-31, for a page that calls its page row (the parts themselves are the list's).
+    // Until 2027-01-31, for a page that calls its page row (the parts themselves are the list's). With them go
+    // the event and the two values the row keeps for the page: _setForAll, _putForAll, _countMarks.
     "sf-pagination-size-change", "sf-pagination-apply", "sf-pagination-selection-clear", "sf-pagination-action-for-all-change",
     // The board's (sf-view-board, layout="board"; owner decisions C298, C304).
     "sf-view-board-move", "sf-view-board-more", "sf-view-board-refresh", "sf-view-board-open", "sf-view-board-create",
@@ -3345,7 +3346,7 @@ class SfDataView extends DataViewElement {
     }
 
     _applyForAll() {
-        if (this.searchHidesForAll) this._forAll = false;
+        if (this.searchHidesForAll) this._putForAll(false);
         const offers = this._offersForAll;
         if (offers && !this._offeredForAll) queueMicrotask(() => this._askCountForAll());
         this._offeredForAll = offers;
@@ -3362,7 +3363,18 @@ class SfDataView extends DataViewElement {
         if (next) this._allOf = null;
         this._keepChoice();
         this._renderBulkBand();
-        if (next) this.pagination?.requestCount?.("action-for-all");
+        // Until 2027-01-31: the page row sends sf-pagination-action-for-all-change to a
+        // page that listens there, once, since the row says nothing it says already.
+        this.pagination?.setActionForAll?.(this._forAll);
+        if (this._forAll) this.pagination?.requestCount?.("action-for-all");
+    }
+
+    // The choice of all where nobody chose anything: no event. Until 2027-01-31 a page
+    // may read it on its page row (actionForAll), which SIMAI Framework drops then.
+    _putForAll(on) {
+        this._forAll = on;
+        const row = this.pagination;
+        if (row && (row.actionForAll ?? on) !== on) row.setState?.({actionForAll: on});
     }
 
     // How many rows are marked. «All» lasts while the marks do (C295, BA-3): another
@@ -3372,7 +3384,12 @@ class SfDataView extends DataViewElement {
         const before = this._marksCounted?.row === row ? this._marksCounted.count : count;
         const first = this._marksCounted?.row !== row;
         this._marksCounted = {row, count};
-        if (before !== count) this._setForAll(false);
+        this._rowSaidAll = false;
+        // Until 2027-01-31 the page row keeps the number and the choice for a page that
+        // reads them there; a number that changes under «all» it takes back and says itself.
+        this._putForAll(this._forAll);
+        if (row?.selectedCount !== undefined) row.setState?.({selectedCount: count});
+        if (before !== count && !this._rowSaidAll) this._setForAll(false);
         if (first || before !== count) queueMicrotask(() => this._askCountForAll());
     }
 
@@ -4916,8 +4933,9 @@ class SfDataView extends DataViewElement {
     _setBulkForAll(on) {
         this._setForAll(on);
         this._keepChoice();
-        // «Выбрать все N» on the list's bar marks every card too (LV2-7).
-        if (this._layoutTag() === "sf-view-cards") this.cards?.selectAll?.(Boolean(on));
+        // «Выбрать все N» on the list's bar marks every card too (LV2-7), unless
+        // the page took the choice back as it heard of it.
+        if (this._layoutTag() === "sf-view-cards" && (!this.pagination || this._forAll === Boolean(on))) this.cards?.selectAll?.(Boolean(on));
         this._renderBulkBand();
     }
 
@@ -5007,7 +5025,7 @@ class SfDataView extends DataViewElement {
     clearSelection() {
         this._allOf = null;
         this._allMarkedOf = null;
-        this._forAll = false;
+        this._putForAll(false);
         // The kinds not on screen as well: each part holds its own marks.
         for (const part of [...this._tablesAside(), ...this._otherParts()]) part.clearSelection?.();
         this._marksOf = null;
@@ -5093,7 +5111,7 @@ class SfDataView extends DataViewElement {
         if (!this._forAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
         this._marksOf = null;
         this._allMarkedOf = null;
-        this._forAll = false;
+        this._putForAll(false);
         this._clearMarks();
     }
 
@@ -5102,7 +5120,7 @@ class SfDataView extends DataViewElement {
         this._allLeft = this._allOf ?? this._allLeft;
         const all = of?.key === this._markKey();
         this._allOf = all ? of : null;
-        this._forAll = all && Boolean(this.pagination);
+        this._putForAll(all && Boolean(this.pagination));
     }
 
     // The action over the choice: its own query and number, whatever is on screen.
@@ -7111,7 +7129,7 @@ class SfDataView extends DataViewElement {
         const total = answer?.data?.total;
         if (answer?.answer !== "applied" || !Number.isSafeInteger(total) || total < 0) {
             this.pagination?.setState?.({counting: false});
-            if (reason === "action-for-all") this._forAll = false;
+            if (reason === "action-for-all") this._putForAll(false);
             return answer;
         }
         // The query may have moved on while the host was counting; a number
@@ -7383,7 +7401,11 @@ class SfDataView extends DataViewElement {
         // The panel's cross says the selection is over. The rows hold it, so
         // the view passes the word on rather than tracking a copy of its own.
         if (event.type === "sf-pagination-selection-clear") return this._clearMarks();
-        if (event.type === "sf-pagination-action-for-all-change") return this._setForAll(event.detail?.["action-for-all"]);
+        if (event.type === "sf-pagination-action-for-all-change") {
+            // As the row stands: a page may have answered with another choice already.
+            this._rowSaidAll = true;
+            return this._setForAll(this.pagination?.actionForAll ?? event.detail?.["action-for-all"]);
+        }
         if (event.type === "sf-view-table-refresh") return this.refresh("retry");
         if (event.type === "sf-view-table-reference-open") return this._openReference(event);
         if (event.type === "sf-view-table-expand") {

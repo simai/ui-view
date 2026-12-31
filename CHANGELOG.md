@@ -138,8 +138,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` (number with the round), the row of pages at the foot: the list draws the bar of what is marked, the choice of all
   under the filter and the sizes of a page itself, and writes none of the row's settings the Framework drops in January 2027
   (`top`, `bottom`, `page-sizes`, `show-action-for-all`). `actions`, `page-sizes` and the rest written on the row by a page are
-  read as before, and the row's own methods are heard until 31 January 2027. The bar without `actions-region-label` keeps
-  its name, now a word of the view. Nothing else is seen or sent differently, and the lowest edition of the Framework stays.
+  read as before. Until 31 January 2027, as long as the Framework has them, the row's own methods are heard, the row sends
+  `sf-pagination-action-for-all-change`, and its `selectedCount` and `actionForAll` follow the list. The bar without
+  `actions-region-label` keeps its name, now a word of the view. Nothing else is seen or sent differently, and the lowest
+  edition of the Framework stays.
 - All components of the set (numbers with the round): a host may write the former names in its data or the present ones, also after the
   Framework drops the former in January 2027. In one place (`view-common/present-names.js`) `type` and `dataType` are told to the
   Framework as `propertyType`, `filter.control` as the property type, `optionRenderer` as `templateParams.badge`, `scheme` and

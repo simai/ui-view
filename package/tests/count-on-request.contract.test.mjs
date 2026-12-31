@@ -169,7 +169,7 @@ test('for-all asks for the number it will be applied against', async () => {
   // keep, so a refusal puts the box back.
   assert.match(
     view,
-    /if \(reason === "action-for-all"\) this\._forAll = false;/u,
+    /if \(reason === "action-for-all"\) this\._putForAll\(false\);/u,
   );
   assert.match(view, /applyUnderFilter\(actionId, confirmedTotal, of = null\)/u, 'and apply still names a confirmed total');
 });

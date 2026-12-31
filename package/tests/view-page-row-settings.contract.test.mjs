@@ -106,6 +106,135 @@ test('a page that calls its page row is heard until the names go', async () => {
   assert.deepEqual([[...one.host.markedIds], one.host._forAll], [[], false]);
 });
 
+// Until 2027-01-31 a page may listen for «for all» on its page row and read the number and
+// the choice there. `answer` is that page: it hears the row before the view does.
+async function listened(options, answer = () => {}) {
+  const one = await list(options);
+  const tell = one.pagination.sfEmit;
+  one.heard = [];
+  one.pagination.sfEmit = (verb, detail) => {
+    if (verb === 'action-for-all-change') {
+      one.heard.push(detail);
+      if (one.heard.length > 20) throw new Error('the page and the view answer each other for ever');
+      answer(one, detail['action-for-all']);
+    }
+    tell(verb, detail);
+  };
+  one.row = () => [one.pagination.selectedCount, one.pagination.actionForAll, one.host._forAll];
+  one.said = () => one.heard.splice(0).map((detail) => detail['action-for-all']);
+  return one;
+}
+
+for (const kind of ['table', 'cards']) {
+  test(`${kind}: the page row says «for all» once and keeps the number and the choice`, async () => {
+    const one = await listened({kind});
+    const mark = async (ids) => {
+      if (kind === 'table') return one.mark(ids);
+      one.cards.setSelected?.(ids);
+      one.host._noteMarks(one.page, ids);
+      one.host._countMarks(ids.length);
+      return settle();
+    };
+    await mark(['1', '2']);
+    assert.deepEqual([one.row(), one.said()], [[2, false, false], []]);
+    await mark(one.page);
+    one.host._setBulkForAll(true);
+    assert.deepEqual([one.row(), one.heard], [[20, true, true], [{previous: false, 'action-for-all': true}]]);
+    await settle();
+    one.said();
+    one.host._setBulkForAll(true);
+    assert.deepEqual(one.said(), [], 'said already');
+    one.host._setBulkForAll(false);
+    assert.deepEqual([one.row().slice(1), one.heard], [[false, false], [{previous: true, 'action-for-all': false}]]);
+    one.said();
+    one.host._setBulkForAll(true);
+    await settle();
+    one.said();
+    one.host._clearMarks();
+    await settle();
+    assert.deepEqual([one.row(), one.said()], [[0, false, false], [false]], 'the cross');
+  });
+}
+
+test('a row taken off under «all» is said once, with the number left', async () => {
+  const one = await listened();
+  await one.mark(one.page);
+  one.host._setBulkForAll(true);
+  one.said();
+  one.table.updateRows((row) => (String(row.id) === '3' ? {...row, selected: false, checked: false} : row), 'select');
+  await settle();
+  one.host._onEvent({type: 'sf-view-table-select', detail: {ids: one.page.filter((id) => id !== '3')}, target: one.table, currentTarget: null});
+  assert.deepEqual([one.row(), one.said()], [[19, false, false], [false]]);
+});
+
+test('what the list ends by itself is kept on the page row without an event, as before', async () => {
+  const ends = {
+    'the choice dropped by the page': (one) => one.host.clearSelection(),
+    'another filter': (one) => one.read({filters: {title: 'x'}}, 'filter'),
+    'a number refused': async (one) => { one.host._raise = async () => ({answer: 'refused'}); await one.host.count('action-for-all'); },
+  };
+  for (const [name, end] of Object.entries(ends)) {
+    const one = await listened();
+    await one.mark(one.page);
+    one.host._setBulkForAll(true);
+    one.said();
+    await end(one);
+    await settle();
+    assert.deepEqual([one.row().slice(1), one.said()], [[false, false], []], name);
+    if (name !== 'a number refused') assert.equal(one.pagination.selectedCount, 0, name);
+  }
+});
+
+test('a page that answers with a choice of its own has the last word, and nobody goes round', async () => {
+  const no = await listened({}, (one, all) => { if (all) one.pagination.setActionForAll(false); });
+  await no.mark(no.page);
+  no.host._setBulkForAll(true);
+  await settle();
+  assert.deepEqual([no.row(), no.said()], [[20, false, false], [true, false]]);
+  const cards = await listened({kind: 'cards'}, (one, all) => { if (all) one.pagination.setActionForAll(false); });
+  const marked = [];
+  cards.cards.selectAll = (on) => { marked.push(on); };
+  cards.host._setBulkForAll(true);
+  assert.deepEqual([cards.row().slice(1), cards.said(), marked], [[false, false], [true, false], []], 'the cards are not marked after it');
+
+  const yes = await listened({}, (one, all) => { if (!all) one.pagination.setActionForAll(true); });
+  await yes.mark(yes.page);
+  yes.host._setBulkForAll(true);
+  yes.said();
+  yes.host._setBulkForAll(false);
+  assert.deepEqual([yes.row(), yes.said()], [[20, true, true], [false, true]]);
+  yes.host._countMarks(19);
+  assert.deepEqual([yes.row(), yes.said()], [[19, true, true], [false, true]], 'another number under «all»');
+});
+
+test('a page that chooses «all» on its page row is not told twice, and the number is asked for once', async () => {
+  const one = await listened();
+  const asked = [];
+  one.host.count = async (reason) => { asked.push(reason); };
+  one.pagination.setState({countKnown: false, canCount: true, total: 0});
+  await one.mark(['1']);
+  one.pagination.setActionForAll(true);
+  await settle();
+  assert.deepEqual([one.row(), one.said(), asked], [[1, true, true], [true], ['action-for-all']]);
+  one.pagination.setState({counting: false});
+  one.pagination.setActionForAll(false);
+  one.host._setBulkForAll(true);
+  await settle();
+  assert.deepEqual([one.said(), asked], [[false, true], ['action-for-all', 'action-for-all']]);
+});
+
+test('a page row put in the place of another gets the number and the choice', async () => {
+  const one = await listened();
+  await one.mark(one.page);
+  one.host._setBulkForAll(true);
+  one.said();
+  one.pagination.removeAttribute('selected-count');
+  one.pagination.removeAttribute('action-for-all');
+  one.host._marksCounted = {row: null, count: 20};
+  one.host._countMarks(20);
+  assert.deepEqual([one.row(), one.said()], [[20, true, true], []]);
+});
+
 test('what is read of the page row\'s markup', () => {
   const row = (attributes) => ({getAttribute: (name) => attributes[name] ?? null});
   assert.deepEqual(rowActions(row({actions: ' a:Go: now | b | :Name |c:C::Disabled, danger|'})).map(({id, text, disabled, danger}) => [id, text, disabled, danger]),
