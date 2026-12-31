@@ -107,10 +107,10 @@ test('all under the filter chosen: gone whole, as by the cross of the bar', asyn
     await it.mark(it.page);
     it.host._setBulkForAll(true);
     await settle();
-    assert.equal(it.pagination.actionForAll, true);
+    assert.equal(it.host._forAll, true);
     await way(it);
     await settle();
-    return [it.marks(), it.pagination.actionForAll === true, it.host._bulkBar.getAttribute('all-selected'), it.host._bulkBar.getAttribute('count')];
+    return [it.marks(), it.host._forAll === true, it.host._bulkBar.getAttribute('all-selected'), it.host._bulkBar.getAttribute('count')];
   };
   const escaped = await state(one, (it) => it.press(it.at.row));
   const crossed = await state(await open(), (it) => it.host._clearMarks());

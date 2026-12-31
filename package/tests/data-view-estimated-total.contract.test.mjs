@@ -15,7 +15,6 @@ test('an estimated total is shown as ~N and is never confirmed', async () => {
     'the answer says whether the number is exact; no flag means exact');
   assert.match(view, /_shownTotal\(total\) \{\s*return this\.totalExact \? String\(total\) : `~\$\{total\}`;/u);
   assert.match(view, /\.replace\("\{total\}", this\._shownTotal\(this\.total\)\)/u, '«N of ~M» in the show-all band');
-  assert.match(view, /\$\{pagination\.actionForAllLabel\} \(\$\{this\._shownTotal\(total\)\}\)/u, 'the for-all label');
   assert.match(view, /totalExact: this\.totalExact, hasNext: this\.hasNext/u, 'the page row is told too');
   assert.match(view, /applyUnderFilter\(actionId, confirmedTotal, of = null\) \{[\s\S]*?\n\s*if \(of \? !of\.exact : !this\.totalExact \|\| \(this\._totalOf \?\? asked\) !== asked\) \{\s*return this\.count\("action-for-all"\)/u,
     'an action under the filter counts first when the number is an estimate');

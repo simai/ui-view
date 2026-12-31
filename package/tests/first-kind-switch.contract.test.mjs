@@ -101,10 +101,10 @@ test('«for all» of the table and the first switch: not the cards\' own, back w
   await settle();
   await one.press('cards');
   one.shows('cards');
-  assert.equal(one.pagination.actionForAll, false);
+  assert.equal(one.host._forAll, false);
   await one.press('table');
   one.shows('table');
-  assert.equal(one.pagination.actionForAll, true);
+  assert.equal(one.host._forAll, true);
   await one.host._onBulkBarAction({detail: {id: 'archive', scope: 'all'}});
   await settle();
   assert.deepEqual(one.bulk().map(([intent, payload]) => [intent, payload.confirmed_total ?? payload.total]), [['bulk.apply_under_filter', 60]]);
@@ -145,9 +145,9 @@ for (const [what, echo] of [['the view', {view: {id: 'all', type: 'table'}}], ['
     await settle();
     const answer = (more) => { host.applyProjection({records: host.records, total: 60, echo: {filters: {}, search: '', sort: [], page: 1, per_page: 20, ...more}}); return settle(); };
     await answer(echo);
-    assert.deepEqual([marked(host).length, one.pagination.actionForAll], [20, true]);
+    assert.deepEqual([marked(host).length, one.host._forAll], [20, true]);
     await answer({view: {type: 'table'}, saved_filter: null});
-    assert.deepEqual([marked(host).length, one.pagination.actionForAll], [20, true]);
+    assert.deepEqual([marked(host).length, one.host._forAll], [20, true]);
   });
 }
 test('the host\'s answer is of another view, or of another filter: nothing marked goes over to it', async () => {
@@ -203,12 +203,12 @@ for (const [who, open] of [['the page', (one) => one.host.openView('mine')], ['t
       await one.mark(all ? one.page : ['3', '4']);
       if (all) host._setBulkForAll(true);
       await settle();
-      assert.deepEqual([marked(host).length, one.pagination.actionForAll], [all ? 20 : 2, all], 'the scene: marked before the answer');
+      assert.deepEqual([marked(host).length, one.host._forAll], [all ? 20 : 2, all], 'the scene: marked before the answer');
       go();
       await settle();
-      assert.deepEqual([host.query.view?.id, marked(host), one.pagination.actionForAll, [...one.table.getSelectedRecordIds()]], ['mine', [], false, []]);
+      assert.deepEqual([host.query.view?.id, marked(host), one.host._forAll, [...one.table.getSelectedRecordIds()]], ['mine', [], false, []]);
       assert.equal(host._bulkBar.getAttribute('count'), '0');
-      await host._onBulkBarAction({detail: {id: 'archive', scope: one.pagination.actionForAll ? 'all' : 'selection'}});
+      await host._onBulkBarAction({detail: {id: 'archive', scope: one.host._forAll ? 'all' : 'selection'}});
       await settle();
       assert.deepEqual(one.bulk(), []);
       // The view is open: what is marked in it stays over the change of the kind.

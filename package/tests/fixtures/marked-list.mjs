@@ -13,13 +13,13 @@ const Cards = fromSource('src/smart/view-cards/index.js', 'SfViewCards', {...car
 globalThis.SF = {...globalThis.SF, notify: () => ({close() {}}), Preferences: {read: () => null, write() {}, subscribe: () => () => {}}};
 export const settle = async () => { for (let turn = 0; turn < 40; turn += 1) await tick(); };
 
-export async function list({label = 'Отмечено:', total = 22, size = 20, place = 'row', answers = {answer: 'applied'}, kind = 'table', tree = null} = {}) {
+export async function list({label = 'Отмечено:', total = 22, size = 20, place = 'row', answers = {answer: 'applied'}, kind = 'table', tree = null, row = {}} = {}) {
   const host = new DataView();
   if (kind === 'cards') host.setAttribute('layout', 'cards');
   connect(host);
   // The footer needs the page's DOM and says nothing of the bar.
   host._drawFooter = () => {};
-  const pagination = new SfPagination({...(label ? {'selected-label': label} : {}), actions: 'archive:В архив', 'page-size': String(size)});
+  const pagination = new SfPagination({...(label ? {'selected-label': label} : {}), actions: 'archive:В архив', 'page-size': String(size), ...row});
   Object.assign(pagination, {isConnected: true, matches: (name) => name === 'sf-pagination', closest: () => host,
     sfEmit: (verb, detail) => host._onEvent({type: `sf-pagination-${verb}`, detail, target: pagination, currentTarget: null})});
   const setState = pagination.setState.bind(pagination);
@@ -72,7 +72,7 @@ export async function list({label = 'Отмечено:', total = 22, size = 20, 
   host._placeBulkBar = () => {};
   host._renderBulkBand = () => {
     host._keepChoice?.();
-    return host._renderBulkBar({pagination, selected: host._bulkIds(), actions: pagination.actions});
+    return host._renderBulkBar(host._bulkIds());
   };
   const mark = async (ids) => {
     const on = new Set(ids);

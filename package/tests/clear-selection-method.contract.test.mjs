@@ -14,7 +14,7 @@ const part = (kind, slot) => {
 };
 const clear = (one) => { assert.deepEqual(JSON.parse(JSON.stringify(one.host.clearSelection())), {outcome: 'applied'}); };
 const nothing = (one) => assert.deepEqual(
-  [one.host.markedIds.length, one.table.getSelectedRecordIds().length, one.pagination.actionForAll === true, one.host._bulkBar.getAttribute('all-selected'), one.host._bulkBar.getAttribute('count'), one.cards?.selected.length ?? 0, one.cards?.allSelected ?? false],
+  [one.host.markedIds.length, one.table.getSelectedRecordIds().length, one.host._forAll === true, one.host._bulkBar.getAttribute('all-selected'), one.host._bulkBar.getAttribute('count'), one.cards?.selected.length ?? 0, one.cards?.allSelected ?? false],
   [0, 0, false, null, '0', 0, false]);
 
 for (const kind of ['table', 'cards']) for (const all of [false, true]) {

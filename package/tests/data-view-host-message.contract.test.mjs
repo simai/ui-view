@@ -8,6 +8,8 @@ import * as treeModel from '../src/smart/view/js/tree.js';
 import {conditionActive, hostFilters, normalFilters, sameFilters} from '../src/smart/view/js/head.js';
 // The cards layout's wiring (sf-view 1.21.0, view/js/cards.js).
 import * as cardsWiring from '../src/smart/view/js/cards.js';
+import * as pageRow from '../src/smart/view/js/page-row.js';
+import {isDestructiveAction} from '../src/smart/bulk-actions/js/danger.js';
 // The calendar layout's side of the view (view/js/calendar.js), supplied the same way.
 import * as calendarAdapter from '../src/smart/view/js/calendar.js';
 import {answerActions, settingSetters} from '../src/smart/view-table/js/manifest-actions.js';
@@ -145,6 +147,9 @@ vm.runInNewContext(source, {
   // The tree model is a module of plain functions, supplied the same way.
   ...treeModel,
   ...cardsWiring,
+  ...pageRow,
+  queueMicrotask,
+  isDestructiveAction,
   ...calendarAdapter,
   document: {createElement: (tag) => new FakeChild(tag)},
 });

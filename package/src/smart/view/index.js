@@ -16,7 +16,7 @@ import {elementFromManifest} from "../../core/js/element-manifest";
 // its former tag beside its own (it is not a Smart base element).
 import {defineTagAliases, isTag, tagSelector} from "../../core/js/smart-base";
 import {installAliases} from "../../core/js/aliases.js";
-import {isDestructiveAction, orderActions} from "../pagination/js/actions.js";
+import {isDestructiveAction} from "../bulk-actions/js/danger.js";
 import {noteDeprecated} from "../../core/js/deprecations.js";
 import {answerActions, settingSetters} from "../view-common/manifest-actions.js";
 import {warnOfAnswer} from "../view-common/answer-warning.js";
@@ -34,23 +34,17 @@ import paginationRu from "../pagination/lang/ru.json";
 import BundledPreferences from "../view-common/preferences.js";
 import {acceptLevel, collapse, createTree, expandKnown, hasLevel, knownRecords, markLoading, visibleRows} from "./js/tree.js";
 import {ListHead, conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel} from "./js/head.js";
+import {pageCount, rowActions, rowFlag, rowWord, sizesOf} from "./js/page-row.js";
 import {CARDS_EVENTS, acceptCards, cardsDrawn, cardsOf, cardsQuery, cardsSkeleton, onCardsEvent, syncCards, syncCardsState} from "./js/cards.js";
 import {CALENDAR_EVENTS, acceptCalendar, calendarOf, calendarOrder, calendarQuery, calendarSkeleton, dropCalendar, onCalendarEvent, syncCalendar} from "./js/calendar.js";
-// Whether the pair carries the group actions bar sf-bulk-actions (C295):
-// defined, or a rule the Loader can fetch. Where it does, the marked rows'
-// band is that bar (Larena L-2, view round 9); where it does not, the view's
-// own band of before (an action list, Apply, For all and the cross).
-function bulkBarAvailable() {
-    return Boolean(globalThis.customElements?.get?.("sf-bulk-actions") || globalThis.SF?.RuleLoader?.["cl-bulk-actions"]);
-}
 const LISTENED = Object.freeze([
     "sf-view-table-search-change", "sf-view-table-filter-change", "sf-view-table-sort-change", "sf-view-table-save",
     "sf-view-table-apply", "sf-view-table-refresh", "sf-view-table-select", "sf-view-table-column-settings-reset",
     "sf-view-table-expand", "sf-view-table-load-more", "sf-view-table-reference-open", "sf-view-table-cell-set", "sf-view-table-move",
     "sf-view-table-view-change",
-    "sf-pagination-change", "sf-pagination-size-change", "sf-pagination-apply", "sf-pagination-load-more",
-    "sf-pagination-selection-clear", "sf-pagination-count", "sf-pagination-action-change",
-    "sf-pagination-action-for-all-change", "sf-view-save",
+    "sf-pagination-change", "sf-pagination-load-more", "sf-pagination-count", "sf-view-save",
+    // Until 2027-01-31, for a page that calls its page row (the parts themselves are the list's).
+    "sf-pagination-size-change", "sf-pagination-apply", "sf-pagination-selection-clear", "sf-pagination-action-for-all-change",
     // The board's (sf-view-board, layout="board"; owner decisions C298, C304).
     "sf-view-board-move", "sf-view-board-more", "sf-view-board-refresh", "sf-view-board-open", "sf-view-board-create",
     "sf-view-board-select", "sf-view-board-apply", "sf-view-board-save",
@@ -252,10 +246,11 @@ const escapeText = (text) => String(text).replace(/[&<>"]/gu, (letter) => ({"&":
 // turn the whole toolbar back on to get a checkbox.
 // Words the view passes on to the table and the pagination it draws.
 const TABLE_LABELS = ["column-search-placeholder", "column-search-empty-text", "column-move-label", "filter-apply-text"];
-const PAGINATION_LABELS = ["show-more-text", "selected-label", "total-label", "pages-label", "first-label",
-    "previous-label", "page-label", "next-label", "last-label", "page-field-label", "action-choose-label",
-    "actions-label", "actions-region-label", "clear-selection-label", "page-size-label"];
-const LABEL_ATTRIBUTES = [...TABLE_LABELS, ...PAGINATION_LABELS, "pagination-aria-label"];
+const PAGINATION_LABELS = ["show-more-text", "first-label", "previous-label", "page-label", "next-label", "last-label", "page-field-label"];
+// The list's own words (js/page-row.js); the last five are read by nothing it draws now.
+const LIST_LABELS = ["selected-label", "actions-region-label", "page-size-label", "total-label", "pages-label",
+    "action-choose-label", "actions-label", "clear-selection-label"];
+const LABEL_ATTRIBUTES = [...TABLE_LABELS, ...PAGINATION_LABELS, ...LIST_LABELS, "pagination-aria-label"];
 
 // The parts of the list a host can switch off (VR5, owner: everything in
 // the list can be set or switched off from the backend or by a call). The
@@ -402,6 +397,8 @@ class SfDataView extends DataViewElement {
         this.instanceId = `sf-view-${++instanceNumber}`;
         this.query = {filters: {}, search: "", sort: [], page: 1, per_page: VIEW_DEFAULT_PAGE_SIZE};
         this.records = [];
+        // All the records under the filter are chosen, not the marked ones alone.
+        this._forAll = false;
         // The tree, when the host answers in levels (port 1.8.0): mode is
         // tree, flat or flattened as the last answer said, null before one.
         this.treeMode = null;
@@ -900,7 +897,6 @@ class SfDataView extends DataViewElement {
 
     set bulkActions(list) {
         this._bulkActions = Array.isArray(list) ? list.filter((item) => item && (item.id ?? item.value)) : [];
-        this._applyBulkActions();
         this._syncSelects();
         // None left (LV4-3): no boxes, no bar, and the marks go with them;
         // the marks would otherwise keep «Выбрано N» with nothing to do.
@@ -968,22 +964,6 @@ class SfDataView extends DataViewElement {
         this.bulkActions = list;
     }
 
-    _applyBulkActions() {
-        const pagination = this.pagination;
-        if (!pagination) return;
-        // Taken away (LV4-3): the actions the view wrote on its page row go
-        // too; the page's own markup stays the page's.
-        if (!this._bulkActions?.length) {
-            if (this._mirroredActions != null && pagination.getAttribute("actions") === this._mirroredActions) pagination.removeAttribute("actions");
-            this._mirroredActions = null;
-            return;
-        }
-        const clean = (text) => String(text ?? "").replace(/[|:]/gu, " ").trim();
-        const markup = this._bulkActions.map((item) => `${clean(item.id ?? item.value)}:${clean(item.label ?? item.text ?? item.id ?? item.value)}`).join("|");
-        if (pagination.getAttribute("actions") !== markup) pagination.setAttribute("actions", markup);
-        this._mirroredActions = markup;
-    }
-
     get selection() { return this._layoutTag() === "sf-view-table" ? (this.table?.selection ?? []) : this._layoutSelection(); }
 
     // The list and its page row when the author slots none: drawn in the light
@@ -1003,7 +983,7 @@ class SfDataView extends DataViewElement {
         const noPageRow = this.layoutKind === "board" || this.layoutKind === "calendar";
         const defaults = [
             ["content", "sf-view-table", {}],
-            ["pagination", "sf-pagination", {appearance: "field", top: "false", bottom: "false"}],
+            ["pagination", "sf-pagination", {appearance: "field"}],
         ];
         if (board) defaults[0][1] = LAYOUTS.get(this.layoutKind);
         for (const [slot, tag, attributes] of defaults) {
@@ -1163,9 +1143,9 @@ class SfDataView extends DataViewElement {
         const drawnKind = this.layoutKind;
         if (this.query && typeof this.query === "object" && this.query.view && typeof this.query.view === "object"
             && this.query.view.type !== drawnKind) this.query = {...this.query, view: {...this.query.view, type: drawnKind}};
-        if (fromTag !== toTag) this.pagination?.setState?.({selectedCount: this.markedIds.length});
+        if (fromTag !== toTag) this._countMarks(this.markedIds.length);
         // The list's bar follows the kind on screen at once (one bar).
-        if (fromTag !== toTag && (this._bulkBar || this._bulkBand)) this._renderBulkBand();
+        if (fromTag !== toTag && this._bulkBar) this._renderBulkBand();
         // refresh: false is for a caller that asks the host itself next.
         if (refresh && this.isConnected) this.refresh("layout-change");
         return {outcome: "applied", layout: this.layoutKind};
@@ -1271,7 +1251,7 @@ class SfDataView extends DataViewElement {
         // The list's bar follows the kind on screen: the table's and the
         // cards' marks, none under the board or the calendar (they draw their
         // own), so a switch never leaves two bars (owner, 2026-11-22).
-        if (this._bulkBar || this._bulkBand) this._renderBulkBand();
+        if (this._bulkBar) this._renderBulkBand();
         // What the person marked in this kind, on this page and others.
         const ids = [...new Set([...(this._ownHeld ?? []), ...this.markedIds].map(String))];
         const tag = this._layoutTag();
@@ -1284,12 +1264,12 @@ class SfDataView extends DataViewElement {
             this._ownHeld = null;
             if (held.length) this._noteMarks([], held);
             this._takeForAll(this._allMarkedOf?.[marksKind(tag)]);
-            this.pagination?.setState?.({selectedCount: this.markedIds.length});
-            if (this._bulkBar || this._bulkBand) this._renderBulkBand();
+            this._countMarks(this.markedIds.length);
+            if (this._bulkBar) this._renderBulkBand();
         }
         // Boxes taken away by the chrome: the marks stay kept, not shown (VL-71).
         if (!this.renders("select")) return;
-        const allMarked = Boolean(this.pagination?.actionForAll);
+        const allMarked = this._forAll;
         // One bar: the list's stands for the cards (owner, 2026-11-22), with
         // marks or without.
         if (tag === "sf-view-cards") this.cards?.setAttribute?.("bulk-bar", "false");
@@ -1355,7 +1335,7 @@ class SfDataView extends DataViewElement {
             this._holdMarks = Math.max(0, (this._holdMarks ?? 1) - 1);
             if (this._holdMarks) return;
             this._applyOwnMarks();
-            this.pagination?.setState?.({selectedCount: this._bulkIds().length});
+            this._countMarks(this._bulkIds().length);
             this._renderBulkBand();
         };
         const frame = globalThis.requestAnimationFrame ?? ((callback) => setTimeout(callback, 16));
@@ -1408,20 +1388,7 @@ class SfDataView extends DataViewElement {
             ?? slot.querySelector(tagSelector("sf-view-table"));
     }
 
-    // The band of bulk controls, kept in the light DOM so the Framework styles
-    // reach it, and assigned to the layout's own slot so the card contains it.
-    get bulkBand() {
-        if (this._bulkBand?.isConnected) return this._bulkBand;
-        const existing = this.querySelector(':scope > [slot="bulk"]');
-        this._bulkBand = existing ?? document.createElement("div");
-        this._bulkBand.setAttribute("slot", "bulk");
-        this._bulkBand.classList.add("sf-pagination-actions", "flex", "items-cross-center");
-        this._bulkBand.setAttribute("role", "region");
-        if (!this._bulkBand.isConnected) this.append(this._bulkBand);
-        return this._bulkBand;
-    }
-
-    // The show-all row, in the light DOM for the same reason the bulk band and the
+    // The show-all row, in the light DOM for the same reason the group bar and the
     // notice are: the Framework's stylesheets do not cross a shadow boundary, so a
     // control drawn inside the shadow comes out as a native grey button. A consumer
     // reported exactly that beside «5 of 61», and it is the same trap that had an
@@ -1581,8 +1548,8 @@ class SfDataView extends DataViewElement {
     // retires on 2027-01-01 (ui-source change journal
     // value-pagination-footer-parts-to-view). The state stays the page row's:
     // the view writes it there (setState) as it always did and reads it back
-    // here, so a page that set page-sizes, total-label or its own words on the
-    // page row keeps them, and the words are sf-pagination's (range,
+    // here; a page that set page-sizes or its own words on the page row keeps
+    // them (js/page-row.js), and the words are sf-pagination's (range,
     // range-many, page-size-text: one language file for the row).
 
     // The page row in the field appearance. A row the page gave without one is
@@ -1739,11 +1706,11 @@ class SfDataView extends DataViewElement {
         const hasPages = pagination.countKnown === false || Number(pagination.total) > 0;
         const button = part("size");
         sized(button);
-        write(button, "text", pagination.sfWord?.("page-size-text", {vars: {size: pageSize}}) ?? String(pageSize));
-        write(button, "aria-label", `${pagination.pageSizeLabel ?? ""} ${pageSize}`.trim());
+        write(button, "text", this._sizeWord("text", pageSize));
+        write(button, "aria-label", `${this._sizeWord("label")} ${pageSize}`.trim());
         // A host that names the footer's parts without page-size (VR5-6)
         // keeps the range and the pages, not the size choice.
-        if (button) button.hidden = pagination.showPageSize === false || !hasPages || !this.renders("page-size");
+        if (button) button.hidden = !rowFlag(pagination, "show-page-size", true) || !hasPages || !this.renders("page-size");
     }
 
     // A board and cards (view round 7, C388): no page row -- each lane and the
@@ -1772,7 +1739,6 @@ class SfDataView extends DataViewElement {
         const start = this.footerStart;
         start.hidden = false;
         const parts = this._footerParts ?? {};
-        const words = {component: "sf-pagination"};
         const text = this._shownRangeText();
         if (parts.range && parts.range.textContent !== text) parts.range.textContent = text;
         for (const name of ["count", "counting", "size"]) if (parts[name]) parts[name].hidden = true;
@@ -1781,8 +1747,8 @@ class SfDataView extends DataViewElement {
         // never a button without a name.
         const size = Number(this.query.per_page) || "";
         if (parts.size && !parts.size.getAttribute("text")) {
-            parts.size.setAttribute("text", pageWord(PAGINATION_RANGE_TEXT, "page-size-text", this, {...words, vars: {size}}));
-            parts.size.setAttribute("aria-label", `${pageWord(PAGINATION_RANGE_TEXT, "page-size-label", this, words)} ${size}`.trim());
+            parts.size.setAttribute("text", this._sizeWord("text", size));
+            parts.size.setAttribute("aria-label", `${this._sizeWord("label")} ${size}`.trim());
         }
         return true;
     }
@@ -1964,22 +1930,36 @@ class SfDataView extends DataViewElement {
     async _togglePageSizeMenu(button) {
         const pagination = this.pagination;
         if (!pagination || !this.footerStart) return;
-        const sizes = Array.isArray(pagination.pageSizes) ? pagination.pageSizes : [];
         const choice = await menuOpen({
             // sf-button's host is display: contents: the menu is placed against
             // the button it draws.
             anchor: button?.querySelector?.("button") ?? button,
             align: "end",
-            label: pagination.pageSizeLabel ?? "",
+            label: this._sizeWord("label"),
             size: this.controlSize ?? "",
-            entries: sizes.map((size) => ({
+            entries: this._pageSizes.map((size) => ({
                 id: String(size),
-                text: pagination.sfWord?.("page-size-text", {vars: {size}}) ?? String(size),
+                text: this._sizeWord("text", size),
                 kind: "radio",
                 checked: size === pagination.pageSize,
             })),
         });
         if (choice && this.isConnected) this._setPageSize(choice.id ?? choice.entry?.id);
+    }
+
+    // «По 20» and «На странице:», the page row's words.
+    _sizeWord(name, size) {
+        return (name === "label" && rowWord(this, "page-size-label"))
+            || pageWord(PAGINATION_RANGE_TEXT, `page-size-${name}`, this, {component: "sf-pagination", vars: {size}});
+    }
+
+    // The sizes offered: the page row's own page-sizes, else the view's, and
+    // every size the list was read by.
+    get _pageSizes() {
+        const own = sizesOf(this.pagination?.getAttribute?.("page-sizes"));
+        const sizes = own.length ? own : sizesOf(this.offeredPageSizes);
+        const more = [...(this._sizesRead ?? [])].filter((size) => !sizes.includes(size));
+        return more.length ? [...sizes, ...more].sort((a, b) => a - b) : sizes;
     }
 
     // Another page size reads the list from its first page; the person keeps
@@ -2045,7 +2025,6 @@ class SfDataView extends DataViewElement {
             }
             globalThis.SF?.Loader?.ensure?.([tag]);
             if (this.layoutKind === "cards") this._ownPageRow();
-            this._applyBulkActions();
             this._applyForAll();
             return;
         }
@@ -2057,7 +2036,6 @@ class SfDataView extends DataViewElement {
             this.append(table);
         }
         this._ownPageRow();
-        this._applyBulkActions();
         this._applyForAll();
     }
 
@@ -2066,8 +2044,6 @@ class SfDataView extends DataViewElement {
         const pagination = document.createElement("sf-pagination");
         pagination.slot = "pagination";
         pagination.setAttribute("appearance", "field");
-        pagination.setAttribute("top", "false");
-        pagination.setAttribute("bottom", "false");
         pagination.toggleAttribute("data-sf-view-made", true);
         this.append(pagination);
     }
@@ -2718,7 +2694,7 @@ class SfDataView extends DataViewElement {
         this._dropFirstPaint();
         this._scheduleShape();
         // The bar for marked rows is made with the list (V10-1, _renderBulkBar).
-        if (!this._bulkBar && bulkBarAvailable()) this._renderBulkBand();
+        if (!this._bulkBar) this._renderBulkBand();
     }
 
     // The skeleton goes when the layout can draw: a board's code comes by the
@@ -2993,10 +2969,7 @@ class SfDataView extends DataViewElement {
         if (this._bulkActions?.length) return true;
         let pagination = null;
         try { pagination = this.pagination; } catch { pagination = null; }
-        pagination ??= this.querySelector?.(":scope > sf-pagination") ?? null;
-        const actions = pagination?.actions;
-        if (Array.isArray(actions) && actions.length) return true;
-        return String(pagination?.getAttribute?.("actions") ?? "").trim() !== "";
+        return rowActions(pagination ?? this.querySelector?.(":scope > sf-pagination")).length > 0;
     }
 
     // Whether the rows, cards and events carry boxes (view round 12, VHF-11,
@@ -3105,9 +3078,8 @@ class SfDataView extends DataViewElement {
         if (name === "preferences-key") this._applyPreferences();
         if (name === "chrome") this._lightDefaults();
         if (name === "bulk-actions") this._readBulkActionsAttribute();
-        // The sizes the view wrote on its page row follow its own attribute
-        // (written again by _renderProjection below); a row's own stay.
-        if (name === "page-sizes" && this.pagination?.hasAttribute?.("data-sf-view-page-sizes")) this.pagination.removeAttribute("page-sizes");
+        // The sizes offered are the attribute's again, with the one in force.
+        if (name === "page-sizes") this._sizesRead = null;
         // A layout written after the view drew (switchLayout, or a page):
         // the content element becomes the layout's own.
         if (name === "layout") {
@@ -3128,7 +3100,7 @@ class SfDataView extends DataViewElement {
             if (!this._marksHidden) return;
             this._marksHidden = false;
             this._applyOwnMarks();
-            this.pagination?.setState?.({selectedCount: this._bulkIds().length});
+            this._countMarks(this._bulkIds().length);
             this._renderBulkBand();
             return;
         }
@@ -3140,7 +3112,7 @@ class SfDataView extends DataViewElement {
         this._holdMarks = (this._holdMarks ?? 0) + 1;
         table?.clearSelection?.();
         if (this.layoutKind === "cards") this.cards?.clearSelection?.();
-        this.pagination?.setState?.({selectedCount: 0});
+        this._countMarks(0);
         this._renderBulkBand();
         const release = () => { this._holdMarks = Math.max(0, (this._holdMarks ?? 1) - 1); };
         const frame = globalThis.requestAnimationFrame ?? ((callback) => setTimeout(callback, 16));
@@ -3363,29 +3335,51 @@ class SfDataView extends DataViewElement {
         return String(this.query?.search ?? "") !== "" && !portAtLeast(this.hostPort?.version, "1.20.0");
     }
 
-    // «Для всех (N)»: the page row offers the filter-wide action when the host
-    // can act on all (bulk-under-filter), on the view's own page row and on a
-    // page's that does not say otherwise (stand 24 P2: the box never showed,
-    // since nothing set show-action-for-all). A page that writes the
-    // attribute decides; what the view wrote it takes back when the host
-    // stops offering it.
+    // «Выбрать все N» is offered when the host can act on all (bulk-under-filter);
+    // a page that writes show-action-for-all on its page row decides (stand 24 P2).
     // Under a search only a host that reads the search is asked (searchHidesForAll).
+    get _offersForAll() {
+        return !this.searchHidesForAll && rowFlag(this.pagination, "show-action-for-all", this.hostOffers("bulk-under-filter"));
+    }
+
     _applyForAll() {
-        const pagination = this.pagination;
-        if (!pagination?.setAttribute) return;
-        const hidden = this.searchHidesForAll;
-        if (hidden && pagination.actionForAll) pagination.setState?.({actionForAll: false});
-        const mine = pagination.getAttribute("data-sf-view-for-all") !== null;
-        if (!mine && pagination.getAttribute("show-action-for-all") !== null) return;
-        if (!hidden && this.hostOffers("bulk-under-filter")) {
-            if (!mine) {
-                pagination.setAttribute("show-action-for-all", "true");
-                pagination.setAttribute("data-sf-view-for-all", "");
-            }
-        } else if (mine) {
-            pagination.removeAttribute?.("show-action-for-all");
-            pagination.removeAttribute?.("data-sf-view-for-all");
-        }
+        if (this.searchHidesForAll) this._forAll = false;
+        const offers = this._offersForAll;
+        if (offers && !this._offeredForAll) queueMicrotask(() => this._askCountForAll());
+        this._offeredForAll = offers;
+    }
+
+    // All the records under the filter, or the marked ones again. The action is
+    // applied against a confirmed number, so it is asked for here where the list
+    // has none: the person sees what the action touches before pressing it.
+    _setForAll(on) {
+        const next = Boolean(on);
+        if (next === this._forAll || (next && !this.pagination)) return;
+        this._forAll = next;
+        // «All» chosen now is of the query as it is now.
+        if (next) this._allOf = null;
+        this._keepChoice();
+        this._renderBulkBand();
+        if (next) this.pagination?.requestCount?.("action-for-all");
+    }
+
+    // How many rows are marked. «All» lasts while the marks do (C295, BA-3): another
+    // number takes it back, so an action after it no longer goes to all N.
+    _countMarks(count) {
+        const row = this.pagination;
+        const before = this._marksCounted?.row === row ? this._marksCounted.count : count;
+        const first = this._marksCounted?.row !== row;
+        this._marksCounted = {row, count};
+        if (before !== count) this._setForAll(false);
+        if (first || before !== count) queueMicrotask(() => this._askCountForAll());
+    }
+
+    // The bar offers «Выбрать все N» once the whole page is marked: a list
+    // without its number asks for it then.
+    _askCountForAll() {
+        const row = this.pagination;
+        const count = this._marksCounted?.count ?? 0;
+        if (row?.isConnected && this._offersForAll && count > 0 && count >= pageCount(row)) row.requestCount?.("action-for-all");
     }
 
     // `message` is for the live region only: it is announced, never laid out.
@@ -4779,148 +4773,44 @@ class SfDataView extends DataViewElement {
     // Ids of their own for the controls of the head's windows and the bulk row (control-id.js).
     _nameControls(root, key) { nameControls(root, this.instanceId, key); }
 
-    // What the band shows and what it does. The words and the action list stay
-    // the host's, set on the pagination as they always were; the band only reads
-    // them, so a host configures one element and sees the band in the card.
+    // The list's bar over the marks of the kind on screen.
     _renderBulkBand() {
         this._keepChoice();
-        const pagination = this.pagination;
-        const table = this.table;
         // The board and the calendar draw their own bar; the list's bar
         // stands for the table and the cards (one bar, owner 2026-11-22).
         const kind = this._layoutTag();
-        const selected = kind === "sf-view-table" || kind === "sf-view-cards" ? this._bulkIds() : [];
-        const actions = pagination?.actions ?? [];
-        if (bulkBarAvailable()) return this._renderBulkBar({pagination, selected, actions});
-        if (!pagination || !selected.length || !actions.length) {
-            if (this._bulkBand?.isConnected) this._bulkBand.remove();
-            this._bulkBand = null;
-            return this;
-        }
-        const band = this.bulkBand;
-        band.setAttribute("aria-label", pagination.actionsRegionLabel ?? "");
-        const action = pagination.action ?? "";
-        const total = pagination.countKnown === false ? null : pagination.total;
-        const forAllLabel = total == null
-            ? pagination.actionForAllLabel
-            : `${pagination.actionForAllLabel} (${this._shownTotal(total)})`;
-        const chosen = (node, name, value) => {
-            if (value == null || value === false) node.removeAttribute(name);
-            else node.setAttribute(name, value === true ? "" : String(value));
-        };
-        const parts = {};
-        if (!band.childElementCount) {
-            band.innerHTML = `
-                <span class="sf-pagination-actions-count" data-sf-bulk="count"></span>
-                <span class="sf-pagination-actions-separator" aria-hidden="true"></span>
-                <sf-dropdown data-sf-bulk="actions" appearance="bordered" search="false" mode="select"></sf-dropdown>
-                <sf-button data-sf-bulk="apply" data-sf-bulk-danger="false" appearance="outline" scheme="on-surface"></sf-button>
-                <span class="sf-pagination-actions-separator" aria-hidden="true" data-sf-bulk="for-all-separator"></span>
-                <sf-checkbox data-sf-bulk="for-all"></sf-checkbox>
-                <sf-button-icon data-sf-bulk="clear" class="sf-pagination-actions-clear" appearance="ghost" scheme="on-surface" icon="close"></sf-button-icon>`;
-            this._nameControls(band, "bulk");
-            // One listener on the band: Apply is drawn anew when its look
-            // changes, and a press must reach the view once.
-            band.addEventListener("click", (event) => {
-                const apply = event.target instanceof Element ? event.target.closest('[data-sf-bulk="apply"]') : null;
-                if (apply && !apply.disabled && !apply.hasAttribute("disabled")) this.applyBulkAction();
-            });
-            band.querySelector('[data-sf-bulk="actions"]')
-                .addEventListener("change", (event) => pagination.setAction?.(event.detail?.value ?? ""));
-            band.querySelector('[data-sf-bulk="for-all"]')
-                .addEventListener("change", (event) => pagination.setActionForAll?.(Boolean(event.target?.checked)));
-            band.querySelector('[data-sf-bulk="clear"]')
-                .addEventListener("click", () => this._clearMarks());
-        }
-        for (const node of band.querySelectorAll("[data-sf-bulk]")) {
-            parts[node.dataset.sfBulk] = node;
-            if (node.localName.startsWith("sf-")) chosen(node, "size", this.controlSize);
-        }
-        parts.count.textContent = `${pagination.selectedLabel} ${selected.length}`;
-        chosen(parts.actions, "value", action);
-        chosen(parts.actions, "placeholder", pagination.actionChooseLabel);
-        chosen(parts.actions, "aria-label", pagination.actionsLabel);
-        parts.actions.options = [
-            {type: "text", size: this.controlSize ?? undefined, label: pagination.actionChooseLabel, value: "", selected: !action},
-            ...orderActions(actions).map((item) => ({
-                type: "text", size: this.controlSize ?? undefined, label: item.text, value: item.value,
-                selected: item.value === action, disabled: Boolean(item.disabled),
-            })),
-        ];
-        // C116: Apply is a regular button in a band of controls (outline
-        // on-surface), never the filled main one; over an action that
-        // deletes it is the outlined danger (status danger: error is the
-        // control's former word, kept by sf-button until 2027-01-01), and
-        // that action is listed last.
-        // A Smart button draws its look once, as class markup over a native
-        // button: a look that changes is a new button in the same place.
-        const danger = isDestructiveAction(actions.find((item) => item.value === action));
-        if ((parts.apply.dataset.sfBulkDanger === "true") !== danger) {
-            const apply = document.createElement("sf-button");
-            apply.dataset.sfBulk = "apply";
-            apply.dataset.sfBulkDanger = String(danger);
-            apply.setAttribute("appearance", "outline");
-            apply.setAttribute("scheme", "on-surface");
-            if (danger) apply.setAttribute("status", "danger");
-            chosen(apply, "size", this.controlSize);
-            parts.apply.replaceWith(apply);
-            parts.apply = band.querySelector('[data-sf-bulk="apply"]') ?? apply;
-        }
-        chosen(parts.apply, "text", pagination.actionApplyText);
-        chosen(parts.apply, "disabled", !action);
-        chosen(parts["for-all"], "label", forAllLabel);
-        chosen(parts["for-all"], "checked", Boolean(pagination.actionForAll));
-        const offered = pagination.showActionForAll && !this.searchHidesForAll;
-        parts["for-all"].hidden = !offered;
-        // Its separator goes with it, or the band ends on a rule before the
-        // close button.
-        parts["for-all-separator"].hidden = !offered;
-        chosen(parts.clear, "title", pagination.clearSelectionLabel);
-        chosen(parts.clear, "aria-label", pagination.clearSelectionLabel);
-
-        return this;
+        return this._renderBulkBar(kind === "sf-view-table" || kind === "sf-view-cards" ? this._bulkIds() : []);
     }
 
     // Row selection through the group actions bar (Larena L-2, C295): while
-    // rows are marked, sf-bulk-actions stands in the band's place (slot bulk,
+    // rows are marked, sf-bulk-actions stands in the slot bulk (
     // the last strip of the card, sticking to the bottom of the window) with
     // «Выбрано N», the actions as buttons (up to three, the rest and a deleting
     // one in «⋯»), «Выбрать все N» where the host acts under the filter, and
     // the cross. The words and the actions stay the host's, set on the page
-    // row as before (actions, selected-label, actions-region-label) or given
-    // as bulkActions; the page row keeps the for-all state. The bar's events
-    // go the band's ways: an action on the marked rows is bulk.apply_selected,
+    // row (actions, selected-label, actions-region-label) or given as
+    // bulkActions; the view keeps the for-all state. An action on the marked rows is bulk.apply_selected,
     // on all under the filter bulk.apply_under_filter; the cross and Escape
     // drop the selection. The host's answer is the bar's result line: done,
     // or «Готово 0 из 3 · 3 не удалось» with «Подробнее» and «Повторить для 3»
     // while the refused rows stay marked.
-    _bulkBarActions(pagination, actions) {
-        const own = new Map((this._bulkActions ?? []).map((item) => [String(item.id ?? item.value), item]));
-        const list = actions.length
-            ? (Array.isArray(pagination?.bulkActions) ? pagination.bulkActions : actions.map((item) => ({
-                id: item.value, text: item.text, disabled: Boolean(item.disabled),
-                status: isDestructiveAction(item) ? "danger" : "", confirm: false,
-            })))
-            : [...own.values()].map((item) => ({
-                id: String(item.id ?? item.value), text: String(item.label ?? item.text ?? item.id ?? item.value),
-                status: isDestructiveAction(item) ? "danger" : "", confirm: false,
-            }));
-        // The page row's markup has no icons: a host's bulkActions may, and
-        // its words for what was done («Отмечено оплаченными», C441: the
-        // row's notice says them with the count; without them «Готово: N»).
-        return list.map((item) => {
-            const given = own.get(String(item.id));
-            const done = given?.doneText ?? given?.done_text;
-            return {...item, ...(given?.icon ? {icon: given.icon} : {}), ...(typeof done === "string" && done ? {doneText: done} : {})};
+    _bulkBarActions() {
+        const own = this._bulkActions?.length ? this._bulkActions : null;
+        return (own ?? rowActions(this.pagination)).map((item) => {
+            const id = String(item.id ?? item.value);
+            const done = item.doneText ?? item.done_text;
+            return {
+                id, text: String(item.label ?? item.text ?? id), disabled: !own && item.disabled,
+                status: isDestructiveAction(own ? {id} : item) ? "danger" : "", confirm: false,
+                ...(item.icon ? {icon: item.icon} : {}), ...(typeof done === "string" && done ? {doneText: done} : {}),
+            };
         });
     }
 
-    _renderBulkBar({pagination, selected, actions}) {
-        const list = this._bulkBarActions(pagination, actions);
+    _renderBulkBar(selected) {
+        const pagination = this.pagination;
+        const list = this._bulkBarActions();
         let bar = this._bulkBar?.isConnected ? this._bulkBar : null;
-        // The band of before goes, whichever drew it.
-        if (this._bulkBand?.isConnected && this._bulkBand !== bar) this._bulkBand.remove();
-        this._bulkBand = null;
         // The bar is made as soon as the view has actions for it, not at the
         // first marked row (view round 10, V10-1): its words are a language
         // part the page fetches when the bar first looks one up, and a bar made
@@ -4956,7 +4846,7 @@ class SfDataView extends DataViewElement {
         }
         this._placeBulkBar(bar);
         this._bulkBar = bar;
-        const forAll = Boolean(pagination?.showActionForAll) && !this.searchHidesForAll && pagination?.countKnown !== false && Number(pagination?.total) > 0;
+        const forAll = this._offersForAll && pagination?.countKnown !== false && Number(pagination?.total) > 0;
         // The bar at the list head controls' size (view round 15, DEV): the
         // head draws its buttons at the list's size, else 1/2 (js/head.js
         // ListHead.size), and the bar is the same size, so where the head's
@@ -4964,15 +4854,15 @@ class SfDataView extends DataViewElement {
         // with 40 px buttons under a 32 px head. The bar's own layout is
         // SIMAI Framework's.
         chosen("size", this.controlSize || "1/2");
-        chosen("label", pagination?.actionsRegionLabel);
+        chosen("label", rowWord(this, "actions-region-label"));
         // The host's word for the count (selected-label) says how many rows are
         // marked, by the count the bar has. All under the filter is another
         // thing, said in the bar's own words, «Выбраны все 22» (C441): the
         // host's stood over them with the number of the page's rows.
-        const all = forAll && Boolean(pagination?.actionForAll);
-        const counted = selected.length && !all && pagination?.bulkCountText;
-        chosen("count-text", counted ? `${pagination.selectedLabel} ${selected.length}` : "");
-        chosen("page-count", pagination?.bulkPageCount ?? this.records.length);
+        const all = forAll && this._forAll;
+        const counted = selected.length && !all && rowWord(this, "selected-label");
+        chosen("count-text", counted ? `${counted} ${selected.length}` : "");
+        chosen("page-count", pageCount(pagination) ?? this.records.length);
         chosen("total", forAll ? pagination.total : null);
         chosen("all-selected", all);
         chosen("count", String(selected.length));
@@ -5020,7 +4910,7 @@ class SfDataView extends DataViewElement {
     }
 
     _setBulkForAll(on) {
-        this.pagination?.setActionForAll?.(on);
+        this._setForAll(on);
         this._keepChoice();
         // «Выбрать все N» on the list's bar marks every card too (LV2-7).
         if (this._layoutTag() === "sf-view-cards") this.cards?.selectAll?.(Boolean(on));
@@ -5108,26 +4998,12 @@ class SfDataView extends DataViewElement {
         return value === undefined || value === null || typeof value === "object" ? undefined : String(value);
     }
 
-    // Apply is the band's only write, and it goes the same way it went from the
-    // page row: under the filter when For-all is ticked, over the marked rows
-    // otherwise.
-    applyBulkAction() {
-        const pagination = this.pagination;
-        const action = pagination?.action;
-        if (!action) return undefined;
-        if (pagination.actionForAll) return this._applyToAll(action);
-        return this._action(
-            {action_id: action, record_ids: this._bulkIds()},
-            {selectedBulk: true},
-        );
-    }
-
     // Nothing is marked in any kind, on any page, and not all under the filter: for
     // the page that holds the list. A question still open over a choice asks in vain.
     clearSelection() {
         this._allOf = null;
         this._allMarkedOf = null;
-        if (this.pagination?.actionForAll) this.pagination.setState?.({actionForAll: false});
+        this._forAll = false;
         // The kinds not on screen as well: each part holds its own marks.
         for (const part of [...this._tablesAside(), ...this._otherParts()]) part.clearSelection?.();
         this._marksOf = null;
@@ -5145,7 +5021,7 @@ class SfDataView extends DataViewElement {
             cards?.removeAttribute?.("all-selected");
             cards?.clearSelection?.();
         }
-        this.pagination?.setState?.({selectedCount: 0});
+        this._countMarks(0);
         return this._renderBulkBand();
     }
 
@@ -5170,12 +5046,11 @@ class SfDataView extends DataViewElement {
     // The number is the one all were chosen with: another one is not agreed to
     // before it is said (applyUnderFilter), or asked for by the person (count).
     _keepChoice(counted = false) {
-        const pagination = this.pagination;
         const key = this._markKey();
         const other = this._choiceKey !== undefined && this._choiceKey !== key;
         this._choiceKey = key;
         if (other) this._endChoice();
-        if (!pagination?.actionForAll) {
+        if (!this._forAll) {
             // Kept for a question still open over it (_onBulkBarAction).
             this._allLeft = this._allOf ?? this._allLeft;
             return this._allOf = null;
@@ -5211,11 +5086,10 @@ class SfDataView extends DataViewElement {
         // own while another kind is on screen, and the view may have none of them.
         for (const kind of this._otherParts()) if (kind.selected?.length) kind.clearSelection?.();
         for (const table of this._tablesAside()) if (table.getSelectedRecordIds?.().length) table.clearSelection?.();
-        const pagination = this.pagination;
-        if (!pagination?.actionForAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
+        if (!this._forAll && !this._marksOf && !this.table?.getSelectedRecordIds?.()?.length) return;
         this._marksOf = null;
         this._allMarkedOf = null;
-        if (pagination?.actionForAll) pagination.setState?.({actionForAll: false});
+        this._forAll = false;
         this._clearMarks();
     }
 
@@ -5224,7 +5098,7 @@ class SfDataView extends DataViewElement {
         this._allLeft = this._allOf ?? this._allLeft;
         const all = of?.key === this._markKey();
         this._allOf = all ? of : null;
-        if (Boolean(this.pagination?.actionForAll) !== all) this.pagination?.setState?.({actionForAll: all});
+        this._forAll = all && Boolean(this.pagination);
     }
 
     // The action over the choice: its own query and number, whatever is on screen.
@@ -5309,8 +5183,8 @@ class SfDataView extends DataViewElement {
             this.cards.selected = this.markedIds.map(String);
             this._cardsSelection = this.cards.selected;
         }
-        this.pagination?.setState?.({selectedCount: this.markedIds.length});
-        if (this._bulkBar || this._bulkBand) this._renderBulkBand();
+        this._countMarks(this.markedIds.length);
+        if (this._bulkBar) this._renderBulkBand();
     }
 
     // The marked records no page of the list holds any more, whoever took them out.
@@ -5877,12 +5751,6 @@ class SfDataView extends DataViewElement {
         this._watchPagination();
         this._queueFooter();
         this.pagination?.setState?.({showMoreBusy: false});
-        // The page row no longer carries the band: the card does, so the strip
-        // can hold the bottom of the window without the row coming along. The
-        // attribute is written rather than put through setState, which clears a
-        // false value by removing the attribute — and a removed `bottom` means
-        // the default, which is to draw the band.
-        this.pagination?.setAttribute?.("bottom", "false");
         if (this.controlSize) this.pagination?.setAttribute?.("size", this.controlSize);
         else this.pagination?.removeAttribute?.("size");
         this._forwardLabels();
@@ -6090,7 +5958,7 @@ class SfDataView extends DataViewElement {
                 // Appending leaves the rows already on screen untouched, so a
                 // row that was checked stays checked: the checkbox state lives
                 // on the row itself.
-                if (this.pagination?.actionForAll) this._seatRows(() => table.addRows?.(this.appended));
+                if (this._forAll) this._seatRows(() => table.addRows?.(this.appended));
                 else table.addRows?.(this.appended);
             } else {
                 // The count under the filter (VR2-8): the grid's aria-rowcount is
@@ -6137,25 +6005,10 @@ class SfDataView extends DataViewElement {
             : {};
         // The page size in force is one of the sizes offered: 25 by default
         // against the pager's 10/20/30/40 showed a size the select could not
-        // name (docs trial 4). An author's own page-sizes is kept, the size added.
-        // The page sizes the view offers (C388, view round 5 LV-12): 10, 20, 50
-        // and 100, written on a page row the page gave none; an author's own
-        // page-sizes is kept.
-        // C97-2 (view round 26): the view's own page-sizes, for a host that
-        // places a bare view, is written on its page row the same way; a
-        // size list the page row was given itself still wins.
-        const offered = this.offeredPageSizes;
-        if (pagination?.setAttribute && !pagination.hasAttribute?.("page-sizes")) {
-            pagination.setAttribute("page-sizes", offered);
-            pagination.setAttribute("data-sf-view-page-sizes", "");
-        }
-        const sizes = String(pagination?.getAttribute?.("page-sizes") ?? offered).split(/[\s,]+/u).map(Number).filter((size) => Number.isInteger(size) && size > 0);
+        // name (docs trial 4). Only a size in force: the view's own default before
+        // the page's printed page-size is read is not one (LV-12).
         const perPage = Number(this.query.per_page);
-        // Only a size in force: the view's own default before the page's printed
-        // page-size is read is not one (it put 25 among 10/20/50/100, LV-12).
-        if (pagination && Number.isInteger(perPage) && perPage > 0 && !sizes.includes(perPage) && (this._pageSizeDeclared || this._answered)) {
-            pagination.setAttribute("page-sizes", [...sizes, perPage].sort((a, b) => a - b).join(","));
-        }
+        if (Number.isInteger(perPage) && perPage > 0 && (this._pageSizeDeclared || this._answered)) (this._sizesRead ??= new Set()).add(perPage);
         pagination?.setState?.({
             current: this.query.page,
             pageSize: this.query.per_page,
@@ -7254,7 +7107,7 @@ class SfDataView extends DataViewElement {
         const total = answer?.data?.total;
         if (answer?.answer !== "applied" || !Number.isSafeInteger(total) || total < 0) {
             this.pagination?.setState?.({counting: false});
-            if (reason === "action-for-all") this.pagination?.setState?.({actionForAll: false});
+            if (reason === "action-for-all") this._forAll = false;
             return answer;
         }
         // The query may have moved on while the host was counting; a number
@@ -7515,13 +7368,7 @@ class SfDataView extends DataViewElement {
             return this.changeQuery({sort}, "sort");
         }
         if (event.type === "sf-pagination-change") return this.changeQuery({page: event.detail?.current}, "page-change");
-        if (event.type === "sf-pagination-size-change") {
-            const size = event.detail?.["page-size"];
-            this._notePlace({per_page: size});
-            if (Number.isInteger(size)) this._keepPreference({pageSize: size});
-            // Another page size reads the list from its first page.
-            return this.changeQuery({per_page: size, page: 1}, "page-size-change");
-        }
+        if (event.type === "sf-pagination-size-change") return this._setPageSize(event.detail?.["page-size"]);
         if (event.type === "sf-pagination-load-more") return this.changeQuery({page: this.query.page + 1}, "show-more");
         if (event.type === "sf-pagination-count") return this.count(event.detail?.reason ?? "total");
         if (event.type === "sf-view-table-column-settings-reset") {
@@ -7532,15 +7379,7 @@ class SfDataView extends DataViewElement {
         // The panel's cross says the selection is over. The rows hold it, so
         // the view passes the word on rather than tracking a copy of its own.
         if (event.type === "sf-pagination-selection-clear") return this._clearMarks();
-        if (event.type === "sf-pagination-action-change" || event.type === "sf-pagination-action-for-all-change") {
-            // The chooser and For-all live in the band now; the pagination still
-            // holds their state, so the band is redrawn when it changes.
-            // «All» chosen now is of the query as it is now.
-            if (event.detail?.["action-for-all"]) this._allOf = null;
-            this._keepChoice();
-            this._renderBulkBand();
-            return undefined;
-        }
+        if (event.type === "sf-pagination-action-for-all-change") return this._setForAll(event.detail?.["action-for-all"]);
         if (event.type === "sf-view-table-refresh") return this.refresh("retry");
         if (event.type === "sf-view-table-reference-open") return this._openReference(event);
         if (event.type === "sf-view-table-expand") {
@@ -7582,12 +7421,12 @@ class SfDataView extends DataViewElement {
             // A row taken off ends «all», whatever the number of marks: the rows of a
             // later page were drawn marked with their marks held, so taking all of
             // them off left the number as it was, and all went to the action.
-            if (this.pagination?.actionForAll) {
+            if (this._forAll) {
                 const on = new Set(marked.map(String));
-                if (rows.some((id) => !on.has(String(id)))) this.pagination.setActionForAll?.(false);
+                if (rows.some((id) => !on.has(String(id)))) this._setForAll(false);
             }
             this._noteMarks(rows, marked);
-            this.pagination?.setState?.({selectedCount: this._bulkIds().length});
+            this._countMarks(this._bulkIds().length);
             this._renderBulkBand();
             return;
         }

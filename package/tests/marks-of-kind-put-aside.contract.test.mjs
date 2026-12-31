@@ -232,7 +232,7 @@ for (const off of [false, true]) test(`the page's own table with «for all», ba
   one.host.switchLayout('table');
   if (off) one.table.applyRowSelection('1', false);
   await one.turn('table');
-  assert.equal(one.pagination.actionForAll, !off);
+  assert.equal(one.host._forAll, !off);
   await one.press(off ? 'selection' : 'all');
   assert.deepEqual(sent(one), [off ? ['bulk.apply_selected', Array.from({length: 19}, (_, at) => String(at + 2)).sort()] : ['bulk.apply_under_filter', 60]]);
 });

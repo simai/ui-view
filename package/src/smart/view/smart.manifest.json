@@ -362,17 +362,17 @@
       "selected-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as selected-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "The list's own word before the number of marked rows in the group actions bar; absent, the bar's own words apply."
       },
       "total-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as total-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "pages-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as pages-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "first-label": {
         "type": "string",
@@ -407,27 +407,27 @@
       "action-choose-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as action-choose-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "actions-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as actions-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "actions-region-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as actions-region-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "The name of the group actions bar; absent, the bar's own word for the page language applies."
       },
       "clear-selection-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as clear-selection-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "page-size-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as page-size-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "The name of the page size button and of its menu; absent, the page row's word for the page language applies."
       },
       "pagination-aria-label": {
         "type": "string",
@@ -2600,7 +2600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "af37502715fd5238c7ffc928a4fece85daef8ff64458ec8a53a063ebf0714fe2"
+        "sha256": "9c5bc8b699e1257c89c573a32709c18b9372f974c6cf095a8e1b3d9dde671c11"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2624,7 +2624,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "277e34a154fd8d1f437f066e3cd22ad867f7f9c7b5e957f7e0ae0f25e535e614"
+        "sha256": "d2e450b23daa6dd36fe6d6a1acd96b1e1dac838b678dfca1eb4eb8592f88cfdc"
       }
     ],
     "generated_runtime": []

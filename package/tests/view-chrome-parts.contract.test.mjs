@@ -93,7 +93,7 @@ test('the head hides each part and an emptied row, and «Фильтр» without 
   assert.match(head, /for \(const node of root\.querySelectorAll\("\.sf-view-head-look"\)\) set\(node, "hidden", lookShown \? null : ""\);/u);
   assert.match(head, /set\(row, "hidden", filled \? null : ""\);/u);
   assert.match(css, /\.sf-view-head-row\[hidden\],[\s\S]*?\{ display: none; \}/u);
-  assert.match(view, /button\.hidden = pagination\.showPageSize === false \|\| !hasPages \|\| !this\.renders\("page-size"\);/u);
+  assert.match(view, /button\.hidden = !rowFlag\(pagination, "show-page-size", true\) \|\| !hasPages \|\| !this\.renders\("page-size"\);/u);
 });
 
 test('head.look draws only the rows it names', () => {

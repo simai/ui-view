@@ -121,8 +121,8 @@ export function onCardsEvent(view, event) {
             ...(view.records ?? []).map((record) => [String(record.id), record.id])]);
         view._marks = null;
         view._noteMarks?.([], view._cardsSelection.map((id) => (known.has(id) ? known.get(id) : id)));
-        if (typeof detail.all === "boolean" && Boolean(view.pagination?.actionForAll) !== detail.all) view.pagination?.setActionForAll?.(detail.all);
-        view.pagination?.setState?.({selectedCount: view._cardsSelection.length});
+        if (typeof detail.all === "boolean") view._setForAll?.(detail.all);
+        view._countMarks?.(view._cardsSelection.length);
         view._renderBulkBand?.();
         return undefined;
     }

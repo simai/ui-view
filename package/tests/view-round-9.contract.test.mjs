@@ -12,9 +12,7 @@ const view = read('src/smart/view/index.js');
 const body = (name) => view.split(`\n    ${name}(`)[1].split('\n    }\n')[0];
 
 test('L-2: where the pair carries the bar, the marked rows\' band is sf-bulk-actions', () => {
-  assert.match(view, /function bulkBarAvailable\(\) \{\s*return Boolean\(globalThis\.customElements\?\.get\?\.\("sf-bulk-actions"\) \|\| globalThis\.SF\?\.RuleLoader\?\.\["cl-bulk-actions"\]\);/u);
-  assert.match(body('_renderBulkBand'), /if \(bulkBarAvailable\(\)\) return this\._renderBulkBar\(\{pagination, selected, actions\}\);/u,
-    'the bar first; the band of before only over a pair without it');
+  assert.match(body('_renderBulkBand'), /return this\._renderBulkBar\(/u);
   const bar = body('_renderBulkBar');
   assert.match(bar, /document\.createElement\("sf-bulk-actions"\)/u);
   // View round 23 (V3, C441 + C453): the bar is placed by _placeBulkBar -- a
@@ -27,8 +25,6 @@ test('L-2: where the pair carries the bar, the marked rows\' band is sf-bulk-act
   assert.match(place, /setAttribute\("slot", "bulk"\)/u);
   for (const name of ['size', 'label', 'count-text', 'page-count', 'total', 'all-selected', 'count']) assert.match(bar, new RegExp(`chosen\\("${name}", `, 'u'), name);
   assert.match(bar, /bar\.actions = list;/u);
-  // The band of before goes when the bar comes, and the bar goes with the actions.
-  assert.match(bar, /this\._bulkBand\.remove\(\)/u);
 });
 
 test('L-2: the bar\'s events go the band\'s ways', () => {
@@ -41,7 +37,7 @@ test('L-2: the bar\'s events go the band\'s ways', () => {
   assert.match(action, /const total = !of \? this\.total : [\s\S]*this\.applyUnderFilter\(String\(id\), total, of\)/u, 'all under the filter: bulk.apply_under_filter over the confirmed total');
   assert.match(action, /this\._action\(\{action_id: String\(id\), record_ids: ids\}, \{selectedBulk: true\}\)/u, 'the marked rows: bulk.apply_selected');
   assert.match(action, /this\._bulkResult\(answer, \{ids, scope, id: String\(id\), total\}\)/u);
-  assert.match(body('_setBulkForAll'), /this\.pagination\?\.setActionForAll\?\.\(on\)/u, 'the page row keeps the for-all state');
+  assert.match(body('_setBulkForAll'), /this\._setForAll\(on\)/u, 'the view keeps the for-all state');
 });
 
 test('L-2: the host\'s answer is the bar\'s result line', () => {
@@ -61,9 +57,9 @@ test('L-2: the host\'s answer is the bar\'s result line', () => {
 
 test('L-2: the bar\'s actions keep the band\'s rules and take the view\'s icons', () => {
   const actions = body('_bulkBarActions');
-  assert.match(actions, /pagination\.bulkActions/u, 'the page row\'s actions in the bar\'s shape (confirm false, danger by the one rule)');
-  assert.match(actions, /status: isDestructiveAction\(item\) \? "danger" : "", confirm: false/u);
-  assert.match(actions, /given\?\.icon \? \{icon: given\.icon\}/u);
+  assert.match(actions, /rowActions\(this\.pagination\)/u, 'the page row\'s actions in the bar\'s shape (confirm false, danger by the one rule)');
+  assert.match(actions, /status: isDestructiveAction\(own \? \{id\} : item\) \? "danger" : "", confirm: false/u);
+  assert.match(actions, /item\.icon \? \{icon: item\.icon\}/u);
   assert.match(actions, /doneText/u, 'the host\'s words for what was done (C441)');
 });
 

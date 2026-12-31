@@ -24,7 +24,6 @@ async function found(version, {own = false} = {}) {
   }};
   one.host.setHostPort(searched);
   if (own) {
-    one.pagination.removeAttribute('data-sf-view-for-all');
     one.pagination.setAttribute('show-action-for-all', 'true');
   }
   await settle();
@@ -59,7 +58,7 @@ for (const own of [false, true]) {
       one.host._setBulkForAll(true);
       await one.search('coffee');
       assert.equal(offered(one), null, version);
-      assert.equal(one.pagination.getAttribute('show-action-for-all'), own ? 'true' : null, version);
+      assert.equal(one.host._offersForAll, false, version);
       const said = [];
       one.host.notify = (text) => { if (text) said.push(text); };
       for (const press of [() => one.press('all'), () => one.pagination.sfEmit('apply', {scope: 'filter', action: 'archive', total: 3})]) await press();

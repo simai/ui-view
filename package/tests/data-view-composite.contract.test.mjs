@@ -7,6 +7,8 @@ import vm from 'node:vm';
 import * as treeModel from '../src/smart/view/js/tree.js';
 // The cards layout's wiring (sf-view 1.21.0, view/js/cards.js).
 import * as cardsWiring from '../src/smart/view/js/cards.js';
+import * as pageRow from '../src/smart/view/js/page-row.js';
+import {isDestructiveAction} from '../src/smart/bulk-actions/js/danger.js';
 // The calendar layout's side of the view (view/js/calendar.js), supplied the same way.
 import * as calendarAdapter from '../src/smart/view/js/calendar.js';
 import {conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel} from '../src/smart/view/js/head.js';
@@ -53,6 +55,9 @@ class EventNode {
   dispatchEvent(event) { for (const fn of this.listeners.get(event.type) ?? []) fn(event); return true; }
   setAttribute(name, value) { this.attributes.set(name, String(value)); }
   getAttribute(name) { return this.attributes.get(name) ?? null; }
+  hasAttribute(name) { return this.attributes.has(name); }
+  removeAttribute(name) { this.attributes.delete(name); }
+  toggleAttribute(name, on) { if (on) this.attributes.set(name, ''); else this.attributes.delete(name); }
 }
 
 class FakeTable extends EventNode {
@@ -143,6 +148,9 @@ vm.runInNewContext(source, {
   // The tree model is a module of plain functions, supplied the same way.
   ...treeModel,
   ...cardsWiring,
+  ...pageRow,
+  queueMicrotask,
+  isDestructiveAction,
   ...calendarAdapter,
   conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName,
   document: {createElement: (tag) => new FakeChild(tag)},
@@ -334,22 +342,20 @@ test('a filter-wide action on an estimate shows the exact count and waits for a 
 });
 
 // Stand 24 P2: «Для всех (N)» shows when the host can act on all.
-test('the page row offers the filter-wide action when the host can act on all', async () => {
+test('the view offers the filter-wide action when the host can act on all', async () => {
   const view = new DataView(); connect(view);
-  const pagination = view.pagination;
-  pagination.removeAttribute ??= function (name) { this.attributes.delete(name); };
   view.setHostPort({version: '1.12.0', capabilities: ['bulk-under-filter'], raise: (_intent, payload) => applied('one', payload)});
   await tick();
-  assert.equal(pagination.getAttribute('show-action-for-all'), 'true');
+  assert.equal(view._offersForAll, true);
   view.setHostPort({version: '1.12.0', capabilities: [], raise: (_intent, payload) => applied('one', payload)});
   await tick();
-  assert.equal(pagination.getAttribute('show-action-for-all'), null, 'taken back when the host stops offering it');
+  assert.equal(view._offersForAll, false, 'taken back when the host stops offering it');
 
   const given = new DataView(); connect(given);
   given.pagination.setAttribute('show-action-for-all', 'false');
   given.setHostPort({version: '1.12.0', capabilities: ['bulk-under-filter'], raise: (_intent, payload) => applied('one', payload)});
   await tick();
-  assert.equal(given.pagination.getAttribute('show-action-for-all'), 'false', 'a page that wrote it decides');
+  assert.equal(given._offersForAll, false, 'a page that wrote it decides');
 });
 
 // View round 18 (VL-71): the row boxes taken away by the chrome act on nothing,

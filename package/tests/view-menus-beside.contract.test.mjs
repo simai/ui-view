@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import * as pageRow from '../src/smart/view/js/page-row.js';
 import {fromSource, tableClass} from './fixtures/class-harness.mjs';
 
 // The page sizes of a list and the menu of a column's head open through
@@ -27,10 +28,11 @@ const view = (more = {}) => {
   const opened = menu();
   // What the module reads as it loads: no words are needed here, only their place.
   const words = Object.fromEntries(['en', 'ru', 'tableEn', 'tableRu', 'paginationEn', 'paginationRu'].map((name) => [name, {runtime: {}}]));
-  const View = fromSource('src/smart/view/index.js', 'SfDataView', {...words, HTMLElement: class {}, customElements: {get: () => undefined, define() {}}, CARDS_EVENTS: [], CALENDAR_EVENTS: [], menuOpen: opened.open});
+  const View = fromSource('src/smart/view/index.js', 'SfDataView', {...words, HTMLElement: class {}, customElements: {get: () => undefined, define() {}}, CARDS_EVENTS: [], CALENDAR_EVENTS: [], menuOpen: opened.open,
+    ...pageRow, pageWord: (_words, key, _node, {vars}) => (key === 'page-size-text' ? `По ${vars.size}` : 'На странице:')});
   const one = Object.create(View.prototype);
   const sizes = [];
-  const pagination = {pageSizes: [20, 50, 100], pageSize: 20, pageSizeLabel: 'На странице:', sfWord: (key, {vars}) => `По ${vars.size}`};
+  const pagination = {pageSize: 20, getAttribute: (name) => (name === 'page-sizes' ? '20,50,100' : null)};
   for (const [name, value] of Object.entries({pagination, footerStart: {}, controlSize: '1/2', isConnected: true, _setPageSize: (size) => sizes.push(size), ...more})) {
     Object.defineProperty(one, name, {value, writable: true, configurable: true});
   }

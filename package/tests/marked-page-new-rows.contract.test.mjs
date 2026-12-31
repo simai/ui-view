@@ -72,11 +72,11 @@ test('all under the filter chosen: the rows of another page come marked, and the
   const one = await marked('the box of the page');
   one.host._setBulkForAll(true);
   await one.read({page: 2}, 'page-change');
-  assert.deepEqual(plain([one.ticked(), one.pagination.actionForAll]), [ids(21, 40), true]);
+  assert.deepEqual(plain([one.ticked(), one.host._forAll]), [ids(21, 40), true]);
   await one.read({page: 3}, 'show-more');
   assert.deepEqual(plain(one.ticked()), ids(21, 60));
   await one.read({filters: {status: ['b']}}, 'filter');
-  assert.deepEqual(plain([one.ticked(), one.host.markedIds, one.pagination.actionForAll]), [[], [], false]);
+  assert.deepEqual(plain([one.ticked(), one.host.markedIds, one.host._forAll]), [[], [], false]);
 });
 
 test('the box of the page marks and clears as before', async () => {
@@ -94,7 +94,7 @@ for (const by of ['the box of the page', 'three rows']) {
     test(`${by}, then ${name}: nothing is marked, the bar is empty, nothing comes back`, async () => {
       const one = await marked(by);
       const before = plain(one.host.query);
-      const empty = (when) => assert.deepEqual(plain([one.ticked(), one.host.markedIds, one.pagination.actionForAll, one.host._bulkBar.getAttribute('count')]), [[], [], false, '0'], when);
+      const empty = (when) => assert.deepEqual(plain([one.ticked(), one.host.markedIds, one.host._forAll, one.host._bulkBar.getAttribute('count')]), [[], [], false, '0'], when);
       const asked = one.host.changeQuery(query, reason);
       empty('at once, before the answer');
       await asked;

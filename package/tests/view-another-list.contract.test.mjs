@@ -68,7 +68,7 @@ for (const how of Object.keys(WAYS)) {
       if (kind === 'cards') { one.cards._setSelected('5', true); await settle(); } else await one.mark(['5']);
       one.host._setBulkForAll(true);
       const asked = await turn(one, how);
-      assert.deepEqual(plain([one.host._bulkIds(), one.host.markedIds, one.pagination.actionForAll]), [[], [], false]);
+      assert.deepEqual(plain([one.host._bulkIds(), one.host.markedIds, one.host._forAll]), [[], [], false]);
       await one.press('selection');
       assert.deepEqual(asked, []);
     });

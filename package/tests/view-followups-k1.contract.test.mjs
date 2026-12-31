@@ -11,19 +11,11 @@ import {URL} from 'node:url';
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
 
-test('sf-view: Apply over a deleting action is status danger, never the former error', async () => {
+test('sf-view: the danger rule of the group actions is SIMAI Framework\'s one', async () => {
   const source = await read('src/smart/view/index.js');
-  const band = source.slice(source.indexOf('    _renderBulkBand() {'), source.indexOf('    applyBulkAction() {'));
-  assert.match(band, /if \(danger\) apply\.setAttribute\("status", "danger"\);/);
-  assert.doesNotMatch(band, /setAttribute\("status", "error"\)/);
-  // The rule is SIMAI Framework sf-pagination's own (isDestructiveAction and
-  // orderActions, smart/pagination/js/actions.js, in the pair since
-  // ui-078a4b4c6f6e): no copy of it is left in the set (draft set standard
-  // §7.4, view round 1 A3).
-  assert.match(source, /import \{isDestructiveAction, orderActions\} from "\.\.\/pagination\/js\/actions\.js";/);
-  assert.match(band, /\.\.\.orderActions\(actions\)\.map\(/);
-  assert.match(band, /const danger = isDestructiveAction\(actions\.find\(/);
-  assert.doesNotMatch(source, /_bulkDestructive/);
+  assert.match(source, /import \{isDestructiveAction\} from "\.\.\/bulk-actions\/js\/danger\.js";/);
+  assert.match(source, /status: isDestructiveAction\(own \? \{id\} : item\) \? "danger" : ""/);
+  assert.doesNotMatch(source, /_bulkDestructive|"error"\)\}/);
 });
 
 test('sf-view-table: no ⋮ (more_vert) is left; the view and template actions draw more_horiz', async () => {

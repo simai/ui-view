@@ -315,7 +315,7 @@ for (const kind of ['table', 'cards']) for (const came of [false, true]) {
     await one.read({page: 2});
     await one.read({page: 3});
     assert.deepEqual([...one.host.markedIds].sort(), ['1', '3', one.own].sort());
-    assert.equal(Number(one.pagination.getAttribute('selected-count')), 3);
+    assert.equal(one.host._marksCounted.count, 3);
     await one.press('selection');
     assert.deepEqual(sent(one).at(-1)[0].sort(), ['1', '3', one.own].sort());
   });

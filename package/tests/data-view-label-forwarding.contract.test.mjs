@@ -8,7 +8,7 @@ test('the data view declares and passes on the words of the parts it draws', asy
   const source = await readFile(new URL('../src/smart/view/index.js', import.meta.url), 'utf8');
   const manifest = JSON.parse(await readFile(new URL('../src/smart/view/smart.manifest.json', import.meta.url), 'utf8'));
   const list = (name) => JSON.parse(source.match(new RegExp(`const ${name} = (\\[[^\\]]*\\]);`, 'u'))[1].replace(/\s+/gu, ' '));
-  const names = [...list('TABLE_LABELS'), ...list('PAGINATION_LABELS'), 'pagination-aria-label'];
+  const names = [...list('TABLE_LABELS'), ...list('PAGINATION_LABELS'), ...list('LIST_LABELS'), 'pagination-aria-label'];
   assert.equal(names.length, 20);
   for (const name of names) assert.ok(manifest.inputs.properties[name], `${name} is declared`);
   assert.match(source, /observedAttributes\(\) \{\s*return \["chrome", "row-cap", "aria-label", "size", "preferences-key", "head", "heading", "no-heading", "paging", "bulk-actions", "page-sizes", \.\.\.PORT_CONTEXT, \.\.\.LIST_ATTRIBUTES, \.\.\.LABEL_ATTRIBUTES\];/u);

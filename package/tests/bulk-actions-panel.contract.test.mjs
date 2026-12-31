@@ -60,7 +60,7 @@ test('the cross announces the end of a selection it does not own', async () => {
     /clearSelection\(\) \{\s*(?:this\.noteFooterEvent\("selection-clear"\);\s*)?this\.sfEmit\("selection-clear", \{/u,
   );
   // By the page row's name since standard 1.3.8 (sf-pagination-selection-clear).
-  assert.match(view, /"sf-pagination-apply", "sf-pagination-load-more",\s*"sf-pagination-selection-clear",/u, 'the view listens for it');
+  assert.match(view, /"sf-pagination-apply", "sf-pagination-selection-clear",/u, 'the view listens for it');
   assert.match(
     view,
     /_clearMarks\(\) \{\s*this\.table\?\.clearSelection\?\.\(\);/u,
@@ -129,11 +129,8 @@ test('the band is the last strip of the card, and it is the card that places it'
     'and the layout is what holds it at the bottom of the window',
   );
   // It lives in the light DOM because the Framework's styles do not cross a
-  // shadow boundary, and the band is built from Framework components.
-  assert.match(view, /this\._bulkBand\.setAttribute\("slot", "bulk"\)/u);
-  // Written as an attribute: setState clears a false value by removing the
-  // attribute, and a removed `bottom` means the default, which is to draw one.
-  assert.match(view, /this\.pagination\?\.setAttribute\?\.\("bottom", "false"\)/u, 'so the page row stops drawing one');
+  // shadow boundary; the page row in an appearance of its own draws none.
+  assert.match(view, /bar\.setAttribute\("slot", "bulk"\)/u);
 });
 
 test('nothing is chosen until someone chooses it', async () => {

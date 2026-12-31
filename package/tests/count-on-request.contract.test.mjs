@@ -128,8 +128,8 @@ test('the three answers to "how many" are rendered, and nothing else is', async 
   const view = await read('src/smart/view/index.js');
   assert.match(
     view,
-    /const total = pagination\.countKnown === false \? null : pagination\.total;/u,
-    'the band takes no denominator from a count nobody has',
+    /const forAll = this\._offersForAll && pagination\?\.countKnown !== false[\s\S]*?chosen\("total", forAll \? pagination\.total : null\);/u,
+    'the bar takes no denominator from a count nobody has',
   );
 });
 
@@ -169,7 +169,7 @@ test('for-all asks for the number it will be applied against', async () => {
   // keep, so a refusal puts the box back.
   assert.match(
     view,
-    /if \(reason === "action-for-all"\) this\.pagination\?\.setState\?\.\(\{actionForAll: false\}\);/u,
+    /if \(reason === "action-for-all"\) this\._forAll = false;/u,
   );
   assert.match(view, /applyUnderFilter\(actionId, confirmedTotal, of = null\)/u, 'and apply still names a confirmed total');
 });

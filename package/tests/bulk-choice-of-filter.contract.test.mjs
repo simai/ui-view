@@ -41,7 +41,7 @@ async function filtered({kind = 'table', version = '1.20.0'} = {}) {
     await settle();
     return one;
   };
-  one.bar = () => [one.host._bulkBar.getAttribute('all-selected') !== null, one.host._bulkBar.getAttribute('count'), one.pagination.actionForAll === true];
+  one.bar = () => [one.host._bulkBar.getAttribute('all-selected') !== null, one.host._bulkBar.getAttribute('count'), one.host._forAll === true];
   one.sent = () => one.store.asked.filter(([intent]) => intent.startsWith('bulk.')).map(([, payload]) => [payload.filters, payload.search, payload.confirmed_total]);
   return one;
 }
@@ -96,7 +96,6 @@ for (const [name, act, kind] of [
   ['the bar', (one) => one.host._onBulkBarAction({detail: {id: 'archive', scope: 'all', count: Number(one.host._bulkBar.getAttribute('total'))}})],
   ['a question open over 150', (one) => one.host._onBulkBarAction({detail: {id: 'archive', scope: 'all', count: one.asked ??= 150}})],
   ['the page row', (one) => one.pagination.sfEmit('apply', {scope: 'filter', action: 'archive', total: one.pagination.total})],
-  ['the band', (one) => { one.pagination.setAction('archive'); return one.host.applyBulkAction(); }],
   ['the cards', (one) => one.host._onEvent({type: 'sf-view-cards-apply', detail: {action: 'archive', scope: 'all', ids: []}, target: one.cards}), 'cards'],
 ]) for (const [way, turn] of [['read again', (one) => one.host.refresh('refresh')], ['another page', (one) => one.host.changeQuery({page: 2}, 'page-change')]]) {
   test(`${name}, ${way}: the number moved since all were chosen: nothing is sent, the new one is said and asked anew`, async () => {
@@ -141,11 +140,9 @@ test('a query written past the view: every way of the action sends the query of 
   for (const [name, act, kind] of [
     ['the bar', (one) => one.press('all')],
     ['the page row', (one) => one.pagination.sfEmit('apply', {scope: 'filter', action: 'archive', total: 450})],
-    ['the band', (one) => one.host.applyBulkAction()],
     ['the cards', (one) => one.host._onEvent({type: 'sf-view-cards-apply', detail: {action: 'archive', scope: 'all', ids: []}, target: one.cards}), 'cards'],
   ]) {
     const one = await (await filtered({kind})).choose();
-    one.pagination.setAction('archive');
     one.host.query = {...one.host.query, filters: {}};
     one.host.total = 450;
     await act(one);
@@ -159,17 +156,18 @@ test('the choice of a kind left waits for its own filter only', async () => {
   one.host._allMarkedOf = {table: one.host._keepChoice()};
   assert.equal(one.host._allMarkedOf.table.total, 150);
   one.host._takeForAll(one.host._allMarkedOf.table);
-  assert.equal(one.pagination.actionForAll, true);
+  assert.equal(one.host._forAll, true);
   one.host.query = {...one.host.query, filters: {}};
   one.host._takeForAll(one.host._allMarkedOf.table);
-  assert.equal(one.pagination.actionForAll, false);
+  assert.equal(one.host._forAll, false);
 });
 
-test('chosen by the page itself, unheard: the filter that goes takes it too', async () => {
+test('chosen by a page that calls its page row: the filter that goes takes it too', async () => {
   const one = await filtered();
   await one.read({filters: B, page: 1}, 'filter');
   await one.mark(one.page);
-  one.pagination.setState({actionForAll: true});
+  one.pagination.setActionForAll(true);
+  assert.equal(one.host._forAll, true);
   await one.read({filters: {}}, 'filter');
   assert.deepEqual(one.bar(), [false, '0', false]);
 });

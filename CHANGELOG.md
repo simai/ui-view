@@ -135,6 +135,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   present name is in the lowest edition this set runs on.
 - `sf-view-properties` (number with the round): a group or a section that comes above another one leaves the controls below it alone.
   They were drawn by their number in the list, so a field and the text typed in it passed to the group next to it.
+- `sf-view` (number with the round), the row of pages at the foot: the list draws the bar of what is marked, the choice of all
+  under the filter and the sizes of a page itself, and writes none of the row's settings the Framework drops in January 2027
+  (`top`, `bottom`, `page-sizes`, `show-action-for-all`). `actions`, `page-sizes` and the rest written on the row by a page are
+  read as before, and the row's own methods are heard until 31 January 2027. The bar without `actions-region-label` is named by
+  its own word. Nothing else is seen or sent differently, and the lowest edition of the Framework stays.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.

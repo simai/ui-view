@@ -43,6 +43,7 @@ const FORMER = [
   [/["']sf-change["']/u, 'change'],
   [/optionBadgeProps/u, 'optionBadgeLook'],
   [/scheme="secondary"/u, 'scheme="on-surface-variant"'],
+  [/setAttribute\??\.?\(["'](?:top|bottom|page-sizes|show-action-for-all)["']/u, 'the list draws its own bar and sizes'],
   [/<sf-button\b[^>]*status=(?:"error"|\$\{[^}]*"error")/u, 'status="danger"'],
 ];
 

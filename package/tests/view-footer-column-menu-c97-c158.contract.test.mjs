@@ -18,14 +18,14 @@ test('sf-view: the footer is its own row, the page row in the field appearance (
   // The default page row is light DOM since view round 1 (D4): an element in
   // the shadow root is out of the page's sheets, so the view writes it beside
   // the author's elements and takes it away when the author slots their own.
-  assert.match(source, /\["pagination", "sf-pagination", \{appearance: "field", top: "false", bottom: "false"\}\]/);
+  assert.match(source, /\["pagination", "sf-pagination", \{appearance: "field"\}\]/);
   // The row is as tall as the ladder says: the control of the step and the
   // --sf-space-1/2 padding above and below it; it is the table's last band
   // since view round 14 (C404), so it draws no line of its own.
   assert.match(source, /min-block-size: calc\(2 \* var\(--sf-space-1\\\\\/2\) \+ var\(--sf-view--footer-control-height\)\);/);
   // The page row the view makes, and one a page gave without an appearance,
   // draw the navigation only: the compatible footer retires on 2027-01-01.
-  assert.match(source, /pagination\.setAttribute\("appearance", "field"\);\n\s*pagination\.setAttribute\("top", "false"\);/);
+  assert.doesNotMatch(source, /\.setAttribute\("(?:top|bottom)"/);
   const appearance = source.slice(source.indexOf('    _paginationAppearance('), source.indexOf('    get footerStart() {'));
   assert.match(appearance, /if \(!pagination\?\.setAttribute \|\| pagination\.hasAttribute\?\.\("appearance"\)\) return;/);
   assert.match(appearance, /pagination\.setAttribute\("appearance", "field"\);/);
@@ -40,7 +40,8 @@ test('sf-view: the footer is its own row, the page row in the field appearance (
   // The words are the page row's (one language file for the row).
   const draw = source.slice(source.indexOf('    _drawFooter() {'), source.indexOf('    async _togglePageSizeMenu('));
   assert.match(draw, /pagination\.rangeText/);
-  assert.match(draw, /pagination\.sfWord\?\.\("page-size-text", \{vars: \{size: pageSize\}\}\)/);
+  assert.match(draw, /write\(button, "text", this\._sizeWord\("text", pageSize\)\);/);
+  assert.match(source, /pageWord\(PAGINATION_RANGE_TEXT, `page-size-\$\{name\}`, this,/);
   // A size chosen reads the list from its first page and is kept.
   const size = source.slice(source.indexOf('    _setPageSize(value) {'), source.indexOf('    // A view placed with no table'));
   assert.match(size, /this\._keepPreference\(\{pageSize: size\}\);\n\s*return this\.changeQuery\(\{per_page: size, page: 1\}, "page-size-change"\);/);

@@ -153,7 +153,7 @@ function renderMore(context) {
         </div>`;
     }
     return html`<div class="sf-view-cards__more">
-        <sf-pagination appearance="more" size=${context.size} bottom="false"
+        <sf-pagination appearance="more" size=${context.size}
                        total=${String(Math.max(context.total, context.records.length))} page-size=${String(context.perPage)}
                        current=${String(context.portions)} has-next=${context.hasNext ? "true" : "false"}
                        count-known=${context.countKnown ? "true" : "false"}

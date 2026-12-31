@@ -161,10 +161,10 @@ test('the ticks of a long choice in the card are named as they are drawn, before
   assert.deepEqual(asked, [['card', 'tags']]);
 });
 
-test('the view\'s head and its bulk row name theirs, and two heads share no radio group', () => {
+test('the view\'s head names its own, and two heads share no radio group', () => {
   const head = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8');
   const view = readFileSync(new URL('../src/smart/view/index.js', import.meta.url), 'utf8');
   assert.equal((head.match(/this\.view\._nameControls\?\.\(/gu) ?? []).length, 3, 'the window, its tab and a field\'s values');
-  assert.match(view, /this\._nameControls\(band, "bulk"\)/u);
+  assert.match(view, /_nameControls\(root, key\) \{ nameControls\(root, this\.instanceId, key\); \}/u);
   assert.doesNotMatch(head, /name="sf-view-head-saved"/u);
 });

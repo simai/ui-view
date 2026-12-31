@@ -895,15 +895,15 @@
     },
     "selected-label": {
       "type": "string",
-      "summary": "Passed on as selected-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "The list's own word before the number of marked rows in the group actions bar; absent, the bar's own words apply."
     },
     "total-label": {
       "type": "string",
-      "summary": "Passed on as total-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "pages-label": {
       "type": "string",
-      "summary": "Passed on as pages-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "first-label": {
       "type": "string",
@@ -931,23 +931,23 @@
     },
     "action-choose-label": {
       "type": "string",
-      "summary": "Passed on as action-choose-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "actions-label": {
       "type": "string",
-      "summary": "Passed on as actions-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "actions-region-label": {
       "type": "string",
-      "summary": "Passed on as actions-region-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "The name of the group actions bar; absent, the bar's own word for the page language applies."
     },
     "clear-selection-label": {
       "type": "string",
-      "summary": "Passed on as clear-selection-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "page-size-label": {
       "type": "string",
-      "summary": "Passed on as page-size-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "The name of the page size button and of its menu; absent, the page row's word for the page language applies."
     },
     "pagination-aria-label": {
       "type": "string",
