@@ -41,7 +41,7 @@
 
   .sf-view-flow__heading {
     margin: 0;
-    font-weight: var(--sf-font-weight-bold);
+    font-weight: var(--sf-weight--bold);
   }
 
   .sf-view-flow__description {
@@ -69,7 +69,7 @@
     color: var(--sf-on-surface-variant);
     font-size: var(--sf-view-flow--label-size);
     line-height: var(--sf-view-flow--label-height);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   /* A collapsible group's label is a plain button: the words and a chevron

@@ -538,7 +538,7 @@ class SfDataView extends DataViewElement {
               border-radius: var(--sf-radius--surface);
               background: var(--sf-data-view-drop-background-color, color-mix(in srgb, var(--sf-primary-container) 80%, transparent));
               color: var(--sf-data-view-drop-color, var(--sf-on-primary-container));
-              font: var(--sf-font-weight-medium) var(--sf-text-size-1) / var(--sf-text-height-1) var(--sf-text--family);
+              font: var(--sf-weight--medium) var(--sf-text-size-1) / var(--sf-text-height-1) var(--sf-text--family);
               pointer-events: none;
             }
             /* What the view is doing is announced, not laid out. It used to be
@@ -4841,9 +4841,9 @@ class SfDataView extends DataViewElement {
         chosen(parts.actions, "placeholder", pagination.actionChooseLabel);
         chosen(parts.actions, "aria-label", pagination.actionsLabel);
         parts.actions.options = [
-            {type: "text", size: this.controlSize ?? undefined, text: pagination.actionChooseLabel, value: "", selected: !action},
+            {type: "text", size: this.controlSize ?? undefined, label: pagination.actionChooseLabel, value: "", selected: !action},
             ...orderActions(actions).map((item) => ({
-                type: "text", size: this.controlSize ?? undefined, text: item.text, value: item.value,
+                type: "text", size: this.controlSize ?? undefined, label: item.text, value: item.value,
                 selected: item.value === action, disabled: Boolean(item.disabled),
             })),
         ];

@@ -700,7 +700,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-calendar/index.js",
-        "sha256": "0857b97bcebd04ec8693223b7139ee0be31a7c6b077a3c2c17950d3506a6b94e"
+        "sha256": "eb1fa9cba08822d2174ff67850e4b48c403f535eeb6913a04779a27c16c6de53"
       },
       {
         "path": "src/smart/view-calendar/js/calendar.js",
@@ -712,7 +712,7 @@
       },
       {
         "path": "src/smart/view-calendar/js/templates/default.css",
-        "sha256": "ffe7285d1fa672a6d2b8a0a6ad1d33ed1809844e0ba182f9f72ea8c7c5847de2"
+        "sha256": "cfb94df02d626b5d84285ab69f9a0ac276d50cdb8b717a61559c24c1371f33d8"
       },
       {
         "path": "src/smart/field-renderers/index.js",

@@ -7,7 +7,7 @@ import aliases from "./aliases.json";
 // words too (view modular step 1).
 import {en, ru} from "../view-common/table-words.js";
 import {renderTableTemplate, columnStyle} from "./js/templates/default";
-import {optionBadgeProps} from "../view-common/option-badge.js";
+import {optionBadgeLook} from "../view-common/option-badge.js";
 import {dateTimeAttribute, renderCellField, renderEditField, renderFilterField} from "../view-common/field-renderers.js";
 import {htmlText} from "../view-common/field-html.js";
 import {html, nothing, render} from "lit";
@@ -1101,7 +1101,7 @@ class SfTable extends TableElement {
         const ordered = [...this.state.bulkActions].sort((a, b) => Number(destructive(a)) - Number(destructive(b)));
         return html`<div class="flex flex-wrap gap-1/3">
             ${ordered.map((action) => html`<sf-button
-                appearance="outline" scheme="on-surface" status=${destructive(action) ? "error" : nothing}
+                appearance="outline" scheme="on-surface" status=${destructive(action) ? "danger" : nothing}
                 text=${action.name} ?disabled=${selected.length === 0}
                 @click=${() => {
                     const ids = this.getSelectedRecordIds();
@@ -3212,7 +3212,7 @@ class SfTable extends TableElement {
     // row lands, the steps announced. A pinned row moves among pinned rows and
     // a loose one among loose ones, so each group is a list of its own and a
     // drag cannot silently unpin anything. What a list asks for arrives as
-    // sf-sortable-intent; the order is computed from keys and the window is
+    // sf-sortable-move; the order is computed from keys and the window is
     // drawn again from it -- the rows are lit's, not moved by hand.
     static reorderedKeys(list, item, index) {
         const keys = [...list.querySelectorAll('[data-sf-sortable-item]')]
@@ -4522,7 +4522,7 @@ class SfTable extends TableElement {
                     style="
             position: fixed;
             left: ${x}px;
-            inset-block-start: calc(${y}px + calc(var(--sf-focus-outline-width) * 2));
+            inset-block-start: calc(${y}px + calc(var(--sf-focus--width) * 2));
             z-index: var(--sf-table-context-menu--z-index, ${this.contextMenuZIndex()});
           "
                     root-class="sf-table-context-menu ${this.contextWindowClass('filter-favorites')} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
@@ -4530,7 +4530,7 @@ class SfTable extends TableElement {
                     position="${position || ""}"
             >
                 <div class="flex flex-col flex-1 gap-2" slot="content">
-                    <div class="sf-table-context-top"><span class="sf-text-2 bold">${this.text('saveTemplateLabel')}</span></div>
+                    <div class="sf-table-context-top"><span class="sf-text-2 weight-bold">${this.text('saveTemplateLabel')}</span></div>
                     <div class="sf-table-context-main">
                         <form ${ref(this.refs.templateForm)} id="save_template" class="flex flex-col gap-1/2">
                             <sf-input
@@ -5321,7 +5321,7 @@ class SfTable extends TableElement {
                 data-group=${group}
                 label=${label}
                 class="flex flex-col gap-1/3"
-                @sf-sortable-intent=${onIntent}>${rows}</sf-sortable>` : nothing);
+                @sf-sortable-move=${onIntent}>${rows}</sf-sortable>` : nothing);
         return html`${list('pinned', pinnedRows)}${list('loose', looseRows)}`;
     }
 
@@ -5945,7 +5945,7 @@ class SfTable extends TableElement {
     renderFilterOption(field = {}, option = {}, selected = new Set()) {
         const value = option.value ?? option.id ?? option.key ?? option.label ?? option.title;
         const label = option.label || option.title || String(value || '');
-        const badge = field.filter?.optionRenderer === 'badge' ? optionBadgeProps(option) : null;
+        const badge = field.filter?.optionRenderer === 'badge' ? optionBadgeLook(option) : null;
         // A saved condition may hold the number 1 as the word "1": one value.
         const {operator, values} = this._listCondition(field, selected);
         const held = values.filter((one) => String(one) === String(value));
@@ -5962,7 +5962,7 @@ class SfTable extends TableElement {
                                 appearance="tonal"
                                 tight
                                 scheme=${badge.scheme}
-                                root-style=${badge.rootStyle || nothing}
+                                hue=${badge.hue || nothing}
                                 icon=${option.icon || nothing}
                                 text=${label}
                         ></sf-badge>
@@ -6309,7 +6309,7 @@ class SfTable extends TableElement {
                     style="
             position: fixed;
             left: ${x}px;
-            inset-block-start: calc(${y}px + calc(var(--sf-focus-outline-width) * 2));
+            inset-block-start: calc(${y}px + calc(var(--sf-focus--width) * 2));
             transform: ${pos};
             z-index: var(--sf-table-context-menu--z-index, ${this.contextMenuZIndex()});
             --sf-table-context-menu--max-block-size: calc(100dvh - ${y}px - var(--sf-space-4));
@@ -6400,7 +6400,7 @@ class SfTable extends TableElement {
                     style="
             position: fixed;
             left: ${x}px;
-            inset-block-start: calc(${y}px + calc(var(--sf-focus-outline-width) * 2));
+            inset-block-start: calc(${y}px + calc(var(--sf-focus--width) * 2));
             z-index: var(--sf-table-context-menu--z-index, ${this.contextMenuZIndex()});
           "
                     root-class="sf-table-context-menu ${this.contextWindowClass('tag-settings')} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
@@ -8383,7 +8383,7 @@ class SfTable extends TableElement {
         surface.style.setProperty('--sf-context-menu-available-block-size', `${Math.max(0, viewport.bottom - viewport.top - inset * 2)}px`);
         const Position = positioning();
         const gap = placement.tail === null
-            ? Position.resolveLength('calc(var(--sf-focus-outline-width) * 2)', surface)
+            ? Position.resolveLength('calc(var(--sf-focus--width) * 2)', surface)
             : Position.resolveLength('var(--sf-context-menu-tail-corner-offset)', surface);
         const anchorBox = placement.anchor.getBoundingClientRect();
         const controller = Position.anchor(placement.anchor, surface, {

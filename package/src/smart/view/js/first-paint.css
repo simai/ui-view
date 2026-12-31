@@ -102,7 +102,7 @@
     color: transparent;
     font-family: var(--sf-text--family);
     font-size: var(--sf-data-view-skeleton--label-size);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     line-height: var(--sf-data-view-skeleton--control);
     white-space: nowrap;
   }

@@ -702,7 +702,7 @@
       },
       {
         "path": "src/smart/view-board/js/templates/default.css",
-        "sha256": "745aa6a6c5b2ba8af5e7d789789ab1337a33b27fd0b278573efed4f999d3e949"
+        "sha256": "bea2db16fdb2e0a1d82140465e8b235770be84896455caa64a38f011f49cfa41"
       },
       {
         "path": "src/smart/field-renderers/index.js",

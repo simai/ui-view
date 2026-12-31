@@ -609,7 +609,7 @@ try {
     // nobody calls: the event is what a pointer would produce.
     const savesBeforeMove = viewAsks.filter((ask) => ask.intent === 'view.save').length;
     const list = configView.querySelector('sf-sortable[id="field:g2"]');
-    list?.dispatchEvent(new CustomEvent('sf-sortable-intent', {
+    list?.dispatchEvent(new CustomEvent('sf-sortable-move', {
       bubbles: true, detail: {item: 'b', from: 'field:g1', to: 'field:g2', index: 0, mode: 'move'},
     }));
     await new Promise((done) => setTimeout(done, 400));

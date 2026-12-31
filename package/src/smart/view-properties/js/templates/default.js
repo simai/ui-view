@@ -200,7 +200,7 @@ function renderFieldSettings(context, field, key) {
                             @change=${(event) => set({hint: event.target?.value ?? ''})}
                     ></sf-input>
                 </label>
-                <label class="sf-property-view-settings-row flex items-cross-center justify-between gap-1">
+                <label class="sf-property-view-settings-row flex items-cross-center content-main-between gap-1">
                     <span class="sf-property-view-settings-label color-on-surface-variant">${context.widthText}</span>
                     <sf-switch
                             size="1/2"
@@ -661,7 +661,7 @@ function renderAddField(context, groupKey) {
     const options = context.fieldChoices(groupKey).map((option) => ({
         type: 'checkbox',
         size: '1/2',
-        text: option.label,
+        label: option.label,
         value: option.key,
         group: option.group,
         selected: option.selected,
@@ -868,7 +868,7 @@ function renderGroup(context, section, group) {
                  data-sf-sortable-item=${configuring ? groupKey : nothing}
                  data-hidden=${configuring && group.hidden ? 'true' : nothing}
                  data-columns=${group.columns === 2 ? '2' : '1'}>
-            ${titled || configuring || cardEdit ? html`<header class="sf-property-view-group-header flex items-cross-center justify-between gap-2">
+            ${titled || configuring || cardEdit ? html`<header class="sf-property-view-group-header flex items-cross-center content-main-between gap-2">
                 ${configuring
                         ? html`<i class="sf-icon sf-property-view-grip items-cross-center" data-sf-sortable-handle
                                   aria-hidden="true">drag_indicator</i>`
@@ -1872,7 +1872,7 @@ function renderSectionBar(context, section, count) {
             <sf-button-icon
                     size="1/2"
                     appearance="ghost"
-                    scheme="secondary"
+                    scheme="on-surface-variant"
                     icon="delete"
                     data-action="remove-section"
                     ?disabled=${count < 2}
@@ -1893,7 +1893,7 @@ function renderSectionIcon(context, section) {
     const options = context.sectionIconChoices.map((icon) => ({
         kind: 'icon',
         icon,
-        text: icon,
+        label: icon,
         value: icon,
         ariaLabel: icon,
         selected: icon === current,
@@ -2214,7 +2214,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         </div>
         ${!context.panel && inPlaceActions(context) && !headLineDrawn(context)
                 ? html`
-                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center justify-end gap-1/3">
+                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center content-main-end gap-1/3">
                         ${context.hasHostSlot('actions') ? context.hostSlot('actions') : nothing}
                         ${renderMenuControl(context)}
                     </div>`

@@ -2687,15 +2687,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "464d712334ef74f0f51e675cb12cb7e92f5cffd2d5109241a1986a6ec540adc1"
+        "sha256": "5d416bafa50be2413d48940720c01e81cdc1b67ddee62d1d12f00ec585269e92"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "ac432606ca5f14509e69777c9e53132b6b44c0e532a18eac2eba45edef2d7946"
+        "sha256": "6f19a94c6aa2d090f73e85b6e44c685272cd359c78126d8e173f4ec9fe1d4981"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "965a6e517413c5d1c13a0f2ef39f7ac8612008f97cc6579be248ab26fb3cf68d"
+        "sha256": "57b89d2a9616c99b0a82cc81c3f816bb868f8db0334455232c19d88dcc0c0078"
       },
       {
         "path": "src/smart/view-properties/js/client-key.js",
@@ -2743,7 +2743,7 @@
       },
       {
         "path": "src/smart/view-properties/js/set-fields.js",
-        "sha256": "7702fb2174370928f9655e554545103b4fff07ede4aa94cfb8fbe45b0c1bb2f9"
+        "sha256": "9b86689d21c7531d84704228d607989434bae7924e6f6b42ff23c69b9a299f55"
       },
       {
         "path": "src/smart/view-properties/rule.js",

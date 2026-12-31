@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import {optionBadgeProps} from '../src/smart/helpers/option-badge.js';
+import {optionBadgeLook} from '../src/smart/helpers/option-badge.js';
 
 const source = fs.readFileSync(new URL('../src/smart/view-table/index.js', import.meta.url), 'utf8');
 const template = fs.readFileSync(new URL('../src/smart/view-table/js/templates/default.js', import.meta.url), 'utf8');
@@ -154,22 +154,21 @@ test('actions column is a system column', () => {
 });
 
 test('badge option colours accept badge schemes, palette hues and hex colours only', () => {
-    assert.deepEqual(optionBadgeProps({color: 'success'}), {scheme: 'success', rootStyle: ''});
+    assert.deepEqual(optionBadgeLook({color: 'success'}), {scheme: 'success', hue: ''});
     // danger is the former name of the badge scheme error (SIMAI Framework display group A).
-    assert.deepEqual(optionBadgeProps({color: ' Danger '}), {scheme: 'error', rootStyle: ''});
-    assert.deepEqual(optionBadgeProps({color: 'error'}), {scheme: 'error', rootStyle: ''});
+    assert.deepEqual(optionBadgeLook({color: ' Danger '}), {scheme: 'error', hue: ''});
+    assert.deepEqual(optionBadgeLook({color: 'error'}), {scheme: 'error', hue: ''});
     // A hex from data is drawn in the static palette hue nearest it, tone 50 at
     // the fill step 24, never as the raw colour; a palette hue by name the same
     // (SIMAI Framework option-badge helper since ui-141822273efe: C140 (2), BG-7, C17).
-    const hex = optionBadgeProps({color: '#16a34a'});
+    const hex = optionBadgeLook({color: '#16a34a'});
     assert.equal(hex.scheme, 'neutral');
-    assert.match(hex.rootStyle, /--sf-badge-background-color: var\(--sf-green-50--alfa-24\)/);
-    assert.doesNotMatch(hex.rootStyle, /#16a34a/);
-    assert.match(optionBadgeProps({color: 'red'}).rootStyle, /var\(--sf-red-50--alfa-24\)/);
+    assert.equal(hex.hue, 'green');
+    assert.equal(optionBadgeLook({color: 'red'}).hue, 'red');
     for (const color of ['crimson', '#12', 'url(x)', '#fff;background:red', 'var(--x)', null, 7]) {
-        assert.deepEqual(optionBadgeProps({color}), {scheme: 'neutral', rootStyle: ''});
+        assert.deepEqual(optionBadgeLook({color}), {scheme: 'neutral', hue: ''});
     }
-    assert.deepEqual(optionBadgeProps(), {scheme: 'neutral', rootStyle: ''});
+    assert.deepEqual(optionBadgeLook(), {scheme: 'neutral', hue: ''});
 });
 
 // The drawer sends its events by verb through the Framework's sfEmit

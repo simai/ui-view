@@ -322,7 +322,7 @@ function renderMoneyEdit(field, value, host, ctx) {
                     aria-label=${word(node, 'currency')}
                     .options=${offered.map((code) => ({
                         type: 'text', size: '1', value: code,
-                        text: `${code} ${currencyOf(code, locale).sign === code ? '' : currencyOf(code, locale).sign}`.trim(),
+                        label: `${code} ${currencyOf(code, locale).sign === code ? '' : currencyOf(code, locale).sign}`.trim(),
                         selected: code === currency,
                     }))}
                     @change=${(event) => {
@@ -544,7 +544,7 @@ function renderItemsTable(field, rows, columns, ctx, {editing, host}) {
                         [next[index + 1], next[index]] = [next[index], next[index + 1]];
                         reshape(next, swap(index, index + 1));
                     }}></sf-button-icon>
-            <sf-button-icon size="1/2" appearance="ghost" scheme="secondary" icon="delete"
+            <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="delete"
                     data-action="row-remove" ?disabled=${drawn.length <= minRows || index >= rows.length}
                     title=${word(node, 'removeRow')} aria-label=${word(node, 'removeRow')}
                     @click=${() => reshape(rows.filter((_row, at) => at !== index), (at) => (at === index ? null : at > index ? at - 1 : at))}></sf-button-icon>

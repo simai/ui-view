@@ -157,7 +157,7 @@
     background: var(--sf-black--alfa-48);
     font-size: var(--sf-text-size-1\/2);
     line-height: var(--sf-text-height-1\/2);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     pointer-events: none;
   }
 
@@ -238,7 +238,7 @@
     min-inline-size: 0;
     font-size: var(--sf-text-size-1\/2);
     line-height: var(--sf-text-height-1\/2);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     color: var(--sf-on-surface);
     display: -webkit-box;
     -webkit-line-clamp: 2;

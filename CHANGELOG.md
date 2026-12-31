@@ -124,6 +124,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   (the host broke off, or it was let go of) goes with the next save. It was left out as no change, and the host kept the one sent first.
 - `sf-view-table` (number with the round): its two Composition ports name their type `record-ids`. The Framework reads the former
   `record-ids.v1` as the same type, from the lowest edition this set runs on.
+- All components of the set (numbers with the round): the names the Framework drops in January 2027 are written as they are now, and
+  nothing is drawn differently: the variables of weight, focus width and overlay (`--sf-weight--medium`, `--sf-focus--width`,
+  `--sf-shadow-overlay`, `--sf-surface-popup`), the classes `weight-bold` and `content-main-*`, `sf-sortable-move`, the `change`
+  of `sf-input-date`, the look of buttons, the hue of a filter option's badge, and `label` of an `sf-dropdown` option. Every
+  present name is in the lowest edition this set runs on.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.

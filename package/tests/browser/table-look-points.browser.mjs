@@ -138,7 +138,7 @@ try {
           row1: length('--sf-table-row-block-size-1'), twoLines1: length('--sf-table-row-2-lines-block-size-1'),
         },
         title: {colour: titleStyle.color, onSurface: colour('--sf-on-surface'), link: colour('--sf-link'),
-          weight: titleStyle.fontWeight, medium: (() => { probe.style.fontWeight = 'var(--sf-font-weight-medium)'; return getComputedStyle(probe).fontWeight; })(),
+          weight: titleStyle.fontWeight, medium: (() => { probe.style.fontWeight = 'var(--sf-weight--medium)'; return getComputedStyle(probe).fontWeight; })(),
           rest: titleStyle.textDecorationLine},
         rows: {t12: rows('t12'), t1: rows('t1')},
         open: {ariaCurrent: shop.getAttribute('aria-current'), fill: getComputedStyle(shop).backgroundImage,
