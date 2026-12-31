@@ -39,6 +39,19 @@ export function fieldRefusal(root, {changed = true} = {}) {
     return null;
 }
 
+// What sf-input-date says of a text it does not take. The text is in its box alone, so a
+// field drawn anew has the day before it. An empty required one has no text to keep.
+const REFUSED_TEXT = ["badInput", "rangeUnderflow", "rangeOverflow", "stepMismatch"];
+
+const datesOf = (root) => [root, ...(root?.querySelectorAll?.("*") ?? [])].filter((node) => node?.localName === "sf-input-date");
+
+/** The refused texts of the dates and times under `root`: [{at, text}], by their order. */
+function refusedTexts(root) {
+    return datesOf(root)
+        .map((date, at) => ({at, text: REFUSED_TEXT.some((flag) => date.validity?.[flag]) ? date.querySelector?.("sf-input")?.value : ""}))
+        .filter(({text}) => text);
+}
+
 /**
  * The asking of a surface of fields (the record card, a block in a flow): what
  * the drawn fields refuse is held in the surface's own map of entries that are
@@ -48,12 +61,15 @@ export function fieldRefusal(root, {changed = true} = {}) {
  *                    what it said while it was
  *   fieldOf(key)     the field as it stands now; isOff(field)  not to be asked
  *   isChanged(key)   whether the person changed its value;  update()  redraw
+ *   back(key)        a refused date is in its field drawn anew again
  */
 export class FieldAsking {
     constructor(surface) {
         this.surface = surface;
         this.held = new Map();
         this.heard = new WeakSet();
+        // The refused texts of a field, by the control that is held for it.
+        this.texts = new WeakMap();
     }
 
     has(key) { return this.held.has(key); }
@@ -68,15 +84,55 @@ export class FieldAsking {
         const keys = new Set(fields.map((field) => String(field.key ?? "")));
         for (const key of [...this.held.keys()]) if (!keys.has(key)) this.hold(key, null);
         for (const field of fields) this.ask(field);
+        this._keepTexts();
     }
 
-    ask(field) {
+    // Asked before the fields go off the page: a refused date goes with its control.
+    _keepTexts() {
+        for (const [key, control] of this.held) {
+            const root = control.isConnected ? this.surface.rootOf(key) : null;
+            if (root) this.texts.set(control, refusedTexts(root));
+        }
+    }
+
+    // The field is drawn anew: the text is put in its box and said as a person leaving it
+    // says it, so the field judges it itself. False where there is none, or no such field.
+    _giveBack(key, before, root) {
+        const {fieldOf, isChanged, back} = this.surface;
+        const texts = this.texts.get(before) ?? [];
+        const dates = datesOf(root);
+        const boxes = texts.map(({at, text}) => ({text, date: dates[at], box: dates[at]?.querySelector?.("sf-input")}));
+        if (!boxes.length || boxes.some(({date}) => !date)) return false;
+        const late = boxes.flatMap(({date, box}) => [date, box]).filter((node) => node?.isRendered === false);
+        if (late.length) {
+            Promise.all(late.map((node) => node.whenRendered())).then(() => {
+                if (this.held.get(key) === before) this.ask(fieldOf(key));
+            });
+            return true;
+        }
+        if (boxes.some(({box}) => !box)) return false;
+        this.texts.delete(before);
+        for (const {box, text} of boxes) {
+            box.value = text;
+            box.dispatchEvent(new Event("change", {bubbles: true}));
+        }
+        this.hold(key, fieldRefusal(root, {changed: isChanged(key)}));
+        back?.(key);
+        return true;
+    }
+
+    // `typed`: the person changed the field just now. True where a text was given back.
+    ask(field, {typed = false} = {}) {
         const {reported, rootOf, isOff, isChanged} = this.surface;
         const key = String(field?.key ?? "");
-        if (!key || reported.has(key)) return;
+        if (!key || reported.has(key)) return false;
         const root = rootOf(key);
-        if (!root) return;
-        this.hold(key, field.readonly === true || isOff(field) ? null : fieldRefusal(root, {changed: isChanged(key)}));
+        if (!root) return false;
+        const off = field.readonly === true || isOff(field);
+        const before = this.held.get(key);
+        if (before?.isConnected === false && !off && !typed && this._giveBack(key, before, root)) return true;
+        this.hold(key, off ? null : fieldRefusal(root, {changed: isChanged(key)}));
+        return false;
     }
 
     hold(key, refusal) {

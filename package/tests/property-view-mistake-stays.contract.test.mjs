@@ -3,6 +3,7 @@ import test from 'node:test';
 import {FieldAsking} from '../src/smart/view-common/field-validity.js';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {cardClass, fromSource} from './fixtures/class-harness.mjs';
+import {DATES, drawnDate} from './fixtures/drawn-date.mjs';
 
 // A mistake once shown stays until the value is right, whatever way the field was left
 // and come back to (sf-view-properties 1.47.28). A control drawn anew judges its value
@@ -34,7 +35,7 @@ function control(key, value, text = null) {
   return one;
 }
 
-function card(mode, layout, choice = 'single') {
+function card(mode, layout, choice = 'single', {date = null, rules} = {}) {
   const Card = cardClass({SaveKeys, FieldAsking, document: {activeElement: null, querySelectorAll: () => [], addEventListener() {}}, CSS: {escape: String}, versionAtLeast: () => true, fieldConditions: (field, values) => ({visible: field.key !== 'from' || values.get('note') !== 'off', enabled: true})});
   const one = new Card();
   let after = [];
@@ -47,7 +48,7 @@ function card(mode, layout, choice = 'single') {
   one.loadHistory = () => {};
   Object.defineProperties(one, {sectionsLayout: {get: () => layout}, sectionsViewChoice: {get: () => choice}, historyOffered: {value: true}});
   const fields = [{key: 'amount', label: 'Amount', value: 5, rare: true}, {key: 'mail', label: 'Mail', value: 'a@b', rare: true},
-    {key: 'from', label: 'From', value: '2026-10-14', rare: true, when: {}}, {key: 'name', label: 'Name', value: 'x', required: true, rare: true}];
+    {key: 'from', label: 'From', value: date ? DATES[date].held : '2026-10-14', rare: true, when: {}}, {key: 'name', label: 'Name', value: 'x', required: true, rare: true}];
   Object.assign(one, {sections: [{key: 's1', groups: [{key: 'a', fields}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'note', label: 'Note', value: ''}]}]}],
     selectedSection: 's1', phoneSection: layout === 'level' ? 's1' : null, record: {record_id: 'r1', revision: '1', actions: ['record.edit']}});
   // One group edited in its place in the record.
@@ -57,27 +58,39 @@ function card(mode, layout, choice = 'single') {
   let answer = null;
   const hidden = (key) => key === 'from' && one.changed.get('note') === 'off';
   const shown = () => !one.historyOpen && one.showRare && (choice === 'feed' || (layout === 'level' ? one.phoneSection : one.selectedSection) === 's1');
-  const value = (key) => (one.changed.has(key) ? one.changed.get(key) : one.fieldAt(key)?.field?.value);
+  const value = (key) => (one.changed.has(key) ? one.changed.get(key) : one.standingValue(one.fieldAt(key)?.field ?? {}));
   let drawn = {};
-  const make = () => { drawn = Object.fromEntries(Object.keys(judge).map((key) => [key, control(key, value(key))])); };
+  const fresh = (key) => (date && key === 'from' ? drawnDate(date, value(key), {rules, changed: (next) => one.changeField({...one.fieldAt(key).field, entrySeat: one.entrySeat}, next)}) : control(key, value(key)));
+  const make = () => { drawn = Object.fromEntries(Object.keys(judge).map((key) => [key, fresh(key)])); };
   make();
   Object.values(drawn).forEach((each) => each.judge());
   one._fieldRoot = (key) => (shown() ? drawn[key] ?? null : null);
   let gone = false;
+  let anew = false;
   const settle = () => new Promise((next) => { setTimeout(next, 0); });
   return {
     one, sent, settle, answer: async (said) => { answer(said); await settle(); }, choose: (next) => { choice = next; },
     type(key, next) { one.changeField(one.fieldAt(key).field, next); const now = drawn[key]; now.sfFormValue = () => String(next ?? ''); now.judge(judge[key](next)); one.askedErrors.has(key) && one.askedErrors.ask(one.fieldAt(key).field); },
     half(key, wrong = {badInput: 'No such date'}) { drawn[key].sfFormValue = () => null; drawn[key].judge(wrong); },
     control: (key) => drawn[key],
+    // Every field is drawn anew at once.
+    redrawn() {
+      const before = drawn;
+      make();
+      anew = true;
+      Object.values(before).forEach((each) => { each.isConnected = false; });
+    },
     // The record has the field no more.
     leave: (key) => { drawn[key].isConnected = false; delete drawn[key]; },
     words: () => Object.fromEntries(one.lostWords ?? []),
     // The card's render: what is off the page is gone, what is shown again is made anew
     // and draws itself after the card has said it is rendered.
     async draw({stuck = false} = {}) {
-      if (hidden('from')) { drawn.from.isConnected = false; delete drawn.from; gone = true; } else if (gone) { gone = false; drawn.from = control('from', value('from')); }
+      if (hidden('from')) { drawn.from.isConnected = false; delete drawn.from; gone = true; } else if (gone) { gone = false; drawn.from = fresh('from'); }
       if (!shown()) { Object.values(drawn).forEach((each) => { each.isConnected = false; }); make(); }
+      // Drawn in this very render, it has its value; at the next one it is given the value of then.
+      if (!anew) drawn.from?.give?.(value('from'));
+      anew = false;
       after.splice(0).forEach((done) => done());
       if (shown() && !stuck) Object.values(drawn).forEach((each) => each.isRendered || each.judge());
       await settle();
@@ -439,4 +452,102 @@ test('a value the page gives to a field on screen is asked about once the contro
     await it.settle();
     assert.deepEqual([it.said(), await it.save()], right ? [{}, 'sent'] : [{amount: 'At most 100'}, 'refused'], `${mode}, ${given}`);
   }
+});
+
+// The text itself comes back where the field can take it again: a date, one with a time and
+// a time. The field judges it as if it had been typed, so it holds the save once more.
+const settled = async (it) => { for (let turn = 0; turn < 4; turn += 1) await it.settle(); };
+for (const [kind, {held, refused}] of Object.entries(DATES)) for (const [text, [, said]] of Object.entries(refused)) for (const [name, [layout, away, back]] of Object.entries(WAYS)) {
+  test(`${kind} ${text}, ${name} and back: the typed text is in the field again, with its own words`, async () => {
+    for (const mode of ['edit', 'create', 'group']) for (const saves of [true, false]) {
+      const it = card(mode, layout, 'single', {date: kind});
+      await settled(it);
+      it.one.changeField(it.one.fieldAt('name').field, 'y');
+      it.control('from').type(text);
+      await settled(it);
+      for (let turn = 0; turn < 2; turn += 1) {
+        away(it.one);
+        await it.draw();
+        await settled(it);
+        if (saves) assert.equal(await it.save(), 'refused');
+        back(it.one);
+        await it.draw();
+        assert.notEqual(it.said().from, undefined, 'held all the while the field draws itself');
+        await settled(it);
+        const date = it.control('from');
+        assert.deepEqual([date.box.value, date.value, it.said(), it.words(), it.one.conflict], [text, held, {from: said}, {}, null], `${mode}, turn ${turn}`);
+        assert.deepEqual([...date.attributes.keys()], [], 'the field says its own words');
+      }
+      assert.deepEqual([await it.save(), it.sent, [...it.one.changed]], ['refused', [], [['name', 'y']]]);
+      const [typed, value] = DATES[kind].right;
+      it.control('from').type(typed);
+      await settled(it);
+      assert.deepEqual([it.said(), await it.save(), it.sent], [{}, 'sent', [{name: 'y', from: value}]]);
+    }
+  });
+}
+
+test('the panel turns to another width: the typed date is in the field drawn anew', async () => {
+  for (const mode of ['edit', 'create', 'group']) {
+    const it = card(mode, 'tabs', 'single', {date: 'date'});
+    await settled(it);
+    it.control('from').type('31.12');
+    it.one._widthChanged(false);
+    it.redrawn();
+    await it.draw();
+    await settled(it);
+    assert.deepEqual([it.control('from').box.value, it.said(), it.words()], ['31.12', {from: 'As DD.MM.YYYY'}, {}], mode);
+  }
+});
+
+test('the record moved under the text, and the fields are drawn anew at once: the text stays over what follows', async () => {
+  for (const mode of ['edit', 'create', 'group']) {
+    const it = card(mode, 'tabs', 'single', {date: 'date'});
+    await settled(it);
+    it.control('from').type('31.12');
+    it.one._askFields();
+    it.one._keepStanding();
+    it.one.sections[0].groups[0].fields.find(({key}) => key === 'from').value = '2026-12-12';
+    it.one._widthChanged(false);
+    it.redrawn();
+    for (let turn = 0; turn < 3; turn += 1) {
+      await it.draw();
+      await settled(it);
+    }
+    assert.deepEqual([it.control('from').box.value, it.said(), it.words()], ['31.12', {from: 'As DD.MM.YYYY'}, {}], mode);
+  }
+});
+
+test('the limits moved meanwhile and the date fits: the field takes it, one change', async () => {
+  const rules = {...DATES.date, refused: {'15.10.2026': ['rangeOverflow', 'Not after 14.10.2026']}};
+  const it = card('edit', 'tabs', 'single', {date: 'date', rules});
+  await settled(it);
+  it.control('from').type('15.10.2026');
+  it.one.selectSection('s2');
+  await it.draw();
+  rules.refused = {};
+  it.one.selectSection('s1');
+  await it.draw();
+  await settled(it);
+  assert.deepEqual([it.said(), it.words(), [...it.one.changed], await it.save()], [{}, {}, [['from', '2026-10-15']], 'sent']);
+});
+
+test('nothing refused, or the field closed by now: no text is put in it', async () => {
+  const it = card('edit', 'tabs', 'single', {date: 'date'});
+  await settled(it);
+  it.one.selectSection('s2');
+  await it.draw();
+  it.one.selectSection('s1');
+  await it.draw();
+  await settled(it);
+  assert.deepEqual([it.control('from').box.value, it.said(), it.words()], ['14.10.2026', {}, {}]);
+  it.control('from').type('31.12');
+  it.one.selectSection('s2');
+  await it.draw();
+  it.one.fieldAt('from').field.readonly = true;
+  it.one.selectSection('s1');
+  await it.draw();
+  await settled(it);
+  assert.equal(it.control('from').box.value, '14.10.2026');
+  assert.deepEqual(it.said(), {});
 });

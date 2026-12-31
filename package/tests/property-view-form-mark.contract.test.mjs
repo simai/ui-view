@@ -4,6 +4,7 @@ import {FieldAsking, fieldRefusal} from '../src/smart/view-common/field-validity
 import {validityWords} from '../src/smart/helpers/form-field.js';
 import {SaveKeys} from '../src/smart/view-properties/js/client-key.js';
 import {cardClass, fromSource} from './fixtures/class-harness.mjs';
+import {DATES, drawnDate} from './fixtures/drawn-date.mjs';
 
 // A group drawn by sf-form, left for another section and come back to: the form is made
 // anew and remembers no mistake. The reason was gone till «Сохранить» (the save was held
@@ -14,7 +15,7 @@ globalThis.CSS ??= {escape: String};
 const later = () => new Promise((done) => { setTimeout(done, 0); });
 const settle = async () => { for (let turn = 0; turn < 6; turn += 1) await later(); };
 const page = {activeElement: null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}};
-const Form = fromSource('src/smart/form/index.js', 'SfForm', {validityWords, OWN_ERROR_CONTROLS: new Set(['sf-input']), PROPERTY_TYPES: [], numberValue: (_field, value) => value,
+const Form = fromSource('src/smart/form/index.js', 'SfForm', {validityWords, OWN_ERROR_CONTROLS: new Set(['sf-input', 'sf-input-date']), PROPERTY_TYPES: [], numberValue: (_field, value) => value,
   propertyModes: () => ({edit: true, view: true}), fieldTemplate: () => ({}), SfBaseElement: class { static define() {} }, isObject: (one) => one !== null && typeof one === 'object'});
 const Card = cardClass({SaveKeys, FieldAsking, fieldRefusal, CSS, document: page, versionAtLeast: () => true, fieldConditions: () => ({visible: true, enabled: true}),
   CustomEvent: class { constructor(type, init) { Object.assign(this, {type}, init); } }});
@@ -39,7 +40,8 @@ function control(key, form) {
   return one;
 }
 
-function stand() {
+function stand({date = null} = {}) {
+  const list = date ? [...FIELDS, {key: 'until', label: 'Until', type: date, value: DATES[date].held}] : FIELDS;
   const card = new Card();
   let after = [];
   const sent = [];
@@ -53,7 +55,7 @@ function stand() {
   card.formDraws = () => true;
   Object.defineProperties(card, {sectionsLayout: {get: () => 'tabs'}, sectionsViewChoice: {get: () => 'single'}, historyOffered: {value: true}});
   card.loadHistory = () => {};
-  Object.assign(card, {sections: [{key: 's1', groups: [{key: 'a', fields: FIELDS.map((field) => ({...field}))}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'note', label: 'Note', value: ''}]}]}],
+  Object.assign(card, {sections: [{key: 's1', groups: [{key: 'a', fields: list.map((field) => ({...field}))}]}, {key: 's2', groups: [{key: 'b', fields: [{key: 'note', label: 'Note', value: ''}]}]}],
     selectedSection: 's1', record: {record_id: 'r1', revision: '1', actions: ['record.edit']}});
   card.setAttribute('mode', 'auto');
   card.setAttribute('record-id', 'r1');
@@ -64,13 +66,19 @@ function stand() {
   const make = () => {
     const one = new Form();
     let waits = [];
+    let nexts = [];
     const controls = {};
     Object.assign(one, {isConnected: true, isRendered: false, fields: card.formEdit.fields, mode: 'edit', busy: false, savedAt: '', apply: '', readonly: false,
       ownerDocument: page, sfHostState() {}, sfWord: (key) => key, markConsents() {}, linkMessages() {}, syncBusy() {}, querySelector: () => null,
       controlOf: (key) => (one.isRendered ? controls[key] ?? null : null), focusField: (key) => focused.push(key), focusSummary: () => focused.push('summary'),
-      contains: () => true, requestComponentUpdate: () => queueMicrotask(() => one.isRendered && one.syncControls()),
+      contains: () => true, requestComponentUpdate: () => queueMicrotask(() => {
+        if (!one.isRendered) return;
+        controls.until?.give(one._values.until);
+        one.syncControls();
+        nexts.splice(0).forEach((done) => done());
+      }),
       setErrors: ({errors}) => one.applyHostErrors(errors),
-      whenDrawn: (done) => setTimeout(done, 0), whenRendered: (done) => (one.isRendered ? done?.() : waits.push(done)),
+      whenDrawn: (done) => setTimeout(done, 0), whenRendered: (done, {next = false} = {}) => (next ? nexts.push(done) : one.isRendered ? done?.() : waits.push(done)),
       sfEmit(verb, detail) {
         if (verb === 'input') card.changeField({...card.fieldAt(detail.key).field, entrySeat: card.entrySeat}, detail.value);
         if (verb === 'invalid') card.formRefused({detail});
@@ -78,7 +86,7 @@ function stand() {
         return verb !== 'submit';
       }});
     one.value = given = card.formEdit.value;
-    for (const field of FIELDS) controls[field.key] = control(field.key, one);
+    for (const field of list) controls[field.key] = field.key === 'until' ? drawnDate(date, one._values.until, {changed: (next) => one.writeValue('until', next)}) : control(field.key, one);
     one.controls = controls;
     one.drawn = () => { one.isRendered = true; waits.splice(0).forEach((done) => done?.()); one.syncControls(); };
     return one;
@@ -103,7 +111,7 @@ function stand() {
       if (fresh) {
         form.drawn();
         await later();
-        Object.values(form.controls).forEach((one) => one.draw());
+        Object.values(form.controls).forEach((one) => (one.draw ?? one.judge)());
       }
       await settle();
       give();
@@ -113,9 +121,9 @@ function stand() {
     // Typed and left, as the form hears it.
     async type(key, value) {
       const now = form.controls[key];
-      now.text = null;
+      if (!now.box) now.text = null;
       form.writeValue(key, value);
-      now.changed();
+      now.changed?.();
       const box = {matches: () => false, contains: () => false, getAttribute: () => key};
       form.onFieldLeave({target: {closest: () => box}, relatedTarget: null});
       await settle();
@@ -245,4 +253,47 @@ test('every section on one page, the person turns to another: the form stays, an
   it.card.selectSection('s2');
   await it.draw();
   assert.deepEqual([it.form() === form, it.marks(), it.focused], [true, before, []]);
+});
+
+for (const [kind, {refused, held}] of Object.entries(DATES)) test(`${kind} the field did not take: the text is in the form made anew, marked, and holds the save`, async () => {
+  for (const [text, [, said]] of Object.entries(refused)) for (const moved of [false, true]) for (const way of Object.values(WAYS)) {
+    const it = stand({date: kind});
+    await it.draw();
+    it.form().controls.until.type(text);
+    await it.type('until', it.form()._values.until);
+    if (moved) await it.type('amount', 500);
+    const marks = {...(moved ? {amount: 'At most 100'} : {}), until: said};
+    assert.deepEqual(it.marks(), marks);
+    // The record came with another value under the text; the form keeps the one it stood with.
+    if (moved) {
+      it.card._askFields();
+      it.card._keepStanding();
+      it.card.sections[0].groups[0].fields.find(({key}) => key === 'until').value = '2026-12-12T12:00';
+    }
+    for (let turn = 0; turn < 2; turn += 1) {
+      await there(it, way);
+      await it.draw();
+      const date = it.form().controls.until;
+      assert.deepEqual([date.box.value, it.marks(), Object.fromEntries(it.card.lostWords)], [text, marks, {}], `${text}, ${moved ? 'moved' : 'the same'}, turn ${turn}`);
+      assert.equal(date.value, moved ? '2026-12-12T12:00' : held);
+    }
+    assert.deepEqual(it.focused, []);
+    assert.deepEqual([await it.save(), it.sent], [0, []]);
+  }
+});
+
+test('the record moved under a text not taken, and the form is made anew at once: its new values take neither the marks nor the text', async () => {
+  const it = stand({date: 'date'});
+  await it.draw();
+  await it.type('amount', 500);
+  it.form().controls.until.type('31.12');
+  await it.type('until', it.form()._values.until);
+  it.card._askFields();
+  it.card._keepStanding();
+  it.card.sections[0].groups[0].fields.find(({key}) => key === 'until').value = '2026-12-12';
+  it.card._leaveDrawn();
+  await it.draw({anew: true});
+  await it.draw();
+  const {until} = it.form().controls;
+  assert.deepEqual([until.box.value, until.value, it.marks(), it.focused], ['31.12', '2026-12-12', {amount: 'At most 100', until: 'As DD.MM.YYYY'}, []]);
 });

@@ -4802,7 +4802,7 @@ class SfPropertyView extends PropertyViewElement {
             for (const held of [this.inputErrors, this.controlErrors, this.askedErrors]) held.delete(key);
         } else if (this.askedErrors.has(key)) {
             this._typedKey = typed ? key : null;
-            this.askedErrors.ask(field);
+            this.askedErrors.ask(field, {typed});
             this._typedKey = null;
             // Given by the page, the value reaches the control as it draws itself again.
             const control = entered && !typed ? this.askedErrors.held.get(key) : null;
@@ -4971,8 +4971,18 @@ class SfPropertyView extends PropertyViewElement {
     _forgetGoneEntries() {
         if (!this.askedErrors.held?.size && !this.lostWords.size && !this._formMarks) return;
         const look = () => {
-            this._askGone();
-            this._markFormAgain();
+            const now = () => {
+                this._askGone();
+                this._markFormAgain();
+            };
+            if (!this._letStandingGo()) return now();
+            // Given its values, the form forgets its marks, and a date a text of another one.
+            this.whenRendered(() => {
+                const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+                if (!form?.requestComponentUpdate) return now();
+                form.whenRendered(now, {next: true});
+                form.requestComponentUpdate("value");
+            }, {next: true});
         };
         this.whenRendered(() => {
             // sf-form draws its fields after the card.
@@ -4991,21 +5001,25 @@ class SfPropertyView extends PropertyViewElement {
             else if (edited.has(key) && this._fieldRoot(key)) this._askAnew(key);
             else if (!edited.has(key)) this._askAnew(key, false);
         }
-        // The form goes on with the record's value of a field whose control is gone.
-        const gone = this.formEdit ? [...this.standing].filter(([, {control}]) => !control.isConnected) : [];
-        if (gone.length) {
-            for (const [key] of gone) this.standing.delete(key);
-            this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
-            this._keepFormEntries();
-            this.requestComponentUpdate("form");
-        }
         this._sayLost();
     }
 
-    // What a field said of a text that went with its control (a date it did not take):
-    // drawn anew the field has the day before it, and says these words under it, so the
-    // text is not lost in silence. No mistake: it holds no save and is not counted. Till
-    // the field is changed, the save applies, or the entries are let go of (entrySeat).
+    // The form goes on with the record's value of a field whose control is gone.
+    _letStandingGo() {
+        const gone = this.formEdit ? [...this.standing].filter(([, {control}]) => !control.isConnected) : [];
+        if (!gone.length) return false;
+        for (const [key] of gone) this.standing.delete(key);
+        this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+        this._keepFormEntries();
+        this.requestComponentUpdate("form");
+        return true;
+    }
+
+    // What a field said of a text that went with its control and could not be given back to it
+    // (a date is, FieldAsking): drawn anew the field has the day before it, and says these
+    // words under it, so the text is not lost in silence. No mistake: it holds no save and is
+    // not counted. Till the field is changed, the save applies, or the entries are let go of
+    // (entrySeat).
     get lostWords() {
         if (!this._lost || this._lost.seat !== this.entrySeat) this._lost = {seat: this.entrySeat, words: new Map()};
         return this._lost.words;
@@ -5016,8 +5030,8 @@ class SfPropertyView extends PropertyViewElement {
         const field = this.fieldAt(key)?.field;
         const control = this.askedErrors.held.get(key);
         const said = this.inputErrors.get(key);
-        if (shown) this.askedErrors.ask(field);
-        else this.askedErrors.hold(key, null);
+        if (!shown) this.askedErrors.hold(key, null);
+        else if (this.askedErrors.ask(field)) return;
         // A value the field gave is still in it, and right by now.
         if (!said || this.askedErrors.has(key) || control.isConnected || String(control.sfFormValue?.() ?? "") !== "") return;
         this.lostWords.set(key, said);
@@ -5084,6 +5098,17 @@ class SfPropertyView extends PropertyViewElement {
             isOff: (field) => this.fieldDisabled(field), isChanged: (key) => this.changed.has(key),
             update: () => {
                 this._settleStanding();
+                this.requestComponentUpdate("errors");
+            },
+            back: (key) => {
+                // Beside Save it was named while its field was out of sight.
+                if (this.conflict === `${this.fieldAt(key)?.field?.label ?? key}: ${this.inputErrors.get(key)}`) this.conflict = null;
+                if (this.formEdit) this._formOf(this.formEdit.group)?.recheck?.(key);
+                // Drawn anew at once, it still has the value the text stood over: another one
+                // from the record takes the text's place at the next render.
+                const held = this.standing.get(key);
+                const control = this.askedErrors.held.get(key);
+                if (held && control && !held.control.isConnected && String(control.value ?? "") === String(held.value ?? "")) this.standing.set(key, {control, value: held.value});
                 this.requestComponentUpdate("errors");
             },
         });

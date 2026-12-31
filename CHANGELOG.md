@@ -126,6 +126,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
     was gone until «Сохранить». An empty required field that was not marked is not, and the focus stays.
   - After the history, or where the sections turn from tabs to a column, the form had the values of the record in place of what
     was typed, and «Сохранить» dropped the entries. It has what was typed.
+- `sf-view-properties` (number with the round), a date, a date with a time and a time the field did not take («31.12»): left for
+  another section, the history or another width and come back to, the typed text is in the field again, with the field's own
+  words, and «Сохранить» is held as before the leaving. Only the words were left, under the former date. In a group drawn by
+  `sf-form` as well. A date that fits by now is taken.
 - `sf-view-properties` (number with the round):
   - A right value the page gives to a field on screen takes its mistake away once the control has it; the mark stayed until Save.
   - Closing pressed while a save is on its way: a date refused after it, of which only the words under the field are left, keeps
