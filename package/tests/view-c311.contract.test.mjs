@@ -51,7 +51,7 @@ test('the head line: the stage badge and up to two fields (RC-8)', () => {
   // View round 23 phase B (C451): the badge's size is the caller's -- 1/2 in a
   // card in place, the 24 rung (1/3) in the panel's head D.
   assert.match(template, /function renderHeadLine\(context, end = nothing, \{badge = '1\/2'\} = \{\}\) \{/u);
-  assert.match(template, /<sf-badge size=\$\{badge\} appearance="tonal" scheme=\$\{line\.status\.scheme\}/u);
+  assert.match(template, /<sf-badge size=\$\{badge\} appearance="tonal" status=\$\{colour\.status \?\? nothing\} scheme=\$\{colour\.scheme \?\? nothing\}/u);
   assert.match(template, /renderHeadLine\(context, nothing, \{badge: '1\/3'\}\)/u);
   assert.match(card, /toggleHeadSubtitle\(fieldKey\) \{/u);
   assert.match(card, /\.slice\(-2\);/u);

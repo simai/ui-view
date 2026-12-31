@@ -3,12 +3,13 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {tableClass} from './fixtures/class-harness.mjs';
 import {connect, DataView, tick} from './fixtures/view-harness.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // A view saved beside the open one, and what the person changes while the answer is
 // on its way (2026-12-30): a column's width went into the view left and off the
 // screen. The real table under the real sf-view, over a host that keeps the columns
 // of each view as Larena does. By the mouse: tests/browser/view-save-form.browser.mjs.
-const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const settle = async () => { for (let turn = 0; turn < 30; turn += 1) await tick(); };

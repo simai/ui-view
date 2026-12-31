@@ -2,8 +2,9 @@
 // sf-view and its head opened over it one after another, as reloads are.
 import {readFileSync} from 'node:fs';
 import {connect, DataView, tick} from './view-harness.mjs';
+import {headImports} from './head-imports.mjs';
 
-const headSource = readFileSync(new URL('../../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const headSource = readFileSync(new URL('../../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 export const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const settle = async () => { for (let turn = 0; turn < 12; turn += 1) await tick(); };

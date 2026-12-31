@@ -9,6 +9,7 @@ import {en, ru} from "../view-common/table-words.js";
 import {renderTableTemplate, columnStyle} from "./js/templates/default";
 import {optionBadgeLook} from "../view-common/option-badge.js";
 import {dateTimeAttribute, renderCellField, renderEditField, renderFilterField} from "../view-common/field-renderers.js";
+import {badgeColour, presentDates, presentOption} from "../view-common/present-names.js";
 import {htmlText} from "../view-common/field-html.js";
 import {html, nothing, render} from "lit";
 import {ref} from "lit/directives/ref.js";
@@ -5200,7 +5201,7 @@ class SfTable extends TableElement {
     // SF.fieldRenderers.dateFilter. Without it the table reads as before.
     dateFilterApi() {
         const api = globalThis.SF?.fieldRenderers?.dateFilter;
-        return api && typeof api.isEmptyEntry === "function" ? api : null;
+        return api && typeof api.isEmptyEntry === "function" ? presentDates(api) : null;
     }
 
     filterChipText(key, tag = {}) {
@@ -5945,7 +5946,8 @@ class SfTable extends TableElement {
     renderFilterOption(field = {}, option = {}, selected = new Set()) {
         const value = option.value ?? option.id ?? option.key ?? option.label ?? option.title;
         const label = option.label || option.title || String(value || '');
-        const badge = field.filter?.optionRenderer === 'badge' ? optionBadgeLook(option) : null;
+        const badge = field.filter?.optionRenderer === 'badge' ? optionBadgeLook(presentOption(option)) : null;
+        const colour = badge && badgeColour(badge.scheme);
         // A saved condition may hold the number 1 as the word "1": one value.
         const {operator, values} = this._listCondition(field, selected);
         const held = values.filter((one) => String(one) === String(value));
@@ -5961,7 +5963,8 @@ class SfTable extends TableElement {
                         <sf-badge
                                 appearance="tonal"
                                 tight
-                                scheme=${badge.scheme}
+                                scheme=${colour.scheme ?? nothing}
+                                status=${colour.status ?? nothing}
                                 hue=${badge.hue || nothing}
                                 icon=${option.icon || nothing}
                                 text=${label}

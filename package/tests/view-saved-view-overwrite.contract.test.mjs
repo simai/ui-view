@@ -3,13 +3,14 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // A view the host did not open could be changed and saved, with the columns
 // of the view before (2026-12-23). By real presses:
 // tests/browser/view-saved-view-overwrite.browser.mjs.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
-const {ListHead, openedLook} = await import(`data:text/javascript;base64,${Buffer.from(read('src/smart/view/js/head.js').replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
+const {ListHead, openedLook} = await import(`data:text/javascript;base64,${Buffer.from(read('src/smart/view/js/head.js').replace(/^import .*$/gmu, headImports)).toString('base64')}`);
 const view = read('src/smart/view/index.js');
 const method = (name) => { const at = view.indexOf(`    ${name}`); assert.ok(at > 0, name); return view.slice(at, view.indexOf('\n    }\n', at) + 6); };
 const viewId = (query) => String(query?.view?.id ?? '');

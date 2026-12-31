@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {tableClass} from './fixtures/class-harness.mjs';
 import {connect, DataView, json, tick} from './fixtures/view-harness.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // Larena, 2026-12-27: a column hidden in one saved view was hidden in the
 // others, and the next change there wrote the first one's columns into them.
@@ -828,7 +829,7 @@ test('9: a change dropped because another view was opened is told of in the same
 // The list head's setting table.columns, not saved yet (R19). «Вид» offers no
 // row for it since view round 14 (_lookItems): the column window saves at once.
 // What is held here is the head's own code for it, over the host's columns.
-const headSource = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const headSource = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 async function openWithHead(layers) {
   const page = await open(layers);

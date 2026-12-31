@@ -4,6 +4,7 @@ import {keyed} from "lit/directives/keyed.js";
 import {repeat} from "lit/directives/repeat.js";
 import {ref} from "lit/directives/ref.js";
 import {isTemplateResult} from "lit/directive-helpers.js";
+import {badgeColour} from "../../../view-common/present-names.js";
 import "./default.css";
 import {normalizeTableLinkCell} from "./link-cell-contract.js";
 
@@ -1133,8 +1134,9 @@ export function renderTableTemplate(context) {
     // The badge of a fact, in a list row and in a table cell alike.
     function renderFactBadge(fact, line = null) {
         const size = context.size === '1/2' ? '1/3' : '1/2';
+        const look = badgeColour(fact.scheme || 'neutral', fact.status);
         const badge = html`<sf-badge size=${size} line=${line || nothing} appearance="tonal"
-                scheme=${fact.status ? nothing : (fact.scheme || 'neutral')} status=${fact.status || nothing}
+                scheme=${look.scheme ?? nothing} status=${look.status ?? nothing}
                 text=${fact.text} data-tooltip=${fact.tip ? '' : nothing}></sf-badge>`;
         return fact.tip ? tooltip(badge, fact.tip) : badge;
     }

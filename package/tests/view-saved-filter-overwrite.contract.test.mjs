@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // A saved filter the host refused could be written over with an empty set by
 // «Сохранить» (2026-12-23). It is written over only when the host gave its
@@ -11,7 +12,7 @@ import {fileURLToPath} from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const headSource = read('src/smart/view/js/head.js');
-const {ListHead, conditionActive, openedSet, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource.replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
+const {ListHead, conditionActive, openedSet, sameFilters, sameSet, setPrint} = await import(`data:text/javascript;base64,${Buffer.from(headSource.replace(/^import .*$/gmu, headImports)).toString('base64')}`);
 const view = read('src/smart/view/index.js');
 
 const PAY = {salary: {operator: 'gt', value: '100'}};

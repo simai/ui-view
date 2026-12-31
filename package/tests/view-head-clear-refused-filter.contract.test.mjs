@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // Larena, 2026-12-23: a saved filter the host refused (no right to its field)
 // could not be left: «Очистить» was drawn only for conditions the list has a
@@ -10,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 // tests/browser/view-head-clear-refused-filter.browser.mjs.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
-const source = read('src/smart/view/js/head.js').replace(/^import .*$/mu, 'const menuOpen = null;');
+const source = read('src/smart/view/js/head.js').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 const FIELDS = [{key: 'status', label: 'Status', propertyType: 'choice'}];

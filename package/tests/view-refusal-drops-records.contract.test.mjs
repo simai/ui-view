@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import test from 'node:test';
+import {badgeColour} from '../src/smart/view-common/present-names.js';
 import {DataView, FakeChild, connect, json, root, tick} from './fixtures/view-harness.mjs';
 
 // A query the host refuses leaves no record of the last answer on the board and
@@ -132,7 +133,7 @@ const flat = (value) => (value === null || value === undefined || value === '' ?
 const htmlOf = (strings, ...values) => strings.reduce((text, part, at) => text + part + (at < values.length ? flat(values[at]) : ''), '');
 const templateOf = (kind, name) => {
   const text = readFileSync(resolve(root, `src/smart/view-${kind}/js/templates/default.js`), 'utf8').replace(/^import .*;\n/gmu, '').replace(/^export /gmu, '');
-  return new Function('html', 'nothing', 'repeat', 'barLanes', 'onDay', 'placeTimed', 'weekday', `${text}; return ${name};`)(htmlOf, '', (list, _key, draw) => list.map(draw), () => [], () => false, () => [], () => 0);
+  return new Function('html', 'nothing', 'repeat', 'barLanes', 'onDay', 'placeTimed', 'weekday', 'badgeColour', `${text}; return ${name};`)(htmlOf, '', (list, _key, draw) => list.map(draw), () => [], () => false, () => [], () => 0, badgeColour);
 };
 const component = {word: (key) => key, periodTitle: 'December', laneCountOf: () => ({text: '9'}), laneSumsOf: () => [], recordTitle: (record) => record.id, cap: (text) => text, dayName: (day) => day, monthTitle: () => '', locale: 'en'};
 const boardContext = {component, size: '1/2', lanes: [{value: 'new', label: 'New', total: 9, records: RECORDS}], cardFields: [], selected: new Set(['one']), pending: new Map(), refusals: new Map(), loadingLanes: new Set(), selectable: true, actions: [], label: 'Board', message: ''};

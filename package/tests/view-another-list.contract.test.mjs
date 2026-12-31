@@ -4,6 +4,7 @@ import test from 'node:test';
 import {fromSource, tableClass} from './fixtures/class-harness.mjs';
 import {list, settle} from './fixtures/marked-list.mjs';
 import {DataView, FakeChild} from './fixtures/view-harness.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // The list under the view becomes another one (sf-view 1.57.1, 2026-12-28): the
 // records of the new list have the same numbers, and what was marked, typed or
@@ -57,7 +58,7 @@ function windows(one) {
   return {of: (tag) => made.filter((node) => node.localName === tag), restore: () => Object.assign(page, held)};
 }
 const headModule = () => import(`data:text/javascript;base64,${Buffer.from(readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8')
-  .replace(/^import .*$/gmu, 'const menuOpen = null;')).toString('base64')}`);
+  .replace(/^import .*$/gmu, headImports)).toString('base64')}`);
 // The view's own arrays are of the page's realm.
 const plain = (value) => JSON.parse(JSON.stringify(value));
 

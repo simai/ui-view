@@ -1,5 +1,6 @@
 import {html, nothing} from "lit";
 import {repeat} from "lit/directives/repeat.js";
+import {badgeColour} from "../../../view-common/present-names.js";
 import "./default.css";
 
 // The board: lanes in a row, each a sf-sortable list of cards (owner decisions
@@ -62,6 +63,7 @@ function renderCard(context, lane, record) {
 function renderLane(context, lane, index) {
     const component = context.component;
     const count = component.laneCountOf(lane);
+    const look = badgeColour(lane.scheme, lane.status);
     if (lane.collapsed && !context.phone) {
         return html`
             <button type="button" class="sf-view-board__folded" data-unfold=${lane.value} data-lane-index=${index}
@@ -80,7 +82,7 @@ function renderLane(context, lane, index) {
             <div class="sf-view-board__head">
                 <div class="sf-view-board__row">
                     <sf-badge appearance="tonal" size=${context.size} text=${lane.label}
-                              status=${lane.status || nothing} scheme=${lane.scheme || nothing}></sf-badge>
+                              status=${look.status ?? nothing} scheme=${look.scheme || nothing}></sf-badge>
                     <span class="sf-view-board__count">${count.text}</span>
                     ${context.creatable ? html`<sf-button-icon size=${context.size} appearance="ghost" scheme="on-surface-variant" icon="add"
                             data-add=${lane.value} aria-label=${component.word("add-text", {lane: lane.label})}

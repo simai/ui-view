@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {list, settle as ticks} from './fixtures/marked-list.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // The owner's remarks went red on 6226679b: the first press on a kind in the list head
 // names the view on screen in the query, that was taken for another view, and
 // switchLayout() broke off half way: no cards, no board, no request. The real head
 // presses here; a bare switchLayout() names nothing and did not show it.
-const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const KINDS = ['table', 'cards', 'board', 'calendar'];
 const VIEWS = [{key: 'all', label: 'Все', default: true}, {key: 'mine', label: 'Мои'}];

@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {connect, DataView, tick} from './fixtures/view-harness.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // Larena, 2026-12-27: an open view could not be saved after a sort or another
 // page size. A view keeps its order (owner decision C414), not its conditions.
 // The real head over the real sf-view; the host keeps the views as they are
 // saved. By real presses: tests/browser/view-order-is-the-views.browser.mjs.
-const headSource = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const headSource = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const settle = async () => { for (let turn = 0; turn < 12; turn += 1) await tick(); };

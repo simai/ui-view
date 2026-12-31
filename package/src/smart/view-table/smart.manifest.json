@@ -3488,11 +3488,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "dd365215f0d7f4ab640603c787cb842e6b14c91765ab41214ce1dac82e866906"
+        "sha256": "456eb9efde21a580637e7a9009a3f10c2351a42dbc96088ab97113a76c8bd593"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "eaedd613e737f37825744b86a22deeb5a2d43024b1c9e1d965804dd7e6c4a7f5"
+        "sha256": "5378ec6d51b63375f4ef5338c9f014ce6ed6fc17462f0df9b352b3b272685156"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",

@@ -2,6 +2,7 @@ import {html, nothing} from 'lit';
 import {guard, keyed, ownIds} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
+import {badgeColour} from '../../../view-common/present-names.js';
 import {renderFieldValue} from '../field-value.js';
 import {fieldError} from '../field-error.js';
 
@@ -1808,9 +1809,10 @@ function renderPanelHead(context) {
 function renderHeadLine(context, end = nothing, {badge = '1/2'} = {}) {
     const line = context.headLine;
     if (!headLineDrawn(context)) return nothing;
+    const colour = badgeColour(line.status?.scheme);
     return html`
         <div class="sf-property-view-head-line flex items-cross-center gap-1/3 min-w-0" data-head-line>
-            ${line.status ? html`<sf-badge size=${badge} appearance="tonal" scheme=${line.status.scheme}
+            ${line.status ? html`<sf-badge size=${badge} appearance="tonal" status=${colour.status ?? nothing} scheme=${colour.scheme ?? nothing}
                     text=${line.status.text} data-head-status=${line.status.key}></sf-badge>` : nothing}
             ${line.subtitle.length ? html`<span class="sf-property-view-head-subtitle color-on-surface-variant min-w-0 overflow-hidden"
                     data-head-subtitle>${line.subtitle.map((item) => item.text).join(' · ')}</span>` : nothing}

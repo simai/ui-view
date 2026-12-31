@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {tableClass} from './fixtures/class-harness.mjs';
 import {createReferenceHost} from './fixtures/dataview-reference-host.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // The page's own history and preferences, before the harness reads them.
 const store = new Map();
@@ -14,7 +15,7 @@ const {connect, DataView, tick} = await import('./fixtures/view-harness.mjs');
 // The head's «Сохранить» on a view for everyone the person may not change sent
 // view.save with the key of that view. The port does not say what a host does then:
 // the reference host made it the person's, and everyone lost it (2026-12-30).
-const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const copy = (value) => JSON.parse(JSON.stringify(value));
 const settle = async () => { for (let turn = 0; turn < 14; turn += 1) await tick(); };

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // A press that changes the filter draws its button anew, or finds it shut while the
 // list is read: the focus is given back when the read has ended (sf-view 1.57.7).
 // By real presses: tests/browser/view-another-list.browser.mjs.
-const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const source = readFileSync(new URL('../src/smart/view/js/head.js', import.meta.url), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 

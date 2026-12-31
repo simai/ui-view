@@ -15,6 +15,7 @@ import {warnOfAnswer} from '../../src/smart/view-common/answer-warning.js';
 import {freeViewName, viewName} from '../../src/smart/view-common/view-names.js';
 import * as pageRow from '../../src/smart/view/js/page-row.js';
 import {isDestructiveAction} from '../../src/smart/bulk-actions/js/danger.js';
+import {headImports} from './head-imports.mjs';
 
 // What index.js imports since it is made from its component.json (standard
 // 1.3.8): the manifest, its aliases and words, and a stand-in for the core's
@@ -22,7 +23,7 @@ import {isDestructiveAction} from '../../src/smart/bulk-actions/js/danger.js';
 // the DOM name <tag>-<verb>.
 const json = (path) => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../..', path), 'utf8'));
 // The list head's plain functions, its one import left out (the menu it opens).
-const headSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/smart/view/js/head.js'), 'utf8').replace(/^import .*$/gmu, 'const menuOpen = null;');
+const headSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/smart/view/js/head.js'), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead, conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 const manifestImports = {
   conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName,

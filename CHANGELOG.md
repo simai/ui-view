@@ -140,6 +140,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   (`top`, `bottom`, `page-sizes`, `show-action-for-all`). `actions`, `page-sizes` and the rest written on the row by a page are
   read as before, and the row's own methods are heard until 31 January 2027. The bar without `actions-region-label` is named by
   its own word. Nothing else is seen or sent differently, and the lowest edition of the Framework stays.
+- All components of the set (numbers with the round): a host may write the former names in its data or the present ones, also after the
+  Framework drops the former in January 2027. In one place (`view-common/present-names.js`) `type` and `dataType` are told to the
+  Framework as `propertyType`, `filter.control` as the property type, `optionRenderer` as `templateParams.badge`, `scheme` and
+  `swatch` of an option as `color`, `not-empty`, `startsWith`, `last-days`, `today` and the like as `not_empty`, `starts_with`,
+  `last_days` and a period by its name, and a status word of a badge as its `status`. The host's data is not changed, and it is
+  answered in its own words, by `filter.operators` as before.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.

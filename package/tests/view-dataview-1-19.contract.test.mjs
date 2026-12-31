@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {DataView, connect, json, tick} from './fixtures/view-harness.mjs';
+import {headImports} from './fixtures/head-imports.mjs';
 
 // simai.dataview-port 1.19.0 and simai.property-view-port 1.25.0, accepted ahead
 // of the pair (sf-view 1.56.0, sf-view-properties 1.47.0): the default mark of a
@@ -11,7 +12,7 @@ import {DataView, connect, json, tick} from './fixtures/view-harness.mjs';
 // half of both editions: view-answer-warning. By real presses:
 // tests/browser/view-default-filter-off.browser.mjs.
 const read = (path) => readFileSync(new URL(`../src/smart/${path}`, import.meta.url), 'utf8');
-const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(read('view/js/head.js').replace(/^import .*$/mu, 'const menuOpen = null;')).toString('base64')}`);
+const {ListHead} = await import(`data:text/javascript;base64,${Buffer.from(read('view/js/head.js').replace(/^import .*$/gmu, headImports)).toString('base64')}`);
 const versionsOf = (folder) => JSON.parse(read(`${folder}/index.js`).match(/const SUPPORTED_PORT_VERSIONS = (\[[^\]]+\]);/u)[1]);
 const VERSIONS = versionsOf('view');
 const EARLIER = VERSIONS.slice(0, VERSIONS.indexOf('1.19.0'));

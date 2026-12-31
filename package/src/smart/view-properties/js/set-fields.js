@@ -2,6 +2,7 @@ import {html, nothing} from 'lit';
 import "./set-fields.css";
 import {keyed} from '../../view-common/lit-directives.js';
 import {renderViewField, renderEditField} from '../../view-common/field-renderers.js';
+import {presentField} from '../../view-common/present-names.js';
 import {fieldError} from './field-error.js';
 import {pageLocale, pageText} from '../../../core/js/page-language';
 import {compare, decimalString, editableDecimal, formatDecimal, fractionDigits, readDecimal, toDecimal} from './decimal.js';
@@ -264,7 +265,7 @@ function renderPercentEdit(field, value, host, ctx) {
 // FK-3: a percent read with its scale or meter template is the Framework
 // renderer's drawing, as a number's is; the plain template stays the set's text.
 function percentTemplate(field) {
-    const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.(field)?.template;
+    const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.(presentField(field))?.template;
     return String(resolved ?? field?.template ?? '');
 }
 

@@ -42,6 +42,7 @@
 // contract settles the wire format (ui-control research
 // 2026-11-17-views-architecture/view-config-1-draft.md).
 import {menuOpen} from "../../view-common/menu-open.js";
+import {pageKnows, presentEntry, presentFilter, presentFilterField} from "../../view-common/present-names.js";
 
 // The prefix of a host action's row in «⋯» (view round 35).
 const HOST_ACTION = "host:";
@@ -215,13 +216,12 @@ function conditionText(value, key = "") {
 export const sameCondition = (a, b) => conditionText(a) === conditionText(b);
 
 // A condition as the Framework names it now: today, week and month are periods
-// by name, not-empty is not_empty (SF.fieldRenderers.dateFilter.normalizeEntry).
-// As it is where the renderers are not loaded.
-function normalEntry(entry) {
-    const read = globalThis.SF?.fieldRenderers?.dateFilter?.normalizeEntry;
-    if (typeof read !== "function" || !entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
-    return read(entry) ?? entry;
-}
+// by name, not-empty is not_empty (view-common/present-names.js). As it is where the
+// renderers are not loaded, or are of an edition that knows the former names alone.
+const normalEntry = (entry) => (pageKnows() ? presentEntry(entry) : entry);
+// A field and its condition on their way to the page's renderers.
+const givenField = (field) => (pageKnows() ? presentFilter(field) : field);
+const givenEntry = (field, entry) => (pageKnows() ? presentEntry(entry, field) : entry);
 export const normalFilters = (filters) => Object.fromEntries(Object.entries(filters ?? {}).map(([key, entry]) => [key, normalEntry(entry)]));
 
 // A condition as the host takes it: by filter.operators of its field. A host
@@ -678,7 +678,7 @@ export class ListHead {
         const offered = globalThis.SF?.fieldRenderers?.filterWindow?.offered;
         if (typeof offered !== "function") return true;
         try {
-            return offered(field) !== false;
+            return offered(givenField(field)) !== false;
         } catch {
             return true;
         }
@@ -914,7 +914,7 @@ export class ListHead {
         const api = field ? this.filterWindow : null;
         try {
             const listed = this._listedEntry(field, entry);
-            const answer = api?.summary(this._windowField(field, listed), listed ?? {}, this.view);
+            const answer = api?.summary(givenField(this._windowField(field, listed)), givenEntry(field, listed) ?? {}, this.view);
             if (!answer || typeof answer !== "object") return null;
             const count = Number.isSafeInteger(answer.count) && answer.count > 0 ? answer.count : 0;
             return {active: answer.active === true, count, words: this._nameless(field, listed) ? "" : String(answer.words ?? "")};
@@ -1713,7 +1713,7 @@ export class ListHead {
         if (typeof own === "function" && DATE_TYPES.has(fieldType(field))) {
             try {
                 // «Срок: на этой неделе»: the head says the field itself.
-                const words = String(own({...field, label: ""}, entry, this.view) ?? "").replace(/^\s*:\s*/u, "");
+                const words = String(own(givenField({...field, label: ""}), givenEntry(field, entry), this.view) ?? "").replace(/^\s*:\s*/u, "");
                 if (words) return words;
             } catch {
                 // the pair's words are an extra; the plain words follow
@@ -2431,9 +2431,9 @@ export class ListHead {
         const field = this.field(key);
         if (!api || !field || !anchor) return null;
         let answer = null;
-        const given = this._windowGiven = this._pagedField(field);
+        const given = this._windowGiven = givenField(this._pagedField(field));
         try {
-            answer = await api.open({anchor, field: given, value: copy(this._listedEntry(field, this.filters[key]) ?? {}), size: this.size});
+            answer = await api.open({anchor, field: given, value: copy(givenEntry(field, this._listedEntry(field, this.filters[key])) ?? {}), size: this.size});
         } catch {
             answer = null;
         }
@@ -2508,7 +2508,7 @@ export class ListHead {
         if (options.filter?.provider) delete host.renderFilterOption;
         const words = this.temp && conditionActive(this.temp) ? this._conditionWords(field, this.temp) : "";
         render(html`
-            <div class="sf-view-head-value">${renderers.renderFilterField(options, host)}</div>
+            <div class="sf-view-head-value">${pageKnows() ? presentFilterField(renderers.renderFilterField, options, host) : renderers.renderFilterField(options, host)}</div>
             ${words ? html`<p class="sf-view-head-note">${words}</p>` : ""}
             <div class="sf-view-head-foot">
                 <sf-button data-act="value-apply" size=${size} text=${this.text("headApply")}></sf-button>

@@ -34,6 +34,7 @@ import {drawsSetField} from "./js/set-fields.js";
 import {formListsOtherwise} from "./js/choice-row.js";
 import BundledPreferences from "../view-common/preferences.js";
 import {propertyModes, renderEditField} from "../view-common/field-renderers.js";
+import {presentEditor} from "../view-common/present-names.js";
 import {speakingControl} from "./js/field-error.js";
 import {FieldAsking, fieldRefusal, sameMoment} from "../view-common/field-validity.js";
 import {historyFromRevisions, timelineItems, valueText} from "./js/history.js";
@@ -3021,7 +3022,7 @@ class SfPropertyView extends PropertyViewElement {
         if (!found || !this.formDraws(found)) return null;
         const fields = this.visible(found.fields, {conditions: false}).map((field) => {
             const {value, width, ...rest} = field;
-            return {...rest, key: String(field.key ?? "")};
+            return {...presentEditor(rest), key: String(field.key ?? "")};
         });
         const value = Object.fromEntries(this.visible(found.fields, {conditions: false})
             .map((field) => [String(field.key ?? ""), this.standingValue(field)])
