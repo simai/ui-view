@@ -7384,7 +7384,7 @@ class SfPropertyView extends PropertyViewElement {
             const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
             const option = (stage.options ?? []).find((item) => String(item?.value ?? item?.id ?? item) === String(value ?? ""));
             const text = option ? String(option.label ?? option.text ?? option.value ?? "") : valueText(stage, stage.value, this.viewHost);
-            if (text) status = {key: String(stage.key), text, scheme: option?.scheme ?? option?.color ?? "secondary"};
+            if (text) status = {key: String(stage.key), text, scheme: option?.scheme ?? option?.color ?? "secondary", own: option?.scheme && option.status};
         }
         return {subtitle, status};
     }

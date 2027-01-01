@@ -2687,11 +2687,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "6f922c3055c17d128fcaf5fe747b63f0953954ca8a2d10dead69689a42d38a35"
+        "sha256": "06659dc9a96c1020d803474998ac98da82a7f70afaa4d5c829f283e576fb50ec"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "4e722b37f432baa4ee73ebf1fb8d6529014a2e31f580393c764f29a354a0d633"
+        "sha256": "3cd63ad2926268dba203c9d3f3ec32e352d6a0d4a0b182cd141c66ab0e366dcc"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",

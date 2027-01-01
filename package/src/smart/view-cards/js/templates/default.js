@@ -1,5 +1,6 @@
 import {html, nothing} from "lit";
 import {repeat} from "lit/directives/repeat.js";
+import {presentProps} from "../../../view-common/present-names.js";
 import "./default.css";
 
 // The cards: a grid of record cards (owner decisions C297, C306; study
@@ -24,7 +25,7 @@ function renderShape(shape, owner) {
     if (shape._$litType$ !== undefined) return shape;
     if (shape.component?.type) {
         const {component, props: own, ...meta} = shape;
-        return owner.renderSmartElement(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})});
+        return owner.renderSmartElement(component.type, presentProps(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})}));
     }
     if (shape.text !== undefined) return String(shape.text);
     return nothing;

@@ -9,7 +9,7 @@ import {en, ru} from "../view-common/table-words.js";
 import {renderTableTemplate, columnStyle} from "./js/templates/default";
 import {optionBadgeLook} from "../view-common/option-badge.js";
 import {dateTimeAttribute, renderCellField, renderEditField, renderFilterField} from "../view-common/field-renderers.js";
-import {badgeColour, optionBadge, presentDates, presentOption} from "../view-common/present-names.js";
+import {badgeColour, optionBadge, presentDates, presentOption, presentProps} from "../view-common/present-names.js";
 import {htmlText} from "../view-common/field-html.js";
 import {html, nothing, render} from "lit";
 import {ref} from "lit/directives/ref.js";
@@ -3585,7 +3585,8 @@ class SfTable extends TableElement {
         // status or a value is the tonal badge of its scheme; VT-18 of the
         // sf-view-table study: five statuses drew five grey badges). A
         // warning or an error the fact names wins over it.
-        const scheme = String(props?.scheme ?? option?.scheme ?? "");
+        const own = String(props?.scheme ?? option?.scheme ?? "");
+        const scheme = own && (badgeColour(own, status).status ?? own);
         return {text, level: FACT_LEVELS[status] ?? 0, status: FACT_LEVELS[status] ? status : "", scheme: BADGE_SCHEMES.has(scheme) ? scheme : "",
             tip: String(props?.tip ?? props?.title ?? option?.tip ?? "")};
     }
@@ -8634,6 +8635,7 @@ class SfTable extends TableElement {
         // appearance on a pair whose default is still main, draws tonal; an
         // outline stays an outline.
         if (tag === "sf-badge" && props.appearance !== "outline") props = {...props, appearance: "tonal"};
+        props = presentProps(tag, props);
         const shown = LIGHT_CELL_TAGS.has(tag)
             && props.interactive !== true && props.closable !== true && props.type !== "checkbox"
             && !Object.keys(props).some((key) => key.startsWith("@") || /^on[A-Z]/u.test(key));
@@ -8665,7 +8667,7 @@ class SfTable extends TableElement {
     // under its current tag.
     renderSmartElement(type, props = {}) {
         type = canonicalTag(`sf-${String(type ?? "").replace(/^sf-/u, "")}`);
-        return super.renderSmartElement(type, this.relativeSize(props));
+        return super.renderSmartElement(type, this.relativeSize(presentProps(type, props)));
     }
 
     get size() {

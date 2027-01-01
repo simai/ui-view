@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {optionBadge, presentFilterField} from '../src/smart/view-common/present-names.js';
+import {badgeColour, optionBadge, presentFilterField, presentOption, presentProps} from '../src/smart/view-common/present-names.js';
 import {optionBadgeLook} from '../src/smart/helpers/option-badge.js';
-import {drawn, tableClass} from './fixtures/class-harness.mjs';
+import {drawn, fromSource, tableClass} from './fixtures/class-harness.mjs';
 import {realRenderers} from './fixtures/real-renderers.mjs';
 
 // How the options of a filter are drawn: templateParams.badge and an option's avatar, or the
@@ -57,4 +57,41 @@ test('the palette of a colour: circles by itself, badges where the field says so
 test('one reader of both names', () => {
   assert.deepEqual([{templateParams: {badge: false}, filter: {optionRenderer: 'badge'}}, {template: {params: {badge: true}}}, {filter: {optionRenderer: 'swatch'}}, {filter: {optionRenderer: 'avatar-checkbox'}}, {}, null].map(optionBadge),
     [false, true, false, undefined, undefined, undefined]);
+});
+
+const WORDS = [
+  [{scheme: 'success', text: 'a'}, {text: 'a', status: 'success'}],
+  [{scheme: 'danger'}, {status: 'error'}],
+  [{scheme: 'teal'}, {scheme: 'teal'}],
+  [{scheme: 'primary', status: 'warning'}, {status: 'warning'}],
+  [{scheme: 'info', status: 'error', tip: 't'}, {tip: 't', status: 'error'}],
+  [{scheme: 'primary', status: 'made-up'}, {scheme: 'primary', status: 'made-up'}],
+  [{text: 'plain'}, {text: 'plain'}],
+];
+
+test('a badge a host gives a cell says a status word as its status, and the host keeps its data', () => {
+  for (const type of ['badge', 'sf-badge']) for (const [given, said] of WORDS) assert.deepEqual(presentProps(type, Object.freeze({...given})), said);
+  const tag = Object.freeze({scheme: 'success'});
+  assert.equal(presentProps('tag', tag), tag, 'another element keeps its scheme');
+  assert.equal(presentProps('badge', undefined), undefined);
+});
+
+test('every layout draws a cell’s badge through it', () => {
+  const owner = {renderSmartElement: (type, props) => ({type, props})};
+  for (const kind of ['board', 'cards', 'calendar']) {
+    const shape = fromSource(`src/smart/view-${kind}/js/templates/default.js`, 'renderShape');
+    assert.deepEqual(shape({component: {type: 'badge', props: {scheme: 'success', text: 'Paid'}}}, owner), {type: 'badge', props: {text: 'Paid', status: 'success'}}, kind);
+  }
+  const table = new (tableClass({customElements: {get: () => undefined}}))();
+  const cell = table.renderCellElement('badge', {scheme: 'warning', text: 'Late'});
+  assert.deepEqual([cell.props.status, 'scheme' in cell.props, cell.props.appearance], ['warning', false, 'tonal']);
+});
+
+test('an option with a status beside its scheme is drawn by the status', () => {
+  const both = Object.freeze({value: 1, label: 'One', scheme: 'primary', status: 'danger'});
+  assert.equal(presentOption(both).color, 'error');
+  assert.deepEqual([presentOption({value: 1, scheme: 'primary', status: 'new'}).color, presentOption({value: 1, color: 'teal', status: 'success'}).color], ['primary', 'teal']);
+  const table = new (tableClass())();
+  const fact = (option) => { const {status, scheme} = table.listFact({key: 's', options: [{value: 1, label: 'One', ...option}]}, {s: 1}); return badgeColour(scheme || 'neutral', status); };
+  assert.deepEqual([{scheme: 'primary', status: 'success'}, {scheme: 'success'}, {scheme: 'primary'}, {scheme: 'info', status: 'error'}].map(fact), [{status: 'success'}, {status: 'success'}, {scheme: 'primary'}, {status: 'error'}]);
 });

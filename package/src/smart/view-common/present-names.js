@@ -41,11 +41,20 @@ export function badgeColour(scheme, own = "") {
     return said ? {status: said} : {scheme};
 }
 
-// An option's colour is `color`. Which of the former names was read, and which first, is
+/** The settings of an element a host names in a cell: a badge's status word goes as its status, which wins over a scheme. */
+export function presentProps(type, props) {
+    if (!/^(?:sf-)?badge$/u.test(type) || !props) return props;
+    const {scheme, status: own, ...rest} = props;
+    const {status: said} = badgeColour(scheme, own);
+    return said ? {...rest, status: said} : props;
+}
+
+// An option's colour is `color`; a status word beside a scheme wins over it. Which of the former names was read, and which first, is
 // the reader's: a badge read scheme before color, an editor swatch too.
 const option = (names) => (one) => {
     if (!one || typeof one !== "object" || (one.scheme ?? one.swatch) === undefined && one.color !== "danger") return one;
-    const color = names.map((name) => one[name]).find((said) => said !== undefined && said !== null);
+    const color = one.scheme && STATUSES.includes(status(one.status)) ? status(one.status)
+        : names.map((name) => one[name]).find((said) => said !== undefined && said !== null);
     return {...one, scheme: undefined, ...(color === undefined ? {} : {color: color === "danger" ? "error" : color})};
 };
 export const presentOption = option(["scheme", "color"]);
