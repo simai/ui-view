@@ -303,3 +303,113 @@ for (const changed of [false, true]) test(`the table, ${changed ? 'its rows give
   await one.press('selection');
   assert.deepEqual(sent(one), [['bulk.apply_selected', ['2', '3']]]);
 });
+
+// «For all» and one record taken off: the choice of all does not come back, by no way,
+// and no action goes to all.
+const every = (from, to, off) => Array.from({length: to - from + 1}, (_, at) => String(from + at)).filter((id) => id !== off).sort();
+const notAll = async (one, wanted) => {
+  assert.equal(one.host._forAll, false);
+  await one.press('all');
+  assert.deepEqual(sent(one), [], 'nothing is sent to all');
+  await one.press('selection');
+  assert.deepEqual(sent(one), [['bulk.apply_selected', wanted]]);
+};
+const allOf = async (one) => {
+  for (const id of one.page) one.table.applyRowSelection(id, true);
+  await settle();
+  one.host._setBulkForAll(true);
+  await settle();
+  assert.equal(one.host._forAll, true, 'the scene: all are chosen');
+};
+for (const fresh of [false, true]) test(`«for all» of the table, a row taken off on the way back${fresh ? ', its rows given anew by the answer' : ''}: not all any more`, async () => {
+  const one = await parked(60);
+  await one.turn('table');
+  await allOf(one);
+  await one.turn('cards');
+  const answer = onItsWay(one.host);
+  one.host.switchLayout('table');
+  await rest();
+  one.table.applyRowSelection('1', false);
+  await rest();
+  if (fresh) one.store.revisions.set('5', '2');
+  await answer();
+  assert.equal(one.table.getSelectedRecordIds().map(String).includes('1'), false);
+  await notAll(one, every(2, 20));
+  await one.read({page: 2});
+  await rest();
+  assert.equal(one.host._forAll, false, 'nor with the next page');
+});
+for (const own of [true, false]) test(`«for all» of the cards, ${own ? 'the page\'s own' : 'made by the view'}, a card taken off on the way back: not all any more`, async () => {
+  const one = await stand('cards', own);
+  await one.turn('cards');
+  for (const id of one.page) one.part()._setSelected(id, true);
+  await settle();
+  one.host._setBulkForAll(true);
+  await settle();
+  assert.equal(one.host._forAll, true, 'the scene: all are chosen');
+  await one.turn('table');
+  const answer = onItsWay(one.host);
+  one.host.switchLayout('cards');
+  await rest();
+  one.part()._setSelected('1', false);
+  await rest();
+  await answer();
+  assert.equal(one.part().allSelected, false);
+  assert.equal(one.part().selected.includes('1'), false);
+  await notAll(one, every(2, 20));
+});
+for (const [what, reason, off] of [['the next page', 'page-change', '21'], ['«Показать ещё»', 'show-more', '21'], ['«Показать ещё», a row of before', 'show-more', '1']]) {
+  test(`«for all», ${what}: a row taken off in the frame the rows are drawn in stays off`, async () => {
+    const one = await list({total: 60});
+    await allOf(one);
+    const frames = [];
+    const {requestAnimationFrame} = globalThis;
+    globalThis.requestAnimationFrame = (callback) => frames.push(callback);
+    try {
+      await one.read({page: 2}, reason);
+      one.table.applyRowSelection(off, false);
+      await settle();
+    } finally {
+      if (requestAnimationFrame) globalThis.requestAnimationFrame = requestAnimationFrame;
+      else delete globalThis.requestAnimationFrame;
+    }
+    assert.ok(frames.length, 'the scene: the frame has not come');
+    frames.forEach((callback) => callback());
+    await rest();
+    assert.equal(one.table.getSelectedRecordIds().map(String).includes(off), false);
+    await notAll(one, every(1, 40, off));
+  });
+}
+test('a question open over «for all», and a row taken off under it: nothing is sent', async () => {
+  const one = await list({total: 60});
+  await allOf(one);
+  one.table.applyRowSelection('1', false);
+  await settle();
+  await one.host._onBulkBarAction({detail: {id: 'archive', scope: 'all', count: 60}});
+  await settle();
+  assert.deepEqual(sent(one), []);
+});
+for (const kind of ['board', 'calendar']) test(`${kind}: all chosen by a page that calls its page row, and a record taken off: not all any more`, async () => {
+  const one = await stand(kind, true);
+  await one.turn(kind);
+  for (const id of one.page) one.part()._setSelected(id, true);
+  await settle();
+  one.pagination.setActionForAll(true);
+  assert.equal(one.host._forAll, true, 'the scene: all are chosen');
+  one.part()._setSelected('1', false);
+  await settle();
+  assert.equal(one.host._forAll, false);
+  assert.deepEqual(await one.act(), [every(2, 20)]);
+});
+test('a table on its own: a row taken off, or the whole page, ends «all N» of its bar', async () => {
+  const {table} = await list({total: 60});
+  table.applyRowSelection('1', true);
+  table._bulkAll = true;
+  table.applyRowSelection('2', true);
+  assert.equal(table._bulkAll, true, 'one more marked does not');
+  table.applyRowSelection('1', false);
+  assert.equal(table._bulkAll, false);
+  table._bulkAll = true;
+  table.TABLE_SELECT_COLUMN.component.props['@change']({target: {checked: false}});
+  assert.equal(table._bulkAll, false);
+});

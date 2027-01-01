@@ -123,7 +123,10 @@ export function onCardsEvent(view, event) {
         view._noteMarks?.([], view._cardsSelection.map((id) => (known.has(id) ? known.get(id) : id)));
         // While the answer to the switch is on its way, this is what is held for it.
         if (view._ownHeld) view._ownHeld = view.markedIds;
-        if (typeof detail.all === "boolean") view._setForAll?.(detail.all);
+        if (detail.all === true) view._setForAll?.(true);
+        else if (detail.all === false) view._endForAll?.();
+        // Under their own «all» the cards not in the list are marked too.
+        else if (!cards.allSelected) view._takenOff?.((view.records ?? []).map((record) => record.id), view._cardsSelection);
         view._countMarks?.(view._cardsSelection.length);
         view._renderBulkBand?.();
         return undefined;

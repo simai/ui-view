@@ -1325,8 +1325,11 @@ class SfDataView extends DataViewElement {
     // Marked or taken off on it while the answer to the switch is on its way: the
     // person's word goes into what is held for that answer.
     _onOwnMarked(event) {
-        if (!this._ownHeld || event.target !== this._ownMarker()) return;
-        this._noteMarks([...this._drawnIds(this._layoutTag())], event.detail?.ids);
+        if (event.target !== this._ownMarker()) return;
+        const shown = [...this._drawnIds(this._layoutTag())];
+        this._takenOff(shown, event.detail?.ids);
+        if (!this._ownHeld) return;
+        this._noteMarks(shown, event.detail?.ids);
         this._ownHeld = this.markedIds;
     }
 
@@ -1338,7 +1341,7 @@ class SfDataView extends DataViewElement {
             const on = table.getSelectedRecordIds?.() ?? [];
             this._noteMarks(rows, on);
             this._ownHeld = this.markedIds;
-            if (this._allMarkedOf?.table && on.length < rows.length) this._allMarkedOf.table = null;
+            this._takenOff(rows, on);
         }
         this._applyOwnMarks();
     }
@@ -1347,15 +1350,19 @@ class SfDataView extends DataViewElement {
     // changed) keep their marks (LV4-21): the table clears its marks as it
     // takes rows, and that clear was taken for the person's; it is not heard
     // until the marks are back. VL-37: a new page of the same search keeps its
-    // marks too.
+    // marks too. Both are done in this call, so what is heard after it, before
+    // the next frame too, is the person's: a row taken off then was marked again.
     _seatRows(draw) {
         const reseat = this.markedIds.length > 0;
         if (reseat) this._holdMarks = (this._holdMarks ?? 0) + 1;
-        draw();
-        this._applyOwnMarks();
+        try {
+            draw();
+            this._applyOwnMarks();
+        } finally {
+            if (reseat) this._holdMarks -= 1;
+        }
         if (!reseat) return;
         const back = () => {
-            this._holdMarks = Math.max(0, (this._holdMarks ?? 1) - 1);
             if (this._holdMarks) return;
             this._applyOwnMarks();
             this._countMarks(this._bulkIds().length);
@@ -3390,6 +3397,22 @@ class SfDataView extends DataViewElement {
         if (this._forAll) this.pagination?.requestCount?.("action-for-all");
     }
 
+    // A record taken off ends the choice of all for good: it does not come back with the
+    // answer to a switch, nor through a question still open over it.
+    _endForAll() {
+        this._setForAll(false);
+        if (this._allMarkedOf) this._allMarkedOf[marksKind(this._layoutTag())] = null;
+        this._allOf = this._allLeft = null;
+    }
+
+    // `shown` are on screen and `on` of them are marked. While a kind waits for the answer
+    // to its switch, its choice of all is not shown, and any record not marked ends it.
+    _takenOff(shown, on) {
+        if (!this._forAll && !this._ownHeld) return;
+        const marked = new Set((on ?? []).map(String));
+        if (shown.some((id) => !marked.has(String(id)))) this._endForAll();
+    }
+
     // The choice of all where nobody chose anything: no event. Until 2027-01-31 a page
     // may read it on its page row (actionForAll), which SIMAI Framework drops then.
     _putForAll(on) {
@@ -4954,6 +4977,7 @@ class SfDataView extends DataViewElement {
 
     _setBulkForAll(on) {
         this._setForAll(on);
+        if (!on) this._endForAll();
         this._keepChoice();
         // «Выбрать все N» on the list's bar marks every card too (LV2-7), unless
         // the page took the choice back as it heard of it.
@@ -5126,6 +5150,14 @@ class SfDataView extends DataViewElement {
 
     // Nothing is marked any more, in no kind.
     _endChoice() {
+        // A question open over the choice acts on what was agreed to: the parts cleared
+        // here say their marks are off, and that is not the person's word.
+        const left = this._allOf ?? this._allLeft;
+        this._endKinds();
+        this._allLeft = left;
+    }
+
+    _endKinds() {
         // The board, the calendar, the cards and a table put aside hold marks of their
         // own while another kind is on screen, and the view may have none of them.
         for (const kind of this._otherParts()) if (kind.selected?.length) kind.clearSelection?.();
@@ -7468,19 +7500,15 @@ class SfDataView extends DataViewElement {
             // The records the view gave it, not its own rows: a table answering a
             // new page clears its marks while it still holds the old rows,
             // and those were taken for unmarked.
-            const rows = (this.cappedRecords ?? this.table?.getTableData?.().rows ?? []).map((row) => row?.id);
+            // A table made anew says «none» before it has any: of those alone it speaks.
+            const held = this.table?.getTableData?.()?.rows;
+            const there = held && new Set(held.map((row) => String(row?.id)));
+            const rows = (this.cappedRecords ?? held ?? []).map((row) => row?.id).filter((id) => !there || there.has(String(id)));
             const marked = event.detail?.ids ?? [];
             // A row taken off ends «all», whatever the number of marks: the rows of a
             // later page were drawn marked with their marks held, so taking all of
             // them off left the number as it was, and all went to the action.
-            if (this._forAll) {
-                const on = new Set(marked.map(String));
-                if (rows.some((id) => !on.has(String(id)))) {
-                    this._setForAll(false);
-                    // Nor does «all» come back with the answer to the switch.
-                    if (this._ownHeld && this._allMarkedOf) this._allMarkedOf.table = null;
-                }
-            }
+            this._takenOff(rows, marked);
             this._noteMarks(rows, marked);
             // While a switch back to the table waits for its own answer, the person's
             // mark goes into what is held for it (C413); the table's own clears come

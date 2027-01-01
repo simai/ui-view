@@ -725,6 +725,7 @@ class SfTable extends TableElement {
                         // later Shift-click could extend from, so it is dropped
                         // rather than left pointing at whatever was clicked last.
                         this._selectionAnchorId = null;
+                        if (!checked) this._bulkAll = false;
                         this.set({selectIndeterminate: false, settingsChecked: checked});
                         this.updateRows((row) => ({
                             ...row,
@@ -1402,6 +1403,8 @@ class SfTable extends TableElement {
             : -1;
         const from = anchorIndex < 0 ? index : Math.min(anchorIndex, index);
         const to = anchorIndex < 0 ? index : Math.max(anchorIndex, index);
+        // A row taken off ends «all N» of the table's own bar.
+        if (!checked) this._bulkAll = false;
         // The page box is cleared first and read again from the rows after.
         this.set({settingsChecked: false});
         this.updateRows((row, position) => (position < from || position > to ? row : {

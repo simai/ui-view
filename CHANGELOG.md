@@ -179,6 +179,12 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   answer to the switch of the kind is on its way stays so when it comes. The marks held for it were given back over the
   person's. On the board and in the calendar a mark on a record the answer does not have is dropped: it is not counted and
   does not go to an action. Back on the table the same holds, also when its rows are given anew; its marks of other pages stay.
+- `sf-view` (number with the round): a record taken off ends «Выбраны все N» for good, in the table, the cards, the board and
+  the calendar. Taken off while the answer to a switch back to the table or the cards was on its way, or in the instant after
+  a page was drawn, the choice of all came back and the action went to that record too. A question of the bar still open over
+  the choice sends nothing then. `sf-view-table` on its own: a row taken off ends «all N» of its bar.
+- Known: in the calendar the marks stay while the months are turned, and a marked record of «Без даты» that the second answer,
+  that of the records without a date, does not have any more stays marked until it is taken off.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
