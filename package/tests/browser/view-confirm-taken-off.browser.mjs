@@ -17,7 +17,7 @@
 // - the four switches of the kind: all chosen, a record taken off while the answer to the
 //   switch back is on its way: the confirmed action goes without it.
 // Red on View 1.30.1, where the record taken off was in the confirmed action.
-// Chromium, Firefox and WebKit, 1440 and 390; ENGINE=<name> runs one. NOT RUN YET (2027-01-01).
+// Chromium, Firefox and WebKit, 1440 and 390; ENGINE=<name> runs one.
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const SUMMARY = 'Действие над выбранными записями.';
@@ -71,7 +71,8 @@ await probe({ok: 'VIEW_CONFIRM_TAKEN_OFF_OK', body, scenes, engines: process.env
   const OFF = 'r2';
   const seen = (css) => page.locator(css).filter({visible: true});
   const css = (on, id) => (on === 'table' ? `#v sf-view-table :is(tbody tr, li)[data-row-id${id ? `="${id}"` : ''}]` : `#v .sf-view-cards__card[data-id${id ? `="${id}"` : ''}]`);
-  const label = (on) => (on === 'table' ? ':is(td[data-key="select"], .sf-table-list-select) label.sf-checkbox' : 'label.sf-checkbox');
+  // The drawn box, not its label: while an answer is awaited the label of a table made anew is 0 wide. A list of one field stays a table on a phone.
+  const label = (on) => (on === 'table' ? ':is(td[data-key="select"], .sf-table-list-select) .sf-checkbox-box' : '.sf-checkbox-box');
   const box = (on, id) => seen(`${css(on, id)} ${label(on)}`);
   const ticked = (id) => box(kind, id).first().evaluate((node) => (node.querySelector('input') ?? node.control)?.checked ?? null);
   const settled = () => page.waitForTimeout(700);
@@ -110,7 +111,7 @@ await probe({ok: 'VIEW_CONFIRM_TAKEN_OFF_OK', body, scenes, engines: process.env
   if (start !== kind) { await turn(kind); await box(kind).first().waitFor(); await settled(); }
   if (!all) for (const id of ['r1', OFF, 'r3']) { await press(box(kind, id)); await page.waitForTimeout(150); }
   else {
-    if (kind === 'table') await press(seen(phone ? '#v .sf-table-list-head label.sf-checkbox' : '#v thead th[data-key="select"] label.sf-checkbox'));
+    if (kind === 'table') await press(seen('#v :is(.sf-table-list-head, thead th[data-key="select"]) label.sf-checkbox'));
     else { const cards = await seen(css('cards')).count(); for (let at = 0; at < cards; at += 1) await press(box('cards').nth(at)); }
     await settled();
     await act('Выбрать все');

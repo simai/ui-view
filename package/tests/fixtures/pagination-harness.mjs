@@ -88,6 +88,13 @@ const EDGE_MARGIN = '200px';
 const scrollerOf = () => null;
 const watchEdge = () => () => {};
 const renderPaginationTemplate = () => null;
+const noteWords = () => null;
+const wordsChanged = () => false;
+const connectDeclared = () => {};
+const followData = () => {};
+const followFor = () => {};
+const paginationData = {};
+const paginationFollower = {};
 `;
 
 let loaded;
@@ -120,7 +127,16 @@ export async function loadPagination() {
     // import more, handed in as that file's own functions.
     const dangerImport = /^import \{ isDestructiveAction \} from "\.\/js\/actions\.js";$/mu.test(index);
     const danger = dangerImport ? await read('src/smart/bulk-actions/js/danger.js') : '';
-    const element = stripImports(index, (languageModule ? 9 : 10) + (dangerImport ? 1 : 0), 'src/smart/pagination/index.js')
+    // Since the pair GB43 the module measures its figures (overflow-row.js) and follows a data
+    // binding the page declares (data/follow.mjs, data.mjs): three imports more, all or none,
+    // each by its own line. Nothing is measured or declared here, so they do nothing.
+    const gb43 = [
+      /^import \{ noteWords, wordsChanged \} from "\.\.\/\.\.\/core\/js\/overflow-row\.js";$/mu,
+      /^import \{connectDeclared, followData, followFor\} from "\.\.\/\.\.\/core\/js\/data\/follow\.mjs";$/mu,
+      /^import \{paginationData, paginationFollower\} from "\.\/data\.mjs";$/mu,
+    ].filter((line) => line.test(index)).length;
+    if (gb43 !== 0 && gb43 !== 3) throw new Error(`src/smart/pagination/index.js: ${gb43} of the three imports of GB43`);
+    const element = stripImports(index, (languageModule ? 9 : 10) + (dangerImport ? 1 : 0) + gb43, 'src/smart/pagination/index.js')
       .replace(/^SfPagination\.define\("sf-pagination"\);$/mu, 'export default SfPagination;');
     if (!/export default SfPagination;/u.test(element)) {
       throw new Error('src/smart/pagination/index.js: SfPagination.define("sf-pagination") not found');

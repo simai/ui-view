@@ -56,8 +56,9 @@ for (const kind of ['board', 'calendar']) for (const start of ['table', kind]) f
 await probe({ok: 'VIEW_MARKS_ON_THE_WAY_OK', body, scenes, steps: async ({page, scene, want, press}) => {
   const {kind, start, to} = scene;
   const from = to === 'table' ? kind : 'table';
+  // The drawn box, not its label: while an answer is awaited the label of a table made anew is 0 wide.
   const box = (on, id) => page.locator(on === 'table'
-    ? `#v sf-view-table :is(tbody tr, li)[data-row-id="${id}"] :is(td[data-key="select"], .sf-table-list-select) label.sf-checkbox`
+    ? `#v sf-view-table :is(tbody tr, li)[data-row-id="${id}"] :is(td[data-key="select"], .sf-table-list-select) .sf-checkbox-box`
     : `#v sf-view-${on} sf-checkbox[data-box="${id}"] label`).filter({visible: true});
   const mark = async (on, id) => { await press(box(on, id)); await page.waitForTimeout(250); };
   const shown = async (on, id = 'r2') => { await box(on, id).first().waitFor(); await page.waitForTimeout(500); };
@@ -75,7 +76,8 @@ await probe({ok: 'VIEW_MARKS_ON_THE_WAY_OK', body, scenes, steps: async ({page, 
     }
   };
   // The bar on screen, the list's or the part's own, and the number it says.
-  const bar = page.locator('#v sf-bulk-actions').filter({visible: true});
+  // By its drawn strip: the list's own element stays in the head with its spoken line and no strip, and was read instead.
+  const bar = page.locator('#v sf-bulk-actions').filter({has: page.locator('.sf-bulk-actions').filter({visible: true})});
   const count = async () => (await bar.count() ? Number(await bar.first().getAttribute('count')) : 0);
   // The board and the calendar have a bar of their own, with the actions the page gives them.
   const give = () => page.evaluate(() => {

@@ -12,7 +12,7 @@
 //   their place, or it is shut and the text went with the first save. Shutting is no fault
 //   by itself; a text that is in neither is lost, and that is red;
 // - where it is open, typed to the end and saved, the whole goes once, with the next save.
-// Chromium, Firefox and WebKit; ENGINE=<name> runs one. NOT RUN YET (2026-12-30).
+// Chromium, Firefox and WebKit; ENGINE=<name> runs one.
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const TEXTS = {'half a date': {key: 'day', typed: '31.1', rest: '2.2026', full: '31.12.2026', sent: '2026-12-31'},

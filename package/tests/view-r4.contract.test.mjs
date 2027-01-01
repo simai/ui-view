@@ -44,7 +44,8 @@ test('the switch works over every layout; each kind keeps its own marks (C413)',
   assert.match(swap, /const want = this\._layoutTag\(\);/u);
   assert.match(swap, /this\._askForParts\(\["sf-view-cards"\]\);/u);
   assert.match(swap, /this\._askForParts\(\["sf-view-calendar"\]\);/u);
-  assert.match(swap, /element\.selected = ids\.filter\(\(id\) => shown\.has\(id\)\);/u);
+  // The board's and the calendar's, only of the records the answer has (marks-of-kind-put-aside plays it).
+  assert.match(swap, /part\.selected = \(ids\.length \? ids : part\.selected \?\? \[\]\)\.filter\(\(id\) => shown\.has\(String\(id\)\)\);/u);
   assert.match(view, /if \(this\.layoutKind === "cards" \|\| this\.layoutKind === "calendar"\) this\._applyOwnMarks\(\);/u);
 });
 

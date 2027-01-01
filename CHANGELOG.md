@@ -173,7 +173,10 @@ in between were steps of this round and were not released on their own.
   record in it. Now it goes only while the same choice of all, or every marked record it names, is still chosen; taken off
   before the question comes, nothing is asked. The person is told «Действие отменено.» On the board, in the calendar, the cards and the table alike.
 - Known: in the calendar the marks stay while the months are turned, and a marked record of «Без даты» that the second answer,
-  that of the records without a date, does not have any more stays marked until it is taken off.
+  that of the records without a date, does not have any more stays marked until it is taken off. So does one marked while
+  the answer to a switch to the calendar is on its way, until that second answer.
+- Known: a page that listens to the former page row and is told that the choice of all ended hears it twice where it chooses
+  all again in its own answer. The records chosen are right.
 - `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`

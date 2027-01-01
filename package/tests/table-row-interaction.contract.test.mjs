@@ -131,8 +131,8 @@ test('Shift and the box mark a range, and the page box is computed from the rows
     /clearSelection\(\) \{\s*this\._selectionAnchorId = null;/u,
     'clearing the selection drops the anchor with it',
   );
-  // Marking the whole page leaves no single row to extend from.
-  assert.match(source, /this\._selectionAnchorId = null;\s*this\.set\(\{selectIndeterminate: false, settingsChecked: checked\}\)/u);
+  // Marking the whole page leaves no single row to extend from; taking it off ends «all N» of the bar.
+  assert.match(source, /this\._selectionAnchorId = null;\s*if \(!checked\) this\._bulkAll = false;\s*this\.set\(\{selectIndeterminate: false, settingsChecked: checked\}\)/u);
 });
 
 test('the keyboard reaches the same two answers as the pointer', async () => {

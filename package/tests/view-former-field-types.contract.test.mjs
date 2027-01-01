@@ -154,7 +154,7 @@ test('the calendar says no password in an event’s tooltip, in the day’s list
   each((field, value, name) => {
     const other = {key: 'name', label: 'Имя', type: 'string'};
     const record = {id: 5, secret: value, name: 'Пять'};
-    const event = {id: 5, title: 'Встреча', allDay: true, label: '', record, start: {date: '2027-01-01'}, end: {date: '2027-01-01'}};
+    const event = {id: 5, title: 'Встреча', allDay: true, label: '', record, start: {date: '2027-01-01'}, end: {date: '2027-01-01'}, first: '2027-01-01', last: '2027-01-01'};
     const calendar = Object.create(Calendar.prototype, Object.fromEntries(Object.entries({
       fields: [field, other], eventFieldList: [field, other], events: [event], locale: 'ru', word: (key) => key, getProp: () => 'name',
       readOnly: () => false, _menu: async (options) => { calendar.menu = options; return null; },
@@ -211,7 +211,10 @@ test('a type and a template go by their present names; the field’s own templat
   assert.equal(names.presentField({type: 'file', filter: {variant: 'image'}}).filter.variant, undefined);
   const filter = names.presentFilter({type: 'integer', filter: {control: 'integer', operators: ['eq']}});
   assert.deepEqual([filter.propertyType, filter.filter.control, filter.decimals], ['number', 'number', 0]);
-  assert.deepEqual(['integer', 'compound', 'password', 'money'].map((type) => Boolean(set.propertyModes(type)?.view)), [true, true, true, true]);
+  assert.deepEqual(['integer', 'password', 'money'].map((type) => Boolean(set.propertyModes(type)?.view)), [true, true, true]);
+  // The Framework names the parts of a value and leaves the drawing to this set.
+  assert.equal(set.propertyModes('complex').view, false);
+  assert.match(read('src/smart/view-properties/js/set-fields.js'), /^ {4}complex: \{edit: renderCompoundEdit, view: renderCompoundView\},$/mu);
 });
 
 // Larena, 2026-12-30: the first page of a list names the look of three columns by `template`,

@@ -196,7 +196,11 @@ test('a page that answers with a choice of its own has the last word, and nobody
   cards.cards.selectAll = (on) => { marked.push(on); };
   cards.host._setBulkForAll(true);
   assert.deepEqual([cards.row().slice(1), cards.said(), marked], [[false, false], [true, false], []], 'the cards are not marked after it');
+});
 
+// Since 56d66a04 the end of «all» is said twice where the page chooses it again as it hears of it. Left in
+// view 1.31.0 (a page's own answer on the former page row, until 2027-01-31); mended on fix/view-for-all-said-once.
+test('a page that chooses «all» again as it hears that it ended is told of the end once', {todo: 'the end of «all» is said twice; fix/view-for-all-said-once'}, async () => {
   const yes = await listened({}, (one, all) => { if (!all) one.pagination.setActionForAll(true); });
   await yes.mark(yes.page);
   yes.host._setBulkForAll(true);

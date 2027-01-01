@@ -58,7 +58,7 @@ test('L-3: relative words in the page language, days, weeks, months, years', () 
 });
 
 test('L-3: only a date column with variant relative, the full date in the title on both paths', () => {
-  assert.match(table, /\(type === "date" \|\| type === "datetime"\) && \(column\.variant \?\? column\.template\) === "relative"/u);
+  assert.match(table, /\(type === "date" \|\| type === "datetime"\) && presentLook\(column\)\.template === "relative"/u);
   const cellValue = table.split('    cellValue(column = {}, value) {')[1].split('\n    }\n')[0];
   assert.match(cellValue, /if \(this\.cellIsRelative\(column\)\) \{\n\s+const relative = this\.relativeDate\(column, value\);\n\s+if \(relative\) return relative;/u);
   const title = table.split('    cellTitle(column = {}, value) {')[1].split('\n    }\n')[0];

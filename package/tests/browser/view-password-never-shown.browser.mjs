@@ -10,8 +10,9 @@
 //   as the title of the record;
 // - a record card: the view, the edit, the history of a changed password;
 // - written as a type, as `variant` and with a template.
-// Where the kind draws the field it says «Задан».
-// Chromium, Firefox and WebKit, 1440 and 390; ENGINE=<name> runs one. NOT RUN YET (2027-01-01).
+// Where the kind draws the field it says «Задан». And a card whose drawing of the password fails,
+// the page's own words (getFieldText) throwing: it draws nothing there, and not the text.
+// Chromium, Firefox and WebKit, 1440 and 390; ENGINE=<name> runs one.
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const SECRET = 'hunter2-secret';
@@ -19,7 +20,7 @@ const LOOKS = {type: "propertyType:'password'", variant: "type:'string',variant:
 // The page's own script holds the text in two halves, so what is found was drawn.
 const WORD = "'hunter2'+'-secret'";
 
-const list = ({kind, mode, look, title}) => `<main><sf-view id="v" aria-label="Доступы" heading="Доступы" head="list" collection="keys" size="1/2" layout="${kind}">
+const list = ({kind, mode, look, title, fails}) => `<main><sf-view id="v" aria-label="Доступы" heading="Доступы" head="list" collection="keys" size="1/2" layout="${kind}">
   <sf-view-${kind} slot="content" aria-label="Доступы"${title && ['board', 'calendar'].includes(kind) ? ' title-field="secret"' : ''}></sf-view-${kind}>
   <sf-pagination slot="pagination" page-size="10"></sf-pagination>
 </sf-view></main>
@@ -42,6 +43,7 @@ const list = ({kind, mode, look, title}) => `<main><sf-view id="v" aria-label="�
           calendar:{date_field:'day',event_fields:['secret','name'],per_day:2,mode:'${mode ?? 'month'}'}},
         echo:{filters_chosen:[],filters:{},search:'',sort:[],page:1,per_page:10}}})}};
   customElements.whenDefined('sf-view').then(function(){var view=document.getElementById('v');
+    ${fails ? "window.fell=0;document.querySelector('sf-view-cards').cellHost={getFieldText:function(key){if(key==='passwordSet'||key==='passwordUnset'){window.fell+=1;throw new Error('no words')}}};" : ''}
     view.bulkActions=[{id:'archive',label:'В архив',icon:'archive'}];view.setHostPort(port)});
 })();
 </script>`;
@@ -68,11 +70,12 @@ for (const width of [1440, 390]) {
   for (const [kind, mode] of [['table'], ['cards'], ['board'], ['calendar', 'month'], ['calendar', 'list'], ...(width > 600 ? [['calendar', 'week']] : [])]) for (const title of [false, true]) {
     scenes.push({...page, kind, mode, title, look: 'variant', name: `${kind}${mode ? ` by ${mode}` : ''}${title ? ', the password as the title' : ''}`});
   }
+  scenes.push({...page, kind: 'cards', title: false, look: 'type', fails: true, name: 'cards, the drawing of the password fails'});
   for (const look of Object.keys(LOOKS)) scenes.push({...page, kind: 'record', look, name: `a record card, ${look}`});
 }
 for (const look of ['type', 'template']) scenes.push({width: 1440, theme: 'light', loads: 1, kind: 'table', title: false, look, name: `table, ${look}`});
 
-await probe({ok: 'VIEW_PASSWORD_NEVER_SHOWN_OK', body: (scene) => (scene.kind === 'record' ? record(scene) : list(scene)), scenes, engines: process.env.ENGINE ? [process.env.ENGINE] : ['chromium', 'firefox', 'webkit'], steps: async ({page, scene, want, press}) => {
+await probe({ok: 'VIEW_PASSWORD_NEVER_SHOWN_OK', body: (scene) => (scene.kind === 'record' ? record(scene) : list(scene)), scenes, engines: process.env.ENGINE ? [process.env.ENGINE] : ['chromium', 'firefox', 'webkit'], steps: async ({page, scene, phone, want, press}) => {
   const {kind} = scene;
   const root = kind === 'record' ? '#c' : '#v';
   const seen = (css) => page.locator(css).filter({visible: true});
@@ -103,14 +106,16 @@ await probe({ok: 'VIEW_PASSWORD_NEVER_SHOWN_OK', body: (scene) => (scene.kind ==
   await look('as it opens');
   const said = () => page.evaluate((at) => document.querySelector(at).textContent.includes('Задан'), root);
   // A tile does not repeat its title among its fields.
-  if (kind === 'calendar' ? scene.mode === 'list' : !(kind === 'cards' && scene.title)) want(await said(), 'the field says «Задан»');
+  if (scene.fails) want(await page.evaluate(() => window.fell > 0), 'the scene: the drawing of the password failed');
+  else if (kind === 'calendar' ? scene.mode === 'list' : !(kind === 'cards' && scene.title)) want(await said(), 'the field says «Задан»');
 
   if (kind === 'calendar') {
     const more = seen('#v .sf-view-calendar__more');
     if (await more.count()) { await press(more); await page.waitForTimeout(500); await look('the list of a day'); await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
     else want(scene.mode !== 'month' || scene.width < 600, 'the scene: a day of the month has more records than it shows');
-    const undated = seen('#v sf-button[data-undtoggle] button');
-    want(await undated.count() > 0, 'the scene: there are records without a date');
+    const undated = seen('#v button[data-undtoggle]');
+    // A phone has them by month alone.
+    want(await undated.count() > 0 || (phone && scene.mode !== 'month'), 'the scene: there are records without a date');
     if (await undated.count()) { await press(undated); await page.waitForTimeout(500); await look('the records without a date'); }
   }
   if (kind === 'record') {
@@ -119,7 +124,7 @@ await probe({ok: 'VIEW_PASSWORD_NEVER_SHOWN_OK', body: (scene) => (scene.kind ==
     await look('the edit');
     await press(page.getByRole('button', {name: /^Отмена/u}).filter({visible: true}));
     await page.waitForTimeout(500);
-    await press(seen('#c .sf-property-view-head [data-action="menu"]'));
+    await press(seen('#c [data-action="menu"]'));
     await press(page.locator('[role^=menuitem]', {hasText: 'История изменений'}).filter({visible: true}));
     await page.waitForFunction(() => document.querySelector('sf-list-timeline')?.textContent.includes('Пароль'));
     await page.waitForTimeout(500);

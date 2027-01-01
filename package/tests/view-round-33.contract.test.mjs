@@ -90,7 +90,7 @@ test('R1: the kept view and the table\'s own look live side by side under one ke
 
 test('R2, R3: the kept view opens when the port answers, also the printed rows; nothing is asked before the port', () => {
   const same = between('            if (printed && sameAnswer(printed, data)) {', '            inPlace = Boolean(printed);');
-  assert.match(same, /if \(data\.preferences && typeof data\.preferences === "object"\) this\._acceptPersonal\(data\.preferences\);\n\s+this\._openLastView\(\);\n\s+const refused = this\._dropRefused\(data\.echo\);\n\s+if \(refused\) \{[^}]*\}\n\s+this\._tellRefused\(refused\);\n\s+return;/u, 'the same answer still reads the person and opens their view');
+  assert.match(same, /if \(data\.preferences && typeof data\.preferences === "object"\) this\._acceptPersonal\(data\.preferences\);\n\s+\/\/[^\n]*\n\s+if \(!this\._openLastView\(\)\) this\._openStoredLayout\(\);\n\s+const refused = this\._dropRefused\(data\.echo\);\n\s+if \(refused\) \{[^}]*\}\n\s+this\._tellRefused\(refused\);\n\s+return;/u, 'the same answer still reads the person and opens their view');
   assert.match(view, /if \(data\.preferences && typeof data\.preferences === "object"\) this\._acceptPersonal\(data\.preferences\);\n\s+\/\/[^\n]*\n\s+\/\/[^\n]*\n\s+this\._openLastView\(\);\n\s+if \(Array\.isArray\(data\.saved_filters\)\)/u, 'after the layer of the answer is read');
   const personal = between('    _acceptPersonal(layer) {', '    refresh(reason = "refresh") {');
   assert.match(personal, /const first = Boolean\(this\.hostPort\) && !this\._layerActed;/u, 'a layer printed before the port is read, not acted on');

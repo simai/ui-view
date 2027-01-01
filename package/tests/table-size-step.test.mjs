@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import {presentProps} from '../src/smart/view-common/present-names.js';
 
 // Owner, 2026-10-13: the admin's working area stood a step above its menu --
 // 40px controls and 16/24 text beside 32px rows and 14/20. A data view takes
@@ -20,7 +21,7 @@ const to = table.indexOf('\n    }\n', table.indexOf('    relativeSize(props) {')
 const override = table.slice(from, to).replace(/\n    get size\(\) \{[\s\S]*?\n    \}\n/u, '\n');
 // The override names a former tag by its current one (canonicalTag of the
 // Smart base); here every tag is current.
-const context = vm.createContext({canonicalTag: (tag) => tag});
+const context = vm.createContext({canonicalTag: (tag) => tag, presentProps});
 vm.runInContext(`class Base { renderSmartElement(type, props) { return props; } }
 class Table extends Base { ${override} }
 this.Table = Table;`, context);

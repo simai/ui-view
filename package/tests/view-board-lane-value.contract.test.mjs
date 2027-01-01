@@ -13,7 +13,8 @@ const FIELD = {key: 'owner', type: 'choice', options: [{value: 'a', label: 'Ан
 const lane = (value, ...ids) => ({...(value === undefined ? {} : {value}), total: ids.length + 5, records: ids.map((id) => ({id, ...(value === undefined ? {} : {owner: value})}))});
 const boardOf = (lanes, {field = FIELD, options = {}} = {}) => {
   const board = new Board();
-  Object.assign(board, {word: (key) => key, _say() {}, _refuse(text) { board.refused = text; }, recordTitle: () => 'T', requestComponentUpdate() {}, contains: () => true});
+  Object.assign(board, {word: (key) => key, _say() {}, _refuse(text) { board.refused = text; }, recordTitle: () => 'T', requestComponentUpdate() {}, contains: () => true,
+    parseJsonAttribute: (_name, fallback) => fallback});
   board.fields = [field];
   board.options = {lane_field: 'owner', ...options};
   board.lanes = lanes;
@@ -106,7 +107,8 @@ test('the next records and the sums of a lane come to it, not to the one that re
   const board = boardOf(structuredClone(lanes));
   const view = {board, boardLanes: structuredClone(lanes), _laneMore: {value: null}};
   DataView.prototype._acceptBoard.call(view, {lanes: [{value: null, total: 7, records: [{id: 9, owner: null}]}]});
-  const ids = (list) => list.map(({records}) => records.map(({id}) => id));
+  // The view's lists are of its own realm: made anew here to be compared.
+  const ids = (list) => Array.from(list, ({records}) => Array.from(records, ({id}) => id));
   assert.deepEqual(ids(view.boardLanes), [[1], [2, 9]]);
   assert.deepEqual(ids(board.lanes), [[1], [2, 9]]);
   board.setLaneTotals([{value: null, totals: {sum: {RUB: '5'}}}]);
@@ -140,11 +142,11 @@ test('a lane of a number or of yes and no goes to the host and into a card in it
 
 test('1 and "1" answered together are two lanes, each with its own records', async () => {
   const lanes = () => [lane('1', 1), lane(1, 2), lane('a', 3)];
-  assert.deepEqual(keys(boardOf(lanes())).slice(1), ['1', '@1', 'a']);
+  assert.deepEqual(keys(boardOf(lanes())), ['a', '1', '@1'], 'the option of the field first, then the other two');
   assert.equal(await moved(boardOf(lanes()), 3, '@1'), 1);
   assert.equal(await moved(boardOf(lanes()), 3, '1'), '1');
   assert.equal(await more(boardOf(lanes()), '@1'), 1);
   const view = {board: boardOf(lanes()), boardLanes: lanes(), _laneMore: {value: 1}};
   DataView.prototype._acceptBoard.call(view, {lanes: [{value: 1, total: 7, records: [{id: 9, owner: 1}]}]});
-  for (const list of [view.boardLanes, view.board.lanes]) assert.deepEqual(list.map(({records}) => records.map(({id}) => id)), [[1], [2, 9], [3]]);
+  for (const list of [view.boardLanes, view.board.lanes]) assert.deepEqual(Array.from(list, ({records}) => Array.from(records, ({id}) => id)), [[1], [2, 9], [3]]);
 });

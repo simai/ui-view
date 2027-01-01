@@ -11,7 +11,7 @@
 // - «+» of the lane creates with that value; two cards marked are moved at once;
 // - the lane folded and opened again is the same one, with its records.
 // Chromium, Firefox and WebKit, 1440, and 390 without the folding, which a phone does not
-// have; ENGINE=<name> runs one. NOT RUN YET (2027-01-01).
+// have; ENGINE=<name> runs one.
 import {probe} from '../fixtures/probe-stand.mjs';
 
 const BOARDS = {
@@ -100,14 +100,14 @@ await probe({ok: 'VIEW_BOARD_LANE_VALUE_OK', body, scenes, engines: process.env.
   // The next records of the lane.
   await show(to);
   const before = (await held(to)).length;
-  await press(seen(`${lane(to)} sf-button[data-more="${to}"] button`));
+  await press(seen(`${lane(to)} button[data-more="${to}"]`));
   await settled();
   const more = await sent('more');
   want(more.length === 1 && more[0].lane === value, '«Показать ещё» asks for the lane by its value', more);
   want((await held(to)).length > before, 'the next records come to the lane', [before, await held(to)]);
 
   // A new record in the lane.
-  await press(seen(`${lane(to)} sf-button-icon[data-add="${to}"] button`));
+  await press(seen(`${lane(to)} button[data-add="${to}"]`));
   await settled();
   const made = await sent('view.create_record');
   want(made.length === 1 && made[0].values?.owner === value, '«+» creates with the value of the lane', made);
@@ -115,7 +115,7 @@ await probe({ok: 'VIEW_BOARD_LANE_VALUE_OK', body, scenes, engines: process.env.
   // Two marked and moved at once.
   await show(from);
   const two = (await held(from)).slice(0, 2);
-  const choose = seen('#v [data-choose] button');
+  const choose = seen('#v button[data-choose]');
   if (phone && await choose.count()) { await press(choose); await page.waitForTimeout(300); }
   for (const id of two) { await press(seen(`${card(from, id)} sf-checkbox label`)); await page.waitForTimeout(200); }
   const bar = '#v sf-view-board sf-bulk-actions';
@@ -133,7 +133,7 @@ await probe({ok: 'VIEW_BOARD_LANE_VALUE_OK', body, scenes, engines: process.env.
   // Folded and opened again.
   if (phone) return;
   const full = await held(to);
-  await press(seen(`${lane(to)} sf-button-icon[data-lanemenu="${to}"] button`));
+  await press(seen(`${lane(to)} button[data-lanemenu="${to}"]`));
   await page.waitForTimeout(300);
   await press(item('Свернуть колонку'));
   await settled();

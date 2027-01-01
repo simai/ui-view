@@ -49,7 +49,8 @@ await probe({ok: 'VIEW_FOR_ALL_TAKEN_OFF_OK', body, scenes, steps: async ({page,
   const other = kind === 'table' ? 'cards' : 'table';
   const seen = (css) => page.locator(css).filter({visible: true});
   const css = (on, id) => (on === 'table' ? `#v sf-view-table :is(tbody tr, li)[data-row-id${id ? `="${id}"` : ''}]` : `#v .sf-view-cards__card[data-id${id ? `="${id}"` : ''}]`);
-  const box = (on, id) => seen(on === 'table' ? `${css(on, id)} :is(td[data-key="select"], .sf-table-list-select) label.sf-checkbox` : `${css(on, id)} label.sf-checkbox`);
+  // The drawn box, not its label: while an answer is awaited the label of a table made anew is 0 wide. A list of one field stays a table on a phone.
+  const box = (on, id) => seen(on === 'table' ? `${css(on, id)} :is(td[data-key="select"], .sf-table-list-select) .sf-checkbox-box` : `${css(on, id)} .sf-checkbox-box`);
   const settled = () => page.waitForTimeout(700);
   const bar = () => page.evaluate(() => {
     const node = document.querySelector('#v sf-bulk-actions');
@@ -80,7 +81,7 @@ await probe({ok: 'VIEW_FOR_ALL_TAKEN_OFF_OK', body, scenes, steps: async ({page,
     await page.evaluate(() => document.fonts.ready);
     if (start !== kind) { await turn(kind); await box(kind).first().waitFor(); }
     await settled();
-    if (kind === 'table') await press(seen(phone ? '#v .sf-table-list-head label.sf-checkbox' : '#v thead th[data-key="select"] label.sf-checkbox'));
+    if (kind === 'table') await press(seen('#v :is(.sf-table-list-head, thead th[data-key="select"]) label.sf-checkbox'));
     else { const cards = await seen(css('cards')).count(); for (let at = 0; at < cards; at += 1) await press(box('cards').nth(at)); }
     await settled();
     await act('Выбрать все');

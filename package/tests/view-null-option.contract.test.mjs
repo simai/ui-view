@@ -157,7 +157,8 @@ test('«Не задано» of a yes-or-no field is offered as before, and goes 
     const head = headOf(field);
     const lines = await warned(async () => {
       const given = await opened(head, {action: 'apply', value: entry});
-      assert.deepEqual(given.field.filter?.options, more.filter?.options);
+      // The list kinds come with a list; the window of a yes-or-no field draws its own three and does not read it.
+      assert.deepEqual(given.field.filter?.options ?? [], more.filter?.options ?? []);
     });
     assert.deepEqual(head.view.query.filters, {[field.key]: entry});
     assert.deepEqual(lines, []);

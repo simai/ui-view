@@ -63,6 +63,8 @@ async function stand(kind, own) {
   const record = (id) => ({id, revision: '1', title: `Запись ${id}`, actions: ['view'], lane: Number(id) % 2 ? 'a' : 'b', day: '2026-12-30'});
   host.setHostPort({...port, raise: async (intent, payload) => {
     if (intent !== 'query.change') return port.raise(intent, payload);
+    // The calendar asks for the records without a date too: every one here has its day.
+    if (payload.query.window?.undated) return {answer: 'applied', sequence: payload.sequence, data: {records: [], total: 0}};
     const filtered = payload.query.filters?.status;
     const records = (filtered ? FOUND : Array.from({length: 20}, (_, at) => String(at + 1))).filter((id) => !one.gone.has(id)).map(record);
     return {answer: 'applied', sequence: payload.sequence, data: {records, total: records.length, total_exact: true, columns: [{key: 'title', role: 'title'}],
@@ -366,15 +368,17 @@ for (const [what, reason, off] of [['the next page', 'page-change', '21'], ['«�
     const one = await list({total: 60});
     await allOf(one);
     const frames = [];
-    const {requestAnimationFrame} = globalThis;
-    globalThis.requestAnimationFrame = (callback) => frames.push(callback);
+    // The view reads the frame of its own page (view-harness runs it in one), not of this file.
+    const page = one.host.setHostPort.constructor('return globalThis')();
+    const {requestAnimationFrame} = page;
+    page.requestAnimationFrame = (callback) => frames.push(callback);
     try {
       await one.read({page: 2}, reason);
       one.table.applyRowSelection(off, false);
       await settle();
     } finally {
-      if (requestAnimationFrame) globalThis.requestAnimationFrame = requestAnimationFrame;
-      else delete globalThis.requestAnimationFrame;
+      if (requestAnimationFrame) page.requestAnimationFrame = requestAnimationFrame;
+      else delete page.requestAnimationFrame;
     }
     assert.ok(frames.length, 'the scene: the frame has not come');
     frames.forEach((callback) => callback());
