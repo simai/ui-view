@@ -13,6 +13,7 @@ import * as calendarAdapter from '../../src/smart/view/js/calendar.js';
 import {answerActions, settingSetters} from '../../src/smart/view-table/js/manifest-actions.js';
 import {warnOfAnswer} from '../../src/smart/view-common/answer-warning.js';
 import {freeViewName, viewName} from '../../src/smart/view-common/view-names.js';
+import {isSecret, titleValue} from '../../src/smart/view-common/present-names.js';
 import * as pageRow from '../../src/smart/view/js/page-row.js';
 import {isDestructiveAction} from '../../src/smart/bulk-actions/js/danger.js';
 import {headImports} from './head-imports.mjs';
@@ -26,7 +27,7 @@ const json = (path) => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(imp
 const headSource = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/smart/view/js/head.js'), 'utf8').replace(/^import .*$/gmu, headImports);
 const {ListHead, conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel} = await import(`data:text/javascript;base64,${Buffer.from(headSource).toString('base64')}`);
 const manifestImports = {
-  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName,
+  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName, isSecret, titleValue,
   manifest: json('src/smart/view/component.json'),
   aliases: json('src/smart/view/aliases.json'),
   en: json('src/smart/view/lang/en.json'),

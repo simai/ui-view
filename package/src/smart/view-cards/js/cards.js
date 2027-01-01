@@ -6,6 +6,7 @@
 // Nothing here draws or asks the host: it reads the options, picks the cover
 // of a record, says how a field is aligned, which card is next to which, and
 // the words of an announcement.
+import {presentLook, titleValue} from "../../view-common/present-names.js";
 
 export const PER_PAGE = 24;
 export const CARD_FIELDS_MAX = 4;
@@ -29,7 +30,7 @@ export const typeOf = (field) => String(field?.propertyType ?? field?.property_t
 export function isImageField(field) {
     if (!field || typeOf(field) !== "file" && typeOf(field) !== "image") return false;
     if (typeOf(field) === "image") return true;
-    return IMAGE_TEMPLATES.has(String(field.variant ?? field.template ?? ""));
+    return IMAGE_TEMPLATES.has(String(presentLook(field).template ?? ""));
 }
 
 /**
@@ -158,8 +159,8 @@ export function fieldAlign(field, index = 1) {
 }
 
 /** A record's title from the title field (else title, name, id), as text. */
-export function titleOf(record, key = "title") {
-    const value = record?.[key] ?? record?.title ?? record?.name ?? record?.id;
+export function titleOf(record, key = "title", fields = []) {
+    const value = titleValue(record, key, fields);
     if (value && typeof value === "object") return String(value.label ?? value.title ?? value.name ?? "");
     return String(value ?? "");
 }

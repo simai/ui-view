@@ -80,6 +80,11 @@ not set), and the field reads «задан» or «не задан». In edit the
 empty; a save carries the field only when the person typed a new password, and
 erasing what they typed takes the change back. An untouched password field is
 never in `values`, so a save neither clears nor echoes one.
+The type may also be written `propertyType: "password"`. Whatever template, filter
+control or value the field comes with, every component of the set says only whether the
+password is set; a list offers it in the filter only with `filter.presence: true`.
+In the history a password field that has since been removed from the schema has no type to
+know it by: the host marks it `sealed` (see the history port below).
 
 ## Rare fields
 

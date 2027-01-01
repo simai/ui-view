@@ -42,7 +42,7 @@
 // contract settles the wire format (ui-control research
 // 2026-11-17-views-architecture/view-config-1-draft.md).
 import {menuOpen} from "../../view-common/menu-open.js";
-import {pageKnows, presentEntry, presentFilter, presentFilterField} from "../../view-common/present-names.js";
+import {isSecret, pageKnows, presentEntry, presentFilter, presentFilterField} from "../../view-common/present-names.js";
 
 // The prefix of a host action's row in «⋯» (view round 35).
 const HOST_ACTION = "host:";
@@ -175,6 +175,7 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 // A field's type, from any of the names a host writes it under.
 function fieldType(field) {
+    if (isSecret(field)) return "password";
     return String(field?.filter?.control || field?.propertyType || field?.property_type || field?.type || field?.dataType || "text");
 }
 
@@ -220,7 +221,8 @@ export const sameCondition = (a, b) => conditionText(a) === conditionText(b);
 // renderers are not loaded, or are of an edition that knows the former names alone.
 const normalEntry = (entry) => (pageKnows() ? presentEntry(entry) : entry);
 // A field and its condition on their way to the page's renderers.
-const givenField = (field) => (pageKnows() ? presentFilter(field) : field);
+// A password is said as one to every edition.
+const givenField = (field) => (pageKnows() || isSecret(field) ? presentFilter(field) : field);
 const givenEntry = (field, entry) => (pageKnows() ? presentEntry(entry, field) : entry);
 export const normalFilters = (filters) => Object.fromEntries(Object.entries(filters ?? {}).map(([key, entry]) => [key, normalEntry(entry)]));
 
@@ -673,8 +675,9 @@ export class ListHead {
     // the filter standard searches -- a password only when the host turns
     // presence on (filter.presence), a compound never. The Framework's
     // filterWindow.offered says it (group build 23); a pair without it offers
-    // every field, as before.
+    // every other field, as before.
     _offered(field) {
+        if (isSecret(field) && field.filter?.presence !== true) return false;
         const offered = globalThis.SF?.fieldRenderers?.filterWindow?.offered;
         if (typeof offered !== "function") return true;
         try {
@@ -2515,7 +2518,7 @@ export class ListHead {
         }
         const words = this.temp && conditionActive(this.temp) ? this._conditionWords(field, this.temp) : "";
         render(html`
-            <div class="sf-view-head-value">${pageKnows() ? presentFilterField(renderers.renderFilterField, options, host) : renderers.renderFilterField(options, host)}</div>
+            <div class="sf-view-head-value">${pageKnows() || isSecret(field) ? presentFilterField(renderers.renderFilterField, options, host) : renderers.renderFilterField(options, host)}</div>
             ${words ? html`<p class="sf-view-head-note">${words}</p>` : ""}
             <div class="sf-view-head-foot">
                 <sf-button data-act="value-apply" size=${size} text=${this.text("headApply")}></sf-button>

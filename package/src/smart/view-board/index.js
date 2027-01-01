@@ -21,6 +21,7 @@
 import SfBaseElement from "../../core/js/smart-base";
 import {applied, elementFromManifest, refused} from "../../core/js/element-manifest";
 import {renderCellField} from "../view-common/field-renderers.js";
+import {titleValue} from "../view-common/present-names.js";
 import {renderViewBoardTemplate} from "./js/templates/default.js";
 import {boardOptions, format, laneCount, laneSums, manualOrder, moveCheck, orderLanes} from "./js/board.js";
 import manifest from "./component.json";
@@ -225,8 +226,7 @@ class SfViewBoard extends BoardElement {
     }
 
     recordTitle(record) {
-        const key = this.getProp("titleField") || "title";
-        const value = record?.[key] ?? record?.title ?? record?.name ?? record?.id;
+        const value = titleValue(record, this.getProp("titleField") || "title", this.fields);
         return value && typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value ?? "");
     }
 

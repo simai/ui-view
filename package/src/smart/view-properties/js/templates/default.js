@@ -2,7 +2,7 @@ import {html, nothing} from 'lit';
 import {guard, keyed, ownIds} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
-import {badgeColour} from '../../../view-common/present-names.js';
+import {badgeColour, presentEditor} from '../../../view-common/present-names.js';
 import {renderFieldValue} from '../field-value.js';
 import {fieldError} from '../field-error.js';
 
@@ -815,7 +815,7 @@ function renderGroup(context, section, group) {
                          label=${String(group.label ?? groupKey)}
                          labels=${context.sectionsLayout === 'phone' ? 'top' : 'start'}
                          footer=${context.panel || context.sectionsLayout === 'phone' ? 'sticky' : 'static'}
-                         .fields=${guard([form], () => form.fields)}
+                         .fields=${guard([form], () => form.fields.map(presentEditor))}
                          .value=${guard([form], () => form.value)}
                          ?busy=${context.saving}
                          @sf-form-submit=${(event) => context.component.submitForm(event)}

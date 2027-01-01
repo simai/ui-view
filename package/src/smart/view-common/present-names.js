@@ -69,9 +69,52 @@ const FILTER = option(["color", "scheme"]);
 export const optionBadge = (field) => field?.templateParams?.badge ?? field?.template?.params?.badge
     ?? {swatch: false, badge: true}[field?.filter?.optionRenderer];
 
+const TYPES = {integer: "number", compound: "complex"};
+const TEMPLATES = {"image-card": "image_card", "image-list": "image_list"};
+const PASSWORD = "password";
+const asked = (field) => field?.propertyType || field?.property_type || field?.type || field?.dataType;
+/** A field type by its present name. */
+export const presentType = (type) => TYPES[type] ?? type;
+
+/**
+ * Whether a field holds a password, whichever of its words says so. This reading has no end
+ * date: an edition that does not know the word would print the value as text.
+ */
+export const isSecret = (field) => [asked(field), field?.variant, field?.template, field?.filter?.variant, field?.filter?.control].includes(PASSWORD);
+const isSet = (value) => (Array.isArray(value) ? value.some(isSet)
+    : value && typeof value === "object" ? value.set ?? isSet(value.value ?? value.text ?? value.label)
+        : ![undefined, null, "", false].includes(value));
+/** A field's value as it may be drawn: of a password, in whatever shape it came, only whether one is set. */
+export const shownValue = (field, value) => (isSecret(field) ? {set: isSet(value) === true} : value);
+/** The value a record is named by: of its title field, title, name or id, the first it has; never a password. */
+export const titleValue = (record, key, fields = []) => [key, "title", "name", "id"]
+    .filter((name) => !fields.some((field) => String(field?.key) === name && isSecret(field)))
+    .map((name) => record?.[name]).find((value) => value !== undefined && value !== null);
+
+/**
+ * What a field is drawn as, in the present names: its type, its template (`variant` is the
+ * former key of it; `template` wins) and a whole number's digits after the point, which the
+ * field's own decimals or precision win over. Only what differs or is given is named.
+ */
+export function presentLook(field) {
+    const type = asked(field);
+    const template = field?.template;
+    const variant = field?.variant ?? field?.filter?.variant;
+    const former = variant ? {variant: undefined} : {};
+    if (isSecret(field)) return {...former, propertyType: PASSWORD, template: undefined};
+    if (type === "string" && variant === "phone" && !template) return {...former, propertyType: variant};
+    const look = template || variant;
+    // `select` goes as it came: by this name alone the Framework keeps a list of 13 choices or
+    // more a dropdown; said as `dropdown` it would turn into a list of checks.
+    if (look === "select") return type ? {propertyType: presentType(type)} : {};
+    return {...former, ...(type ? {propertyType: presentType(type)} : {}), ...(look ? {template: TEMPLATES[look] ?? look} : {}),
+        ...(type === "integer" ? {decimals: [field.decimals, field.precision, 0].find(Number.isInteger)} : {})};
+}
+
 const typeOf = (field) => {
+    if (isSecret(field)) return PASSWORD;
     const {control} = field.filter ?? {};
-    const type = field.propertyType || field.type || field.dataType;
+    const type = asked(field);
     if (control === "date-range") return DATES.includes(type) ? type : "date";
     if (control === "range") return NUMBERS.includes(type) ? type : "number";
     return CONTROLS[control] ?? (control || type);
@@ -81,8 +124,7 @@ const list = (holder, read) => (Array.isArray(holder?.options) ? {...holder, opt
 function named(field, read) {
     if (!field || typeof field !== "object") return field;
     const {filter, constraints} = field;
-    const type = field.propertyType || field.type || field.dataType;
-    return {...list(field, read), ...(type ? {propertyType: type} : {}), ...(filter ? {filter: list(filter, read)} : {}),
+    return {...list(field, read), ...presentLook(field), ...(filter ? {filter: {...list(filter, read), ...(filter.variant ? {variant: undefined} : {})}} : {}),
         ...(constraints ? {constraints: list(constraints, read)} : {})};
 }
 /** A field drawn in a cell or in a record. */
@@ -121,7 +163,10 @@ export function presentFilter(field) {
     given.filter = {...given.filter};
     const badge = optionBadge(field);
     if (badge !== undefined) given.templateParams = {...field.templateParams, badge};
-    if (filter.control) given.propertyType = typeOf(field);
+    if (filter.control) given.propertyType = presentType(typeOf(field));
+    // The renderers read the control before the type: of a password none, a former type's name as the present one.
+    if (isSecret(field)) delete given.filter.control;
+    else if (TYPES[filter.control]) given.filter.control = given.propertyType;
     if (Array.isArray(operators)) given.filter.operators = [...new Set(operators.flatMap((name) => (PERIODS.has(name) ? ["period", "last_days", "next_days"] : word(name))))];
     if (defaultOperator) given.filter.defaultOperator = PERIODS.has(defaultOperator) ? `period:${PERIODS.get(defaultOperator)}` : word(defaultOperator);
     if (filter.provider) given.filter.provider = pages(filter.provider, read);

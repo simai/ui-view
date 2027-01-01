@@ -9,6 +9,7 @@
 // a value with an offset (Z, +03:00) is an instant shown in that zone; a value
 // without one is the wall clock of the source's zone (describe().fields.<f>.timeZone),
 // else of the request's zone. A move is written back in the value's own form.
+import {isSecret, titleValue} from "../../view-common/present-names.js";
 
 export const MODES = Object.freeze(["month", "week", "day", "list"]);
 export const PER_DAY = 3;
@@ -324,7 +325,7 @@ export function eventsOf(records, {options, fields = [], zone, titleField = "tit
         const endDay = end ? (!allDay && end.minutes === 0 && end.date > startDay ? addDays(end.date, -1) : end.date) : startDay;
         const value = record?.[options.colorField];
         const option = (Array.isArray(colour?.options) ? colour.options : []).find((entry) => String(entry.value ?? entry.id) === String(value?.value ?? value));
-        const title = record?.[titleField] ?? record?.title ?? record?.name ?? record?.id;
+        const title = titleValue(record, titleField, fields);
         events.push({
             id: String(record.id),
             record,
@@ -336,7 +337,7 @@ export function eventsOf(records, {options, fields = [], zone, titleField = "tit
             first: startDay,
             last: endDay,
             tone: option ? toneOf(option) : "primary",
-            label: option ? String(option.label ?? option.value) : (value === undefined || value === null ? "" : text(value)),
+            label: option ? String(option.label ?? option.value) : (value === undefined || value === null || isSecret(colour) ? "" : text(value)),
             form: start.form,
             endForm: read?.form ?? start.form,
             source: start.source ?? null,

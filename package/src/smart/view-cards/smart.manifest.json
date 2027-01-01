@@ -610,11 +610,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "efc02b091cce3fb9098e47b048d5f50fe1da3ce601a518b5fff4ad138484212e"
+        "sha256": "b5388d873ecce987742e517632854f9d3d328fb2c33c7291448bfdeeb6d4e9d4"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",
-        "sha256": "fd1d14ce8bd7444c3fc6ccf304af0083b398a701235ac73420bf14da93782562"
+        "sha256": "1c140caa5262c6bfa1b470986920d1a4f2e650cb7c8959c435a6e9b41f7e4955"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.js",

@@ -23,6 +23,7 @@ import {warnOfAnswer} from "../view-common/answer-warning.js";
 import {nameControls} from "../view-common/control-id.js";
 import {menuOpen} from "../view-common/menu-open.js";
 import {OptionNames} from "../view-common/options-source.js";
+import {isSecret, titleValue} from "../view-common/present-names.js";
 import {freeViewName, viewName} from "../view-common/view-names.js";
 import manifest from "./component.json";
 import aliases from "./aliases.json";
@@ -5016,7 +5017,7 @@ class SfDataView extends DataViewElement {
 
     _recordName(record) {
         const title = (this.columns ?? []).find((column) => column?.role === "title");
-        const value = title ? record[title.key] : undefined;
+        const value = title && !isSecret(title) ? record[title.key] : undefined;
         return value === undefined || value === null || typeof value === "object" ? undefined : String(value);
     }
 
@@ -5331,7 +5332,7 @@ class SfDataView extends DataViewElement {
             this.notify(pageText(DATA_VIEW_TEXT, "moveNoTargets", this), {kind: "warning"});
             return {answer: "refused", reason: "no-targets"};
         }
-        const label = String(record.title ?? record.label ?? record.name ?? record.id);
+        const label = String(titleValue({...record, title: record.title ?? record.label}, "title", this.columns ?? []));
         // The choices are sf-input-choice, which nothing else on the page may have
         // asked for: a Loader that scans the light DOM never meets the
         // dialog's (Larena: an empty choice list, 2026-10-12). _dialog asks

@@ -15,6 +15,7 @@ import {conditionActive, holdPresses, hostFilters, normalFilters, openedLook, op
 import {answerActions, settingSetters} from '../src/smart/view-table/js/manifest-actions.js';
 import {warnOfAnswer} from '../src/smart/view-common/answer-warning.js';
 import {freeViewName, viewName} from '../src/smart/view-common/view-names.js';
+import {isSecret, titleValue} from '../src/smart/view-common/present-names.js';
 
 // What index.js imports since it is made from its component.json (standard
 // 1.3.8): the manifest, its aliases and words, and a stand-in for the core's
@@ -152,7 +153,7 @@ vm.runInNewContext(source, {
   queueMicrotask,
   isDestructiveAction,
   ...calendarAdapter,
-  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName,
+  conditionActive, holdPresses, hostFilters, normalFilters, openedLook, openedSet, orderOf, sameFilters, sameSet, setPrint, viewLevel, freeViewName, viewName, isSecret, titleValue,
   document: {createElement: (tag) => new FakeChild(tag)},
 });
 const DataView = elements.get('sf-view');

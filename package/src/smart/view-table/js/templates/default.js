@@ -4,7 +4,7 @@ import {keyed} from "lit/directives/keyed.js";
 import {repeat} from "lit/directives/repeat.js";
 import {ref} from "lit/directives/ref.js";
 import {isTemplateResult} from "lit/directive-helpers.js";
-import {badgeColour} from "../../../view-common/present-names.js";
+import {badgeColour, isSecret} from "../../../view-common/present-names.js";
 import "./default.css";
 import {normalizeTableLinkCell} from "./link-cell-contract.js";
 
@@ -1265,7 +1265,8 @@ export function renderTableTemplate(context) {
             const line = component.keyLineOf?.(column);
             if (line) {
                 const raw = row?.[line];
-                const text = String((raw !== null && typeof raw === 'object' ? (raw.text ?? raw.label ?? raw.value) : raw) ?? '');
+                const other = component.getColumnItems?.().find((one) => one?.key === line);
+                const text = isSecret(other) ? component.listText(other, raw) : String((raw !== null && typeof raw === 'object' ? (raw.text ?? raw.label ?? raw.value) : raw) ?? '');
                 return html`<span class="sf-table-key-name">${value}</span>${text ? html`<span class="sf-table-key-line">${text}</span>` : nothing}`;
             }
             // The name's two lines (C146 (7)) are its cell's text, by the
@@ -1393,6 +1394,9 @@ export function renderTableTemplate(context) {
         }
 
         let value = row[column.key];
+
+        // A password is whether one is set, whatever else its column says of its look.
+        if (isSecret(column)) return value === null || value === undefined ? nothing : renderCellItem(context.component.listText(column, value), context.component);
 
         if (column.renderer === "link") {
             return renderLinkCell(value);

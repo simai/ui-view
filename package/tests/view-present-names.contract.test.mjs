@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {badgeColour, presentEditor, presentEntry, presentField, presentFilter, presentFilterField} from '../src/smart/view-common/present-names.js';
+import * as presentNames from '../src/smart/view-common/present-names.js';
 import {hostFilters, normalFilters} from './fixtures/head-source.mjs';
 import {tableClass} from './fixtures/class-harness.mjs';
 
@@ -30,7 +31,7 @@ test('every renderer of the set is given the field in the present names, its oth
   const source = readFileSync(new URL('../src/smart/view-common/field-renderers.js', import.meta.url), 'utf8').replace(/^import [\s\S]*?from .*$|^export \* .*$/gmu, '').replace(/^export /gmu, '');
   const names = ['renderCellField', 'renderViewField', 'renderEditField', 'dateTimeAttribute', 'fieldTemplate', 'renderFilterField'];
   const framework = Object.fromEntries(names.map((name) => [name, (...given) => given]));
-  const set = new Function('framework', 'presentEditor', 'presentField', 'presentFilterField', `const {${names.map((name) => `${name}: set${name[0].toUpperCase()}${name.slice(1)}`).join()}} = framework;\n${source}\nreturn {${names.join()}};`)(framework, presentEditor, presentField, presentFilterField);
+  const set = new Function('framework', 'present', `const {isSecret, presentEditor, presentField, presentFilterField, presentType, shownValue} = present;const {${names.map((name) => `${name}: set${name[0].toUpperCase()}${name.slice(1)}`).join()}} = framework;\n${source}\nreturn {${names.join()}};`)(framework, presentNames);
   const host = {setFieldValue() {}, getFilterControlValue: () => ({})};
   for (const name of names) {
     const [field, ...rest] = set[name](frozen(structuredClone(FORMER)), ...(name === 'renderFilterField' ? [host] : [1, host, {size: '1'}].slice(0, name === 'fieldTemplate' ? 0 : name === 'dateTimeAttribute' ? 1 : 3)));

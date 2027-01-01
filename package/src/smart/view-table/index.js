@@ -9,7 +9,7 @@ import {en, ru} from "../view-common/table-words.js";
 import {renderTableTemplate, columnStyle} from "./js/templates/default";
 import {optionBadgeLook} from "../view-common/option-badge.js";
 import {dateTimeAttribute, renderCellField, renderEditField, renderFilterField} from "../view-common/field-renderers.js";
-import {badgeColour, optionBadge, presentDates, presentOption, presentProps} from "../view-common/present-names.js";
+import {badgeColour, isSecret, optionBadge, presentDates, presentLook, presentOption, presentProps, shownValue} from "../view-common/present-names.js";
 import {htmlText} from "../view-common/field-html.js";
 import {html, nothing, render} from "lit";
 import {ref} from "lit/directives/ref.js";
@@ -1840,7 +1840,7 @@ class SfTable extends TableElement {
         // The actions cell keeps one kind whether its buttons show or not: a
         // row whose arrangement changes is drawn anew, and the focus that
         // brought the buttons in would leave with the old row.
-        if (column.system || column.component || column.renderer === "link" || column.role === "title") return null;
+        if (column.system || column.component || column.renderer === "link" || column.role === "title" || isSecret(column)) return null;
         // A status or a fact (C31) is the full renderer's: the dot with its
         // word, the badge.
         if (column.list === "status" || (column.list === "fact" && this.factMarked(column, row))) return null;
@@ -3529,6 +3529,7 @@ class SfTable extends TableElement {
     // choice's label, a typed value formatted as its cell would be.
     listText(column, value) {
         if (value === null || value === undefined || value === "") return "";
+        if (isSecret(column)) return String(this.cellValue(column, value) ?? "");
         if (Array.isArray(value)) return value.map((item) => this.listText(column, item)).filter(Boolean).join(", ");
         if (typeof value === "object") {
             const props = value.component?.props;
@@ -3553,6 +3554,7 @@ class SfTable extends TableElement {
     listStatus(column, row) {
         const raw = row?.[column?.key];
         if (raw === null || raw === undefined || raw === "") return null;
+        if (isSecret(column)) return {dot: "neutral", word: this.listText(column, raw), value: ""};
         const value = typeof raw === "object" ? (raw.value ?? raw.status ?? "") : raw;
         const option = Array.isArray(column?.options)
             ? column.options.find((item) => String(item?.value) === String(value))
@@ -3572,8 +3574,9 @@ class SfTable extends TableElement {
     // what it says on hover. A plain value is fine; an object or a badge
     // component carries its status; an option of the column may name one.
     listFact(column, row) {
-        const raw = row?.[column?.key];
+        let raw = row?.[column?.key];
         if (raw === null || raw === undefined || raw === "") return null;
+        raw = shownValue(column, raw);
         const props = typeof raw === "object" && !Array.isArray(raw) ? (raw.component?.props ?? raw) : null;
         const option = !props && Array.isArray(column?.options)
             ? column.options.find((item) => String(item?.value) === String(raw))
@@ -5328,10 +5331,12 @@ class SfTable extends TableElement {
     // The fields the filter window lists. What it does not list is not taken
     // off by it.
     filterWindowFields() {
+        // A password is listed only where the host can find it by whether it is set (filter.presence).
+        const listed = (field) => !isSecret(field) || field.filter?.presence === true;
         const fields = this.getFilterFields().filter(
-            (field) => field?.filter?.enabled !== false,
+            (field) => field?.filter?.enabled !== false && listed(field),
         );
-        return fields.length ? fields : this.getColumnItems();
+        return fields.length ? fields : this.getColumnItems().filter(listed);
     }
 
     getFilterTagColsData() {
@@ -5824,7 +5829,7 @@ class SfTable extends TableElement {
         const typed = this.getTypedCellValue(column, value);
         if (typed !== null && typed !== undefined) return typed;
         const type = column.propertyType ?? column.property_type ?? column.type;
-        if ((type === "integer" || type === "number") && !(column.variant || column.filter?.variant)) return this.localNumber(value);
+        if (type === "integer" || type === "number") return this.localNumber(value);
         return null;
     }
 
@@ -5845,7 +5850,7 @@ class SfTable extends TableElement {
     // editor keep the full date).
     cellIsRelative(column = {}) {
         const type = column.propertyType ?? column.property_type ?? column.type;
-        return (type === "date" || type === "datetime") && (column.variant ?? column.template) === "relative";
+        return (type === "date" || type === "datetime") && presentLook(column).template === "relative";
     }
 
     // How far the value's day is from today, in the page language
@@ -8930,7 +8935,7 @@ class SfTable extends TableElement {
         const batch = this._labelColumnBatch;
         const column = batch && "column" in batch
             ? batch.column
-            : this.getColumnItems().find((item) => item?.key && !item.system && item.key !== "select" && item.key !== "settings");
+            : this.getColumnItems().find((item) => item?.key && !item.system && item.key !== "select" && item.key !== "settings" && !isSecret(item));
         if (batch) batch.column = column;
         const raw = column ? row?.[column.key] : undefined;
         const value = raw !== null && typeof raw === "object" ? (raw.text ?? raw.label ?? raw.value ?? "") : raw;

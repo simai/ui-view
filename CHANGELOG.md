@@ -147,6 +147,16 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` (number with the round): a filter field pressed before the Framework's field code has come opens the head's own
   window. There only the rows scroll now and «Применить» and «Сбросить» stay under them, as in the Framework's window, whose
   insets and size it takes. They stood at the end of the same scroll, so a list with pages took them away as it grew.
+- All components of the set (numbers with the round): a field's former type and look are read here, also after the Framework
+  drops them: `integer` is `number` with `decimals: 0` (the field's own `decimals` or `precision` win), `compound` is
+  `complex`, a string with `variant: "phone"` or `"password"` is that type, `variant` is `template` (`template` wins),
+  `image-card` and `image-list` are `image_card` and `image_list`. Nothing is sent back to the host in other words.
+  `select` is left as it came: by that name alone the Framework keeps a list of 13 choices or more a dropdown.
+- All components of the set (numbers with the round): a password is never drawn as its text. A field that says it is one by its
+  type, `variant` or `template` reads «Задан» or «Не задан» in a cell, a phone row, a status, a fact, the title, a tile, a
+  board, a calendar and a card, whatever else it names and whatever shape its value has; no row, record or menu is named
+  by it, and a filter offers it only with `filter.presence: true`. It was printed where the field had a template, a filter
+  control, the title's role or a value of `{value, label}`.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`

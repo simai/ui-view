@@ -311,7 +311,7 @@ class SfViewCards extends CardsElement {
     }
 
     recordTitle(record) {
-        return titleOf(record, this.cardsOptions.titleField);
+        return titleOf(record, this.cardsOptions.titleField, this.fields);
     }
 
     coverOf(record) {
