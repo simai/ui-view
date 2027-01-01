@@ -1,4 +1,5 @@
 import {renderCellField} from '../../view-common/field-renderers.js';
+import {shownValue} from '../../view-common/present-names.js';
 import {HISTORY_KINDS, cellText} from './history-port.js';
 
 export {HISTORY_KINDS, historyFromRevisions} from './history-port.js';
@@ -8,7 +9,9 @@ export {HISTORY_KINDS, historyFromRevisions} from './history-port.js';
 
 export function valueText(field, value, host) {
     if (value === null || value === undefined || value === '') return '';
-    const own = typeof value === 'object' ? String(value.label ?? value.name ?? value.text ?? '') : String(value);
+    // What is said where nothing is drawn: of a password nothing.
+    const said = field ? shownValue(field, value) : value;
+    const own = typeof said === 'object' ? String(said.label ?? said.name ?? said.text ?? '') : String(said);
     if (!field) return own;
     let drawn = null;
     try {

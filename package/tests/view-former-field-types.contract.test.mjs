@@ -123,6 +123,54 @@ test('a board, a calendar and tiles say it in a field and never as a record’s 
   });
 });
 
+// A host's own formatFieldValue that throws is enough for it.
+test('where the renderer fails or draws nothing, a password is still not said', async () => {
+  const {cellText} = await import('../src/smart/view-properties/js/history-port.js');
+  const failing = [() => { throw new Error('no renderer'); }, () => null, () => undefined];
+  for (const renderCellField of failing) {
+    const views = [
+      fromSource('src/smart/view-board/index.js', 'SfViewBoard', {...boardParts, renderCellField}),
+      fromSource('src/smart/view-calendar/index.js', 'SfViewCalendar', {...calendarParts, renderCellField}),
+      fromSource('src/smart/view-cards/index.js', 'SfViewCards', {...cardParts, renderCellField}),
+    ].map((View) => Object.create(View.prototype, {cellHost: {value: null}}));
+    each((field, value, name) => {
+      for (const view of views) assert.equal(all(view.cellShape(field, {id: 5, secret: value})).includes(SECRET), false, name);
+    });
+    const valueText = fromSource('src/smart/view-properties/js/history.js', 'valueText', {cellText, renderCellField});
+    each((field, value, name) => assert.equal(valueText(field, value, null).includes(SECRET), false, name));
+    // Any other field is said as it was.
+    assert.equal(valueText({key: 'name', type: 'string'}, 'Пять', null), 'Пять');
+    assert.equal(valueText(null, 'Пять', null), 'Пять');
+    for (const view of views) {
+      assert.equal(view.cellShape({key: 'name', type: 'string'}, {name: 'Пять'}), 'Пять');
+      assert.equal(view.cellShape({key: 'name', type: 'choice'}, {name: {value: 5, label: 'Пять'}}), 'Пять');
+    }
+  }
+});
+
+test('the calendar says no password in an event’s tooltip, in the day’s list and among the undated', () => {
+  const Calendar = fromSource('src/smart/view-calendar/index.js', 'SfViewCalendar', {...calendarParts, renderCellField: set.renderCellField});
+  const undated = fromSource('src/smart/view-calendar/js/templates/default.js', 'renderUndated', {nothing: null});
+  each((field, value, name) => {
+    const other = {key: 'name', label: 'Имя', type: 'string'};
+    const record = {id: 5, secret: value, name: 'Пять'};
+    const event = {id: 5, title: 'Встреча', allDay: true, label: '', record, start: {date: '2027-01-01'}, end: {date: '2027-01-01'}};
+    const calendar = Object.create(Calendar.prototype, Object.fromEntries(Object.entries({
+      fields: [field, other], eventFieldList: [field, other], events: [event], locale: 'ru', word: (key) => key, getProp: () => 'name',
+      readOnly: () => false, _menu: async (options) => { calendar.menu = options; return null; },
+    }).map(([key, one]) => [key, {value: one}])));
+    Object.defineProperty(calendar, 'menu', {value: null, writable: true});
+    const tip = calendar.eventTip(event);
+    assert.equal(tip.includes(SECRET), false, name);
+    assert.match(tip, /Имя: Пять/u, name);
+    calendar.openDayList('2027-01-01');
+    assert.equal(all(calendar.menu).includes(SECRET), false, name);
+    assert.match(all(calendar.menu), /Пять/u, name);
+    const column = undated({component: calendar, size: '1', undatedTotal: 1, undated: [record], pending: new Set()});
+    assert.equal(drawn(column).includes(SECRET), false, name);
+  });
+});
+
 test('the list’s head offers a password only where the host finds it by whether it is set, on any edition', async () => {
   const {ListHead} = await import('./fixtures/view-harness.mjs');
   const fields = Object.getOwnPropertyDescriptor(ListHead.prototype, 'fields').get;

@@ -610,7 +610,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "b5388d873ecce987742e517632854f9d3d328fb2c33c7291448bfdeeb6d4e9d4"
+        "sha256": "e2873aa142c5ee6db773adaf7645749699e85b22ca10fbabf3d1d9113ef4f3a7"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",

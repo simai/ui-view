@@ -2715,7 +2715,7 @@
       },
       {
         "path": "src/smart/view-properties/js/history.js",
-        "sha256": "0a8b665f32b94a6a6a013b8447ea3ac9a38d9858dd1a071377722cf228413a53"
+        "sha256": "6a0c483bdd9154e719c269f91894bda0326ea16dafef91a5c464e0f71ace2565"
       },
       {
         "path": "src/smart/view-properties/js/history-port.js",

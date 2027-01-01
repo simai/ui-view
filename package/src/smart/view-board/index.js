@@ -21,7 +21,7 @@
 import SfBaseElement from "../../core/js/smart-base";
 import {applied, elementFromManifest, refused} from "../../core/js/element-manifest";
 import {renderCellField} from "../view-common/field-renderers.js";
-import {titleValue} from "../view-common/present-names.js";
+import {shownValue, titleValue} from "../view-common/present-names.js";
 import {renderViewBoardTemplate} from "./js/templates/default.js";
 import {boardOptions, format, laneCount, laneKey, laneSums, laneValue, manualOrder, moveCheck, orderLanes, typeOf} from "./js/board.js";
 import manifest from "./component.json";
@@ -236,7 +236,7 @@ class SfViewBoard extends BoardElement {
         try {
             shape = renderCellField(typed, value, this.cellHost ?? null);
         } catch { /* the value as text */ }
-        return shape ?? textOf(value);
+        return shape ?? textOf(shownValue(field, value));
     }
 
     laneCountOf(lane) {

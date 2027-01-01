@@ -132,7 +132,9 @@ up). Each component.json says the same under `x-decisions`
   type, `variant` or `template` reads «Задан» or «Не задан» in a cell, a phone row, a status, a fact, the title, a tile, a
   board, a calendar and a card, whatever else it names and whatever shape its value has; no row, record or menu is named
   by it, and a filter offers it only with `filter.presence: true`. It was printed where the field had a template, a filter
-  control, the title's role or a value of `{value, label}`.
+  control, the title's role or a value of `{value, label}`. Nor is it printed where the cell's
+  renderer fails or draws nothing: in the history, on a card, on the board and in the calendar; and the calendar leaves it
+  out of an event's tooltip, the list of a day and the records without a date, where it stood as its text.
 - `sf-view-board`, `sf-view` (numbers with the round): a lane of no value is told to the host as `null`: in a move
   (`record.set`), «Показать ещё» (`window.lane`) and «+» (`view.create_record`), and its card holds `null`. It was the text
   "null". The next records of such a lane come to it. A lane of an empty text has working buttons. A lane of no value and a

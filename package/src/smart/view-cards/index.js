@@ -22,6 +22,7 @@
 import SfBaseElement from "../../core/js/smart-base";
 import {applied, elementFromManifest, refused} from "../../core/js/element-manifest";
 import {renderCellField} from "../view-common/field-renderers.js";
+import {shownValue} from "../view-common/present-names.js";
 import {renderViewCardsTemplate} from "./js/templates/default.js";
 import {RATIOS, cardsOptions, coverOf, fieldAlign, format, gridStep, phoneColumns, picturesOf, titleOf} from "./js/cards.js";
 import manifest from "./component.json";
@@ -342,7 +343,8 @@ class SfViewCards extends CardsElement {
             shape = null;
         }
         if (shape !== null && shape !== undefined) return shape;
-        return typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value);
+        const said = shownValue(field, value);
+        return typeof said === "object" ? String(said.label ?? said.title ?? "") : String(said);
     }
 
     get total() {

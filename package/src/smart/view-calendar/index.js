@@ -23,7 +23,7 @@
 import SfBaseElement from "../../core/js/smart-base";
 import {applied, elementFromManifest, refused} from "../../core/js/element-manifest";
 import {renderCellField} from "../view-common/field-renderers.js";
-import {titleValue} from "../view-common/present-names.js";
+import {isSecret, shownValue, titleValue} from "../view-common/present-names.js";
 import {renderViewCalendarTemplate} from "./js/templates/default.js";
 import {
     MODES, RECORDS_MAX, addDays, addMonths, calendarOptions, clockOf, eventsOf, moveCheck, movePatch, refusalWord,
@@ -345,8 +345,8 @@ class SfViewCalendar extends CalendarElement {
         const lines = [this.eventLabel(event)];
         for (const field of this.eventFieldList) {
             const value = event.record?.[field.key];
-            if (value === null || value === undefined || value === "") continue;
-            lines.push(`${field.label ?? field.key}: ${typeof value === "object" ? (value.label ?? value.title ?? "") : value}`);
+            if (value === null || value === undefined || value === "" || isSecret(field)) continue;
+            lines.push(`${field.label ?? field.key}: ${this.fieldText(field, value)}`);
         }
         if (event.source) lines.push(this.word("source-time-text", {time: this.time(event.source.minutes), zone: event.source.zone}));
         return lines.join("\n");
@@ -375,8 +375,14 @@ class SfViewCalendar extends CalendarElement {
         } catch {
             shape = null;
         }
-        if (shape !== null && shape !== undefined) return shape;
-        return typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value);
+        return shape ?? this.fieldText(field, value);
+    }
+
+    // A field's value as plain text, where no renderer draws it: of a password nothing.
+    fieldText(field, value) {
+        const said = shownValue(field, value);
+        if (said === null || said === undefined) return "";
+        return typeof said === "object" ? String(said.label ?? said.title ?? "") : String(said);
     }
 
     eventsCount(count) {
@@ -967,10 +973,7 @@ class SfViewCalendar extends CalendarElement {
         const entries = list.map((event) => ({
             id: event.id,
             text: `${event.allDay ? this.word("all-day-text") : this.time(event.start.minutes)}  ${event.title}`,
-            caption: [...fields.map((field) => {
-                const value = event.record?.[field.key];
-                return value === null || value === undefined ? "" : (typeof value === "object" ? (value.label ?? value.title ?? "") : String(value));
-            }), event.label].filter(Boolean).join(" · "),
+            caption: [...fields.map((field) => this.fieldText(field, event.record?.[field.key])), event.label].filter(Boolean).join(" · "),
         }));
         return this._menu({anchor: anchor ?? this, label, entries}).then((chosen) => (chosen?.id ? this.openRecord(chosen.id) : null));
     }

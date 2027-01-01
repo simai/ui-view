@@ -320,7 +320,7 @@ function renderUndated(context) {
                     aria-label=${`${component.recordTitle(record)}, ${component.word("undated-label").toLocaleLowerCase(component.locale)}`}>
                 <span class="sf-view-calendar__name">${component.recordTitle(record)}</span>
                 ${field && record[field.key] !== undefined && record[field.key] !== null
-                    ? html`<span class="sf-view-calendar__sub">${typeof record[field.key] === "object" ? (record[field.key].label ?? "") : String(record[field.key])}</span>` : nothing}
+                    ? html`<span class="sf-view-calendar__sub">${component.fieldText(field, record[field.key])}</span>` : nothing}
             </button>`;
         })}
     </aside>`;

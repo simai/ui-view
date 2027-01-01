@@ -690,7 +690,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "04af801414bf4fc60de41eafd648a2d7f8d466a1369bd483f90da48e4a3b9c09"
+        "sha256": "88402bf016ea800594269c20b2a43ecd68b02a9a1a91bfd9d1dbb7c755bd8f88"
       },
       {
         "path": "src/smart/view-board/js/board.js",
