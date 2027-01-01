@@ -5,8 +5,10 @@
 //
 // NOT RUN YET. C453 and C441 (VL-110, VL-126): with rows marked the bar stands in a row of its
 // own under the views row, which stays where it was; the table begins below it, the gap above the
-// bar and the one under it are one (--sf-space-1/2); the bar stays at the top while the page
-// scrolls. Of four actions «Удалить» is the last line of «⋯» and red, asks first, and nothing is
+// bar and the one under it are one (--sf-space-1/2), and the bar is as tall as the views row; while
+// the page scrolls the bar stays at the top and the table's head right under it; × takes the bar
+// away and the table is back where it was. A phone has no views row on show until it is asked for:
+// the two heights are not compared there, and that is said as SKIPPED. Of four actions «Удалить» is the last line of «⋯» and red, asks first, and nothing is
 // deleted before the answer.
 import {probe} from '../fixtures/probe-stand.mjs';
 
@@ -34,7 +36,8 @@ await probe({ok: 'VIEW_BULK_ROW_PLACE_OK', body, scenes: [1440, 768, 390].map((w
     const head = document.querySelector('#v .sf-view-head'); const host = head?.querySelector(':scope > sf-bulk-actions'); const bar = box(host?.querySelector('.sf-bulk-actions'));
     const above = [...(head?.children ?? [])].filter((node) => node !== host && node.getClientRects().length).map(box).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
     const gauge = document.createElement('div'); gauge.style.cssText = 'position:absolute;inline-size:var(--sf-space-1\\/2)'; document.body.append(gauge); const step = gauge.getBoundingClientRect().width; gauge.remove();
-    return {bar, above, table: box(document.querySelector('#v sf-view-table')), step, last: Boolean(host && !host.nextElementSibling)};
+    return {bar, above, table: box(document.querySelector('#v sf-view-table')), views: box(head?.querySelector(':scope > .sf-view-head-zone')),
+      heads: box([...document.querySelectorAll('#v sf-view-table :is(thead, .sf-table-list-head)')].find((node) => node.getClientRects().length)), marked: document.getElementById('v').markedIds?.length ?? null, step, last: Boolean(host && !host.nextElementSibling)};
   });
   await rows().first().waitFor({timeout: 20000}); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
   const before = await places();
@@ -48,10 +51,22 @@ await probe({ok: 'VIEW_BULK_ROW_PLACE_OK', body, scenes: [1440, 768, 390].map((w
     want(now.step > 0 && Math.abs(now.bar.top - now.above.bottom - now.step) <= 1, 'the gap above the bar is the step of the system', now);
     want(Math.abs(now.table.top - now.bar.bottom - now.step) <= 1, 'the gap under the bar is the same', now);
   }
+  if (now.views && now.bar) want(Math.abs((now.views.bottom - now.views.top) - (now.bar.bottom - now.bar.top)) <= 1, 'the bar is as tall as the views row', now);
+  else if (phone) console.log('SKIPPED 390: no views row on show, the heights are not compared');
+  else want(false, 'the scene: the views row is on show', now);
   await page.evaluate(() => scrollTo(0, 900)); await page.waitForTimeout(400);
   const scrolled = await places(); const y = await page.evaluate(() => scrollY);
   want(y > 400, 'the scene: the page scrolls', y);
   want(scrolled.bar && scrolled.bar.top >= -1 && scrolled.bar.bottom <= 300, 'the bar stays at the top while the page scrolls', scrolled);
+  const under = scrolled.heads && scrolled.bar ? scrolled.heads.top - scrolled.bar.bottom : null;
+  want(under !== null && under >= -1 && under <= scrolled.step + 1, "while the page scrolls the table's head is right under the bar", {under, scrolled});
+
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+  await press(seen('#v sf-bulk-actions [data-sf-bulk-action="clear"] button, #v sf-bulk-actions button[data-sf-bulk-action="clear"]')); await page.waitForTimeout(700);
+  const after = await places();
+  want(!after.bar && after.marked === 0, '× takes the bar and the marks away', after);
+  want(after.table && before.table && Math.abs(after.table.top - before.table.top) <= 1, 'the table is back where it was', {before, after});
+  await press(rows().first().locator(phone ? '.sf-table-list-select label.sf-checkbox' : 'td[data-key="select"] label.sf-checkbox')); await page.waitForTimeout(700);
 
   await press(seen('#v sf-bulk-actions .sf-bulk-actions__more button')); await page.waitForTimeout(500);
   const lines = await page.evaluate(() => [...document.querySelectorAll('[role=menuitem]')].filter((node) => node.getClientRects().length).map((node) => ({text: node.textContent.trim(),
