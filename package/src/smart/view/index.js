@@ -5403,7 +5403,9 @@ class SfDataView extends DataViewElement {
             this.notify(pageText(DATA_VIEW_TEXT, "moveNoTargets", this), {kind: "warning"});
             return {answer: "refused", reason: "no-targets"};
         }
-        const label = String(titleValue({...record, title: record.title ?? record.label}, "title", this.columns ?? []));
+        // Named by its title, label, name or id, the first it has; a password column may have any of these names.
+        const columns = this.columns ?? [];
+        const label = String(titleValue({title: record.title}, "title", columns) ?? titleValue({...record, title: undefined}, "label", columns));
         // The choices are sf-input-choice, which nothing else on the page may have
         // asked for: a Loader that scans the light DOM never meets the
         // dialog's (Larena: an empty choice list, 2026-10-12). _dialog asks

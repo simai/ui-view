@@ -30,13 +30,13 @@ class Modal extends Part {
 }
 const KINDS = {'sf-input-choice': Choice, 'sf-modal': Modal};
 
-async function windowOf(targets) {
+async function windowOf(targets, {columns = [{key: 'title'}], record = {id: '7', title: 'Page'}} = {}) {
   const view = new DataView();
   view.notify = () => {};
   connect(view);
   const moves = [];
   view.setHostPort({version: '1.18.0', capabilities: ['row-actions', 'tree', 'tree-move'], raise: async (intent, payload) => {
-    if (intent === 'query.change') return {answer: 'applied', sequence: payload.sequence, data: {records: [{id: '7', actions: ['move']}], columns: [{key: 'title'}], total: 1}};
+    if (intent === 'query.change') return {answer: 'applied', sequence: payload.sequence, data: {records: [{id: '7', actions: ['move']}], columns, total: 1}};
     if (intent === 'node.targets') return {answer: 'applied', data: {move_targets: {id: payload.id, root: false, reorder: false, parents: PARENTS, ...targets}}};
     if (intent === 'node.move') moves.push({parent: payload.parent, index: payload.index});
     return {answer: 'applied'};
@@ -46,7 +46,7 @@ async function windowOf(targets) {
     const made = [];
     page.document = {createElement: (tag) => { const node = new (KINDS[tag] ?? Part)(tag); made.push(node); return node; }};
     page.customElements = {get: () => Part, whenDefined: () => Promise.resolve()};
-    const answer = view.openMoveDialog({id: '7', title: 'Page'});
+    const answer = view.openMoveDialog(record);
     await tick(); await tick();
     const button = made.find((node) => 'apply' in node.dataset);
     const off = () => button.hasAttribute('disabled');
@@ -136,6 +136,23 @@ test('5: opened again it is empty again, and the only place is not chosen', asyn
   second.press();
   await second.answer;
   assert.deepEqual(moves, [{parent: 'blog', index: null}]);
+});
+
+test('6: the window names the record by its title, label, name or id, and never by a password', async () => {
+  const all = {id: '7', title: 'qwerty-1', label: 'qwerty-2', name: 'Server'};
+  const {title: _, ...untitled} = all;
+  for (const [record, secret, named] of [[all, [], 'qwerty-1'], [all, ['title'], 'qwerty-2'], [all, ['title', 'label'], 'Server'], [all, ['title', 'label', 'name'], '7'],
+    [untitled, [], 'qwerty-2'], [untitled, ['label'], 'Server'], [{...all, title: null}, ['label', 'name'], '7']]) {
+    for (const type of [{type: 'password'}, {propertyType: 'password'}, {type: 'string', variant: 'password'}]) {
+      const columns = ['title', 'label', 'name'].map((key) => ({key, ...(secret.includes(key) ? type : {type: 'string'})}));
+      const {modal, answer} = await (await windowOf({}, {columns, record})).open();
+      const words = modal.getAttribute('heading');
+      assert.ok(words.includes(named), `${secret}: ${words}`);
+      assert.ok(secret.every((key) => !record[key] || !words.includes(record[key])), `${secret}: ${words}`);
+      modal.close();
+      await answer;
+    }
+  }
 });
 
 test('the version: sf-view 1.54.3 (patch), journalled', () => {

@@ -139,7 +139,8 @@ in between were steps of this round and were not released on their own.
   by it, and a filter offers it only with `filter.presence: true`. It was printed where the field had a template, a filter
   control, the title's role or a value of `{value, label}`. Nor is it printed where the cell's
   renderer fails or draws nothing: in the history, on a card, on the board and in the calendar; and the calendar leaves it
-  out of an event's tooltip, the list of a day and the records without a date, where it stood as its text.
+  out of an event's tooltip, the list of a day and the records without a date, where it stood as its text. The window
+  «Переместить» names the record by its title, label, name or id, whichever comes first and is not a password.
 - `sf-view-board` 1.6.5, `sf-view` 1.57.22: a lane of no value is told to the host as `null`: in a move
   (`record.set`), «Показать ещё» (`window.lane`) and «+» (`view.create_record`), and its card holds `null`. It was the text
   "null". The next records of such a lane come to it. A lane of an empty text has working buttons. A lane of no value and a
