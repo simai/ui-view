@@ -198,17 +198,26 @@ test('a page that answers with a choice of its own has the last word, and nobody
   assert.deepEqual([cards.row().slice(1), cards.said(), marked], [[false, false], [true, false], []], 'the cards are not marked after it');
 });
 
-// Since 56d66a04 the end of «all» is said twice where the page chooses it again as it hears of it. Left in
-// view 1.31.0 (a page's own answer on the former page row, until 2027-01-31); mended on fix/view-for-all-said-once.
-test('a page that chooses «all» again as it hears that it ended is told of the end once', {todo: 'the end of «all» is said twice; fix/view-for-all-said-once'}, async () => {
+// A page that chooses «all» again as it hears that it ended, and two ends of it.
+async function choosesAgain() {
   const yes = await listened({}, (one, all) => { if (!all) one.pagination.setActionForAll(true); });
   await yes.mark(yes.page);
   yes.host._setBulkForAll(true);
   yes.said();
-  yes.host._setBulkForAll(false);
-  assert.deepEqual([yes.row(), yes.said()], [[20, true, true], [false, true]]);
-  yes.host._countMarks(19);
-  assert.deepEqual([yes.row(), yes.said()], [[19, true, true], [false, true]], 'another number under «all»');
+  return {row: yes.row, said: yes.said, ends: [() => yes.host._setBulkForAll(false), () => yes.host._countMarks(19)]};
+}
+
+test('a page that chooses «all» again as it hears that it ended has the choice and the number right', async () => {
+  const {row, ends} = await choosesAgain();
+  const rows = ends.map((end) => { end(); return row(); });
+  assert.deepEqual(rows, [[20, true, true], [19, true, true]], 'and another number under «all»');
+});
+
+// Since 56d66a04 the end of «all» is said twice where the page chooses it again as it hears of it. Left in
+// view 1.31.0 (a page's own answer on the former page row, until 2027-01-31); mended on fix/view-for-all-said-once.
+test('a page that chooses «all» again as it hears that it ended is told of the end once', {todo: 'the end of «all» is said twice; fix/view-for-all-said-once'}, async () => {
+  const {said, ends} = await choosesAgain();
+  assert.deepEqual(ends.map((end) => { end(); return said(); }), [[false, true], [false, true]]);
 });
 
 test('a page that chooses «all» on its page row is not told twice, and the number is asked for once', async () => {

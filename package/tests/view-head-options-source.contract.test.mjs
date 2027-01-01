@@ -24,6 +24,16 @@ const CLIENT = {key: 'client', label: 'Клиент', type: 'record',
   filter: {control: 'entity-multi-select', defaultOperator: 'in', operators: ['eq', 'in'], optionsSource: {type: 'endpoint', url: ADDRESS}}};
 const settle = async (turns = 12) => { for (let turn = 0; turn < turns; turn += 1) await new Promise((done) => setImmediate(done)); };
 
+// What a condition on these names is called by the edition the test runs over: one writes «любой из Ромашка», an
+// earlier one «любой из: Ромашка». The names are the view's own work, the words and the marks between them are not.
+function titled(operator, ...names) {
+  const {optionsSource: _, ...filter} = CLIENT.filter;
+  const {words} = renderers.filterWindow.summary({...CLIENT, filter: {...filter, options: names.map((label, at) => ({value: `v${at}`, label}))}},
+    {operator, values: names.map((_name, at) => `v${at}`)});
+  assert.ok(words.length > names.join(', ').length && words.endsWith(names.join(', ')), `the edition's own words: «${words}»`);
+  return `Клиент: ${words}`;
+}
+
 // The host: Larena's answers, 50 a page, a search refused with 422.
 function host({searchable = false, refuseSearch = true} = {}) {
   const asked = [];
@@ -199,7 +209,7 @@ test('a kept condition: one request, then the name; the buttons are not drawn an
   const draws = page.box.draws;
   answer();
   await settle();
-  assert.deepEqual([page.button(), page.box.draws], [{text: 'Клиент 1', title: 'Клиент: любой из Ромашка'}, draws]);
+  assert.deepEqual([page.button(), page.box.draws], [{text: 'Клиент 1', title: titled('in', 'Ромашка')}, draws]);
   assert.equal(page.head._suggestName(), 'Клиент: Ромашка');
   assert.ok(page.said.length, 'the message on a condition left out is said again');
   page.draw();
@@ -218,7 +228,7 @@ test('a refused request leaves the count, and the window asks again', async () =
   const {rows, pages} = await opened(page.head);
   assert.deepEqual(rows, []);
   assert.equal((await pages('', {cursor: null})).items[0].label, 'Ромашка');
-  assert.equal(page.button().title, 'Клиент: любой из Ромашка');
+  assert.equal(page.button().title, titled('in', 'Ромашка'));
 });
 
 test('a value chosen in the window is named at once with no request', async () => {
@@ -226,7 +236,7 @@ test('a value chosen in the window is named at once with no request', async () =
   const page = headOf({client: {operator: 'in', values: []}});
   page.draw();
   await opened(page.head, async ({pages}) => { await pages('', {}); return {action: 'apply', value: {operator: 'in', values: ['7', '42']}}; });
-  assert.deepEqual(page.button(), {text: 'Клиент 2', title: 'Клиент: любой из Клиент № 7, Ромашка'});
+  assert.deepEqual(page.button(), {text: 'Клиент 2', title: titled('in', 'Клиент № 7', 'Ромашка')});
   await settle();
   assert.equal(made.asked.length, 1);
 });
@@ -237,14 +247,14 @@ test('a value the host does not name is unavailable, and can be taken off', asyn
   const page = headOf({client: {operator: 'in', values: ['42', '100']}});
   page.draw();
   await settle();
-  assert.equal(page.button().title, 'Клиент: любой из Ромашка, недоступно');
+  assert.equal(page.button().title, titled('in', 'Ромашка', 'недоступно'));
   assert.equal(page.head._suggestName(), 'Клиент: Ромашка, недоступно');
   const {rows, pages} = await opened(page.head);
   assert.deepEqual(rows.map((one) => one.label), ['Ромашка']);
   assert.deepEqual((await pages('', {})).items.filter((one) => one.value === '100').map((one) => one.label), ['недоступно']);
   made.gone.clear();
   await pages('', {});
-  assert.equal(page.button().title, 'Клиент: любой из Ромашка, Клиент № 100', 'the window asks for it again');
+  assert.equal(page.button().title, titled('in', 'Ромашка', 'Клиент № 100'), 'the window asks for it again');
 });
 
 test('more than a hundred values are asked for in parts', async () => {
@@ -284,10 +294,10 @@ test('another language: asked once again, the names before stand until the answe
 test('the host\'s own options, «Я» and conditions with no value ask for nothing', async () => {
   const made = host();
   const own = {...CLIENT, filter: {...CLIENT.filter, options: [{value: '42', label: 'Свой'}]}};
-  assert.equal(headOf({client: {operator: 'in', values: ['42']}}, {field: own}).draw().title, 'Клиент: любой из Свой');
+  assert.equal(headOf({client: {operator: 'in', values: ['42']}}, {field: own}).draw().title, titled('in', 'Свой'));
   const person = {...CLIENT, type: 'user', filter: {...CLIENT.filter, control: undefined}};
   const me = headOf({client: {operator: 'in', values: ['@me']}}, {field: person});
-  assert.equal(me.draw().title, 'Клиент: любой из Я');
+  assert.equal(me.draw().title, titled('in', 'Я'));
   assert.doesNotMatch(me.head._suggestName(), /@me/u);
   assert.equal(headOf({client: {operator: 'empty', value: true}}).draw().title, 'Клиент: не задано');
   await settle();
@@ -447,7 +457,7 @@ test('a kept condition of one value is a ticked row, and another value goes in i
   const page = headOf({client: {operator: 'neq', value: '42'}});
   page.draw();
   await settle();
-  assert.equal(page.button().title, 'Клиент: ни один из Ромашка');
+  assert.equal(page.button().title, titled('not_in', 'Ромашка'));
 });
 
 test('the head\'s own window: the kept value is ticked, the search row comes with the first answer, «Apply» as in the other', async () => {
