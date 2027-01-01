@@ -1,9 +1,15 @@
 import {html, nothing} from 'lit';
-import {guard, keyed} from '../../../view-common/lit-directives.js';
+import {guard, keyed, ownIds} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
 import {renderFieldValue} from '../field-value.js';
 import {fieldError} from '../field-error.js';
+
+// The field as its control is given it: with the entries it was drawn for. What
+// the control says once they are let go of is written nowhere (index.js, entrySeat).
+function forEntries(context, field) {
+    return {...field, entrySeat: context.entrySeat};
+}
 
 // The arrangement, drawn in the component's own light DOM. Not in a shadow root:
 // the field controls are Smart elements whose stylesheets are document-level, and
@@ -88,7 +94,7 @@ function renderViewChooser(context) {
                     ?disabled=${context.viewRequired}
                     .profiles=${profiles.map((profile) => ({id: profile.id, label: profile.label, shared: Boolean(profile.shared), editable: false}))}
                     .rights=${{create: {personal: false, shared: false}}}
-                    @sf-profile-picker-select=${(event) => context.component.selectViewProfile(event.detail.id)}
+                    @sf-profile-picker-select=${(event) => context.component._chooseView(event.detail.id)}
             ></sf-profile-picker>
         </div>
     `;
@@ -118,6 +124,7 @@ function renderConfigureBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${context.doneConfiguringText}
                     data-action="done-configuring"
+                    ?disabled=${context.recordOnItsWay}
                     @click=${() => context.component.commitConfiguringView()}
             ></sf-button>
             ${publish ? html`<sf-button
@@ -126,6 +133,7 @@ function renderConfigureBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${context.word('publishViewText')}
                     data-action="publish-view"
+                    ?disabled=${context.recordOnItsWay}
                     @click=${() => context.component.publishConfiguringView()}
             ></sf-button>` : nothing}
             <sf-button
@@ -147,8 +155,12 @@ function renderConfigureBar(context) {
 function renderFieldSettings(context, field, key) {
     // The template (variant) is chosen once in the field (C302 (2), C311 (6),
     // RC-9): the card view no longer offers it.
+    // Of one field of one record: a field typed in says its last change as the
+    // render takes it off the page (Chrome), the record of another collection there.
+    const still = context.component.drawnFor();
+    const set = (patch) => (still() ? context.component.setFieldView(key, patch) : false);
 
-    return html`
+    return keyed(context.entriesKey, keyed(key, html`
         <sf-popover placement="bottom-end" width="16rem" label=${context.fieldSettingsText}
                     data-settings-for=${key}>
             <sf-button-icon
@@ -171,7 +183,7 @@ function renderFieldSettings(context, field, key) {
                             aria-label=${context.fieldLabelText}
                             placeholder=${String(field.label ?? key)}
                             value=${String(field.label ?? '')}
-                            @change=${(event) => context.component.setFieldView(key, {
+                            @change=${(event) => set({
                                 label: String(event.target?.value ?? '').trim() || null,
                             })}
                     ></sf-input>
@@ -185,7 +197,7 @@ function renderFieldSettings(context, field, key) {
                             aria-label=${context.hintText}
                             placeholder=${context.hintText}
                             value=${String(field.hint ?? '')}
-                            @change=${(event) => context.component.setFieldView(key, {hint: event.target?.value ?? ''})}
+                            @change=${(event) => set({hint: event.target?.value ?? ''})}
                     ></sf-input>
                 </label>
                 <label class="sf-property-view-settings-row flex items-cross-center justify-between gap-1">
@@ -194,14 +206,14 @@ function renderFieldSettings(context, field, key) {
                             size="1/2"
                             data-action="width"
                             ?checked=${field.width === 'full'}
-                            @change=${(event) => context.component.setFieldView(key, {
+                            @change=${(event) => set({
                                 width: event.target?.checked ? 'full' : 'half',
                             })}
-                    ></sf-switch>
+                    ></sf-switch>${ownIds('sf-field-width', key)}
                 </label>
             </div>
         </sf-popover>
-    `;
+    `));
 }
 
 // The two controls a field carries while the view is arranged: taking it out of
@@ -301,12 +313,14 @@ function renderEntryName(context, kind, key, label, titleClass) {
         `;
     }
 
+    const still = context.component.drawnFor();
     const commit = (event) => {
+        if (!still()) return;
         const input = event.target?.closest?.('.sf-property-view-rename')?.querySelector('sf-input');
         context.component.renameEntry(kind, key, input?.value ?? label);
     };
 
-    return html`
+    return keyed(context.entriesKey, html`
         <span class="sf-property-view-rename flex items-cross-center gap-1/4 grow min-w-0">
             <sf-input
                     size="1/2"
@@ -347,7 +361,7 @@ function renderEntryName(context, kind, key, label, titleClass) {
                     @click=${() => context.component.cancelRenaming()}
             ></sf-button-icon>
         </span>
-    `;
+    `);
 }
 
 // A value is a way in. Reading a record and changing it are the same screen in the
@@ -417,7 +431,7 @@ function renderEditRow(context, field) {
     const disabled = Boolean(field.when) && context.fieldDisabled(field);
     if (field.when) field = context.conditionedField(field);
     const key = String(field.key ?? '');
-    const error = context.controlErrors?.has(key) ? null : context.errors.get(key);
+    const error = context.errors.get(key) ?? context.lostWords?.get(key);
     return html`
         <div class="sf-list-description-row sf-property-view-field sf-property-view-row sf-property-view-row--edit" data-field=${key}>
             <div class="sf-list-description-label sf-property-view-field-label" id=${`sf-property-view-label-${context.recordId || 'record'}-${key}`}>${String(field.label ?? key)}${field.required
@@ -427,8 +441,8 @@ function renderEditRow(context, field) {
                                          label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>`
                     : nothing}</div>
             <div class="sf-list-description-value">
-                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, field, true, {disabled})}</div>
-                ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
+                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true, {disabled}))}</div>
+                ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             </div>
         </div>
     `;
@@ -455,7 +469,8 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
             }}
             @sf-popover-close=${(event) => {
                 if (event.target !== event.currentTarget) return;
-                context.component.endQuick(key);
+                if (context.component.holdQuick(key, event.detail?.reason)) event.preventDefault();
+                else context.component.endQuick(key);
             }}>
         <button slot="trigger" type="button"
                 class="sf-property-view-field-value sf-property-view-field-open sf-property-view-quick-value min-w-0 text-start cursor-pointer"
@@ -472,8 +487,8 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                  }
              }}>
             <span class="sf-property-view-quick-label">${label}</span>
-            ${open ? renderFieldValue(context, field, true) : nothing}
-            ${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}
+            ${open ? keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true)) : nothing}
+            ${fieldError(open ? context.errors.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             ${conflict ? html`<span class="sf-property-view-field-error color-error" role="alert">${conflict}</span>` : nothing}
             ${open && context.confirmation ? html`<sf-confirm
                     appearance="inline"
@@ -488,7 +503,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                         else context.component.cancelConfirmation();
                     }}
             ></sf-confirm>` : html`<div class="sf-property-view-quick-actions">
-                <sf-button size="1/2" text=${context.saveText} data-action="quick-save"
+                <sf-button size="1/2" text=${context.saveText} data-action="quick-save" ?loading=${context.saving}
                            @click=${() => context.component.saveQuick()}></sf-button>
                 <sf-button size="1/2" appearance="ghost" scheme="on-surface" text=${context.cancelText} data-action="quick-cancel"
                            @click=${() => context.component.cancelEdit()}></sf-button>
@@ -505,8 +520,9 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
     if (!context.configuring && field.when) field = context.conditionedField(field);
     const key = String(field.key ?? '');
     // A message the field's own control draws under itself (port 1.16.0: an
-    // incomplete masked string) is not drawn a second time here; it still
-    // counts among the errors beside Save, and still holds the save.
+    // incomplete masked string) is not drawn a second time here, but where the
+    // field is drawn anew (js/field-error.js); it still counts among the errors
+    // beside Save, and still holds the save.
     const error = context.controlErrors?.has(key) ? null : context.errors.get(key);
 
     const arrangementError = context.configuring ? context.entryError('field', key) : null;
@@ -551,7 +567,10 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                         : nothing}
             </div>
             ${editing || context.configuring || field.readonly === true || !context.mayEdit || context.openAll
-                    ? html`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${renderFieldValue(context, field, editing, {disabled})}</div>`
+                    ? html`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${editing
+                            // Other entries, another control: one kept would show what was half typed before.
+                            ? keyed(context.entriesKey, renderFieldValue(context, forEntries(context, field), true, {disabled}))
+                            : renderFieldValue(context, forEntries(context, field), false, {disabled})}</div>`
                     : html`
                         <button
                                 type="button"
@@ -572,11 +591,11 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                                     context.component.editGroup(sectionKey, groupKey);
                                 }}
                         >
-                            ${renderFieldValue(context, field, editing)}
+                            ${renderFieldValue(context, forEntries(context, field), editing)}
                             <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
-            ${fieldError(editing ? error : null, {missing: error === context.requiredErrorText, size: context.size})}
+            ${fieldError(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
             ${(!editing && error) || arrangementError
                     ? html`<div class="sf-property-view-field-error color-error" role="alert">${(!editing && error) || arrangementError}</div>`
                     : nothing}
@@ -603,13 +622,13 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
 // fence was right and the clever fix was wrong: this component does render a table,
 // so it fetches cl-view-table.
 //
-// One element per record and group (Larena, record card tabs): every section
+// One element per record (of its collection) and group (Larena, record card tabs): every section
 // draws its related group in this one template spot, so lit kept the element
 // and wrote only port-group on it -- «Сайты» went on listing the licences
 // through the port it was given for them, and «Показать все» opened them.
 // Keyed, another group is another sf-view, which asks for its own port.
 function renderRelatedList(context, group, groupKey) {
-    return keyed(`${context.recordId || ''}:${groupKey}`, html`
+    return keyed(`${context.collection || ''}:${context.recordId || ''}:${groupKey}`, html`
         <sf-view
                 class="sf-property-view-related"
                 chrome=""
@@ -691,11 +710,18 @@ function renderAddField(context, groupKey) {
     `;
 }
 
+// A field is drawn by its key, and one not shown keeps its place: a control kept for the place
+// held a half-typed date under the name of another, and one shown above took the focus.
+function byKey(all, shown, draw) {
+    return (all ?? []).map((field) => (shown.includes(field) ? keyed(String(field.key ?? ''), draw(field)) : nothing));
+}
+
 function renderGroup(context, section, group) {
     const groupKey = String(group.key ?? '');
     // On a surface open all at once (edit, create) every group is open; a
-    // group the host keeps closed stays shown.
-    const editing = (context.openAll && group.kind !== 'related' && group.editable !== false)
+    // group the host keeps closed stays shown. Arranged, it is read as any card
+    // is: there is no Save to what would be typed.
+    const editing = (context.openAll && !context.configuring && group.kind !== 'related' && group.editable !== false)
         || (context.editing?.group === groupKey
             && context.editing?.section === String(section.key ?? ''));
     const fields = listed(context, group.fields);
@@ -737,7 +763,7 @@ function renderGroup(context, section, group) {
     if (!editing && !configuring && group.kind !== 'related') {
         const readRows = waiting > 0
             ? html`${Array.from({length: waiting}, (_, at) => html`<div class="sf-list-description-row sf-property-view-row" aria-hidden="true"><dt class="sf-list-description-label"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 w-2/3"></div></div></dt><dd class="sf-list-description-value"><div class="sf-skeleton sf-skeleton--animation-pulse"><div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div></dd></div>`)}`
-            : html`${fields.map((field) => renderReadRow(context, field, String(section.key ?? ''), groupKey))}`;
+            : html`${byKey(group.fields, fields, (field) => renderReadRow(context, field, String(section.key ?? ''), groupKey))}`;
         return html`
             <section class="sf-property-view-group sf-property-view-group--list" data-group=${groupKey} aria-busy=${reading ? 'true' : nothing}>
                 ${titled || readEdit ? html`<div class="sf-list-description-head sf-property-view-group-header">
@@ -789,7 +815,9 @@ function renderGroup(context, section, group) {
                          footer=${context.panel || context.sectionsLayout === 'phone' ? 'sticky' : 'static'}
                          .fields=${guard([form], () => form.fields)}
                          .value=${guard([form], () => form.value)}
+                         ?busy=${context.saving}
                          @sf-form-submit=${(event) => context.component.submitForm(event)}
+                         @sf-form-invalid=${(event) => context.component.formRefused(event)}
                          @sf-form-cancel=${() => context.component.cancelEdit()}
                          @sf-form-input=${(event) => {
                              if (event.detail?.key === context.reasonKey) {
@@ -797,7 +825,7 @@ function renderGroup(context, section, group) {
                                  return;
                              }
                              const at = context.component.fieldAt(event.detail?.key);
-                             if (at) context.component.changeField(at.field, event.detail?.value);
+                             if (at) context.component.changeField(forEntries(context, at.field), event.detail?.value);
                          }}
                 ></sf-form>
                 ${context.switchAsk ? renderSwitchAsk(context) : nothing}
@@ -822,14 +850,16 @@ function renderGroup(context, section, group) {
                             ></sf-button></span>`
                             : nothing}
                 </div>` : nothing}
-                ${fields.length ? html`<div class="sf-list-description-part sf-property-view-group-fields" role="group" aria-label=${String(group.label ?? groupKey)}>${fields.map((field) => renderEditRow(context, field))}</div>` : nothing}
+                ${fields.length ? html`<div class="sf-list-description-part sf-property-view-group-fields" role="group" aria-label=${String(group.label ?? groupKey)}>${byKey(group.fields, fields, (field) => renderEditRow(context, field))}</div>` : nothing}
                 ${renderGroupEditBar(context)}
             </section>`;
     }
     const rows = waiting > 0
         ? html`${Array.from({length: waiting}, (_, at) => html`<div class="sf-skeleton sf-skeleton--animation-pulse" aria-hidden="true">
             <div class="sf-skeleton-text sf-skeleton-text--size-1 ${SKELETON_WIDTHS[at % SKELETON_WIDTHS.length]}"></div></div>`)}`
-        : html`${fields.map((field) => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`;
+        // Arranged, nothing is typed, and the sortable moves the rows.
+        : configuring ? html`${fields.map((field) => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`
+            : html`${byKey(group.fields, fields, (field) => renderField(context, field, editing, String(section.key ?? ''), groupKey))}`;
 
     return html`
         <section class="sf-property-view-group ${groupSurface(context)} flex flex-col gap-2 ${editing ? 'sf-property-view-group--editing' : ''} ${group.kind === 'related' && !editing && !configuring ? 'sf-property-view-group--related' : ''}"
@@ -1240,6 +1270,7 @@ function renderReasonField(context) {
     if (!context.reasonShown) return nothing;
     // The wrapper takes the full row: the Framework draws the field's host as display:contents.
     return html`<div class="sf-property-view-reason"><sf-input-textarea
+            ?inert=${context.recordOnItsWay}
             data-reason="edit"
             size=${context.controlSize ?? nothing}
             name="reason"
@@ -1274,17 +1305,35 @@ function renderReasonButton(context) {
     ></sf-button></span>`;
 }
 
+// The line of a question over unsaved entries: its words and the cross at the
+// end, the SIMAI Framework's close as the panel's head draws it. To stay is Esc
+// or the cross (C464), never a third answer: a phone has no Esc. Named by the
+// word itself, not by the page's close-label, which names the card's close.
+function renderAskLine(context, question, action, stay) {
+    return html`
+        <div class="sf-property-view-switch-line">
+            <p class="sf-property-view-switch-question" aria-hidden="true">${question}</p>
+            <sf-button-close
+                    size="1/2"
+                    aria-label=${context.word('closeLabel')}
+                    data-action=${action}
+                    @click=${stay}
+            ></sf-button-close>
+        </div>
+    `;
+}
+
 // «Изменить» of another group over unsaved entries: the edited group asks in
 // place of its bar, where its Save stood. Owner decision C462 (2026-12-08,
 // with its detail in C464): «Сохранить изменения?» without the block's name
 // and two answers only, never a third -- «Сохранить» saves and «Отмена»
-// drops the entries, and both go on to the group asked for; Esc stays where
-// it is. It replaces the three answers of view round 32, item 4. The look of
+// drops the entries, and both go on to the group asked for; Esc and the
+// cross stay where it is. It replaces the three answers of view round 32, item 4. The look of
 // the card's inline question (sf-confirm appearance="inline", C166): a
 // quiet plate, the question, the answers at the start; sf-confirm's own
 // decline stays put, so the two are drawn here with the Framework's
 // buttons. The focus comes to Save when it is asked and goes back to the
-// pressed «Изменить» on Esc.
+// pressed «Изменить» on Esc and the cross.
 function renderSwitchAsk(context) {
     return html`
         <section class="sf-property-view-switch" role="group" aria-label=${context.switchQuestion} data-switching="true"
@@ -1295,7 +1344,7 @@ function renderSwitchAsk(context) {
                      event.stopPropagation();
                      context.component.answerSwitch('cancel');
                  }}>
-            <p class="sf-property-view-switch-question" aria-hidden="true">${context.switchQuestion}</p>
+            ${renderAskLine(context, context.switchQuestion, 'switch-stay', () => context.component.answerSwitch('cancel'))}
             <div class="sf-property-view-switch-actions">
                 <sf-button
                         appearance="default"
@@ -1330,6 +1379,7 @@ function renderGroupEditBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${context.saveText}
                     data-action="save"
+                    ?loading=${context.saving}
                     @click=${() => context.component.saveGroup()}
             ></sf-button>
             <sf-button
@@ -1364,6 +1414,8 @@ function renderOpenAllBar(context) {
                     size=${context.controlSize ?? nothing}
                     text=${creating ? context.createText : context.saveText}
                     data-action=${creating ? 'create' : 'save'}
+                    ?loading=${context.saving}
+                    ?inert=${context.recordOnItsWay}
                     @click=${() => context.component.saveAll()}
             ></sf-button>
             <sf-button
@@ -1389,7 +1441,7 @@ function renderOpenAllBar(context) {
 // (C159 (6)), in the foot. Owner decision C462 (2026-12-08, detail in C464):
 // the same two answers as everywhere in the family, no block name and never
 // a third -- «Сохранить» saves and then closes (or steps), «Отмена» drops
-// the entries and closes (or steps); Esc stays. Drawn as the switch's
+// the entries and closes (or steps); Esc and the cross stay. Drawn as the switch's
 // question, with the Framework's buttons, the look of sf-confirm inline.
 function renderLeaveAsk(context) {
     const question = context.word('switchUnsavedPlainText');
@@ -1402,7 +1454,7 @@ function renderLeaveAsk(context) {
                          event.stopPropagation();
                          context.component.answerLeave('stay');
                      }}>
-                <p class="sf-property-view-switch-question" aria-hidden="true">${question}</p>
+                ${renderAskLine(context, question, 'leave-stay', () => context.component.answerLeave('stay'))}
                 <div class="sf-property-view-switch-actions">
                     <sf-button
                             appearance="default"
@@ -1428,14 +1480,16 @@ function renderLeaveAsk(context) {
 
 function renderActions(context, {panel = false} = {}) {
     if (context.leaveAsk) return renderLeaveAsk(context);
+    if (context.switchAtFoot) return html`${renderReasonField(context)}${renderSwitchAsk(context)}`;
     // A surface placed to show the object has no footer of its own (owner,
     // 2026-10-14): a reader sees values, not controls that would refuse.
     if (context.mode === 'view') return nothing;
-    if (context.openAll) return renderOpenAllBar(context);
-    // While the view is arranged the foot carries that mode's controls instead:
-    // saving a record and arranging the view it is read in are two modes, and a
+    // While the view is arranged the foot carries that mode's controls instead,
+    // on a surface open all at once too: it had no way out of the mode. Saving
+    // a record and arranging the view it is read in are two modes, and a
     // bar holding both would offer a save for something nobody was editing.
     if (context.configuring) return renderConfigureBar(context);
+    if (context.openAll) return renderOpenAllBar(context);
     if (context.editing && context.confirmation && context.formEdit) return renderConfirmation(context);
     // A panel's foot holds the host's own actions, slotted as `footer`.
     // Deleting is a row of the head's «⋯» (C289 (3), C180 (2)): a foot stands
@@ -1557,9 +1611,9 @@ function renderUnplaced(context) {
 function renderMenuControl(context) {
     const items = context.panelMenuItems;
     const host = context.hasHostSlot('menu') ? context.hostSlot('menu') : null;
-    // The views are chosen from this menu too, so more than one of them is a
-    // reason for it to stand even with nothing else in it.
-    const views = !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
+    // «Вид: …» is a row of this menu for a person who arranges the view (others
+    // choose above the fields, C311 (5)): without it «⋯» opened nothing.
+    const views = context.canConfigureView && !context.configuring && (context.viewProfiles?.length ?? 0) > 1;
     const record = (context.recordMenuItems?.length ?? 0) > 0 || context.canDeleteRecord;
     if (!items.length && !host && !views && !record && !context.menuOnTheWay) return nothing;
 
@@ -1579,7 +1633,9 @@ function renderMenuControl(context) {
                 scheme="on-surface"
                 size=${context.panel ? '1/2' : (context.controlSize ?? nothing)}
                 icon="more_horiz"
+                ?inert=${context.recordOnItsWay}
                 data-action="menu"
+                ?loading=${context.deleting}
                 aria-haspopup="menu"
                 aria-expanded="false"
                 aria-label=${context.menuLabel}
@@ -1710,6 +1766,7 @@ function renderPanelHead(context) {
                         icon="star"
                         pressed=${context.favourite ? 'true' : 'false'}
                         data-action="favourite"
+                        ?inert=${context.recordOnItsWay}
                         aria-label=${context.favouriteLabel}
                         title=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
@@ -1721,6 +1778,7 @@ function renderPanelHead(context) {
                         icon="star"
                         ?filled=${context.favourite}
                         data-action="favourite"
+                        ?inert=${context.recordOnItsWay}
                         aria-pressed=${context.favourite ? 'true' : 'false'}
                         aria-label=${context.favouriteLabel}
                         @click=${() => context.component.toggleFavourite()}
@@ -2168,6 +2226,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         ${lineTabsDrawn(context, sections) ? renderSectionTabs(context, sections) : nothing}
         ${feedBarDrawn(context, sections) ? renderFeedBar(context, sections) : nothing}
         <div class="sf-property-view-layout ${context.onPage ? 'sf-property-view-layout--ground' : ''}"
+             ?inert=${context.entriesWait}
              @pointerdown=${(event) => context.component.sectionSwipeStart(event)}
              data-section-swipe=${context.sectionsLayout === 'phone' ? 'true' : nothing}
              style=${`--sf-property-view--sections-width: ${context.sectionsWidth};${context.panel ? '' : sizeStyle(context)}`}

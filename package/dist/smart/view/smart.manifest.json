@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.53.8",
+  "version": "1.57.17",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -193,7 +193,9 @@
           "1.15.0",
           "1.16.0",
           "1.17.0",
-          "1.18.0"
+          "1.18.0",
+          "1.19.0",
+          "1.20.0"
         ]
       }
     }
@@ -2265,6 +2267,258 @@
         "changes": [
           "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
         ]
+      },
+      {
+        "from": "1.53.8",
+        "to": "1.53.9",
+        "changes": [
+          "index.js _dropRecords, _layoutBrick, _syncLayoutBrick; js/calendar.js dropCalendar. Contract test and probe view-refusal-drops-records (new)."
+        ]
+      },
+      {
+        "from": "1.53.9",
+        "to": "1.53.10",
+        "changes": [
+          "index.js: row-actions is not turned off when every action is of the row menu (there is no actions column since C146). Contract test and probe row-menu-button (new)."
+        ]
+      },
+      {
+        "from": "1.53.10",
+        "to": "1.53.11",
+        "changes": [
+          "index.js _raise, _showAnswer, _noticeText; lang/ru.json, lang/en.json. Contract test view-filter-gone-words (new); probe view-filter-update-conflict asserts the words on the gone hosts."
+        ]
+      },
+      {
+        "from": "1.53.11",
+        "to": "1.53.12",
+        "changes": [
+          "The board and the calendar draw the error state of a failed load over held records too."
+        ]
+      },
+      {
+        "from": "1.53.12",
+        "to": "1.54.0",
+        "changes": [
+          "index.js _openRecord, openRecordSettings; js/cards.js onCardsEvent; docs.md. Contract test and probe property-view-leave-saving."
+        ]
+      },
+      {
+        "from": "1.54.0",
+        "to": "1.54.1",
+        "changes": [
+          "index.js _raise, _moreFailed, refresh, changeQuery, loadMoreNodes, _acceptBoard, _onBoardEvent, _watchEndless; docs.md. Contract test and probe view-load-more."
+        ]
+      },
+      {
+        "from": "1.54.1",
+        "to": "1.54.2",
+        "changes": [
+          "index.js _openReference; docs.md. Contract test and probe view-reference-refused."
+        ]
+      },
+      {
+        "from": "1.54.2",
+        "to": "1.54.3",
+        "changes": [
+          "index.js _dialog: no default place, the main button off until a choice, no node.move without one; docs.md. Contract test and probe view-move-no-default."
+        ]
+      },
+      {
+        "from": "1.54.3",
+        "to": "1.54.4",
+        "changes": [
+          "first-paint.css: the compact list's toolbar shows the actions' block. Contract test table-list-toolbar-actions, probe data-view-skeleton-optional-controls."
+        ]
+      },
+      {
+        "from": "1.54.4",
+        "to": "1.55.0",
+        "changes": [
+          "index.js _raise; ../view-common/answer-warning.js; docs.md; contracts/ports/answer-message-status.md. Contract test and probe view-answer-warning."
+        ]
+      },
+      {
+        "from": "1.55.0",
+        "to": "1.56.0",
+        "changes": [
+          "port simai.dataview-port 1.19.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; index.js clearsDefaultFilter(); js/head.js _savedMenu, _savedAction default-off; word head-clear-default (ru, en); docs.md; contracts/ports/simai.dataview-port-1.19.0.md. Contract test view-dataview-1-19, probe view-default-filter-off."
+        ]
+      },
+      {
+        "from": "1.56.0",
+        "to": "1.56.1",
+        "changes": [
+          "index.js _saveTemplates, _renameView, _openTemplate, _showInTable, _syncTableView; docs.md. Contract tests view-choice-writes-nothing, view-round-33, view-saved-view-overwrite; probe view-choice-writes-nothing."
+        ]
+      },
+      {
+        "from": "1.56.1",
+        "to": "1.56.2",
+        "changes": [
+          "index.js _takeColumnSettings, _ownColumns, _giveColumnLayer, _saveOwnColumns; js/head.js _showPendingColumns. Contract test and probe view-columns-per-view."
+        ]
+      },
+      {
+        "from": "1.56.2",
+        "to": "1.56.3",
+        "changes": [
+          "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView, _saveOwnColumns, _readColumnsHeld, _columnsLeft; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
+        ]
+      },
+      {
+        "from": "1.56.3",
+        "to": "1.56.4",
+        "changes": [
+          "index.js _bulkResult. Contract test and probe view-bulk-host-words."
+        ]
+      },
+      {
+        "from": "1.56.4",
+        "to": "1.56.5",
+        "changes": [
+          "index.js _raise writes the history entry after every applied write; _writeHistory keeps the page of the entry after «Показать ещё» and, with _readHistoryQuery, leaves told out; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views."
+        ]
+      },
+      {
+        "from": "1.56.5",
+        "to": "1.56.6",
+        "changes": [
+          "index.js _renderBulkBar, _raise, applyProjection, _markedActed, _dropGoneMarks, _onBulkBarAction, _bulkResult. Contract test and probe view-bulk-bar-390."
+        ]
+      },
+      {
+        "from": "1.56.6",
+        "to": "1.56.7",
+        "changes": [
+          "index.js _toldOf, _askListsAgain, _sayMoved, _takeSavedViews, _noteViewWritten, _takeSavedFilterRevision; js/head.js quietlyMoved, setPrint, _writeFilter, _viewMoved. Contract test view-told-content."
+        ]
+      },
+      {
+        "from": "1.56.7",
+        "to": "1.56.8",
+        "changes": [
+          "index.js _action, _noteSeen, _recordName, _recordText, _applyRecordPatch, _markedActed, _dropGoneMarks, _askPortAgain, applyProjection, _renderProjection. Contract test and probe view-marks-over-pages."
+        ]
+      },
+      {
+        "from": "1.56.8",
+        "to": "1.56.9",
+        "changes": [
+          "index.js _dropGoneMarks, updateRecord. Contract test view-marks-over-pages."
+        ]
+      },
+      {
+        "from": "1.56.9",
+        "to": "1.56.10",
+        "changes": [
+          "js/calendar.js onCalendarEvent. Contract test property-view-says-refusal."
+        ]
+      },
+      {
+        "from": "1.56.10",
+        "to": "1.57.0",
+        "changes": [
+          "index.js searchHidesForAll, _applyForAll, applyUnderFilter, count, SUPPORTED_PORT_VERSIONS; docs.md. No new text keys. Contract test view-for-all-search."
+        ]
+      },
+      {
+        "from": "1.57.0",
+        "to": "1.57.1",
+        "changes": [
+          "index.js _leaveList, setHostPort, _askPortAgain, _raise, _dialog, _askConfirm, reorderRows. No new text keys. Contract test view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.1",
+        "to": "1.57.2",
+        "changes": [
+          "Another list under the view is told by its name: collection, or port-owner, port-record and port-group. A new host object given with the same name keeps the marks, the open cell and the windows; the same object given with another name drops them. A list that names neither is known by its host object alone, so another object drops them there. index.js _listName, setHostPort. Nothing to change in a page that names its list. Contract test view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.2",
+        "to": "1.57.3",
+        "changes": [
+          "Another list under the view closes the head's windows (a filter or a view being named, the conditions of a field, the phone sheet) and its menus, whose late choice is dropped, and takes «Вернуть» of the filter away. js/head.js _leaveList. Nothing to change in a page. Contract test view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.3",
+        "to": "1.57.4",
+        "changes": [
+          "Another list set by setHostPort alone drops the column settings, their revision and a waiting save of the list before, as another port-group did; the person is told (view-changed). The same list by a new host object keeps the change and saves it. index.js _leaveColumns, setHostPort, _askPortAgain. Nothing to change in a page. Contract test view-columns-per-view."
+        ]
+      },
+      {
+        "from": "1.57.4",
+        "to": "1.57.5",
+        "changes": [
+          "Between another list set under the view and its first applied answer: the parts and the head let go again at that answer (_takeList), so nothing opened over the old rows acts on the new ones; intents that name a record, a saved filter, a view or the columns are refused (list-loading), view.open only for a view of the list left; the old rows and the head's filters and views are inert, after a failed read the head only. collection written after the port, with the same host object, is the first name of the list. Limit: collection written alone, without setHostPort, is not observed. Nothing to change in a page. Contract test view-list-left."
+        ]
+      },
+      {
+        "from": "1.57.5",
+        "to": "1.57.6",
+        "changes": [
+          "One mark (_rowsLeft) says the list on screen is still the one before; what it forbids is worked out from it at each use. Presses on the old rows and the filters are held only while the new list is read (_listHeld), so a query refused for the filters carried over can be corrected; the views and the saves stay shut and nothing of the old list is sent until the first applied answer. The turn and the answer are told to parts put aside too. Only an inert the view set is taken off (js/head.js holdPresses). Limit: openView right after setHostPort, of a key the list before had too, is refused (list-loading); open a view after the first answer. Contract test view-list-left."
+        ]
+      },
+      {
+        "from": "1.57.6",
+        "to": "1.57.7",
+        "changes": [
+          "The buttons of the filter fields are drawn anew with every condition, and shut while another list is read, so the focus fell to the page. Once the read has ended it goes to the same field's button, or to the filter's. js/head.js _queryFrom, _returnFocus. Nothing to change in a page. Contract test view-head-focus-back."
+        ]
+      },
+      {
+        "from": "1.57.7",
+        "to": "1.57.8",
+        "changes": [
+          "The focus given back after a change of the filter waits for no other window of the head and is forgotten with the head taken off the page. js/head.js _returnFocus, detach. Nothing to change in a page. Contract test view-head-focus-back."
+        ]
+      },
+      {
+        "from": "1.57.8",
+        "to": "1.57.9",
+        "changes": [
+          "The focus given back after a change of the filter waits for a button still shut over a list left: it is dropped only when the button took it, tried again at the next render, and given up where the focus stands elsewhere by then."
+        ]
+      },
+      {
+        "from": "1.57.9",
+        "to": "1.57.10",
+        "changes": [
+          "index.js _syncSearchBoxes; js/head.js _leaveSearch. No new text keys. Contract test view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.10",
+        "to": "1.57.11",
+        "changes": [
+          "js/head.js _returnFocus, _watchShut, _waitFocus. No new text keys. Contract test view-head-focus-back; probe view-another-list."
+        ]
+      },
+      {
+        "from": "1.57.11",
+        "to": "1.57.12",
+        "changes": [
+          "The wait for the filter's button ends on a key pressed with the focus nowhere."
+        ]
+      },
+      {
+        "from": "1.57.12",
+        "to": "1.57.13",
+        "changes": [
+          "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group."
+        ]
+      },
+      {
+        "from": "1.57.13",
+        "to": "1.57.17",
+        "changes": [
+          "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with. (1.57.14 to 1.57.16 are numbers of the next round.)"
+        ]
       }
     ]
   },
@@ -2274,7 +2528,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "54d1c4f58ec9621853bef2e47d77efe32def8612598f13bc65c25afa690e0321"
+        "sha256": "da4e7bba45597235aea0dd9d7d7077d0087cf01d301d655a00f1c8851a3b1cce"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2282,7 +2536,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "7221c5ad6089d8f77aa2cc47172c33db86142009198dc2417f091dea0ce1fb2b"
+        "sha256": "c97a8906a532590810b122cb8466a3da9d97b1c1d5febd17aed98e512f57e18b"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2294,11 +2548,11 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "74104786d01dbba1013533ce44cd164d3fb386359041a5b9008b2e67ec2855c1"
+        "sha256": "af81619c74242b0e0defd4bab6cb77cfdb7f8805c39d9b313994efe0675191c5"
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "10c3e48f39c063321266439d18ac580d28829876e6230dc4a60203ff72c34ea3"
+        "sha256": "277e34a154fd8d1f437f066e3cd22ad867f7f9c7b5e957f7e0ae0f25e535e614"
       }
     ],
     "generated_runtime": []

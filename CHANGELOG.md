@@ -16,31 +16,7 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased, 1.30.1: what is marked stays with its records and its filter
-
-Over view 1.30.0. An action over marked rows could go to records nobody had chosen. Until the
-update: take the marks off before another filter, page or order.
-
-- `sf-view-table` 1.46.31: a page marked whole does not mark the rows drawn after it. With another filter or search
-  they came marked and an action went to them; on another page or in another order they were drawn marked and joined
-  the choice as soon as one box was touched. A mark is of its record.
-- `sf-view` 1.57.17: another filter, saved filter, search or view leaves nothing marked: not «Выбраны все N», not a
-  page, not a row; nor does it come back with the filter before. All 150 of a filter became all 450 when it was
-  cleared. Another page, another order and «Показать ещё» keep the marks on their records; with all chosen the rows
-  that come are marked. An action over all is sent with the query and the number it was chosen with.
-  What is marked over the old rows while another query or view is on its way goes too. After a group action that made
-  the list shorter the marks of the pages not shown go, those of the rows shown stay: nothing says which of the others
-  are there still. Until now they stood until the pages were read again. So where the host gives no number.
-- With all chosen and another number of records since (records came or went), nothing is sent: the new number is shown,
-  and the next press sends it. The action went with the new number at once.
-- With all chosen, a row or a whole page taken off is not all any more, on any page. The box of page 2 taken off, or the
-  one row of a last page, left «all» standing, and the action went to all.
-- The marks of the board and of the calendar go with the filter too: they outlived it.
-
-## Unreleased, the round after 1.29.1
-
-Repairs reported by Larena, over the round below. A host that opens records itself has one
-thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
+## Unreleased, the round after 1.30.1
 
 - `sf-view` 1.57.18: `clearSelection()` is described as a public method and takes the whole choice off with one call:
   the marks of the table, the cards, the board and the calendar on every page, of the kinds not on screen too, and
@@ -302,11 +278,6 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` 1.57.22: the tooltip of a field's button is said again when the page's language comes; after a reload it stayed
   English («this week», «no or not set»). The name offered for a filter says «Не задано», «Да» and «Нет» and never a
   condition's name in the query («period this-week»).
-- `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
-  is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
-  none and gives another object is taken to show another list.
-- `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
-  taken for the answer to this one, as long as nothing was sent here yet.
 - `sf-view-table` 1.46.28: a list replaced by one that keeps no columns while a column's edge is
   dragged gets nothing of the old list's columns with the drop.
 - `sf-view` 1.57.15: the same for a host that answers a save with «applied» alone: the other
@@ -320,17 +291,6 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view-table` 1.46.26: a status, a plain text and the first of several values that their cell cuts with «…» say
   their whole text when the pointer is over them, as a name did: up to 80 letters in the table's tooltip, longer ones, a name
   too, in a title, for the tooltip holds two lines. One hint, never two.
-- `sf-view-table` 1.46.24, `sf-view` 1.57.13, `sf-view-properties` 1.47.27, `sf-view-flow` 1.5.7: a press on the words of a field
-  in the filter sheet of a list with row marks and no saved views sets that field. It marked rows of the list instead,
-  the first field all of them, and the marks stayed after the sheet was closed. Every control of a window, of the head's
-  windows, of the bulk row and of a field of the card has an id of its own now, not the Framework's number by its place on the page;
-  the box of a row is named by its row, so a row put in above does not take the id of another.
-- `sf-view` 1.57.12: a person who reads on by key after «Очистить», while the list is read, does not find the
-  focus on the filter's button later.
-- `sf-view` 1.57.11: after a filter refused and «Очистить» on a phone the focus goes back to the filter's button
-  also where the button can take it only after the head has been drawn.
-- `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
-- `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
 - `sf-view-table` 1.46.30: with `inline-edit` on, the fields the shown columns are edited with are fetched once the rows are
   painted and the page is idle, so the window at a cell opens with its field in it. Only for columns a row here lets the
   person write; a list that is only read fetches nothing. Nothing for a host to change.
@@ -366,6 +326,156 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   history not offered and the values a create was sent are no longer taken for the next record. A `collection` written
   for the first time while there is no record yet (its first read on the way, or failed) reads the record in it. That
   `collection` written alone reads the record at all is of 1.47.13; in 1.29.1 the old values were saved into the new one.
+
+## 1.30.1 — 2026-12-30
+
+Over view 1.30.0 (`release/view-1.30.0`, tag view-569f5f6306b0), the same SIMAI Framework pair
+`ui-1528362d8563` (ui-source `b11f57eed`): `sf-view` 1.57.17 and `sf-view-table` 1.46.31, the other
+components as they were. No port change. Evidence: ui-control
+`control/evidence/2026-12-30-view-1.30.1-release`.
+
+Checked in Chromium, WebKit and Firefox over the pair `ui-788a14cf6965` (GB41): the choice of
+rows, the owner's remarks and the first paint. Of the 180 browser probes 134 have not passed on this
+build at the release: 133 not run, green on 1.30.0, and one red for a console line of WebKit at 390
+that 1.30.0 has too. They are run on 30.12 from 20:00; a new fault found there is told here.
+
+**An action over marked rows could go to records nobody had chosen. Take this version in place of
+1.30.0.** The text of 1.30.0 does not name the fault. With every row of a page marked:
+
+- another page or another order, one mark taken off, an action: 1.30.0 sent 39 records in the test,
+  19 of them never chosen. New in 1.30.0; 1.29.1 sent nothing there;
+- another filter or search, an action: 20 new rows nobody had chosen. In 1.29.1 as well.
+
+And with all of a filter or a search chosen, the filter cleared: 150 became 450. In 1.29.1 as well.
+All three are repaired here.
+
+### What a host must know before it updates
+
+- Nothing to change. A person sees one thing anew: where the number of records has changed since all
+  were chosen, the first press shows the new number and sends nothing, the next one sends.
+- What a host must know of 1.30.0 stands, for one that comes from 1.29.1 or earlier.
+
+### Known behaviour
+
+- **Marks and a return to a table, a board or a calendar, as in 1.29.1.** After another kind of the
+  list and back, with the same rows, a mark made anew in a table the page wrote itself may show and
+  not be counted: 3 are marked, the bar says 2, and the action goes to the 2. On a board or a
+  calendar the marks from before may come back when the list is read again; they are seen, and the
+  action goes to them. The repair is for the next round.
+- **A table, a board or a calendar the page put into the list itself**, left with marks, the filter
+  changed in another kind, and back: the former marks may stay, and an action goes to them. Since
+  1.30.0; 1.29.1 kept the marks and sent nothing. On a board or a calendar they can be of records
+  the new filter hides: the bar says 2, no box or only one is on, and the action goes to records
+  not on the screen; on a board that is also the move to another lane. The repair is for the next round.
+- **For both: back on such a list press the cross in the bar, then mark anew.** It clears a table, a
+  board and a calendar, and what is marked after it counts and goes, all of it. Check the bar and the
+  rows before a delete.
+- A page calls `openView()` while the view on screen has no name, or a list with no head opens its
+  kept view on load, and rows are marked before the answer: the marks go over to the new view, «all»
+  too when both have the same number of records. The repair is for the next round.
+- Where the default view is not the first of the list, the first press of a kind asks the host for
+  the first one. Not new.
+- The mark of a record deleted on a page not shown stays when as many records came as went.
+- The rest of the known behaviour of 1.30.0 stays: digits lost in a stepper across the answer of a
+  save, the words about a half-typed date while typing, an old value for a moment in a field the
+  answer locks, the last column at 320 px with its badges folded.
+
+### Changes by component
+
+- `sf-view-table` 1.46.31: a page marked whole does not mark the rows drawn after it. With another filter or search
+  they came marked and an action went to them; on another page or in another order they were drawn marked and joined
+  the choice as soon as one box was touched. A mark is of its record.
+- `sf-view` 1.57.17: another filter, saved filter, search or view leaves nothing marked: not «Выбраны все N», not a
+  page, not a row; nor does it come back with the filter before. All 150 of a filter became all 450 when it was
+  cleared. Another page, another order and «Показать ещё» keep the marks on their records; with all chosen the rows
+  that come are marked. An action over all is sent with the query and the number it was chosen with.
+  What is marked over the old rows while another query or view is on its way goes too. After a group action that made
+  the list shorter the marks of the pages not shown go, those of the rows shown stay: nothing says which of the others
+  are there still. Until now they stood until the pages were read again. So where the host gives no number.
+- With all chosen and another number of records since (records came or went), nothing is sent: the new number is shown,
+  and the next press sends it. The action went with the new number at once.
+- With all chosen, a row or a whole page taken off is not all any more, on any page. The box of page 2 taken off, or the
+  one row of a last page, left «all» standing, and the action went to all.
+- The marks of the board and of the calendar go with the filter too: they outlived it.
+
+## 1.30.0 — 2026-12-30
+
+Over view 1.29.1 (`release/view-1.29.1`, tag view-24e6695ce876), the same SIMAI Framework
+pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.57.13, `sf-view-table` 1.46.24,
+`sf-view-properties` 1.47.32, `sf-view-flow` 1.5.7, `sf-view-cards` 1.7.4, `sf-view-board`
+1.6.4, `sf-view-calendar` 1.4.3. Accepts `simai.dataview-port` 1.20.0 ahead of the pair that
+carries it (`contracts/ports/simai.dataview-port-1.20.0.md`). The build was checked in
+Chromium, WebKit and Firefox over the pair `ui-788a14cf6965` (GB41). Evidence: acceptance
+ui-control `control/evidence/2026-12-30-view-5a63fa8e-build`; release
+`control/evidence/2026-12-30-view-1.30.0-release`.
+
+In short: a filter is reset without losing the columns; an action for all goes to what the
+search found; what is typed while a save is on its way stays; a card or a list turned to
+another record or collection no longer writes into the new one what was meant for the old;
+columns keep their widths and show their badges again when the room comes back; the filter on
+a phone is a bottom sheet.
+
+### What a host must know before it updates
+
+- **«Для всех (N)» under a search needs `simai.dataview-port` 1.20.0.** Such a host reads
+  `search` in `bulk.apply_under_filter` and counts with it. Declare the edition only when it
+  does: a host that declares it and ignores `search` acts on records the person does not see.
+  To a host of an earlier edition the action is not offered and not sent while there is a
+  search; a page that adds the search itself loses it too until it declares 1.20.0.
+- **A host that opens the record itself has to answer `record.open` with `applied`.** With
+  `refused` or `unavailable` the person now reads «Запись недоступна», though the record is
+  open (`sf-view-properties` 1.47.3).
+- **Another list under the same view is told by its name**: `collection`, or `port-owner`,
+  `port-record` and `port-group`, and then `setHostPort`. The marks, the open windows and what
+  was not saved of the list before are dropped. A page that names none and gives another host
+  object is taken to show another list. Until the new list has answered, `openView` of a view
+  the list before had too is refused (`list-loading`).
+- **`collection` written alone is another record of the card**, also with the same `record-id`.
+- **A column whose width the host declares is counted at that width.** The other columns of
+  such a list may stand narrower than before, and show fewer badges and more in «+N».
+- `applyQueryResult` answers `{outcome: "applied"}` or `{outcome: "refused", reason:
+  "stale"}`, as before; the reference said a boolean.
+- The class `sf-view-footer-size-menu` is gone.
+
+### Known behaviour
+
+- **All of a filter or a search are chosen, then the filter or the search is cleared: the
+  choice becomes all records of the list, and an action goes to them**, 150 become 450. The
+  bar says the new number; its words for a screen reader still say the old one. Not new: in
+  1.29.1 the bar itself went on saying the old number. Check the number before a delete. The
+  repair is first in the next round.
+- A number field with − and + (`variant: 'stepper'`) typed in across the answer of a save
+  can lose digits: 2 instead of 12. The repair is for the next round.
+- The words about a half-typed date may come while the person is still typing, when the
+  answer of a save arrives at that moment.
+- New: a field the answer of a save makes read only may show its old value for a moment.
+- With a host that reads by group, a text typed while a group is read again after a conflict
+  is lost without a word, as before.
+- Two wrong cells in one field of rows, the first put right, then a second answer: the text
+  of the second may be lost. Rare.
+- Beside a column narrowed by its declared width, where the room is short, the last column
+  stands at 320 px and folds its badges into «+N».
+- The known behaviour listed under 1.29.1 stays, but for what the changes below name as
+  repaired.
+
+### Changes by component
+
+- `sf-view` 1.57.2: a new host object for the same list keeps what is marked and open. The list
+  is told by `collection`, or by `port-owner`, `port-record` and `port-group`; a page that names
+  none and gives another object is taken to show another list.
+- `sf-view-flow` 1.5.2: an answer that comes late to the block before another `block-id` is not
+  taken for the answer to this one, as long as nothing was sent here yet.
+- `sf-view-table` 1.46.24, `sf-view` 1.57.13, `sf-view-properties` 1.47.27, `sf-view-flow` 1.5.7: a press on the words of a field
+  in the filter sheet of a list with row marks and no saved views sets that field. It marked rows of the list instead,
+  the first field all of them, and the marks stayed after the sheet was closed. Every control of a window, of the head's
+  windows, of the bulk row and of a field of the card has an id of its own now, not the Framework's number by its place on the page;
+  the box of a row is named by its row, so a row put in above does not take the id of another.
+- `sf-view` 1.57.12: a person who reads on by key after «Очистить», while the list is read, does not find the
+  focus on the filter's button later.
+- `sf-view` 1.57.11: after a filter refused and «Очистить» on a phone the focus goes back to the filter's button
+  also where the button can take it only after the head has been drawn.
+- `sf-view-flow` 1.5.6: a wrong entry of a field its condition hides holds no Send.
+- `sf-view-flow` 1.5.5: a field shown again with a mistake its control reported says it, as in the card.
 - `sf-view-properties` 1.47.32: what is typed into a field while a save is on its way stays in it, half typed or
   refused too, when the answer brings another value of the field. The new value took the place of the text (in 1.29.1
   too, with the edit shut) and the words of the lost text stood under it. An entry is compared with the new value from
@@ -643,9 +753,16 @@ Contract tests `view-tree-search-move`, `view-order-is-the-views`, `view-columns
 `table-first-width`, `table-values-fold`, `view-marks-over-pages` and
 `property-view-says-refusal`.
 
-## Unreleased, the round after 1.29.0
+## 1.29.1 — 2026-12-27
 
-Over the round below, released as 1.29.0.
+Over view 1.29.0 (`release/view-1.29.0`, tag view-d0581b49e665), the same SIMAI Framework
+pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.56.2, `sf-view-table` 1.46.8; the
+other components and the accepted port editions are as in 1.29.0. Evidence: acceptance
+ui-control `control/evidence/2026-12-26-view-new-key-accept`,
+`control/evidence/2026-12-27-view-columns-per-view-accept`,
+`control/evidence/2026-12-27-view-columns-per-view-r2-accept` and
+`control/evidence/2026-12-27-view-1.29.1-browser`; release
+`control/evidence/2026-12-27-view-1.29.1-release`.
 
 ### What a host must know before it updates
 
@@ -658,6 +775,30 @@ Over the round below, released as 1.29.0.
   not used after the first answer. A host that keeps the layer in the page's memory only
   loses it on a reload; the browser's copy no longer hides that. Views already saved with
   another view's columns are not repaired: set their columns again.
+- **Columns saved into the wrong view stay as they are.** The update stops it and repairs
+  nothing already written, nor a view that 1.29.0 or an earlier release wrote over another
+  one after a deletion.
+
+### Known behaviour
+
+- **A host that answers `settings.save_personal` with «applied» alone and names no columns in
+  its conflict**: the second of two quick column changes may be refused and has to be repeated.
+  The person sees a message; the change stays on screen, but it is not saved and is gone after
+  a reload. Answer the save with `column_settings` to avoid it. The repair is for the next
+  release.
+- **While a save of the columns gets no answer and another change waits behind it**, another
+  view does not open, and nothing says so. It opens once the request ends or breaks.
+- A second change of a column that could not be saved because the person went to another view is
+  told as «Действие недоступно.», which does not say that it was about the columns.
+- «Сбросить» in the column window that meets a conflict erases, without a word, a change made
+  right after it.
+- A page that calls `openView()` itself while a choice of columns is not saved carries that
+  choice into the view it opens. A person cannot reach it.
+- After another `port-owner`, `port-record` or `port-group` on a live view, a list whose host
+  sends no `column_settings` does not write its columns to the browser. Found in the sources,
+  not tested.
+- The rest is as listed under 1.29.0, but for the new view written over another one after a
+  deletion: that is repaired here.
 
 ### Changes by component
 
@@ -685,72 +826,114 @@ Over the round below, released as 1.29.0.
   read nor written for such a host, and not cleared. Contract test and probe
   `view-columns-per-view`.
 
-## Unreleased, the round after 1.28.4
+## 1.29.0 — 2026-12-27
 
-Over view 1.28.4 below (`release/view-1.28.4`, tag view-09476f4276ec), the same
-pair. Accepts `simai.dataview-port` 1.19.0 and `simai.property-view-port` 1.25.0 ahead of
-the pair that carries them; the declared contracts are as they were. Evidence: ui-control
-`control/evidence/2026-12-24-view-next-round`.
+Over view 1.28.4 (`release/view-1.28.4`, tag view-09476f4276ec), the same SIMAI Framework
+pair `ui-1528362d8563` (ui-source `b11f57eed`). `sf-view` 1.56.1, `sf-view-table` 1.46.5,
+`sf-view-cards` 1.7.3, `sf-view-board` 1.6.0, `sf-view-calendar` 1.4.0, `sf-view-properties`
+1.47.1, `sf-view-flow` 1.5.0. Accepts `simai.dataview-port` 1.19.0 and
+`simai.property-view-port` 1.25.0 ahead of the pair that carries them; the declared contracts
+are as they were. Evidence: ui-control `control/evidence/2026-12-24-view-next-round`;
+acceptance `control/evidence/2026-12-26-view-next-accept`; release
+`control/evidence/2026-12-27-view-1.29.0-release`.
 
 ### What a host must know before it updates
 
-- **`sf-view-open` comes after the record card agrees.** With `record-card`, a press
-  on another record while the card holds unsaved entries or a save on its way
-  raises the event only when the person may leave; if they stay, or the save is
-  refused, it is not raised. It came at the press before. A page that follows the
-  open record by this event needs no change.
-- **A page that opens a record through the list asks the card too**: `openRecord()`
-  of `sf-view-board` and `sf-view-calendar`, `requestActionIntent("view", …)` of
-  `sf-view-table`. They cannot tell a script from a press. Not asked: the page
-  that writes `record-id` on the card itself, and `openRecord(id)` of
-  `sf-view-cards`.
-- **An edited amount with its currency was never sent from the table's cell window
-  in view 1.9.0 to 1.28.4.** The window closed, nothing was raised and no error was
-  shown, so people may believe such edits were saved. Only a table with
-  `inline-edit` whose records list a money field in `editable`; the record card is
-  not affected. From this round `cell-set` arrives for them.
-- **The promise a port's `raise()` gives must settle.** A save is busy until it
-  does; the 10-second limit after which a press went again is gone.
-- **`sf-view-properties-close` waits for a save on its way** and comes with
-  `unsaved_fields` 0 once it applies; it does not come if the save is refused.
-- **A host that answered `refused` to `record.open` only so that the link's address is
-  followed must answer `unavailable` now.** `refused` says the words of the answer and
-  leaves the person on the list; `unavailable`, no answer and a broken call follow the
-  address as before.
-- **The window «Переместить» chooses no place for the person**: its button is off until
-  one is chosen. A page test that pressed it at once must choose a place first.
+- **Nothing about the ports changes for a host that stays on its edition**, whichever it
+  declares: the menus and what is sent are as they were.
+- **Before a host declares `simai.dataview-port` 1.19.0 it must read `default` of
+  `filter.default`.** false takes the default mark off the saved filter; absent makes the
+  filter the default, as before. A host that ignored the key would make that filter the
+  default again. The key is never sent to an earlier edition.
 - **A page that shows the message of an applied answer itself** (a listener of
   `sf-view-answer`) must leave out the answers with `message_status: "warning"`, or the
-  person sees two messages. Only a host that sends the field meets it.
-- **Before a host declares `simai.dataview-port` 1.19.0 it must read `default` of
-  `filter.default`**: false takes the default mark off the saved filter. A host that
-  ignored it would make that filter the default again. A host that stays on 1.18.0 or
-  earlier changes nothing and is never sent it.
-
-- **`view.save` and `view.save_shared` come from a press on «Сохранить», from a new
-  view, from a new name and from the page's own `saveView()` only.** Choosing another saved view in the filter window
-  of the table's own toolbar, its order, its pin and its default mark sent one for
-  every view they touched, with the order, the page size and the columns on screen.
-  Views people switched between may already hold each other's settings: a host that
-  keeps the history of its saved views can put them back. Lists with `head="list"`
-  are not affected. A rename sends `query`, `roles`, `layout` and `settings` as the
-  host listed them, and leaves out what it did not list.
+  person sees two messages. Only a host that sends the field meets it, whatever edition it
+  declares.
+- **Views people switched between may hold each other's settings: every release from 1.0.0
+  to 1.28.4.** In a list without `head="list"`, choosing another view in the table's filter
+  window wrote the screen into the view left and the view chosen: the order, the page size,
+  the filter fields (`settings.filter_fields`) and, where the host lists its views without
+  `layout`, the columns. Until 1.11.0 the conditions, the search and the page number too. A
+  view's order, pin, default mark and new name wrote the same into the view touched. Shared
+  views too, where the person may write them. A list that stood on a template the host does not
+  know as a view got it as a new personal view.
+  - To see it: with view A open change the order and the rows per page, do not save; in the
+    filter window, tab «Представления», mark B and press «Применить»; open A again: it has the
+    order and the page size of the screen, not its own. Sent: a save of A, a save of B, then
+    `view.open`.
+  - Clear of it: lists with `head="list"`; lists whose host does not declare `saved-views`; a
+    view opened by the page's `openView()`; shared views where the host does not declare
+    `shared-saved-views`, or refuses the write (the person's own view was still written).
+  - The update stops it and repairs nothing already written: a host with a history of its
+    views can look for `view.save` or `view.save_shared` sent just before a `view.open`.
+- **A host that adds a template of its own to the window («Все записи») must open it.** On
+  `view.open` with its key a refusal leaves the window on the view on screen, which is the one
+  whose records are shown; 1.28.4 named the template and showed the records of the view.
+- **The record card lost entries in the same releases**, 1.0.0 to 1.28.4: what was entered
+  while a save was on its way went with its answer, and «Настроить вид» dropped unsaved
+  entries. To see the first: change a field, «Сохранить», change another before the answer.
+  A card that is only read is clear.
+- **`startConfiguringView()` of the record card answers false while it asks** about
+  unsaved entries, or waits for a save.
+- **`sf-view-open` comes after the record card agrees.** With `record-card`, a press on
+  another record while the card holds unsaved entries or a save on its way raises the
+  event only when the person may leave. It came at the press before.
+- **A page that opens a record through the list asks the card too**: `openRecord()` of
+  `sf-view-board` and `sf-view-calendar`, `requestActionIntent("view", …)` of
+  `sf-view-table`. Not asked: the page that writes `record-id` on the card itself, and
+  `openRecord(id)` of `sf-view-cards`.
+- **An edited amount with its currency was never sent from the table's cell window in
+  view 1.9.0 to 1.28.4.** The window closed with no error, so people may believe such
+  edits were saved. Only a table with `inline-edit` whose records list a money field in
+  `editable`. From this round `cell-set` arrives for them.
+- **The promise a port's `raise()` gives must settle.** A save is busy until it does;
+  the limit of 10 seconds is gone.
+- **`sf-view-properties-close` waits for a save on its way** and comes with
+  `unsaved_fields` 0 once it applies; it does not come if the save is refused.
+- **A link in a table cell is no longer followed when `record.open` answers `refused`**;
+  the words of the answer are said and the list stays. A host that answered `refused`
+  only so that the address is followed must answer `unavailable` now.
+- **The window «Переместить» chooses no place for the person**: its button is off until
+  one is chosen, also when there is only one. A page test that pressed it at once must
+  choose a place first.
+- **A host must not send `message_status: "warning"` until its page runs a
+  SIMAI Framework pair later than `ui-4ee366c126dc`.** On that pair and the earlier ones the warning, which stays until a person closes it, stands on a phone over
+  the menu of a row, which opens from the bottom too: the menu's entries cannot be pressed until the
+  warning is closed. Nothing is lost. View shows this lasting warning for that field alone;
+  its other notices go after 7 seconds. The Framework's repair, a notice placed above the sheet, is not
+  released yet.
+- **A rename of a saved view** sends `query`, `roles`, `layout` and `settings` as the host
+  listed them, and leaves out what it did not list.
 
 ### Known behaviour
 
-- A new view saved from the views list is not opened: the view it was made from
-  stays open, and the next «Сохранить» writes into that one. So it has been since
-  the list head has views. A new saved filter does become the open one.
-- A host that gives its saved filters or views no revisions, or keeps the open
-  view without naming it in `echo.view`: as in 1.28.4 below.
-- A number field with − and + (`variant: 'stepper'`) and decimals loses digits while
-  typed in the record card: 500 is sent as 50, 12,5 as 1. As in 1.28.4; the repair is the
-  Framework's `sf-input-quantity`. A whole number and the plain number field are right.
-- A long value of a choice, a tag or a link to a record is cut to one line in the record
-  card where its place is narrower than the text. As in 1.28.4; wrapping inside the badge
-  comes with a Framework pair. In the phone list such a value ends in an ellipsis.
-- With a host on `simai.dataview-port` 1.18.0 or earlier the saved filter a list opens
-  with can only be replaced by another, as in 1.28.4.
+- **A create whose connection broke, then an edit, then «Создать» again may make two
+  records.** The card says «Не удалось сохранить», not that the record may exist. The same
+  values go again with the same `client_key`, which a host can answer with the first record;
+  after an edit the key is new. As in 1.28.4.
+- A new name of a saved view that the host refuses stays in the table's filter window until
+  the list is read again; the view itself keeps its name. As in 1.28.4.
+- The pin, the order and the default mark of a saved view in the table's filter window
+  are not kept by the host: the port's `view.save` has no field for them. As in 1.28.4.
+- A new view saved from the views list is not opened; the next «Сохранить» writes into
+  the view it was made from. As since the list head has views.
+- **A new saved view may be written over another one after a deletion.** In the filter window of
+  the table's own toolbar the key of a new view is `filter_template_` plus the number of views and
+  one: with 2, 3 and 4 kept and 2 deleted, a new view takes the key of 4. The save carries no
+  revision, so a host should refuse a known key that comes without one. Lists with `head="list"`
+  are clear of it. As in 1.28.4; found in the sources, not seen in a browser. The repair is for
+  the next release.
+- A host that gives its saved filters or views no revisions, or keeps the open view
+  without naming it in `echo.view`: as in 1.28.4.
+- **A number field with − and + (`variant: 'stepper'`) and decimals loses digits while
+  typed in the record card**: 500 is sent as 50, 12,5 as 1. As in 1.28.4. The repair is
+  the Framework's `sf-input-quantity` 1.13.5: a page that runs the pair `ui-4ee366c126dc` or a
+  later one has it. A whole number and the plain number field are right.
+- **A long value of a choice is cut to one line in the record card** where its place is
+  narrower than the text; so are tags and a link to a record. As in 1.28.4. Wrapping
+  inside the badge comes with a later Framework pair. In the phone list a value longer than its line ends in an ellipsis.
+- With a host on `simai.dataview-port` 1.18.0 or earlier the saved filter a list opens with
+  can only be replaced by another. As in 1.28.4.
 
 ### Changes by component
 

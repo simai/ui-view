@@ -2,8 +2,260 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.53.8",
+  "version": "1.57.17",
   "x-history": [
+    {
+      "version": "1.57.17",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "The acceptance desk on ui-view 5a63fa8e, 2026-12-30 (finding N1), and Larena: all 150 records of a filter chosen became all 450 when the filter was cleared, and an action went to 450",
+      "evidence": "control/evidence/2026-12-30-view-5a63fa8e-build/README.md"
+    },
+    {
+      "version": "1.57.13",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.12",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-focus-wait-ends-on-key",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.11",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "On a phone the focus is given back to the filter's button also where the button opens after the head's last draw: after a filter refused and «Очистить» it stayed on the page. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A list given another port-owner, port-record or port-group within the pause of a search: the text typed for the list before was asked of the new one. It is dropped, and both search boxes show the new list's search. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.9",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "Nothing to change.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.8",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list with head=\"list\" and filters.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.7",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list with head=\"list\" and filters used from the keyboard.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list in the same view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list in the same view.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A page that shows another list by setHostPort with a change of the columns still being saved.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list whose collection or group changes under an open window.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A list whose host gives a new port object for the same list.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Wrong records: A list turned into another one (port-owner, port-record, port-group, or another port through setHostPort) lets go of what was meant for the records before: the marks, the confirm and move windows, the open cell and menus. Nothing of them is sent, also not by a press on the old rows while the new list is on its way (answer unavailable, reason list-loading). The same list read again, or its same port object set again, keeps them; a host that gives a new port object for the same list drops the marks.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.57.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-28",
+      "consumer": "Wrong records: «Для всех (N)» under a search went to the host with the filters alone, and after its conflict acted on records the search hides. It is now offered and sent under a search only to a host that declares simai.dataview-port 1.20.0 (a draft), with search in bulk.apply_under_filter. A host of an earlier edition is offered it without a search, as before; one whose page adds the search itself has to declare 1.20.0 to keep it under a search.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.56.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change. An event of the calendar the host does not move, answered without a message, says the calendar's own words for the reason, else «Сюда нельзя»: a code of one word (forbidden, denied) was said as it came. A move answered cancelled without a message raises no notice.",
+      "evidence": "control/evidence/2026-12-28-view-answer-leftovers/README.md"
+    },
+    {
+      "version": "1.56.9",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Nothing to change for a host. (1) After an action over all under the filter that took only some of the rows, no mark goes by the number alone: the rows gone may be others than the marked. The marks of the gone go once the whole list is on the page; they went before with those of rows still there (C441). (2) A revision given through updateRecord() is kept for an action over the marks when the record's page is not shown any more.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.56.8",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change for a host. (1) A group action over marked records of more than one page goes to the host as bulk.apply_selected with every marked record and the revision the browser last saw of each, as simai.dataview-port says; the view refused it itself («action-not-allowed») when a marked record was not on the page shown. A record changed since is the host's conflict; the bar names the records of other pages by their title. A host whose applied answer carries data.records gives the marks of other pages their new revisions; under one that does not, a second action over the same marks may be a conflict until their page is read again. (2) After an action that took only some of the marked rows out, the marks of the gone go as soon as the pages read tell which they are; until then all are counted. (3) «Выбраны все N» follows the list's number after such an action.",
+      "evidence": "control/evidence/2026-12-27-view-after-next/README.md"
+    },
+    {
+      "version": "1.56.7",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change. A saved view or filter changed elsewhere is told of before it is written over, and what the person was told of is known by its contents: changed once more after the notice, it is told of again. Where the host keeps no revisions, or its conflict named none, the next «Сохранить» wrote over the later change without a word. A conflict on a saved filter that names no revision was said at every press, and the filter could not be saved: after such a conflict the list asks the host for its saved views and filters (query.change with the query on screen, its rows not taken), says what changed and then writes. A host that names current_revision is asked nothing more.",
+      "evidence": "control/evidence/2026-12-27-view-told-content/README.md"
+    },
+    {
+      "version": "1.56.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "The group actions bar over «Выбраны все N» says the bar's own words with the number of all: a host's count word (selected-label of sf-pagination, «Отмечено:») stood there with the number of the page's marked rows; it still says how many rows are marked, by the count the bar has. The marks of rows an applied action took out of the list go with them, so no bar stands over an empty list; the marks of rows still in the list are kept, as before. An action over all under the filter says «Готово: N» with the number confirmed, not the number left. No name, value, event or look changes.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-bar-390/README.md"
+    },
+    {
+      "version": "1.56.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change for a host. After «Сохранить» of a view the browser's history entry holds the view as saved. It kept the view as it was opened, so after a reload of the page «Сохранить» and «Сбросить изменения» showed again over a saved view, and that save, sent over the revision before, met a conflict once; after «Показать ещё» too, where the entry goes on holding the page the list began at. A conflict not settled before a reload is said once more after it, and the next press writes: that it was said is not kept, for a change made since would be written over in silence. Seen where the host answers the save with saved_views; one that answers «applied» alone was not touched, and saved filters were not either; a saved filter written after «Показать ещё» put that later page into the entry, and does no more. The menu of a saved filter in the filter window, closed without a choice after the window was drawn anew under it, gives the focus to the same filter's button.",
+      "evidence": "control/evidence/2026-12-27-view-first-width/README.md"
+    },
+    {
+      "version": "1.56.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "A group action answered applied with a non-empty message (blank ones do not count) leaves the group actions bar without a result, on screen and in its live region, for the marked rows and for all under the filter: «Готово: N» stood beside the host's words, and N was the number of the marked rows whatever the host did. A page that relied on the bar for such an answer shows message itself, from sf-view-answer; with message_status \"warning\" the view says it, as before. The marks are kept or cleared as before. Nothing else changes: applied without a message, refused, conflict and unavailable are said in the bar.",
+      "evidence": "control/evidence/2026-12-27-view-bulk-host-words/README.md"
+    },
+    {
+      "version": "1.56.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "Nothing to change for a host that answers as before. (1) A node found by a search over a tree (tree.mode flattened) is moved from its row: «Переместить…» has its own words and goes as node.move with its question; it went as record.mutate and was refused. Row reorder is off in such a list, its rows being nodes of different parents. (2) An order or a page size pressed in the open saved view counts as a change of that view: «Сохранить» writes it with the query view.save has always carried, «Сбросить изменения» brings back the view's own order, or the one before the press where the view keeps none. Conditions and the search still change no view (C414). A view written over goes back with the roles, layout and query fields the host sent of it; a personal save sent empty roles. Two changes of the columns in a row are both saved under a host that answers a save with «applied» alone: before the next save the list is read once (query.change, reason settings-late) for its column_settings, and columns other than those saved are a conflict. Where that read is refused or fails, the save goes as before it. A host that answers with column_settings gets no such read. (3) A personal view whose filter fields or kind the person changed can be saved, as a shared one could; only its settings could before. (4) What was changed in the list head and not saved goes when a page (openView, a query that names a view) or the table's picker opens another view; it was laid over that view and written into it. (5) port-owner, port-record or port-group changed to a list whose host sends no column_settings: the browser keeps its columns again. (6) A view picked while a change of the columns waits for the save before it: the list is in its loading state until the host answers or the connection breaks (data-state loading, sf-view-state). (7) «Сбросить» of the columns that meets a conflict keeps a change made right after it, and never empties another view opened meanwhile. (8) Columns that were not saved are told of as «Столбцы не сохранены.» (new word notice-columns-not-saved) where «Действие недоступно.» stood; a host's own message is said as before. The menu of the page sizes opens through SF.menu.open, the page's one menu of actions, so it stays beside its button on a phone from SIMAI Framework GB42 on, where a button's own menu is a bottom sheet (C495); a page that styled .sf-view-footer-size-menu finds no such element.",
+      "evidence": "control/evidence/2026-12-27-view-after-1291/README.md"
+    },
+    {
+      "version": "1.56.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-27",
+      "consumer": "The columns of a saved view are its own. For a host that keeps a person's columns (personal-column-settings) and sends column_settings, the personal layer of every answer takes the place of what the table held, so a column hidden, moved, sized or pinned in one view no longer shows in another and is not written into it, and a change sends the whole layer of the open view with that one change (it used to send what this browser had collected, which also erased a view's columns where the browser had none). Saves of columns go one at a time against the revision the one before was answered with; after a save answered «applied» alone the next one goes again by itself only when the conflict names that save's own columns under the next revision, and any other conflict is said; another port asked for on a live view (port-owner, port-record, port-group) takes no columns and no waiting save of the old list; an answer that comes after another view opened leaves that view as it is; a view is opened after a column change still waiting to be saved. An empty column_settings is no personal layer. An answer without it leaves the layer, except view.open's. A host that keeps the columns for this page alone (demo hosts) now shows its own after a reload, not the browser's copy. Nothing to change for a host; one without column_settings sees what it did.",
+      "evidence": "control/evidence/2026-12-27-view-columns-per-view/README.md"
+    },
+    {
+      "version": "1.56.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-26",
+      "consumer": "view.save and view.save_shared come from a press on «Сохранить», from a new view, from a new name and from the page's own saveView() only. Choosing another saved view in the filter window of the table's own toolbar, its order, its pin and its default mark sent one for every view they touched, with the order, the page size and the columns on screen: views people switched between may hold each other's settings. A rename sends query, roles, layout and settings as the host listed them in saved_views and leaves out what it did not list. Lists with head=\"list\" are as they were.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.56.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-26",
+      "consumer": "A host may declare simai.dataview-port 1.19.0 (accepted ahead of the pair). To such a host the list head offers «Не открывать по умолчанию» on the saved filter the list opens with, and sends filter.default {id, default: false}: read `default` before you declare 1.19.0. Nothing changes for a host on an earlier edition.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.55.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-25",
+      "consumer": "An applied answer with message and message_status \"warning\" is shown as a warning of the page notification area that stays until closed: the write is done, something is left to do (Larena, 2026-12-25). Without the field, or with another word, nothing changes. A page that shows applied messages from sf-view-answer itself leaves these out.",
+      "evidence": "control/evidence/2026-12-25-view-answer-warning/README.md"
+    },
+    {
+      "version": "1.54.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-26",
+      "consumer": "The first paint of a list on a phone holds the place of the table's toolbar actions when the page gave them before it, so the search field does not move when they come. Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.54.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-26",
+      "consumer": "The window «Переместить» chooses no place for the person: the first one was chosen and the button was on, so a chance press moved the record there (Larena, 2026-12-26).",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.54.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-25",
+      "consumer": "A link in a table cell whose record.open the host answers refused: the words of the answer are said, as for the title, and the address is not followed. A host that answered refused only to have the address followed answers unavailable instead. unavailable, no answer and a broken call follow the address as before.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.54.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-25",
+      "consumer": "A «Показать ещё» that fails (unavailable, a broken call, a refusal not of access) keeps the records on screen, says why in a notice and asks for the same page, or the same cursor and offset of a lane, at the next press; the records are added, none twice. data-state stays populated then, not error. Access refused on a lane of the board takes the records of the whole board away. Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.54.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-24",
+      "consumer": "With record-card: a person's press on another record while the card holds unsaved entries or a save on its way raises sf-view-open and moves the current record only once the card lets go; «stay» and a refused save raise nothing. Nothing unsaved, no card, a closed card, a card opened by a script (sf-view-cards trigger api, openRecordSettings): as before. Needs sf-view-properties 1.45.0; with an older card it opens at once.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.53.12",
+      "kind": "patch",
+      "recorded_on": "2026-12-24",
+      "consumer": "A list the host could not give (unavailable, or a raise that throws) looks the same in every layout: the reason, in the host's own sentence where it sends one, and «Повторить» stand in place of the records on the cards, the board and the calendar as on the table. They kept the old records and the host's sentence was announced alone, not seen. The records are kept: they are drawn while the list is asked again. «Показать ещё» of one board lane that fails still leaves the board. Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.53.11",
+      "kind": "patch",
+      "recorded_on": "2026-12-24",
+      "consumer": "«Сохранить» into a saved filter that was deleted meanwhile (a filter.update conflict whose data.saved_filters no longer holds it) says that the filter is deleted and its conditions can be saved as a new one; it asked to read the view again and repeat the action, which nothing was left to repeat on. The host's own message still wins. New word notice-filter-gone (ru, en). Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.53.10",
+      "kind": "patch",
+      "recorded_on": "2026-12-24",
+      "consumer": "A list without settings whose rows offer only the host's own actions (row_actions; no view, edit or delete) has its «≡» in the table, the phone list and the resource list: the actions opened by the right button and Shift+F10 only. The view no longer writes row-actions=\"false\" on the table for such a list; that word is the host's.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
+    {
+      "version": "1.53.9",
+      "kind": "patch",
+      "recorded_on": "2026-12-24",
+      "consumer": "A query the host refuses leaves no record of the last answer on the board and the calendar: in their place stands what the table says, «Нет доступа» or the host's sentence with what can help. They kept the old records before, under a refusal of access too. The records without a date go as well when their own query is refused. A load that fails says so with «Повторить». Nothing to change for a host.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.53.8",
       "kind": "patch",
@@ -1778,7 +2030,9 @@
       "1.15.0",
       "1.16.0",
       "1.17.0",
-      "1.18.0"
+      "1.18.0",
+      "1.19.0",
+      "1.20.0"
     ]
   },
   "x-renamed": [
@@ -2650,6 +2904,258 @@
           "to": "1.53.8",
           "changes": [
             "index.js _openedFilter in place of _loadedFilter, _noteFilterAnswer, _takeSavedFilters, _noteFilterWritten, _openHistoryFilter, _openedLook, _noteViewGiven, _takeSavedViews, _noteViewWritten, _sayMoved; js/head.js openedSet, sameSet, openedLook, changed, savable, _writeFilter, _viewGiven, _viewMoved, _keepPending. Contract tests view-saved-filter-overwrite and view-saved-view-overwrite; probe view-set-as-opened (new)."
+          ]
+        },
+        {
+          "from": "1.53.8",
+          "to": "1.53.9",
+          "changes": [
+            "index.js _dropRecords, _layoutBrick, _syncLayoutBrick; js/calendar.js dropCalendar. Contract test and probe view-refusal-drops-records (new)."
+          ]
+        },
+        {
+          "from": "1.53.9",
+          "to": "1.53.10",
+          "changes": [
+            "index.js: row-actions is not turned off when every action is of the row menu (there is no actions column since C146). Contract test and probe row-menu-button (new)."
+          ]
+        },
+        {
+          "from": "1.53.10",
+          "to": "1.53.11",
+          "changes": [
+            "index.js _raise, _showAnswer, _noticeText; lang/ru.json, lang/en.json. Contract test view-filter-gone-words (new); probe view-filter-update-conflict asserts the words on the gone hosts."
+          ]
+        },
+        {
+          "from": "1.53.11",
+          "to": "1.53.12",
+          "changes": [
+            "The board and the calendar draw the error state of a failed load over held records too."
+          ]
+        },
+        {
+          "from": "1.53.12",
+          "to": "1.54.0",
+          "changes": [
+            "index.js _openRecord, openRecordSettings; js/cards.js onCardsEvent; docs.md. Contract test and probe property-view-leave-saving."
+          ]
+        },
+        {
+          "from": "1.54.0",
+          "to": "1.54.1",
+          "changes": [
+            "index.js _raise, _moreFailed, refresh, changeQuery, loadMoreNodes, _acceptBoard, _onBoardEvent, _watchEndless; docs.md. Contract test and probe view-load-more."
+          ]
+        },
+        {
+          "from": "1.54.1",
+          "to": "1.54.2",
+          "changes": [
+            "index.js _openReference; docs.md. Contract test and probe view-reference-refused."
+          ]
+        },
+        {
+          "from": "1.54.2",
+          "to": "1.54.3",
+          "changes": [
+            "index.js _dialog: no default place, the main button off until a choice, no node.move without one; docs.md. Contract test and probe view-move-no-default."
+          ]
+        },
+        {
+          "from": "1.54.3",
+          "to": "1.54.4",
+          "changes": [
+            "first-paint.css: the compact list's toolbar shows the actions' block. Contract test table-list-toolbar-actions, probe data-view-skeleton-optional-controls."
+          ]
+        },
+        {
+          "from": "1.54.4",
+          "to": "1.55.0",
+          "changes": [
+            "index.js _raise; ../view-common/answer-warning.js; docs.md; contracts/ports/answer-message-status.md. Contract test and probe view-answer-warning."
+          ]
+        },
+        {
+          "from": "1.55.0",
+          "to": "1.56.0",
+          "changes": [
+            "port simai.dataview-port 1.19.0 accepted: SUPPORTED_PORT_VERSIONS, x-port.supports, host_port.supported_versions; index.js clearsDefaultFilter(); js/head.js _savedMenu, _savedAction default-off; word head-clear-default (ru, en); docs.md; contracts/ports/simai.dataview-port-1.19.0.md. Contract test view-dataview-1-19, probe view-default-filter-off."
+          ]
+        },
+        {
+          "from": "1.56.0",
+          "to": "1.56.1",
+          "changes": [
+            "index.js _saveTemplates, _renameView, _openTemplate, _showInTable, _syncTableView; docs.md. Contract tests view-choice-writes-nothing, view-round-33, view-saved-view-overwrite; probe view-choice-writes-nothing."
+          ]
+        },
+        {
+          "from": "1.56.1",
+          "to": "1.56.2",
+          "changes": [
+            "index.js _takeColumnSettings, _ownColumns, _giveColumnLayer, _saveOwnColumns; js/head.js _showPendingColumns. Contract test and probe view-columns-per-view."
+          ]
+        },
+        {
+          "from": "1.56.2",
+          "to": "1.56.3",
+          "changes": [
+            "index.js _ofTree, _action, _notePlace, _leaveSettings, _raise, _setState, resetColumnSettings, _noticeText, applyProjection, saveView, _saveOwnColumns, _readColumnsHeld, _columnsLeft; js/head.js placeChanges, viewChanged, _resetView, _keepPending; lang runtime.notice-columns-not-saved. Contract tests view-tree-search-move, view-order-is-the-views and view-columns-per-view; probes view-tree-search-move, view-order-is-the-views, view-personal-fields-saved, view-another-port-columns, view-column-save-ends and view-open-waits."
+          ]
+        },
+        {
+          "from": "1.56.3",
+          "to": "1.56.4",
+          "changes": [
+            "index.js _bulkResult. Contract test and probe view-bulk-host-words."
+          ]
+        },
+        {
+          "from": "1.56.4",
+          "to": "1.56.5",
+          "changes": [
+            "index.js _raise writes the history entry after every applied write; _writeHistory keeps the page of the entry after «Показать ещё» and, with _readHistoryQuery, leaves told out; js/head.js _onPanelClick, _returnToSaved. Contract tests view-save-in-history and view-menus-beside; probe view-order-is-the-views."
+          ]
+        },
+        {
+          "from": "1.56.5",
+          "to": "1.56.6",
+          "changes": [
+            "index.js _renderBulkBar, _raise, applyProjection, _markedActed, _dropGoneMarks, _onBulkBarAction, _bulkResult. Contract test and probe view-bulk-bar-390."
+          ]
+        },
+        {
+          "from": "1.56.6",
+          "to": "1.56.7",
+          "changes": [
+            "index.js _toldOf, _askListsAgain, _sayMoved, _takeSavedViews, _noteViewWritten, _takeSavedFilterRevision; js/head.js quietlyMoved, setPrint, _writeFilter, _viewMoved. Contract test view-told-content."
+          ]
+        },
+        {
+          "from": "1.56.7",
+          "to": "1.56.8",
+          "changes": [
+            "index.js _action, _noteSeen, _recordName, _recordText, _applyRecordPatch, _markedActed, _dropGoneMarks, _askPortAgain, applyProjection, _renderProjection. Contract test and probe view-marks-over-pages."
+          ]
+        },
+        {
+          "from": "1.56.8",
+          "to": "1.56.9",
+          "changes": [
+            "index.js _dropGoneMarks, updateRecord. Contract test view-marks-over-pages."
+          ]
+        },
+        {
+          "from": "1.56.9",
+          "to": "1.56.10",
+          "changes": [
+            "js/calendar.js onCalendarEvent. Contract test property-view-says-refusal."
+          ]
+        },
+        {
+          "from": "1.56.10",
+          "to": "1.57.0",
+          "changes": [
+            "index.js searchHidesForAll, _applyForAll, applyUnderFilter, count, SUPPORTED_PORT_VERSIONS; docs.md. No new text keys. Contract test view-for-all-search."
+          ]
+        },
+        {
+          "from": "1.57.0",
+          "to": "1.57.1",
+          "changes": [
+            "index.js _leaveList, setHostPort, _askPortAgain, _raise, _dialog, _askConfirm, reorderRows. No new text keys. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.57.1",
+          "to": "1.57.2",
+          "changes": [
+            "Another list under the view is told by its name: collection, or port-owner, port-record and port-group. A new host object given with the same name keeps the marks, the open cell and the windows; the same object given with another name drops them. A list that names neither is known by its host object alone, so another object drops them there. index.js _listName, setHostPort. Nothing to change in a page that names its list. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.57.2",
+          "to": "1.57.3",
+          "changes": [
+            "Another list under the view closes the head's windows (a filter or a view being named, the conditions of a field, the phone sheet) and its menus, whose late choice is dropped, and takes «Вернуть» of the filter away. js/head.js _leaveList. Nothing to change in a page. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.57.3",
+          "to": "1.57.4",
+          "changes": [
+            "Another list set by setHostPort alone drops the column settings, their revision and a waiting save of the list before, as another port-group did; the person is told (view-changed). The same list by a new host object keeps the change and saves it. index.js _leaveColumns, setHostPort, _askPortAgain. Nothing to change in a page. Contract test view-columns-per-view."
+          ]
+        },
+        {
+          "from": "1.57.4",
+          "to": "1.57.5",
+          "changes": [
+            "Between another list set under the view and its first applied answer: the parts and the head let go again at that answer (_takeList), so nothing opened over the old rows acts on the new ones; intents that name a record, a saved filter, a view or the columns are refused (list-loading), view.open only for a view of the list left; the old rows and the head's filters and views are inert, after a failed read the head only. collection written after the port, with the same host object, is the first name of the list. Limit: collection written alone, without setHostPort, is not observed. Nothing to change in a page. Contract test view-list-left."
+          ]
+        },
+        {
+          "from": "1.57.5",
+          "to": "1.57.6",
+          "changes": [
+            "One mark (_rowsLeft) says the list on screen is still the one before; what it forbids is worked out from it at each use. Presses on the old rows and the filters are held only while the new list is read (_listHeld), so a query refused for the filters carried over can be corrected; the views and the saves stay shut and nothing of the old list is sent until the first applied answer. The turn and the answer are told to parts put aside too. Only an inert the view set is taken off (js/head.js holdPresses). Limit: openView right after setHostPort, of a key the list before had too, is refused (list-loading); open a view after the first answer. Contract test view-list-left."
+          ]
+        },
+        {
+          "from": "1.57.6",
+          "to": "1.57.7",
+          "changes": [
+            "The buttons of the filter fields are drawn anew with every condition, and shut while another list is read, so the focus fell to the page. Once the read has ended it goes to the same field's button, or to the filter's. js/head.js _queryFrom, _returnFocus. Nothing to change in a page. Contract test view-head-focus-back."
+          ]
+        },
+        {
+          "from": "1.57.7",
+          "to": "1.57.8",
+          "changes": [
+            "The focus given back after a change of the filter waits for no other window of the head and is forgotten with the head taken off the page. js/head.js _returnFocus, detach. Nothing to change in a page. Contract test view-head-focus-back."
+          ]
+        },
+        {
+          "from": "1.57.8",
+          "to": "1.57.9",
+          "changes": [
+            "The focus given back after a change of the filter waits for a button still shut over a list left: it is dropped only when the button took it, tried again at the next render, and given up where the focus stands elsewhere by then."
+          ]
+        },
+        {
+          "from": "1.57.9",
+          "to": "1.57.10",
+          "changes": [
+            "index.js _syncSearchBoxes; js/head.js _leaveSearch. No new text keys. Contract test view-another-list."
+          ]
+        },
+        {
+          "from": "1.57.10",
+          "to": "1.57.11",
+          "changes": [
+            "js/head.js _returnFocus, _watchShut, _waitFocus. No new text keys. Contract test view-head-focus-back; probe view-another-list."
+          ]
+        },
+        {
+          "from": "1.57.11",
+          "to": "1.57.12",
+          "changes": [
+            "The wait for the filter's button ends on a key pressed with the focus nowhere."
+          ]
+        },
+        {
+          "from": "1.57.12",
+          "to": "1.57.13",
+          "changes": [
+            "The controls of the head's windows and of the bulk row have ids of their own, not a number by their place on the page, and two heads on one page share no radio group."
+          ]
+        },
+        {
+          "from": "1.57.13",
+          "to": "1.57.17",
+          "changes": [
+            "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with. (1.57.14 to 1.57.16 are numbers of the next round.)"
           ]
         }
       ]

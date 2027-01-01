@@ -2,8 +2,64 @@
   "$comment": "sf-view-flow, standard simai.smart-component 1.4 (vocabulary 1.1.5): properties as a block in a flow. Design: ui-view docs/design/sf-view-flow.md. The confirm surface (SIMAI Framework helpers/confirm-surface.js) gives the states, the expiry, the answer and expired events and the actions open, answer, confirm and cancel; the field values are sf-view-properties' js/field-value.js over the Framework field renderers.",
   "id": "smart.view-flow",
   "tag": "sf-view-flow",
-  "version": "1.4.2",
+  "version": "1.5.7",
   "x-history": [
+    {
+      "version": "1.5.7",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "The filter sheet, 2026-12-29: a press on a field's words marked every row of a list without saved views.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.6",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-hidden-mistake-holds-nothing",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.5",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "view-properties-mistake-drawn-anew",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "The control of a field is its own when the fields of one block change: a date half typed does not stand under another date's label. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.3",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A block given another block-id while the person is in a field: what that field says as it is taken off the page (Chrome sends its last change then) is not written to the new block. Nothing to change in a page.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.2",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "A stream that gives the same element another block-id.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.1",
+      "kind": "patch",
+      "recorded_on": "2026-12-28",
+      "consumer": "Another block-id is another question: what was typed, the errors, the sentence and the values sent for the block before no longer go to it or show in it; before, the text typed for one was sent as the answer to the next. The block's own Send still on the way does not hold the next one back; a pending the host sets stays. The same block-id again, or the first one, keeps what is typed.",
+      "evidence": "control/evidence/2026-12-28-filter-reset/README.md"
+    },
+    {
+      "version": "1.5.0",
+      "kind": "minor",
+      "recorded_on": "2026-12-24",
+      "consumer": "A host may get fewer answers to refuse: sf-view-flow-answer is not sent while a drawn field refuses what is typed (its control's validity: bounds, step, length, a date sf-input-date 1.19.0 does not take). The block says invalid-text, the field its own words, and the focus goes there, as for a masked text. A host's own value nobody touched, an empty field and a control without validity stop nothing new.",
+      "evidence": "control/evidence/2026-12-24-view-next-round/README.md"
+    },
     {
       "version": "1.4.2",
       "kind": "patch",
@@ -837,6 +893,62 @@
           "to": "1.4.2",
           "changes": [
             "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error."
+          ]
+        },
+        {
+          "from": "1.4.2",
+          "to": "1.5.0",
+          "changes": [
+            "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields."
+          ]
+        },
+        {
+          "from": "1.5.0",
+          "to": "1.5.1",
+          "changes": [
+            "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block."
+          ]
+        },
+        {
+          "from": "1.5.1",
+          "to": "1.5.2",
+          "changes": [
+            "settle() that comes after another block-id, for a Send of the block before, is refused (unknown-answer) and changes nothing while nothing is sent here. index.js _leaveBlock, settle. Limit: settle() names no block, so with a Send of both blocks unanswered the first answer is taken for the present one. Contract test view-flow-another-block."
+          ]
+        },
+        {
+          "from": "1.5.2",
+          "to": "1.5.3",
+          "changes": [
+            "index.js _ofBlockBefore, changeField, reportFieldError, _leaveBlock; js/templates/default.js renderField gives a field drawn for editing the seat of its block (entrySeat). No new text keys. Contract test view-flow-another-block; probe view-another-list."
+          ]
+        },
+        {
+          "from": "1.5.3",
+          "to": "1.5.4",
+          "changes": [
+            "js/templates/default.js renderGroup. No new text keys. Contract test view-flow-another-block."
+          ]
+        },
+        {
+          "from": "1.5.4",
+          "to": "1.5.5",
+          "changes": [
+            "A field of a question drawn anew with a mistake its control reported says it under itself."
+          ]
+        },
+        {
+          "from": "1.5.5",
+          "to": "1.5.6",
+          "changes": [
+            "A wrong entry of a field its condition hides holds no Send."
+          ]
+        },
+        {
+          "from": "1.5.6",
+          "to": "1.5.7",
+          "changes": [
+            "The ticks and choices of a field have ids of their own, not a number by their place on the page."
           ]
         }
       ]

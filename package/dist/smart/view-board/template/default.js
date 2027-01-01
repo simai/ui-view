@@ -129,12 +129,25 @@ function renderBulk(context) {
         </div>`;
 }
 
+// In place of the records (sf-view's emptyContext): the host refused the query,
+// or the load failed, in the words the table and the
+// cards say. Only a failure offers «Повторить».
+function renderBrick(context) {
+    const state = context.empty;
+    const refused = state.kind === "error" && state.refused === true;
+    return html`<div class="sf-view-board__state">
+        <sf-empty-state kind=${state.kind} size=${context.size === "1" ? "1" : "1/2"} heading=${refused && state.message ? state.message : nothing}
+                        text=${(refused ? state.hint : state.message) || nothing}
+                        .actions=${state.kind === "error" && !refused ? null : []}></sf-empty-state>
+    </div>`;
+}
+
 export function renderViewBoardTemplate(context) {
     const lanes = context.lanes;
     return html`
         <div class="sf-view-board" data-size=${context.size} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} ?data-selecting=${context.choosing}>
-            ${context.phone ? html`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
+            ${context.empty ? renderBrick(context) : html`${context.phone ? html`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
                     aria-label=${component(context).word("lanes-label")} active-index=${String(context.phoneIndex)}
                     items=${JSON.stringify(lanes.map((lane) => ({id: lane.value, label: lane.label, count: lane.total})))}></sf-tabs>${context.selectable
                 ? html`<sf-button class="sf-view-board__choose" data-choose size=${context.size} appearance="ghost" scheme="on-surface"
@@ -142,9 +155,9 @@ export function renderViewBoardTemplate(context) {
                         aria-pressed=${context.choosing ? "true" : "false"}></sf-button>` : nothing}</div>` : nothing}
             <div class="sf-view-board__lanes" role="region" aria-label=${context.label}>
                 ${lanes.map((lane, index) => renderLane(context, lane, index))}
-            </div>
+            </div>`}
             <div class="sf-view-board__live" role="status" aria-live="polite">${context.message}</div>
-            ${context.selectable && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : nothing}
+            ${context.selectable && !context.empty && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : nothing}
         </div>`;
 }
 

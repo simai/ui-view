@@ -443,8 +443,10 @@ class SfViewCards extends CardsElement {
     const loading = state === "loading";
     const total = this.total;
     const countKnown = this.getAttribute("count-known") !== "false" && this.hasAttribute("total");
-    const pages = Math.max(1, Math.ceil(records.length / options.perPage));
-    const empty = !records.length && ["empty", "error", "no-access"].includes(state) ? this._empty ?? {
+    const pages = Math.max(1, Math.ceil(records.length / options.perPage)); // A failed load says so in place of the records, as sf-view-table does:
+    // the cards kept the old ones and only a notice, or nothing, told it.
+
+    const empty = state === "error" || !records.length && ["empty", "no-access"].includes(state) ? this._empty ?? {
       kind: state === "error" ? "error" : state === "no-access" ? "no-access" : "no-data"
     } : null;
     if (empty && state === "error") empty.kind = "error";
@@ -780,12 +782,27 @@ class SfViewCards extends CardsElement {
 
   _record(id) {
     return this.records.find(record => String(record.id) === String(id)) ?? null;
+  } // The list becomes another one (sf-view): the open menu was of its records.
+
+
+  _leaveList() {
+    this._listTurns = (this._listTurns ?? 0) + 1;
+    if (this._menuTurn != null) globalThis.document?.querySelector?.("[data-sf-menu-shared]")?.close?.({
+      reason: "api",
+      restoreFocus: false
+    });
+    this.clearSelection();
   }
 
   _menu(options) {
     const menu = globalThis.SF?.menu;
     if (typeof menu?.open !== "function") return Promise.resolve(null);
-    return Promise.resolve(menu.open(options)).catch(() => null);
+    const turn = this._listTurns;
+    this._menuTurn = turn ?? 0;
+    return Promise.resolve(menu.open(options)).catch(() => null).then(answer => {
+      this._menuTurn = null;
+      return turn === this._listTurns ? answer : null;
+    });
   }
   /** The card menu (right click, Shift+F10, «⋯»): open, select, the host's actions on this record. */
 
@@ -1618,7 +1635,7 @@ function renderViewCardsTemplate(context) {
                 </div>
                 ${skeleton ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : renderMore(context)}`}
             <div class="sf-view-cards__live" role="status" aria-live="polite">${context.message}</div>
-            ${context.selectable && context.bulkBar && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${context.selectable && !context.empty && context.bulkBar && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>`;
 }
 __webpack_async_result__();
@@ -1673,7 +1690,7 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 /***/ "e1bd4ec6daa1"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.2","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.4","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
 
 /***/ },
 

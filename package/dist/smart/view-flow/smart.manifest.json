@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.4.2",
+  "version": "1.5.7",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -538,6 +538,62 @@
         "changes": [
           "a field's error is said once, no port change: js/templates/default.js uses sf-view-properties' js/field-error.js after the value (the control takes invalid, error-message and the host mark data-sf-form-invalid; else .sf-property-view-field-error[data-field-message=error] stands in .sf-view-flow__value, linked by aria-describedby). .sf-view-flow__error with role=alert is gone: a page that read it after a refusal reads [data-field-message=error], which covers most controls. settle() puts the errors of fields not on screen in the status line after the host's sentence; focusField() goes to the control the error stands at. Browser probe view-flow-one-error."
         ]
+      },
+      {
+        "from": "1.4.2",
+        "to": "1.5.0",
+        "changes": [
+          "index.js answer, _fieldAsking, _answeredFields, _valueRoot; js/answer.js answeredFields is exported; view-common/field-validity.js FieldAsking. Contract test and probe save-asks-fields."
+        ]
+      },
+      {
+        "from": "1.5.0",
+        "to": "1.5.1",
+        "changes": [
+          "index.js _leaveBlock, js/templates/default.js. No new text keys. Contract test view-flow-another-block."
+        ]
+      },
+      {
+        "from": "1.5.1",
+        "to": "1.5.2",
+        "changes": [
+          "settle() that comes after another block-id, for a Send of the block before, is refused (unknown-answer) and changes nothing while nothing is sent here. index.js _leaveBlock, settle. Limit: settle() names no block, so with a Send of both blocks unanswered the first answer is taken for the present one. Contract test view-flow-another-block."
+        ]
+      },
+      {
+        "from": "1.5.2",
+        "to": "1.5.3",
+        "changes": [
+          "index.js _ofBlockBefore, changeField, reportFieldError, _leaveBlock; js/templates/default.js renderField gives a field drawn for editing the seat of its block (entrySeat). No new text keys. Contract test view-flow-another-block; probe view-another-list."
+        ]
+      },
+      {
+        "from": "1.5.3",
+        "to": "1.5.4",
+        "changes": [
+          "js/templates/default.js renderGroup. No new text keys. Contract test view-flow-another-block."
+        ]
+      },
+      {
+        "from": "1.5.4",
+        "to": "1.5.5",
+        "changes": [
+          "A field of a question drawn anew with a mistake its control reported says it under itself."
+        ]
+      },
+      {
+        "from": "1.5.5",
+        "to": "1.5.6",
+        "changes": [
+          "A wrong entry of a field its condition hides holds no Send."
+        ]
+      },
+      {
+        "from": "1.5.6",
+        "to": "1.5.7",
+        "changes": [
+          "The ticks and choices of a field have ids of their own, not a number by their place on the page."
+        ]
       }
     ]
   },
@@ -547,15 +603,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "6272c799a9af861c30b7ff4e762790758b38259447b71c48ee617454c406246b"
+        "sha256": "7b08cc3cd820ff234959084749b7b1878b3ec44ffc930281cb031893fd31df36"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
-        "sha256": "7ade765807ce11ef2ebeb813f8d91e6e742a8cf94ea147e01738e928d6a348fc"
+        "sha256": "cef0fdab5994dc4c00ae4f3a7f27975b4966a15d2a6902a86d6b9fe47bf87d14"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "8ac3023ad8c560f58b9ce31235e842ac9fdb8a865a4e6f9e112ddfc820890644"
+        "sha256": "e90c1edfe5839b230250fe7518db0bc60624a14f4f024bc7b646604bc6a8ef9a"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",
@@ -563,7 +619,7 @@
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
-        "sha256": "ce2fe34deddb8dcd2a0a770295ac6641acec633f373ed1e007d0e8c4b3cdbd3e"
+        "sha256": "10a22ee54d146b5c0d2656da577167f9d790391a9113a9b19d1d8ec289781491"
       },
       {
         "path": "src/smart/view-properties/js/conditions.js",
@@ -579,7 +635,7 @@
       },
       {
         "path": "src/smart/view-flow/docs.md",
-        "sha256": "ee5b5926f9a35b50437c6ae5dd8ca6b0dd2bd7efdfcd4ae0eeab1714e1d53ec8"
+        "sha256": "f4ecf97e37d72b17508353aad9574fa414096b1818b6c76cc17dc621bd3077f1"
       }
     ],
     "generated_runtime": []

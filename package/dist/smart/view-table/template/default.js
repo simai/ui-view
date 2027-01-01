@@ -44,6 +44,11 @@ function renderListToolbar(context) {
     // controls (C301 (1): settings of the view over the list, not by «Создать»).
     const gear = context.settings !== false && context.settingsMenu !== false;
     const sortable = context.component.getColumns().some((column) => column?.sortable && !column.system);
+    // The host's actions of the view, as in the wide toolbar: after «Создать»,
+    // its neighbour, and no button without actions (Larena, 2026-12-26: a list
+    // on a phone had none).
+    const creatable = context.actions && context.creatable;
+    const viewActions = context.settings && state.toolbarActions?.length > 0;
     return html`
         <div class="sf-table-toolbar sf-table-toolbar--list flex flex-col gap-1/3 flex-none"
              data-sf-filter-tags="${active.length ? '1' : '0'}">
@@ -64,8 +69,9 @@ function renderListToolbar(context) {
                         @keyup=${(e) => context.component.handleSearchKeyUp(e)}
                 ></sf-input>
                 <!-- C144: filter and sort are one group of neighbours (H5,
-                     --sf-space-1/3); the field before them and «Создать»
-                     after them stand a group apart (H6, --sf-space-1). -->
+                     --sf-space-1/3); the field before them and «Создать» with
+                     the view's actions after them stand a group apart (H6,
+                     --sf-space-1). -->
                 ${context.component.offersFilter(active.length) || sortable || gear ? html`<div class="sf-table-list-view-buttons flex items-cross-center gap-1/3">
                 ${context.component.offersFilter(active.length) ? html`<span class="sf-table-list-filter">
                     <!-- The count of active conditions is the icon's own badge
@@ -104,7 +110,8 @@ function renderListToolbar(context) {
                             @click=${(e) => context.component.toggleTableSettings(e)}
                     ></sf-button-icon>` : nothing}
                 </div>` : nothing}
-                ${context.actions && context.creatable ? html`
+                ${creatable || viewActions ? html`<div class="sf-table-list-end-buttons flex items-cross-center gap-1/3">
+                ${creatable ? html`
                     <sf-button-icon
                             size=${context.controlSize ?? nothing}
                             appearance="default"
@@ -115,6 +122,17 @@ function renderListToolbar(context) {
                                 ? context.component.openContextMenu(e, {type: 'bottom', menu: 'create-all'})
                                 : context.component._createFirst())}
                     ></sf-button-icon>` : nothing}
+                ${viewActions ? html`
+                    <sf-button-icon
+                            size=${context.controlSize ?? nothing}
+                            appearance="outline"
+                            scheme="on-surface"
+                            icon="more_horiz"
+                            aria-label=${context.component.text('contextViewActionsLabel')}
+                            aria-haspopup="menu"
+                            @click=${(e) => context.component.openContextMenu(e, {menu: 'toolbar-actions'})}
+                    ></sf-button-icon>` : nothing}
+                </div>` : nothing}
             </div>
             ${active.length ? html`
                 <!-- Chips are neighbours 4 apart (C105 H5, --sf-space-1/4); the
@@ -545,8 +563,10 @@ const skeletonBar = (row, column) => html`<div class="sf-skeleton sf-skeleton--a
 export function columnStyle(component, column) {
     // A width the host declared gives back what it holds above the column's
     // content before the box scrolls (fittedWidth); the person's own width
-    // (colWidth) stays as set.
-    const width = (column.colWidth == null ? component?.fittedWidth?.(column) : '')
+    // (colWidth) stays as set. Where every column has one, the one that takes
+    // the spare room is drawn without: the table's least width counts it in,
+    // so it is never narrower (keptRoomColumnKey).
+    const width = column.colWidth != null && column.key === component?.spareRoomColumnKey?.() ? '' : (column.colWidth == null ? component?.fittedWidth?.(column) : '')
             || toColumnSize(column.colWidth ?? column.width ?? column.size)
             || (column.key === 'actions' ? (component?.actionsColumnWidth || 'var(--sf-table--actions-column-width, var(--sf-f0))') : '')
             || component?.contentWidth?.(column)
@@ -619,7 +639,8 @@ function renderColgroup(context) {
 // rest (owner, 2026-10-13). Wrapped, three tags made a row three lines tall in
 // a list of one-line rows. The folded values stay in the text, visually hidden,
 // so a screen reader still reads them all; the table's afterRender does the
-// folding (fitCellValues), because only the laid-out row knows what fits.
+// folding (fitCellValues), because only the laid-out row knows what fits. In
+// the phone list they wrap instead (default.css, .sf-table-list-value).
 function renderCellValues(items, owner) {
     return html`
         <div class="sf-table-cell-values flex items-cross-center gap-1/3">
@@ -773,7 +794,7 @@ function rowStrings(kinds) {
         // The actions cell's buttons are bound on the cell (actionsCell).
         pieces.push(...(kind === 'actions' ? [' ', ROW_HOLE, '>'] : ['>']));
         if (kind === 'box') {
-            pieces.push('<label class=', ROW_HOLE, '><span class="sf-checkbox-box transition flex"><input type="checkbox" data-sf-row-box value=', ROW_HOLE,
+            pieces.push('<label id=', ROW_HOLE, ' class=', ROW_HOLE, '><span class="sf-checkbox-box transition flex"><input type="checkbox" data-sf-row-box value=', ROW_HOLE,
                 ' .checked=', ROW_HOLE, ' aria-label=', ROW_HOLE, ' @change=', ROW_HOLE,
                 // The tick: checkbox class markup draws the glyph of the
                 // .sf-icon inside the box (sf-checkbox's own template does the
@@ -926,7 +947,8 @@ export function renderTableTemplate(context) {
         const record = !context.quickActionIds?.length;
         return html`${renderListHead(select)}
             <ul class="sf-table-list" role="list" id=${`${context.rowAreaId}-list`} aria-label=${context.ariaLabel || nothing}
-                aria-busy=${dataState === 'loading' ? 'true' : nothing}>
+                aria-busy=${dataState === 'loading' ? 'true' : nothing}
+                ?inert=${dataState === 'loading' && context.rowsLeft === true}>
                 ${rows.map((row, rowIndex) => row.__tree?.more
                     ? keyed(`item:${row.id}`, html`
                         <li class="sf-table-list-more" style=${`--sf-table-tree--level: ${row.__tree.level}`}>
@@ -950,7 +972,7 @@ export function renderTableTemplate(context) {
                             ${select ? html`<span class="sf-table-list-select">${renderCellValue(row, select)}</span>` : nothing}
                             ${record && menu ? renderListMenu(row) : nothing}
                             <div class="sf-table-list-main">
-                                <div class="sf-table-list-title">${title
+                                <div class="sf-table-list-title" data-key=${title?.key ?? nothing}>${title
                                     ? (row.__tree || row.path ? renderTreeCell(context, row, listTitle(row)) : listTitle(row))
                                     : nothing}</div>
                                 ${fields.some((column) => filled(row[column.key])) ? html`
@@ -958,7 +980,7 @@ export function renderTableTemplate(context) {
                                         ${fields.filter((column) => filled(row[column.key])).map((column) => html`
                                             <span class="sf-table-list-field">
                                                 <span class="sf-table-list-label">${column.label ?? column.key}</span>
-                                                <span class="sf-table-list-value">${renderCellValue(row, column)}</span>
+                                                <span class="sf-table-list-value" data-key=${column.key}>${renderCellValue(row, column)}</span>
                                             </span>`)}
                                     </div>` : nothing}
                             </div>
@@ -1034,6 +1056,7 @@ export function renderTableTemplate(context) {
         return html`${renderListHead(select)}
             <ul class="sf-table-list sf-table-list--resource" role="list" id=${`${context.rowAreaId}-list`} aria-label=${context.ariaLabel || nothing}
                 aria-busy=${dataState === 'loading' ? 'true' : nothing}
+                ?inert=${dataState === 'loading' && context.rowsLeft === true}
                 style=${`--sf-table-resource--actions: ${Math.max(1, (context.quickActionIds?.length ?? 0) + (menu ? 1 : 0))}`}>
                 ${rows.map((row, rowIndex) => {
                     if (row.__tree?.more) return keyed(`item:${row.id}`, html`
@@ -1285,7 +1308,7 @@ export function renderTableTemplate(context) {
                     values.push('sf-table-cell-text', nothing, mark.text);
                 } else if (mark?.kind === 'box') {
                     kinds.push('box');
-                    values.push(`sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
+                    values.push(mark.id ?? nothing, `sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
                 } else if (mark?.kind === 'menu') {
                     kinds.push('menu');
                     // R39 (VL-121): the fast row's «≡» in the plain look, as the component cell.
@@ -1308,7 +1331,7 @@ export function renderTableTemplate(context) {
             });
             return html(rowStrings(kinds), ...values);
         };
-        return html`<tbody data-busy=${busy ? '' : nothing} data-sf-window=${slice ? `${slice.first}-${slice.last}` : nothing}>${slice ? spacer(slice.before, 'before') : nothing}${slice && slice.first % 2 === 0 ? spacer(0, 'parity') : nothing}${repeat(shown, (row, at) => (row.__tree?.more ? `more:${row.id}` : `row:${component.rowsGeneration?.() ?? 0}:${row.id ?? row.value ?? (at + offset)}`), (row, at) => (row.__tree?.more ? renderMoreRow(context, columns, row) : renderRow(row, at)))}${slice ? spacer(slice.after, 'after') : nothing}</tbody>`;
+        return html`<tbody data-busy=${busy ? '' : nothing} ?inert=${busy && context.rowsLeft === true} data-sf-window=${slice ? `${slice.first}-${slice.last}` : nothing}>${slice ? spacer(slice.before, 'before') : nothing}${slice && slice.first % 2 === 0 ? spacer(0, 'parity') : nothing}${repeat(shown, (row, at) => (row.__tree?.more ? `more:${row.id}` : `row:${component.rowsGeneration?.() ?? 0}:${row.id ?? row.value ?? (at + offset)}`), (row, at) => (row.__tree?.more ? renderMoreRow(context, columns, row) : renderRow(row, at)))}${slice ? spacer(slice.after, 'after') : nothing}</tbody>`;
     }
 
     // The first cell of a tree row: indented by its level, with the button that
@@ -1433,6 +1456,7 @@ export function renderTableTemplate(context) {
         // it is disabled while the host answers.
         if (context.component?.cellEditable?.(row, column)) {
             return html`<sf-checkbox size=${context.size === '1/2' ? '1/2' : '1'} data-cell-edit=${column.key}
+                id=${context.component.boxId('edit', row.id, column.key)}
                 ?checked=${value === true} ?disabled=${context.component.cellPending(row, column)}
                 aria-label=${column.label ?? column.key}
                 @change=${(event) => context.component.setCellValue(row, column, Boolean(event.target?.checked ?? event.detail?.checked))}></sf-checkbox>`;

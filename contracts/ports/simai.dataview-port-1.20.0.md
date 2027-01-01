@@ -1,7 +1,7 @@
-# simai.dataview-port 1.20.0: DRAFT, an action under the filter carries the search
+# simai.dataview-port 1.20.0: an action under the filter carries the search
 
-Status: **draft**. Not registered, not in a pair, nothing declares it yet. The edition
-itself (port.json, kit, change-journal record) is SIMAI Framework's, in simai/ui-source
+Status: **accepted by sf-view 1.57.0 (view 1.30.0) ahead of the pair** that carries the
+edition; no released pair has it yet. The edition itself (port.json, kit, change-journal record) is SIMAI Framework's, in simai/ui-source
 `src/core/contracts/ports/simai.dataview-port/1.20.0/`; it is not written. This file says
 what it has to add and what the set does with it.
 

@@ -156,6 +156,10 @@ SF.RuleLoader.registerPackage("view", {
         },
         {
           "lazy": true,
+          "name": "cl-empty-state"
+        },
+        {
+          "lazy": true,
           "name": "cl-menu-context"
         },
         {
@@ -233,6 +237,10 @@ SF.RuleLoader.registerPackage("view", {
         {
           "lazy": true,
           "name": "cl-toast"
+        },
+        {
+          "lazy": true,
+          "name": "cl-empty-state"
         },
         {
           "lazy": true,
@@ -782,6 +790,10 @@ SF.RuleLoader.registerPackage("view", {
         {
           "lazy": true,
           "name": "cl-menu-context"
+        },
+        {
+          "lazy": true,
+          "name": "cl-drawer"
         },
         {
           "lazy": true,

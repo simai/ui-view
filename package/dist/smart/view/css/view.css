@@ -152,7 +152,7 @@
      padding between them and around them, so two controls less one
      padding); the create kinds' arrow is a square joined to the create
      button; the toolbar actions' «more» a square. The compact list's
-     toolbar has none of the three. */
+     toolbar has the last alone (sf-view 1.54.4). */
   .sf-data-view-skeleton .sf-skeleton-text[data-control=switch] {
     width: var(--sf-data-view-skeleton--switch);
     inline-size: var(--sf-data-view-skeleton--switch);
@@ -224,7 +224,7 @@
     overflow: hidden;
     font-size: 0;
   }
-  .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control=split], [data-control=switch], [data-control=actions]),
+  .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control=split], [data-control=switch]),
   .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar [data-control=segment] {
     display: none;
   }
@@ -244,6 +244,18 @@
     display: block;
     width: var(--sf-data-view-skeleton--control);
     inline-size: var(--sf-data-view-skeleton--control);
+    -webkit-margin-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+            margin-inline-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+  }
+  /* The view's actions stand 1/3 after the create button, its neighbour, and a group
+     of their own without it (sf-view-table 1.46.3). */
+  .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control=create], [data-part=create]) + [data-control=actions]:where(:dir(ltr)){
+    margin-left: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+  }
+  .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control=create], [data-part=create]) + [data-control=actions]:where(:dir(rtl)){
+    margin-right: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+  }
+  .sf-data-view-skeleton[data-layout=list]:not([data-layout-switch]) .sf-data-view-skeleton-toolbar :is([data-control=create], [data-part=create]) + [data-control=actions] {
     -webkit-margin-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
             margin-inline-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
   }
@@ -665,7 +677,7 @@
       overflow: hidden;
       font-size: 0;
     }
-    .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar :is([data-control=split], [data-control=switch], [data-control=actions]),
+    .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar :is([data-control=split], [data-control=switch]),
     .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar [data-control=segment] {
       display: none;
     }
@@ -679,6 +691,16 @@
       display: block;
       width: var(--sf-data-view-skeleton--control);
       inline-size: var(--sf-data-view-skeleton--control);
+      -webkit-margin-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+              margin-inline-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+    }
+    .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar :is([data-control=create], [data-part=create]) + [data-control=actions]:where(:dir(ltr)){
+      margin-left: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+    }
+    .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar :is([data-control=create], [data-part=create]) + [data-control=actions]:where(:dir(rtl)){
+      margin-right: calc(var(--sf-space-1\/3) - var(--sf-space-1));
+    }
+    .sf-data-view-skeleton:is([data-layout=auto], [data-layout=list]) .sf-data-view-skeleton-toolbar :is([data-control=create], [data-part=create]) + [data-control=actions] {
       -webkit-margin-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
               margin-inline-start: calc(var(--sf-space-1\/3) - var(--sf-space-1));
     }

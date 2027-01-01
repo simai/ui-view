@@ -1,5 +1,6 @@
 import {html, nothing} from "lit";
 import "./default.css";
+import {keyed} from "../../../view-common/lit-directives.js";
 import {renderFieldValue} from "../../../view-properties/js/field-value.js";
 import {fieldError} from "../../../view-properties/js/field-error.js";
 import {allFields, conditionedField, fieldDisabled, shownFields, valuesOnScreen} from "../answer.js";
@@ -30,9 +31,10 @@ function renderField(context, field) {
     const values = context.values;
     const editing = context.editing;
     const disabled = editing && fieldDisabled(field, values);
-    const shown = editing ? conditionedField(field, values) : {...field, value: context.component.shownValue(field)};
-    // A message the control draws under itself (a mask not filled) is not drawn twice.
-    const error = context.controlErrors.has(key) ? null : context.errors.get(key);
+    const shown = editing ? {...conditionedField(field, values), entrySeat: context.entriesKey} : {...field, value: context.component.shownValue(field)};
+    // A message the control draws under itself (a mask not filled) is drawn here only
+    // where the field is drawn anew (js/field-error.js of the card).
+    const error = context.errors.get(key);
     const width = field.width === "full" ? "full" : "half";
     return html`
         <div class="sf-view-flow__field sf-view-flow__field--${width} flex flex-col gap-1/4 min-w-0"
@@ -47,19 +49,21 @@ function renderField(context, field) {
                     ? html`<sf-help-mark class="sf-view-flow__hint" label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>`
                     : nothing}
             </div>
-            <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${renderFieldValue(context, shown, editing, {disabled})}${fieldError(error, {missing: error === context.requiredErrorText, size: context.size})}</div>
+            <div class="sf-view-flow__value min-w-0 flex items-cross-center gap-1 flex-wrap">${renderFieldValue(context, shown, editing, {disabled})}${fieldError(error, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}</div>
         </div>`;
 }
 
+// A control is its field's own: by place, a date half typed stood under the label of
+// another. A field not shown keeps its place, so one shown above moves no other.
 function renderGroup(context, group, index) {
-    const fields = shownFields(group.fields, context.values);
-    if (!fields.length) return nothing;
+    const fields = new Set(shownFields(group.fields, context.values));
+    if (!fields.size) return nothing;
     const component = context.component;
     const collapsed = component.groupCollapsed(group);
     const bodyId = `${context.headingId.replace(/--heading$/u, "")}--group-${index + 1}`;
     const body = html`
         <div class="sf-view-flow__fields" id=${bodyId} ?hidden=${collapsed}>
-            ${fields.map((field) => renderField(context, field))}
+            ${group.fields.map((field) => (fields.has(field) ? keyed(String(field.key), renderField(context, field)) : nothing))}
         </div>`;
     if (!group.label) return html`<div class="sf-view-flow__group" data-group=${group.key}>${body}</div>`;
     return html`
@@ -133,7 +137,7 @@ export function renderViewFlowTemplate(context) {
                 : nothing}
             ${context.fieldsShown
                 ? html`<div class="sf-view-flow__groups" ?inert=${context.fieldsLocked}>
-                        ${context.groups.map((group, index) => renderGroup(scoped, group, index))}
+                        ${keyed(context.entriesKey, context.groups.map((group, index) => renderGroup(scoped, group, index)))}
                     </div>`
                 : nothing}
             ${renderFoot(context)}
