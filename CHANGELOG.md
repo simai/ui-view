@@ -169,6 +169,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   Records without a value are the condition `empty` (of a password, `filter.presence: true`). An option with no `value` at
   all is as it was, and so is a saved filter that holds `null`. «Не задано» of a yes-or-no field stays: it goes to the host
   as `{operator: "in", values: [null]}`. A condition of `null` no longer ticks an option of the text "null".
+- `sf-view-properties` (number with the round): a required field of a record that the host sent without the key `value` no
+  longer holds the save of the other fields: whether it is empty is not known, and nothing is sent of it. An empty value is
+  `null`, `""` or `[]`, and is asked for as before; so is a new field of a create. It looks as it did.
 - `sf-view` (number with the round): a list whose first answer is printed in the page opens in the kind kept for its default
   view («Канбан», «Карточки») when its port answers. It stayed a table. A kind the page names itself, by `layout` or in the
   printed query (`query.view.type`), is still the one it opens in; the kind in the answer's `echo` alone is not such a choice.

@@ -3005,6 +3005,8 @@ class SfPropertyView extends PropertyViewElement {
         return fields.every((field) => {
             const type = String(field.propertyType || field.type || "");
             if (field.when || drawsSetField(field) || FORMLESS_TYPES.has(type)) return false;
+            // sf-form would hold the save for a value the host did not send (_missingRequired).
+            if (field.required && field.value === undefined && this.mode !== "create") return false;
             // A choice sf-form would draw as its own group of radios or
             // checks is edited in the card's own form, which draws it as the
             // whole editor does (FK-11: up to three short options a row, more
@@ -5314,7 +5316,8 @@ class SfPropertyView extends PropertyViewElement {
             if (!field.required || field.readonly === true || this.fieldDisabled(field)) continue;
             const key = String(field.key ?? "");
             const value = values.get(key);
-            const empty = value === undefined || value === null || value === ""
+            // A field of a record the host sent no value of is not known to be empty.
+            const empty = (value === undefined && (this._pressedAs || this.mode) === "create") || value === null || value === ""
                 || (Array.isArray(value) && value.length === 0);
             if (empty && !this._filesComing.includes(key)) missing.set(key, this.requiredErrorText);
         }

@@ -346,7 +346,11 @@ entries that are not values yet, raises nothing: each field says what is wrong
 («Заполните поле» for an empty required one), and with two or more a summary
 (role `alert`) above the fields lists them in field order, each a link to its
 field; the focus goes to the summary, or to the one field when only one is
-wrong. A field's error is said once (since 1.40.2): by its control, or, where
+wrong. Empty is `null`, `""` or `[]`. A required field the host sent without the key
+`value` is not known to be empty: untouched, it does not hold the save and is not
+sent; typed in and emptied, it is asked for like any other. In a create a field
+without `value` is a new one and has to be filled in.
+A field's error is said once (since 1.40.2): by its control, or, where
 no control says errors (a checklist, rows), by the card's line in the same
 place and look. A refusal no field can say stands in words beside Save: the
 save as a whole, and, since 1.40.4, a field the card does not draw (before, it
