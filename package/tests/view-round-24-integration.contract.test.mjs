@@ -17,7 +17,7 @@ test('R19-save-kind: a stored layout yields only to a kind that was chosen, not 
   assert.equal((opening.match(/this\._kindChosen/gu) ?? []).length, 2);
   assert.match(opening, /this\._storedSwitch = true;\n\s+try \{\n\s+this\._byItself\(\(\) => this\.switchLayout\(layout\)\);/u);
   assert.match(view, /switchLayout\(kind, \{refresh = true\} = \{\}\) \{[\s\S]{0,400}?if \(!this\._storedSwitch\) this\._kindChosen = true;/u);
-  assert.match(view, /_seedPrintedQuery\([\s\S]*?if \(this\.query\.view\?\.type\) this\._kindChosen = true;/u);
+  assert.match(view, /_seedPrintedQuery\([\s\S]*?if \(printed\.view\?\.type\) this\._kindChosen = true;/u);
   assert.match(view, /changeQuery\(patch, reason = "query-change"\) \{[\s\S]*?patch\.view\.type\) this\._kindChosen = true;/u);
 });
 

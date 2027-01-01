@@ -2600,7 +2600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "ca1d4c3c65cdbbef442861f8640055efbb7a9fe84bc0aaa6c886bc332a053f1e"
+        "sha256": "356ff30f8f0a440da6cace0e3f8d4417c202a8b5a46fcef6b3bee2a8e784bb29"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2608,7 +2608,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "42d120e390e83107be39bade0abf66a98b7a8c0dd2595152bbcda11954f3e7b3"
+        "sha256": "38e94d68e21883f1f2d385388164fe1ffd1fec69039e3e347cd2ccae781b8376"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",

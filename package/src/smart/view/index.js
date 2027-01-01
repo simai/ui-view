@@ -2391,8 +2391,9 @@ class SfDataView extends DataViewElement {
         // started with the printed query is then taken only when it matches
         // (the adapter compares), otherwise the view's own query is asked.
         this.query = {...this.query, ...copy(printed), ...copy(this._keptState ?? {}), ...copy(this._historyQuery ?? {})};
-        // A kind the page printed (its address) or the person kept is chosen.
-        if (this.query.view?.type) this._kindChosen = true;
+        // A kind the page printed in its query (its address) is chosen; the one
+        // in the answer's echo only says what was drawn.
+        if (printed.view?.type) this._kindChosen = true;
         if (Number.isInteger(this.query.per_page) && this.query.per_page > 0) this._pageSizeDeclared = true;
         return true;
     }
@@ -4633,7 +4634,8 @@ class SfDataView extends DataViewElement {
                     this._viewsArrived = true;
                 }
                 if (data.preferences && typeof data.preferences === "object") this._acceptPersonal(data.preferences);
-                this._openLastView();
+                // Else the default view opens in the kind kept for it.
+                if (!this._openLastView()) this._openStoredLayout();
                 const refused = this._dropRefused(data.echo);
                 if (refused) {
                     this._writeHistory();
@@ -6576,8 +6578,10 @@ class SfDataView extends DataViewElement {
     // kind into it (V5) and the host's echo repeats it, so a choice is the
     // flag _kindChosen, set only by a switch, the page's printed query and
     // a query patch naming a kind (round 24 integration, R19-save-kind).
+    // Under a list head it waits for the port: before it the head knows no
+    // kinds but the table, and a printed answer's view was given up for good.
     _openStoredLayout() {
-        if (this._storedLayoutDone) return;
+        if (this._storedLayoutDone || this._head && !this.hostPort) return;
         this._storedLayoutDone = true;
         if (this._pageLayout != null && this._pageLayout !== "") return;
         if (this._kindChosen) return;
@@ -6588,8 +6592,9 @@ class SfDataView extends DataViewElement {
         const layout = view?.settings?.layout ?? view?.layout;
         if (typeof layout !== "string" || !layout || layout === this.layoutKind) return;
         // After the rest of this answer is read and the host's description
-        // (the layouts the view may open in) is in.
-        const opening = Promise.resolve().then(() => this._head?.described).catch(() => {}).then(() => {
+        // (the layouts the view may open in) is in, asked for here when nothing
+        // drew the head since the port came.
+        const opening = Promise.resolve().then(() => this._head?.describe(this.hostPort)).catch(() => {}).then(() => {
             if (!this.isConnected || this._kindChosen || layout === this.layoutKind) return;
             const kinds = this._head?.kinds;
             if (Array.isArray(kinds) && kinds.length && !kinds.includes(layout)) return;

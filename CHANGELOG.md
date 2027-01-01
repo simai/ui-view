@@ -169,6 +169,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   Records without a value are the condition `empty` (of a password, `filter.presence: true`). An option with no `value` at
   all is as it was, and so is a saved filter that holds `null`. «Не задано» of a yes-or-no field stays: it goes to the host
   as `{operator: "in", values: [null]}`. A condition of `null` no longer ticks an option of the text "null".
+- `sf-view` (number with the round): a list whose first answer is printed in the page opens in the kind kept for its default
+  view («Канбан», «Карточки») when its port answers. It stayed a table. A kind the page names itself, by `layout` or in the
+  printed query (`query.view.type`), is still the one it opens in; the kind in the answer's `echo` alone is not such a choice.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
