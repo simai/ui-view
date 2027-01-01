@@ -16,7 +16,12 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## Unreleased, the round after 1.30.1
+## 1.31.0 — not released yet
+
+Over view 1.30.1 (`release/view-1.30.1`, tag view-e75569bc3251): `sf-view` 1.57.22, `sf-view-table`
+1.46.32, `sf-view-properties` 1.47.45, `sf-view-flow` 1.5.8, `sf-view-board` 1.6.5, `sf-view-cards`
+1.7.5, `sf-view-calendar` 1.4.4. A line that says all components means these numbers. The numbers
+in between were steps of this round and were not released on their own.
 
 - `sf-view` 1.57.18: `clearSelection()` is described as a public method and takes the whole choice off with one call:
   the marks of the table, the cards, the board and the calendar on every page, of the kinds not on screen too, and
@@ -30,32 +35,32 @@ up). Each component.json says the same under `x-decisions`
 - `sf-view` 1.57.21: back on a table the page wrote itself, with the same rows, what is marked or unmarked from then on
   counts. The table showed three marks, the bar said two and the action went to two. Back on a board or a calendar, a
   list read again no longer brings back the marks of before in place of the person's.
-- `sf-view`, `sf-view-table` (numbers with the round): the table's window «Сохранить» under the name of a view there sends
+- `sf-view` 1.57.22, `sf-view-table` 1.46.32: the table's window «Сохранить» under the name of a view there sends
   that view's `revision`, so a view another person changed meanwhile is a conflict and not written over. The window waits
   for the answer: saved, it closes; not saved, it stays with the name and the ticks, and the next press goes over the
   revision the host holds now. A second press while it waits sends nothing. After a conflict over any view the list reads
   its saved views again. A new name, a host without revisions and a table without `sf-view` are as they were.
-- `sf-view` (number with the round): that window sends back what the host keeps in the view's `settings` beside
+- `sf-view` 1.57.22: that window sends back what the host keeps in the view's `settings` beside
   `filter_fields`; it was lost. Two saves in a row where the host lists the views with its first answer alone are both
   taken: the second went over the revision before the first.
-- `sf-view` (number with the round): refused in that window over another person's change, the message names the view, the
+- `sf-view` 1.57.22: refused in that window over another person's change, the message names the view, the
   button and the way out: «Вид «Мои» изменил другой человек. Нажмите «Применить» ещё раз, чтобы заменить его своим, или
   введите другое имя.» Where the answer does not show another revision, or gives another reason, the words are as before.
-- `sf-view` (number with the round): the table's «Сохранить» goes over the revision the view was opened at. A list read
+- `sf-view` 1.57.22: the table's «Сохранить» goes over the revision the view was opened at. A list read
   since brought another person's, and their change was written over. One's own save moves the revision on; after a
   conflict the next press goes over what the person was told of, as in the list's head.
-- `sf-view`, `sf-view-table` (numbers with the round): «Сохранить для всех» in the table's window writes the view for
+- `sf-view` 1.57.22, `sf-view-table` 1.46.32: «Сохранить для всех» in the table's window writes the view for
   everyone (`view.save_shared`); it was sent as the person's own. It is offered as in the list's head: with
   `shared_settings` or `share_views` in the host's `describe().permissions` and the capability `shared-saved-views`.
   A list without a head asks such a host for `describe()` once. The tick is not set on opening. A table without
   `sf-view` keeps it as it was.
-- `sf-view-table` (number with the round): in `sf-view` the table's window «Сохранить» without «Сохранить для всех», under
+- `sf-view-table` 1.46.32: in `sf-view` the table's window «Сохранить» without «Сохранить для всех», under
   the name of a view for everyone or of a system one, makes a view of the person's own beside it (`view.save`, a new key,
   no `revision`). It was written under the key of the other: a host might take everyone's view for the person's. One's
   own view of that name, where the person typed it, is the one written.
-- `sf-view-table` (number with the round): in `sf-view` that window has no «Сделать по умолчанию»: `simai.dataview-port`
+- `sf-view-table` 1.46.32: in `sf-view` that window has no «Сделать по умолчанию»: `simai.dataview-port`
   has no action for the view a list opens with, and the tick did nothing. A table without `sf-view` keeps it.
-- `sf-view` (number with the round): the list head's «Сохранить» on a view for everyone the person may not change, or on a
+- `sf-view` 1.57.22: the list head's «Сохранить» on a view for everyone the person may not change, or on a
   system one, makes a view of the person's own beside it (`view.save`, a new key, no `revision`), never over another of theirs: the name
   taken, it goes with the first number free («Мои сделки 2»). The names are compared without the letter case and the
   spaces around them. Where the person has this very view already, it is opened and nothing is written; one that keeps a
@@ -63,55 +68,55 @@ up). Each component.json says the same under `x-decisions`
   sent under the key of the open view: a host might take everyone's for the person's, and everyone lost it; a system
   one was always refused. Pressed
   again while the first is on its way it sends nothing.
-- `sf-view` (number with the round): in a list without a head the table's «Сохранить» on a system view, or on one for
+- `sf-view` 1.57.22: in a list without a head the table's «Сохранить» on a system view, or on one for
   everyone the person may not change, does the same. On a system view nothing was sent and nothing said.
-- `sf-view-table` (number with the round): in `sf-view` «Сохранить для всех» under the name of one's own view makes a view
+- `sf-view-table` 1.46.32: in `sf-view` «Сохранить для всех» under the name of one's own view makes a view
   for everyone beside it (a new key); one's own stays. It was given to everyone in place of one's own. Where everyone has
   a view of that name too, and it is not the one on screen, the new one goes with a number. The names in that window are
   compared as above.
-- `sf-view-table` (number with the round): in `sf-view` that window opens over a view for everyone, or a system one, with
+- `sf-view-table` 1.46.32: in `sf-view` that window opens over a view for everyone, or a system one, with
   its name in it. Left as it is and saved without «Сохранить для всех», it goes with the first number free too, and is
   opened where the person has this very view already; it was written over their own view of that name. A name the person
   typed, be it the same one again, is still the name of the view to write.
-- `sf-view` (number with the round): once the host has saved such a view, or one the table's window «Сохранить» made under
+- `sf-view` 1.57.22: once the host has saved such a view, or one the table's window «Сохранить» made under
   a name other than the open view's, the list goes over to it, and the next visit opens it. The rows, the scroll and the
   marks stay. In place of the read of the list after the write there is one of the views alone (`query.change`,
   `refresh`), where the answer does not list them, and one `view.open`. The key is the one the answer names (`key`), else the
   one sent, where the host lists it. Not saved, not listed or not opened by the host, or another view opened meanwhile: the
   list stays on its view, with the change still to save.
-- `sf-view` (number with the round): the columns of such a view are written as the table shows them, with the widths, the
+- `sf-view` 1.57.22: the columns of such a view are written as the table shows them, with the widths, the
   order and the hidden ones; a host that did not list them back was sent them without. Changed while the save is on its
   way, they wait (`settings.save_personal`) and go into the new view by one write, over its own; not saved, they go into
   the view that stays open. An edge under the pointer does not move. In a list without a head the fields and the
   conditions of the filter stay on screen; what is changed of them after the press is still to save.
-- `sf-view-table` (number with the round): in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
+- `sf-view-table` 1.46.32: in `sf-view` the menu «⋯» of a view in the filter's window has no «Сделать по
   умолчанию», for the same reason as the window «Сохранить». A table without `sf-view` keeps it.
-- `sf-view-table` (number with the round): Escape in the list takes the marks off, as on the board and the cards: from a
+- `sf-view-table` 1.46.32: Escape in the list takes the marks off, as on the board and the cards: from a
   box, a link or a button of a row the first press goes to the row, the second takes off the marks of every page, «Для
   всех (N)» too, as the cross of the bar does. What lies over the list closes first: a menu, a window, a tooltip, a cell
   being edited; a field keeps its Escape. With nothing marked the press is left to the window the list stands in. With the
   bar in the list head it did nothing in the rows; with the bar at the bottom one press from a box took the marks off.
-- `sf-view-properties`, `sf-view-flow`, `sf-view-table` (numbers with the round), a date, a date with a time and a time:
+- `sf-view-properties` 1.47.45, `sf-view-flow` 1.5.8, `sf-view-table` 1.46.32, a date, a date with a time and a time:
   - Typed where there was none and erased, it is no change: nothing of it is sent and nothing is asked on leaving. It was sent as
     an empty text. One that is there, cleared, is sent as before.
   - Cleared and put back, it is the record's own again, with the seconds and the zone the field does not show.
   - In the window of a table's cell, a date and time typed over and put back cleared the cell; now it sends nothing.
-- `sf-view-properties` (number with the round), any field: a value put back to the record's after a save whose outcome is not known
+- `sf-view-properties` 1.47.45, any field: a value put back to the record's after a save whose outcome is not known
   (the host broke off, or it was let go of) goes with the next save. It was left out as no change, and the host kept the one sent first.
   Once the record is read again, asked for after that save was over, there is no doubt left, and a value put back is no change.
-- `sf-view-properties` (number with the round), a group drawn by `sf-form`: a field nobody typed in is not sent, though the record
+- `sf-view-properties` 1.47.45, a group drawn by `sf-form`: a field nobody typed in is not sent, though the record
   holds another value by now. After a save that broke off or a conflict, Save sent the value the form was drawn with, and what
   another person had written meanwhile was lost without a word.
-- `sf-view-table` (number with the round): its two Composition ports name their type `record-ids`. The Framework reads the former
+- `sf-view-table` 1.46.32: its two Composition ports name their type `record-ids`. The Framework reads the former
   `record-ids.v1` as the same type, from the lowest edition this set runs on.
-- All components of the set (numbers with the round): the names the Framework drops in January 2027 are written as they are now, and
+- All components of the set: the names the Framework drops in January 2027 are written as they are now, and
   nothing is drawn differently: the variables of weight, focus width and overlay (`--sf-weight--medium`, `--sf-focus--width`,
   `--sf-shadow-overlay`, `--sf-surface-popup`), the classes `weight-bold` and `content-main-*`, `sf-sortable-move`, the `change`
   of `sf-input-date`, the look of buttons, the hue of a filter option's badge, and `label` of an `sf-dropdown` option. Every
   present name is in the lowest edition this set runs on.
-- `sf-view-properties` (number with the round): a group or a section that comes above another one leaves the controls below it alone.
+- `sf-view-properties` 1.47.45: a group or a section that comes above another one leaves the controls below it alone.
   They were drawn by their number in the list, so a field and the text typed in it passed to the group next to it.
-- `sf-view` (number with the round), the row of pages at the foot: the list draws the bar of what is marked, the choice of all
+- `sf-view` 1.57.22, the row of pages at the foot: the list draws the bar of what is marked, the choice of all
   under the filter and the sizes of a page itself, and writes none of the row's settings the Framework drops in January 2027
   (`top`, `bottom`, `page-sizes`, `show-action-for-all`). `actions`, `page-sizes` and the rest written on the row by a page are
   read as before. Until 31 January 2027, as long as the Framework has them, the row's own methods are heard, the row sends
@@ -120,99 +125,99 @@ up). Each component.json says the same under `x-decisions`
   (`bulkActions` of `sf-view`). `action-for-all` written on the row by hand is not noticed by the list: call the row's
   `setActionForAll()`. The bar without `actions-region-label` keeps its name, now a word of the view. Nothing else is seen
   or sent differently, and the lowest edition of the Framework stays.
-- `sf-view` (number with the round): a filter field pressed before the Framework's field code has come opens the head's own
+- `sf-view` 1.57.22: a filter field pressed before the Framework's field code has come opens the head's own
   window. There only the rows scroll now and «Применить» and «Сбросить» stay under them, as in the Framework's window, whose
   insets and size it takes. They stood at the end of the same scroll, so a list with pages took them away as it grew.
-- All components of the set (numbers with the round): a field's former type and look are read here, also after the Framework
+- All components of the set: a field's former type and look are read here, also after the Framework
   drops them: `integer` is `number` with `decimals: 0` (the field's own `decimals` or `precision` win), `compound` is
   `complex`, a string with `variant: "phone"` or `"password"` is that type, `variant` is `template` (`template` wins),
   `image-card` and `image-list` are `image_card` and `image_list`. Nothing is sent back to the host in other words.
   `select` is left as it came: by that name alone the Framework keeps a list of 13 choices or more a dropdown.
-- All components of the set (numbers with the round): a password is never drawn as its text. A field that says it is one by its
+- All components of the set: a password is never drawn as its text. A field that says it is one by its
   type, `variant` or `template` reads «Задан» or «Не задан» in a cell, a phone row, a status, a fact, the title, a tile, a
   board, a calendar and a card, whatever else it names and whatever shape its value has; no row, record or menu is named
   by it, and a filter offers it only with `filter.presence: true`. It was printed where the field had a template, a filter
   control, the title's role or a value of `{value, label}`. Nor is it printed where the cell's
   renderer fails or draws nothing: in the history, on a card, on the board and in the calendar; and the calendar leaves it
   out of an event's tooltip, the list of a day and the records without a date, where it stood as its text.
-- `sf-view-board`, `sf-view` (numbers with the round): a lane of no value is told to the host as `null`: in a move
+- `sf-view-board` 1.6.5, `sf-view` 1.57.22: a lane of no value is told to the host as `null`: in a move
   (`record.set`), «Показать ещё» (`window.lane`) and «+» (`view.create_record`), and its card holds `null`. It was the text
   "null". The next records of such a lane come to it. A lane of an empty text has working buttons. A lane of no value and a
   lane or an option "null" of the field are two lanes. A move refused gives the card back the value it had.
   The board's own events name a lane by a string, as before: "null", and "@null" where the text is taken.
-- `sf-view-board`, `sf-view` (numbers with the round): a lane of a number or of yes and no is told to the host, and held by
+- `sf-view-board` 1.6.5, `sf-view` 1.57.22: a lane of a number or of yes and no is told to the host, and held by
   its cards, in its own type: `1` and `true`, not "1" and "true". `1` and "1" answered together are two lanes.
-- `sf-view`, `sf-view-table` (numbers with the round): a filter option with an explicit `value: null` is not offered, in the
+- `sf-view` 1.57.22, `sf-view-table` 1.46.32: a filter option with an explicit `value: null` is not offered, in the
   head's window and in the table's, and the console names the field once. Its label went to the host in place of a value.
   Records without a value are the condition `empty` (of a password, `filter.presence: true`). An option with no `value` at
   all is as it was, and so is a saved filter that holds `null`. «Не задано» of a yes-or-no field stays: it goes to the host
   as `{operator: "in", values: [null]}`. A condition of `null` no longer ticks an option of the text "null".
   A `provider` of options shared by two fields, or read by the list's head and by the table, is read by each in its own
   way: the first to ask gave its rows to the other.
-- `sf-view-properties` (number with the round): a required field of a record that the host sent without the key `value` no
+- `sf-view-properties` 1.47.45: a required field of a record that the host sent without the key `value` no
   longer holds the save of the other fields: whether it is empty is not known, and nothing is sent of it. An empty value is
   `null`, `""` or `[]`, and is asked for as before; so is a new field of a create. It looks as it did.
-- `sf-view` (number with the round): a list whose first answer is printed in the page opens in the kind kept for its default
+- `sf-view` 1.57.22: a list whose first answer is printed in the page opens in the kind kept for its default
   view («Канбан», «Карточки») when its port answers. It stayed a table. A kind the page names itself, by `layout` or in the
   printed query (`query.view.type`), is still the one it opens in; the kind in the answer's `echo` alone is not such a choice.
-- `sf-view` (number with the round): a record marked or taken off on a board, in the calendar or in the cards while the
+- `sf-view` 1.57.22: a record marked or taken off on a board, in the calendar or in the cards while the
   answer to the switch of the kind is on its way stays so when it comes. The marks held for it were given back over the
   person's. On the board and in the calendar a mark on a record the answer does not have is dropped: it is not counted and
   does not go to an action. Back on the table the same holds, also when its rows are given anew; its marks of other pages stay.
-- `sf-view` (number with the round): a record taken off ends «Выбраны все N» for good, in the table, the cards, the board and
+- `sf-view` 1.57.22: a record taken off ends «Выбраны все N» for good, in the table, the cards, the board and
   the calendar. Taken off while the answer to a switch back to the table or the cards was on its way, or in the instant after
   a page was drawn, the choice of all came back and the action went to that record too. A question of the bar still open over
   the choice sends nothing then. `sf-view-table` on its own: a row taken off ends «all N» of its bar.
-- `sf-view` (number with the round): a record taken off is not in an action the host asks to confirm. Taken off while the
+- `sf-view` 1.57.22: a record taken off is not in an action the host asks to confirm. Taken off while the
   question was on its way or open, the confirmed action went to all N, or to the list named as it was pressed, with that
   record in it. Now it goes only while the same choice of all, or every marked record it names, is still chosen; taken off
   before the question comes, nothing is asked. The person is told «Действие отменено.» On the board, in the calendar, the cards and the table alike.
 - Known: in the calendar the marks stay while the months are turned, and a marked record of «Без даты» that the second answer,
   that of the records without a date, does not have any more stays marked until it is taken off.
-- `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
+- `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
-- `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
+- `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`
   of the field, `true` a badge and `false` a circle, and a picture from `avatar` of the option, as the Framework reads them.
   `filter.optionRenderer` (`badge`, `swatch`, `avatar-checkbox` with `imageUrl` and `avatarText`) is taken from a server and a page
   until 31 January 2027 and draws the same. An option that has `avatar` without `avatar-checkbox` shows it now.
-- `sf-view-table`, `sf-view-board`, `sf-view-cards`, `sf-view-calendar`, `sf-view-properties` (numbers with the round): a badge a
+- `sf-view-table` 1.46.32, `sf-view-board` 1.6.5, `sf-view-cards` 1.7.5, `sf-view-calendar` 1.4.4, `sf-view-properties` 1.47.45: a badge a
   host gives a cell with `scheme` `info`, `success`, `warning` or `error` is told to `sf-badge` as its `status`, for the Framework
   drops these words of `scheme` in January 2027; any other colour stays the `scheme`. Where a host gives a cell's badge or an option
   both, `status` wins. The host's data is not changed.
-- All components of the set (numbers with the round): a host may write the former names in its data or the present ones, also after the
+- All components of the set: a host may write the former names in its data or the present ones, also after the
   Framework drops the former in January 2027. In one place (`view-common/present-names.js`) `type` and `dataType` are told to the
   Framework as `propertyType`, `filter.control` as the property type, `optionRenderer` as `templateParams.badge`, `scheme` and
   `swatch` of an option as `color`, `not-empty`, `startsWith`, `last-days`, `today` and the like as `not_empty`, `starts_with`,
   `last_days` and a period by its name, and a status word of a badge as its `status`. The host's data is not changed, and it is
   answered in its own words, by `filter.operators` as before.
-- `sf-view-properties` (number with the round), a group drawn by `sf-form`: a record read again under the open edit, after a conflict
+- `sf-view-properties` 1.47.45, a group drawn by `sf-form`: a record read again under the open edit, after a conflict
   too, shows its values in the fields nobody typed, as the card's own fields do. They stood with the former values, another
   person's unseen. What was typed stays, a text not left yet too, and what was marked as wrong is marked still.
-- `sf-view-cards`, `sf-view-flow`, `sf-view-properties` (numbers with the round): the glyph of a card without a picture, the arrow and the
+- `sf-view-cards` 1.7.5, `sf-view-flow` 1.5.8, `sf-view-properties` 1.47.45: the glyph of a card without a picture, the arrow and the
   state of a flow, the pen of a field and the arrow over the fields put aside keep their size when the old icon scale goes in
   January 2027. No step of the new one draws it, so it is given by `--sf-icon-glyph-size` from the system's token.
 - `sf-view-cards` 1.7.5: the menu of a card offers of the page's bulk actions only those its record allows (`actions`), as
   the table does in a row. It offered them all, and one the record does not allow was refused after the press. «Открыть» and
   «Выбрать» stay; a record that sends no `actions` is offered all, as before.
-- `sf-view`, `sf-view-table` (numbers with the round): «Сбросить» of an empty list goes with the state it stands in, and the
+- `sf-view` 1.57.22, `sf-view-table` 1.46.32: «Сбросить» of an empty list goes with the state it stands in, and the
   focus on it fell to the page. It goes to «Фильтр», under the list's head once the list is read, or to the search where
   there is no filter. A focus the person moved meanwhile is left alone.
-- `sf-view-properties` (number with the round), a group drawn by `sf-form`:
+- `sf-view-properties` 1.47.45, a group drawn by `sf-form`:
   - Left for another section or the history and come back to, it says again what is wrong at the fields that said it: the reason
     was gone until «Сохранить». An empty required field that was not marked is not, and the focus stays.
   - After the history, or where the sections turn from tabs to a column, the form had the values of the record in place of what
     was typed, and «Сохранить» dropped the entries. It has what was typed.
-- `sf-view-properties` (number with the round), a date, a date with a time and a time the field did not take («31.12»): left for
+- `sf-view-properties` 1.47.45, a date, a date with a time and a time the field did not take («31.12»): left for
   another section, the history or another width and come back to, the typed text is in the field again, with the field's own
   words, and «Сохранить» is held as before the leaving. Only the words were left, under the former date. In a group drawn by
   `sf-form` as well. A date that fits by now is taken.
-- `sf-view-properties` (number with the round):
+- `sf-view-properties` 1.47.45:
   - A right value the page gives to a field on screen takes its mistake away once the control has it; the mark stayed until Save.
   - Closing pressed while a save is on its way: a date refused after it, of which only the words under the field are left, keeps
     the card open as any later entry does.
   - The group asked for with a save the host asks to confirm is forgotten when the person goes on typing or asks for another
     instead of confirming. It opened after some later save.
-- `sf-view` and `sf-view-table` (number with the round):
+- `sf-view` 1.57.22 and `sf-view-table` 1.46.32:
   - Rows named by `value` alone have a yes/no box each; they shared one, and a box could show the state of another row.
   - A filter saved with the text of a number (`"1"`) ticks the option of the number; unticking takes it out.
   - «Not equal» over a list reads «none of» and is applied again as it was; it read «any of», and Apply turned it over or dropped it.
@@ -222,7 +227,7 @@ up). Each component.json says the same under `x-decisions`
     into the saved view. A view the host refuses to open changes nothing.
   - A marked record another person deleted is no longer counted once every page was read without it; an action on the
     marked rows was refused because of it.
-- `sf-view-properties` (number with the round): what is half typed is no longer lost without a word.
+- `sf-view-properties` 1.47.45: what is half typed is no longer lost without a word.
   - The sections turning from a column to tabs, to the rail or to a list by the width of the window or an attribute, and rare
     fields hidden by the page, draw the fields anew: a whole text is an entry first, a refused one leaves its words under the field.
   - Typed into a field its condition hides, a text stays after a save of a card in `mode="edit"`, unsent, and is there when the
@@ -230,37 +235,37 @@ up). Each component.json says the same under `x-decisions`
     is left, «Сохранить» of the question before leaving or before another group goes on; it sent nothing and stayed.
   - `unsavedFields`, read by a page that leaves by itself (the browser's Back, `open-full`), counts a text the field did not take
     or that is not left yet. Reading it marks nothing.
-- `sf-view-properties` (number with the round): the host's question before a save (`confirm_required`) is about the save it was
+- `sf-view-properties` 1.47.45: the host's question before a save (`confirm_required`) is about the save it was
   asked over. A page that turned the card to a new record meanwhile got a second record: the confirmed save of a group went
   out as `record.create`. The question is not asked there now and nothing is sent; what was typed stays, and back in the edit
   the question stands again.
-- `sf-view-properties` (number with the round): a date field that was empty and held a refused text, hidden by a date typed
+- `sf-view-properties` 1.47.45: a date field that was empty and held a refused text, hidden by a date typed
   beside it (`when.visible`), keeps no empty entry: with that date taken back it shows the date the host wrote, and the next
   save does not empty it.
-- `sf-view-properties` (number with the round): in a card without a panel «Отмена» is pressed while a create is on its way,
+- `sf-view-properties` 1.47.45: in a card without a panel «Отмена» is pressed while a create is on its way,
   and another record is typed: the late answer of the first leaves it also where the value typed is the same as before, or
   is still a text in its field. The card turned to the record made and what was typed was lost.
-- `sf-view-table` (number with the round): a column held by the mouse, its edge or its heading, while the page puts another
+- `sf-view-table` 1.46.32: a column held by the mouse, its edge or its heading, while the page puts another
   list under the view (`setHostPort`) is let go of with the list before. Dropped once the new list was on screen it was saved
   in the columns the host of the new list keeps.
 - Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
   name.
 - Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in
   the general words, without the name of the view.
-- `sf-view` (number with the round): the message on a condition left out goes from the page with its list; an element
+- `sf-view` 1.57.22: the message on a condition left out goes from the page with its list; an element
   moved in the page keeps it.
-- `sf-view` (number with the round): in the list's head a filter field whose options are at an address
+- `sf-view` 1.57.22: in the list's head a filter field whose options are at an address
   (`filter.optionsSource`, type `endpoint`) opens its window with them, 50 a page, with the retry after a refusal; it
   opened empty. The request is the one of the table's filter. The search is there once the host has answered
   `searchable: true`. Pressed before the field renderers are loaded, a field's window says «Загрузка данных», not nothing,
   and fills when they come; where they do not, it says so, and the next press asks for them again. A kept condition of one value («equals», «not equal») is ticked in the window as
   any of or none of; «Apply» with nothing changed sends nothing, and another single value goes in the kept form.
-- `sf-view` (number with the round): the tooltip of such a field's button and the name offered for a filter say the names
+- `sf-view` 1.57.22: the tooltip of such a field's button and the name offered for a filter say the names
   the address gives («любой из Ромашка»), not the values («любой из 42»). They are asked for once, when the condition is
   first shown, and again when the window opens or the page's language changes. Until the answer, and after a refusal, the
   button has the count alone. A value the answer does not name is «недоступно» (`head-unavailable`). A host with such
   fields gets one request more for each condition shown after a load.
-- `sf-view-table` (number with the round): over `optionsSource` with `searchable: true` the filter's window shows what the
+- `sf-view-table` 1.46.32: over `optionsSource` with `searchable: true` the filter's window shows what the
   host has found as it came. It was sifted once more by the name: «Пчёлка» found by «пчелка», or a client found by the
   phone, was hidden. Until the answer to a new word the options before stay under the loading line; a refusal is shown in
   their place, with the retry. Opened again, the window has the whole list. Options written in the field and a host that
