@@ -53,7 +53,7 @@ const body = ({board}) => `<main><sf-view id="v" aria-label="Заказы" headi
 const scenes = [];
 for (const board of Object.keys(BOARDS)) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 1, board, name: board});
 
-// The Framework's, in the released view 1.30.1 as well: a menu opened with no element of its own to stand by.
+// The Framework's; the released view 1.30.1 opens the menu in the same way. A menu opened with no element of its own to stand by.
 // float-anchor.js measures it in a ResizeObserver, `anchorBox.offsetWidth` of null; the build puts that code in
 // menu-context.min.js, so it is known there by the code at the place. The move goes. Out with the pair that mends it.
 let moving = false;

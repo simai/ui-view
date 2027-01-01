@@ -179,7 +179,7 @@ in between were steps of this round and were not released on their own.
   all again in its own answer. The records chosen are right.
 - Known: «Переместить в…» of the marked cards of a board writes «Cannot read properties of null (reading 'offsetWidth')» to
   the console of the page. The cards move. It is SIMAI Framework's (`float-anchor.js`, a menu with no element of its own to
-  stand by), the same in 1.30.1, and is to be mended there.
+  stand by), and is to be mended there; 1.30.1 opens that menu in the same way.
 - `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`
