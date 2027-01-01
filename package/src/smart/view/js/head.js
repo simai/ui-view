@@ -926,24 +926,35 @@ export class ListHead {
         }
     }
 
-    // Whether the pair's summary says this very condition. An early pair (before
-    // filterWindow.searchType) puts the field's first condition in place of one it
-    // does not know, and of a yes-or-no field reads the first value alone.
+    // Whether the pair's summary says this very condition. In place of one a field does
+    // not have it says the field's first («содержит» for «не содержит»), of a yes-or-no
+    // field the values alone. An early pair (before filterWindow.searchType) has no words
+    // for a date there and reads one value of yes or no.
     _summaryKnows(field, entry) {
         const api = this.filterWindow;
-        if (!api || typeof api.searchType === "function") return true;
-        if (fieldType(field) === "boolean" && Array.isArray(entry?.values)) return entry.values.length === 1 && typeof entry.values[0] === "boolean";
-        const known = api.conditions?.(this._windowField(field, entry));
-        return !entry?.operator || !known?.length || known.includes(entry.operator);
+        if (!api) return true;
+        const recent = typeof api.searchType === "function";
+        const type = fieldType(field);
+        if (DATE_TYPES.has(type)) return recent;
+        const listed = this._listedEntry(field, entry);
+        const {operator, values} = givenEntry(field, listed) ?? {};
+        if (type === "boolean") {
+            return (!operator || ["eq", "in", "empty", "not_empty"].includes(operator))
+                && (recent || !Array.isArray(values) || (values.length === 1 && typeof values[0] === "boolean"));
+        }
+        if (!operator || type === "time") return true;
+        const known = api.conditions?.(givenField(this._windowField(field, listed)));
+        if (!known?.length) return api.operatorLabel?.(operator) !== operator;
+        return known.includes(operator) || (known[0] === "in" && ["eq", "any"].includes(operator));
     }
 
     // What a filter field button shows (C300, C310): the window's summary where
     // the pair has it -- colour while active, the number only above 0, the
-    // words in the tooltip -- else the head's own count and words.
+    // words in the tooltip, where it has them for this condition -- else the head's own count and words.
     _summary(key, entry) {
         const field = this.field(key);
         const own = this._windowSummary(field, entry);
-        if (own) return own;
+        if (own) return !own.words || this._summaryKnows(field, entry) ? own : {...own, words: this._conditionWords(field, entry)};
         const count = conditionCount(entry);
         return {active: count > 0, count, words: count ? this._conditionWords(field, entry) : ""};
     }
@@ -1747,7 +1758,7 @@ export class ListHead {
             return entry.values.map((value) => options.find((option) => String(option.value) === String(value))?.label ?? value).join(", ");
         }
         const value = Array.isArray(entry?.value) ? entry.value.filter((item) => item !== "").join(" – ") : entry?.value === true ? "" : String(entry?.value ?? "");
-        if (typeof entry?.value === "boolean" && entry.operator === "eq") return "";
+        if (typeof entry?.value === "boolean" && LISTED.has(entry.operator)) return "";
         const operator = entry?.operator && entry.operator !== "eq" ? this._operator(entry.operator, field) : "";
         if (operator && operator === entry.operator) return "";
         return [operator, value].filter(Boolean).join(" ");

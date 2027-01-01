@@ -179,10 +179,12 @@ in between were steps of this round and were not released on their own.
 - Known: «Переместить в…» of the marked cards of a board writes «Cannot read properties of null (reading 'offsetWidth')» to
   the console of the page. The cards move. It is SIMAI Framework's (`float-anchor.js`, a menu with no element of its own to
   stand by), and is to be mended there; 1.30.1 opens that menu in the same way.
-- Known: on a page with the old SIMAI Framework of group build 19 the head of a list says some conditions badly. The tooltip
-  of a date's button reads «Срок: period this-week» in place of «Срок: на этой неделе»; «нет или не задано» reads «Нет»; a
-  condition a host still sends as `week` leaves its button unmarked and is not in the name offered for a filter. Use
-  group build 26 or newer, where the words are right.
+- `sf-view` 1.57.22: a condition the field's filter window does not have is no longer said as the one it has: «not equal to
+  Yes» of a yes-or-no field read «Да», «не содержит» of an e-mail address «содержит». The tooltip of its button is empty and the name
+  offered for a filter says the field alone; the button stays marked.
+- Known: on a page with the old SIMAI Framework of group builds 19 to 22 «нет или не задано» has no words: the button has no
+  tooltip, and the name offered for a filter says the field alone. A condition a host still sends as `today`, `week` or
+  `month` leaves its button unmarked and is not in that name. Use group build 26 or newer, where both are right.
 - `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`

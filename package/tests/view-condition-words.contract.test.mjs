@@ -18,9 +18,8 @@ const ru = JSON.parse(readFileSync(new URL('../src/smart/field-renderers/lang/ru
 const language = globalThis.SF.language;
 const comes = () => language.registerPack({schema: 'simai.language-pack', schema_version: 1, lang: 'ru', words: {'sf-field-renderers': ru}});
 
-// GB19 (core.runtime 1.69), the lowest edition the set promises, has no words for a date in its window's summary, reads
-// one value of a yes-or-no condition and takes a former «week» for no condition. Known there and nowhere else, and
-// only as these very answers; view 1.31.0's changelog names them.
+// GB19 (core.runtime 1.69), the lowest edition the set promises, takes a former «week» for no condition. Known there and
+// nowhere else, and only as this very answer; view 1.31.0's changelog names it.
 const GB19 = /CORE_RUNTIME = '1\.69\./u.test(readFileSync(new URL('../src/core/js/sets.js', import.meta.url), 'utf8'));
 function says(t, now, right, onGB19) {
   if (!GB19) return assert.deepEqual(now, right);
@@ -32,7 +31,7 @@ const KNOWS = typeof renderers.filterWindow.searchType === 'function';
 
 const FIELDS = [{key: 'due', label: 'Срок', type: 'date'}, {key: 'paid', label: 'Оплачен', type: 'boolean'},
   {key: 'kind', label: 'Вид', type: 'choice', filter: {options: [{value: 'a', label: 'Акт'}, {value: 'b', label: 'Договор'}]}},
-  {key: 'note', label: 'Заметка', type: 'text'}];
+  {key: 'note', label: 'Заметка', type: 'text'}, {key: 'mail', label: 'Почта', type: 'email'}];
 const week = {operator: 'period', value: 'this-week'};
 const noOrNone = {operator: 'in', values: [false, null]};
 
@@ -47,21 +46,22 @@ function headOf(filters) {
 }
 const drawn = (made) => { made.head._renderFields(); return made.titles(); };
 
-test('the tooltip is said again when the language comes; its place in the page is asked', (t) => {
+test('the tooltip is said again when the language comes; its place in the page is asked', () => {
   language.forget();
   const made = headOf({due: week, paid: noOrNone});
-  const english = [['due', 'Срок: this week'], ['paid', 'Оплачен: no or not set']];
-  const early = [['due', 'Срок: period this-week'], ['paid', 'Оплачен: No']];
-  says(t, drawn(made), english, early);
+  // An early edition has no words for «no or not set»: no tooltip there.
+  const shown = (...titles) => (KNOWS ? titles : titles.slice(0, 1));
+  const english = shown(['due', 'Срок: this week'], ['paid', 'Оплачен: no or not set']);
+  assert.deepEqual(drawn(made), english);
   comes();
-  says(t, drawn(made), [['due', 'Срок: на этой неделе'], ['paid', 'Оплачен: нет или не задано']], [['due', 'Срок: period this-week'], ['paid', 'Оплачен: Нет']]);
+  assert.deepEqual(drawn(made), shown(['due', 'Срок: на этой неделе'], ['paid', 'Оплачен: нет или не задано']));
   const was = made.box.innerHTML;
   made.box.innerHTML = 'kept';
   drawn(made);
   assert.equal(made.box.innerHTML, 'kept', 'the same words are not drawn twice');
   // A list in an English part of a Russian page.
   made.view.closest = () => ({getAttribute: () => 'en'});
-  says(t, drawn(made), english, early);
+  assert.deepEqual(drawn(made), english);
   assert.notEqual(made.box.innerHTML, was);
 });
 
@@ -78,20 +78,52 @@ test('the name offered for a filter never says another condition', () => {
 });
 
 // GB19-GB22 as they answer, on any edition: «содержит» for a condition they have no word for, the first value of yes or no.
-test('a summary that does not know a condition is not asked for its words', () => {
-  language.forget(); comes();
+function early(run) {
   const held = globalThis.SF.fieldRenderers;
   const summary = (field, {operator, value, values}) => ({active: true, count: 0, words: field.type === 'boolean' ? (values ? (values[0] === true ? 'Да' : 'Нет') : 'не задано')
     : `${operator === 'startsWith' ? 'начинается с' : 'содержит'} ${value}`});
-  const conditions = (field) => (field.type === 'boolean' ? [] : ['contains', 'startsWith', 'empty', 'not_empty']);
+  const conditions = (field) => (field.type === 'text' ? ['contains', 'startsWith', 'empty', 'not_empty'] : []);
   globalThis.SF.fieldRenderers = {...held, NUMBER_FILTER_OPERATORS: [], filterWindow: {open() {}, summary, conditions}};
-  try {
+  try { run(); } finally { globalThis.SF.fieldRenderers = held; }
+}
+
+test('a summary that does not know a condition is not asked for its words', () => {
+  language.forget(); comes();
+  early(() => {
     const name = (key, entry) => headOf({[key]: entry}).head._suggestName();
     for (const [key, entry, said] of [['note', {operator: 'not_contains', value: 'x'}, 'Заметка'], ['note', {operator: 'starts_with', value: 'x'}, 'Заметка'],
       ['note', {operator: 'startsWith', value: 'x'}, 'Заметка: начинается с x'], ['note', {operator: 'contains', value: 'x'}, 'Заметка: содержит x'],
       ['paid', {operator: 'in', values: [null]}, 'Оплачен'], ['paid', noOrNone, 'Оплачен'], ['paid', {operator: 'in', values: [false]}, 'Оплачен: Нет'],
       ['paid', {operator: 'empty'}, 'Оплачен: не задано']]) assert.equal(name(key, entry), said, JSON.stringify(entry));
-  } finally { globalThis.SF.fieldRenderers = held; }
+  });
+});
+
+const EXCLUDING = [['paid', {operator: 'neq', value: true}], ['paid', {operator: 'not_in', values: [true]}], ['paid', {operator: 'not_in', values: [false, null]}],
+  ['mail', {operator: 'not_contains', value: 'x'}]];
+
+test('a condition the field does not have is not named by the one it has', () => {
+  language.forget(); comes();
+  const name = (key, entry) => headOf({[key]: entry}).head._suggestName();
+  for (const [key, entry] of EXCLUDING) assert.equal(name(key, entry), key === 'paid' ? 'Оплачен' : 'Почта', JSON.stringify(entry));
+  // The table has a word for the operator, not for «не равно Да».
+  const {head, view} = headOf({paid: {operator: 'neq', value: true}});
+  view.table = {getFilterOperatorLabel: () => 'Не равно'};
+  assert.equal(head._suggestName(), 'Оплачен');
+  // Empty and not empty are said as before.
+  assert.deepEqual(['empty', 'not_empty'].map((operator) => name('paid', {operator, value: true})), KNOWS ? ['Оплачен: не задано', 'Оплачен: да или нет'] : ['Оплачен: не задано', 'Оплачен: задано']);
+  assert.match(name('mail', {operator: 'contains', value: 'x'}), /^Почта: содержит x$/iu);
+});
+
+test('nor in the tooltip, and its button stays marked', () => {
+  language.forget(); comes();
+  const look = (key, entry) => { const made = headOf({[key]: entry}); return [drawn(made), made.head._active(key, entry)]; };
+  for (const [key, entry] of EXCLUDING) assert.deepEqual(look(key, entry), [[], true], JSON.stringify(entry));
+  early(() => {
+    assert.deepEqual(look('note', {operator: 'not_contains', value: 'x'}), [[], true]);
+    assert.deepEqual(look('paid', noOrNone), [[], true]);
+    assert.deepEqual(look('due', week), [[['due', 'Срок: на этой неделе']], true], 'a date has words of its own');
+    assert.deepEqual(look('note', {operator: 'contains', value: 'x'}), [[['note', 'Заметка: содержит x']], true]);
+  });
 });
 
 test('the name offered for a filter says every condition', () => {
