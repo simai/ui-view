@@ -9,7 +9,7 @@ import {en, ru} from "../view-common/table-words.js";
 import {renderTableTemplate, columnStyle} from "./js/templates/default";
 import {optionBadgeLook} from "../view-common/option-badge.js";
 import {dateTimeAttribute, renderCellField, renderEditField, renderFilterField} from "../view-common/field-renderers.js";
-import {badgeColour, presentDates, presentOption} from "../view-common/present-names.js";
+import {badgeColour, optionBadge, presentDates, presentOption} from "../view-common/present-names.js";
 import {htmlText} from "../view-common/field-html.js";
 import {html, nothing, render} from "lit";
 import {ref} from "lit/directives/ref.js";
@@ -5946,7 +5946,7 @@ class SfTable extends TableElement {
     renderFilterOption(field = {}, option = {}, selected = new Set()) {
         const value = option.value ?? option.id ?? option.key ?? option.label ?? option.title;
         const label = option.label || option.title || String(value || '');
-        const badge = field.filter?.optionRenderer === 'badge' ? optionBadgeLook(presentOption(option)) : null;
+        const badge = optionBadge(field) === true ? optionBadgeLook(presentOption(option)) : null;
         const colour = badge && badgeColour(badge.scheme);
         // A saved condition may hold the number 1 as the word "1": one value.
         const {operator, values} = this._listCondition(field, selected);
@@ -5996,18 +5996,20 @@ class SfTable extends TableElement {
 
     renderFilterOptionVisual(field = {}, option = {}) {
         // A colour from the field's palette is shown as its swatch.
-        if (field.filter?.optionRenderer === 'swatch' && option.color) {
+        if (optionBadge(field) === false && option.color) {
             return html`<span class="sf-table-filter-swatch" aria-hidden="true" style=${`background-color: ${option.color}`}></span>`;
         }
-        if (field.filter?.optionRenderer !== 'avatar-checkbox') {
-            return '';
-        }
+        // The option's own picture or initials (present-names.js says the former
+        // avatar-checkbox, imageUrl and avatarText so).
+        const avatar = typeof option.avatar === 'string' ? {image: option.avatar} : option.avatar;
+        if (!avatar) return '';
+        const image = avatar.image || avatar.src;
 
-        if (option.imageUrl) {
+        if (image) {
             return html`
                 <sf-avatar
                         size=${this.size}
-                        image-url="${option.imageUrl}"
+                        image-url="${image}"
                         heading="${option.title || option.label || ''}"
                 ></sf-avatar>
             `;
@@ -6016,7 +6018,7 @@ class SfTable extends TableElement {
         return html`
             <sf-avatar
                     size=${this.size}
-                    heading="${option.avatarText || option.title || option.label || ''}"
+                    heading="${avatar.text || option.title || option.label || ''}"
             ></sf-avatar>
         `;
     }

@@ -463,18 +463,24 @@ table.setFilterFields([
 выбранных. Значение, которого нет ни в `selected`, ни в `items`, она называет
 «недоступно».
 
-Для `multi-select` и `single-select` можно задать вид вариантов через
-`filter.optionRenderer`:
+Для `multi-select` и `single-select` вид вариантов задаёт параметр шаблона
+`templateParams.badge`:
 
-- `'avatar-checkbox'` - аватар по `option.imageUrl` или `option.avatarText`;
-- `'badge'` - вариант показывается тональной меткой `sf-badge`, как в ячейках.
+- `true` - вариант показывается тональной меткой `sf-badge`, как в ячейках.
   Цвет берётся из `option.color`: схема Framework (`success`, `danger`, `info`,
-  `warning`, `primary`…) или hex-цвет (`#16a34a`); иконка — из `option.icon`.
+  `warning`, `primary`…) или hex-цвет (`#16a34a`); иконка — из `option.icon`;
+- `false` - перед названием стоит кружок цвета `option.color`.
+
+Аватар рисуется у варианта, у которого есть `option.avatar`: адрес картинки или
+`{image, text}`, где `text` — инициалы.
+
+Прежнее `filter.optionRenderer` (`'badge'`, `'swatch'`, `'avatar-checkbox'` с
+`option.imageUrl` и `option.avatarText`) читается до 31 января 2027 года.
 
 ```js
+templateParams: {badge: true},
 filter: {
   control: 'multi-select',
-  optionRenderer: 'badge',
   options: [
     {value: 'done', label: 'Готово', color: 'success', icon: 'check'},
     {value: 'cancelled', label: 'Отменено', color: 'danger'},

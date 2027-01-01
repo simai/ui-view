@@ -144,6 +144,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   (`bulkActions` of `sf-view`). `action-for-all` written on the row by hand is not noticed by the list: call the row's
   `setActionForAll()`. The bar without `actions-region-label` keeps its name, now a word of the view. Nothing else is seen
   or sent differently, and the lowest edition of the Framework stays.
+- `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
+  of the field, `true` a badge and `false` a circle, and a picture from `avatar` of the option, as the Framework reads them.
+  `filter.optionRenderer` (`badge`, `swatch`, `avatar-checkbox` with `imageUrl` and `avatarText`) is taken from a server and a page
+  until 31 January 2027 and draws the same. An option that has `avatar` without `avatar-checkbox` shows it now.
 - All components of the set (numbers with the round): a host may write the former names in its data or the present ones, also after the
   Framework drops the former in January 2027. In one place (`view-common/present-names.js`) `type` and `dataType` are told to the
   Framework as `propertyType`, `filter.control` as the property type, `optionRenderer` as `templateParams.badge`, `scheme` and

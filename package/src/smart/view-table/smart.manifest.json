@@ -2651,7 +2651,7 @@
           "Add sf-table-create-intent: the create button emits {item: null}; setCreateItems adds an arrow menu whose items emit {item: id}. Without items the arrow is not rendered.",
           "Add sf-table-template-select {key} when Apply on the Templates tab changes the selected template; sf-table-template-save is unchanged.",
           "Columns with sortable: true render a header button with aria-sort and emit sf-table-sort-change {key, direction}; setSort and getSort mirror the host's sort. Rows are never reordered by the table.",
-          "Filter fields with filter.optionRenderer 'badge' render options as tonal sf-badge labels coloured by option.color (a badge scheme or a hex colour) with optional option.icon.",
+          "Filter fields with templateParams.badge true (filter.optionRenderer 'badge' until 2027-01-31) render options as tonal sf-badge labels coloured by option.color (a badge scheme or a hex colour) with optional option.icon.",
           "The actions column is a system column: not resizable or draggable and no longer frozen into column settings.",
           "Fix: dropping a dragged column no longer duplicates header and body cells; ending a column drag or pointer resize does not sort.",
           "Context menus are anchored to their opener with SF.Position: they flip and shift at the viewport edge and follow the opener on scroll; the filter chip menu opens under the chip instead of the viewport corner."
@@ -3488,7 +3488,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "456eb9efde21a580637e7a9009a3f10c2351a42dbc96088ab97113a76c8bd593"
+        "sha256": "ac1c557b8537afc7af3540f58dbdcc11172fd53b2e929c10716715742a89303a"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
@@ -3508,7 +3508,7 @@
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "eea1a70e93122f4a8a6fef9e62c50b01f2e8b5aeb82b49bed6dc2df0083be14c"
+        "sha256": "6b58544865c26951e4a14dc86452c4f5c1933715235e6a9299c3bb99ed2c650c"
       },
       {
         "path": "src/smart/pagination/index.js",

@@ -52,6 +52,14 @@ export const presentOption = option(["scheme", "color"]);
 const EDITOR = option(["color", "scheme", "swatch"]);
 const FILTER = option(["color", "scheme"]);
 
+/**
+ * How the colours of a field's options are drawn: true a badge, false a circle, undefined unsaid.
+ * The word is the template's parameter badge. filter.optionRenderer is its former name, read until
+ * 2027-01-31: from a server, a page, and the Framework's own palette for a host with rows of its own.
+ */
+export const optionBadge = (field) => field?.templateParams?.badge ?? field?.template?.params?.badge
+    ?? {swatch: false, badge: true}[field?.filter?.optionRenderer];
+
 const typeOf = (field) => {
     const {control} = field.filter ?? {};
     const type = field.propertyType || field.type || field.dataType;
@@ -102,8 +110,8 @@ export function presentFilter(field) {
     const read = row(look);
     const given = named(field, read);
     given.filter = {...given.filter};
-    const badge = {swatch: false, badge: true}[look];
-    if (badge !== undefined && (field.templateParams?.badge ?? field.template?.params?.badge) === undefined) given.templateParams = {...field.templateParams, badge};
+    const badge = optionBadge(field);
+    if (badge !== undefined) given.templateParams = {...field.templateParams, badge};
     if (filter.control) given.propertyType = typeOf(field);
     if (Array.isArray(operators)) given.filter.operators = [...new Set(operators.flatMap((name) => (PERIODS.has(name) ? ["period", "last_days", "next_days"] : word(name))))];
     if (defaultOperator) given.filter.defaultOperator = PERIODS.has(defaultOperator) ? `period:${PERIODS.get(defaultOperator)}` : word(defaultOperator);

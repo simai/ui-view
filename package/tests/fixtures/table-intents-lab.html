@@ -62,7 +62,8 @@
       ]);
       table.setFilterFields([{
         key: 'status', label: 'Статус',
-        filter: {enabled: true, control: 'multi-select', operators: ['in'], defaultOperator: 'in', optionRenderer: 'badge',
+        templateParams: {badge: true},
+        filter: {enabled: true, control: 'multi-select', operators: ['in'], defaultOperator: 'in',
           options: [
             {value: 'done', label: 'Готово', color: 'success', icon: 'check'},
             {value: 'cancelled', label: 'Отменено', color: 'danger'},
