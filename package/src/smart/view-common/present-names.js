@@ -132,6 +132,30 @@ export const presentField = (field) => named(field, presentOption);
 /** A field edited. */
 export const presentEditor = (field) => named(field, EDITOR);
 
+// The fields whose option of no value the console has named.
+const told = new Set();
+/**
+ * The options of a filter a person is offered. value: null is no value, and the port has none
+ * such: the renderers took the option's label for it and sent that to the host. «Не задано» is
+ * the condition empty. Of a yes-or-no field null is a value, which the Framework names itself.
+ * An option with no value at all stays, and so does what a saved filter holds.
+ */
+export function offeredOptions(field, options) {
+    if (!Array.isArray(options) || [asked(field), typeOf(field)].includes("boolean")) return options;
+    const left = options.filter((one) => one?.value !== null);
+    if (left.length === options.length) return options;
+    if (!told.has(field.key)) console.warn(`sf-view: filter "${field.key}": no option of value: null; use the condition empty (password: filter.presence)`);
+    told.add(field.key);
+    return left;
+}
+/** A field of a filter with the options that are offered: its own, its filter's and its provider's. */
+export function offeredField(field) {
+    const offer = (items) => offeredOptions(field, items);
+    const held = (holder) => (holder?.options ? {...holder, options: offer(holder.options)} : holder);
+    const filter = held(field?.filter);
+    return filter ? {...held(field), filter: filter.provider ? {...filter, provider: pages(filter.provider, offer)} : filter} : held(field);
+}
+
 // The rows of a filter's list as they come: one wrapper per provider, which the window
 // keeps its pages by.
 const providers = new WeakMap();
@@ -144,7 +168,7 @@ function pages(provider, read) {
     if (typeof provider !== "function") return provider;
     if (!providers.has(provider)) providers.set(provider, async (...asked) => {
         const answer = await provider(...asked);
-        return Array.isArray(answer?.items) ? {...answer, items: answer.items.map(read)} : answer;
+        return Array.isArray(answer?.items) ? {...answer, items: read(answer.items)} : answer;
     });
     return providers.get(provider);
 }
@@ -154,7 +178,8 @@ function pages(provider, read) {
  * control the property type. `control` stays beside it: a percent's slider has no present
  * name, and is drawn as long as the Framework has it.
  */
-export function presentFilter(field) {
+export function presentFilter(one) {
+    const field = offeredField(one);
     const {filter} = field ?? {};
     if (!filter || typeof filter !== "object") return named(field, FILTER);
     const {optionRenderer: look, operators, defaultOperator} = filter;
@@ -169,7 +194,7 @@ export function presentFilter(field) {
     else if (TYPES[filter.control]) given.filter.control = given.propertyType;
     if (Array.isArray(operators)) given.filter.operators = [...new Set(operators.flatMap((name) => (PERIODS.has(name) ? ["period", "last_days", "next_days"] : word(name))))];
     if (defaultOperator) given.filter.defaultOperator = PERIODS.has(defaultOperator) ? `period:${PERIODS.get(defaultOperator)}` : word(defaultOperator);
-    if (filter.provider) given.filter.provider = pages(filter.provider, read);
+    if (filter.provider) given.filter.provider = pages(filter.provider, (items) => items.map(read));
     return given;
 }
 
@@ -185,7 +210,7 @@ export function presentFilterField(render, field, host) {
     const {getFilterControlValue, getVisibleFilterOptions, getFilterOptionsProvider} = host;
     return render(given, {...host,
         ...(said ? {getFilterControlValue: (key) => presentEntry(getFilterControlValue(key))} : {}),
-        ...(getVisibleFilterOptions ? {getVisibleFilterOptions: (one) => (getVisibleFilterOptions(one) ?? []).map(read)} : {}),
-        ...(getFilterOptionsProvider ? {getFilterOptionsProvider: (one) => pages(getFilterOptionsProvider(one), read)} : {}),
+        ...(getVisibleFilterOptions ? {getVisibleFilterOptions: (one) => (offeredOptions(field, getVisibleFilterOptions(one)) ?? []).map(read)} : {}),
+        ...(getFilterOptionsProvider ? {getFilterOptionsProvider: (one) => pages(getFilterOptionsProvider(one), (items) => items.map(read))} : {}),
     });
 }

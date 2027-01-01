@@ -42,7 +42,7 @@
 // contract settles the wire format (ui-control research
 // 2026-11-17-views-architecture/view-config-1-draft.md).
 import {menuOpen} from "../../view-common/menu-open.js";
-import {isSecret, pageKnows, presentEntry, presentFilter, presentFilterField} from "../../view-common/present-names.js";
+import {isSecret, offeredField, offeredOptions, pageKnows, presentEntry, presentFilter, presentFilterField} from "../../view-common/present-names.js";
 
 // The prefix of a host action's row in «⋯» (view round 35).
 const HOST_ACTION = "host:";
@@ -668,7 +668,7 @@ export class ListHead {
         const described = Array.isArray(this.description?.fields) ? this.description.fields : null;
         const list = described ?? (this.table?.filterFields ?? []);
         return list.filter((field) => field && field.key && field.filter !== false && field.filter?.enabled !== false && this._offered(field))
-            .map((field) => ({...field, label: field.label ?? field.name ?? field.key}));
+            .map((field) => ({...offeredField(field), label: field.label ?? field.name ?? field.key}));
     }
 
     // VL-146 (C444 (3), view-filtering §4.7): a list offers only the fields
@@ -1756,7 +1756,7 @@ export class ListHead {
     }
 
     _ownOptions(field) {
-        const options = field?.filter?.options ?? field?.options ?? field?.filter?.optionsSource?.items ?? [];
+        const options = offeredOptions(field, field?.filter?.options ?? field?.options ?? field?.filter?.optionsSource?.items ?? []);
         return Array.isArray(options) ? options.map((option) => (typeof option === "object" ? {...option, value: option.value ?? option.id ?? option.key, label: option.label ?? option.title ?? option.name ?? String(option.value ?? option.id ?? "")} : {value: option, label: String(option)})) : [];
     }
 
@@ -2500,9 +2500,9 @@ export class ListHead {
                 return this._options(field).filter((option) => !search || String(option.label).toLowerCase().includes(search));
             },
             renderFilterOption: (_field, option, selected) => html`<sf-checkbox size=${size} label=${option.label}
-                ?checked=${[...selected].some((one) => String(one) === String(option.value))}
+                ?checked=${[...selected].some((one) => one !== null && String(one) === String(option.value))}
                 @change=${(event) => {
-                    const values = new Set((this.temp.values ?? []).filter((one) => String(one) !== String(option.value)));
+                    const values = new Set((this.temp.values ?? []).filter((one) => one === null || String(one) !== String(option.value)));
                     if (event.target?.checked ?? event.detail?.checked) values.add(option.value);
                     this.temp = {...this.temp, operator: this.temp.operator ?? field.filter?.defaultOperator ?? "in", values: [...values]};
                 }}></sf-checkbox>`,

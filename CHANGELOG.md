@@ -164,6 +164,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   The board's own events name a lane by a string, as before: "null", and "@null" where the text is taken.
 - `sf-view-board`, `sf-view` (numbers with the round): a lane of a number or of yes and no is told to the host, and held by
   its cards, in its own type: `1` and `true`, not "1" and "true". `1` and "1" answered together are two lanes.
+- `sf-view`, `sf-view-table` (numbers with the round): a filter option with an explicit `value: null` is not offered, in the
+  head's window and in the table's, and the console names the field once. Its label went to the host in place of a value.
+  Records without a value are the condition `empty` (of a password, `filter.presence: true`). An option with no `value` at
+  all is as it was, and so is a saved filter that holds `null`. «Не задано» of a yes-or-no field stays: it goes to the host
+  as `{operator: "in", values: [null]}`. A condition of `null` no longer ticks an option of the text "null".
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`

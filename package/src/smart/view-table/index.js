@@ -5954,7 +5954,8 @@ class SfTable extends TableElement {
         const colour = badge && badgeColour(badge.scheme);
         // A saved condition may hold the number 1 as the word "1": one value.
         const {operator, values} = this._listCondition(field, selected);
-        const held = values.filter((one) => String(one) === String(value));
+        // null, no value, is not the word "null".
+        const held = values.filter((one) => one !== null && String(one) === String(value));
 
         // An option list is a dense place: its badge keeps the size's own narrow
         // side room (sf-badge tight, sf-badge 1.3.0), as a cell's choice badge does.
