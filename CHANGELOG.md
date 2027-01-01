@@ -145,6 +145,8 @@ up). Each component.json says the same under `x-decisions`
   Records without a value are the condition `empty` (of a password, `filter.presence: true`). An option with no `value` at
   all is as it was, and so is a saved filter that holds `null`. «Не задано» of a yes-or-no field stays: it goes to the host
   as `{operator: "in", values: [null]}`. A condition of `null` no longer ticks an option of the text "null".
+  A `provider` of options shared by two fields, or read by the list's head and by the table, is read by each in its own
+  way: the first to ask gave its rows to the other.
 - `sf-view-properties` (number with the round): a required field of a record that the host sent without the key `value` no
   longer holds the save of the other fields: whether it is empty is not known, and nothing is sent of it. An empty value is
   `null`, `""` or `[]`, and is asked for as before; so is a new field of a create. It looks as it did.

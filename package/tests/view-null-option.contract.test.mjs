@@ -85,6 +85,36 @@ test('the rows of a host’s provider come without it, and the provider stays on
   });
 });
 
+// One provider function read in two ways on a page: the first reader's rows went to the other.
+test('one provider is read by each reader and each field in its own way, whoever came first', async () => {
+  const {offeredField, presentFilter} = await import('../src/smart/view-common/present-names.js');
+  const rows = frozen([{value: 1, label: 'A', scheme: 'success'}, {value: null, label: 'N'}]);
+  const provider = () => async () => ({items: rows});
+  const of = (name, one, type = 'choice') => ({key: name, propertyType: type, filter: {optionRenderer: 'badge', provider: one}});
+  const read = async (field) => JSON.parse(JSON.stringify((await field.filter.provider()).items));
+  const [state, paid] = [key(), key()];
+  await warned(async () => {
+    const readers = {
+      head: (one) => offeredField(of(state, one)),
+      table: (one) => presentFilter(of(state, one)),
+      both: (one) => presentFilter(offeredField(of(state, one))),
+      'yes or no': (one) => presentFilter(of(paid, one, 'boolean')),
+    };
+    for (const [name, reader] of Object.entries(readers)) {
+      const alone = await read(reader(provider()));
+      for (const before of Object.values(readers)) {
+        const one = provider();
+        before(one);
+        assert.deepEqual(await read(reader(one)), alone, name);
+        // The window keeps its pages by it: drawn again, it is the same one.
+        assert.equal(reader(one).filter.provider, reader(one).filter.provider, name);
+      }
+    }
+    assert.deepEqual(await read(readers.table(provider())), [{value: 1, label: 'A', color: 'success'}]);
+    assert.deepEqual((await read(readers['yes or no'](provider()))).map(({value}) => value), [1, null]);
+  });
+});
+
 test('the table’s window offers it neither in its rows nor in the field the Framework reads', async () => {
   for (const [place, put] of Object.entries(PLACES)) {
     if (place === 'options') continue; // the table reads the options of a filter alone

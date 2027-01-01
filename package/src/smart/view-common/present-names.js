@@ -153,24 +153,28 @@ export function offeredField(field) {
     const offer = (items) => offeredOptions(field, items);
     const held = (holder) => (holder?.options ? {...holder, options: offer(holder.options)} : holder);
     const filter = held(field?.filter);
-    return filter ? {...held(field), filter: filter.provider ? {...filter, provider: pages(filter.provider, offer)} : filter} : held(field);
+    return filter ? {...held(field), filter: filter.provider ? {...filter, provider: pages(filter.provider, `offer ${keyOf(field)}`, offer)} : filter} : held(field);
 }
 
-// The rows of a filter's list as they come: one wrapper per provider, which the window
-// keeps its pages by.
+// The rows of a filter's list as they come: one wrapper per provider, per way of reading it
+// and per field, which the window keeps its pages by. One provider may serve two fields, and
+// the list head and the table read its rows each in its own way.
 const providers = new WeakMap();
+const keyOf = (field) => JSON.stringify([field?.key, asked(field), typeOf(field)]);
 const row = (look) => (one) => {
     const said = FILTER(one);
     return look !== "avatar-checkbox" || !said || typeof said !== "object" || said.avatar ? said
         : {...said, avatar: {image: said.imageUrl, text: said.avatarText || said.label || said.title}};
 };
-function pages(provider, read) {
+function pages(provider, reader, read) {
     if (typeof provider !== "function") return provider;
-    if (!providers.has(provider)) providers.set(provider, async (...asked) => {
-        const answer = await provider(...asked);
+    if (!providers.has(provider)) providers.set(provider, new Map());
+    const held = providers.get(provider);
+    if (!held.has(reader)) held.set(reader, async (...request) => {
+        const answer = await provider(...request);
         return Array.isArray(answer?.items) ? {...answer, items: read(answer.items)} : answer;
     });
-    return providers.get(provider);
+    return held.get(reader);
 }
 
 /**
@@ -194,7 +198,7 @@ export function presentFilter(one) {
     else if (TYPES[filter.control]) given.filter.control = given.propertyType;
     if (Array.isArray(operators)) given.filter.operators = [...new Set(operators.flatMap((name) => (PERIODS.has(name) ? ["period", "last_days", "next_days"] : word(name))))];
     if (defaultOperator) given.filter.defaultOperator = PERIODS.has(defaultOperator) ? `period:${PERIODS.get(defaultOperator)}` : word(defaultOperator);
-    if (filter.provider) given.filter.provider = pages(filter.provider, (items) => items.map(read));
+    if (filter.provider) given.filter.provider = pages(filter.provider, `row ${look} ${keyOf(field)}`, (items) => items.map(read));
     return given;
 }
 
@@ -211,6 +215,6 @@ export function presentFilterField(render, field, host) {
     return render(given, {...host,
         ...(said ? {getFilterControlValue: (key) => presentEntry(getFilterControlValue(key))} : {}),
         ...(getVisibleFilterOptions ? {getVisibleFilterOptions: (one) => (offeredOptions(field, getVisibleFilterOptions(one)) ?? []).map(read)} : {}),
-        ...(getFilterOptionsProvider ? {getFilterOptionsProvider: (one) => pages(getFilterOptionsProvider(one), (items) => items.map(read))} : {}),
+        ...(getFilterOptionsProvider ? {getFilterOptionsProvider: (one) => pages(getFilterOptionsProvider(one), `row ${field?.filter?.optionRenderer} ${keyOf(field)}`, (items) => items.map(read))} : {}),
     });
 }
