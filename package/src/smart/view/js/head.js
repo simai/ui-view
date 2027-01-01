@@ -938,6 +938,8 @@ export class ListHead {
         if (DATE_TYPES.has(type)) return recent;
         const listed = this._listedEntry(field, entry);
         const {operator, values} = givenEntry(field, listed) ?? {};
+        // Of a password whether it is set, and nothing a condition holds.
+        if (isSecret(field) && !["empty", "not_empty"].includes(operator)) return false;
         if (type === "boolean") {
             return (!operator || ["eq", "in", "empty", "not_empty"].includes(operator))
                 && (recent || !Array.isArray(values) || (values.length === 1 && typeof values[0] === "boolean"));
@@ -945,7 +947,7 @@ export class ListHead {
         if (!operator || type === "time") return true;
         const known = api.conditions?.(givenField(this._windowField(field, listed)));
         if (!known?.length) return api.operatorLabel?.(operator) !== operator;
-        return known.includes(operator) || (known[0] === "in" && ["eq", "any"].includes(operator));
+        return known.includes(operator) || (known[0] === "in" && ["eq", "any"].includes(operator)) || (known[0] === "kind_in" && operator === "in");
     }
 
     // What a filter field button shows (C300, C310): the window's summary where
@@ -1734,6 +1736,8 @@ export class ListHead {
     // the value; a condition nobody has a word for is not said by its name in
     // the query («period this-week»), nor as a gap.
     _conditionWords(field, entry) {
+        // Of a password set or not set alone: the ways below print the value.
+        if (isSecret(field)) return (this._summaryKnows(field, entry) && this._windowSummary(field, entry)?.words) || "";
         const own = globalThis.SF?.fieldRenderers?.dateFilter?.chipText;
         if (typeof own === "function" && DATE_TYPES.has(fieldType(field))) {
             try {

@@ -182,6 +182,9 @@ in between were steps of this round and were not released on their own.
 - `sf-view` 1.57.22: a condition the field's filter window does not have is no longer said as the one it has: «not equal to
   Yes» of a yes-or-no field read «Да», «не содержит» of an e-mail address «содержит». Where the list has no word of
   its own for it, its button has no tooltip and the name offered for a filter says the field alone. The button stays marked.
+- `sf-view` 1.57.22: a condition on a password that is not «set» or «not set» (`eq`, `contains`, `in` with a text) printed
+  that text in the tooltip of its button, in the name offered for a filter and in the notice of conditions left out. Only
+  the field is said now.
 - Known: on a page with the old SIMAI Framework of group builds 19 to 22 «нет или не задано» has no words: the button has no
   tooltip, and the name offered for a filter says the field alone. A condition a host still sends as `today`, `week` or
   `month` leaves its button unmarked and is not in that name. Use group build 26 or newer, where both are right.

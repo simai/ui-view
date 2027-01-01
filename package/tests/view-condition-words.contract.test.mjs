@@ -31,7 +31,8 @@ const KNOWS = typeof renderers.filterWindow.searchType === 'function';
 
 const FIELDS = [{key: 'due', label: 'Срок', type: 'date'}, {key: 'paid', label: 'Оплачен', type: 'boolean'},
   {key: 'kind', label: 'Вид', type: 'choice', filter: {options: [{value: 'a', label: 'Акт'}, {value: 'b', label: 'Договор'}]}},
-  {key: 'note', label: 'Заметка', type: 'text'}, {key: 'mail', label: 'Почта', type: 'email'}];
+  {key: 'note', label: 'Заметка', type: 'text'}, {key: 'mail', label: 'Почта', type: 'email'},
+  {key: 'pin', label: 'Код', type: 'password', filter: {presence: true}}, {key: 'old', label: 'Код', type: 'string', variant: 'password'}, {key: 'scan', label: 'Скан', type: 'file'}];
 const week = {operator: 'period', value: 'this-week'};
 const noOrNone = {operator: 'in', values: [false, null]};
 
@@ -124,6 +125,37 @@ test('nor in the tooltip, and its button stays marked', () => {
     assert.deepEqual(look('due', week), [[['due', 'Срок: на этой неделе']], true], 'a date has words of its own');
     assert.deepEqual(look('note', {operator: 'contains', value: 'x'}), [[['note', 'Заметка: содержит x']], true]);
   });
+});
+
+test('a condition never says a password', () => {
+  language.forget(); comes();
+  const asked = [{operator: 'eq', value: 'hunter2'}, {operator: 'contains', value: 'hunter2'}, {operator: 'in', values: ['hunter2', 'hunter3']}];
+  const run = () => {
+    for (const key of ['pin', 'old']) {
+      for (const entry of asked) {
+        const made = headOf({[key]: entry});
+        assert.deepEqual([made.head._suggestName(), drawn(made)], ['Код', []], `${key} ${JSON.stringify(entry)}`);
+      }
+      for (const entry of [...asked, {value: 'hunter2'}, {values: ['hunter2']}, {operator: 'not-empty', value: 'hunter2'}]) {
+        const made = headOf({[key]: entry});
+        drawn(made);
+        // _conditionWords: the notice of conditions the host left out, the head's own window of a field.
+        const said = [made.box.innerHTML, made.head._suggestName(), made.head._conditionWords(made.head.field(key), entry)].join();
+        assert.ok(!said.includes('hunter'), `${key} ${JSON.stringify(entry)}: ${said}`);
+      }
+    }
+  };
+  run();
+  early(run);
+  // Set and not set are said as before, whatever stands beside them.
+  for (const operator of ['empty', 'not_empty']) assert.match(headOf({pin: {operator, value: 'hunter2'}}).head._suggestName(), /^Код: (?!.*hunter)./u);
+});
+
+test('a file asked by «in» is said by its kind in the tooltip', {skip: !KNOWS && 'an early edition has no kinds of a file'}, () => {
+  language.forget(); comes();
+  const [asked, kind] = ['in', 'kind_in'].map((operator) => drawn(headOf({scan: {operator, values: ['image']}})));
+  assert.equal(kind.length, 1);
+  assert.deepEqual(asked, kind);
 });
 
 test('the name offered for a filter says every condition', () => {
