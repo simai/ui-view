@@ -23,7 +23,7 @@ import {applied, elementFromManifest, refused} from "../../core/js/element-manif
 import {renderCellField} from "../view-common/field-renderers.js";
 import {titleValue} from "../view-common/present-names.js";
 import {renderViewBoardTemplate} from "./js/templates/default.js";
-import {boardOptions, format, laneCount, laneKey, laneSums, laneValue, manualOrder, moveCheck, orderLanes} from "./js/board.js";
+import {boardOptions, format, laneCount, laneKey, laneSums, laneValue, manualOrder, moveCheck, orderLanes, typeOf} from "./js/board.js";
 import manifest from "./component.json";
 import en from "./lang/en.json";
 import ru from "./lang/ru.json";
@@ -40,6 +40,11 @@ const NUMERIC = new Set(["integer", "number", "decimal", "money", "percent", "da
 let boards = 0;
 
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+const isPlain = (value) => value && typeof value === "object" && !Array.isArray(value);
+// A value with no drawing of its own, as text.
+const textOf = (value) => String((value && typeof value === "object" ? value.label ?? value.title : value) ?? "");
+// An id as a selector's quoted text.
+const quoted = (id) => `"${globalThis.CSS?.escape?.(String(id)) ?? id}"`;
 const own = (element, name) => Object.prototype.hasOwnProperty.call(element, name);
 
 // Whether the pair's sf-sortable is 1.7 or newer (BV-6..BV-8): its lists keep
@@ -103,12 +108,7 @@ class SfViewBoard extends BoardElement {
     // ── data ───────────────────────────────────────────────────────────────
 
     /** The host's lanes: [{value, label?, total, totals, records, cursor}] (the lane window, C304). */
-    get lanes() { return this._lanesData(); }
-
-    _lanesData() {
-        if (this._answered === null) this._answered = copy(this._json("lanes", [], Array.isArray));
-        return this._answered;
-    }
+    get lanes() { return this._answered ??= copy(this._json("lanes", [], Array.isArray)); }
 
     _json(name, fallback, valid) {
         const value = this.parseJsonAttribute(name, fallback);
@@ -124,10 +124,7 @@ class SfViewBoard extends BoardElement {
     }
 
     /** The field descriptors (sf-view's columns): the lane field and the card fields. */
-    get fields() {
-        if (this._fields === null) this._fields = this._json("fields", [], Array.isArray);
-        return this._fields;
-    }
+    get fields() { return this._fields ??= this._json("fields", [], Array.isArray); }
 
     set fields(value) {
         this._fields = Array.isArray(value) ? value.map((field) => ({...field})) : [];
@@ -135,10 +132,7 @@ class SfViewBoard extends BoardElement {
     }
 
     /** layouts.board of simai.view-config/1 (lane_field, lanes, empty_lanes, card_fields, totals, limits, order, per_lane, swimlane_field). */
-    get options() {
-        if (this._options === null) this._options = this._json("options", {}, (value) => value && typeof value === "object" && !Array.isArray(value));
-        return this._options;
-    }
+    get options() { return this._options ??= this._json("options", {}, isPlain); }
 
     set options(value) {
         this._options = value && typeof value === "object" ? copy(value) : {};
@@ -146,10 +140,7 @@ class SfViewBoard extends BoardElement {
     }
 
     /** The host's move rules: {<to>: {from: [...], reason}} (study 5, describe().fields.<lane>.moves). */
-    get moves() {
-        if (this._moves === null) this._moves = this._json("moves", {}, (value) => value && typeof value === "object" && !Array.isArray(value));
-        return this._moves;
-    }
+    get moves() { return this._moves ??= this._json("moves", {}, isPlain); }
 
     set moves(value) {
         this._moves = value && typeof value === "object" ? copy(value) : {};
@@ -227,12 +218,11 @@ class SfViewBoard extends BoardElement {
 
     recordTitle(record) {
         const value = titleValue(record, this.getProp("titleField") || "title", this.fields);
-        return value && typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value ?? "");
+        return textOf(value);
     }
 
     fieldAlign(field) {
-        const type = String(field.propertyType ?? field.property_type ?? field.type ?? "");
-        return NUMERIC.has(type) ? "end" : "start";
+        return NUMERIC.has(typeOf(field)) ? "end" : "start";
     }
 
     // A card field in the «Кратко» place: the Framework field renderers' cell
@@ -245,11 +235,8 @@ class SfViewBoard extends BoardElement {
         let shape = null;
         try {
             shape = renderCellField(typed, value, this.cellHost ?? null);
-        } catch {
-            shape = null;
-        }
-        if (shape !== null && shape !== undefined) return shape;
-        return typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value);
+        } catch { /* the value as text */ }
+        return shape ?? textOf(value);
     }
 
     laneCountOf(lane) {
@@ -257,18 +244,18 @@ class SfViewBoard extends BoardElement {
     }
 
     laneSumsOf(lane) {
-        const totals = this.boardOptions.totals;
-        if (!totals.some((entry) => entry && typeof entry === "object" && entry.sum)) return [];
-        const wanted = totals.filter((entry) => entry?.sum).map((entry) => String(entry.sum));
+        const wanted = this._summed;
         const chosen = Object.fromEntries(Object.entries(lane.totals ?? {}).filter(([key]) => wanted.includes(key)));
         return laneSums(chosen, this.closest?.("[lang]")?.getAttribute("lang") || globalThis.document?.documentElement?.lang);
     }
 
+    // The fields summed in a lane's head.
+    get _summed() { return this.boardOptions.totals.filter((entry) => entry?.sum).map((entry) => String(entry.sum)); }
+
     // The sums come in a request after the cards (sums-pending, set by
     // sf-view): their line is held so the head does not grow when they come.
     get sumsAwaited() {
-        return this.getProp("sumsPending") === true
-            && this.boardOptions.totals.some((entry) => entry && typeof entry === "object" && entry.sum);
+        return this.getProp("sumsPending") === true && this._summed.length > 0;
     }
 
     /** The lanes' totals the host answered after the cards: [{value, totals}] (sums per currency). */
@@ -415,9 +402,7 @@ class SfViewBoard extends BoardElement {
     }
 
     _focusable(cell) {
-        if (!cell) return null;
-        if (cell.matches("sf-button-icon, sf-button")) return cell.querySelector("button") ?? cell;
-        return cell;
+        return (cell?.matches("sf-button-icon, sf-button") && cell.querySelector("button")) || cell;
     }
 
     _rove() {
@@ -488,9 +473,11 @@ class SfViewBoard extends BoardElement {
         const step = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], Home: [0, -Infinity], End: [0, Infinity]}[event.key];
         if (!step) return;
         const columns = this._columns();
-        const at = columns.findIndex((column) => column.cells.some((cell) => cell === card || cell === target || cell.contains(target)));
+        const here = (cell) => cell === card || cell.contains(target);
+        const at = columns.findIndex((column) => column.cells.some(here));
         if (at < 0) return;
-        const row = columns[at].cells.findIndex((cell) => cell === card || cell === target || cell.contains(target));
+        const {cells} = columns[at];
+        const row = cells.findIndex(here);
         event.preventDefault();
         event.stopPropagation();
         const rtl = globalThis.getComputedStyle?.(this)?.direction === "rtl";
@@ -503,12 +490,12 @@ class SfViewBoard extends BoardElement {
             }
             // The same kind of cell in the next lane: a card for a card.
             const kind = (cell) => (cell.matches(ITEM) ? "card" : cell.matches(".sf-view-board__more > sf-button") ? "more" : "head");
-            const same = next.cells.filter((cell) => kind(cell) === kind(columns[at].cells[row]));
-            const index = columns[at].cells.filter((cell) => kind(cell) === kind(columns[at].cells[row])).indexOf(columns[at].cells[row]);
+            const like = (one) => kind(one) === kind(cells[row]);
+            const same = next.cells.filter(like);
+            const index = cells.filter(like).indexOf(cells[row]);
             this._go(same[Math.min(index, same.length - 1)] ?? next.cells[0]);
             return;
         }
-        const cells = columns[at].cells;
         const index = dy === -Infinity ? 0 : dy === Infinity ? cells.length - 1 : Math.max(0, Math.min(cells.length - 1, row + dy));
         this._go(cells[index]);
     }
@@ -603,8 +590,7 @@ class SfViewBoard extends BoardElement {
 
     _onChange(event) {
         if (event.target?.matches?.("sf-tabs") && event.target.closest(".sf-view-board__switch") === event.target) {
-            if (Number.isInteger(event.detail?.current)) this._switchLane(event.detail.current);
-            return;
+            return this._onLaneSwitch(event);
         }
         const box = event.target.closest?.("[data-box]");
         if (!box) return;
@@ -768,7 +754,6 @@ class SfViewBoard extends BoardElement {
         const lane = this._lane(value);
         this._say(this.word(folded ? "collapsed-text" : "expanded-text", {lane: lane?.label ?? value}));
         this._save();
-        this.requestComponentUpdate("fold");
     }
 
     hideLane(value) {
@@ -777,7 +762,6 @@ class SfViewBoard extends BoardElement {
         this._unhidden.delete(String(value));
         this._say(this.word("hidden-text", {lane: lane?.label ?? value}));
         this._save();
-        this.requestComponentUpdate("hide");
     }
 
     /** A hidden lane back on the board (the way back «Вид» offers). */
@@ -788,7 +772,6 @@ class SfViewBoard extends BoardElement {
         this._unhidden.add(key);
         this._say(this.word("shown-text", {lane: lane?.label ?? key}));
         this._save();
-        this.requestComponentUpdate("show");
     }
 
     _save() {
@@ -886,7 +869,7 @@ class SfViewBoard extends BoardElement {
 
     _listLane(id) {
         if (id === null || id === undefined) return null;
-        const list = this.querySelector(`sf-sortable[id="${globalThis.CSS?.escape ? globalThis.CSS.escape(String(id)) : String(id)}"]`);
+        const list = this.querySelector(`sf-sortable[id=${quoted(id)}]`);
         return list?.dataset?.lane ?? null;
     }
 
@@ -913,14 +896,12 @@ class SfViewBoard extends BoardElement {
         if (found.lane === target) {
             if (!this.manualOrder || index === null) {
                 this._say(this.word("sorted-text", {title}));
-                this.requestComponentUpdate("order");
                 return Promise.resolve(null);
             }
         } else {
             const check = this._check(key, target);
             if (!check.ok) {
                 this._refuse(this.word("not-moved-text", {title, reason: check.reason}));
-                this.requestComponentUpdate("refused");
                 return Promise.resolve(null);
             }
         }
@@ -977,20 +958,16 @@ class SfViewBoard extends BoardElement {
         this._pending.delete(key);
         const focused = this.ownerDocument?.activeElement?.closest?.(".sf-view-board__card")?.dataset?.id === key;
         const title = this.recordTitle(move.record);
+        const lane = this._answeredLane(move.to);
+        const at = (lane?.records ?? []).findIndex((record) => String(record.id) === key);
         if (result.answer === "applied") {
-            const lane = this._answeredLane(move.to);
-            if (result.record && lane) {
-                const at = lane.records.findIndex((record) => String(record.id) === key);
-                if (at >= 0) lane.records[at] = {...lane.records[at], ...copy(result.record)};
-            }
-            const position = (lane?.records ?? []).findIndex((record) => String(record.id) === key) + 1;
+            if (result.record && at >= 0) lane.records[at] = {...lane.records[at], ...copy(result.record)};
+            const position = at + 1;
             const label = this._lane(move.to)?.label ?? move.to;
             this._say(move.from === move.to
                 ? this.word("placed-text", {title, index: position})
                 : this.word("moved-text", {title, lane: label, index: position, count: lane?.total ?? position}));
         } else {
-            const lane = this._answeredLane(move.to);
-            const at = (lane?.records ?? []).findIndex((record) => String(record.id) === key);
             if (at >= 0) {
                 const [record] = lane.records.splice(at, 1);
                 if (move.from !== move.to) lane.total = Math.max(0, (lane.total ?? 1) - 1);
@@ -1004,9 +981,8 @@ class SfViewBoard extends BoardElement {
             const reason = String(result.message ?? result.reason ?? "") || this.word("refuse-default");
             this._refuse(this.word("not-moved-text", {title, reason}));
         }
-        this.requestComponentUpdate("settled");
         this.whenRendered?.(() => {
-            const card = this.querySelector(`.sf-view-board__card[data-id="${globalThis.CSS?.escape ? globalThis.CSS.escape(key) : key}"]`);
+            const card = this.querySelector(`.sf-view-board__card[data-id=${quoted(key)}]`);
             if (card && (focused || this.ownerDocument?.activeElement === this.ownerDocument?.body)) this._go(card);
         }, {next: true});
         return applied();
@@ -1015,9 +991,7 @@ class SfViewBoard extends BoardElement {
     // ── phone (BD-8) ───────────────────────────────────────────────────────
 
     _onLaneSwitch(event) {
-        const index = event.detail?.current;
-        if (!Number.isInteger(index)) return;
-        this._switchLane(index);
+        if (Number.isInteger(event.detail?.current)) this._switchLane(event.detail.current);
     }
 
     _switchLane(index, {focus = false} = {}) {
@@ -1045,6 +1019,7 @@ class SfViewBoard extends BoardElement {
 
     // ── messages ───────────────────────────────────────────────────────────
 
+    // A line said draws the board again, so what was changed with it needs no asking of its own.
     _say(text) {
         this._message = String(text ?? "");
         this.requestComponentUpdate("message");

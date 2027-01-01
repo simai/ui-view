@@ -145,15 +145,15 @@ function renderBrick(context) {
 }
 
 export function renderViewBoardTemplate(context) {
-    const lanes = context.lanes;
+    const {component, lanes} = context;
     return html`
         <div class="sf-view-board" data-size=${context.size} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} ?data-selecting=${context.choosing}>
             ${context.empty ? renderBrick(context) : html`${context.phone ? html`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
-                    aria-label=${component(context).word("lanes-label")} active-index=${String(context.phoneIndex)}
+                    aria-label=${component.word("lanes-label")} active-index=${String(context.phoneIndex)}
                     items=${JSON.stringify(lanes.map((lane) => ({id: lane.value, label: lane.label, count: lane.total})))}></sf-tabs>${context.selectable
                 ? html`<sf-button class="sf-view-board__choose" data-choose size=${context.size} appearance="ghost" scheme="on-surface"
-                        icon-start=${context.choosing ? "check" : "checklist"} text=${component(context).word(context.choosing ? "choose-done-text" : "choose-text")}
+                        icon-start=${context.choosing ? "check" : "checklist"} text=${component.word(context.choosing ? "choose-done-text" : "choose-text")}
                         aria-pressed=${context.choosing ? "true" : "false"}></sf-button>` : nothing}</div>` : nothing}
             <div class="sf-view-board__lanes" role="region" aria-label=${context.label}>
                 ${lanes.map((lane, index) => renderLane(context, lane, index))}
@@ -161,8 +161,4 @@ export function renderViewBoardTemplate(context) {
             <div class="sf-view-board__live" role="status" aria-live="polite">${context.message}</div>
             ${context.selectable && !context.empty && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : nothing}
         </div>`;
-}
-
-function component(context) {
-    return context.component;
 }

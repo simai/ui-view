@@ -16,7 +16,7 @@ export const CARD_FIELDS_MAX = 4;
 const LANE_TYPES = new Set(["choice", "status", "select", "enum", "user", "boolean"]);
 
 const list = (value) => (Array.isArray(value) ? value.map((item) => String(item)) : []);
-const typeOf = (field) => String(field?.propertyType ?? field?.property_type ?? field?.type ?? "");
+export const typeOf = (field) => String(field?.propertyType ?? field?.property_type ?? field?.type ?? "");
 
 /**
  * layouts.board of view-config/1, with its defaults (study 5, the options table).
