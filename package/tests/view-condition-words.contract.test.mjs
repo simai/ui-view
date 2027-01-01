@@ -32,7 +32,7 @@ const KNOWS = typeof renderers.filterWindow.searchType === 'function';
 const FIELDS = [{key: 'due', label: 'Срок', type: 'date'}, {key: 'paid', label: 'Оплачен', type: 'boolean'},
   {key: 'kind', label: 'Вид', type: 'choice', filter: {options: [{value: 'a', label: 'Акт'}, {value: 'b', label: 'Договор'}]}},
   {key: 'note', label: 'Заметка', type: 'text'}, {key: 'mail', label: 'Почта', type: 'email'},
-  {key: 'pin', label: 'Код', type: 'password', filter: {presence: true}}, {key: 'old', label: 'Код', type: 'string', variant: 'password'}, {key: 'scan', label: 'Скан', type: 'file'}];
+  {key: 'pin', label: 'Код', type: 'password', filter: {presence: true}}, {key: 'old', label: 'Код', type: 'string', variant: 'password', filter: {presence: true}}, {key: 'scan', label: 'Скан', type: 'file'}];
 const week = {operator: 'period', value: 'this-week'};
 const noOrNone = {operator: 'in', values: [false, null]};
 
