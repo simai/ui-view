@@ -144,6 +144,8 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   (`bulkActions` of `sf-view`). `action-for-all` written on the row by hand is not noticed by the list: call the row's
   `setActionForAll()`. The bar without `actions-region-label` keeps its name, now a word of the view. Nothing else is seen
   or sent differently, and the lowest edition of the Framework stays.
+- `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
+  nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
   of the field, `true` a badge and `false` a circle, and a picture from `avatar` of the option, as the Framework reads them.
   `filter.optionRenderer` (`badge`, `swatch`, `avatar-checkbox` with `imageUrl` and `avatarText`) is taken from a server and a page

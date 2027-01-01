@@ -4513,7 +4513,6 @@ class SfTable extends TableElement {
         const {
             x,
             y,
-            position,
         } = data;
         const form = this._saveForm ??= this.newSaveForm();
         return html`
@@ -4529,7 +4528,6 @@ class SfTable extends TableElement {
           "
                     root-class="sf-table-context-menu ${this.contextWindowClass('filter-favorites')} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
                     data-context-main-menu
-                    position="${position || ""}"
             >
                 <div class="flex flex-col flex-1 gap-2" slot="content">
                     <div class="sf-table-context-top"><span class="sf-text-2 weight-bold">${this.text('saveTemplateLabel')}</span></div>
@@ -6048,7 +6046,6 @@ class SfTable extends TableElement {
         const {
             x,
             y,
-            position,
             columnCount,
             columnsCount,
             transform,
@@ -6322,7 +6319,6 @@ class SfTable extends TableElement {
             --sf-table-context-menu--trigger-inline-size: ${this.contextTriggerInlineSize(data)}px;
           "
                     root-class="sf-table-context-menu ${this.contextWindowClass('filter-settings', menuColumnCount)} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
-                    position="${position || ""}"
                     role="dialog"
                     tabs=${tabbed ? contextItems : nothing}
                     active-tab=${tabbed ? (fieldsTab ? '1' : '0') : nothing}
@@ -6353,7 +6349,6 @@ class SfTable extends TableElement {
         const {
             x,
             y,
-            position,
             fieldKey,
         } = data;
         const field = this.getFilterField(fieldKey) || {
@@ -6410,7 +6405,6 @@ class SfTable extends TableElement {
             z-index: var(--sf-table-context-menu--z-index, ${this.contextMenuZIndex()});
           "
                     root-class="sf-table-context-menu ${this.contextWindowClass('tag-settings')} ${this.size === "1/2" ? "sf-table-context-menu--dense " : ""}flex flex-col"
-                    position="${position || ""}"
             >
                 <div class="flex flex-col flex-1 ${this.size === "1/2" ? "p-top-1" : "p-top-3"}" slot="content">
                     <div class="sf-table-context-main">
@@ -8135,7 +8129,7 @@ class SfTable extends TableElement {
 
     contextMenuZIndex() {
         const zIndex = this._contextLayerOwner ? layerZIndex(this._contextLayerOwner) : '';
-        return zIndex === '' ? 'var(--sf-z-index-9)' : String(zIndex);
+        return zIndex === '' ? 'var(--sf-layer--popover)' : String(zIndex);
     }
 
     // A press on the control that opened the window is left to that
@@ -8412,10 +8406,6 @@ class SfTable extends TableElement {
                 const value = `${Math.max(0, Math.floor(blockSize))}px`;
                 if (surface.style.getPropertyValue('--sf-context-menu-available-block-size') !== value) {
                     surface.style.setProperty('--sf-context-menu-available-block-size', value);
-                }
-                if (placement.tail !== null) {
-                    const next = `${side === 'inline-end' ? 'left' : 'right'}${placement.tail}`;
-                    if (menu.getAttribute('position') !== next) menu.setAttribute('position', next);
                 }
             },
         });

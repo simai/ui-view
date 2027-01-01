@@ -508,7 +508,7 @@ class SfDataView extends DataViewElement {
             :host([head="list"]) [part="head"] {
               position: sticky;
               inset-block-start: calc(var(--sf-admin-shell-stick, 0px) + var(--sf-view--head-offset, 0px) + var(--sf-view--head-inset, 0px));
-              z-index: var(--sf-z-index-2, 20);
+              z-index: 20;
               background-color: var(--sf-view-head--background-color, var(--sf-surface-page));
             }
             :host([head="list"][no-heading]:not([no-heading="false"])) [part="head"] { grid-column: 1; grid-row: 1; }
@@ -520,7 +520,7 @@ class SfDataView extends DataViewElement {
               inset-block-start: var(--sf-admin-shell-stick, 0px);
               align-self: start;
               block-size: var(--sf-view--head-inset, 0px);
-              z-index: var(--sf-z-index-2, 20);
+              z-index: 20;
               background-color: var(--sf-view-head--background-color, var(--sf-surface-page));
             }
             [part="toolbar"] { display: flex; flex-wrap: wrap; gap: var(--sf-data-view-toolbar-gap, var(--sf-space-2)); }
@@ -571,7 +571,7 @@ class SfDataView extends DataViewElement {
               max-inline-size: var(--sf-measure-44, calc(44 * var(--sf-text--size-1) / 2));
               /* One above the menus: they share the top step, and a refusal
                  answering a menu choice opened under the menu that asked. */
-              z-index: calc(var(--sf-z-index-9, 90) + 1);
+              z-index: calc(var(--sf-layer--popover, 90) + 1);
             }
             /* The head's bar row (C453, R55): while it shows, the gap under
                the head is the head's row gap, so the views row, the bar and
@@ -587,7 +587,7 @@ class SfDataView extends DataViewElement {
             slot[name="bulk"]::slotted(*) {
               position: sticky;
               inset-block-end: 0;
-              z-index: var(--sf-z-index-3, 30);
+              z-index: 30;
             }
             /* The first paint (standard 1.3.8 §5.4): until the host's first
                answer the view is its skeleton, slotted from the light DOM
