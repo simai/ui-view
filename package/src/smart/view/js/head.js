@@ -926,6 +926,17 @@ export class ListHead {
         }
     }
 
+    // Whether the pair's summary says this very condition. An early pair (before
+    // filterWindow.searchType) puts the field's first condition in place of one it
+    // does not know, and of a yes-or-no field reads the first value alone.
+    _summaryKnows(field, entry) {
+        const api = this.filterWindow;
+        if (!api || typeof api.searchType === "function") return true;
+        if (fieldType(field) === "boolean" && Array.isArray(entry?.values)) return entry.values.length === 1 && typeof entry.values[0] === "boolean";
+        const known = api.conditions?.(this._windowField(field, entry));
+        return !entry?.operator || !known?.length || known.includes(entry.operator);
+    }
+
     // What a filter field button shows (C300, C310): the window's summary where
     // the pair has it -- colour while active, the number only above 0, the
     // words in the tooltip -- else the head's own count and words.
@@ -1728,7 +1739,7 @@ export class ListHead {
         const options = this._options(field, entry);
         const listed = Array.isArray(entry?.values) && !entry.values.includes(ME) && !entry.values.some((value) => value === null || typeof value === "boolean");
         if (!listed || !["in", "any", "eq", undefined].includes(entry.operator)) {
-            const words = this._windowSummary(field, entry)?.words;
+            const words = this._summaryKnows(field, entry) ? this._windowSummary(field, entry)?.words : "";
             if (words) return words;
         }
         if (Array.isArray(entry?.values)) {

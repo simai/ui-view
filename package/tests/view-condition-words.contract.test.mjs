@@ -27,6 +27,8 @@ function says(t, now, right, onGB19) {
   assert.deepEqual(now, onGB19, 'on GB19, another answer than the known one');
   return t.diagnostic(`KNOWN on GB19: ${JSON.stringify(now)}`);
 }
+// Whether the edition's summary says every condition: the name offered says the field alone for one it does not know.
+const KNOWS = typeof renderers.filterWindow.searchType === 'function';
 
 const FIELDS = [{key: 'due', label: 'Срок', type: 'date'}, {key: 'paid', label: 'Оплачен', type: 'boolean'},
   {key: 'kind', label: 'Вид', type: 'choice', filter: {options: [{value: 'a', label: 'Акт'}, {value: 'b', label: 'Договор'}]}},
@@ -72,7 +74,24 @@ test('the name offered for a filter never says another condition', () => {
   language.forget(); comes();
   const name = (key, entry) => headOf({[key]: entry}).head._suggestName();
   assert.notEqual(name('note', {operator: 'not_contains', value: 'x'}), name('note', {operator: 'contains', value: 'x'}));
-  assert.deepEqual([{operator: 'in', values: [null]}, noOrNone].map((entry) => name('paid', entry)), ['Оплачен: не задано', 'Оплачен: нет или не задано']);
+  assert.deepEqual([{operator: 'in', values: [null]}, noOrNone].map((entry) => name('paid', entry)), KNOWS ? ['Оплачен: не задано', 'Оплачен: нет или не задано'] : ['Оплачен', 'Оплачен']);
+});
+
+// GB19-GB22 as they answer, on any edition: «содержит» for a condition they have no word for, the first value of yes or no.
+test('a summary that does not know a condition is not asked for its words', () => {
+  language.forget(); comes();
+  const held = globalThis.SF.fieldRenderers;
+  const summary = (field, {operator, value, values}) => ({active: true, count: 0, words: field.type === 'boolean' ? (values ? (values[0] === true ? 'Да' : 'Нет') : 'не задано')
+    : `${operator === 'startsWith' ? 'начинается с' : 'содержит'} ${value}`});
+  const conditions = (field) => (field.type === 'boolean' ? [] : ['contains', 'startsWith', 'empty', 'not_empty']);
+  globalThis.SF.fieldRenderers = {...held, NUMBER_FILTER_OPERATORS: [], filterWindow: {open() {}, summary, conditions}};
+  try {
+    const name = (key, entry) => headOf({[key]: entry}).head._suggestName();
+    for (const [key, entry, said] of [['note', {operator: 'not_contains', value: 'x'}, 'Заметка'], ['note', {operator: 'starts_with', value: 'x'}, 'Заметка'],
+      ['note', {operator: 'startsWith', value: 'x'}, 'Заметка: начинается с x'], ['note', {operator: 'contains', value: 'x'}, 'Заметка: содержит x'],
+      ['paid', {operator: 'in', values: [null]}, 'Оплачен'], ['paid', noOrNone, 'Оплачен'], ['paid', {operator: 'in', values: [false]}, 'Оплачен: Нет'],
+      ['paid', {operator: 'empty'}, 'Оплачен: не задано']]) assert.equal(name(key, entry), said, JSON.stringify(entry));
+  } finally { globalThis.SF.fieldRenderers = held; }
 });
 
 test('the name offered for a filter says every condition', () => {
@@ -88,7 +107,8 @@ test('the name offered for a filter says every condition', () => {
   for (const entry of [{operator: 'empty'}, {operator: 'not_contains', value: 'x'}, {operator: 'not_in', values: ['a']}]) {
     const key = entry.values ? 'kind' : 'note';
     const {head} = headOf({[key]: entry});
-    assert.equal(head._suggestName(), `${head.field(key).label}: ${renderers.filterWindow.summary(head.field(key), entry).words}`);
+    const {label} = head.field(key);
+    assert.equal(head._suggestName(), KNOWS || entry.operator !== 'not_contains' ? `${label}: ${renderers.filterWindow.summary(head.field(key), entry).words}` : label);
     assert.doesNotMatch(head._suggestName(), /not_|empty|: $/u);
   }
 });
