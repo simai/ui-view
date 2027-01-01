@@ -112,3 +112,39 @@ test('the next records and the sums of a lane come to it, not to the one that re
   board.setLaneTotals([{value: null, totals: {sum: {RUB: '5'}}}]);
   assert.deepEqual(board.lanes.map(({totals}) => totals), [undefined, {sum: {RUB: '5'}}]);
 });
+
+const TYPED = {
+  'a number': [1, {...FIELD, options: [{value: 1, label: 'Один'}]}],
+  'a number of an option not answered': [2, {...FIELD, options: [{value: 1}, {value: 2}]}, [lane(1, 1)]],
+  yes: [true, {key: 'owner', type: 'boolean'}],
+  no: [false, {key: 'owner', type: 'boolean'}],
+  'yes, not answered': [true, {key: 'owner', type: 'boolean'}, [lane(false, 1)]],
+  'a text that reads as a number': ['1', FIELD],
+  'a text in the place of a number of the field': ['1', {...FIELD, options: [{value: 1}]}],
+};
+test('a lane of a number or of yes and no goes to the host and into a card in its own type', async () => {
+  for (const [name, [value, field, answered]] of Object.entries(TYPED)) {
+    const lanes = () => structuredClone(answered ?? [lane('a', 1), lane(value, 2)]);
+    const key = String(value);
+    assert.equal(keys(boardOf(lanes(), {field})).filter((one) => one === key).length, 1, `${name}: one lane`);
+    assert.equal(await moved(boardOf(lanes(), {field}), 1, key), value, name);
+    assert.equal(await made(boardOf(lanes(), {field}), key), value, name);
+    if (!answered) assert.equal(await more(boardOf(lanes(), {field}), key), value, name);
+    const board = boardOf(lanes(), {field});
+    board.moveRecord(1, key);
+    assert.equal(held(board, 1).owner, value, name);
+    const [name0, detail] = board.events.findLast(([verb]) => verb === 'move');
+    assert.deepEqual([name0, typeof detail.to, typeof detail.from], ['move', 'string', 'string'], 'the board speaks of lanes in strings');
+  }
+});
+
+test('1 and "1" answered together are two lanes, each with its own records', async () => {
+  const lanes = () => [lane('1', 1), lane(1, 2), lane('a', 3)];
+  assert.deepEqual(keys(boardOf(lanes())).slice(1), ['1', '@1', 'a']);
+  assert.equal(await moved(boardOf(lanes()), 3, '@1'), 1);
+  assert.equal(await moved(boardOf(lanes()), 3, '1'), '1');
+  assert.equal(await more(boardOf(lanes()), '@1'), 1);
+  const view = {board: boardOf(lanes()), boardLanes: lanes(), _laneMore: {value: 1}};
+  DataView.prototype._acceptBoard.call(view, {lanes: [{value: 1, total: 7, records: [{id: 9, owner: 1}]}]});
+  for (const list of [view.boardLanes, view.board.lanes]) assert.deepEqual(list.map(({records}) => records.map(({id}) => id)), [[1], [2, 9], [3]]);
+});

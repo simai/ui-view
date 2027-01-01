@@ -56,23 +56,29 @@ const listed = (field) => (Array.isArray(field?.options) ? field.options : []);
 /**
  * The string an answered lane goes by on the board: in its options, rules, menus and events.
  * A lane of no value is "null", unless the field or the answer has a value of that very text:
- * the text keeps its own, the empty lane stands apart.
+ * the text keeps its own, the empty lane stands apart. So does a number or a yes/no answered
+ * beside a text that reads alike; alone it is the lane of an option of either type.
  */
 export function laneKey(lane, answered, field) {
     const value = lane?.value ?? null;
     let key = String(value);
-    if (value !== null) return key;
-    const taken = new Set([...listed(field).map(optionValue), ...answered.map((one) => one.value)].filter((one) => one !== null && one !== undefined).map(String));
+    if (typeof value === "string") return key;
+    const taken = new Set([...(value === null ? listed(field).map((option) => String(optionValue(option))) : []),
+        ...answered.map((one) => one.value).filter((one) => typeof one === "string" || value === null && (one ?? null) !== null).map(String)]);
     while (taken.has(key)) key = `@${key}`;
     return key;
 }
 
-/** What a lane's key stands for, as the host is told it and a record holds it. */
+/** What a lane's key stands for, in its own type, as the host is told it and a record holds it. */
 export function laneValue(key, answered, field) {
     const lane = answered.find((one) => laneKey(one, answered, field) === key);
-    if (lane) return (lane.value ?? null) === null ? null : key;
+    if (lane) return lane.value ?? null;
+    const options = listed(field);
+    const option = options.find((one) => String(optionValue(one)) === key);
+    if (option) return optionValue(option);
+    if (typeOf(field) === "boolean" && ["true", "false"].includes(key)) return key === "true";
     // An empty lane only the saved order still names.
-    return /^@*null$/u.test(key) && !listed(field).some((option) => String(optionValue(option)) === key) ? null : key;
+    return /^@*null$/u.test(key) ? null : key;
 }
 
 /**

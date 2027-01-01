@@ -114,8 +114,9 @@ const COLUMN_PRESENTATION = {
     min_width: "minWidth",
 };
 
-// An answered lane by its value: no value is a value, and never the text "null".
-const laneOf = (lanes, value) => (lanes ?? []).find((lane) => (value === null ? (lane.value ?? null) === null : (lane.value ?? null) !== null && String(lane.value) === String(value)));
+// An answered lane by its value: of its own type, else the one that reads alike. No value is a value, and never the text "null".
+const laneOf = (lanes = [], value) => lanes.find((lane) => (lane.value ?? null) === value)
+    ?? lanes.find((lane) => value !== null && (lane.value ?? null) !== null && String(lane.value) === String(value));
 
 // The sentence a host answer carries for a person (port answer `message`):
 // a non-empty string, trimmed; anything else is no message.
@@ -7255,7 +7256,7 @@ class SfDataView extends DataViewElement {
         if (!Array.isArray(data.lanes)) return;
         if (more) {
             const lane = laneOf(data.lanes, more.value) ?? {records: []};
-            const known = laneOf(this.boardLanes, more.value);
+            const known = laneOf(this.boardLanes ?? [], more.value);
             if (known) {
                 const shown = new Set((known.records ?? []).map((record) => String(record.id)));
                 known.records = [...(known.records ?? []), ...copy(lane.records ?? []).filter((record) => !shown.has(String(record.id)))];
@@ -7320,7 +7321,7 @@ class SfDataView extends DataViewElement {
             });
             // The lane gives its button back, and keeps the place it goes on from.
             if (answer?.answer !== "applied" || !Array.isArray(answer.data?.lanes)) {
-                const known = laneOf(this.boardLanes, valueOf(detail.lane));
+                const known = laneOf(this.boardLanes ?? [], valueOf(detail.lane));
                 board.appendLane(detail.lane, {records: [], cursor: (known ?? detail).cursor ?? null});
             }
             return;
