@@ -187,7 +187,10 @@ in between were steps of this round and were not released on their own.
   the field is said now.
 - Known: on a page with the old SIMAI Framework of group builds 19 to 22 «нет или не задано» has no words: the button has no
   tooltip, and the name offered for a filter says the field alone. A condition a host still sends as `today`, `week` or
-  `month` leaves its button unmarked and is not in that name. Use group build 26 or newer, where both are right.
+  `month` leaves its button unmarked and is not in that name. «Я» of a person's field reads
+  «@me» in the tooltip and in that name. Use group build 26 or newer, where all of it is right.
+- Known: a password type written with a prefix («string:password», «larena:password») is not known to the set as a password,
+  and its value may be drawn as text. Write the type, the `propertyType` or the `variant` as `password`.
 - `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`
