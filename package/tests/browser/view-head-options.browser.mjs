@@ -156,7 +156,8 @@ async function early({page, code, name, fail, button, said, shot}) {
   // The rows alone scroll: the buttons stand where they were when the next page comes.
   const scrolled = async (place) => {
     const at = () => page.evaluate(() => {
-      const seen = (node) => node.getClientRects().length > 0;
+      // A sheet that was shut keeps its boxes, under the screen and hidden: not this window's.
+      const seen = (node) => node.getClientRects().length > 0 && getComputedStyle(node).visibility === 'visible';
       const button = [...document.querySelectorAll('button')].find((node) => seen(node) && /^Применить/u.test(node.textContent.trim()));
       const rows = [...document.querySelectorAll('.sf-choice-scroll')].find(seen);
       if (!button || !rows) return null;
@@ -166,7 +167,9 @@ async function early({page, code, name, fail, button, said, shot}) {
         hit: button.contains(document.elementFromPoint(own.left + own.width / 2, own.top + own.height / 2)),
         held: held ? [Math.round(held.top - list.top), Math.round(list.bottom - held.bottom)] : null};
     });
-    const before = await at();
+    // On a phone the window slides in: measured where it has come to stand.
+    let before = await at();
+    for (let turn = 0, last = null; turn < 30 && JSON.stringify(before) !== last; turn += 1) { last = JSON.stringify(before); await page.waitForTimeout(150); before = await at(); }
     if (!before) return fail(`${place}: the list scrolls inside itself, over the buttons`);
     const later = page.getByText('Клиент № 51', {exact: true}).filter({visible: true});
     await page.mouse.move(before.x, before.y);
