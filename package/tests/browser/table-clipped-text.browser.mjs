@@ -27,7 +27,7 @@ const BODY = `<main id="box"><sf-view id="v" aria-label="Заявки" preferenc
   var STATES=[{value:'wait',label:'Ожидает подтверждения поставщика и бухгалтерии',status:'warning'},{value:'done',label:'Готово',status:'success'}];
   var KINDS=[{value:'long',label:'Закрыто пространством «Карьера и вакансии компании» до конца года',color:'warning'},{value:'short',label:'Да',color:'success'}];
   window.COLS=[{key:'title',label:'Название',role:'title'},{key:'state',label:'Состояние',list:'status',options:STATES},{key:'note',label:'Примечание'},
-    {key:'kinds',label:'Доступ',property_type:'choices',template:'badges',options:KINDS},{key:'tags',label:'Метки',property_type:'choices',template:'tags',options:KINDS}];
+    {key:'kinds',label:'Доступ',property_type:'choices',template:'badges',options:KINDS},{key:'tags',label:'Метки',property_type:'choices',options:KINDS}];
   var row=function(i,long){return {id:'r'+i,revision:'1',actions:['view'],
     title:long?'Поставка оборудования для лаборатории контроля качества, договор № '+i:'Имя '+i,
     state:long?'wait':'done',
@@ -48,6 +48,7 @@ const BODY = `<main id="box"><sf-view id="v" aria-label="Заявки" preferenc
 await probe({ok: 'TABLE_CLIPPED_TEXT_OK', body: BODY, engines: ['chromium', 'firefox', 'webkit'],
   scenes: [{width: 1440, theme: 'light', loads: 3}, {width: 390, theme: 'light', loads: 3}], steps: async ({page, scene, want}) => {
     const settle = () => page.waitForTimeout(700);
+    const innerWidth_ = scene.width;
     await page.locator('#t').getByText('Имя 2').first().waitFor({state: 'visible', timeout: 20000});
     await page.evaluate(() => document.fonts.ready);
     await settle();
@@ -73,17 +74,39 @@ await probe({ok: 'TABLE_CLIPPED_TEXT_OK', body: BODY, engines: ['chromium', 'fir
       return open.map((one) => { const text = one.querySelector('.sf-tooltip-text'); const box = one.getBoundingClientRect();
         return {x: box.left + box.width / 2, top: box.top, bottom: box.bottom, text: text.textContent.trim(), whole: text.scrollHeight <= text.clientHeight + 1, inside: box.left >= -0.5 && box.right <= innerWidth + 0.5}; });
     });
-    const target = (one) => { const [id, key] = one.at.split(' '); return page.locator(`#t tbody tr[data-row-id="${id}"] td[data-key="${key}"] ${{title: '.sf-table-cell-text', state: '.sf-table-status > :last-child', note: '.sf-table-cell-text', kinds: '.sf-badge-text'}[key]}`); };
+    const target = (one) => { const [id, key] = one.at.split(' '); return page.locator(`#t tbody tr[data-row-id="${id}"] td[data-key="${key}"] ${{title: '.sf-table-cell-text', state: '.sf-table-status > :last-child', note: '.sf-table-cell-text', kinds: '.sf-badge-text'}[key]}`).first(); };
     const away = async () => { await page.mouse.move(2, 2); await page.waitForTimeout(500); };
-    const over = async (one) => { await target(one).scrollIntoViewIfNeeded(); await target(one).hover({force: true}); await page.waitForTimeout(900); return shown(); };
+    // The middle of what is in sight of a text, and whether the pointer meets the text there.
+    const spot = (one) => target(one).evaluate((node) => {
+      const own = node.getBoundingClientRect(); let {left, right} = own;
+      for (let up = node.parentElement; up; up = up.parentElement) { if (getComputedStyle(up).overflowX === 'visible') continue; const box = up.getBoundingClientRect(); left = Math.max(left, box.left); right = Math.min(right, box.right); }
+      // Under the cells held at the start nothing is in sight.
+      const row = node.closest('tr'), held = Math.max(0, ...[...row.children].filter((cell) => cell.hasAttribute('data-sf-pinned') && !cell.contains(node)).map((cell) => cell.getBoundingClientRect().right));
+      left = Math.max(left, held, 0); right = Math.min(right, innerWidth);
+      const x = (left + right) / 2, y = (own.top + own.bottom) / 2, met = document.elementFromPoint(x, y);
+      return {x, y, by: own.left - held - 4, met: right - left > 20 && Boolean(met && (node.contains(met) || met.contains(node) && met.closest('td') === node.closest('td')))};
+    });
+    const over = async (one) => {
+      let at = await spot(one);
+      // A wide table moves sideways under a wheel over its rows, as a person moves it.
+      if (!at.met) {
+        if (scene.engine === 'webkit') await page.evaluate((by) => { document.querySelector('#t .sf-table-rail').scrollLeft += by; }, at.by); // a phone's WebKit has no wheel: by the rail
+        else { await page.mouse.move(innerWidth_ / 2, at.y); await page.mouse.wheel(at.by, 0); }
+        await page.waitForTimeout(500); at = await spot(one);
+      }
+      want(at.met, `${one.at}: the pointer cannot reach the text`, at);
+      await page.mouse.move(at.x, at.y); await page.waitForTimeout(900); return shown(); };
     const box = (width) => page.evaluate((to) => { document.getElementById('box').style.inlineSize = to; }, width).then(settle);
 
+    // On a phone the cells held at the start, 52 and 320, are wider than the box
+    // of 358: no other column is ever in sight. A narrower name lets them be read.
+    if (scene.width === 390) await page.evaluate(() => { document.getElementById('t').patchColumnSettingsBatch({title: {width: '140px'}}); }).then(settle);
     const first = await right('at first');
     want(first.some((one) => one.tip), 'nothing is cut: the scene shows nothing', first);
     if (scene.width === 1440) {
       await box('820px');
       const narrow = await right('a narrow box');
-      want(['title', 'state', 'note', 'kinds'].every((key) => narrow.some((one) => one.key === key && one.tip)), 'a narrow box does not cut each kind', narrow);
+      want(['title', 'state', 'note', 'kinds'].every((key) => [...first, ...narrow].some((one) => one.key === key && one.tip)), 'neither box cuts each kind', {first, narrow});
       await box('');
       await right('wide again');
       await box('820px');

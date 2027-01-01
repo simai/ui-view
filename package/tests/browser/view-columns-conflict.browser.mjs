@@ -27,8 +27,10 @@ const BODY = ({name}) => `<main>
 </sf-view></main>
 <script>
 (function(){
-  var COLS=[{key:'title',label:'Сайт',role:'title'},{key:'domain',label:'Домен'},{key:'state',label:'Состояние'},{key:'owner',label:'Владелец'}];
-  var ROWS=[1,2,3].map(function(i){return {id:'s'+i,revision:'1',actions:['view'],title:'Сайт '+i,domain:'site'+i+'.test',state:'ок',owner:'Имя '+i}});
+  var COLS=[{key:'title',label:'Сайт',role:'title'},{key:'domain',label:'Домен'},{key:'state',label:'Состояние'},{key:'owner',label:'Владелец'},
+    // The last column takes the spare room and has no edge to drag: it is none of the four.
+    {key:'last',label:'Примечание'}];
+  var ROWS=[1,2,3].map(function(i){return {id:'s'+i,revision:'1',actions:['view'],title:'Сайт '+i,domain:'site'+i+'.test',state:'ок',owner:'Имя '+i,last:'нет'}});
   var copy=function(value){return JSON.parse(JSON.stringify(value))};
   // One store for both windows.
   var read=function(){return JSON.parse(localStorage.getItem('probe-host')||'null')||{revision:1,columns:{}}};

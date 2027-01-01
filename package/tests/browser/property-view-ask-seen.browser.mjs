@@ -242,7 +242,8 @@ try {
       got = await until((one) => one.arranging);
       want(got.arranging && !got.ask && got.saves.length === 1 && got.saves[0].address?.endsWith(DRAFT), '«Сохранить» saves once and arranges', got);
 
-      const record = page.locator('#c :is([data-action="save"], [data-action="create"])').filter({visible: true});
+      // The side panel is drawn outside #c, so the card's own buttons are looked for in the page.
+      const record = page.locator(':is([data-action="save"], [data-action="create"])').filter({visible: true});
       const configure = async () => {
         await press(page.locator('[data-action="menu"]'));
         await press(page.locator('.sf-context-menu-item').filter({hasText: 'Настроить вид'}));
@@ -302,8 +303,8 @@ try {
         await page.waitForFunction(() => window.__uploads.length > 0, null, {timeout: 8000});
       };
       const land = (answer) => page.evaluate((said) => window.__uploads.pop().done(said), answer);
-      const save = page.locator('#c [data-group="delivery"] [data-action="save"]');
-      const busy = () => shown(save).evaluate((node) => node.hasAttribute('loading'));
+      const save = page.locator('[data-group="delivery"] [data-action="save"]');
+      const busy = () => shown(save).evaluate((node) => node.getAttribute('aria-busy') === 'true');
       for (const lands of [true, false]) {
         await open('file');
         await section('Состав', 'delivery');
@@ -321,7 +322,7 @@ try {
         else {
           want(got.saves.length === 0 && got.editing.join() === 'delivery' && !await busy(), 'nothing is sent, the edit stays', got);
           want(await shown(page.locator('[data-field="address"] input')).inputValue() === 'Новый адрес', 'with the text', got);
-          want((await page.locator('#c').innerText()).includes('Файл слишком большой'), 'and the words of the host', got);
+          want((await page.locator('body').innerText()).includes('Файл слишком большой'), 'and the words of the host', got);
         }
       }
       await open('file');

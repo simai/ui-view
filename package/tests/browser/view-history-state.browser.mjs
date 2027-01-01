@@ -307,7 +307,8 @@ try {
       await settled(page);
       entry.at = 'filter button';
       await press(page, page.locator('#a sf-view-table :is(sf-button[text="Фильтр"] button, button[aria-label="Фильтр"])').filter({visible: true}).first(), phone);
-      const dialog = page.locator('[role=dialog][aria-label="Настройки фильтра"]').filter({visible: true}).last();
+      // On a phone it is the bottom sheet, named by its head «Фильтр» (sf-view-table 1.46.14).
+      const dialog = page.locator(phone ? '[role=dialog][data-sf-drawer-panel]' : '[role=dialog][aria-label="Настройки фильтра"]').filter({visible: true}).last();
       // This host keeps no saved views: the window is the fields alone, no
       // tabs (sf-view-table 1.45.6, table-filter-save-capability).
       entry.at = 'field box';

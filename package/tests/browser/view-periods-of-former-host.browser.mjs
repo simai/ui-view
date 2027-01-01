@@ -108,7 +108,13 @@ async function apply(page) {
   await page.waitForTimeout(700);
 }
 
-const colour = (page) => page.evaluate(() => document.querySelector('#v .sf-view-head-fields sf-button[data-field="due"]')?.getAttribute('scheme') === 'primary');
+// The drawn sf-button hands data-field to its inner button; the scheme stays on the
+// element. No button found is an error, never «not in colour».
+const colour = (page) => page.evaluate(() => {
+  const scheme = document.querySelector('#v .sf-view-head-fields [data-field="due"]')?.closest('sf-button')?.getAttribute('scheme');
+  if (!scheme) throw new Error('the scene: no button of the field with a scheme');
+  return scheme === 'primary';
+});
 
 // The person opened «Мои» last; the entry holds a condition the host leaves out.
 async function keptView({page, button, rows, said, fail, name, scene}) {

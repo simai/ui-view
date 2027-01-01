@@ -45,6 +45,14 @@ const file = (path) => {
 };
 
 const LATE = "{client:{operator:'eq',value:'42'},status:{operator:'in',values:['old']}}";
+// The set's own core (view-common) brings the field renderers before sf-view is defined,
+// so in a built page they are always here. The scene «late» hides them from the page until
+// it lets the Framework's own file of them, asked for in their place, come.
+const HIDDEN = `<script>
+(function(){var value,hidden=true;window.__renderersCome=function(){hidden=false};
+Object.defineProperty(window.SF,'fieldRenderers',{configurable:true,get:function(){return hidden?undefined:value},set:function(next){value=next}});
+})();
+</script>`;
 const PAGE = (theme, none = false, late = false) => `<!doctype html>
 <html lang="ru" class="theme-${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/distr/core/css/core.css">
@@ -53,7 +61,7 @@ window.sfPath = '/distr/'; window.sfSmartPath = '/distr/';
 window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {enabled: false}, packages: {view: {base: '/distr/smart/'}}};
 </script>
 <script src="/distr/core/lang/ru.js"></script>
-<script src="/distr/core/js/core.js"></script>
+<script src="/distr/core/js/core.js"></script>${late ? HIDDEN : ''}
 <style>html,body{background:var(--sf-surface-page);margin:0}body{padding:16px}</style>
 </head><body><main id="root">
 <sf-view id="v" aria-label="Заявки" heading="Заявки" head="list" collection="orders" preferences-key="orders" size="1/2">
@@ -119,6 +127,11 @@ async function tableFilter({page, host, fail, shot}) {
   await shot('refused');
 }
 
+// The Framework's filter window of a field: a popover, on a phone a bottom sheet, which
+// draws its panel at the end of the page and not in its own element.
+const WINDOW = (field) => `[data-sf-filter-window="${field}"], [data-sf-drawer-panel]:not([inert]):has(.sf-filter-window)`;
+const inWindow = (field, css) => WINDOW(field).split(', ').map((one) => `${one} ${css}`).join(', ');
+
 // A field pressed before the code of the field renderers is here, on a kept «равно».
 async function early({page, code, name, fail, button, said, shot}) {
   const here = () => page.evaluate(() => Boolean(globalThis.SF?.fieldRenderers?.renderFilterField || globalThis.SF?.fieldRenderers?.filterWindow));
@@ -138,6 +151,7 @@ async function early({page, code, name, fail, button, said, shot}) {
   if (await panel.getByRole('button', {name: /^Применить/u}).count()) fail('nothing to apply while the window is loading');
   if (await here()) fail('the field renderers are still not here while the window says so');
   await shot('loading');
+  await page.evaluate(() => window.__renderersCome());
   code.come();
   // The rows alone scroll: the buttons stand where they were when the next page comes.
   const scrolled = async (place) => {
@@ -191,7 +205,7 @@ async function early({page, code, name, fail, button, said, shot}) {
   const first = await unchanged('early', panel);
   if (!await here()) fail('the field renderers have come');
   await button.click();
-  const second = await unchanged('next', page.locator('[data-sf-filter-window="client"]').filter({visible: true}).first());
+  const second = await unchanged('next', page.locator(inWindow('client', '.sf-filter-window')).filter({visible: true}).first());
   results.push({scene: name, held: code.held, meanwhile, kept, first, second});
 }
 
@@ -254,7 +268,7 @@ try {
       const own = node?.closest('sf-button') ?? node;
       return {text: own?.getAttribute('text'), title: own?.getAttribute('title')};
     });
-    const list = page.locator('[data-sf-filter-window="client"] sf-input-choice');
+    const list = page.locator(inWindow('client', 'sf-input-choice'));
     const row = (label) => list.getByText(label, {exact: true}).filter({visible: true}).first();
     const apply = () => page.getByRole('button', {name: /^Применить/u}).filter({visible: true}).first().click();
     const shot = (what) => (SHOTS ? page.screenshot({path: join(SHOTS, `head-options-${name.replaceAll(' ', '-')}-${what}.png`)}) : null);
@@ -338,7 +352,7 @@ try {
       const title = await own.evaluate((node) => (node.closest('sf-button') ?? node).getAttribute('title'));
       if (!/Старый$/u.test(title ?? '')) fail('a field with its own options says their names', title);
       await own.click();
-      const rows = page.locator('[data-sf-filter-window="status"] .sf-choice-input');
+      const rows = page.locator(inWindow('status', '.sf-choice-input'));
       await rows.first().waitFor({state: 'attached'});
       if (await rows.count() !== 2) fail('its two options', await rows.count());
       if (host.asked.length !== before) fail('it asks for nothing', host.asked.slice(before));
