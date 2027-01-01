@@ -50,6 +50,31 @@ export function boardOptions(options = {}, fields = []) {
     };
 }
 
+const optionValue = (option) => option.value ?? option.id ?? option.key ?? "";
+const listed = (field) => (Array.isArray(field?.options) ? field.options : []);
+
+/**
+ * The string an answered lane goes by on the board: in its options, rules, menus and events.
+ * A lane of no value is "null", unless the field or the answer has a value of that very text:
+ * the text keeps its own, the empty lane stands apart.
+ */
+export function laneKey(lane, answered, field) {
+    const value = lane?.value ?? null;
+    let key = String(value);
+    if (value !== null) return key;
+    const taken = new Set([...listed(field).map(optionValue), ...answered.map((one) => one.value)].filter((one) => one !== null && one !== undefined).map(String));
+    while (taken.has(key)) key = `@${key}`;
+    return key;
+}
+
+/** What a lane's key stands for, as the host is told it and a record holds it. */
+export function laneValue(key, answered, field) {
+    const lane = answered.find((one) => laneKey(one, answered, field) === key);
+    if (lane) return (lane.value ?? null) === null ? null : key;
+    // An empty lane only the saved order still names.
+    return /^@*null$/u.test(key) && !listed(field).some((option) => String(optionValue(option)) === key) ? null : key;
+}
+
 /**
  * The lanes drawn, in order: the options' order first, then the field's own
  * option order, then a value only the answer knows (a new value joins at the
@@ -57,15 +82,16 @@ export function boardOptions(options = {}, fields = []) {
  */
 export function orderLanes({field = null, answered = [], options}) {
     const known = new Map();
-    for (const option of Array.isArray(field?.options) ? field.options : []) {
-        const value = String(option.value ?? option.id ?? option.key ?? "");
+    for (const option of listed(field)) {
+        const value = String(optionValue(option));
         if (value) known.set(value, {value, label: String(option.label ?? option.title ?? value), scheme: option.scheme ?? null, status: option.status ?? null});
     }
     if (typeOf(field) === "boolean" && !known.size) {
         known.set("true", {value: "true", label: "true"});
         known.set("false", {value: "false", label: "false"});
     }
-    const byValue = new Map((Array.isArray(answered) ? answered : []).map((lane) => [String(lane.value), lane]));
+    const given = Array.isArray(answered) ? answered : [];
+    const byValue = new Map(given.map((lane) => [laneKey(lane, given, field), lane]));
     const values = [...new Set([...options.lanes.order, ...known.keys(), ...byValue.keys()])];
     return values
         .filter((value) => !options.lanes.hidden.includes(value))

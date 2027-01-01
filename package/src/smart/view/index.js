@@ -114,6 +114,9 @@ const COLUMN_PRESENTATION = {
     min_width: "minWidth",
 };
 
+// An answered lane by its value: no value is a value, and never the text "null".
+const laneOf = (lanes, value) => (lanes ?? []).find((lane) => (value === null ? (lane.value ?? null) === null : (lane.value ?? null) !== null && String(lane.value) === String(value)));
+
 // The sentence a host answer carries for a person (port answer `message`):
 // a non-empty string, trimmed; anything else is no message.
 // A chrome part the host turned off on its own table (selectable="false",
@@ -4117,7 +4120,7 @@ class SfDataView extends DataViewElement {
                     this._acted = null;
                     this._applyRecordPatch(answer.data.records);
                 } else if (answer.data) {
-                    this._laneMore = lane ? payload.query.window.lane : null;
+                    this._laneMore = lane ? {value: payload.query.window.lane ?? null} : null;
                     this._queryApplied = query ? hostMessage(answer) : "";
                     this.applyProjection(given);
                     this._queryApplied = "";
@@ -7250,15 +7253,15 @@ class SfDataView extends DataViewElement {
         const more = this._laneMore;
         this._laneMore = null;
         if (!Array.isArray(data.lanes)) return;
-        if (more !== null && more !== undefined) {
-            const lane = data.lanes.find((entry) => String(entry.value) === String(more)) ?? {records: []};
-            const known = (this.boardLanes ?? []).find((entry) => String(entry.value) === String(more));
+        if (more) {
+            const lane = laneOf(data.lanes, more.value) ?? {records: []};
+            const known = laneOf(this.boardLanes, more.value);
             if (known) {
                 const shown = new Set((known.records ?? []).map((record) => String(record.id)));
                 known.records = [...(known.records ?? []), ...copy(lane.records ?? []).filter((record) => !shown.has(String(record.id)))];
                 known.cursor = lane.cursor ?? null;
             }
-            this.board?.appendLane?.(String(more), {records: lane.records ?? [], cursor: lane.cursor ?? null, total: lane.total, totals: lane.totals});
+            this.board?.appendLane?.(this.board._laneKey?.(more) ?? String(more.value), {records: lane.records ?? [], cursor: lane.cursor ?? null, total: lane.total, totals: lane.totals});
         } else {
             this.boardLanes = copy(data.lanes);
             this._boardFresh = true;
@@ -7298,9 +7301,11 @@ class SfDataView extends DataViewElement {
         const board = event.target?.closest?.("sf-view-board");
         if (!board || board !== this.board) return;
         const detail = event.detail ?? {};
+        // The board's events name a lane by its key; the host is told its value.
+        const valueOf = (key) => (board._laneValue ? board._laneValue(key) : key);
         if (event.type === "sf-view-board-move") {
             const answer = await this._raise("record.set", {
-                record_id: detail.id, key: detail.field, value: detail.to, before: detail.before ?? null, revision: detail.revision ?? null,
+                record_id: detail.id, key: detail.field, value: valueOf(detail.to), before: detail.before ?? null, revision: detail.revision ?? null,
             });
             const record = answer?.data?.records?.find?.((entry) => String(entry.id) === String(detail.id));
             board.settleMove(detail.id, answer?.answer === "applied"
@@ -7311,11 +7316,11 @@ class SfDataView extends DataViewElement {
         if (event.type === "sf-view-board-more") {
             const answer = await this._raise("query.change", {
                 sequence: this.sequence, reason: "lane-more",
-                query: this._layoutQuery({lane: detail.lane, cursor: detail.cursor ?? null, offset: detail.offset ?? 0}),
+                query: this._layoutQuery({lane: valueOf(detail.lane), cursor: detail.cursor ?? null, offset: detail.offset ?? 0}),
             });
             // The lane gives its button back, and keeps the place it goes on from.
             if (answer?.answer !== "applied" || !Array.isArray(answer.data?.lanes)) {
-                const known = (this.boardLanes ?? []).find((entry) => String(entry.value) === String(detail.lane));
+                const known = laneOf(this.boardLanes, valueOf(detail.lane));
                 board.appendLane(detail.lane, {records: [], cursor: (known ?? detail).cursor ?? null});
             }
             return;
@@ -7329,7 +7334,7 @@ class SfDataView extends DataViewElement {
             return;
         }
         if (event.type === "sf-view-board-create") {
-            await this._raise("view.create_record", {item: null, values: {[detail.field]: detail.value}});
+            await this._raise("view.create_record", {item: null, values: {[detail.field]: valueOf(detail.value)}});
             return;
         }
         if (event.type === "sf-view-board-apply") {

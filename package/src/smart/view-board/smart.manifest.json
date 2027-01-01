@@ -690,11 +690,11 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "2fb04782469925ca21453dba2a0dfa97f069645a53db78eca72df59949056df8"
+        "sha256": "a31a1dfa82874e73ee7d026e8f64c36cdc07c0ea6d4e084341b03ad4ed3f9a62"
       },
       {
         "path": "src/smart/view-board/js/board.js",
-        "sha256": "c0d8121b556c75acbd1d129663d1f52ddd18b1007b464df89cceea42635f02fd"
+        "sha256": "ea2bafdfceb243108401d4bf6c0d58837b5c0c347410e7a7168d59548b2424f7"
       },
       {
         "path": "src/smart/view-board/js/templates/default.js",

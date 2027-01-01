@@ -23,7 +23,7 @@ import {applied, elementFromManifest, refused} from "../../core/js/element-manif
 import {renderCellField} from "../view-common/field-renderers.js";
 import {titleValue} from "../view-common/present-names.js";
 import {renderViewBoardTemplate} from "./js/templates/default.js";
-import {boardOptions, format, laneCount, laneSums, manualOrder, moveCheck, orderLanes} from "./js/board.js";
+import {boardOptions, format, laneCount, laneKey, laneSums, laneValue, manualOrder, moveCheck, orderLanes} from "./js/board.js";
 import manifest from "./component.json";
 import en from "./lang/en.json";
 import ru from "./lang/ru.json";
@@ -275,7 +275,7 @@ class SfViewBoard extends BoardElement {
     setLaneTotals(list) {
         if (!Array.isArray(list)) return refused("not-a-list");
         for (const entry of list) {
-            const lane = this.lanes.find((known) => String(known.value) === String(entry?.value));
+            const lane = this._answeredLane(this._laneKey(entry));
             if (lane && entry.totals && typeof entry.totals === "object") lane.totals = {...(lane.totals ?? {}), ...copy(entry.totals)};
         }
         this.requestComponentUpdate("totals");
@@ -540,10 +540,11 @@ class SfViewBoard extends BoardElement {
         if (data.open && (this._choosing || this._selected.size > 0)) return this.toggleSelected(data.open);
         if (data.open) this.openRecord(data.open);
         else if (data.menu) this.openCardMenu(data.menu, target);
-        else if (data.add) this.createIn(data.add);
-        else if (data.lanemenu) this.openLaneMenu(data.lanemenu, target);
-        else if (data.more) this.showMore(data.more);
-        else if (data.unfold) this.foldLane(data.unfold, false);
+        // A lane of an empty text has an empty key.
+        else if ("add" in data) this.createIn(data.add);
+        else if ("lanemenu" in data) this.openLaneMenu(data.lanemenu, target);
+        else if ("more" in data) this.showMore(data.more);
+        else if ("unfold" in data) this.foldLane(data.unfold, false);
         else if (data.bulk) this._bulk(data.bulk, target);
         else if (target.hasAttribute("data-clear")) this.clearSelection();
     }
@@ -615,10 +616,23 @@ class SfViewBoard extends BoardElement {
         return this.boardLanes.find((lane) => lane.value === String(value)) ?? null;
     }
 
+    // A lane by its key (js/board.js laneKey); what the key stands for is for the host and the records.
+    _laneKey(lane) {
+        return laneKey(lane, this.lanes, this.laneField);
+    }
+
+    _laneValue(key) {
+        return laneValue(String(key), this.lanes, this.laneField);
+    }
+
+    _answeredLane(key) {
+        return this.lanes.find((lane) => this._laneKey(lane) === String(key));
+    }
+
     _record(id) {
         for (const lane of this.lanes) {
             const record = (lane.records ?? []).find((entry) => String(entry.id) === String(id));
-            if (record) return {lane: String(lane.value), record};
+            if (record) return {lane: this._laneKey(lane), record};
         }
         return null;
     }
@@ -689,7 +703,7 @@ class SfViewBoard extends BoardElement {
             if (choice === "open") return this.openRecord(id);
             if (choice.startsWith("to:")) return this.moveRecord(id, choice.slice(3), {how: "menu"});
             if (choice === "first" || choice === "last") {
-                const lane = this.lanes.find((entry) => String(entry.value) === found.lane);
+                const lane = this._answeredLane(found.lane);
                 return this.moveRecord(id, found.lane, {index: choice === "first" ? 0 : (lane?.records?.length ?? 1) - 1, how: "menu"});
             }
             return null;
@@ -723,7 +737,7 @@ class SfViewBoard extends BoardElement {
     }
 
     showMore(value) {
-        const lane = this.lanes.find((entry) => String(entry.value) === String(value));
+        const lane = this._answeredLane(value);
         if (!lane || this._loading.has(String(value))) return false;
         this._loading.add(String(value));
         this.requestComponentUpdate("more");
@@ -735,7 +749,7 @@ class SfViewBoard extends BoardElement {
         if (value && typeof value === "object") ({lane: value, records = [], cursor = null, total, totals} = value);
         const key = String(value);
         this._loading.delete(key);
-        const lane = this.lanes.find((entry) => String(entry.value) === key);
+        const lane = this._answeredLane(key);
         if (!lane) {
             this.requestComponentUpdate("more");
             return refused("unknown-lane");
@@ -829,11 +843,12 @@ class SfViewBoard extends BoardElement {
         const ids = [...this._selected];
         const entries = this.boardLanes.map((lane) => {
             const refused = ids.filter((id) => !this._check(id, lane.value).ok && this._record(id)?.lane !== lane.value);
-            return {id: lane.value, text: lane.label, disabled: refused.length === ids.length, caption: refused.length ? this._check(refused[0], lane.value).reason : ""};
+            return {id: `to:${lane.value}`, text: lane.label, disabled: refused.length === ids.length, caption: refused.length ? this._check(refused[0], lane.value).reason : ""};
         });
         return this._menu({anchor: anchor ?? this, label: this.word("move-selected-text"), entries}).then((chosen) => {
             if (!chosen?.id) return null;
-            const moved = ids.filter((id) => this._record(id)?.lane !== chosen.id).map((id) => this.moveRecord(id, chosen.id, {how: "bulk"}));
+            const to = chosen.id.slice(3);
+            const moved = ids.filter((id) => this._record(id)?.lane !== to).map((id) => this.moveRecord(id, to, {how: "bulk"}));
             this.clearSelection();
             return Promise.all(moved);
         });
@@ -909,7 +924,7 @@ class SfViewBoard extends BoardElement {
                 return Promise.resolve(null);
             }
         }
-        const lane = this.lanes.find((entry) => String(entry.value) === target);
+        const lane = this._answeredLane(target);
         const place = this.manualOrder && index !== null ? index : 0;
         const before = lane?.records?.filter((record) => String(record.id) !== key)?.[place]?.id ?? null;
         const move = {from: found.lane, to: target, index: place, record: copy(found.record)};
@@ -929,10 +944,10 @@ class SfViewBoard extends BoardElement {
     }
 
     _place(id, from, to, index, {count = true} = {}) {
-        const source = this.lanes.find((entry) => String(entry.value) === String(from));
-        let target = this.lanes.find((entry) => String(entry.value) === String(to));
+        const source = this._answeredLane(from);
+        let target = this._answeredLane(to);
         if (!target) {
-            target = {value: String(to), total: 0, records: []};
+            target = {value: this._laneValue(to), total: 0, records: []};
             this.lanes.push(target);
         }
         const at = (source?.records ?? []).findIndex((record) => String(record.id) === String(id));
@@ -941,7 +956,7 @@ class SfViewBoard extends BoardElement {
         if (!record) return;
         target.records = target.records ?? [];
         const field = this.boardOptions.laneField;
-        if (field) record[field] = to;
+        if (field) record[field] = this._laneValue(to);
         target.records.splice(Math.max(0, Math.min(index, target.records.length)), 0, record);
         if (count && source !== target) {
             if (source) source.total = Math.max(0, (source.total ?? source.records.length + 1) - 1);
@@ -963,7 +978,7 @@ class SfViewBoard extends BoardElement {
         const focused = this.ownerDocument?.activeElement?.closest?.(".sf-view-board__card")?.dataset?.id === key;
         const title = this.recordTitle(move.record);
         if (result.answer === "applied") {
-            const lane = this.lanes.find((entry) => String(entry.value) === move.to);
+            const lane = this._answeredLane(move.to);
             if (result.record && lane) {
                 const at = lane.records.findIndex((record) => String(record.id) === key);
                 if (at >= 0) lane.records[at] = {...lane.records[at], ...copy(result.record)};
@@ -974,15 +989,15 @@ class SfViewBoard extends BoardElement {
                 ? this.word("placed-text", {title, index: position})
                 : this.word("moved-text", {title, lane: label, index: position, count: lane?.total ?? position}));
         } else {
-            const lane = this.lanes.find((entry) => String(entry.value) === move.to);
+            const lane = this._answeredLane(move.to);
             const at = (lane?.records ?? []).findIndex((record) => String(record.id) === key);
             if (at >= 0) {
                 const [record] = lane.records.splice(at, 1);
                 if (move.from !== move.to) lane.total = Math.max(0, (lane.total ?? 1) - 1);
-                const source = this.lanes.find((entry) => String(entry.value) === move.from);
+                const source = this._answeredLane(move.from);
                 if (source) {
                     const field = this.boardOptions.laneField;
-                    source.records.splice(Math.min(move.index ?? 0, source.records.length), 0, {...record, ...(field ? {[field]: move.from} : {})});
+                    source.records.splice(Math.min(move.index ?? 0, source.records.length), 0, {...record, ...(field ? {[field]: move.record[field]} : {})});
                     if (move.from !== move.to) source.total = (source.total ?? 0) + 1;
                 }
             }

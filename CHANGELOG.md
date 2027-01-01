@@ -157,6 +157,11 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   board, a calendar and a card, whatever else it names and whatever shape its value has; no row, record or menu is named
   by it, and a filter offers it only with `filter.presence: true`. It was printed where the field had a template, a filter
   control, the title's role or a value of `{value, label}`.
+- `sf-view-board`, `sf-view` (numbers with the round): a lane of no value is told to the host as `null`: in a move
+  (`record.set`), «Показать ещё» (`window.lane`) and «+» (`view.create_record`), and its card holds `null`. It was the text
+  "null". The next records of such a lane come to it. A lane of an empty text has working buttons. A lane of no value and a
+  lane or an option "null" of the field are two lanes. A move refused gives the card back the value it had.
+  The board's own events name a lane by a string, as before: "null", and "@null" where the text is taken.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
