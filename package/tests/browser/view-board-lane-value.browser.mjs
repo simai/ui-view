@@ -53,7 +53,19 @@ const body = ({board}) => `<main><sf-view id="v" aria-label="Заказы" headi
 const scenes = [];
 for (const board of Object.keys(BOARDS)) for (const width of [1440, 390]) scenes.push({width, theme: 'light', loads: 1, board, name: board});
 
-await probe({ok: 'VIEW_BOARD_LANE_VALUE_OK', body, scenes, engines: process.env.ENGINE ? [process.env.ENGINE] : ['chromium', 'firefox', 'webkit'], steps: async ({page, scene, phone, want, press}) => {
+// The Framework's, in the released view 1.30.1 as well: a menu opened with no element of its own to stand by.
+// float-anchor.js measures it in a ResizeObserver, `anchorBox.offsetWidth` of null; the build puts that code in
+// menu-context.min.js, so it is known there by the code at the place. The move goes. Out with the pair that mends it.
+let moving = false;
+const KNOWN = {
+  what: 'SIMAI Framework float-anchor.js, «Переместить в…» of the marked cards',
+  words: /^(Cannot read properties of null \(reading 'offsetWidth'\)|can't access property "offsetWidth", \w+ is null|null is not an object \(evaluating '\w+\.offsetWidth'\))$/u,
+  code: /\b(\w+)\.offsetWidth,\1\.offsetHeight\]\.join\(" "\)/u,
+  now: () => moving,
+};
+
+await probe({ok: 'VIEW_BOARD_LANE_VALUE_OK', known: KNOWN, body, scenes, engines: process.env.ENGINE ? [process.env.ENGINE] : ['chromium', 'firefox', 'webkit'], steps: async ({page, scene, phone, want, press}) => {
+  moving = false;
   const {from, to, value, label} = BOARDS[scene.board];
   const seen = (css) => page.locator(css).filter({visible: true});
   const lane = (key) => `#v .sf-view-board__lane[data-lane="${key}"]`;
@@ -121,12 +133,14 @@ await probe({ok: 'VIEW_BOARD_LANE_VALUE_OK', body, scenes, engines: process.env.
   const bar = '#v sf-view-board sf-bulk-actions';
   const own = seen(`${bar} button`).filter({hasText: 'Переместить в'});
   const icon = seen(`${bar} button[aria-label^="Переместить в"]`);
+  moving = true;
   if (await own.count()) await press(own);
   else if (await icon.count()) await press(icon);
   else { await press(seen(`${bar} .sf-bulk-actions__more button`)); await page.waitForTimeout(300); await press(item('Переместить в')); }
   await page.waitForTimeout(400);
   await press(item(label));
   await settled();
+  moving = false;
   moves = (await sent('record.set')).slice(3);
   want(moves.length === 2 && moves.every((one) => one.value === value) && moves.map(({id}) => id).sort().join() === [...two].sort().join(), 'the two marked go with the value of the lane', moves);
 

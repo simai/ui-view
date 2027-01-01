@@ -35,8 +35,12 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
  * `engines` are the browsers the scenes run in, Chromium alone when not given; a
  * scene's `engines` narrows them. Firefox has no phone of its own: its narrow scene
  * is a narrow window with touch. `scene.engine` names the browser of this run.
+ * PROBE_WIDTH=<number> plays the scenes of that width alone; none of them is a failure.
+ * `known` is one error of the page that is already known: `words` its message, `code` what
+ * stands in the served file at the place it was thrown from, `now()` whether its moment is
+ * on. All three must hold: it is printed as KNOWN then; any other error stays a failure.
  */
-export async function probe({ok, body, steps, scenes: given = SCENES, delay = () => 0, engines = ['chromium']}) {
+export async function probe({ok, body, steps, scenes: given = SCENES, delay = () => 0, engines = ['chromium'], known = null}) {
   if (!process.argv[2]) throw new Error('Build output root is required');
   const out = resolve(process.argv[2]);
   const mounts = [['/distr/core/', join(out, 'core', 'core')], ['/distr/rule/', join(out, 'core', 'rule')],
@@ -50,9 +54,19 @@ export async function probe({ok, body, steps, scenes: given = SCENES, delay = ()
     }
     return null;
   };
+  // The place the error was thrown from, by the first frame of its stack, and the code around it.
+  const isKnown = (error) => {
+    if (!known || !known.now() || !known.words.test(error.message)) return false;
+    const [, at, line, column] = /(http:\/\/[^\s()]+?):(\d+):(\d+)/u.exec(error.stack ?? '') ?? [];
+    const thrown = at && file(decodeURIComponent(new URL(at).pathname));
+    if (!thrown) return false;
+    const text = readFileSync(thrown, 'utf8').split('\n')[line - 1] ?? '';
+    return known.code.test(text.slice(Math.max(0, column - 20), Number(column) + 60));
+  };
   const failures = [];
   for (const engine of engines) {
-  const scenes = given.filter((scene) => !scene.engines || scene.engines.includes(engine)).map((scene) => ({...scene, engine}));
+  const scenes = given.filter((scene) => (!scene.engines || scene.engines.includes(engine)) && (!process.env.PROBE_WIDTH || scene.width === Number(process.env.PROBE_WIDTH))).map((scene) => ({...scene, engine}));
+  if (!scenes.length) { failures.push({scene: engine, check: 'no scene to play'}); continue; }
   const browser = await ENGINES[engine].launch(engine !== 'chromium' ? {headless: true} : {headless: true, ignoreDefaultArgs: ['--hide-scrollbars'],
     ...(process.env.PROBE_CHANNEL ? {channel: process.env.PROBE_CHANNEL} : {})});
   try {
@@ -73,7 +87,10 @@ export async function probe({ok, body, steps, scenes: given = SCENES, delay = ()
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
       const errors = [];
-      page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+      page.on('pageerror', (error) => {
+        if (isKnown(error)) console.log(`KNOWN ${engine} ${scene.name ?? ''} ${scene.width}: ${known.what}: ${error.message}`);
+        else errors.push(`pageerror: ${error.message}`);
+      });
       page.on('console', (message) => {
         // The Framework's own dated note on sf-tab-change (sf-menu-context's) is not the set's.
         if (message.type() === 'error' || (engine === 'chromium' && message.type() === 'warning' && !/preload|event sf-tab-change was due to leave/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);

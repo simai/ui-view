@@ -177,6 +177,9 @@ in between were steps of this round and were not released on their own.
   the answer to a switch to the calendar is on its way, until that second answer.
 - Known: a page that listens to the former page row and is told that the choice of all ended hears it twice where it chooses
   all again in its own answer. The records chosen are right.
+- Known: «Переместить в…» of the marked cards of a board writes «Cannot read properties of null (reading 'offsetWidth')» to
+  the console of the page. The cards move. It is SIMAI Framework's (`float-anchor.js`, a menu with no element of its own to
+  stand by), the same in 1.30.1, and is to be mended there.
 - `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`

@@ -44,7 +44,11 @@ const WORDS = {table: 'Таблица', cards: 'Карточки'};
 const scenes = [];
 for (const kind of ['table', 'cards']) for (const start of ['table', 'cards']) for (const page of PAGES) scenes.push({...page, kind, start, name: `${kind}, ${start} written in the page`});
 
-await probe({ok: 'VIEW_FOR_ALL_TAKEN_OFF_OK', body, scenes, steps: async ({page, scene, phone, want, press}) => {
+// Firefox and WebKit play each scene once, at 1440 and 390, light; ENGINE=<name> runs one browser.
+const OTHERS = ['firefox', 'webkit'];
+for (const one of [...scenes]) { one.engines = ['chromium']; if (one.width !== 768 && one.theme === 'light') scenes.push({...one, loads: 1, engines: OTHERS}); }
+
+await probe({ok: 'VIEW_FOR_ALL_TAKEN_OFF_OK', engines: process.env.ENGINE ? [process.env.ENGINE] : ['chromium', ...OTHERS], body, scenes, steps: async ({page, scene, phone, want, press}) => {
   const {kind, start} = scene;
   const other = kind === 'table' ? 'cards' : 'table';
   const seen = (css) => page.locator(css).filter({visible: true});

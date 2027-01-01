@@ -53,7 +53,11 @@ for (const kind of ['board', 'calendar']) for (const start of ['table', kind]) f
   scenes.push({...page, kind, start, to, name: `${start} written in the page, to ${to}${to === 'table' ? ` from ${kind}` : ''}`});
 }
 
-await probe({ok: 'VIEW_MARKS_ON_THE_WAY_OK', body, scenes, steps: async ({page, scene, want, press}) => {
+// Firefox and WebKit play each scene once, at 1440 and 390, light; ENGINE=<name> runs one browser.
+const OTHERS = ['firefox', 'webkit'];
+for (const one of [...scenes]) { one.engines = ['chromium']; if (one.width !== 768 && one.theme === 'light') scenes.push({...one, loads: 1, engines: OTHERS}); }
+
+await probe({ok: 'VIEW_MARKS_ON_THE_WAY_OK', engines: process.env.ENGINE ? [process.env.ENGINE] : ['chromium', ...OTHERS], body, scenes, steps: async ({page, scene, want, press}) => {
   const {kind, start, to} = scene;
   const from = to === 'table' ? kind : 'table';
   // The drawn box, not its label: while an answer is awaited the label of a table made anew is 0 wide.
