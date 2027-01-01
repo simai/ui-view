@@ -58,11 +58,13 @@ async function stand(kind, own) {
   };
   if (own) { const part = make(); part.setAttribute('slot', 'sf-view-parked'); part.setAttribute('data-sf-view-parked', ''); host.children.push(part); }
   const port = host.hostPort;
+  // Records the host does not have any more.
+  one.gone = new Set();
   const record = (id) => ({id, revision: '1', title: `Запись ${id}`, actions: ['view'], lane: Number(id) % 2 ? 'a' : 'b', day: '2026-12-30'});
   host.setHostPort({...port, raise: async (intent, payload) => {
     if (intent !== 'query.change') return port.raise(intent, payload);
     const filtered = payload.query.filters?.status;
-    const records = (filtered ? FOUND : Array.from({length: 20}, (_, at) => String(at + 1))).map(record);
+    const records = (filtered ? FOUND : Array.from({length: 20}, (_, at) => String(at + 1))).filter((id) => !one.gone.has(id)).map(record);
     return {answer: 'applied', sequence: payload.sequence, data: {records, total: records.length, total_exact: true, columns: [{key: 'title', role: 'title'}],
       layouts: {board: {lane_field: 'lane'}, calendar: {date_field: 'day'}},
       ...(host.layoutKind === 'board' ? {lanes: ['a', 'b'].map((value) => ({value, label: value, records: records.filter(({lane}) => lane === value), total: records.length / 2}))} : {})}};
@@ -235,4 +237,69 @@ for (const off of [false, true]) test(`the page's own table with «for all», ba
   assert.equal(one.host._forAll, !off);
   await one.press(off ? 'selection' : 'all');
   assert.deepEqual(sent(one), [off ? ['bulk.apply_selected', Array.from({length: 19}, (_, at) => String(at + 2)).sort()] : ['bulk.apply_under_filter', 60]]);
+});
+
+// The answer to a switch on its way, as long as the test wants: the person marks over
+// the records known before it (acceptance, 2026-12-30: the board and the calendar took
+// such a mark off as the answer came, and gave back one taken off).
+const rest = async () => { await settle(); await new Promise((done) => { setTimeout(done, 60); }); await settle(); };
+function onItsWay({hostPort}) {
+  const {raise} = hostPort;
+  let go;
+  const gate = new Promise((done) => { go = done; });
+  hostPort.raise = async (intent, payload) => { if (intent === 'query.change') await gate; return raise(intent, payload); };
+  return async () => { hostPort.raise = raise; go(); await rest(); };
+}
+for (const kind of ['board', 'cards', 'calendar']) for (const own of [true, false]) for (const before of [['1', '2'], []]) {
+  test(`${kind}, ${own ? 'the page\'s own' : 'made by the view'}, ${before.length ? 'two marked before' : 'nothing marked before'}: marked and unmarked while the answer to the switch is on its way`, async () => {
+    const one = await stand(kind, own);
+    await one.turn(kind);
+    for (const id of before) one.part()._setSelected(id, true);
+    await settle();
+    await one.turn('table');
+    const answer = onItsWay(one.host);
+    one.host.switchLayout(kind);
+    await rest();
+    one.part()._setSelected('3', true);
+    if (before.length) one.part()._setSelected('1', false);
+    await rest();
+    const wanted = before.length ? ['2', '3'] : ['3'];
+    assert.deepEqual(one.say().marks, wanted, 'on the way');
+    await answer();
+    assert.deepEqual(one.say().marks, wanted);
+    assert.equal(Number(one.say().bar), wanted.length);
+    assert.deepEqual(await one.act(), [wanted]);
+  });
+  test(`${kind}, ${own ? 'the page\'s own' : 'made by the view'}, ${before.length ? 'two marked before' : 'nothing marked before'}: a record marked on the way that the answer does not have is not counted and not sent`, async () => {
+    const one = await stand(kind, own);
+    await one.turn(kind);
+    for (const id of before) one.part()._setSelected(id, true);
+    await settle();
+    await one.turn('table');
+    const answer = onItsWay(one.host);
+    one.host.switchLayout(kind);
+    await rest();
+    one.part()._setSelected('3', true);
+    await rest();
+    one.gone.add('3');
+    await answer();
+    assert.deepEqual(one.say().marks, before);
+    assert.equal(Number(one.say().bar), before.length);
+    if (before.length || kind !== 'cards') assert.deepEqual(await one.act(), before.length ? [before] : []);
+  });
+}
+for (const changed of [false, true]) test(`the table, ${changed ? 'its rows given anew by the answer' : 'the same rows'}: marked and unmarked on the way, one of them gone with the answer`, async () => {
+  const one = await parked(5);
+  const answer = onItsWay(one.host);
+  one.host.switchLayout('table');
+  await rest();
+  one.table.applyRowSelection('3', true);
+  one.table.applyRowSelection('1', false);
+  if (changed) one.table.applyRowSelection('4', true);
+  await rest();
+  if (changed) { one.store.ids = one.store.ids.filter((id) => id !== '4'); one.store.revisions.set('5', '2'); }
+  await answer();
+  says(one, ['2', '3']);
+  await one.press('selection');
+  assert.deepEqual(sent(one), [['bulk.apply_selected', ['2', '3']]]);
 });

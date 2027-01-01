@@ -1124,7 +1124,10 @@ class SfDataView extends DataViewElement {
             // showed, then cleared by its new result, says «none marked» for
             // rows that are its marks.
             const coming = this._marksOf?.[marksKind(toTag)];
-            this._ownHeld = coming && coming.key === this._markKey() && coming.ids.size ? [...coming.ids.values()] : null;
+            // The board and the calendar hold theirs themselves, so the first time too: what is
+            // marked on the way is looked at again with the answer's records (_onOwnMarked).
+            this._ownHeld = coming && coming.key === this._markKey() && coming.ids.size ? [...coming.ids.values()]
+                : toTag === "sf-view-board" || toTag === "sf-view-calendar" ? [] : null;
             this._ownHeldSequence = this.sequence;
             this._takeForAll(this._allMarkedOf?.[marksKind(toTag)]);
             // The cards ask their own page size (24, C306) and the calendar
@@ -1179,7 +1182,7 @@ class SfDataView extends DataViewElement {
     // The ids of the records a kind draws now.
     _drawnIds(tag) {
         const records = tag === "sf-view-board" ? (this.boardLanes ?? []).flatMap((lane) => lane.records ?? [])
-            : tag === "sf-view-calendar" ? (this._calendarRecords ?? [])
+            : tag === "sf-view-calendar" ? [...(this._calendarRecords ?? []), ...(this._calendarUndated ?? [])]
             : tag === "sf-view-cards" ? (this.records ?? [])
             : (this.cappedRecords ?? []);
         return new Set(records.map((record) => String(record?.id)));
@@ -1281,30 +1284,29 @@ class SfDataView extends DataViewElement {
         // One bar: the list's stands for the cards (owner, 2026-11-22), with
         // marks or without.
         if (tag === "sf-view-cards") this.cards?.setAttribute?.("bulk-bar", "false");
+        if (tag === "sf-view-board" || tag === "sf-view-calendar") {
+            // They hold their marks themselves: given back once, as the kind comes back,
+            // or a list read again undid what the person marked since.
+            const part = returning && this._ownMarker();
+            const shown = this._drawnIds(tag);
+            // A record the answer does not have is not marked; before the answer, and in a
+            // refused list, no records is no word about them.
+            const said = !this._ownHeld && !this._queryRefused;
+            if (part && (said || shown.size && ids.length)) part.selected = (ids.length ? ids : part.selected ?? []).filter((id) => shown.has(String(id)));
+            return;
+        }
         if (!ids.length && !(allMarked && tag === "sf-view-cards")) return;
-        // The board and the calendar hold their marks themselves: given back once, as the
-        // kind comes back, or a list read again undid what the person marked since.
-        if (!returning && (tag === "sf-view-board" || tag === "sf-view-calendar")) return;
-        if (tag === "sf-view-board") {
-            const board = this.board;
-            if (!board || !this.boardLanes?.length) return;
-            const shown = new Set(this.boardLanes.flatMap((lane) => lane.records ?? []).map((record) => String(record?.id)));
-            board.selected = ids.filter((id) => shown.has(id));
-        } else if (tag === "sf-view-cards" || tag === "sf-view-calendar") {
-            const element = tag === "sf-view-cards" ? this.cards : calendarOf(this);
-            const records = tag === "sf-view-cards" ? this.records : this._calendarRecords;
-            if (!element || !Array.isArray(records) || !records.length) return;
-            const shown = new Set(records.map((record) => String(record?.id)));
-            if (tag === "sf-view-cards") {
-                // The cards keep the marks of other pages (keep-selection),
-                // and their own «Выбраны все N» marks every card (LV2-7).
-                element.setAttribute("keep-selection", "");
-                // One bar: the list's stands for the cards (owner, 2026-11-22).
-                element.setAttribute("bulk-bar", "false");
-                element.toggleAttribute("all-selected", allMarked);
-                element.selected = ids;
-                this._cardsSelection = element.selected;
-            } else element.selected = ids.filter((id) => shown.has(id));
+        if (tag === "sf-view-cards") {
+            const element = this.cards;
+            if (!element || !this.records?.length) return;
+            // The cards keep the marks of other pages (keep-selection),
+            // and their own «Выбраны все N» marks every card (LV2-7).
+            element.setAttribute("keep-selection", "");
+            // One bar: the list's stands for the cards (owner, 2026-11-22).
+            element.setAttribute("bulk-bar", "false");
+            element.toggleAttribute("all-selected", allMarked);
+            element.selected = ids;
+            this._cardsSelection = element.selected;
         } else {
             const table = this.table;
             if (typeof table?.applyRowSelection !== "function" || !this.cappedRecords?.length) return;
@@ -1313,6 +1315,19 @@ class SfDataView extends DataViewElement {
             // All under the filter chosen: every row of it is drawn marked.
             for (const id of allMarked ? shown : ids) if (shown.has(id) && !marked.has(id)) table.applyRowSelection(id, true);
         }
+    }
+
+    // The board or the calendar on screen: the two that hold their marks themselves.
+    _ownMarker() {
+        return this._layoutTag() === "sf-view-board" ? this.board : calendarOf(this);
+    }
+
+    // Marked or taken off on it while the answer to the switch is on its way: the
+    // person's word goes into what is held for that answer.
+    _onOwnMarked(event) {
+        if (!this._ownHeld || event.target !== this._ownMarker()) return;
+        this._noteMarks([...this._drawnIds(this._layoutTag())], event.detail?.ids);
+        this._ownHeld = this.markedIds;
     }
 
     // The page's own table come back to with the rows it holds: they are not given again,
@@ -5205,6 +5220,7 @@ class SfDataView extends DataViewElement {
         if (this.treeMode !== "tree") gone = [...gone, ...this._unfound(records, total)];
         if (!gone.length) return;
         this._noteMarks(gone, []);
+        if (this._ownHeld) this._ownHeld = this.markedIds;
         // The cards hold their own list of marks, of every page, and their own
         // «Выбраны все N»: left on, it marks every card that comes later.
         if (this._layoutTag() === "sf-view-cards" && this.cards) {
@@ -7354,6 +7370,7 @@ class SfDataView extends DataViewElement {
     _onEvent(event) {
         if (this._seenEvents.has(event)) return;
         this._seenEvents.add(event);
+        if (event.type === "sf-view-board-select" || event.type === "sf-view-calendar-select") return this._onOwnMarked(event);
         if (event.type.startsWith("sf-view-board-")) return this._onBoardEvent(event);
         if (event.type.startsWith("sf-view-cards-")) return onCardsEvent(this, event);
         if (event.type.startsWith("sf-view-calendar-")) return onCalendarEvent(this, event);
@@ -7443,10 +7460,7 @@ class SfDataView extends DataViewElement {
         if (event.type === "sf-view-table-select") {
             // Rows set again with their marks held (LV4-21): the table's own
             // clear is not the person's.
-            // While a switch back to the table waits for its own answer, the
-            // table's marks are the ones held for it (C413), not what a table
-            // drawn with the other kind's records says.
-            if (this._holdMarks || this._ownHeld) return;
+            if (this._holdMarks) return;
             // What a table put aside says is no word of the kind on screen.
             if (this._tablesAside().includes(event.target)) return;
             // The rows the table holds now: their marks are what it says,
@@ -7461,9 +7475,17 @@ class SfDataView extends DataViewElement {
             // them off left the number as it was, and all went to the action.
             if (this._forAll) {
                 const on = new Set(marked.map(String));
-                if (rows.some((id) => !on.has(String(id)))) this._setForAll(false);
+                if (rows.some((id) => !on.has(String(id)))) {
+                    this._setForAll(false);
+                    // Nor does «all» come back with the answer to the switch.
+                    if (this._ownHeld && this._allMarkedOf) this._allMarkedOf.table = null;
+                }
             }
             this._noteMarks(rows, marked);
+            // While a switch back to the table waits for its own answer, the person's
+            // mark goes into what is held for it (C413); the table's own clears come
+            // with its rows, under _holdMarks.
+            if (this._ownHeld) this._ownHeld = this.markedIds;
             this._countMarks(this._bulkIds().length);
             this._renderBulkBand();
             return;

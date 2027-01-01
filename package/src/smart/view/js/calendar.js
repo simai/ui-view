@@ -13,7 +13,7 @@
 
 export const CALENDAR_EVENTS = Object.freeze([
     "sf-view-calendar-move", "sf-view-calendar-open", "sf-view-calendar-create", "sf-view-calendar-range",
-    "sf-view-calendar-save", "sf-view-calendar-apply", "sf-view-calendar-refresh",
+    "sf-view-calendar-save", "sf-view-calendar-select", "sf-view-calendar-apply", "sf-view-calendar-refresh",
 ]);
 
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));

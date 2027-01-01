@@ -2600,7 +2600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "356ff30f8f0a440da6cace0e3f8d4417c202a8b5a46fcef6b3bee2a8e784bb29"
+        "sha256": "a2c8175c4cbce9c69965ed7b74abcd81d8f968e1277e9ddda35dbd6ca799e419"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2624,7 +2624,7 @@
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "d2e450b23daa6dd36fe6d6a1acd96b1e1dac838b678dfca1eb4eb8592f88cfdc"
+        "sha256": "86fff8f3785b386f3b489bd95eaacf9b82c47f2ae5dffe51105f18f26a5bc7ee"
       }
     ],
     "generated_runtime": []

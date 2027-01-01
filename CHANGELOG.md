@@ -175,6 +175,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
 - `sf-view` (number with the round): a list whose first answer is printed in the page opens in the kind kept for its default
   view («Канбан», «Карточки») when its port answers. It stayed a table. A kind the page names itself, by `layout` or in the
   printed query (`query.view.type`), is still the one it opens in; the kind in the answer's `echo` alone is not such a choice.
+- `sf-view` (number with the round): a record marked or taken off on a board, in the calendar or in the cards while the
+  answer to the switch of the kind is on its way stays so when it comes. The marks held for it were given back over the
+  person's. On the board and in the calendar a mark on a record the answer does not have is dropped: it is not counted and
+  does not go to an action. Back on the table the same holds, also when its rows are given anew; its marks of other pages stay.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`

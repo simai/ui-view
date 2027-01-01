@@ -121,6 +121,8 @@ export function onCardsEvent(view, event) {
             ...(view.records ?? []).map((record) => [String(record.id), record.id])]);
         view._marks = null;
         view._noteMarks?.([], view._cardsSelection.map((id) => (known.has(id) ? known.get(id) : id)));
+        // While the answer to the switch is on its way, this is what is held for it.
+        if (view._ownHeld) view._ownHeld = view.markedIds;
         if (typeof detail.all === "boolean") view._setForAll?.(detail.all);
         view._countMarks?.(view._cardsSelection.length);
         view._renderBulkBand?.();
