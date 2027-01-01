@@ -4015,7 +4015,8 @@ class SfDataView extends DataViewElement {
         this._writeHistory();
     }
 
-    async _raise(intent, payload, {query = false, quiet = false, words = null, reads = true} = {}) {
+    // `still`: whether what an action over several records was pressed for is chosen yet.
+    async _raise(intent, payload, {query = false, quiet = false, words = null, reads = true, still = () => true} = {}) {
         // A column change still waiting for the save before it belongs to the
         // view being left: it goes first, while that view is the open one.
         // The list is loading meanwhile: the head names the view asked for, and
@@ -4122,19 +4123,25 @@ class SfDataView extends DataViewElement {
             // host checks against the write it described.
             if (!query && answer.answer === "refused" && answer.reason === "confirm_required"
                 && answer.data?.confirm?.digest && !payload?.confirm) {
-                await this._ensureElements(["sf-button"]);
+                // The code of the window first: the choice is looked at as it opens.
+                const rule = confirmReason(answer.data.confirm.reason);
+                await this._ensureElements(["sf-button", "sf-modal", ...(rule ? ["sf-confirm", "sf-input-textarea"] : [])]);
                 if (epoch !== this.epoch) return null;
+                // A record taken off while the question was on its way or open is not
+                // what the host described: nothing is asked and nothing goes.
+                const ended = () => ({answer: "refused", reason: "not-confirmed"});
+                if (!still()) return ended();
                 // A confirmation that asks why (port 1.17.0 data.confirm.reason,
                 // owner decision C460) is the C39 question window (_askConfirm);
                 // a plain one stays the view's own window.
-                const rule = confirmReason(answer.data.confirm.reason);
-                if (rule) return this._askConfirm(intent, payload, answer.data.confirm, rule);
+                if (rule) return this._askConfirm(intent, payload, answer.data.confirm, rule, {still, ended});
                 const confirmed = await this._dialog({
                     title: pageText(DATA_VIEW_TEXT, "confirmTitle", this),
                     text: String(answer.data.confirm.summary ?? ""),
                     apply: pageText(DATA_VIEW_TEXT, "confirmApply", this),
                 });
                 if (!confirmed) return {answer: "refused", reason: "not-confirmed"};
+                if (!still()) return ended();
                 return this._raise(intent, {...payload, confirm: String(answer.data.confirm.digest)}, {words, reads});
             }
             // A saved filter written over a revision the host has moved on
@@ -5302,6 +5309,12 @@ class SfDataView extends DataViewElement {
         return kept.length ? kept : (this.table?.getSelectedRecordIds?.() ?? []);
     }
 
+    // The marks of the kind on screen: the board and the calendar hold their own.
+    _markedNow() {
+        const own = ["sf-view-board", "sf-view-calendar"].includes(this._layoutTag());
+        return new Set((own ? this._ownMarker()?.selected ?? [] : this._bulkIds()).map(String));
+    }
+
     // One record, changed in place. A write that touches a row does not need
     // the page re-queried and the body rebuilt: the host answers with the
     // record it changed, or the page calls this itself, and only that row is
@@ -5437,7 +5450,7 @@ class SfDataView extends DataViewElement {
     // approval_reason_invalid) keeps it with the host's words under the field
     // and what was written; a new confirmation is asked in the same window.
     // Resolves with the host's last answer, or not-confirmed.
-    async _askConfirm(intent, payload, confirm, rule) {
+    async _askConfirm(intent, payload, confirm, rule, {still, ended}) {
         const epoch = this.epoch;
         await this._ensureElements(["sf-modal", "sf-confirm", "sf-input-textarea"]);
         if (epoch !== this.epoch) return {answer: "refused", reason: "not-confirmed"};
@@ -5513,6 +5526,11 @@ class SfDataView extends DataViewElement {
             modal.addEventListener("sf-modal-closed", () => finish({answer: "refused", reason: "not-confirmed"}));
             ask.addEventListener("sf-confirm-answer", async (event) => {
                 if (settled || event.target !== ask || !event.detail?.accepted) return;
+                if (!still()) {
+                    finish(ended());
+                    modal.close?.();
+                    return;
+                }
                 const written = reasonText(input.value);
                 if (written.length > limit) {
                     event.preventDefault();
@@ -7157,10 +7175,13 @@ class SfDataView extends DataViewElement {
         // (vocabulary §3.1): the page row shows that number at once, so the
         // person confirms what is there now, not what was.
         const {filters, search} = of ?? this.query;
+        // The very choice of all, which a record taken off and another filter end.
+        const all = of ?? this._allOf;
+        const still = () => !all || (this._forAll && this._allOf === all);
         return this._raise("bulk.apply_under_filter", {
             action_id: actionId, filters: copy(filters), confirmed_total: confirmedTotal,
             ...(reads ? {search: search ?? ""} : {}),
-        }).then((answer) => {
+        }, {still}).then((answer) => {
             const current = answer?.current_total ?? answer?.data?.total;
             if (answer?.answer === "conflict" && asked === this._markKey() && (!of || of.key === asked) && Number.isSafeInteger(current) && current >= 0) {
                 this.total = current;
@@ -7235,7 +7256,10 @@ class SfDataView extends DataViewElement {
         // record.open unless a listener refused it (preventDefault).
         if (!selectedBulk && ids.length === 1 && detail.action_id === "view") return this._openRecord(ids[0], detail);
         const revisions = Object.fromEntries(chosen.map((record) => [String(record.id), record.revision]));
-        const written = this._raise(bulk ? "bulk.apply_selected" : "record.mutate", {...detail, record_ids: chosen.map((record) => record.id), revisions});
+        // Every record of the action that was marked as it was pressed is marked yet.
+        const before = bulk ? this._markedNow() : new Set();
+        const still = () => { const now = this._markedNow(); return ids.every((id) => now.has(String(id)) || !before.has(String(id))); };
+        const written = this._raise(bulk ? "bulk.apply_selected" : "record.mutate", {...detail, record_ids: chosen.map((record) => record.id), revisions}, {still});
         // The fact a screen closes a deleted record on (vocabulary §4: a
         // fact after applied): sf-data-view-deleted {ids}.
         if (detail.action_id === "delete") {

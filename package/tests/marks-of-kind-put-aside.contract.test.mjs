@@ -70,6 +70,9 @@ async function stand(kind, own) {
       ...(host.layoutKind === 'board' ? {lanes: ['a', 'b'].map((value) => ({value, label: value, records: records.filter(({lane}) => lane === value), total: records.length / 2}))} : {})}};
   }});
   await settle();
+  one.confirmed = [];
+  const asked = host.hostPort.raise;
+  host.hostPort.raise = (intent, payload) => { if (payload?.confirm) one.confirmed.push(payload); return asked(intent, payload); };
   one.part = () => host.children.find((child) => child.localName === `sf-view-${kind}` && child.getAttribute('slot') === 'content');
   one.turn = async (name) => { host.switchLayout(name); await settle(); await new Promise((done) => { setTimeout(done, 60); }); await settle(); };
   one.say = () => ({marks: [...one.part().selected].sort(), bar: kind === 'cards' ? one.said().marks : one.part().selected.length, view: host.markedIds.length});
@@ -400,6 +403,18 @@ for (const kind of ['board', 'calendar']) test(`${kind}: all chosen by a page th
   await settle();
   assert.equal(one.host._forAll, false);
   assert.deepEqual(await one.act(), [every(2, 20)]);
+});
+for (const kind of ['board', 'cards', 'calendar']) for (const taken of [false, true]) test(`${kind}: the host asks before the action, ${taken ? 'a record taken off meanwhile: nothing goes' : 'nothing taken off: it goes'}`, async () => {
+  const one = await stand(kind, true);
+  await one.turn(kind);
+  for (const id of ['1', '2', '3']) one.part()._setSelected(id, true);
+  await settle();
+  one.store.act = (payload) => (payload.confirm ? null : {answer: 'refused', reason: 'confirm_required', data: {confirm: {digest: 'd', summary: '?'}}});
+  one.host._ensureElements = async () => {};
+  one.host._dialog = async () => { if (taken) one.part()._setSelected('1', false); return true; };
+  await one.act();
+  await settle();
+  assert.equal(one.confirmed.length, taken ? 0 : 1);
 });
 test('a table on its own: a row taken off, or the whole page, ends «all N» of its bar', async () => {
   const {table} = await list({total: 60});

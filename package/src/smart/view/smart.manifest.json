@@ -2600,7 +2600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "b558ea54d7f5af8a0196a25e3e3d1fe1f68d4bcb94bb38e6673c7769fc6362ce"
+        "sha256": "52d13b5a9cffd0eca24370052bab98c66efae98ea0faddfc8bb0b562a2a7905f"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",

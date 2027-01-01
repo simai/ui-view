@@ -88,7 +88,7 @@ test('6: a confirmation of the data view may ask the reason (port 1.17.0)', () =
   assert.match(view, /const rule = confirmReason\(answer\.data\.confirm\.reason\);/u);
   assert.match(view, /const REASON_REFUSALS = new Set\(\["reason_required", "reason_invalid", "approval_reason_invalid"\]\);/u);
   // r31b: the C39 question window, not the view's plain window (C460).
-  assert.match(view, /if \(rule\) return this\._askConfirm\(intent, payload, answer\.data\.confirm, rule\);/u);
+  assert.match(view, /if \(rule\) return this\._askConfirm\(intent, payload, answer\.data\.confirm, rule, \{still, ended\}\);/u);
   const ask = view.slice(view.indexOf('    async _askConfirm('), view.indexOf('    async _dialog('));
   assert.match(ask, /modal\.setAttribute\("size", "question"\);/u);
   assert.match(ask, /ask\.setAttribute\("appearance", "window"\);/u);

@@ -183,6 +183,10 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   the calendar. Taken off while the answer to a switch back to the table or the cards was on its way, or in the instant after
   a page was drawn, the choice of all came back and the action went to that record too. A question of the bar still open over
   the choice sends nothing then. `sf-view-table` on its own: a row taken off ends «all N» of its bar.
+- `sf-view` (number with the round): a record taken off is not in an action the host asks to confirm. Taken off while the
+  question was on its way or open, the confirmed action went to all N, or to the list named as it was pressed, with that
+  record in it. Now it goes only while the same choice of all, or every marked record it names, is still chosen; taken off
+  before the question comes, nothing is asked. On the board, in the calendar, the cards and the table alike.
 - Known: in the calendar the marks stay while the months are turned, and a marked record of «Без даты» that the second answer,
   that of the records without a date, does not have any more stays marked until it is taken off.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
