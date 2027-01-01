@@ -50,7 +50,7 @@ await probe({ok: 'PROPERTY_VIEW_CONFIRM_WHAT_WAS_ASKED_OK', body, scenes, steps:
   await press(input);
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('Вторая', {delay: 20});
-  await press(page.locator('#c [data-action="save"]').filter({visible: true}).first());
+  await press(page.locator('#c :is([data-action="save"], .sf-form-submit button)').filter({visible: true}).first());
   await page.waitForFunction(() => window.sent.length === 1);
   want(same(await sent(), [FIRST]), 'the group is not what is sent', await sent());
   if (scene.name === 'before') await turn('create');
