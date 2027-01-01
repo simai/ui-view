@@ -5,8 +5,8 @@
 //
 // The table's window «Сохранить» of a list without the view's own head, under
 // the name of a view another person changed meanwhile. By real presses, at 1440
-// light and dark, 768 and 390 light, in Chromium, WebKit and Firefox
-// (ENGINES=chromium narrows them):
+// light and dark and 768 light, in Chromium, WebKit and Firefox (ENGINES=chromium
+// narrows them); at 390 that the phone's toolbar has no button for this window:
 // - the name and «Сохранить для всех» stand over a list read and drawn again;
 // - while the answer is on its way the button says so at its own width, a second
 //   press sends nothing, and the keyboard is still in the window after it;
@@ -60,7 +60,7 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'p', pluginListVersion: 'p', preloader: {
 </sf-view></main>
 <script>
 (function(){
-  var COLS=[{key:'title',label:'Заявка',role:'title'},{key:'state',label:'Состояние'}];
+  var COLS=[{key:'title',label:'Заявка',role:'title',width:${drag ? 440 : 'undefined'}},{key:'state',label:'Состояние'}];
   var ROWS=[0,1,2,3,4,5].map(function(i){return {id:'r'+i,revision:'1',actions:['view'],title:'Заявка '+i,state:'Новая'}});
   var make=function(key,label){return {key:key,label:label,level:'personal',revision:'r1',query:{},layout:{},settings:{filter_fields:['state']}}};
   var stored={all:make('all','Все'),mine:Object.assign(make('mine','Мои'),{level:'shared'})};
@@ -109,12 +109,21 @@ const results = [];
 const FORM = '.sf-table-context-menu';
 const MESSAGE = /изменил другой человек/u;
 
-async function walk({page, fail, name, shot}) {
+async function walk({page, fail, name, shot, phone}) {
   const table = page.locator('#v sf-view-table');
   await page.waitForFunction(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length === 6);
   await page.evaluate(() => document.fonts.ready);
+  // A phone's toolbar has the search, the filter and the settings: nothing there opens this window.
+  if (phone) {
+    await page.waitForTimeout(600);
+    const bar = await page.evaluate(() => [...document.querySelectorAll('#v sf-view-table .sf-table-toolbar-start button, #v sf-view-table .sf-table-list-view-buttons button')].filter((node) => node.getClientRects().length).map((node) => (node.getAttribute('aria-label') || node.textContent).trim()));
+    results.push({scene: name, step: 'phone', bar});
+    if (!bar.length || bar.some((words) => /Сохранить/u.test(words))) fail('the phone toolbar stands and offers no window of saving', bar);
+    return;
+  }
   const form = page.locator(FORM).filter({visible: true}).first();
-  const apply = form.locator('.sf-context-menu-footer sf-button').first();
+  // The button itself: its host is display:contents and has no box to press or to measure.
+  const apply = form.locator('.sf-context-menu-footer sf-button button').first();
   // The window as its button opens it: the button is shut while no field is chosen.
   const open = async () => {
     await table.evaluate((node) => {
@@ -131,9 +140,10 @@ async function walk({page, fail, name, shot}) {
     let active = document.activeElement;
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
     const button = root.querySelector('.sf-context-menu-footer sf-button');
+    const drawn = button.querySelector('button') ?? button;
     return {open: true, name: root.querySelector('sf-input input')?.value ?? null,
       ticks: [...root.querySelectorAll('sf-checkbox')].map((node) => node.querySelector('input')?.checked ?? null),
-      loading: button.hasAttribute('loading'), width: Math.round(button.getBoundingClientRect().width * 10) / 10,
+      loading: button.hasAttribute('loading'), width: Math.round(drawn.getBoundingClientRect().width * 10) / 10,
       words: button.textContent.trim(), focus: root.contains(active), active: `${active?.tagName ?? ''} ${active?.getAttribute?.('name') ?? ''}`.trim()};
   }, FORM);
   const same = (one, over = {}) => one.open && one.name === 'Мои' && one.ticks.length === 1 && one.ticks[0] === true && Object.entries(over).every(([key, value]) => one[key] === value);
@@ -152,6 +162,7 @@ async function walk({page, fail, name, shot}) {
   await page.waitForTimeout(500);
   const drawn = await state();
   if (!same(drawn)) fail('the name and the tick stand over a list drawn again', drawn);
+  if (!(drawn.width > 0)) fail('the scene: the button has a width', drawn);
 
   await page.evaluate(() => window.__hold());
   // «Мои» is not the view on screen, so the revision listed goes: put back to the
@@ -167,7 +178,8 @@ async function walk({page, fail, name, shot}) {
   await apply.click({force: true});
   if (await page.evaluate(() => window.__sent.length) !== 1) fail('a second press sends nothing');
   await page.evaluate(() => { window.__release(); window.__wait = null; });
-  const message = page.locator('sf-toast').filter({hasText: MESSAGE}).filter({visible: true}).first();
+  // SF.notifications draws the card itself, with no sf-toast around it.
+  const message = page.locator('.sf-toast').filter({hasText: MESSAGE}).filter({visible: true}).first();
   await message.waitFor();
   await page.waitForTimeout(700);
   const refused = await state();
@@ -177,7 +189,7 @@ async function walk({page, fail, name, shot}) {
     const root = [...document.querySelectorAll(selector)].find(shown);
     const box = (node) => { const {left, top, right, bottom} = node.getBoundingClientRect(); return {left, top, right, bottom}; };
     const cards = [...document.querySelectorAll('sf-toast, sf-toast *, .sf-toast')].filter((node) => shown(node) && node.textContent.includes(words)).map(box);
-    return Object.fromEntries([['name', root.querySelector('sf-input')], ['button', root.querySelector('.sf-context-menu-footer sf-button')]].map(([key, node]) => {
+    return Object.fromEntries([['name', root.querySelector('sf-input input')], ['button', root.querySelector('.sf-context-menu-footer sf-button button')]].map(([key, node]) => {
       const own = box(node);
       const over = cards.map((card) => Math.max(0, Math.min(own.right, card.right) - Math.max(own.left, card.left)) * Math.max(0, Math.min(own.bottom, card.bottom) - Math.max(own.top, card.top)));
       const points = [[0.5, 0.5], [0.1, 0.2], [0.9, 0.2], [0.1, 0.8], [0.9, 0.8]].map(([x, y]) => root.contains(document.elementFromPoint(own.left + (own.right - own.left) * x, own.top + (own.bottom - own.top) * y)));
@@ -229,7 +241,7 @@ async function dragged({page, fail, name, shot, drag}) {
   await page.waitForTimeout(500);
   await form.locator('sf-input input').fill('Черновик');
   await page.evaluate(() => window.__hold());
-  await form.locator('.sf-context-menu-footer sf-button').first().click();
+  await form.locator('.sf-context-menu-footer sf-button button').first().click();
   await page.waitForTimeout(300);
   const before = await page.evaluate(() => ({sent: window.__sent, open: window.__open}));
   if (before.sent.length !== 1 || before.sent[0].intent !== 'view.save' || before.open !== '') fail('the save is on its way before the edge is taken', before);
@@ -312,7 +324,7 @@ for (const engine of (process.env.ENGINES ?? 'chromium,webkit,firefox').split(',
       const shot = async (step) => { if (SHOTS) await page.screenshot({path: join(SHOTS, `save-form-${step}-${engine}-${scene.width}-${scene.theme}${scene.drag ? `-${scene.drag}` : ''}.png`)}); };
       try {
         await page.goto('http://probe.test/');
-        await (scene.drag ? dragged : walk)({page, fail, name, shot, drag: scene.drag});
+        await (scene.drag ? dragged : walk)({page, fail, name, shot, drag: scene.drag, phone: scene.width < 768});
       } catch (error) { fail('the walk stopped', String(error.message).split('\n').slice(0, 3).join(' ')); }
       if (errors.length) fail('console', errors);
       await context.close();

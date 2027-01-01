@@ -57,13 +57,16 @@ async function steps({page, scene, want}) {
   if (scene.goes) await page.locator('#own').focus();
   await text('Заказ 1').waitFor();
   await page.waitForTimeout(1300);
+  // A table's own toolbar keeps «Фильтр» for the saved views, also with no field to filter by.
+  const offered = await page.locator('#v button').filter({visible: true}).evaluateAll((all) => all.some((node) => /Фильтр/u.test(node.getAttribute('aria-label') || node.textContent)));
+  if (scene.filter) want(offered, 'the scene: «Фильтр» is on show');
   const on = await page.evaluate(() => {
     const at = document.activeElement;
     if (at.id === 'own') return 'own';
     if (at.localName === 'input') return 'search';
     return at.localName === 'button' ? (at.getAttribute('aria-label') || at.textContent).trim() : at.localName;
   });
-  const right = scene.goes ? on === 'own' : scene.filter ? /Фильтр/u.test(on) : on === 'search';
+  const right = scene.goes ? on === 'own' : offered ? /Фильтр/u.test(on) : on === 'search';
   want(right, 'the focus after the reset', on);
   want((await page.evaluate(() => window.reads)).at(-1) === '', 'the search is not emptied', await page.evaluate(() => window.reads));
 }

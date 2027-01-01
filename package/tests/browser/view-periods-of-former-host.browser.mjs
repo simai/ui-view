@@ -195,7 +195,7 @@ try {
     });
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     const rows = () => page.evaluate(() => document.querySelectorAll('#v sf-view-table [data-row-id]').length);
-    const said = () => page.evaluate(() => [...document.querySelectorAll('sf-toast')].map((node) => `${node.getAttribute('heading') ?? ''} ${node.textContent}`).join(' ')
+    const said = () => page.evaluate(() => [...document.querySelectorAll('sf-toast, .sf-toast')].map((node) => `${node.getAttribute('heading') ?? ''} ${node.textContent}`).join(' ')
       + (document.getElementById('v').shadowRoot?.querySelector('[part="status"]')?.textContent ?? ''));
     try {
       await page.goto(`http://probe.test/${period === KEPT ? '?kept' : ''}`);

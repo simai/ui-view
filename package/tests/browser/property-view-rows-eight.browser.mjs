@@ -5,10 +5,10 @@
 //
 // NOT RUN YET. C442 (R9, VL-108): the rows of a record's fields stand 8 apart (--sf-space-1/3)
 // in reading and in editing, and «Изменить» of the group moves no row: each row's top is where
-// it was. Real presses, 1440, 768 and 390.
+// it was. Real presses, 1440, 768 and 390, at the default size and at 1/2.
 import {probe} from '../fixtures/probe-stand.mjs';
 
-const body = `<main><sf-view-properties id="c" aria-label="Заказ" collection="orders" record-id="r1" edit="group" style="display:block;max-inline-size:640px"></sf-view-properties></main>
+const body = ({size}) => `<main><sf-view-properties id="c" aria-label="Заказ" collection="orders" record-id="r1" edit="group"${size ? ` size="${size}"` : ''} style="display:block;max-inline-size:640px"></sf-view-properties></main>
 <script>
 (function(){
   var record={record_id:'r1',revision:'1',actions:['record.edit'],sections:[{key:'s',label:'Основное',groups:[{key:'g',label:'Группа',columns:1,fields:[
@@ -20,7 +20,7 @@ const body = `<main><sf-view-properties id="c" aria-label="Заказ" collectio
 </script>`;
 const KEYS = ['name', 'day', 'sum', 'note'];
 
-await probe({ok: 'PROPERTY_VIEW_ROWS_EIGHT_OK', body, scenes: [1440, 768, 390].map((width) => ({width, theme: 'light', loads: 3})), steps: async ({page, want, press}) => {
+await probe({ok: 'PROPERTY_VIEW_ROWS_EIGHT_OK', body, scenes: ['', '1/2'].flatMap((size) => [1440, 768, 390].map((width) => ({name: size ? `size ${size}` : 'default size', size, width, theme: 'light', loads: 3}))), steps: async ({page, want, press}) => {
   // The row of a field: the outermost element on show that carries its key.
   const rows = () => page.evaluate((keys) => keys.map((key) => {
     const css = `:is([data-field="${key}"], [data-key="${key}"])`;
