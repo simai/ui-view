@@ -334,6 +334,7 @@ test('nothing chosen and no window open: no request at the load of a page', asyn
 function ownWindow({head, view}) {
   const body = {className: '', attributes: {}, note: '', drawn: null, kids: [],
     setAttribute(name, value) { this.attributes[name] = value; },
+    toggleAttribute(name, on) { if (on) this.attributes[name] = ''; else delete this.attributes[name]; },
     set innerHTML(text) { this.note = text; this.drawn = null; this.kids = []; },
     replaceChildren(...kids) { this.note = ''; this.drawn = null; this.kids = kids; for (const kid of kids) kid.parentNode = this; }};
   globalThis.document.createComment = () => ({parentNode: null});
@@ -348,7 +349,7 @@ function ownWindow({head, view}) {
     for (const name of Object.keys(found)) delete found[name];
     const walk = (template) => { for (const [at, value] of (template?.values ?? []).entries()) {
       const name = /([.@?]?[\w-]+)=["']?$/u.exec(template.strings[at])?.[1];
-      if (['.items', '.provider', '?searchable', '.value'].includes(name)) found[name] = value;
+      if (['.items', '.provider', '?searchable', '.value', '?panel'].includes(name)) found[name] = value;
       for (const one of Array.isArray(value) ? value : [value]) if (one?.strings) walk(one);
     } };
     walk(body.drawn);
@@ -460,6 +461,8 @@ test('the head\'s own window: the kept value is ticked, the search row comes wit
   open();
   await settle();
   assert.deepEqual([list()['.value'], list()['?searchable']], [['42'], false]);
+  assert.equal(list()['?panel'], true, 'the rows scroll inside the list, the buttons under them');
+  assert.ok('data-sf-drawer-fill' in body.attributes, 'and in the phone\'s sheet');
   await list()['.provider']('', {cursor: null});
   assert.deepEqual([list()['.value'], list()['?searchable']], [['42'], true]);
   press();

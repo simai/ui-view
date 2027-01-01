@@ -2016,6 +2016,8 @@ export class ListHead {
         const open = this.open;
         if (!open?.body) return;
         const kind = open.kind;
+        // A field's window scrolls its rows alone, in the phone's sheet too.
+        open.body.toggleAttribute("data-sf-drawer-fill", kind.startsWith("value:"));
         if (kind.startsWith("value:")) {
             this._renderValue(kind.slice(6), open.body);
             return;
@@ -2474,7 +2476,8 @@ export class ListHead {
             open.end = globalThis.document.createComment("");
             body.replaceChildren(open.end);
         }
-        const size = this.size;
+        // The step of the Framework's own filter window, rows and buttons alike.
+        const size = "1";
         const host = {
             size,
             getFieldText: () => null,
@@ -2505,7 +2508,11 @@ export class ListHead {
         };
         const options = this._pagedField(field);
         // The Framework's own list asks for the pages.
-        if (options.filter?.provider) delete host.renderFilterOption;
+        if (options.filter?.provider) {
+            delete host.renderFilterOption;
+            // Its rows scroll under the search, over the buttons.
+            host.filterWindow = true;
+        }
         const words = this.temp && conditionActive(this.temp) ? this._conditionWords(field, this.temp) : "";
         render(html`
             <div class="sf-view-head-value">${pageKnows() ? presentFilterField(renderers.renderFilterField, options, host) : renderers.renderFilterField(options, host)}</div>

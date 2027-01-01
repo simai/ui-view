@@ -19,7 +19,9 @@
 // - the field renderers held back and a kept «равно»: the field pressed, the
 //   window says «Загрузка данных» and fills by itself, the row ticked; «Применить»
 //   leaves the condition as it was and asks for nothing, there and in the window
-//   opened next, once the renderers are here;
+//   opened next, once the renderers are here; the rows scrolled down and the next
+//   page come, «Применить» stands where it was and takes the press, and a row
+//   reached by the keyboard is not under the buttons;
 // - a field whose options are written in it: its rows, its name, no request;
 // - the table's own filter over the same address: its rows, the pages, «пчелка».
 import {resolve, join, extname, sep} from 'node:path';
@@ -137,6 +139,36 @@ async function early({page, code, name, fail, button, said, shot}) {
   if (await here()) fail('the field renderers are still not here while the window says so');
   await shot('loading');
   code.come();
+  // The rows alone scroll: the buttons stand where they were when the next page comes.
+  const scrolled = async (place) => {
+    const at = () => page.evaluate(() => {
+      const seen = (node) => node.getClientRects().length > 0;
+      const button = [...document.querySelectorAll('button')].find((node) => seen(node) && /^Применить/u.test(node.textContent.trim()));
+      const rows = [...document.querySelectorAll('.sf-choice-scroll')].find(seen);
+      if (!button || !rows) return null;
+      const [own, list] = [button.getBoundingClientRect(), rows.getBoundingClientRect()];
+      const held = rows.contains(document.activeElement) ? document.activeElement.closest('.sf-choice-row')?.getBoundingClientRect() : null;
+      return {top: Math.round(own.top), listEnd: Math.round(list.bottom), x: list.left + list.width / 2, y: list.top + list.height / 2,
+        hit: button.contains(document.elementFromPoint(own.left + own.width / 2, own.top + own.height / 2)),
+        held: held ? [Math.round(held.top - list.top), Math.round(list.bottom - held.bottom)] : null};
+    });
+    const before = await at();
+    if (!before) return fail(`${place}: the list scrolls inside itself, over the buttons`);
+    const later = page.getByText('Клиент № 51', {exact: true}).filter({visible: true});
+    await page.mouse.move(before.x, before.y);
+    for (let turn = 0; turn < 60 && !await later.count(); turn += 1) { await page.mouse.wheel(0, 600); await page.waitForTimeout(100); }
+    if (!await later.count()) fail(`${place}: the next page comes by the scroll`);
+    await page.waitForTimeout(300);
+    const after = await at();
+    if (!after?.hit || Math.abs(after.top - before.top) > 1 || after.listEnd > after.top) fail(`${place}: «Применить» stays under the rows and takes the press`, {before, after});
+    await later.first().click();
+    await later.first().click();
+    for (let turn = 0; turn < 8; turn += 1) await page.keyboard.press(name.startsWith('webkit') ? 'Alt+Tab' : 'Tab');
+    await page.waitForTimeout(200);
+    const keyed = await at();
+    if (!keyed?.held || keyed.held.some((room) => room < 0)) fail(`${place}: the row reached by the keyboard is seen whole`, keyed);
+    await shot(`${place}-scrolled`);
+  };
   const unchanged = async (place, window) => {
     await window.getByText('Клиент № 1', {exact: true}).filter({visible: true}).first().waitFor();
     await window.locator('input[type="search"]').first().waitFor();
@@ -144,6 +176,7 @@ async function early({page, code, name, fail, button, said, shot}) {
       .map((one) => (one.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ').trim()));
     if (ticked.length !== 1 || !/Ромашка/u.test(ticked[0])) fail(`${place}: the row of the kept «равно» is ticked, and it alone`, ticked);
     await shot(place);
+    await scrolled(place);
     await page.getByRole('button', {name: /^Применить/u}).filter({visible: true}).first().click();
     await window.waitFor({state: 'hidden'});
     await page.waitForTimeout(700);

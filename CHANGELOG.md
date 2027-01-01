@@ -144,6 +144,9 @@ thing to check, `sf-view-properties` 1.47.3; any other changes nothing.
   (`bulkActions` of `sf-view`). `action-for-all` written on the row by hand is not noticed by the list: call the row's
   `setActionForAll()`. The bar without `actions-region-label` keeps its name, now a word of the view. Nothing else is seen
   or sent differently, and the lowest edition of the Framework stays.
+- `sf-view` (number with the round): a filter field pressed before the Framework's field code has come opens the head's own
+  window. There only the rows scroll now and «Применить» and «Сбросить» stay under them, as in the Framework's window, whose
+  insets and size it takes. They stood at the end of the same scroll, so a list with pages took them away as it grew.
 - `sf-view-table` (number with the round): its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` (number with the round), the options of a filter: how their colours are drawn is read from `templateParams.badge`
