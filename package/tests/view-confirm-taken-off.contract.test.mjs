@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {list, settle} from './fixtures/marked-list.mjs';
 import {DataView, FakeChild} from './fixtures/view-harness.mjs';
@@ -6,6 +7,7 @@ import {DataView, FakeChild} from './fixtures/view-harness.mjs';
 // The host answers an action over several records with a question (confirm_required). A
 // record taken off while that answer is on its way, or under the question, is not in what
 // the host described: nothing is asked and nothing goes (one rule with Pro 381ba5f9b).
+const CANCELLED = JSON.parse(readFileSync(new URL('../src/smart/view/lang/en.json', import.meta.url), 'utf8')).runtime['notice-not-confirmed'];
 const REASON = {offered: true, required: false, max_length: 200};
 const CHOOSE = {
   'all N': async (one) => { await marked(one, one.page); one.host._setBulkForAll(true); await settle(); assert.equal(one.host._forAll, true, 'the scene: all are chosen'); return 'all'; },
@@ -67,14 +69,17 @@ for (const choose of Object.keys(CHOOSE)) for (const reason of [false, true]) {
   test(`${what}: nothing taken off, the confirmed action goes`, async () => {
     const done = await play(choose, reason);
     assert.deepEqual([done.pressed, done.questions, done.went.length, done.went[0].confirm], [1, 1, 1, 'd']);
+    assert.equal(done.said.includes(CANCELLED), false);
   });
   test(`${what}: a record taken off before the question comes: nothing is asked and nothing goes`, async () => {
     const done = await play(choose, reason, {meanwhile: off});
     assert.deepEqual([done.pressed, done.questions, done.went], [1, 0, []]);
+    assert.deepEqual(done.said, [CANCELLED], 'said once');
   });
   test(`${what}: a record taken off under the question: confirmed, nothing goes`, async () => {
     const done = await play(choose, reason, {open: off});
     assert.deepEqual([done.pressed, done.questions, done.went, done.window], [1, 1, [], false]);
+    assert.deepEqual(done.said, [CANCELLED], 'said once');
   });
 }
 

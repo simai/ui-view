@@ -4128,8 +4128,12 @@ class SfDataView extends DataViewElement {
                 await this._ensureElements(["sf-button", "sf-modal", ...(rule ? ["sf-confirm", "sf-input-textarea"] : [])]);
                 if (epoch !== this.epoch) return null;
                 // A record taken off while the question was on its way or open is not
-                // what the host described: nothing is asked and nothing goes.
-                const ended = () => ({answer: "refused", reason: "not-confirmed"});
+                // what the host described: nothing goes, and the person is told.
+                const ended = () => {
+                    const over = {answer: "refused", reason: "not-confirmed"};
+                    this._showAnswer(intent, over);
+                    return over;
+                };
                 if (!still()) return ended();
                 // A confirmation that asks why (port 1.17.0 data.confirm.reason,
                 // owner decision C460) is the C39 question window (_askConfirm);
