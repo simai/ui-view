@@ -88,7 +88,8 @@ window.SF_BOOT_CONFIG = {cacheVersion: 'asks', pluginListVersion: 'asks', preloa
 
 const browser = await chromium.launch({headless: true, ignoreDefaultArgs: ['--hide-scrollbars']});
 const failures = [];
-let slowFonts = 0;
+// By browser: how often the full icon font stood in for the late one, the frames looked at after it, the icons seen drawn.
+const slowFonts = {chromium: {times: 0, frames: 0, icons: 0}};
 const results = [];
 const LOADS = Number(process.env.ASK_LOADS) || 3;
 const DRAFT = ' ЧЕРНОВИК';
@@ -135,11 +136,13 @@ try {
     });
     const page = await context.newPage();
     const errors = [];
-    // The Framework's icon font came later than its 3 seconds and the full font drew the icons: the speed of the machine
-    // and of the net. It is counted and said, and makes nothing red; any other warning does.
+    // The Framework's icon font came later than its 3 seconds and the full font is to draw the icons: the speed of the
+    // machine and of the net. It is counted, and makes nothing red where the icons of the frame are drawn after it
+    // (icons() below); any other warning does.
+    let stoodIn = false;
     const slowFont = /^SFLoader (?:cached icon manifest failed|icon subset font fallback applied)[\s\S]*after 3000 ms/u;
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
-    page.on('console', (message) => { if (message.type() === 'warning' && slowFont.test(message.text())) slowFonts += 1; else if (['error', 'warning'].includes(message.type())) errors.push(`${message.type()}: ${message.text().slice(0, 200)}`); });
+    page.on('console', (message) => { if (message.type() === 'warning' && slowFont.test(message.text())) { slowFonts.chromium.times += 1; stoodIn = true; } else if (['error', 'warning'].includes(message.type())) errors.push(`${message.type()}: ${message.text().slice(0, 200)}`); });
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
     const shown = (locator) => locator.filter({visible: true}).first();
     const press = async (locator) => {
@@ -155,7 +158,38 @@ try {
       await page.waitForTimeout(300);
       return state(page);
     };
+    // After the full font stood in, every icon of the frame is a drawn glyph: inked, its font loaded, and the name it is
+    // written with is one sign as wide as the font is high. A name left as a word is wider.
+    const icons = async () => {
+      if (!stoodIn) return;
+      stoodIn = false;
+      const look = () => page.evaluate(() => {
+        // One kept unseen on purpose (the pencil of a value not under the pointer) is not in the frame.
+        const put = (node) => { for (let one = node; one; one = one.parentElement) { const own = getComputedStyle(one); if (Number(own.opacity) === 0 || own.visibility === 'hidden') return false; } return true; };
+        const all = [...document.querySelectorAll('i.sf-icon')].filter((node) => {
+          const box = node.getBoundingClientRect();
+          return node.getClientRects().length && /^[a-z][a-z0-9_]{2,}$/u.test(node.textContent.trim()) && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth && put(node);
+        });
+        const bad = [];
+        for (const node of all) {
+          const name = node.textContent.trim(); const style = getComputedStyle(node); const size = parseFloat(style.fontSize);
+          const range = document.createRange(); range.selectNodeContents(node);
+          const wide = range.getBoundingClientRect().width;
+          // The sheet keeps a glyph transparent until its font is in.
+          const seen = !/^(?:transparent|rgba\(.*, 0\))$/u.test(style.webkitTextFillColor);
+          const loaded = document.fonts.check(`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`, name);
+          if (!seen || !loaded || !(wide > 0 && wide <= size * 1.2)) bad.push({name, size, wide: Math.round(wide * 10) / 10, seen, loaded, font: style.fontFamily});
+        }
+        return {looked: all.length, bad};
+      });
+      let got = await look();
+      for (let turn = 0; turn < 50 && (got.bad.length || !got.looked); turn += 1) { await page.waitForTimeout(200); got = await look(); }
+      slowFonts.chromium.frames += 1;
+      slowFonts.chromium.icons += got.looked - got.bad.length;
+      want(got.looked > 0 && got.bad.length === 0, 'after the full font stood in, the icons are drawn', got);
+    };
     const open = async (mode = 'auto') => {
+      await icons();
       await page.goto(`http://probe.test/?mode=${mode}`);
       await page.waitForFunction(() => customElements.get('sf-form') && document.getElementById('c')?.record, null, {timeout: 15000});
       await page.waitForTimeout(1000);
@@ -339,6 +373,7 @@ try {
       await land({answer: 'applied', file: {value: 'f1', label: 'a.txt'}});
       await page.waitForTimeout(400);
       want(await page.evaluate(() => document.getElementById('c').changed.size) === 0, 'the file of another record is not among the entries', await state(page));
+      await icons();
       want(errors.length === 0, 'console not clean', errors);
     } catch (error) {
       failures.push({...entry, said: `probe error at ${at}: ${error.message.split('\n')[0]}`, errors, got: await state(page).catch(() => null)});
