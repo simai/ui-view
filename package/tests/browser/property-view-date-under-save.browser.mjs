@@ -6,8 +6,8 @@
 // A date refused by its field while a save is on its way (2026-12-29, desk return of
 // 28f4d4e1), by real typing, in an edit, in a group and in a create, the section open or
 // closed when the answer comes; the answer brings another day than the one read before.
-// - the edit stays open after the answer, the words are under the field; a section come
-//   back to shows the day the host stored, not the one read before, an open one the text;
+// - the edit stays open after the answer, the words are under the field, and the
+//   text is in it as it was typed, in a section come back to as well (b0d9b7fd; it showed the day the host stored);
 // - the next save, of another field, does not carry the date: it is not written over.
 // Half typed, the focus in the field, when the answer comes («31.1»):
 // - the text, the caret and the focus stay; a mistake shown before the field is left is
@@ -142,7 +142,7 @@ await probe({ok: 'PROPERTY_VIEW_DATE_UNDER_SAVE_OK', body, scenes: SCENES, engin
   if (!open) return;
   const now = await field('day').evaluate((node) => ({value: node.value, invalid: node.getAttribute('aria-invalid'), text: node.closest('[data-field], [data-key], .sf-form-row')?.innerText.replace(/\s+/gu, ' ').trim() ?? ''}));
   want(now.text.includes(WORDS), 'after the answer: the words are not under the field', now);
-  want(now.value === (scene.closed ? '05.11.2026' : '31.12.2030'), `after the answer: the field does not show ${scene.closed ? 'the day the host stored' : 'the text still typed in it'}`, now);
+  want(now.value === '31.12.2030', 'after the answer: the field does not show the text typed in it', now);
   // Another field now: whatever goes, the date is not in it.
   await type('name', 'Третье имя');
   if (await save().isEnabled()) await press(save());
