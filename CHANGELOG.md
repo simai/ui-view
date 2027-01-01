@@ -175,8 +175,6 @@ in between were steps of this round and were not released on their own.
 - Known: in the calendar the marks stay while the months are turned, and a marked record of «Без даты» that the second answer,
   that of the records without a date, does not have any more stays marked until it is taken off. So does one marked while
   the answer to a switch to the calendar is on its way, until that second answer.
-- Known: a page that listens to the former page row and is told that the choice of all ended hears it twice where it chooses
-  all again in its own answer. The records chosen are right.
 - Known: «Переместить в…» of the marked cards of a board writes «Cannot read properties of null (reading 'offsetWidth')» to
   the console of the page. The cards move. It is SIMAI Framework's (`float-anchor.js`, a menu with no element of its own to
   stand by), and is to be mended there; 1.30.1 opens that menu in the same way.

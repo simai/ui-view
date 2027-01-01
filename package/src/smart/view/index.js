@@ -4987,8 +4987,8 @@ class SfDataView extends DataViewElement {
     }
 
     _setBulkForAll(on) {
-        this._setForAll(on);
-        if (!on) this._endForAll();
+        if (on) this._setForAll(true);
+        else this._endForAll();
         this._keepChoice();
         // «Выбрать все N» on the list's bar marks every card too (LV2-7), unless
         // the page took the choice back as it heard of it.

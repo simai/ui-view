@@ -213,9 +213,7 @@ test('a page that chooses «all» again as it hears that it ended has the choice
   assert.deepEqual(rows, [[20, true, true], [19, true, true]], 'and another number under «all»');
 });
 
-// Since 56d66a04 the end of «all» is said twice where the page chooses it again as it hears of it. Left in
-// view 1.31.0 (a page's own answer on the former page row, until 2027-01-31); mended on fix/view-for-all-said-once.
-test('a page that chooses «all» again as it hears that it ended is told of the end once', {todo: 'the end of «all» is said twice; fix/view-for-all-said-once'}, async () => {
+test('a page that chooses «all» again as it hears that it ended is told of the end once', async () => {
   const {said, ends} = await choosesAgain();
   assert.deepEqual(ends.map((end) => { end(); return said(); }), [[false, true], [false, true]]);
 });
