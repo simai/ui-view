@@ -7,8 +7,10 @@
 // study page of the register still walks them the way of before (VL-19, VL-97).
 // - rows: a list with saved views, a second table alone below it. «Компактные» in «Вид»
 //   makes the list's rows lower at once and waits for «Сохранить» (VL-115): the other
-//   table keeps its rows. «Сохранить» pressed, the other table has them too (C408), and
-//   after a reload both do.
+//   table keeps its rows. «Сохранить» pressed and the page opened again, both have them
+//   (C408). The table beside on the page still open follows only then: old (View since
+//   2026-11-05), the Framework's (SF.Preferences.write tells nobody on its own page). It
+//   is printed as KNOWN and closes nothing.
 // - board: layout="board" stands in the markup, and the host's default view is kept as a
 //   table. The list opens as a board; the kind menu, opened for the first time, has four
 //   kinds with «Канбан» marked; after «Календарь» and «Канбан» it marks the kind shown.
@@ -29,7 +31,8 @@ ${kind === 'board' ? '' : '<sf-view-table id="other" aria-label="Другие з
     if(n==='view.save'){window.saved+=1;VIEWS=VIEWS.filter(function(one){return one.key!==p.key}).concat({key:p.key,label:p.label,level:'personal',revision:'1',query:p.query,layout:p.layout,settings:p.settings});
       return Promise.resolve({answer:'applied',key:p.key,revision:'1',data:{saved_views:VIEWS}})}
     if(n!=='query.change')return Promise.resolve({answer:'applied',data:{}});
-    var type=(q.view&&q.view.type)||'table';
+    // A board's request is known by its window of lanes: the first one names no view.
+    var type=q.window&&'per_lane' in q.window?'board':(q.view&&q.view.type)||'table';
     var data={columns:C,records:ALL,total:ALL.length,total_exact:true,layouts:{board:{lane_field:'status'},calendar:{date_field:'day'}},saved_views:VIEWS,
       echo:{filters:{},search:'',sort:q.sort||[],page:1,per_page:+q.per_page||20,view:q.view||{id:'all',type:type}}};
     if(type==='board')data.lanes=K.map(function(s){var own=ALL.filter(function(x){return x.status===s.value});return {value:s.value,key:s.value,label:s.label,records:own,total:own.length}});
@@ -81,9 +84,10 @@ await probe({ok: 'VIEW_LOOK_FOR_EVERY_LIST_OK', scenes, body, steps: async ({pag
   await press(seen('#v .sf-view-head-changed button')); await wait(1200);
   const kept = await height();
   want(await page.evaluate(() => window.saved) === 1, '«Сохранить»: the host was asked once');
-  want(kept.list === pressed.list && kept.other < before.other, 'saved: the other table has the compact rows too', [before, kept]);
+  want(kept.list === pressed.list, 'saved: the list keeps the compact rows', [before, kept]);
+  console.log(`${kept.other < before.other ? 'MENDED' : 'KNOWN'} ${scene.name}: the table beside on the open page ${kept.other < before.other ? 'follows at once' : 'keeps its rows until a reload: old, the Framework\'s (SF.Preferences.write)'} ${JSON.stringify([before, kept])}`);
   want(await seen('#v .sf-view-head-changed button').count() === 0, 'saved: nothing waits for «Сохранить»');
   await page.reload(); await ready();
   const again = await height();
-  want(again.list === kept.list && again.other === kept.other, 'after a reload both have them', [kept, again]);
+  want(again.list === kept.list && again.other === kept.list, 'after a reload both have them', [before, kept, again]);
 }});

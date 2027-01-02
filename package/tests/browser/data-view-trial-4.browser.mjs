@@ -103,8 +103,15 @@ try {
     const layoutLabel = named.shadowRoot.querySelector('[part="layout"]')?.getAttribute('aria-label') ?? null;
     const toolbar = named.shadowRoot.querySelector('[part="toolbar"]');
     const viewToolbarDrawn = toolbar ? !toolbar.hidden && getComputedStyle(toolbar).display !== 'none' : null;
-    const pages = document.getElementById('named-pages');
-    const pageSizes = pages.getAttribute('page-sizes');
+    // The sizes are the list's own menu since View 1.31.0 (the page row's page-sizes is
+    // no longer written): it is opened, read and closed.
+    const sizeButton = named.querySelector('.sf-view-footer-size button');
+    sizeButton?.click();
+    await wait(500);
+    const sizeItems = [...document.querySelectorAll('[role="menu"] [role="menuitemradio"]')].filter((one) => one.getClientRects().length);
+    const pageSizes = sizeItems.map((one) => (/\d+/u.exec(one.textContent) ?? [''])[0]).join(',');
+    const sizeMarked = sizeItems.filter((one) => one.getAttribute('aria-checked') === 'true').map((one) => (/\d+/u.exec(one.textContent) ?? [''])[0]).join(',');
+    if (sizeItems.length) { sizeButton.click(); await wait(300); }
     const rowText = document.querySelector('#named-table tbody tr')?.textContent ?? '';
 
     // 6. A person's arrangement, then removed from page code.
@@ -146,7 +153,7 @@ try {
       failingState: failing.getAttribute('data-state'), pagesOnError: pageRow(failing)?.hidden ?? null,
       layoutLabel, viewToolbarDrawn,
       tableToolbar: Boolean(table.querySelector('.sf-table-toolbar, [data-table-toolbar]')) || Boolean(table.shadowRoot?.querySelector?.('.sf-table-toolbar')),
-      pageSizes, rowHasRawId: rowText.includes('publish-later'),
+      pageSizes, sizeMarked, rowHasRawId: rowText.includes('publish-later'),
       shownAtFirst, shownWhileHidden, shownAfterRemove,
       rowsBeforeRefusal, rowsAfterRefusal, pagesAfterRefusal,
     };
@@ -155,7 +162,8 @@ try {
   if (m.layoutLabel !== 'Статьи блога') note({case: "the view's name is the author's aria-label", got: m.layoutLabel});
   if (m.viewToolbarDrawn !== false) note({case: 'a slotted table with its own toolbar gets no second one', got: m.viewToolbarDrawn});
   const sizes = String(m.pageSizes ?? '').split(',').map(Number);
-  if (!sizes.includes(25)) note({case: 'the page size in force is offered by the pager', got: m.pageSizes, expected: 'page-sizes holding 25'});
+  if (!sizes.includes(25)) note({case: 'the page size in force is offered in the menu of sizes', got: m.pageSizes, expected: 'sizes with 25'});
+  if (m.sizeMarked !== '25') note({case: 'the page size in force is the one marked', got: m.sizeMarked, expected: '25'});
   if (m.pagesBeforeAnswer !== true || m.pagesWhileLoading !== true || m.pagesAfterAnswer !== false) {
     note({case: 'no page row before the first answer, one after it', got: {before: m.pagesBeforeAnswer, loading: m.pagesWhileLoading, after: m.pagesAfterAnswer}});
   }
