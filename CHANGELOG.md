@@ -16,12 +16,132 @@ same numbers with other content); every next set version is above them
 up). Each component.json says the same under `x-decisions`
 `pro-copy-versions`.
 
-## 1.31.0 — not released yet
+## 1.31.0 — 2027-01-02
 
-Over view 1.30.1 (`release/view-1.30.1`, tag view-e75569bc3251): `sf-view` 1.57.22, `sf-view-table`
-1.46.32, `sf-view-properties` 1.47.45, `sf-view-flow` 1.5.8, `sf-view-board` 1.6.5, `sf-view-cards`
-1.7.5, `sf-view-calendar` 1.4.4. A line that says all components means these numbers. The numbers
-in between were steps of this round and were not released on their own.
+Over view 1.30.1 (`release/view-1.30.1`, tag view-e75569bc3251), the same SIMAI Framework pair
+`ui-1528362d8563` (ui-source `b11f57eed`): `sf-view` 1.57.22, `sf-view-table` 1.46.32,
+`sf-view-properties` 1.47.45, `sf-view-flow` 1.5.8, `sf-view-board` 1.6.5, `sf-view-cards` 1.7.5 and
+`sf-view-calendar` 1.4.4. No port change. Evidence: ui-control `control/evidence/2027-01-02-view-1310-release`.
+
+Released is the build of `cfc054a1`; `package-view.tar` sha256
+`e393f603a585911936ed616437a8a32462d0775682dac2ad49dfa9da96576e8e`, 262 files. Checked over the pair
+`ui-ac682b6fdcba` (group build 42); the lowest one played is group build 26. Most of the browser probes were
+played on earlier builds of the same version, 74603f7f, 2cb915ab and 15d5ef3b. In the archive of `cfc054a1`
+one line of `smart.manifest.json` differs from 15d5ef3b; 15d5ef3b differs from 2cb915ab in `view.js`,
+and 2cb915ab from 74603f7f in eight snapshots of the first paint. On 15d5ef3b: the ten probes that
+save or open a view, 72 probes of looks and sizes, and the whole set of the unit tests, 2747 in 270 files. What was red, and
+why, and what was not played again, is in the evidence.
+
+**Take this version in place of 1.30.1 where people save views, mark records or keep passwords in a
+list.** What 1.30.1 could lose or show without a word, and this version does not:
+
+- a view another person had changed was written over by the table's «Сохранить» and by its window
+  under the name of that view;
+- a shared view was saved under its own key by a person without the right to it: a host might take
+  it from everybody;
+- a record taken off while the host's question stood went with the confirmed action, and so did a
+  record taken off after «Выбраны все N» when the kind of the list was changed;
+- a condition the host had left out looked applied over all the records; now it is taken off and named;
+- a date with a time changed and brought back in a cell of the table was sent empty, and in the
+  record card, cleared and put back, without its seconds and zone;
+- a password was printed where its field had a template, a filter control or the role of the title;
+- a text half typed in the record card was gone after another section or another width, and an edit
+  typed while a file was on its way was gone with the answer.
+
+### What a host must know before it updates
+
+- **A guard of your own against records taken off under a question stays.** View stops an action only
+  over a question it asks itself, when the host answers `confirm_required`. Where the page asks
+  inside the first request, View does not know of the question, and a record taken off under it goes.
+  Such a page has to look at the marks again after its own question, before it writes.
+- **Saving a view.** A view is written over the `revision` it was opened at. On a change made elsewhere answer
+  `conflict`, with `current_revision` or `data.saved_views`. Name the new `revision` in the answer to
+  `view.save` and `view.save_shared`: without it, and until the views are read again, a second save
+  goes over the former one and is refused. A new view has no `revision`. If the host looks for a view
+  by its name as well, it has to refuse a save that names no `revision` and finds one.
+- **New requests over the same port.** «Сохранить» on a shared view without the right to it, or on a
+  system one, is `view.save` with a new key. After that, and after the table's window saved a view under another name, there is a
+  `query.change` (`refresh`) for the list of views, where the answer does not list them, and one `view.open`.
+- **«Сохранить для всех» in the table's window** is there only where the port declares the capability
+  `shared-saved-views` and its `describe()` gives the person `permissions.share_views` or
+  `permissions.shared_settings`, as in the list's head. It goes as `view.save_shared`; it was `view.save`, the person's own. A
+  host that gives neither loses the tick without a word: look at both before the update.
+- **The bar of the marked rows.** `bulkActions` of the list are no longer copied to the `actions` of
+  the row of pages, and those of the list win where both are given: take an action off there. Call
+  `setActionForAll()` in place of writing `action-for-all`. A page that brings its files by hand, without the
+  Framework's Loader, brings `sf-bulk-actions` too, else the marked rows have no actions.
+- **Filters.** An option with an explicit `value: null` is not offered; records without a value are
+  the condition `empty`. A condition the host names in `echo.filters_rejected` is taken off the list
+  and told to the person. A host that lists no `filter.operators` gets `period` in place of `today`,
+  `week` and `month`.
+- **Boards.** A lane of no value is told as `null` and a lane of a number or of yes and no in its own
+  type; they were texts.
+- **Passwords** are drawn as «Задан» or «Не задан» from this version on, a plain
+  string with the `variant` or the `template` `password` too. Write the word `password` alone in `propertyType`, else in `type`, or in `variant`:
+  the value may be drawn as text under a word with a prefix («string:password») and where `type` is `password`
+  beside another `propertyType`, which is read first.
+- The former names in a host's data (`scheme` of a badge, `optionRenderer`, `dataType`, operators) are read as before.
+
+### Known behaviour
+
+New in this version:
+
+- The table's window «Сохранить» waits for the answer. While it does, the focus is on the page; when the
+  view was not saved the window stays as filled in, but a person who works by the keyboard has to
+  come back into it. 1.30.1 closed the window at once, and the name with it. To be mended in the next version
+  of View, 1.31.1 or 1.32.0.
+- In that window, over a host that lists the views with its first answer alone and names no `revision` in the
+  answer to a save, the second save of one's own view is met by the words that another person
+  changed it, which is not so. The next press goes. Name the `revision`, and it does not happen.
+
+As in 1.30.1:
+
+- **«Сохранить как новое» for everyone in the list's head, under a name a shared view has already.** View sends
+  no `revision` and a new key. A host that finds the view by its name and writes without a `revision` puts the
+  new one over the other person's, without a word. So in 1.29.1 too. For the host: refuse a save of a view
+  that exists when no `revision` is sent, and name the new `revision` in the answer to every save.
+- **One's own save is taken, the list of views cannot be read after it, another person changes the view and
+  the list is read then**: the next «Сохранить» writes over their change without a word. A host that
+  names the new `revision` in the answer to the save does not have this.
+- `view.delete` sends no `revision`: a view changed since the list was read is deleted with the change.
+- A telephone number pasted into an edit of the record card is seen in the field and is not sent, with SIMAI
+  Framework up to group build 42. It is the Framework's (the field tells of no change); the repair
+  is made for the group build after it, not released yet. Typed, it goes.
+- «Сохранить как новое» in the list's head leaves the former view open: the next «Сохранить» goes into that one.
+- Inside a composite field a date cleared and put back is sent without its seconds and zone.
+- After an action is taken off the page's actions, the bar of the rows already marked keeps it until it is drawn again, and a
+  press sends it. The host has to refuse what is not allowed.
+- «Сбросить» in a table under a list head, with no filter to reset: the focus goes to the page.
+- «Изменить» in the record card moves its rows down.
+- A file put in anew under the same name while the notice of the first stands: its «Вернуть» does nothing.
+- A kind written into `layout` by a script after the list stands on the page gives way to the kind
+  of its default view. Write it in the markup.
+
+On some pages only:
+
+- Two tables on one page: a look set in «Вид» of one and saved shows in the other after a reload, not at once.
+  A list opened afterwards has it. It was so in 1.30.1; the Framework's preferences tell nobody on their own page.
+- With group build 42 of SIMAI Framework the console prints three warnings since 2 January 2027 when «Вид» is opened:
+  `sf-context-menu-select`, `sf-context-menu-change` and `sf-context-menu-changed` «was due to leave after 2027-01-01».
+  They are the Framework's own, of `sf-settings`; the menu works as before.
+- A page that still listens to a former event name of the set, `sf-property-view-saved` for one, gets the event and
+  a warning of the same kind: the names were kept until 2027-01-01. Listen to `sf-view-properties-saved`.
+- With group build 42 of SIMAI Framework a date field under a mask does not say in WebKit that a date half typed is wrong.
+  No field type of View puts a mask on a date.
+- With group build 26 the message on a condition left out may stand over «Применить» at 390 px. Its cross closes it.
+- With group builds 19 to 22 «нет или не задано» has no words, and a condition sent as `today`,
+  `week` or `month` leaves its button unmarked. Use group build 26 or newer.
+
+In the calendar, on a board and in the windows:
+
+- The marks of the calendar stay while the months are turned. A marked record of «Без даты» that the
+  second answer does not have any more stays marked until it is taken off.
+- «Переместить в…» of a board writes an error to the console; the cards move. It is the Framework's.
+- Where a person has two views of one name, the table's window «Сохранить» writes the first of them.
+- A host that asks for a reason before a write and then answers a conflict is told of in the
+  general words, without the name of the view.
+
+### Changes by component
 
 - `sf-view` 1.57.18: `clearSelection()` is described as a public method and takes the whole choice off with one call:
   the marks of the table, the cards, the board and the calendar on every page, of the kinds not on screen too, and
@@ -179,24 +299,12 @@ in between were steps of this round and were not released on their own.
   question was on its way or open, the confirmed action went to all N, or to the list named as it was pressed, with that
   record in it. Now it goes only while the same choice of all, or every marked record it names, is still chosen; taken off
   before the question comes, nothing is asked. The person is told «Действие отменено.» On the board, in the calendar, the cards and the table alike.
-- Known: in the calendar the marks stay while the months are turned, and a marked record of «Без даты» that the second answer,
-  that of the records without a date, does not have any more stays marked until it is taken off. So does one marked while
-  the answer to a switch to the calendar is on its way, until that second answer.
-- Known: «Переместить в…» of the marked cards of a board writes «Cannot read properties of null (reading 'offsetWidth')» to
-  the console of the page. The cards move. It is SIMAI Framework's (`float-anchor.js`, a menu with no element of its own to
-  stand by), and is to be mended there; 1.30.1 opens that menu in the same way.
 - `sf-view` 1.57.22: a condition the field's filter window does not have is no longer said as the one it has: «not equal to
   Yes» of a yes-or-no field read «Да», «не содержит» of an e-mail address «содержит». Where the list has no word of
   its own for it, its button has no tooltip and the name offered for a filter says the field alone. The button stays marked.
 - `sf-view` 1.57.22: a condition on a password that is not «set» or «not set» (`eq`, `contains`, `in` with a text) printed
   that text in the tooltip of its button, in the name offered for a filter and in the notice of conditions left out. Only
   the field is said now.
-- Known: on a page with the old SIMAI Framework of group builds 19 to 22 «нет или не задано» has no words: the button has no
-  tooltip, and the name offered for a filter says the field alone. A condition a host still sends as `today`, `week` or
-  `month` leaves its button unmarked and is not in that name. «Я» of a person's field reads
-  «@me» in the tooltip and in that name. Use group build 26 or newer, where all of it is right.
-- Known: a password type written with a prefix («string:password», «larena:password») is not known to the set as a password,
-  and its value may be drawn as text. Write the type, the `propertyType` or the `variant` as `password`.
 - `sf-view-table` 1.46.32: its menus no longer give `sf-menu-context` the former `position`, which drew
   nothing and leaves the Framework after 1 February 2027. They open where they did.
 - `sf-view-table` 1.46.32, the options of a filter: how their colours are drawn is read from `templateParams.badge`
@@ -271,10 +379,6 @@ in between were steps of this round and were not released on their own.
 - `sf-view-table` 1.46.32: a column held by the mouse, its edge or its heading, while the page puts another
   list under the view (`setHostPort`) is let go of with the list before. Dropped once the new list was on screen it was saved
   in the columns the host of the new list keeps.
-- Known: where a person has two views of one name, the table's window «Сохранить» writes the first of the list under that
-  name.
-- Known: a host that asks for a reason before the write (`data.confirm.reason`) and then answers a conflict is told of in
-  the general words, without the name of the view.
 - `sf-view` 1.57.22: the message on a condition left out goes from the page with its list; an element
   moved in the page keeps it.
 - `sf-view` 1.57.22: in the list's head a filter field whose options are at an address
