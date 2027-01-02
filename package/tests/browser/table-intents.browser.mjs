@@ -165,7 +165,7 @@ for (const theme of ['light', 'dark']) for (const dir of ['ltr', 'rtl']) {
   let badges = await page.locator('sf-menu-context sf-badge').evaluateAll((nodes) => nodes.map((node) => {
     const box = node.querySelector('.sf-badge');
     const style = box ? getComputedStyle(box) : null;
-    return { text: node.getAttribute('text'), scheme: node.getAttribute('scheme'), icon: node.getAttribute('icon'),
+    return { text: node.getAttribute('text'), scheme: node.getAttribute('scheme'), status: node.getAttribute('status'), icon: node.getAttribute('icon'),
       classes: box?.className || '', background: style?.backgroundColor, color: style?.color };
   }));
   if (!badges.length) {
@@ -180,16 +180,17 @@ for (const theme of ['light', 'dark']) for (const dir of ['ltr', 'rtl']) {
     badges = await page.locator('sf-menu-context sf-badge').evaluateAll((nodes) => nodes.map((node) => {
       const box = node.querySelector('.sf-badge');
       const style = box ? getComputedStyle(box) : null;
-      return { text: node.getAttribute('text'), scheme: node.getAttribute('scheme'), icon: node.getAttribute('icon'),
+      return { text: node.getAttribute('text'), scheme: node.getAttribute('scheme'), status: node.getAttribute('status'), icon: node.getAttribute('icon'),
         classes: box?.className || '', background: style?.backgroundColor, color: style?.color };
     }));
   }
   observations.push({ tag, badges });
   const byText = Object.fromEntries(badges.map((badge) => [badge.text, badge]));
   check(badges.length === 4, `${tag}: four badge options`, badges);
-  check(byText['Готово']?.scheme === 'success' && /sf-badge--tonal/.test(byText['Готово']?.classes) && byText['Готово']?.icon === 'check', `${tag}: scheme badge with icon`, byText['Готово']);
-  // The option says danger, the former name of the badge scheme error.
-  check(byText['Отменено']?.scheme === 'error', `${tag}: danger badge`, byText['Отменено']);
+  // Since 34d50ac8 a word of a status goes to sf-badge as its status, and no scheme with it.
+  check(byText['Готово']?.status === 'success' && byText['Готово']?.scheme === null && /sf-badge--tonal/.test(byText['Готово']?.classes) && /sf-badge--success/.test(byText['Готово']?.classes) && byText['Готово']?.icon === 'check', `${tag}: scheme badge with icon`, byText['Готово']);
+  // The option says danger, the former name of the status error.
+  check(byText['Отменено']?.status === 'error' && byText['Отменено']?.scheme === null && /sf-badge--error/.test(byText['Отменено']?.classes), `${tag}: danger badge`, byText['Отменено']);
   check(byText['Черновик']?.scheme === 'neutral' && byText['Черновик']?.background !== byText['Прочее']?.background, `${tag}: hex badge tinted`, [byText['Черновик'], byText['Прочее']]);
   check(byText['Прочее']?.scheme === 'neutral', `${tag}: invalid colour falls back to neutral`, byText['Прочее']);
   if (outputDir) await page.screenshot({ path: resolve(outputDir, `table-intents-${theme}-${dir}.png`) });
