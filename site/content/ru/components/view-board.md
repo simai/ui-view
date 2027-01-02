@@ -5,7 +5,7 @@ profile: reference
 
 # Доска
 
-:badge[sf-view-board]{variant=main scheme=on-surface size=1} :badge[Версия 1.5.5]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
+:badge[sf-view-board]{variant=main scheme=on-surface size=1} :badge[Версия 1.6.4]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
 
 Доска раскладывает записи по колонкам: колонки — значения одного поля (состояние заказа, выбор, ответственный, да или нет), карточки — записи. Перенести карточку в другую колонку — значит изменить это поле; изменение сохраняет приложение. В шапке колонки — её название, число записей и суммы денег.
 
@@ -153,13 +153,13 @@ Larena отвечает доске своим методом `listBoard()`:
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-bd27b4d12d83` (версия 1.28.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-e75569bc3251` (версия 1.30.1) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-board>` |
 | Назначение | Доска набора представлений: колонки по одному полю, карточки с полями (до четырёх) на месте «Кратко», перенос — изменение этого поля, которое подтверждает приложение. sf-view с layout="board" рисует её по окну колонок. |
-| Контракт | `smart.view-board`, версия `1.5.5` |
+| Контракт | `smart.view-board`, версия `1.6.4` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 
 ### Атрибуты
@@ -182,18 +182,20 @@ Larena отвечает доске своим методом `listBoard()`:
 - `moves` — `object`, по умолчанию `{}`. Правила переноса от приложения: {&lt;куда&gt;: {from: [...], reason}}; колонка с отказом бледнеет и показывает причину, пока карточку несут, и недоступна в «Переместить в».
 - `actions` — `array`, по умолчанию `[]`. Действия приложения над отмеченными, после «Переместить в…».
 - `selected` — `array`, по умолчанию `[]`. Отмеченные id.
+- `empty-context` — `object`, по умолчанию `{}`. Что стоит на месте записей, как это знает `sf-view`: `{kind: "no-access" | "error", message?}`; у ошибки, в которой хост отказал, ещё `{refused: true, hint}`. Рисует `sf-empty-state`. Пусто — видны записи.
 
 ## События
 
 События приходят на сам элемент и всплывают.
 
-- `sf-view-board-move` — `detail`: `{ id, field: string, from: string, to: string, before, revision: string|null, how: string }`. Карточку перенесли (мышью, клавишами, из меню карточки, с панели отмеченных): перенос виден сразу и бледен, пока приложение не ответит settleMove. Отмена события отказывает сразу.
+- `sf-view-board-move` — `detail`: `{ id, field: string, from: string, to: string, before, revision, how: string }`. Карточку перенесли (мышью, клавишами, из меню карточки, с панели отмеченных): перенос виден сразу и бледен, пока приложение не ответит settleMove. Отмена события отказывает сразу.
 - `sf-view-board-open` — `detail`: `{ id }`. Название карточки или «Открыть» в её меню (слово open): приложение открывает карточку записи (sf-view-properties).
 - `sf-view-board-create` — `detail`: `{ field: string, value: string }`. «+» в колонке: приложение открывает новую запись со значением колонки.
-- `sf-view-board-more` — `detail`: `{ lane: string, cursor: string|null, offset: number }`. «Показать ещё» в колонке: приложение отвечает appendLane следующими записями этой колонки.
+- `sf-view-board-more` — `detail`: `{ lane: string, cursor, offset: number }`. «Показать ещё» в колонке: приложение отвечает appendLane следующими записями этой колонки.
 - `sf-view-board-select` — `detail`: `{ ids: array }`. Отметка изменилась (слово select).
 - `sf-view-board-save` — `detail`: `{ collapsed: array, hidden: array, order: array }`. Колонку свернули, развернули или скрыли: настройки доски, которые нужно сохранить в виде (layouts.board.lanes).
 - `sf-view-board-apply` — `detail`: `{ action, ids: array, scope: string }`. Действие приложения, выбранное для отмеченных на панели действий.
+- `sf-view-board-refresh` — `detail` не описан. «Повторить» после неудачной загрузки (после отказа в запросе кнопки нет).
 
 ## Методы
 
@@ -222,7 +224,7 @@ Larena отвечает доске своим методом `listBoard()`:
 
 ## Источник
 
-- `simai/ui-view@bd27b4d12d83:package/src/smart/view-board`
+- `simai/ui-view@e75569bc3251:package/src/smart/view-board`
 
 ## См. также
 

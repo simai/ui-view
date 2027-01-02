@@ -5,7 +5,7 @@ profile: reference
 
 # Календарь
 
-:badge[sf-view-calendar]{variant=main scheme=on-surface size=1} :badge[Версия 1.3.5]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
+:badge[sf-view-calendar]{variant=main scheme=on-surface size=1} :badge[Версия 1.4.3]{variant=tonal scheme=neutral size=1} :badge[Предварительная версия]{variant=tonal scheme=warning size=1}
 
 Календарь показывает записи **на днях их даты**: месяц из шести недель, неделю или день по часам, список по дням. Запись переносят на другой день или время и растягивают за край — мышью, пальцем или клавишами; календарь сразу показывает новое место, а приложение сохраняет его или отказывает и объясняет почему.
 
@@ -81,13 +81,13 @@ query.context  // {timeZone: 'Europe/Moscow', weekStart: 1, locale: 'ru'}
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-bd27b4d12d83` (версия 1.28.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-e75569bc3251` (версия 1.30.1) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-calendar>` |
 | Назначение | Календарь набора представлений: месяц, неделя, день и список; записи стоят в днях своего поля даты, перенос или растягивание — изменение полей даты, которое подтверждает хост. sf-view с layout="calendar" рисует его над окном дат. |
-| Контракт | `smart.view-calendar`, версия `1.3.5` |
+| Контракт | `smart.view-calendar`, версия `1.4.3` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 
 ### Атрибуты
@@ -118,18 +118,20 @@ query.context  // {timeZone: 'Europe/Moscow', weekStart: 1, locale: 'ru'}
 - `rules` — `array`, по умолчанию `[]`. Правила переноса от хоста (describe().rules поля даты и layouts.calendar.rules из simai.view-config/1): [{code, reason}] — past; weekdays {days: дни ISO 1..7, на которые может прийтись начало}; locked {field, in} (запись, у которой поле содержит одно из значений, не переносится); ability {ability} (ответ на каждую запись в can {update, code, reason}); а также sunday..saturday, min {date}, max {date}, dates {dates}. Запрещённый день тускнеет с причиной, пока событие удерживают; правило без причины и отказ хоста с кодом storage_calendar_update_* (past, weekday, locked, denied, end_before_start, too_long, patch_invalid) называются словами языкового пакета. Остальные коды — слова сервера.
 - `actions` — `array`, по умолчанию `[]`. Действия хоста над выбранным в режиме «Список», после «Перенести на…».
 - `selected` — `array`, по умолчанию `[]`. Идентификаторы, отмеченные в режиме «Список».
+- `empty-context` — `object`, по умолчанию `{}`. Что стоит на месте записей, как это знает `sf-view`: `{kind: "no-access" | "error", message?}`; у ошибки, в которой хост отказал, ещё `{refused: true, hint}`. Рисует `sf-empty-state`. Пусто — видны записи.
 
 ## События
 
 События приходят на сам элемент и всплывают.
 
-- `sf-view-calendar-move` — `detail`: `{ id, patch: object, from: object, revision: string|null, how: string }`. Событие перенесено или растянуто (перетаскивание, касание, клавиши, меню, «Перенести на…», из «Без даты» или туда): patch содержит поля даты в их собственном виде; показывается сразу и бледным, пока хост не ответит settleMove. Отмена события — отказ сразу.
+- `sf-view-calendar-move` — `detail`: `{ id, patch: object, from: object, revision, how: string }`. Событие перенесено или растянуто (перетаскивание, касание, клавиши, меню, «Перенести на…», из «Без даты» или туда): patch содержит поля даты в их собственном виде; показывается сразу и бледным, пока хост не ответит settleMove. Отмена события — отказ сразу.
 - `sf-view-calendar-open` — `detail`: `{ id }`. Событие нажато или выбрано «Открыть» (словарь open): хост открывает карточку записи (sf-view-properties рядом со списком).
 - `sf-view-calendar-create` — `detail`: `{ date: string, time?: string, field: string }`. «+» в дне: хост открывает новую запись с этой датой (и временем).
 - `sf-view-calendar-range` — `detail`: `{ from: string, to: string, mode: string, window: object, context: object }`. Дни на экране изменились (период, режим, телефон): хост отвечает записями окна window.range [from, to).
 - `sf-view-calendar-select` — `detail`: `{ ids: array }`. Отметка изменилась (слово select).
 - `sf-view-calendar-save` — `detail`: `{ mode: string, undated_open: boolean }`. Изменился режим или колонка «Без даты»: сохранить в виде (mode в layouts.calendar, личный).
 - `sf-view-calendar-apply` — `detail`: `{ action, ids: array, scope: string }`. Действие приложения, выбранное для отмеченных на панели действий.
+- `sf-view-calendar-refresh` — `detail` не описан. «Повторить» после неудачной загрузки (после отказа в запросе кнопки нет).
 
 ## Методы
 
@@ -162,7 +164,7 @@ query.context  // {timeZone: 'Europe/Moscow', weekStart: 1, locale: 'ru'}
 
 ## Источник
 
-- `simai/ui-view@bd27b4d12d83:package/src/smart/view-calendar`
+- `simai/ui-view@e75569bc3251:package/src/smart/view-calendar`
 
 ## См. также
 
