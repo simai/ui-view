@@ -122,11 +122,12 @@ in between were steps of this round and were not released on their own.
   read as before. Until 31 January 2027, as long as the Framework has them, the row's own methods are heard, the row sends
   `sf-pagination-action-for-all-change`, and its `selectedCount` and `actionForAll` follow the list. The actions of
   `bulkActions` are no longer copied to the row's `actions`: a page that read them there takes them from the list
-  (`bulkActions` of `sf-view`). The list has no bar of its own any more: a page that brings its files by hand, without
-  the Framework's Loader, brings `sf-bulk-actions` too, else its marked rows have no actions. `action-for-all` written
-  on the row by hand is not noticed by the list: call the row's `setActionForAll()`. The bar without
-  `actions-region-label` keeps its name, now a word of the view. Nothing else is seen
-  or sent differently, and the lowest edition of the Framework stays.
+  (`bulkActions` of `sf-view`). Given to both, those of the list are on the bar, also after the page changes the row's
+  `actions`; 1.30.1 took the last written. The list has no bar of its own any more: a page that brings its files by
+  hand, without the Framework's Loader, brings `sf-bulk-actions` too, else its marked rows have no actions.
+  `action-for-all` written on the row by hand is not noticed by the list: call the row's `setActionForAll()`. The bar
+  without `actions-region-label` keeps its name, now a word of the view. Nothing else is seen or sent differently, and
+  the lowest edition of the Framework stays.
 - `sf-view` 1.57.22: a filter field pressed before the Framework's field code has come opens the head's own
   window. There only the rows scroll now and «Применить» and «Сбросить» stay under them, as in the Framework's window, whose
   insets and size it takes. They stood at the end of the same scroll, so a list with pages took them away as it grew.
