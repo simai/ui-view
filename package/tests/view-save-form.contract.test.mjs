@@ -234,19 +234,20 @@ test('a press on the message or on a question of the host leaves the form; a pre
   assert.equal(one.isOpen(), false);
 });
 
-test('the same person saves twice in a row where the views come with the first answer alone: no refusal of one\'s own save', async () => {
-  for (const [name, applied, revision] of [['no revision named', () => ({}), undefined], ['named', (held) => ({revision: held.revision}), 'r1+']]) {
-    for (const key of ['a', 'b']) {
-      const one = await page(LIST(), {lists: false, applied});
-      for (let time = 0; time < 2; time += 1) { one.open(one.stored.get(key).label); one.press(); await settle(); }
-      assert.deepEqual([one.sent.map((payload) => payload.revision), one.said], [['r1', revision], []], `${name}, ${key}`);
-      assert.equal(one.isOpen(), false);
-      // «Сохранить» itself, after the form.
-      one.table.setTemplates(Object.fromEntries(one.host.savedViews.map((item) => [item.key, item])));
-      one.table.dispatchFilterTemplateSave(key);
-      await settle();
-      assert.deepEqual(one.said, [], `${name}, ${key}: the ordinary save`);
-      assert.equal(one.sent.length, 3);
+test('saved twice in a row, the list not read after the first: over the revision the answer names, else over the last one known, never without one', async () => {
+  for (const key of ['a', 'b']) {
+    const one = await page(LIST(), {lists: false, applied: (held) => ({revision: held.revision})});
+    for (let time = 0; time < 2; time += 1) { one.open(one.stored.get(key).label); one.press(); await settle(); }
+    await one.save(key);
+    assert.deepEqual([one.sent.map((payload) => payload.revision), one.said, one.isOpen()], [['r1', 'r1+', 'r1++'], [], false], `named, ${key}`);
+    for (const press of ['form', 'save']) {
+      const bare = await page(LIST(), {lists: false, conflict: (held) => ({current_revision: held.revision})});
+      await bare.save(key);
+      theirs(bare, key);
+      const held = copy(bare.stored.get(key));
+      if (press === 'form') { bare.open(held.label); bare.press(); await settle(); } else await bare.save(key);
+      assert.deepEqual([bare.sent.map((payload) => payload.revision), bare.said.length], [['r1', 'r1'], 1], `not named, ${key}, ${press}`);
+      assert.deepEqual(bare.stored.get(key), held, `${key}, ${press}: another person's change is there`);
     }
   }
 });

@@ -110,6 +110,16 @@ test('it is no change here, and is written over at the revision it was opened at
   assert.deepEqual([bare.saved.length, said], [0, ['view.save_shared']], 'no revision: the conflict is said first');
 });
 
+test('one\'s own save, the list not read after it: the next goes over the last revision known, or the one the answer named', () => {
+  for (const [answer, revision] of [[{answer: 'applied'}, 1], [{answer: 'applied', revision: 2}, 2], [{answer: 'applied', data: {revision: 2}}, 2]]) {
+    const self = {...notes, savedViews: [TEAM], _openedLook: openedLook(TEAM)};
+    self._noteViewWritten({key: 'pay', label: 'Pay', settings: {filter_fields: ['status', 'city']}}, answer);
+    const {head, saved} = headOf({filters_chosen: ['city']}, {savedViews: self.savedViews, _givenView: 'pay', _openedLook: self._openedLook});
+    head._saveOpenView(); head._saveViewForAll();
+    assert.deepEqual(saved.map((one) => one.revision), [revision, revision]);
+  }
+});
+
 test('after a conflict the settings changed here wait for «Сохранить» again', async () => {
   const {head} = headOf({}, {_givenView: 'pay', saveView: () => Promise.resolve({answer: 'conflict'})});
   head._settings = {table: {density: 'compact'}};

@@ -3830,12 +3830,13 @@ class SfDataView extends DataViewElement {
         const views = answer.data?.saved_views;
         const opened = this._openedLook;
         const kept = answer.answer === "applied" && !Array.isArray(views) ? this._noteViewStored(payload, answer) : null;
+        const named = answer.revision ?? answer.data?.revision;
         if (answer.answer === "applied") this._placeBefore = null;
         if (opened && opened.key === String(payload?.key)) {
             const listed = Array.isArray(views) ? views.find((one) => String(one?.key) === opened.key) : null;
             if (answer.answer === "applied") {
                 // Not listed, but its revision named: opened anew as it was sent.
-                const now = listed ?? (kept?.revision != null ? kept : null);
+                const now = listed ?? (named != null ? kept : null);
                 this._openedLook = now ? openedLook(now) : null;
                 this._lookWritten = !now;
                 this._placeWritten(payload.query);
@@ -3860,15 +3861,16 @@ class SfDataView extends DataViewElement {
     }
 
     // Written, and not listed with the answer: the page holds it as it was sent. The
-    // revision is the one the answer names, else none till the host lists the views:
-    // the one before is no longer the host's, and a second save over it was refused.
+    // revision is the one the answer names, else the last one known till the host lists
+    // the views: it is refused then, and without one another person's change was written
+    // over (2027-01-02).
     _noteViewStored(payload, answer) {
         const {label, query, roles, layout, settings} = payload;
         const written = Object.fromEntries(Object.entries({label, query, roles, layout, settings,
             level: payload.target === "shared" ? "shared" : undefined}).filter(([, value]) => value !== undefined));
         const same = (one) => String(one?.key) === String(payload.key);
         this.savedViews = this.savedViews.map((one) => (same(one)
-            ? {...one, ...copy(written), revision: answer.revision ?? answer.data?.revision ?? undefined} : one));
+            ? {...one, ...copy(written), revision: answer.revision ?? answer.data?.revision ?? one.revision} : one));
         return this.savedViews.find(same);
     }
 

@@ -41,8 +41,10 @@ in between were steps of this round and were not released on their own.
   revision the host holds now. A second press while it waits sends nothing. After a conflict over any view the list reads
   its saved views again. A new name, a host without revisions and a table without `sf-view` are as they were.
 - `sf-view` 1.57.22: that window sends back what the host keeps in the view's `settings` beside
-  `filter_fields`; it was lost. Two saves in a row where the host lists the views with its first answer alone are both
-  taken: the second went over the revision before the first.
+  `filter_fields`; it was lost.
+- `sf-view` 1.57.22: saved again while the list of views has not been read since the save before, a view goes over the
+  `revision` the answer to that save named, so both are taken. Where the answer names none it goes over the last one known,
+  as in 1.30.1: the host refuses it, and another person's change made in between stays.
 - `sf-view` 1.57.22: refused in that window over another person's change, the message names the view, the
   button and the way out: «Вид «Мои» изменил другой человек. Нажмите «Применить» ещё раз, чтобы заменить его своим, или
   введите другое имя.» Where the answer does not show another revision, or gives another reason, the words are as before.
