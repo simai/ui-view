@@ -12,8 +12,8 @@
 //   stays there, in the same control, while the rows below it change places and one of
 //   them is taken out (1.47.21);
 // - section: another section shows its own date, and Save is shut while the text waits; back
-//   in the first one the field shows the value it holds, for the text is not kept over the
-//   turn (a known limit), with no mistake under it, and Save is open again;
+//   in the first one the text is in the field as it was typed, the field says what is wrong
+//   and Save sends nothing (1.47.45); the day typed whole, Save sends the other field alone;
 // - mask: a phone half typed is kept over the same turn, for it is written as typed: Save is
 //   held, and the field says why (1.47.23), until it is whole; hidden by its condition it
 //   holds nothing, and shown again it does and says why (1.47.24).
@@ -24,7 +24,7 @@ import {probe} from '../fixtures/probe-stand.mjs';
 const BODY = `<main><sf-view-properties id="c" aria-label="Заказ" collection="orders" sections-as="tabs" mode="edit" record-id="r1"></sf-view-properties></main>
 <script>
 (function(){
-  window.sent=[];
+  window.sent=[];window.wrote=[];
   var date=function(key,label,value,when){return Object.assign({key:key,label:label,propertyType:'date',value:value},when?{when:when}:{})};
   var record=function(){return {record_id:'r1',revision:'1',actions:['record.edit'],sections:[
     {key:'main',label:'Сроки',groups:[
@@ -34,7 +34,7 @@ const BODY = `<main><sf-view-properties id="c" aria-label="Заказ" collectio
         value:[{day:'2026-10-01',note:'первый'},{day:'2026-10-02',note:'второй'},{day:'2026-10-03',note:'третий'}]}]}]},
     {key:'more',label:'Прочее',groups:[{key:'other',label:'Прочее',columns:1,fields:[date('paid','Оплачен','2026-11-05')]}]}]}};
   customElements.whenDefined('sf-view-properties').then(function(){document.getElementById('c').setHostPort({version:'1.23.0',capabilities:[],
-    raise:function(intent,p){if(intent!=='record.load')window.sent.push(intent);return Promise.resolve({answer:'applied',record:record(),revision:'1'})}})});
+    raise:function(intent,p){if(intent!=='record.load'){window.sent.push(intent);window.wrote.push(JSON.parse(JSON.stringify(p)))}return Promise.resolve({answer:'applied',record:record(),revision:'1'})}})});
 })();
 </script>`;
 
@@ -177,8 +177,19 @@ await probe({ok: 'PROPERTY_VIEW_CONTROL_BY_KEY_OK', body: BODY, scenes, steps: a
   await settle();
   want((await page.evaluate(() => window.sent)).length === 0 && /Начало: /u.test(await page.locator('#c').innerText()), 'Save sent the record, or does not name the field whose text waits', await page.evaluate(() => window.sent));
   await section('Сроки');
-  want(await input('from').inputValue() === from, 'back in the section the field does not show the value it holds', {is: await input('from').inputValue(), held: from});
-  want(await page.evaluate(() => document.getElementById('c').inputErrors.size) === 0, 'the mistake of a text that is gone stands under the field');
-  want(!await shut(), 'Save stays shut by a text that is gone');
+  // Since sf-view-properties 1.47.45 (b0d9b7fd) the text comes back as it was typed, with its words, and holds the save.
+  want(await input('from').inputValue() === HALF, 'back in the section the field does not have the text as it was typed', {is: await input('from').inputValue(), held: from});
+  want(await page.evaluate(() => [...document.getElementById('c').inputErrors.keys()].join()) === 'from', 'the field does not say what is wrong with its text', await page.evaluate(() => [...document.getElementById('c').inputErrors.keys()]));
+  await press(save);
+  await settle();
   want((await page.evaluate(() => window.sent)).length === 0, 'something was sent', await page.evaluate(() => window.sent));
+  // The day the record has, typed whole: the mistake goes, and Save sends the other field alone.
+  await type(input('from'), from);
+  await input('kind').focus();
+  await settle();
+  want(await input('from').inputValue() === from && await page.evaluate(() => document.getElementById('c').inputErrors.size) === 0, 'the day typed whole leaves the mistake', await input('from').inputValue());
+  await press(save);
+  await settle();
+  const wrote = await page.evaluate(() => window.wrote);
+  want(wrote.length === 1 && JSON.stringify(wrote[0]).includes('срочно') && !JSON.stringify(wrote[0]).includes(HALF), 'Save does not send the other field once, without the text', wrote);
 }});
