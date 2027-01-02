@@ -5,7 +5,10 @@
 // found (2026-10-16), measured on the built bytes:
 //   1. the view's name is the author's aria-label, not the generic one;
 //   2. a slotted table that draws its own toolbar gets no second one;
-//   3. the page size in force is one of the sizes the pager offers;
+//   3. the page size in force, 25 here, is one of the sizes offered: the menu of sizes has
+//      it, marked; 10 chosen and then 25, by real presses, the host is asked for 25 and
+//      25 rows stand (since View 1.31.0 the menu is the list's own, and the page row's
+//      page-sizes is not written);
 //   4. no «Всего» before the first answer, nor over a failed list;
 //   5. a row action the host's catalogue does not name gets a word, not its id;
 //   6. SF.Preferences.remove() puts the host's columns back at once;
@@ -56,6 +59,10 @@ await page.setContent(
          <sf-view-table slot="content" toolbar="false"></sf-view-table>
          <sf-pagination slot="pagination"></sf-pagination>
        </sf-view>
+       <sf-view id="sizes" aria-label="Размеры">
+         <sf-view-table slot="content" toolbar="false"></sf-view-table>
+         <sf-pagination slot="pagination"></sf-pagination>
+       </sf-view>
      </div>
    </body></html>`,
 );
@@ -103,15 +110,6 @@ try {
     const layoutLabel = named.shadowRoot.querySelector('[part="layout"]')?.getAttribute('aria-label') ?? null;
     const toolbar = named.shadowRoot.querySelector('[part="toolbar"]');
     const viewToolbarDrawn = toolbar ? !toolbar.hidden && getComputedStyle(toolbar).display !== 'none' : null;
-    // The sizes are the list's own menu since View 1.31.0 (the page row's page-sizes is
-    // no longer written): it is opened, read and closed.
-    const sizeButton = named.querySelector('.sf-view-footer-size button');
-    sizeButton?.click();
-    await wait(500);
-    const sizeItems = [...document.querySelectorAll('[role="menu"] [role="menuitemradio"]')].filter((one) => one.getClientRects().length);
-    const pageSizes = sizeItems.map((one) => (/\d+/u.exec(one.textContent) ?? [''])[0]).join(',');
-    const sizeMarked = sizeItems.filter((one) => one.getAttribute('aria-checked') === 'true').map((one) => (/\d+/u.exec(one.textContent) ?? [''])[0]).join(',');
-    if (sizeItems.length) { sizeButton.click(); await wait(300); }
     const rowText = document.querySelector('#named-table tbody tr')?.textContent ?? '';
 
     // 6. A person's arrangement, then removed from page code.
@@ -153,7 +151,7 @@ try {
       failingState: failing.getAttribute('data-state'), pagesOnError: pageRow(failing)?.hidden ?? null,
       layoutLabel, viewToolbarDrawn,
       tableToolbar: Boolean(table.querySelector('.sf-table-toolbar, [data-table-toolbar]')) || Boolean(table.shadowRoot?.querySelector?.('.sf-table-toolbar')),
-      pageSizes, sizeMarked, rowHasRawId: rowText.includes('publish-later'),
+      rowHasRawId: rowText.includes('publish-later'),
       shownAtFirst, shownWhileHidden, shownAfterRemove,
       rowsBeforeRefusal, rowsAfterRefusal, pagesAfterRefusal,
     };
@@ -161,9 +159,43 @@ try {
 
   if (m.layoutLabel !== 'Статьи блога') note({case: "the view's name is the author's aria-label", got: m.layoutLabel});
   if (m.viewToolbarDrawn !== false) note({case: 'a slotted table with its own toolbar gets no second one', got: m.viewToolbarDrawn});
-  const sizes = String(m.pageSizes ?? '').split(',').map(Number);
-  if (!sizes.includes(25)) note({case: 'the page size in force is offered in the menu of sizes', got: m.pageSizes, expected: 'sizes with 25'});
-  if (m.sizeMarked !== '25') note({case: 'the page size in force is the one marked', got: m.sizeMarked, expected: '25'});
+  // 3. A host that answers 25 until a person chooses another size.
+  await page.evaluate(() => {
+    window.askedSizes = []; let size = 25;
+    document.getElementById('sizes').setHostPort({
+      version: '1.11.0', capabilities: [],
+      async raise(intent, payload) {
+        if (intent !== 'query.change') return {answer: 'applied'};
+        if (payload.reason === 'page-size-change') { size = Number(payload.query.per_page); window.askedSizes.push(size); }
+        return {answer: 'applied', sequence: payload.sequence, data: {
+          records: Array.from({length: size}, (_, index) => ({id: `s${index}`, name: `Статья ${index}`, revision: 'r1'})),
+          total: 60, columns: [{key: 'name', label: 'Название', role: 'title', width: 200}], row_actions: [],
+          echo: {search: '', filters: {}, sort: [], page: 1, per_page: size},
+        }};
+      },
+    });
+  });
+  await page.waitForTimeout(700);
+  const button = page.locator('#sizes .sf-view-footer-size button').filter({visible: true}).first();
+  const items = page.locator('[role="menu"] [role="menuitemradio"]').filter({visible: true});
+  const number = (text) => Number(/\d+/u.exec(text)?.[0]);
+  const look = async () => {
+    await button.click({timeout: 5000}); await items.first().waitFor({timeout: 5000}); await page.waitForTimeout(300);
+    return items.evaluateAll((all) => all.map((one) => [one.textContent.trim(), one.getAttribute('aria-checked')]));
+  };
+  const pick = async (size) => {
+    const got = await look(); const at = got.findIndex(([text]) => number(text) === size);
+    if (at >= 0) await items.nth(at).click({timeout: 5000}); else await page.keyboard.press('Escape');
+    await page.waitForTimeout(700);
+    return {offered: got.map(([text]) => number(text)), marked: got.filter(([, on]) => on === 'true').map(([text]) => number(text)),
+      asked: await page.evaluate(() => [...window.askedSizes]), rows: await page.locator('#sizes tbody tr[data-row-id]').count(), button: (await button.textContent()).trim()};
+  };
+  const ten = await pick(10); const back = await pick(25);
+  console.log(JSON.stringify({ten, back}));
+  if (!ten.offered.includes(25) || ten.marked.join() !== '25') note({case: 'the page size in force is offered and marked', got: ten, expected: '25 in the menu, marked'});
+  if (ten.asked.join() !== '10' || ten.rows !== 10) note({case: '10 chosen: the host is asked for 10, 10 rows', got: ten});
+  if (!back.offered.includes(25) || back.marked.join() !== '10') note({case: '25 stays among the sizes, 10 is marked', got: back});
+  if (back.asked.join() !== '10,25' || back.rows !== 25 || number(back.button) !== 25) note({case: '25 chosen: the host is asked for 25, 25 rows, the button says 25', got: back});
   if (m.pagesBeforeAnswer !== true || m.pagesWhileLoading !== true || m.pagesAfterAnswer !== false) {
     note({case: 'no page row before the first answer, one after it', got: {before: m.pagesBeforeAnswer, loading: m.pagesWhileLoading, after: m.pagesAfterAnswer}});
   }
