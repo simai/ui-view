@@ -248,13 +248,20 @@ try {
         await ready(page);
         await page.waitForTimeout(500);
         // Since sf-view 1.57.22 the list draws the bar and the sizes itself and
-        // writes neither on its page row: both are read where a person has them.
-        const read = async () => ({...await page.evaluate(() => {
-          const view = document.getElementById('v');
-          return {boxes: view.querySelectorAll('sf-view-table [data-sf-row-box], sf-view-table li input[type=checkbox]').length,
-            actions: (view.querySelector('sf-bulk-actions')?.actions ?? []).map((one) => `${one.id}:${one.text}`).join('|'),
-            bulk: view.bulkActions.map((one) => one.id).join(',')};
-        }), sizes: await sizesOffered(page)});
+        // writes neither on its page row: both are read where a person has them. The
+        // bar takes the actions as it is drawn, so each reading marks one row more.
+        let marked = 0;
+        const read = async () => {
+          const sizes = await sizesOffered(page);
+          const box = page.locator('#v sf-view-table :is(input[data-sf-row-box], li input[type=checkbox])').filter({visible: true}).nth(marked);
+          if (await box.count()) { await press(page, box, width < 600); marked += 1; }
+          return {sizes, marked, ...await page.evaluate(() => {
+            const view = document.getElementById('v');
+            return {boxes: view.querySelectorAll('sf-view-table [data-sf-row-box], sf-view-table li input[type=checkbox]').length,
+              actions: (view.querySelector('sf-bulk-actions')?.actions ?? []).map((one) => `${one.id}:${one.text}`).join('|'),
+              bulk: view.bulkActions.map((one) => one.id).join(',')};
+          })};
+        };
         entry.first = await read();
         want(entry.first.boxes > 0, 'no row boxes for actions given as an attribute');
         want(entry.first.actions === 'archive:В архив|delete:Удалить', `the page row's actions are ${entry.first.actions}`);

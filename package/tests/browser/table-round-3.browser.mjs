@@ -311,13 +311,15 @@ try {
       radius: style ? [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius] : null,
       position: style?.position ?? null,
       selected: document.getElementById('t').getSelectedRecordIds?.() ?? null,
-      actions: [...(strip?.querySelectorAll('[data-sf-bulk-action]') ?? [])].map((one) => one.dataset.sfBulkAction),
+      // A deleting action stands in the bar's «⋯», drawn as `more`.
+      actions: (strip?.closest('sf-bulk-actions')?.actions ?? []).map((one) => `${one.id}:${one.text}`),
+      drawn: [...(strip?.querySelectorAll('[data-sf-bulk-action]') ?? [])].map((one) => one.dataset.sfBulkAction),
     };
   });
   if (!band.found || band.radius.some((value) => parseFloat(value) <= 0) || band.position !== 'sticky') {
     note({case: 'band', got: band, expected: 'the band sticks and carries the surface radius'});
   }
-  if (!band.actions.includes('remove')) note({case: 'band', got: band.actions, expected: 'the action the page row names is on the band'});
+  if (band.actions.join() !== 'remove:Удалить' || !band.drawn.includes('more')) note({case: 'band', got: band, expected: 'the action the page row names is on the band, in its «⋯»'});
   await page.close();
 
   // 5. Nothing found is said once, by the table; a refusal is a notice that

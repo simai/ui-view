@@ -233,12 +233,15 @@ try {
       text: bar.querySelector('.sf-bulk-actions__count')?.textContent.replace(/\s+/gu, ' ').trim() ?? '',
       rowPosition: getComputedStyle(row).position,
       pageRowBand: Boolean(row.querySelector('.sf-pagination-actions')),
-      offered: [...bar.querySelectorAll('[data-sf-bulk-action]')].map((one) => one.dataset.sfBulkAction),
+      // A deleting action stands in the bar's «⋯», drawn as `more`.
+      offered: (strip.actions ?? []).map((one) => one.id),
+      shown: [...bar.querySelectorAll('[data-sf-bulk-action]')].map((one) => one.dataset.sfBulkAction),
       marked: String(data[0]?.id),
     };
     // The press comes last: an applied action takes the marks, and the bar, away.
     const before = window.raised.length;
-    bar.querySelector('[data-sf-bulk-action="archive"]')?.querySelector('button')?.click();
+    const archive = bar.querySelector('[data-sf-bulk-action="archive"]');
+    (archive?.querySelector('button') ?? archive)?.click();
     await new Promise((done) => setTimeout(done, 900));
     said.sent = window.raised.slice(before).filter((one) => one.intent === 'bulk.apply_selected').map((one) => ({action: one.action, records: one.records}));
     return said;
@@ -261,8 +264,8 @@ try {
     if (band.text !== '1 selected') {
       note({case: 'bulk band', got: band.text, expected: 'it says how many are marked'});
     }
-    if (!['archive', 'delete'].every((id) => band.offered.includes(id))) {
-      note({case: 'bulk band', got: band.offered, expected: 'both actions of the page row are on the band'});
+    if (band.offered.join() !== 'archive,delete' || band.shown.slice(0, 2).join() !== 'archive,more') {
+      note({case: 'bulk band', got: band, expected: 'both actions of the page row are on the band, the deleting one in its «⋯»'});
     }
     if (JSON.stringify(band.sent) !== JSON.stringify([{action: 'archive', records: [band.marked]}])) {
       note({case: 'bulk band', got: band.sent, expected: 'the action pressed goes once, for the marked record alone'});
