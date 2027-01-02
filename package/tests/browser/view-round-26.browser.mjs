@@ -181,6 +181,18 @@ const press = async (page, locator, phone) => {
   else await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.waitForTimeout(600);
 };
+// The sizes the footer's «По N» offers, by a real press, «10,25,50»; the menu is
+// closed again.
+const sizesOffered = async (page) => {
+  const shown = page.locator('.sf-context-menu-item .sf-context-menu-item-label').filter({visible: true, hasText: /^\s*По \d+\s*$/u});
+  await page.locator('#v .sf-view-footer-size button').first().click();
+  await shown.first().waitFor({timeout: 8000});
+  const said = (await shown.allInnerTexts()).map((text) => /По (\d+)/u.exec(text)[1]).join(',');
+  await page.keyboard.press('Escape');
+  await shown.first().waitFor({state: 'hidden', timeout: 8000});
+  return said;
+};
+
 const run = async (name, width, theme, pages, body, options = {}) => {
   for (let load = 1; load <= LOADS; load += 1) {
     const entry = {name, width, theme, load};
@@ -235,12 +247,14 @@ try {
       async (page, entry, want, {expected}) => {
         await ready(page);
         await page.waitForTimeout(500);
-        const read = () => page.evaluate(() => {
+        // Since sf-view 1.57.22 the list draws the bar and the sizes itself and
+        // writes neither on its page row: both are read where a person has them.
+        const read = async () => ({...await page.evaluate(() => {
           const view = document.getElementById('v');
-          const row = view.querySelector('sf-pagination');
-          return {boxes: view.querySelectorAll('sf-view-table [data-sf-row-box], sf-view-table li input[type=checkbox]').length, actions: row.getAttribute('actions'),
-            sizes: row.getAttribute('page-sizes'), bulk: view.bulkActions.map((one) => one.id).join(',')};
-        });
+          return {boxes: view.querySelectorAll('sf-view-table [data-sf-row-box], sf-view-table li input[type=checkbox]').length,
+            actions: (view.querySelector('sf-bulk-actions')?.actions ?? []).map((one) => `${one.id}:${one.text}`).join('|'),
+            bulk: view.bulkActions.map((one) => one.id).join(',')};
+        }), sizes: await sizesOffered(page)});
         entry.first = await read();
         want(entry.first.boxes > 0, 'no row boxes for actions given as an attribute');
         want(entry.first.actions === 'archive:В архив|delete:Удалить', `the page row's actions are ${entry.first.actions}`);
@@ -268,7 +282,7 @@ try {
   await run('own-sizes', 1440, 'light', {'/': LIST('light', {caps: CAPS_PERSONAL, views: [VIEWS[0]], viewAttrs: ' page-sizes="5,15"', pageRow: 'page-size="10" page-sizes="10,40"'})}, async (page, entry, want) => {
     await ready(page);
     await page.waitForTimeout(400);
-    entry.sizes = await page.evaluate(() => document.querySelector('#v sf-pagination').getAttribute('page-sizes'));
+    entry.sizes = await sizesOffered(page);
     want(entry.sizes === '10,40', `the page row's own sizes became ${entry.sizes}`);
   });
   // Item 4: the pointer over the rows of a table with a «Действия» column.

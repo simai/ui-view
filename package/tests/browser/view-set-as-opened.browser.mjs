@@ -175,6 +175,8 @@ const STANDS = [
   {width: 390, theme: 'dark', loads: 1},
 ];
 const SHOTS = process.env.PROBE_SHOTS;
+const FORMER = ['select', 'change', 'changed'].map((name) => `[SIMAI Framework] sf-menu-context: event sf-context-menu-${name} was due to leave after 2027-01-01; write sf-menu-context-${name}. See contracts/changes/journal.json.`);
+const said = new Map();
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const failures = [];
 const results = [];
@@ -199,10 +201,21 @@ try {
     });
     const errors = [];
     const uiOf = async (name) => {
+    // The Framework's fault since 2 January 2027: sf-settings listens to the former names of its own menu, and the page is
+    // warned of each. These three lines word for word, and only when the listener's code is that of sf-settings, are said
+    // apart; any other line, or the same from anybody else, is a red.
+    await context.addInitScript((lines) => {
+      const warn = console.warn.bind(console);
+      console.warn = (...words) => {
+        const known = words.length === 1 && lines.includes(words[0]) && /\/smart\/settings\/js\/settings(\.min)?\.js/u.test(new Error().stack ?? '');
+        if (known) console.info(`sf-settings: ${words[0]}`); else warn(...words);
+      };
+    }, FORMER);
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
     page.on('console', (message) => {
+      if (message.type() === 'info' && message.text().startsWith('sf-settings: ') && FORMER.includes(message.text().slice(13))) { said.set(message.text(), (said.get(message.text()) ?? 0) + 1); return; }
       if (message.type() === 'error' || (message.type() === 'warning' && !/preload/u.test(message.text()))) errors.push(`${message.type()}: ${message.text().slice(0, 300)}`);
     });
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
@@ -275,6 +288,7 @@ try {
 if (!checks) failures.push({check: 'nothing was checked'});
 
 if (process.env.PROBE_JSON) writeFileSync(process.env.PROBE_JSON, `${JSON.stringify({checks, results, failures}, null, 1)}\n`);
+for (const [line, times] of said) console.log(`KNOWN, a fault of the Framework since 2 January 2027, ${times} times: ${line}`);
 console.log(JSON.stringify({probe: 'view-set-as-opened', scenes: results.length, checks, failures: failures.length, results: process.env.VERBOSE ? results : undefined}));
 if (failures.length) {
   console.error(failures.map((one) => JSON.stringify(one)).join('\n'));

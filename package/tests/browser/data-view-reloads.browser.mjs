@@ -17,6 +17,7 @@ const styles = [
   // answer: a third render no page with the sheet makes.
   'component/component/icons/css/icons.css',
   'component/component/pagination/css/pagination.css',
+  'smart/smart/bulk-actions/css/bulk-actions.css',
   'smart/smart/view-table/css/view-table.css', 'smart/smart/resizer/css/resizer.css',
 ].map((p) => join(out, p));
 const modules = [
@@ -32,6 +33,9 @@ const modules = [
   'smart/smart/menu-context/js/menu-context.js',
   'smart/smart/tabs/js/tabs.js',
   'smart/smart/tag/js/tag.js',
+  // The bar of the marked rows is the Framework's since sf-view 1.57.22: a page
+  // with no Loader brings it itself, as it does every other part here.
+  'smart/smart/progress-bar/js/progress-bar.js', 'smart/smart/bulk-actions/js/bulk-actions.js',
   'smart/smart/pagination/js/pagination.js',
   'smart/smart/resizer/js/resizer.js', 'smart/smart/view-common/js/view-common.js', 'smart/smart/view-table/js/view-table.js',
   'smart/smart/view/js/view.js',
@@ -69,7 +73,7 @@ try {
       // A real host answers later, which is the only state worth measuring here:
       // what the view shows while it waits.
       async raise(intent, payload) {
-        window.raised.push({intent, reason: payload?.reason ?? null});
+        window.raised.push({intent, reason: payload?.reason ?? null, action: payload?.action_id ?? null, records: payload?.record_ids ?? null});
         await new Promise((done) => setTimeout(done, 120));
         if (intent !== 'query.change') return {answer: 'applied'};
         const page = payload?.query?.page ?? 1;
@@ -213,22 +217,36 @@ try {
     await new Promise((done) => setTimeout(done, 350));
     const strip = view.querySelector(':scope > [slot="bulk"]');
     if (!strip) return null;
-    const style = getComputedStyle(strip);
+    // The element is the view's; the surface, the words and the buttons are of
+    // the bar drawn in it.
+    const bar = strip.querySelector('.sf-bulk-actions:not([hidden])');
+    if (!bar) return {drawn: false};
+    const style = getComputedStyle(bar);
     const row = document.querySelector('.sf-pagination');
-    return {
+    const said = {
+      drawn: true,
       inLightDom: strip.parentElement === view,
       position: style.position,
       bottom: style.insetBlockEnd,
       background: style.backgroundColor,
       shadow: style.boxShadow !== 'none',
-      text: strip.textContent.replace(/\s+/gu, ' ').trim().slice(0, 40),
+      text: bar.querySelector('.sf-bulk-actions__count')?.textContent.replace(/\s+/gu, ' ').trim() ?? '',
       rowPosition: getComputedStyle(row).position,
       pageRowBand: Boolean(row.querySelector('.sf-pagination-actions')),
-      apply: strip.querySelector('[data-sf-bulk="apply"]')?.hasAttribute('disabled'),
+      offered: [...bar.querySelectorAll('[data-sf-bulk-action]')].map((one) => one.dataset.sfBulkAction),
+      marked: String(data[0]?.id),
     };
+    // The press comes last: an applied action takes the marks, and the bar, away.
+    const before = window.raised.length;
+    bar.querySelector('[data-sf-bulk-action="archive"]')?.querySelector('button')?.click();
+    await new Promise((done) => setTimeout(done, 900));
+    said.sent = window.raised.slice(before).filter((one) => one.intent === 'bulk.apply_selected').map((one) => ({action: one.action, records: one.records}));
+    return said;
   });
   if (!band) {
     note({case: 'bulk band', expected: 'a strip in the card once a row is marked'});
+  } else if (!band.drawn) {
+    note({case: 'bulk band', got: band, expected: 'the strip is drawn once a row is marked'});
   } else {
     if (!band.inLightDom) note({case: 'bulk band', expected: 'the strip lives where the Framework styles reach it'});
     if (band.position !== 'sticky' || band.bottom !== '0px') {
@@ -240,11 +258,14 @@ try {
     if (band.pageRowBand) {
       note({case: 'bulk band', expected: 'the page row draws no band of its own inside a view'});
     }
-    if (!/Selected: 1/u.test(band.text)) {
+    if (band.text !== '1 selected') {
       note({case: 'bulk band', got: band.text, expected: 'it says how many are marked'});
     }
-    if (band.apply !== true) {
-      note({case: 'bulk band', expected: 'apply out of reach until an action is chosen'});
+    if (!['archive', 'delete'].every((id) => band.offered.includes(id))) {
+      note({case: 'bulk band', got: band.offered, expected: 'both actions of the page row are on the band'});
+    }
+    if (JSON.stringify(band.sent) !== JSON.stringify([{action: 'archive', records: [band.marked]}])) {
+      note({case: 'bulk band', got: band.sent, expected: 'the action pressed goes once, for the marked record alone'});
     }
     if (/rgba\(0, 0, 0, 0\)/u.test(band.background)) {
       note({case: 'bulk band', got: band.background, expected: 'an opaque surface, not the rows showing through'});

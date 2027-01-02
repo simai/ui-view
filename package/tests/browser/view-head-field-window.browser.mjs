@@ -32,18 +32,20 @@ await probe({ok: 'VIEW_HEAD_FIELD_WINDOW_OK', body, scenes: [1440, 390].map((wid
   const look = (css) => page.evaluate((what) => {
     const show = (node) => node.getClientRects().length > 0; const box = (node) => { const {top, bottom, left, right} = node.getBoundingClientRect(); return {top, bottom, left, right}; };
     const area = [...document.querySelectorAll('.sf-filter-window')].find(show); const foot = [...document.querySelectorAll('.sf-filter-window-footer')].find(show); if (!area || !foot) return null;
-    return {area: box(area), foot: box(foot), parts: [...area.querySelectorAll(what)].filter(show).map((node) => ({...box(node), text: node.innerText.replace(/\s+/gu, ' ').trim(),
+    // The window is what carries the surface: on a phone the line runs to its edges, past the padding of the area.
+    let frame = area; while (frame.parentElement && /^(transparent|rgba\(.*, 0\))$/u.test(getComputedStyle(frame).backgroundColor)) frame = frame.parentElement;
+    return {area: box(area), frame: box(frame), foot: box(foot), parts: [...area.querySelectorAll(what)].filter(show).map((node) => ({...box(node), text: node.innerText.replace(/\s+/gu, ' ').trim(),
       drawn: [node, ...node.querySelectorAll('*')].flatMap((one) => ['::before', '::after'].map((side) => getComputedStyle(one, side).content)).filter((one) => /\p{L}/u.test(one) && one !== 'none' && one !== 'normal').join(' ')}))};
   }, css);
-  const inside = (got) => Boolean(got?.parts.length) && got.parts.every((one) => one.left >= got.area.left - 1 && one.right <= got.area.right + 1 && one.top >= got.area.top - 1 && one.bottom <= got.foot.top + 1);
+  const inside = (got) => Boolean(got?.parts.length) && got.parts.every((one) => one.left >= got.frame.left - 1 && one.right <= got.frame.right + 1 && one.top >= got.area.top - 1 && one.bottom <= got.foot.top + 1);
   await seen('#v .sf-view-head-fields [data-field="note"]').first().waitFor({timeout: 20000}); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
 
   await open('note');
   const LINE = '.sf-filter-window-condition > *'; const first = await look(LINE); const [was, next] = ['содержит', 'равно'];
   want(first?.parts.length === 1 && /Условие:/u.test(`${first.parts[0].drawn} ${first.parts[0].text}`) && first.parts[0].text.toLowerCase().includes(was.toLowerCase()), 'the line «Условие: …» says the condition', {was, first});
   want(inside(first), 'the line is inside the window, above the buttons', first);
-  await press(seen('.sf-filter-window-condition .sf-dropdown-trigger')); await page.waitForTimeout(500);
-  await press(seen('.sf-list-container').getByText(next, {exact: true})); await page.waitForTimeout(500);
+  await press(seen('.sf-filter-window-condition .sf-dropdown-field')); await page.waitForTimeout(500);
+  await press(seen('[role="listbox"] [role="option"]').filter({hasText: new RegExp(`^\\s*${next}\\s*$`, 'u')})); await page.waitForTimeout(500);
   const second = await look(LINE);
   want(second?.parts[0]?.text.toLowerCase().includes(next.toLowerCase()), 'the line says the condition picked', {next, second});
   const field = seen('.sf-filter-window :is(input[type="text"], input:not([type]))').last(); await press(field); await page.keyboard.type('Срочно', {delay: 20}); await page.waitForTimeout(300);

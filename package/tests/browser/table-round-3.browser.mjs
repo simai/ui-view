@@ -18,6 +18,7 @@ const styles = [
   'component/component/inputs/css/inputs.css',
   // The menu's own sheet: without it the page measures a menu nobody styled.
   'component/component/context-menu/css/context-menu.css',
+  'smart/smart/bulk-actions/css/bulk-actions.css',
   'smart/smart/view-table/css/view-table.css', 'smart/smart/resizer/css/resizer.css',
 ].map((p) => join(out, p));
 const modules = [
@@ -36,6 +37,9 @@ const modules = [
   'smart/smart/menu-context/js/menu-context.js',
   'smart/smart/tabs/js/tabs.js',
   'smart/smart/tag/js/tag.js',
+  // The bar of the marked rows is the Framework's since sf-view 1.57.22: a page
+  // with no Loader brings it itself, as it does every other part here.
+  'smart/smart/progress-bar/js/progress-bar.js', 'smart/smart/bulk-actions/js/bulk-actions.js',
   'smart/smart/pagination/js/pagination.js',
   'smart/smart/resizer/js/resizer.js', 'smart/smart/view-common/js/view-common.js', 'smart/smart/view-table/js/view-table.js',
   'smart/smart/view/js/view.js',
@@ -299,19 +303,21 @@ try {
     const checkbox = row?.querySelector('sf-checkbox input') ?? row?.querySelector('input[type="checkbox"]');
     checkbox?.click();
     await new Promise((done) => setTimeout(done, 500));
-    const strip = document.querySelector('sf-view > [slot="bulk"]');
+    // The element is the view's; the surface is the bar drawn in it.
+    const strip = document.querySelector('sf-view > [slot="bulk"]')?.querySelector('.sf-bulk-actions:not([hidden])');
     const style = strip ? getComputedStyle(strip) : null;
     return {
       found: Boolean(strip),
       radius: style ? [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius] : null,
       position: style?.position ?? null,
       selected: document.getElementById('t').getSelectedRecordIds?.() ?? null,
-      actions: document.getElementById('p').actions?.length ?? null,
+      actions: [...(strip?.querySelectorAll('[data-sf-bulk-action]') ?? [])].map((one) => one.dataset.sfBulkAction),
     };
   });
   if (!band.found || band.radius.some((value) => parseFloat(value) <= 0) || band.position !== 'sticky') {
     note({case: 'band', got: band, expected: 'the band sticks and carries the surface radius'});
   }
+  if (!band.actions.includes('remove')) note({case: 'band', got: band.actions, expected: 'the action the page row names is on the band'});
   await page.close();
 
   // 5. Nothing found is said once, by the table; a refusal is a notice that
