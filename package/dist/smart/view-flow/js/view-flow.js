@@ -1133,7 +1133,7 @@ class SfViewFlow extends Surface {
     if (this._ofBlockBefore(field)) return this;
     const key = String(field?.key ?? "");
     if (!key) return this;
-    const given = Object.hasOwn(field ?? {}, "value") && value !== undefined && JSON.stringify(value) === JSON.stringify(field.value ?? null);
+    const given = value !== undefined && (Object.hasOwn(field ?? {}, "value") && JSON.stringify(value) === JSON.stringify(field.value ?? null) || field?.entrySeat !== undefined && (0,_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_5__.sameMoment)(field, value));
     if (value === undefined || given) this._changed.delete(key);else this._changed.set(key, value);
 
     this._errors.delete(key);
@@ -1657,7 +1657,7 @@ function renderGroup(context, group, index) {
             ${group.collapsible ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<button type="button" class="sf-view-flow__group-label sf-view-flow__toggle flex items-cross-center gap-1/4"
                                aria-expanded=${collapsed ? "false" : "true"} aria-controls=${bodyId}
                                @click=${() => component.toggleGroup(group.key)}>
-                        <sf-icon icon="expand_more" size="1/2" aria-hidden="true"></sf-icon>
+                        <sf-icon icon="expand_more" size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon>
                         <span>${group.label}</span>
                     </button>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-flow__group-label">${group.label}</div>`}
             ${body}
@@ -1688,7 +1688,7 @@ function renderFoot(context) {
                  region that appears together with its words is not heard. -->
             <p class="sf-view-flow__status${context.statusError ? " sf-view-flow__status--error" : ""}"
                role="status" tabindex="-1">
-                ${context.statusText ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-icon icon=${context.statusIcon} size="1/2" aria-hidden="true"></sf-icon><span>${context.statusText}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                ${context.statusText ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-icon icon=${context.statusIcon} size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon><span>${context.statusText}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </p>
         </footer>`;
 }
@@ -2851,18 +2851,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _set_fields_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("f59c8bcdc90a");
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("977a77987048");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("51d854b49aae");
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("f44b979883f0");
-/* harmony import */ var _money_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d69ebe7e288e");
-/* harmony import */ var _rows_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("ebc72103d8b6");
-/* harmony import */ var _requisites_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("06dfc7b3b9d9");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_error_js__WEBPACK_IMPORTED_MODULE_4__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _money_js__WEBPACK_IMPORTED_MODULE_7__, _rows_js__WEBPACK_IMPORTED_MODULE_8__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_error_js__WEBPACK_IMPORTED_MODULE_4__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _money_js__WEBPACK_IMPORTED_MODULE_7__, _rows_js__WEBPACK_IMPORTED_MODULE_8__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("43090d1c8307");
+/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("f44b979883f0");
+/* harmony import */ var _money_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("d69ebe7e288e");
+/* harmony import */ var _rows_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("ebc72103d8b6");
+/* harmony import */ var _requisites_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("06dfc7b3b9d9");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_6__, _money_js__WEBPACK_IMPORTED_MODULE_8__, _rows_js__WEBPACK_IMPORTED_MODULE_9__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_6__, _money_js__WEBPACK_IMPORTED_MODULE_8__, _rows_js__WEBPACK_IMPORTED_MODULE_9__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__);
+
 
 
 
@@ -2976,7 +2979,7 @@ const TEXT = {
 const WORDS_OF = 'sf-view-properties';
 
 function word(node, key, vars = {}) {
-  let text = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageText)(TEXT, key, node, WORDS_OF);
+  let text = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageText)(TEXT, key, node, WORDS_OF);
 
   for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
 
@@ -2985,7 +2988,7 @@ function word(node, key, vars = {}) {
 
 
 function rowsWord(node, count) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   if (count === 1) return word(node, 'row1');
 
   if (locale.startsWith('ru')) {
@@ -3038,15 +3041,15 @@ const redraw = node => node?.requestComponentUpdate?.('changed');
 
 function shownText(node, path, value, locale) {
   const draft = draftsOf(node).get(path);
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(value);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(value);
   if (!read.ok) return String(value ?? '');
 
   if (typeof draft === 'string') {
-    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(draft);
+    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(draft);
     if (typed.ok && typed.value === read.value) return draft;
   }
 
-  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.editableDecimal)(read.value, locale);
+  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.editableDecimal)(read.value, locale);
 } // The mistake of a typed decimal, or null: not a number, more digits after the
 // point than allowed, outside the bounds.
 
@@ -3056,30 +3059,30 @@ function decimalError(node, raw, {
   min = null,
   max = null
 } = {}) {
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(raw);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(raw);
   if (!read.ok) return word(node, 'notNumber');
   if (read.value === null) return null;
 
-  if (maxFraction !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.fractionDigits)(read.value) > maxFraction) {
+  if (maxFraction !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.fractionDigits)(read.value) > maxFraction) {
     return maxFraction === 0 ? word(node, 'fractionNone') : word(node, 'fractionMax', {
       n: maxFraction
     });
   }
 
-  const value = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(read.value);
-  const low = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(min);
-  const high = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(max);
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const value = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.toDecimal)(read.value);
+  const low = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.toDecimal)(min);
+  const high = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.toDecimal)(max);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
 
-  if (low && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.compare)(value, low) < 0 || high && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.compare)(value, high) > 0) {
+  if (low && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.compare)(value, low) < 0 || high && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.compare)(value, high) > 0) {
     if (low && high) return word(node, 'range', {
-      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(min, locale),
-      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(max, locale)
+      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(min, locale),
+      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(max, locale)
     });
     return low ? word(node, 'atLeast', {
-      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(min, locale)
+      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(min, locale)
     }) : word(node, 'atMost', {
-      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(max, locale)
+      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(max, locale)
     });
   }
 
@@ -3103,7 +3106,7 @@ function decimalInput(node, {
   check,
   write
 }) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   const drafts = draftsOf(node);
   const left = leftOf(node);
   const text = shownText(node, path, value, locale);
@@ -3113,7 +3116,7 @@ function decimalInput(node, {
   const typed = event => {
     const raw = event.target?.value ?? '';
     drafts.set(path, raw);
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(raw);
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(raw);
     write(read.ok ? read.value : raw, check(raw));
   };
 
@@ -3178,7 +3181,7 @@ function renderPercentEdit(field, value, host, ctx) {
 
 
 function percentTemplate(field) {
-  const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.(field)?.template;
+  const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.((0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__.presentField)(field))?.template;
   return String(resolved ?? field?.template ?? '');
 }
 
@@ -3192,23 +3195,23 @@ function renderPercentView(field, value, ctx) {
     if (drawn !== null && drawn !== undefined && drawn !== lit__WEBPACK_IMPORTED_MODULE_0__.nothing) return drawn;
   }
 
-  const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node));
+  const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- money ---------------------------------------------------------------------
 
 
 function renderMoneyEdit(field, value, host, ctx) {
   const node = ctx.node;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   const path = ctx.path ?? String(field.key ?? '');
   const fixed = typeof field.currency === 'string' && field.currency ? field.currency : null;
-  const parts = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(value, fixed); // A currency chosen before an amount is typed waits here: a value is an
+  const parts = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.moneyParts)(value, fixed); // A currency chosen before an amount is typed waits here: a value is an
   // amount and its currency, never a currency alone.
 
   const currencyPath = `${path}#currency`;
   const drafts = draftsOf(node);
   const currency = parts.currency || drafts.get(currencyPath) || null;
-  const minor = currency ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(currency, locale).minor : null;
+  const minor = currency ? (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(currency, locale).minor : null;
 
   const check = text => {
     const error = decimalError(node, text, {
@@ -3217,7 +3220,7 @@ function renderMoneyEdit(field, value, host, ctx) {
       max: field.max ?? null
     });
     if (error) return error;
-    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(text).value !== null && !currency ? word(node, 'chooseCurrency') : null;
+    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(text).value !== null && !currency ? word(node, 'chooseCurrency') : null;
   };
 
   const write = (amount, error, code = currency) => {
@@ -3234,7 +3237,7 @@ function renderMoneyEdit(field, value, host, ctx) {
     size: ctx.size,
     label: field.label || field.key,
     required: field.required,
-    textEnd: fixed ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(fixed, locale).sign : '',
+    textEnd: fixed ? (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(fixed, locale).sign : '',
     placeholder: field.placeholder,
     check,
     write
@@ -3257,7 +3260,7 @@ function renderMoneyEdit(field, value, host, ctx) {
     type: 'text',
     size: '1',
     value: code,
-    text: `${code} ${(0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).sign === code ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).sign}`.trim(),
+    label: `${code} ${(0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(code, locale).sign === code ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(code, locale).sign}`.trim(),
     selected: code === currency
   }))}
                     @change=${event => {
@@ -3266,13 +3269,13 @@ function renderMoneyEdit(field, value, host, ctx) {
     const typed = parts.amount;
 
     if (typed !== null && typed !== '') {
-      const nextMinor = code ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).minor : null;
+      const nextMinor = code ? (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(code, locale).minor : null;
       const error = decimalError(node, typed, {
         maxFraction: nextMinor,
         min: field.min ?? null,
         max: field.max ?? null
       }) || (code ? null : word(node, 'chooseCurrency'));
-      write((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(typed).ok ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(typed).value : typed, error, code);
+      write((0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(typed).ok ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(typed).value : typed, error, code);
     } else {
       redraw(node);
     }
@@ -3287,12 +3290,12 @@ function moneyText(field, value, locale) {
   const {
     amount,
     currency
-  } = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(value, fixed);
-  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(field));
+  } = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.moneyParts)(value, fixed);
+  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyDisplayOf)(field));
 }
 
 function renderMoneyView(field, value, ctx) {
-  const text = moneyText(field, value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node));
+  const text = moneyText(field, value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view sf-view-fields-amount">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- number inside a row -----------------------------------------------------------
 // A number cell of a row is a decimal string as a money amount is: the
@@ -3321,7 +3324,7 @@ function renderDecimalEdit(field, value, host, ctx) {
 }
 
 function decimalText(field, value, locale) {
-  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(value, locale);
+  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(value, locale);
   return text && field.unit ? `${text} ${field.unit}` : text;
 } // --- items: rows over columns ------------------------------------------------------
 
@@ -3335,12 +3338,12 @@ function cellText(column, cell, columns, locale, viewHost) {
         const {
           amount,
           currency
-        } = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnCurrency)(column, columns));
-        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(column));
+        } = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnCurrency)(column, columns));
+        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyDisplayOf)(column));
       }
 
     case 'percent':
-      return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(cell, locale);
+      return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)(cell, locale);
 
     case 'number':
       return decimalText(column, cell, locale);
@@ -3359,12 +3362,12 @@ function cellText(column, cell, columns, locale, viewHost) {
 
 function totalText(column, total, columns, locale) {
   if (column.propertyType === 'money') {
-    const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnCurrency)(column, columns);
-    return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(column));
+    const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnCurrency)(column, columns);
+    return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyDisplayOf)(column));
   }
 
-  if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), locale);
-  return decimalText(column, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), locale);
+  if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.decimalString)(total), locale);
+  return decimalText(column, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.decimalString)(total), locale);
 } // A column's share of the row: text widest, a yes-or-no narrowest.
 
 
@@ -3399,8 +3402,8 @@ function track(column) {
 }
 
 function itemsSummary(field, rows, columns, ctx) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node);
-  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowTotals)(rows, columns);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(ctx.node);
+  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowTotals)(rows, columns);
   const first = columns.find(column => Object.hasOwn(totals, column.key) && column.propertyType === 'money') ?? columns.find(column => Object.hasOwn(totals, column.key));
   const count = rowsWord(ctx.node, rows.length);
   return first ? `${count}, ${word(ctx.node, 'total').toLowerCase()} ${totalText(first, totals[first.key], columns, locale)}` : count;
@@ -3413,7 +3416,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   host
 }) {
   const node = ctx.node;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   const key = String(field.key ?? '');
   const minRows = Number.isInteger(field.minRows) ? field.minRows : 0;
   const maxRows = Number.isInteger(field.maxRows) ? field.maxRows : 1000; // Fewer rows than the field asks for are drawn as empty rows to fill in,
@@ -3422,7 +3425,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   const drawn = editing ? [...rows, ...Array.from({
     length: Math.max(0, minRows - rows.length)
   }, () => ({}))] : rows;
-  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowTotals)(rows, columns);
+  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowTotals)(rows, columns);
   const hasTotals = Object.keys(totals).length > 0;
   const template = `${columns.map(track).join(' ')}${editing ? ' auto' : ''}`; // Every cell's mistake, by row and column, reported as one for the field:
   // the field holds the save while any cell does.
@@ -3437,7 +3440,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   };
 
   const writeRows = next => {
-    const computed = next.map(row => (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.computeRow)(row, columns, locale));
+    const computed = next.map(row => (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.computeRow)(row, columns, locale));
     host.setFieldValue(field, computed.length ? computed : null);
   };
 
@@ -3504,7 +3507,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     const value = row[column.key];
 
     if (!editing || column.compute || field.readonly === true || column.readonly === true) {
-      const text = cellText(column, column.compute && editing ? (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.computeRow)(row, columns, locale)[column.key] : value, columns, locale, ctx.viewHost);
+      const text = cellText(column, column.compute && editing ? (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.computeRow)(row, columns, locale)[column.key] : value, columns, locale, ctx.viewHost);
       return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text ${column.compute ? 'color-on-surface-variant' : ''}" data-computed=${column.compute ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${text ?? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-on-surface-variant">—</span>`}</span>`;
     }
 
@@ -3541,7 +3544,7 @@ function renderItemsTable(field, rows, columns, ctx, {
           const control = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderEditField)(cellField, value, cellHost, {
             size: ctx.size
           });
-          return control ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${control}${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_4__.fieldError)(errors.get(path), {
+          return control ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${control}${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(errors.get(path), {
             size: ctx.size,
             own: true
           })}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
@@ -3569,7 +3572,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     [next[index + 1], next[index]] = [next[index], next[index + 1]];
     reshape(next, swap(index, index + 1));
   }}></sf-button-icon>
-            <sf-button-icon size="1/2" appearance="ghost" scheme="secondary" icon="delete"
+            <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="delete"
                     data-action="row-remove" ?disabled=${drawn.length <= minRows || index >= rows.length}
                     title=${word(node, 'removeRow')} aria-label=${word(node, 'removeRow')}
                     @click=${() => reshape(rows.filter((_row, at) => at !== index), at => at === index ? null : at > index ? at - 1 : at)}></sf-button-icon>
@@ -3581,7 +3584,7 @@ function renderItemsTable(field, rows, columns, ctx, {
         <span class="sf-view-items ${editing ? 'sf-view-items--edit' : ''}" data-items=${key} role="table"
               aria-label=${field.label || key} style=${`--sf-view-items-columns: ${template}`}>
             <span class="sf-view-items-head" role="row">
-                ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="columnheader">${column.label || column.key}${editing && column.required && !column.compute ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>`)}
+                ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading ${_rows_js__WEBPACK_IMPORTED_MODULE_9__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="columnheader">${column.label || column.key}${editing && column.required && !column.compute ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>`)}
                 ${editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading" role="columnheader"></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </span>
             ${drawn.map((row, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -3589,7 +3592,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     n: index + 1
   })}>
                     ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                        <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
+                        <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_9__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
                             <span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${column.label || column.key}</span>
                             ${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__.keyed)(editing ? numbers[index] : 0, cell(row, index, column))}
                         </span>`)}
@@ -3598,7 +3601,7 @@ function renderItemsTable(field, rows, columns, ctx, {
             ${hasTotals && rows.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <span class="sf-view-items-row sf-view-items-totals" role="row" data-totals="true">
                         ${columns.map((column, at) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                            <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''} ${Object.hasOwn(totals, column.key) ? '' : 'sf-view-items-cell--blank'}" role="cell" data-column=${column.key}>
+                            <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_9__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''} ${Object.hasOwn(totals, column.key) ? '' : 'sf-view-items-cell--blank'}" role="cell" data-column=${column.key}>
                                 ${Object.hasOwn(totals, column.key) ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${word(node, 'total')}: ${column.label || column.key}</span><span class="sf-view-items-text sf-view-items-total">${totalText(column, totals[column.key], columns, locale)}</span>` : at === 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text sf-view-items-total-word">${word(node, 'total')}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             </span>`)}
                         ${editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span role="cell"></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -3625,17 +3628,17 @@ function cellErrorsOf(node, key) {
 }
 
 function renderItemsEdit(field, value, host, ctx) {
-  return renderItemsTable(field, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value), (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx, {
+  return renderItemsTable(field, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowsOf)(value), (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), ctx, {
     editing: true,
     host
   });
 }
 
 function renderItemsView(field, value, ctx) {
-  const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value);
+  const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowsOf)(value);
   if (!rows.length) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  if (ctx.summary) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx)}</span>`;
-  return renderItemsTable(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx, {
+  if (ctx.summary) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), ctx)}</span>`;
+  return renderItemsTable(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), ctx, {
     editing: false,
     host: null
   });
@@ -3655,8 +3658,8 @@ const REQUISITE_LENGTH = {
 };
 
 function requisiteParts(field) {
-  const named = Array.isArray(field.parts) ? field.parts.map(String) : _requisites_js__WEBPACK_IMPORTED_MODULE_9__.REQUISITE_PARTS;
-  return _requisites_js__WEBPACK_IMPORTED_MODULE_9__.REQUISITE_PARTS.filter(part => named.includes(part));
+  const named = Array.isArray(field.parts) ? field.parts.map(String) : _requisites_js__WEBPACK_IMPORTED_MODULE_10__.REQUISITE_PARTS;
+  return _requisites_js__WEBPACK_IMPORTED_MODULE_10__.REQUISITE_PARTS.filter(part => named.includes(part));
 }
 
 function compoundParts(field) {
@@ -3687,7 +3690,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
   const key = String(field.key ?? '');
   const parts = requisiteParts(field);
   const held = objectOf(value);
-  const errors = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_9__.requisiteErrors)(held, parts);
+  const errors = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_10__.requisiteErrors)(held, parts);
   const leftParts = leftOf(node);
 
   const write = (part, text) => {
@@ -3695,7 +3698,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
     const next = compoundValue(parts, { ...held,
       [part]: cleaned
     });
-    const mistakes = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_9__.requisiteErrors)(next ?? {}, parts); // Nothing typed in a field that is not required is no mistake.
+    const mistakes = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_10__.requisiteErrors)(next ?? {}, parts); // Nothing typed in a field that is not required is no mistake.
 
     const blank = next === null && field.required !== true;
     host.setFieldValue(field, next);
@@ -3782,7 +3785,7 @@ function renderCompoundEdit(field, value, host, ctx) {
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <span class="sf-view-fields-part flex flex-col gap-1/4 min-w-0 ${part.width === 'full' ? 'sf-view-fields-part--wide' : ''}" data-part=${part.key}>
                         <span class="sf-view-fields-part-label color-on-surface-variant">${partField.label}${part.required ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>
-                        ${control ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${drawn ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,_field_error_js__WEBPACK_IMPORTED_MODULE_4__.fieldError)(errors.get(path), {
+                        ${control ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${drawn ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(errors.get(path), {
       size: ctx.size,
       own: true
     })}
@@ -3862,19 +3865,19 @@ function renderSetField(field, value, editing, host, ctx) {
 /** A field's value as one line of text: «1 500,50 ₽», «2 строки, итого 2 499,99 ₽». */
 
 function setFieldText(field, value, node) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
 
   switch (String(field?.propertyType || field?.type || '')) {
     case 'money':
       return moneyText(field, value, locale);
 
     case 'percent':
-      return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(value, locale);
+      return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)(value, locale);
 
     case 'items':
       {
-        const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value);
-        return rows.length ? itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), {
+        const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowsOf)(value);
+        return rows.length ? itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), {
           node
         }) : '';
       }
@@ -3979,10 +3982,17 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "d4a90f53d6e7"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/present-names", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/present-names", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "e4c87bda9c30"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.5.7","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-flow","tag":"sf-view-flow","version":"1.5.8","kind":"leaf","settings":{"mode":{"type":"enum","values":["view","edit"],"default":"view"},"heading":{"type":"string","default":""},"heading-level":{"type":"enum","values":["2","3","4","5","6"],"default":"3"},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":"string","value":{"type":"any","nullable":true,"optional":true},"required":{"type":"boolean","optional":true},"readonly":{"type":"boolean","optional":true},"width":{"type":"string","optional":true},"hint":{"type":"string","optional":true},"when":{"type":"object","optional":true}}},"groups":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"collapsible":{"type":"boolean","optional":true},"collapsed":{"type":"boolean","optional":true},"fields":"list"}},"state":{"type":"enum","values":["open","pending","accepted","declined","expired"],"default":"open"},"expires-at":{"type":"date","optional":true},"block-id":{"type":"id","default":""},"disabled":{"type":"boolean","default":false},"size":{"type":"enum","values":["1","1/2"],"default":"1/2"},"cancelable":{"type":"boolean","default":true},"submit-text":{"type":"string","default-from":"runtime.submit-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"required-text":{"type":"string","default-from":"runtime.required-text"},"invalid-text":{"type":"string","default-from":"runtime.invalid-text"}},"values":{},"events":{"answer":{"carries":{"id":{"type":"id"},"accepted":"boolean","values":{"type":"object","optional":true}},"cancelable":true},"expired":{"carries":{"id":{"type":"id"}},"own-verb":true},"open":{"carries":{"id":{"type":"id"},"field":"string","value":"object"}}},"actions":{"open":{},"answer":{"with":{"accepted":"boolean"},"emits":"answer"},"confirm":{},"cancel":{},"settle":{"with":{"result":"object"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{"data-state":"string"},"css-variables":{"--sf-view-flow-radius":{"type":"length","state":"default"},"--sf-view-flow-inset":{"type":"length","state":"default"},"--sf-view-flow-gap":{"type":"length","state":"default"},"--sf-view-flow-background-color":{"type":"color","state":"default"},"--sf-view-flow-border-color":{"type":"color","state":"default"}}}');
 
 /***/ },
 

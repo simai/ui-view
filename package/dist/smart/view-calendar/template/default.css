@@ -46,7 +46,7 @@
     margin-inline-end: auto;
     font-size: var(--sf-text-size-1);
     line-height: var(--sf-text-height-1);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -158,7 +158,7 @@
   .sf-view-calendar__day[data-today] .sf-view-calendar__n {
     background: var(--sf-primary);
     color: var(--sf-on-primary);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   /* «+» in a day: on hover and focus, always on a touch screen (C307 (4)). */
@@ -181,7 +181,7 @@
     background: transparent;
     color: var(--sf-on-surface-variant);
     font: inherit;
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     text-align: start;
     cursor: pointer;
   }
@@ -283,7 +283,7 @@
     z-index: 30;
     margin: 0;
     pointer-events: none;
-    box-shadow: var(--sf-shadow-popup);
+    box-shadow: var(--sf-shadow-overlay);
     background: var(--sf-surface-card);
   }
 
@@ -341,7 +341,7 @@
     color: var(--sf-on-surface);
     font-size: var(--sf-text-size-1);
     line-height: var(--sf-text-height-1);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   .sf-view-calendar__tgh[data-today] b { color: var(--sf-primary); }
@@ -447,7 +447,7 @@
   .sf-view-calendar__lday-h {
     padding-inline: var(--sf-space-1\/3);
     color: var(--sf-on-surface-variant);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   .sf-view-calendar__lday-h[data-today] { color: var(--sf-primary); }
@@ -527,7 +527,7 @@
     align-items: center;
     gap: var(--sf-space-1\/4);
     min-block-size: var(--sf-view-calendar-control);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   .sf-view-calendar__und-h > span { margin-inline-end: auto; min-inline-size: 0; }
@@ -553,7 +553,7 @@
     background: var(--sf-surface-card);
     border: var(--sf-px) solid var(--sf-outline-variant);
     border-radius: var(--sf-radius--surface);
-    box-shadow: var(--sf-shadow-popup);
+    box-shadow: var(--sf-shadow-overlay);
   }
 
   .sf-view-calendar__bulk {

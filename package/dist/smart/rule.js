@@ -80,6 +80,42 @@ SF.RuleLoader.registerPackage("view", {
           "name": "cl-settings"
         },
         {
+          "lazy": true,
+          "name": "cl-confirm"
+        },
+        {
+          "lazy": true,
+          "name": "cl-modal"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-textarea"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-choice"
+        },
+        {
+          "lazy": true,
+          "name": "cl-empty-state"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-date"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-quantity"
+        },
+        {
+          "lazy": true,
+          "name": "cl-list-item"
+        },
+        {
+          "lazy": true,
+          "name": "cl-slider-range"
+        },
+        {
           "name": "align-items/default"
         },
         {
@@ -178,6 +214,18 @@ SF.RuleLoader.registerPackage("view", {
           "name": "cl-icon"
         },
         {
+          "lazy": true,
+          "name": "cl-file-preview"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-color"
+        },
+        {
+          "lazy": true,
+          "name": "cl-progress-bar"
+        },
+        {
           "name": "align-items/default"
         },
         {
@@ -266,6 +314,18 @@ SF.RuleLoader.registerPackage("view", {
           "name": "cl-icon"
         },
         {
+          "lazy": true,
+          "name": "cl-file-preview"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-color"
+        },
+        {
+          "lazy": true,
+          "name": "cl-progress-bar"
+        },
+        {
           "name": "align-items/default"
         },
         {
@@ -349,6 +409,18 @@ SF.RuleLoader.registerPackage("view", {
         },
         {
           "name": "cl-progress-scale"
+        },
+        {
+          "lazy": true,
+          "name": "cl-file-preview"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-color"
+        },
+        {
+          "lazy": true,
+          "name": "cl-progress-bar"
         }
       ],
       "tags": [
@@ -457,6 +529,14 @@ SF.RuleLoader.registerPackage("view", {
         {
           "lazy": true,
           "name": "cl-button-icon"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-lookup"
+        },
+        {
+          "lazy": true,
+          "name": "cl-progress-bar"
         },
         {
           "name": "align-items/default"
@@ -648,6 +728,26 @@ SF.RuleLoader.registerPackage("view", {
           "name": "cl-form"
         },
         {
+          "lazy": true,
+          "name": "cl-input-quantity"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-image"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-rich"
+        },
+        {
+          "lazy": true,
+          "name": "cl-menu-context"
+        },
+        {
+          "lazy": true,
+          "name": "cl-modal"
+        },
+        {
           "name": "align-items/default"
         },
         {
@@ -833,6 +933,26 @@ SF.RuleLoader.registerPackage("view", {
         },
         {
           "name": "cl-segmented"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-choice"
+        },
+        {
+          "lazy": true,
+          "name": "cl-input-quantity"
+        },
+        {
+          "lazy": true,
+          "name": "cl-popover"
+        },
+        {
+          "lazy": true,
+          "name": "cl-progress-bar"
+        },
+        {
+          "lazy": true,
+          "name": "cl-progress-scale"
         },
         {
           "name": "align-items/default"

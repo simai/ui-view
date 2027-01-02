@@ -2,176 +2,6 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ "e081a020262e"
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   copyText: () => (/* binding */ copyText),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-// Copying text, with the fallback (reuse audit 2026-11-02, finding 11). The
-// clipboard class component and sf-copy-button each wrote this, and
-// chat-message a third time; the order is theirs: the Clipboard API on a
-// secure page, and execCommand('copy') over a hidden field where the API is
-// absent or refused. A secure page whose clipboard permission is denied -- a
-// policy, an embedded frame, a browser that asked and was answered no -- has
-// the API and still refuses it; reading "present" as "allowed" left the
-// fallback that exists for exactly this unreached (component/clipboard,
-// 2026-10).
-
-/**
- * Copies `text`. Settles with how it was copied, 'native' or 'legacy', or
- * rejects: Error('copy_unsupported') when the fallback copied nothing, or the
- * platform's own error (NotAllowedError, SecurityError) when it threw.
- * `document` is the document whose body holds the fallback field: the
- * element's own, for a component in another frame.
- */
-async function copyText(text, {
-  document: documentRef = globalThis.document
-} = {}) {
-  const value = String(text ?? '');
-  const view = documentRef?.defaultView ?? globalThis;
-
-  if (view.isSecureContext && view.navigator?.clipboard?.writeText) {
-    try {
-      await view.navigator.clipboard.writeText(value);
-      return 'native';
-    } catch {// Refused: the fallback is for exactly this.
-    }
-  }
-
-  if (!documentRef?.body || typeof documentRef.execCommand !== 'function') throw new Error('copy_unsupported');
-  const area = documentRef.createElement('textarea'); // The class is the clipboard component's (its sheet hides it); the inline
-  // style keeps the field out of sight on a page without that sheet.
-
-  area.className = 'sf-clipboard-fallback';
-  area.value = value;
-  area.setAttribute('readonly', '');
-  area.setAttribute('aria-hidden', 'true');
-  area.style.cssText = 'position:fixed;inset-inline-start:-9999px;inset-block-start:0;opacity:0';
-  documentRef.body.append(area);
-  area.select(); // iOS selects nothing on select() alone.
-
-  area.setSelectionRange?.(0, value.length);
-  let copied = false;
-
-  try {
-    copied = documentRef.execCommand('copy');
-  } finally {
-    area.remove();
-  }
-
-  if (!copied) throw new Error('copy_unsupported');
-  return 'legacy';
-} // Core publishes the helper; component bundles that carry their own copy reuse
-// an already published one instead of replacing it. SF.Clipboard (capital C)
-// is the clipboard component's script API; this is the bare function.
-
-if (typeof globalThis !== 'undefined') {
-  globalThis.SF = globalThis.SF || {};
-  if (!globalThis.SF.copyText) globalThis.SF.copyText = copyText;
-}
-
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (copyText);
-
-/***/ },
-
-/***/ "1b42c5117087"
-(module, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   ICON_CHOICES: () => (/* binding */ ICON_CHOICES),
-/* harmony export */   ICON_CHOICE_WORDS: () => (/* binding */ ICON_CHOICE_WORDS),
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   iconWords: () => (/* binding */ iconWords)
-/* harmony export */ });
-/* harmony import */ var _page_language_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _lang_icon_search_index_mjs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("4bd9c3b168e0");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_page_language_js__WEBPACK_IMPORTED_MODULE_0__]);
-var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
-_page_language_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
-/* harmony import */ var _page_language_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_page_language_js__WEBPACK_IMPORTED_MODULE_0__);
-// The glyphs a person may mark a part of an interface with -- a section of a
-// record, a row of a menu, a tile of a dashboard. A hundred and twenty names
-// from the Framework's own icon set, the ones products actually reach for,
-// read in rows of what they are usually about: what a thing is, who it
-// belongs to, when it happens, what it costs, what it is made of. One list,
-// so every set chooses from the same glyphs.
-//
-// Raised from ui-pro sf-view-properties (js/icon-choices.js), which sf-admin-menu
-// imported across what become two component sets (duplication audit
-// 2026-11-03, A-1; owner decision 2026-11-03, component sets, point 13). A
-// component imports ICON_CHOICES; a page reads SF.icons.choices, and
-// SF.icons.choices.words[name] gives a glyph's Russian and English words
-// (C151 point 8). The choice
-// itself is drawn by sf-dropdown with options of kind icon (layout grid,
-// search), as sf-view-properties and sf-admin-menu do.
-
- // The words a person searches the choice by (owner decision C151 point 8): a
-// Russian and an English word or two for each glyph, the name's own words
-// among the English ones. sf-dropdown matches its icon options against them
-// in either language, so «папка» finds folder and «folder» still does.
-// The words live in core's language files (owner decision C282):
-// src/core/js/lang/icon-search/<code>.json, a glyph's words joined by commas.
-// English is built in; Russian (and any other language) is the words its
-// language file registered for sf-icon-search, its icon-search part, fetched
-// the first time a search asks for them. ICON_CHOICE_WORDS keeps its shape,
-// {name: {ru: [...], en: [...]}}: ru reads the registered words when it is read.
-
-const splitWords = text => String(text ?? '').split(',').map(word => word.trim()).filter(Boolean);
-
-function languageWords(code, name) {
-  const own = _lang_icon_search_index_mjs__WEBPACK_IMPORTED_MODULE_1__["default"][code]?.[name];
-  if (own !== undefined) return splitWords(own); // localeText asks core for the language's icon-search part when it is not
-  // here yet (and says the English words meanwhile); only a word registered
-  // for the language itself counts.
-
-  (0,_page_language_js__WEBPACK_IMPORTED_MODULE_0__.localeText)(_lang_icon_search_index_mjs__WEBPACK_IMPORTED_MODULE_1__["default"], name, code, 'sf-icon-search');
-  return splitWords(globalThis.__sfPageLanguage?.registered?.get?.('sf-icon-search')?.get?.(code)?.[name]);
-}
-
-const ICON_CHOICE_WORDS = /* @__PURE__ */Object.freeze(Object.fromEntries(Object.keys(_lang_icon_search_index_mjs__WEBPACK_IMPORTED_MODULE_1__["default"].en).map(name => [name, Object.freeze(Object.defineProperties({}, {
-  ru: {
-    enumerable: true,
-    get: () => languageWords('ru', name)
-  },
-  en: {
-    enumerable: true,
-    value: Object.freeze(splitWords(_lang_icon_search_index_mjs__WEBPACK_IMPORTED_MODULE_1__["default"].en[name]))
-  }
-}))]))); // The words of any glyph name: the choice's words, or the name read as words
-// (folder_open -> folder open) for a glyph outside the choice.
-
-function iconWords(name) {
-  const key = String(name || '').trim();
-  const words = Object.hasOwn(ICON_CHOICE_WORDS, key) ? ICON_CHOICE_WORDS[key] : null;
-  const own = key.split('_').filter(Boolean);
-  return {
-    ru: words ? [...words.ru] : [],
-    en: [...new Set([...(words ? words.en : []), ...own])]
-  };
-}
-const ICON_CHOICES = Object.freeze(Object.defineProperty(["folder", "folder_open", "topic", "home", "dashboard", "apartment", "store", "storefront", "business_center", "work", "badge", "person", "group", "groups", "account_circle", "manage_accounts", "supervisor_account", "contacts", "school", "menu_book", "assignment", "task", "description", "article", "note_alt", "edit_note", "draft", "receipt", "receipt_long", "request_quote", "inventory_2", "category", "label", "sell", "local_offer", "shopping_cart", "shopping_bag", "payments", "savings", "credit_card", "account_balance", "calculate", "percent", "trending_up", "analytics", "insights", "monitoring", "bar_chart", "pie_chart", "table_chart", "schedule", "event", "today", "calendar_month", "date_range", "history", "alarm", "timer", "update", "hourglass_top", "mail", "outgoing_mail", "chat", "forum", "sms", "call", "phone_in_talk", "contact_support", "campaign", "notifications", "language", "public", "place", "map", "location_on", "travel_explore", "flight", "local_shipping", "route", "directions", "settings", "tune", "build", "construction", "handyman", "code", "terminal", "data_object", "api", "bug_report", "database", "storage", "cloud", "backup", "sync", "folder_zip", "upload_file", "download", "attach_file", "link", "lock", "lock_open", "shield", "verified_user", "key", "admin_panel_settings", "policy", "gavel", "fingerprint", "visibility", "palette", "format_paint", "image", "photo_library", "collections", "movie", "play_circle", "mic", "headphones", "brush"], 'words', {
-  value: ICON_CHOICE_WORDS,
-  enumerable: false
-})); // Core publishes the list; a component bundle that carries its own copy reuses
-// the published one instead of replacing it.
-
-if (typeof globalThis !== 'undefined') {
-  globalThis.SF = globalThis.SF || {};
-  globalThis.SF.icons = globalThis.SF.icons || {};
-  if (!globalThis.SF.icons.choices) globalThis.SF.icons.choices = ICON_CHOICES;
-}
-
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (ICON_CHOICES);
-__webpack_async_result__();
-} catch(e) { __webpack_async_result__(e); } });
-
-/***/ },
-
 /***/ "7623a90f1816"
 (module, __webpack_exports__, __webpack_require__) {
 
@@ -189,35 +19,35 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _aliases_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("4284cc8c32e1");
 /* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("99fb492b7fba");
 /* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d614908e644f");
-/* harmony import */ var _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("1b42c5117087");
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("18003344cff0");
-/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("d0f17721f295");
-/* harmony import */ var _core_js_clipboard_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("e081a020262e");
-/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("d3818183b14c");
-/* harmony import */ var _js_templates_default__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("40b137e60526");
-/* harmony import */ var _js_conditions_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("844bdc4d24eb");
-/* harmony import */ var _js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("db94c32f22be");
-/* harmony import */ var _js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("442be3123430");
-/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("15cc710b6cd3");
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_field_error_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("51d854b49aae");
-/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("49a99d590d1a");
-/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__("f8f76dff9bfe");
-/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__("89f7b40aa6e9");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_9__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__, _js_templates_default__WEBPACK_IMPORTED_MODULE_14__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__, _js_history_js__WEBPACK_IMPORTED_MODULE_22__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_9__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_11__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__, _js_templates_default__WEBPACK_IMPORTED_MODULE_14__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_20__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__, _js_history_js__WEBPACK_IMPORTED_MODULE_22__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("43090d1c8307");
+/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("18003344cff0");
+/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("d0f17721f295");
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("d3818183b14c");
+/* harmony import */ var _js_templates_default__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("40b137e60526");
+/* harmony import */ var _js_conditions_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("844bdc4d24eb");
+/* harmony import */ var _js_set_fields_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("db94c32f22be");
+/* harmony import */ var _js_choice_row_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("442be3123430");
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("15cc710b6cd3");
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__("06a40de06677");
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__("49a99d590d1a");
+/* harmony import */ var _js_history_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__("f8f76dff9bfe");
+/* harmony import */ var _js_client_key_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__("89f7b40aa6e9");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_11__, _js_templates_default__WEBPACK_IMPORTED_MODULE_12__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_14__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_15__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_18__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__, _js_history_js__WEBPACK_IMPORTED_MODULE_21__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_8__, _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__, _view_common_density_js__WEBPACK_IMPORTED_MODULE_10__, _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_11__, _js_templates_default__WEBPACK_IMPORTED_MODULE_12__, _js_set_fields_js__WEBPACK_IMPORTED_MODULE_14__, _js_choice_row_js__WEBPACK_IMPORTED_MODULE_15__, _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_18__, _js_field_error_js__WEBPACK_IMPORTED_MODULE_19__, _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__, _js_history_js__WEBPACK_IMPORTED_MODULE_21__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_answer_warning_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__);
-/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__);
-/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_11___default = /*#__PURE__*/__webpack_require__.n(_view_common_density_js__WEBPACK_IMPORTED_MODULE_11__);
-/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__);
-/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18__);
-/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__);
-/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_8___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__);
+/* harmony import */ var _core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__);
+/* harmony import */ var _view_common_density_js__WEBPACK_IMPORTED_MODULE_10___default = /*#__PURE__*/__webpack_require__.n(_view_common_density_js__WEBPACK_IMPORTED_MODULE_10__);
+/* harmony import */ var _core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_11___default = /*#__PURE__*/__webpack_require__.n(_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_11__);
+/* harmony import */ var _view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16___default = /*#__PURE__*/__webpack_require__.n(_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16__);
+/* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_18___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_18__);
+/* harmony import */ var _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__);
 // One object's fields, shown and edited. The pair to sf-view: that one is a
 // set of records in any layout, this one is a single object -- a storage record,
 // a related record, site settings, a profile. Named for the property rather than
@@ -241,10 +71,6 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
- // The glyphs are the Framework's choice list (core/js/icon-choices.js, core.runtime
-// 1.25.0; duplication audit 2026-11-03 A-1), shared with sf-admin-menu.
-
-
 
 
 
@@ -252,6 +78,7 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
  // The day-and-time reading is the field renderers' (A-14): this view kept a
 // copy from before it was lifted into the Framework.
+
 
 
 
@@ -326,7 +153,10 @@ const PAGED_TYPES = ["record", "relation", "user", "lookup"]; // A group the hos
 // empty and its field_count says how many it holds. An empty group is a group
 // with field_count 0 or none, never one waiting for its read.
 
-const groupNotRead = group => Number.isInteger(group?.field_count) && group.field_count > 0 && (!Array.isArray(group.fields) || group.fields.length === 0);
+const groupNotRead = group => Number.isInteger(group?.field_count) && group.field_count > 0 && (!Array.isArray(group.fields) || group.fields.length === 0); // A value as a form says it back: empty is empty, a number in words is that number.
+
+
+const plain = value => value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "");
 
 const versionAtLeast = (version, minimum) => {
   const parts = value => String(value ?? "").split(".").map(part => Number.parseInt(part, 10) || 0);
@@ -381,7 +211,7 @@ const LANDING_MOST = 10000; // What a person does that ends the landing: after i
 const LANDING_ACTS = ["wheel", "touchstart", "keydown", "pointerdown", "mousedown"]; // The Framework's preferences store (SF.Preferences, the bundled copy where a
 // page has none): one way to keep what a person chooses about a look.
 
-const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_18___default()); // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
+const preferences = () => globalThis.SF?.Preferences || (_view_common_preferences_js__WEBPACK_IMPORTED_MODULE_16___default()); // What the drawer's close reasons (standard 1.3.8 §19.3) are as this panel's:
 // the drawer draws no close control of its own here, so its `close` is a script
 // asking; `outside` is a press on the dimmed page.
 // Two presses of a way out closer than this are one press (a double click, a
@@ -562,14 +392,24 @@ const copy = value => {
 // read under the camelCase keys a product registers more languages by.
 
 
-const camelWords = (words = {}) => Object.fromEntries(Object.entries(words).map(([key, word]) => [key.replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase()), word]));
+const camel = key => key.replace(/-([a-z0-9])/gu, (_, letter) => letter.toUpperCase());
+
+const camelWords = (words = {}) => Object.fromEntries(Object.entries(words).map(([key, word]) => [camel(key), word]));
 
 const PROPERTY_VIEW_TEXT = {
   en: camelWords(_lang_en_json__WEBPACK_IMPORTED_MODULE_6__.runtime),
   ru: camelWords(_lang_ru_json__WEBPACK_IMPORTED_MODULE_7__.runtime)
-};
-const SECTION_ICONS = _core_js_icon_choices_js__WEBPACK_IMPORTED_MODULE_8__.ICON_CHOICES; // The refusal codes of a view write (port 1.22.0; Larena backend c311-reply)
+}; // The words a page may give by attribute, [property, attribute]: every setting that has a
+// word of the pack. The attribute goes first, then the word of the page's language.
+// Named once here: the element's getters, its declared props and what its template is given.
+
+const OWN_WORDS = Object.keys(_lang_en_json__WEBPACK_IMPORTED_MODULE_6__.runtime).filter(key => key in _component_json__WEBPACK_IMPORTED_MODULE_4__.settings).map(key => [camel(key), key]); // The glyphs a section may carry are the Framework's choice list, read where core
+// publishes it (SF.icons.choices, core.runtime 1.25.0; set.json asks for 1.69.0): an
+// import would put a second copy of the list and of its search words in this bundle.
+
+const sectionIcons = () => globalThis.SF?.icons?.choices ?? []; // The refusal codes of a view write (port 1.22.0; Larena backend c311-reply)
 // and the pack's words for them.
+
 
 const VIEW_REFUSALS = {
   view_invalid: "viewRefusedInvalidText",
@@ -601,11 +441,14 @@ class SfPropertyView extends PropertyViewElement {
   // The history adapter for a host that stores a snapshot per revision
   // (js/history.js): record.history answered from neighbouring revisions.
   static historyFromRevisions(revisions, options) {
-    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.historyFromRevisions)(revisions, options);
+    return (0,_js_history_js__WEBPACK_IMPORTED_MODULE_21__.historyFromRevisions)(revisions, options);
   }
 
   static get props() {
-    return {
+    return { ...Object.fromEntries(OWN_WORDS.map(([name, attribute]) => [name, {
+        attribute,
+        default: _lang_en_json__WEBPACK_IMPORTED_MODULE_6__.runtime[attribute]
+      }])),
       templateName: {
         attribute: "template",
         default: "default"
@@ -632,46 +475,6 @@ class SfPropertyView extends PropertyViewElement {
       mode: {
         default: "auto"
       },
-      emptyText: {
-        attribute: "empty-text",
-        default: "not filled in"
-      },
-      emptyRecordText: {
-        attribute: "empty-record-text",
-        default: "This record has nothing to show"
-      },
-      editText: {
-        attribute: "edit-text",
-        default: "Edit"
-      },
-      saveText: {
-        attribute: "save-text",
-        default: "Save"
-      },
-      cancelText: {
-        attribute: "cancel-text",
-        default: "Cancel"
-      },
-      deleteText: {
-        attribute: "delete-text",
-        default: "Delete"
-      },
-      changedText: {
-        attribute: "changed-text",
-        default: "Fields changed"
-      },
-      errorsText: {
-        attribute: "errors-text",
-        default: "Errors"
-      },
-      conflictText: {
-        attribute: "conflict-text",
-        default: "The record changed; read it again"
-      },
-      sectionsLabel: {
-        attribute: "sections-label",
-        default: "Sections"
-      },
       // How the sections are laid out. A list beside the groups is right
       // for a settings screen with many of them; a row of tabs is right
       // for a record with a few, and is what the mockup drew first.
@@ -697,26 +500,7 @@ class SfPropertyView extends PropertyViewElement {
         attribute: "panel-width",
         default: ""
       },
-      closeLabel: {
-        attribute: "close-label",
-        default: "Close"
-      },
-      copyLinkLabel: {
-        attribute: "copy-link-label",
-        default: "Copy link"
-      },
-      linkCopiedLabel: {
-        attribute: "link-copied-label",
-        default: "Link copied"
-      },
-      openFullLabel: {
-        attribute: "open-full-label",
-        default: "Open as a page"
-      },
-      configureText: {
-        attribute: "configure-text",
-        default: "Arrange the view"
-      },
+      // The words of these four were changed since, their declared defaults were not.
       doneConfiguringText: {
         attribute: "done-configuring-text",
         default: "Done"
@@ -725,177 +509,17 @@ class SfPropertyView extends PropertyViewElement {
         attribute: "reset-view-text",
         default: "Reset"
       },
-      resetViewAskText: {
-        attribute: "reset-view-ask-text",
-        default: "Reset the whole view?"
-      },
-      cancelConfiguringText: {
-        attribute: "cancel-configuring-text",
-        default: "Cancel"
-      },
-      personalLayerText: {
-        attribute: "personal-layer-text",
-        default: "Personal"
-      },
-      viewProfileLabel: {
-        attribute: "view-profile-label",
-        default: "View"
-      },
-      addViewText: {
-        attribute: "add-view-text",
-        default: "Add a view"
-      },
-      newViewText: {
-        attribute: "new-view-text",
-        default: "New view"
-      },
-      deleteViewText: {
-        attribute: "delete-view-text",
-        default: "Remove the view"
-      },
-      lastSharedViewText: {
-        attribute: "last-shared-view-text",
-        default: "The only view everyone has"
-      },
-      sharedLayerText: {
-        attribute: "shared-layer-text",
-        default: "Everyone's"
-      },
-      widthText: {
-        attribute: "width-text",
-        default: "Full width"
-      },
-      fieldLabelText: {
-        attribute: "field-label-text",
-        default: "Name"
-      },
-      sectionIconText: {
-        attribute: "section-icon-text",
-        default: "Section glyph"
-      },
-      sectionIcons: {
-        attribute: "section-icons",
-        default: ""
-      },
-      variantText: {
-        attribute: "variant-text",
-        default: "Look"
-      },
-      hintText: {
-        attribute: "hint-text",
-        default: "Hint"
-      },
-      hiddenText: {
-        attribute: "hidden-text",
-        default: "Hide"
-      },
-      configureHintText: {
-        attribute: "configure-hint-text",
-        default: "Drag fields between groups and onto a section on the left. Applied at once."
-      },
-      configureHintNarrowText: {
-        attribute: "configure-hint-narrow-text",
-        default: "Drag fields between groups. Applied at once."
-      },
-      fieldSettingsText: {
-        attribute: "field-settings-text",
-        default: "Field settings"
-      },
-      shownText: {
-        attribute: "shown-text",
-        default: "Shown"
-      },
-      showRareText: {
-        attribute: "show-rare-text",
-        default: "Show rare fields"
-      },
-      hideRareText: {
-        attribute: "hide-rare-text",
-        default: "Hide rare fields"
-      },
-      rareText: {
-        attribute: "rare-text",
-        default: "rare"
-      },
       unplacedTitle: {
         attribute: "unplaced-title",
         default: "Not placed"
-      },
-      moveUpText: {
-        attribute: "move-up-text",
-        default: "Move up"
-      },
-      moveDownText: {
-        attribute: "move-down-text",
-        default: "Move down"
-      },
-      addFieldText: {
-        attribute: "add-field-text",
-        default: "Add a field"
-      },
-      inThisGroupText: {
-        attribute: "in-this-group-text",
-        default: "In this area"
-      },
-      renameText: {
-        attribute: "rename-text",
-        default: "Rename"
-      },
-      saveNameText: {
-        attribute: "save-name-text",
-        default: "Save the name"
-      },
-      cancelNameText: {
-        attribute: "cancel-name-text",
-        default: "Leave the name"
-      },
-      removeFieldText: {
-        attribute: "remove-field-text",
-        default: "Remove from this area"
-      },
-      removeGroupText: {
-        attribute: "remove-group-text",
-        default: "Remove this area"
-      },
-      removeSectionText: {
-        attribute: "remove-section-text",
-        default: "Remove this section"
-      },
-      addGroupText: {
-        attribute: "add-group-text",
-        default: "Add an area"
-      },
-      addSectionText: {
-        attribute: "add-section-text",
-        default: "Add a section"
-      },
-      newGroupTitle: {
-        attribute: "new-group-title",
-        default: "New area"
-      },
-      newSectionTitle: {
-        attribute: "new-section-title",
-        default: "New section"
-      },
-      noMatchText: {
-        attribute: "no-match-text",
-        default: "Nothing matches"
       },
       unplacedHintText: {
         attribute: "unplaced-hint-text",
         default: "Fields this view does not show. Drag one into a group to place it, or drag a field here to take it out."
       },
-      viewConflictText: {
-        attribute: "view-conflict-text",
-        default: "The view changed and was read again"
-      },
-      viewDeniedText: {
-        attribute: "view-denied-text",
-        default: "You may not change this layer"
-      },
-      backLabel: {
-        attribute: "back-label",
-        default: "Back"
+      sectionIcons: {
+        attribute: "section-icons",
+        default: ""
       },
       collectionLabel: {
         attribute: "collection-label",
@@ -908,18 +532,6 @@ class SfPropertyView extends PropertyViewElement {
       favourite: {
         type: Boolean,
         default: false
-      },
-      favouriteLabel: {
-        attribute: "favourite-label",
-        default: "Favourite"
-      },
-      menuLabel: {
-        attribute: "menu-label",
-        default: "More"
-      },
-      inheritedText: {
-        attribute: "inherited-text",
-        default: "by default"
       },
       // C305 (1)-(4): how the record is edited, whether it shows its
       // history, and whether a panel is a column beside the list.
@@ -962,7 +574,7 @@ class SfPropertyView extends PropertyViewElement {
     // the same values pressed again after a lost answer go with the same key,
     // and a press while the same save is on its way sends nothing.
 
-    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_23__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
+    this.saveKeys = new _js_client_key_js__WEBPACK_IMPORTED_MODULE_22__.SaveKeys(); // Reading by group (port 1.15.0, capability group-load): the revision of
     // the record each group's fields were read at. A group read at another
     // revision than the record's now is read again the next time it is shown;
     // the record has one revision, never one per group.
@@ -1010,7 +622,13 @@ class SfPropertyView extends PropertyViewElement {
 
     this.askedErrors = this._fieldAsking();
 
-    this._lostTouched = event => this._touchLost(event.currentTarget);
+    this._lostTouched = event => this._touchLost(event.currentTarget); // The path of the text box typed in and not said of yet, and the field an answer
+    // found it in, {seat, key, control} (_leaveTyped).
+
+
+    this._typed = this._typing = null;
+
+    this._onTyped = event => this._heardTyped(event);
 
     this.conflict = null; // A save the host will make only once confirmed (port 1.14.0): what it
     // said the save will do and the digest it issued for it, held until the
@@ -1190,20 +808,26 @@ class SfPropertyView extends PropertyViewElement {
 
   standingValue(field) {
     const one = this.standing.get(String(field.key ?? ""));
-    return one?.control.isConnected ? one.value : field.value;
+    return one?.control.isConnected && !this._closed(field) ? one.value : field.value;
+  } // Read only, or off or hidden by its condition: nothing is typed there any more.
+
+
+  _closed(field) {
+    return field.readonly === true || this.fieldDisabled(field) || Boolean(field.when) && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_13__.fieldConditions)(field, this.fieldValues()).visible;
   } // Another value of the record may come: before it does.
 
 
   _keepStanding() {
-    if (!this.askedErrors.held?.size) return;
-    const values = this.fieldValues();
+    for (const [key, control] of this.askedErrors.held ?? []) if (control.isConnected && this.fieldAt(key)) this._stand(key, control);
+  } // Another cell of the same rows is drawn in the rows that stand already.
 
-    for (const [key, control] of this.askedErrors.held) {
-      if (control.isConnected && values.has(key) && this.standing.get(key)?.control !== control) this.standing.set(key, {
-        control,
-        value: values.get(key)
-      });
-    }
+
+  _stand(key, control) {
+    const held = this.standing.get(key);
+    this.standing.set(key, {
+      control,
+      value: held?.control.isConnected ? held.value : this.fieldValues().get(key)
+    });
   } // The text put right to the value the field stood with: its control says no change, and
   // it is one where the record holds another by now.
 
@@ -1213,21 +837,14 @@ class SfPropertyView extends PropertyViewElement {
       control,
       value
     }] of this.standing) {
-      if (this.askedErrors.has(key) || !control.isConnected || String(control.sfFormValue?.() ?? "") !== String(control.value ?? "")) continue;
+      if (this.askedErrors.has(key) || this._typing?.control === control || !control.isConnected || String(control.sfFormValue?.() ?? "") !== String(control.value ?? "")) continue;
       const field = this.fieldAt(key)?.field;
-      if (field) this.changeField(field, value ?? null);
+      if (field && !this._closed(field)) this.changeField(field, value ?? null);
     }
   }
 
   get showRare() {
-    return this.getBooleanAttr("show-rare", false);
-  } // A record the host answered with and that holds nothing visible is a state
-  // of its own: without a word for it the panel is an empty box that reads as
-  // something still loading.
-
-
-  get emptyRecordText() {
-    return this.getAttribute("empty-record-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "emptyRecordText", this);
+    return this._rareDrawn || this.getBooleanAttr("show-rare", false);
   }
 
   get isEmptyRecord() {
@@ -1235,26 +852,6 @@ class SfPropertyView extends PropertyViewElement {
     const sections = this.sections ?? [];
     if (!sections.length) return true;
     return !sections.some(section => (section.groups ?? []).some(group => group.kind === "related" || (group.fields ?? []).length > 0));
-  }
-
-  get emptyText() {
-    return this.getAttribute("empty-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "emptyText", this);
-  }
-
-  get editText() {
-    return this.getAttribute("edit-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "editText", this);
-  }
-
-  get saveText() {
-    return this.getAttribute("save-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveText", this);
-  }
-
-  get cancelText() {
-    return this.getAttribute("cancel-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "cancelText", this);
-  }
-
-  get deleteText() {
-    return this.getAttribute("delete-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteText", this);
   } // What the host allows on the record itself, as it allows it per row in a
   // data view. The component offers nothing the host did not name: a delete
   // the host would refuse is a control that exists to fail.
@@ -1395,7 +992,7 @@ class SfPropertyView extends PropertyViewElement {
     // before it were wiped at once, so no delete ever said why.
 
 
-    this._setState("ready", this._hostWords(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteFailedText", this));
+    this._setState("ready", this._hostWords(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "deleteFailedText", this));
 
     this.requestComponentUpdate("delete-refused");
     return false;
@@ -1434,7 +1031,7 @@ class SfPropertyView extends PropertyViewElement {
       return false;
     }
 
-    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
     const record = String(this.panelLabel || this._recordName(this.record) || this.recordId || "");
     let rule = reason && reason.offered === true ? { ...reason
@@ -1604,18 +1201,6 @@ class SfPropertyView extends PropertyViewElement {
       });
       requestAnimationFrame(() => turn === this.recordTurn ? modal.open?.() : finish(false));
     });
-  }
-
-  get changedText() {
-    return this.getAttribute("changed-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "changedText", this);
-  }
-
-  get errorsText() {
-    return this.getAttribute("errors-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "errorsText", this);
-  }
-
-  get conflictText() {
-    return this.getAttribute("conflict-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "conflictText", this);
   } // The default depends on the place (C386, view round 5 LV-10): in a side
   // panel the sections are a list on the left, on a page (the work area)
   // tabs on top. A written sections-as always wins.
@@ -1751,6 +1336,9 @@ class SfPropertyView extends PropertyViewElement {
     const list = tabs.querySelector("[role=tablist]");
     if (!list || list.getAttribute("aria-orientation") === "vertical") return;
     this._columnFolded = globalThis.innerWidth || 1;
+
+    this._leaveDrawn();
+
     this.requestComponentUpdate("section-column");
   } // Whether the rail left the fields under 20rem the last time it was drawn
   // at this window width, step and density (C403): then the panel is the
@@ -1778,6 +1366,9 @@ class SfPropertyView extends PropertyViewElement {
     const size = Number.parseFloat(globalThis.getComputedStyle?.(globalThis.document?.documentElement ?? {})?.fontSize ?? "") || 16;
     if (width >= 20 * size - 0.5) return;
     this._railShortAt = this._railKey();
+
+    this._leaveDrawn();
+
     this.requestComponentUpdate("section-rail");
   } // The window grew past where the column's tabs folded: the column is tried again.
 
@@ -1786,11 +1377,17 @@ class SfPropertyView extends PropertyViewElement {
     // A new width tries the rail again (C403).
     if (this._railShortAt && this._railShortAt !== this._railKey()) {
       this._railShortAt = null;
+
+      this._leaveDrawn();
+
       this.requestComponentUpdate("section-rail");
     }
 
     if (!this._columnFolded || (globalThis.innerWidth || 0) <= this._columnFolded) return;
     this._columnFolded = 0;
+
+    this._leaveDrawn();
+
     this.requestComponentUpdate("section-column");
   } // The drawer's width: the step's text measure (C396), and with the
   // section list beside the groups that list's column and the rail's gap.
@@ -1802,10 +1399,6 @@ class SfPropertyView extends PropertyViewElement {
     const step = panelMeasure(this.drawerStep);
     if (!this.panelWidened) return ` --sf-drawer-width: ${step};`;
     return ` --sf-drawer-width: calc(${step} + ${SECTIONS_WIDTH} + var(--sf-drawer-gutter, var(--sf-space-1)));`;
-  }
-
-  get sectionsLabel() {
-    return this.getAttribute("sections-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "sectionsLabel", this);
   } // A panel is a drawer over the page; `full` (the record as the page,
   // stand 24's record panel) draws it in place instead.
 
@@ -2447,7 +2040,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!width || this.hasAttribute("panel-size") || this._panelWidthNoted === width) return;
     this._panelWidthNoted = width;
     const step = nearestPanelStep(width);
-    (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_13__.noteDeprecated)({
+    (0,_core_js_deprecations_js__WEBPACK_IMPORTED_MODULE_11__.noteDeprecated)({
       component: "sf-view-properties",
       kind: "attribute",
       from: "panel-width",
@@ -2502,6 +2095,25 @@ class SfPropertyView extends PropertyViewElement {
     // The save of a group after a wait is that group's, whatever the mode is by then (_saveAs).
     if (this._pressedAs === "group") return false;
     return this.mode === "create" || (this.mode === "edit" || this.editAll) && this.mayEdit;
+  } // Which save a press makes now: the create, the whole record or one group, and of
+  // which record.
+
+
+  _saveKind() {
+    const create = this._pressedAs ? this._pressedAs === "create" : this.mode === "create";
+    const at = this.openAll ? null : this.editing ?? this.quick;
+    return JSON.stringify([create ? "create" : at ? [at.section, at.group] : "save", this.recordId || null]);
+  } // The host's question is about the save it was asked over. Where the page turned the
+  // card to something else, it is not asked and confirms nothing; back there it stands.
+
+
+  get confirmation() {
+    const asked = this._confirmation;
+    return asked && asked.of === this._saveKind() ? asked : null;
+  }
+
+  set confirmation(asked) {
+    this._confirmation = asked;
   } // C305 (1): group | group+quick | none; group+quick by default wherever
   // the record may be edited, the same short fields the table edits at the
   // cell (C296).
@@ -2527,7 +2139,7 @@ class SfPropertyView extends PropertyViewElement {
   isQuickField(field) {
     if (!field || field.readonly === true || field.when || field.multiple === true) return false;
     const type = String(field.propertyType || field.type || "");
-    if (!QUICK_TYPES.has(type) || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__.drawsSetField)(field)) return false; // A person picked from the host's pages needs the picker's host.
+    if (!QUICK_TYPES.has(type) || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_14__.drawsSetField)(field)) return false; // A person picked from the host's pages needs the picker's host.
 
     if (type === "user" && !this.canPickRecords) return false;
     return true;
@@ -2564,7 +2176,7 @@ class SfPropertyView extends PropertyViewElement {
 
     const own = this._ownDrawer();
 
-    const cards = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
+    const cards = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
     const at = cards.indexOf(own);
     return at === -1 ? cards.length === 0 : at === 0;
   } // A docked panel is a column of the page only where something gives it the
@@ -2624,84 +2236,8 @@ class SfPropertyView extends PropertyViewElement {
     return null;
   }
 
-  get closeLabel() {
-    return this.getAttribute("close-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "closeLabel", this);
-  }
-
-  get linkCopiedLabel() {
-    return this.getAttribute("link-copied-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "linkCopiedLabel", this);
-  }
-
-  get copyLinkLabel() {
-    return this.getAttribute("copy-link-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "copyLinkLabel", this);
-  }
-
-  get configureText() {
-    return this.getAttribute("configure-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "configureText", this);
-  }
-
-  get resetViewAskText() {
-    return this.getAttribute("reset-view-ask-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "resetViewAskText", this);
-  }
-
-  get cancelConfiguringText() {
-    return this.getAttribute("cancel-configuring-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "cancelConfiguringText", this);
-  }
-
-  get doneConfiguringText() {
-    return this.getAttribute("done-configuring-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "doneConfiguringText", this);
-  }
-
-  get resetViewText() {
-    return this.getAttribute("reset-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "resetViewText", this);
-  }
-
-  get addViewText() {
-    return this.getAttribute("add-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addViewText", this);
-  }
-
-  get newViewText() {
-    return this.getAttribute("new-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newViewText", this);
-  }
-
-  get deleteViewText() {
-    return this.getAttribute("delete-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "deleteViewText", this);
-  }
-
-  get lastSharedViewText() {
-    return this.getAttribute("last-shared-view-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "lastSharedViewText", this);
-  }
-
-  get viewProfileLabel() {
-    return this.getAttribute("view-profile-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewProfileLabel", this);
-  }
-
-  get personalLayerText() {
-    return this.getAttribute("personal-layer-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "personalLayerText", this);
-  }
-
-  get sharedLayerText() {
-    return this.getAttribute("shared-layer-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "sharedLayerText", this);
-  }
-
-  get widthText() {
-    return this.getAttribute("width-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "widthText", this);
-  }
-
-  get variantText() {
-    return this.getAttribute("variant-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "variantText", this);
-  }
-
-  get hintText() {
-    return this.getAttribute("hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "hintText", this);
-  }
-
-  get hiddenText() {
-    return this.getAttribute("hidden-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "hiddenText", this);
-  }
-
   get configureHintText() {
-    return this.getAttribute("configure-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "configureHintText", this);
+    return this.getAttribute("configure-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "configureHintText", this);
   } // On a narrow panel the section list is a screen of its own, so a field has
   // nowhere beside the fields to be dropped. The wide sentence names the list
   // on the left, and saying that where there is no list promises something a
@@ -2709,99 +2245,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   get configureHintNarrowText() {
-    return this.getAttribute("configure-hint-narrow-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "configureHintNarrowText", this);
-  }
-
-  get fieldSettingsText() {
-    return this.getAttribute("field-settings-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "fieldSettingsText", this);
-  }
-
-  get shownText() {
-    return this.getAttribute("shown-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "shownText", this);
-  }
-
-  get showRareText() {
-    return this.getAttribute("show-rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "showRareText", this);
-  }
-
-  get hideRareText() {
-    return this.getAttribute("hide-rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "hideRareText", this);
-  }
-
-  get rareText() {
-    return this.getAttribute("rare-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "rareText", this);
-  }
-
-  get unplacedTitle() {
-    return this.getAttribute("unplaced-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "unplacedTitle", this);
-  }
-
-  get moveUpText() {
-    return this.getAttribute("move-up-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "moveUpText", this);
-  }
-
-  get moveDownText() {
-    return this.getAttribute("move-down-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "moveDownText", this);
-  }
-
-  get addFieldText() {
-    return this.getAttribute("add-field-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addFieldText", this);
-  }
-
-  get renameText() {
-    return this.getAttribute("rename-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "renameText", this);
-  }
-
-  get saveNameText() {
-    return this.getAttribute("save-name-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveNameText", this);
-  }
-
-  get cancelNameText() {
-    return this.getAttribute("cancel-name-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "cancelNameText", this);
-  }
-
-  get removeFieldText() {
-    return this.getAttribute("remove-field-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "removeFieldText", this);
-  }
-
-  get removeGroupText() {
-    return this.getAttribute("remove-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "removeGroupText", this);
-  }
-
-  get removeSectionText() {
-    return this.getAttribute("remove-section-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "removeSectionText", this);
-  }
-
-  get addGroupText() {
-    return this.getAttribute("add-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addGroupText", this);
-  }
-
-  get addSectionText() {
-    return this.getAttribute("add-section-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "addSectionText", this);
-  }
-
-  get newGroupTitle() {
-    return this.getAttribute("new-group-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newGroupTitle", this);
-  }
-
-  get newSectionTitle() {
-    return this.getAttribute("new-section-title") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newSectionTitle", this);
-  }
-
-  get sectionIconText() {
-    return this.getAttribute("section-icon-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "sectionIconText", this);
-  }
-
-  get fieldLabelText() {
-    return this.getAttribute("field-label-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "fieldLabelText", this);
-  }
-
-  get inThisGroupText() {
-    return this.getAttribute("in-this-group-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "inThisGroupText", this);
-  }
-
-  get noMatchText() {
-    return this.getAttribute("no-match-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "noMatchText", this);
+    return this.getAttribute("configure-hint-narrow-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "configureHintNarrowText", this);
   } // Where a group stands among the groups a person can see, and how many there
   // are, so the control that moves it knows when it has nowhere to go.
 
@@ -2929,14 +2373,6 @@ class SfPropertyView extends PropertyViewElement {
 
   toggleFieldInGroup(fieldKey, groupKey, wanted) {
     return wanted ? this.moveField(fieldKey, groupKey, Number.MAX_SAFE_INTEGER) : this.moveFieldToUnplaced(fieldKey);
-  }
-
-  get unplacedHintText() {
-    return this.getAttribute("unplaced-hint-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "unplacedHintText", this);
-  }
-
-  get viewConflictText() {
-    return this.getAttribute("view-conflict-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewConflictText", this);
   } // The head's own words. The port carries a collection *key* and no record
   // title, icon or favourite state, and the port is fixed at 1.7.0 for this
   // work -- so these are the component's inputs, set by the host the way
@@ -2981,21 +2417,6 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     return Array.isArray(values) && values.includes("toggle") ? "toggle" : null;
-  }
-
-  get favouriteLabel() {
-    return this.getAttribute("favourite-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "favouriteLabel", this);
-  }
-
-  get menuLabel() {
-    return this.getAttribute("menu-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "menuLabel", this);
-  } // What a value inherited from somewhere else is marked with. The prototype
-  // writes «по умолчанию» beside it, so a person can see that the record has not
-  // decided this and that changing the source will change it here.
-
-
-  get inheritedText() {
-    return this.getAttribute("inherited-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "inheritedText", this);
   } // The star answers the press at once and reports it. Storing a favourite is
   // the host's, and a host that refuses sets the attribute back -- but a star
   // that does nothing until an answer arrives reads as a control that is
@@ -3063,7 +2484,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!this.configuring && !this.historyOpen && this.visible(this.sections ?? []).length > 1 && !(this.hasAttribute?.("sections-as") && this.sectionsViewChoice === "auto")) {
       const choice = this.sectionsViewChoice;
 
-      const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+      const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
       items.push({
         id: "sections-view",
@@ -3103,7 +2524,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.panel && this.mayEdit && !this.openAll && !this.configuring && this.mode !== "create" && (this.sections ?? []).some(section => (section.groups ?? []).some(group => group.kind !== "related" && group.editable !== false))) {
       items.push({
         id: "edit-all",
-        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "editAllText", this),
+        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "editAllText", this),
         icon: "edit"
       });
     } // «История изменений» (C305 (2)): a level of the panel; the full
@@ -3113,7 +2534,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.historyOffered && !this.historySide) {
       items.push({
         id: "history",
-        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "historyText", this),
+        name: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "historyText", this),
         icon: "history"
       });
     }
@@ -3168,7 +2589,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
     menu.setAttribute("size", this.size);
-    (0,_view_common_density_js__WEBPACK_IMPORTED_MODULE_11__.followDensity)(menu, this);
+    (0,_view_common_density_js__WEBPACK_IMPORTED_MODULE_10__.followDensity)(menu, this);
     menu.setAttribute("aria-label", label ?? "");
     menu.entries = entries;
     this._standardMenuSelect = select;
@@ -3187,13 +2608,13 @@ class SfPropertyView extends PropertyViewElement {
         label: this.menuLabel,
         entries: [{
           id: "history-kinds:update",
-          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "historyFieldsText", this),
+          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "historyFieldsText", this),
           kind: "radio",
           checked: fieldsOnly,
           icon: "edit_note"
         }, {
           id: "history-kinds:all",
-          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "historyAllText", this),
+          text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "historyAllText", this),
           kind: "radio",
           checked: !fieldsOnly,
           icon: "list"
@@ -3222,7 +2643,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.canSaveAsMine) {
       entries.push({
         id: "save-as-mine",
-        text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineText", this),
+        text: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineText", this),
         icon: "person"
       });
     }
@@ -3356,18 +2777,6 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     return false;
-  }
-
-  get backLabel() {
-    return this.getAttribute("back-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "backLabel", this);
-  }
-
-  get viewDeniedText() {
-    return this.getAttribute("view-denied-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewDeniedText", this);
-  }
-
-  get openFullLabel() {
-    return this.getAttribute("open-full-label") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "openFullLabel", this);
   } // Where this object lives, as the host named it when it answered. Never
   // constructed here: a composite that built a URL would be guessing at the
   // consumer's routing.
@@ -3392,10 +2801,13 @@ class SfPropertyView extends PropertyViewElement {
   attributeChangedCallback(name, previous, next) {
     super.attributeChangedCallback?.(name, previous, next);
     if (previous === next) return; // The same number in another collection is another record. Named for the
-    // first time, a collection the record did not say is the one it was read in.
+    // first time, a collection the record did not say is the one it was read in;
+    // while there is no record yet, the read without it was of no record.
 
     const said = previous || String(this.record?.collection ?? "");
-    const turned = name === "record-id" || name === "collection" && said !== "" && said !== this.collection && Boolean(this.recordId || this.mode === "create"); // Off the page nothing is read, so the entries of the record are let go
+    const turned = name === "record-id" || name === "collection" && said !== this.collection && Boolean(this.recordId || this.mode === "create") && (said !== "" || (!this.record || this.recordOnItsWay) && !this._made); // An arrangement is of its collection: an answer for the one before is not for this.
+
+    if (turned && name === "collection") this.viewEpoch += 1; // Off the page nothing is read, so the entries of the record are let go
     // of when the card is put back (onConnected).
 
     if (!this.isConnected) {
@@ -3417,6 +2829,7 @@ class SfPropertyView extends PropertyViewElement {
       this.load("record-id-changed");
     }
 
+    if (name === "show-rare" || this._drawnSectionsLayout !== undefined && this.sectionsLayout !== this._drawnSectionsLayout) this._leaveDrawn();
     if (name === "hidden" || name === "open" || name === "full") this.syncPanelOpen(); // The section a host opens the card on, written after it drew: the
     // card turns to it when the record has it (and says nothing back:
     // the host chose it).
@@ -3522,7 +2935,7 @@ class SfPropertyView extends PropertyViewElement {
           let template = null;
 
           try {
-            template = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__.renderEditField)(field, values[field.key], host, {
+            template = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17__.renderEditField)(field, values[field.key], host, {
               size: this.size
             });
           } catch {
@@ -3568,6 +2981,8 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   onConnected() {
+    for (const type of ["input", "change", "focusout"]) document.addEventListener(type, this._onTyped, true);
+
     super.onConnected?.();
 
     this._notePanelWidth();
@@ -3759,7 +3174,7 @@ class SfPropertyView extends PropertyViewElement {
       if (kind === "section") this.moveSection(detail.item, detail.index);else if (kind === "field") this.moveField(detail.item, container, detail.index);else if (kind === "group") this.moveGroup(detail.item, container, detail.index);else if (kind === "unplaced") this.moveFieldToUnplaced(detail.item, detail.index);
     };
 
-    this.addEventListener("sf-sortable-intent", this._onSortableIntent); // A panel is portalled out of this element, so an intent raised inside one
+    this.addEventListener("sf-sortable-move", this._onSortableIntent); // A panel is portalled out of this element, so an intent raised inside one
     // never bubbles to it. The document listener catches those, and checks the
     // list belongs to this record before acting -- two stacked panels are two
     // components, and the wrong one applying the move would rearrange a view
@@ -3773,7 +3188,7 @@ class SfPropertyView extends PropertyViewElement {
       this._onSortableIntent(event);
     };
 
-    document.addEventListener("sf-sortable-intent", this._onDocumentSortableIntent); // The not-placed bin is an accordion, closed by default, and a drop
+    document.addEventListener("sf-sortable-move", this._onDocumentSortableIntent); // The not-placed bin is an accordion, closed by default, and a drop
     // target nobody can see is a drop target nobody uses. So a drag opens
     // it -- by pressing its trigger, the way a person would, because the
     // accordion owns whether it is open and a second controller would
@@ -3879,6 +3294,8 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   onDisconnected() {
+    for (const type of ["input", "change", "focusout"]) document.removeEventListener(type, this._onTyped, true);
+
     this.leaving = null;
     this._standardMenu?.close?.({
       restoreFocus: false
@@ -3909,12 +3326,12 @@ class SfPropertyView extends PropertyViewElement {
 
     this._bindSectionDropTarget();
 
-    if (this._onSortableIntent) this.removeEventListener("sf-sortable-intent", this._onSortableIntent);
+    if (this._onSortableIntent) this.removeEventListener("sf-sortable-move", this._onSortableIntent);
     this._onSortableIntent = null; // A document listener outliving its component would go on applying drops
     // and writing a layer for a record nobody has open.
 
     if (this._onDocumentSortableIntent) {
-      document.removeEventListener("sf-sortable-intent", this._onDocumentSortableIntent);
+      document.removeEventListener("sf-sortable-move", this._onDocumentSortableIntent);
     }
 
     if (this._onSortableState) {
@@ -3967,7 +3384,7 @@ class SfPropertyView extends PropertyViewElement {
     return (Array.isArray(entries) ? entries : []).filter(entry => entry && entry.hidden !== true).filter(entry => this.showRare || entry.rare !== true) // A field its condition hides is not drawn (port 1.14.0). Not while
     // the view is arranged -- the template lists every entry then -- and
     // not by the view: `hidden` is the arrangement's, `when` the values'.
-    .filter(entry => !values || !entry.when || (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(entry, values).visible);
+    .filter(entry => !values || !entry.when || (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_13__.fieldConditions)(entry, values).visible);
   } // Every field's value as it stands on screen: what the record holds, or what
   // the person changed it to and has not saved. The conditions read these, so
   // a field appears the moment the value it waits for is chosen, before any
@@ -3997,7 +3414,7 @@ class SfPropertyView extends PropertyViewElement {
 
   conditionedField(field, values = this.fieldValues()) {
     if (!field?.when) return field;
-    const decided = (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(field, values);
+    const decided = (0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_13__.fieldConditions)(field, values);
     return { ...field,
       required: decided.required,
       readonly: field.readonly === true || !decided.enabled
@@ -4010,7 +3427,7 @@ class SfPropertyView extends PropertyViewElement {
     const hidden = new Set();
 
     const check = field => {
-      if (field?.when && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(field, values).visible) hidden.add(String(field.key));
+      if (field?.when && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_13__.fieldConditions)(field, values).visible) hidden.add(String(field.key));
     };
 
     for (const section of this.sections ?? []) {
@@ -4028,19 +3445,28 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _savedValues() {
-    const hidden = this._hiddenByCondition();
+    const hidden = this._hiddenByCondition(); // Nor is a text that is no value yet in a field that is off or read only by now.
 
-    return Object.fromEntries([...this.changed].filter(([key]) => !hidden.has(key)));
-  } // The entries that are not values and hold the save: less those of a field its
-  // condition hides, which is not sent. Shown again, it holds the save and says why.
+
+    return Object.fromEntries([...this.changed].filter(([key]) => !hidden.has(key) && !(this.inputErrors.has(key) && this._closedAt(key))));
+  } // The entries that are not values and hold the save: less those of a field that is hidden,
+  // off or read only by now, where nobody can put them right: it is not sent. Open again, it
+  // holds the save and says why.
 
 
   get heldErrors() {
     if (!this.inputErrors.size) return this.inputErrors;
+    return new Map([...this.inputErrors].filter(([key]) => !this._closedAt(key)));
+  }
 
-    const hidden = this._hiddenByCondition();
+  _closedAt(key) {
+    const field = this.fieldAt(key)?.field ?? this.unplaced.find(one => String(one?.key) === key);
+    return Boolean(field) && this._closed(field);
+  } // What this save did not carry stays while the edit goes on, and is no reason for it to.
 
-    return new Map([...this.inputErrors].filter(([key]) => !hidden.has(key)));
+
+  _keepUnsent(left, values) {
+    for (const [key, value] of this.changed) if (!left.has(key) && !Object.hasOwn(values, key)) left.set(key, value);
   } // The host as the renderer set reads a field shown: its formatFieldValue
   // first, and for a date it did not format, the date in the page's language
   // (format-date), as sf-view-table's cells read it. A date stood in the card
@@ -4197,13 +3623,15 @@ class SfPropertyView extends PropertyViewElement {
     if (!fields.length || !globalThis.customElements?.get?.("sf-form")) return false;
     return fields.every(field => {
       const type = String(field.propertyType || field.type || "");
-      if (field.when || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_16__.drawsSetField)(field) || FORMLESS_TYPES.has(type)) return false; // A choice sf-form would draw as its own group of radios or
+      if (field.when || (0,_js_set_fields_js__WEBPACK_IMPORTED_MODULE_14__.drawsSetField)(field) || FORMLESS_TYPES.has(type)) return false; // sf-form would hold the save for a value the host did not send (_missingRequired).
+
+      if (field.required && field.value === undefined && this.mode !== "create") return false; // A choice sf-form would draw as its own group of radios or
       // checks is edited in the card's own form, which draws it as the
       // whole editor does (FK-11: up to three short options a row, more
       // the dropdown, the same in every editor and at every width).
 
-      if ((0,_js_choice_row_js__WEBPACK_IMPORTED_MODULE_17__.formListsOtherwise)(field)) return false;
-      const modes = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_19__.propertyModes)(type);
+      if ((0,_js_choice_row_js__WEBPACK_IMPORTED_MODULE_15__.formListsOtherwise)(field)) return false;
+      const modes = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_17__.propertyModes)(type);
       return Boolean(modes?.edit || field.readonly === true && modes?.view);
     });
   } // The fields and the saved value an sf-form gets for one group's edit.
@@ -4221,7 +3649,7 @@ class SfPropertyView extends PropertyViewElement {
         width,
         ...rest
       } = field;
-      return { ...rest,
+      return { ...(0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_18__.presentEditor)(rest),
         key: String(field.key ?? "")
       };
     });
@@ -4252,7 +3680,7 @@ class SfPropertyView extends PropertyViewElement {
     try {
       this._formOf(this.formEdit?.group)?.setErrors?.({
         errors: { ...Object.fromEntries(this.errors),
-          [REASON_KEY]: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonRequiredText", this)
+          [REASON_KEY]: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonRequiredText", this)
         }
       });
     } finally {
@@ -4272,10 +3700,12 @@ class SfPropertyView extends PropertyViewElement {
       if (field.key === REASON_KEY) continue;
       const at = this.fieldAt(field.key);
       if (!at) continue;
-      const next = value[field.key]; // Drawn under a text not taken, and no entry.
+      const next = value[field.key]; // Said as the form was given it and typed by nobody: no entry, whatever the
+      // record holds by now (another person's value, one a broken save may have
+      // written) and though a text its control did not take stands over it.
 
-      if (!this.changed.has(field.key) && this.standing.has(field.key) && JSON.stringify(next ?? null) === JSON.stringify(this.standingValue(at.field) ?? null)) continue;
-      const same = JSON.stringify(next ?? null) === JSON.stringify(at.field.value ?? null);
+      if (!this.changed.has(field.key) && plain(next) === plain(this.formEdit.value?.[field.key])) continue;
+      const same = !this._inDoubt(field.key) && (JSON.stringify(next ?? null) === JSON.stringify(at.field.value ?? null) || (0,_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__.sameMoment)(at.field, next));
       if (same || next === undefined) this.changed.delete(field.key);else this.changed.set(field.key, next);
     }
 
@@ -4308,9 +3738,10 @@ class SfPropertyView extends PropertyViewElement {
       if (this.saveKeys.releases !== releases || this.leaving !== ask) return result;
       this.leaving = null;
 
-      this._commitFocusedEntry();
+      this._commitFocusedEntry(); // A text in a field closed by now goes with no save: it holds nobody.
 
-      if (this.unsavedFields || this._heldSince() || this.confirmation || this.conflict) {
+
+      if (Object.keys(this._savedValues()).length || this.heldErrors.size || this._filesComing.length || this._heldSince() || this.confirmation || this.conflict) {
         this.requestComponentUpdate("leave");
         return result;
       }
@@ -4527,9 +3958,10 @@ class SfPropertyView extends PropertyViewElement {
     const answer = await this._saving;
     if (this.leaving !== way) return;
     this.leaving = null; // Refused, a conflict, a question of the host's, no answer, or more
-    // typed since: the card stays with it, and leaving is asked for again.
+    // typed since, the words of a text gone with its control among it: the card
+    // stays with it, and leaving is asked for again.
 
-    if (answer?.answer !== "applied" || this.unsavedFields || this.conflict || this.confirmation) return;
+    if (answer?.answer !== "applied" || this.unsavedFields || this._heldSince() || this.conflict || this.confirmation) return;
     if (way.kind === "step") await this._emitStep(way.direction);else if (way.kind === "switch") {
       this._showSection(way.section);
 
@@ -4560,10 +3992,17 @@ class SfPropertyView extends PropertyViewElement {
     let next = null;
 
     if (this.hostPort?.capabilities?.includes?.("record-neighbours") && this.recordId) {
+      const turn = this.recordTurn;
       const answer = await this._raise("record.neighbours", {
         record_id: this.recordId,
         collection: this.collection || null
+      }, {
+        stale: () => turn !== this.recordTurn
       });
+      if (turn !== this.recordTurn) return {
+        outcome: "refused",
+        reason: "no-neighbour"
+      };
 
       if (answer?.answer === "applied") {
         const id = answer[direction]?.record_id;
@@ -4604,7 +4043,9 @@ class SfPropertyView extends PropertyViewElement {
 
     this._leaveFields();
 
-    this.historyOpen = true;
+    this.historyOpen = true; // sf-form is made anew after it, with what was typed.
+
+    if (!this.historySide) this._keepFormEntries();
     this.phoneSection = null;
     this.sfEmit("history", {
       record_id: this.recordId || null
@@ -4787,7 +4228,7 @@ class SfPropertyView extends PropertyViewElement {
       moreFailed: false,
       hasMore: answer.has_more === true,
       cursor: answer.cursor ?? null,
-      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.timelineItems)(events, {
+      items: (0,_js_history_js__WEBPACK_IMPORTED_MODULE_21__.timelineItems)(events, {
         words: this.historyWords,
         fieldOf: key => this.fieldAt(key)?.field ?? null,
         host: this.viewHost
@@ -4798,7 +4239,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get historyWords() {
-    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
     return {
       historyCreate: word("historyCreateText"),
@@ -4815,6 +4256,7 @@ class SfPropertyView extends PropertyViewElement {
   templateContext() {
     const props = this.getPropsContext();
     return this.createTemplateContext({ ...props,
+      ...Object.fromEntries(OWN_WORDS.map(([name]) => [name, this[name]])),
       component: this,
       entrySeat: this.entrySeat,
       entriesKey: this.entriesKey,
@@ -4829,9 +4271,7 @@ class SfPropertyView extends PropertyViewElement {
       mode: this.mode,
       mayEdit: this.mayEdit,
       openAll: this.openAll,
-      createText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "createText", this),
-      emptyText: this.emptyText,
-      emptyRecordText: this.emptyRecordText,
+      createText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "createText", this),
       isEmptyRecord: this.isEmptyRecord,
       // The first load draws the fields it waits for; a failed one says
       // why in sf-empty-state.
@@ -4855,14 +4295,7 @@ class SfPropertyView extends PropertyViewElement {
       // reference host and most pages send record.title, read as well.
       recordLabel: this._recordName(this.record),
       loadFailure: this.record ? null : this.loadFailure ?? null,
-      editText: this.editText,
-      saveText: this.saveText,
-      cancelText: this.cancelText,
-      deleteText: this.deleteText,
       recordActions: this.recordActions,
-      changedText: this.changedText,
-      errorsText: this.errorsText,
-      sectionsLabel: this.sectionsLabel,
       sectionsAs: this.sectionsAs,
       sections: this.sections,
       selectedSection: this.selectedSection,
@@ -4892,8 +4325,8 @@ class SfPropertyView extends PropertyViewElement {
       panelWidthStyle: this.panelWidthStyle,
       conflict: this.conflict,
       confirmation: this.confirmation,
-      confirmSaveText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "confirmSaveText", this),
-      keepEditingText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "keepEditingText", this),
+      confirmSaveText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "confirmSaveText", this),
+      keepEditingText: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "keepEditingText", this),
       message: this.message,
       visible: entries => this.visible(entries),
       conditionedField: field => this.conditionedField(field),
@@ -4909,69 +4342,26 @@ class SfPropertyView extends PropertyViewElement {
       layerDenied: kind => this.layerDenied(kind),
       canChangeVisibility: entry => this.canChangeVisibility(entry),
       entryError: (kind, key) => this.entryError(kind, key),
-      configureText: this.configureText,
-      doneConfiguringText: this.doneConfiguringText,
       layerDirty: Boolean(this.layerDirty),
       // «Мой вид» (save model C1, SB-C12): the person's own layout is
       // drawn over the shared one; «⋯ → Вернуть общий вид» takes it away.
       ownView: !this.configuring && this.hasPersonalEdits && this.editableLayers.includes("personal") && !this.viewRequired,
-      resetViewText: this.resetViewText,
-      resetViewAskText: this.resetViewAskText,
-      cancelConfiguringText: this.cancelConfiguringText,
       resetAsked: this.resetAsked,
-      personalLayerText: this.personalLayerText,
-      viewProfileLabel: this.viewProfileLabel,
-      addViewText: this.addViewText,
-      newViewText: this.newViewText,
-      deleteViewText: this.deleteViewText,
-      lastSharedViewText: this.lastSharedViewText,
-      sharedLayerText: this.sharedLayerText,
-      widthText: this.widthText,
-      fieldLabelText: this.fieldLabelText,
       sectionIcons: this.sectionIcons,
       sectionIconChoices: this.sectionIconChoices,
-      sectionIconText: this.sectionIconText,
-      variantText: this.variantText,
-      hintText: this.hintText,
-      hiddenText: this.hiddenText,
       configureHintText: this.wide ? this.configureHintText : this.configureHintNarrowText,
-      fieldSettingsText: this.fieldSettingsText,
-      shownText: this.shownText,
-      showRareText: this.showRareText,
-      hideRareText: this.hideRareText,
-      rareText: this.rareText,
-      unplacedTitle: this.unplacedTitle,
-      moveUpText: this.moveUpText,
-      moveDownText: this.moveDownText,
-      addFieldText: this.addFieldText,
       canOpenFullPage: this.canOpenFullPage,
       groupAt: groupKey => this.groupAt(groupKey),
       groupCount: this.groupCount,
       fieldChoices: groupKey => this.fieldChoices(groupKey),
       addSearch: this.addSearch,
-      inThisGroupText: this.inThisGroupText,
-      renameText: this.renameText,
-      saveNameText: this.saveNameText,
-      cancelNameText: this.cancelNameText,
-      removeFieldText: this.removeFieldText,
-      removeGroupText: this.removeGroupText,
-      removeSectionText: this.removeSectionText,
-      addGroupText: this.addGroupText,
-      addSectionText: this.addSectionText,
-      newGroupTitle: this.newGroupTitle,
-      newSectionTitle: this.newSectionTitle,
       renaming: this.renaming,
-      noMatchText: this.noMatchText,
-      unplacedHintText: this.unplacedHintText,
       panelMenuItems: this.panelMenuItems,
       collectionLabel: this.collectionLabel,
       collectionIcon: this.collectionIcon,
       favourite: this.favourite,
-      favouriteLabel: this.favouriteLabel,
-      menuLabel: this.menuLabel,
       addressUrl: this.addressUrl ?? this.address,
       copyFeedbackMs: COPY_FEEDBACK_MS,
-      linkCopiedLabel: this.linkCopiedLabel,
       // The three the head draws beside those, which were not here. Every
       // label the panel shows is resolved by a getter that reads the
       // page's language; a label left out of this context falls through
@@ -4981,16 +4371,11 @@ class SfPropertyView extends PropertyViewElement {
       // page» -- one header in two languages. `linkCopiedLabel` being
       // here while `copyLinkLabel` was not is the shape of a line added
       // one at a time (owner, 2026-10-10, on the admin polygon).
-      closeLabel: this.closeLabel,
-      copyLinkLabel: this.copyLinkLabel,
-      openFullLabel: this.openFullLabel,
-      inheritedText: this.inheritedText,
       wide: this.wide,
       phoneSection: this.phoneSection,
       phoneSectionLabel: this.phoneSectionLabel,
-      backLabel: this.backLabel,
       drawerStep: this.drawerStep,
-      sectionsLayout: this.sectionsLayout,
+      sectionsLayout: this._drawnSectionsLayout = this.sectionsLayout,
       sectionsFeed: this.sectionsFeed,
       nestedUnder: this._nestedUnderLabel || "",
       canDeleteRecord: this.canDeleteRecord,
@@ -5031,7 +4416,7 @@ class SfPropertyView extends PropertyViewElement {
       sectionColumnTabs: typeof globalThis.customElements?.get?.("sf-tabs")?.prototype?.placeBox === "function" || !globalThis.customElements?.get?.("sf-menu"),
       // VR11-1: the column's tabs told not to fold, where sf-tabs can be.
       tabsHoldColumn: tabsHoldColumn(),
-      word: key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this),
+      word: key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this),
       // C311: levels, locks, the head, the tabs' and fields' menus.
       canWriteShared: this.canWriteShared,
       viewRequired: this.viewRequired,
@@ -5045,7 +4430,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   template() {
-    return (0,_js_templates_default__WEBPACK_IMPORTED_MODULE_14__.renderPropertyViewTemplate)(this.templateContext());
+    return (0,_js_templates_default__WEBPACK_IMPORTED_MODULE_12__.renderPropertyViewTemplate)(this.templateContext());
   } // A printed skeleton (data-sf-first-paint="skeleton", skeleton.html) stays
   // until the record comes through the port (standard 1.3.8 §5.4): the first
   // render then draws the record over it in one frame. A panel draws in its
@@ -5063,7 +4448,7 @@ class SfPropertyView extends PropertyViewElement {
   viewRefusalText(answer, fallback = this.viewDeniedText) {
     if (answer?.message) return String(answer.message);
     const key = VIEW_REFUSALS[String(answer?.reason ?? answer?.code ?? "")];
-    return key ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this) : fallback;
+    return key ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this) : fallback;
   } // The host's own sentence, else "": its reason is a code and is never said.
 
 
@@ -5083,7 +4468,7 @@ class SfPropertyView extends PropertyViewElement {
 
   _sayAnswer(answer, word) {
     if (this._cancelled(answer)) return;
-    const title = this._hostWords(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, word, this);
+    const title = this._hostWords(answer) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, word, this);
 
     if (typeof globalThis.SF?.notify === "function") {
       const source = answer.reason ? `sf-view-properties:${answer.reason}` : "sf-view-properties";
@@ -5141,7 +4526,7 @@ class SfPropertyView extends PropertyViewElement {
     if (this.recordOnItsWay && !["record.load", "group.load", "view.profile", "record.neighbours", "record.history", "field.options"].includes(intent)) return null;
 
     if (!this.hostPort) {
-      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "statePortNotConnected", this));
+      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "statePortNotConnected", this));
 
       return {
         answer: "unavailable",
@@ -5184,7 +4569,7 @@ class SfPropertyView extends PropertyViewElement {
 
       const cause = String(error?.message || error);
 
-      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this), {
+      this._setState("error", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this), {
         cause
       });
 
@@ -5221,13 +4606,17 @@ class SfPropertyView extends PropertyViewElement {
 
       this._dropEntries();
 
-      this.leaveAsk = null;
+      this.leaveAsk = null; // A page of the history still to come, a history not offered, the groups asked for
+      // their tags and what a create was sent are of the record before.
+
+      this.historyEpoch += 1;
+      this.historyNotOffered = this._editTagsAsked = this._made = null;
       this.historyFeed = null;
       this.historyOpen = false;
       this.phoneSection = null;
     }
 
-    this._setState("loading", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoading", this));
+    this._setState("loading", (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "stateLoading", this));
 
     this.loadFailure = null;
     const epoch = ++this.epoch;
@@ -5250,6 +4639,7 @@ class SfPropertyView extends PropertyViewElement {
     // group the panel opens on, with the whole arrangement and every other
     // group's field count, and names the group it carries.
 
+    const since = this._turn;
     const answer = byGroup ? await this._raise("group.load", {
       record_id: this.recordId || null,
       collection: this.collection || null,
@@ -5285,7 +4675,7 @@ class SfPropertyView extends PropertyViewElement {
         text: answer.message || ""
       };
 
-      this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "host-threw" ? "stateLoadFailed" : "stateUnavailable", this)); // The fact a screen reads a missing record from (vocabulary §4):
+      this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "host-threw" ? "stateLoadFailed" : "stateUnavailable", this)); // The fact a screen reads a missing record from (vocabulary §4):
       // sf-property-view-failed {reason, message}.
 
 
@@ -5325,6 +4715,8 @@ class SfPropertyView extends PropertyViewElement {
     }
 
     this._takeSections(this.record);
+
+    this._settleRead(this.record, since);
 
     if (this._carriedOver && !this.mayEdit) this._dropEntries();
     this._carriedOver = false;
@@ -5456,6 +4848,7 @@ class SfPropertyView extends PropertyViewElement {
     const epoch = this.groupEpoch;
     this.groupsReading.add(group);
     this.requestComponentUpdate("group-reading");
+    const since = this._turn;
     const answer = await this._raise("group.load", {
       record_id: this.recordId || null,
       collection: this.collection || null,
@@ -5488,7 +4881,10 @@ class SfPropertyView extends PropertyViewElement {
 
       if (answer.reason !== "host-threw") this._sayAnswer(answer, "historyMoreFailedText");
       return answer;
-    }
+    } // What was typed since this group was asked for is left to the person.
+
+
+    this._leaveTyped();
 
     const revision = answer.revision ?? answer.record?.revision ?? this.record?.revision ?? null;
     this.record = { ...this.record,
@@ -5499,6 +4895,8 @@ class SfPropertyView extends PropertyViewElement {
     this._takeChangeReason(answer);
 
     this._takeSections(this.record);
+
+    this._settleRead(answer.record, since);
 
     this.requestComponentUpdate("group-read");
     return answer;
@@ -5515,9 +4913,7 @@ class SfPropertyView extends PropertyViewElement {
 
   async _rereadAfterConflict(answer) {
     if (this.readsByGroup) {
-      this._commitTyping();
-
-      this._askFields();
+      this._leaveTyped();
 
       if (answer?.revision !== undefined && answer.revision !== null && this.record) {
         this.record = { ...this.record,
@@ -5530,7 +4926,10 @@ class SfPropertyView extends PropertyViewElement {
       }));
     }
 
-    const epoch = this.epoch;
+    const {
+      epoch,
+      _turn: since
+    } = this;
     const read = await this._raise("record.load", {
       record_id: this.recordId || null,
       collection: this.collection || null,
@@ -5540,13 +4939,13 @@ class SfPropertyView extends PropertyViewElement {
     });
     if (!read || read.answer !== "applied" || !read.record) return read;
 
-    this._commitTyping();
-
-    this._askFields();
+    this._leaveTyped();
 
     this.record = read.record;
 
     this._takeSections(read.record);
+
+    this._settleRead(read.record, since);
 
     this.requestComponentUpdate("conflict-reread");
     return read;
@@ -5690,7 +5089,7 @@ class SfPropertyView extends PropertyViewElement {
     this.requestComponentUpdate("saving");
     if (this.uploads !== uploads) return null;
     if (this._filesFailed === failed) return save();
-    this.conflict ||= (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+    this.conflict ||= (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
 
     this._focusSaveAgain();
 
@@ -5881,15 +5280,15 @@ class SfPropertyView extends PropertyViewElement {
   get stackDepth() {
     const drawer = this._ownDrawer();
 
-    if (!drawer || !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.hasLayer)(drawer)) return 0;
-    const panels = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
+    if (!drawer || !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.hasLayer)(drawer)) return 0;
+    const panels = (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.openLayers)("panel").filter(owner => owner?.parentElement?.localName === this.localName);
     return Math.max(0, panels.indexOf(drawer));
   }
 
   get isTopPanel() {
     const drawer = this._ownDrawer();
 
-    return Boolean(drawer && (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.hasLayer)(drawer) && !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.hasLayerAbove)(drawer, ["modal", "panel"]));
+    return Boolean(drawer && (0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.hasLayer)(drawer) && !(0,_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.hasLayerAbove)(drawer, ["modal", "panel"]));
   } // What a panel's three controls do, and all three are the host's decisions
   // announced rather than carried out here. The component closes itself, says
   // what was copied, and says what should be opened; where a window goes, and
@@ -5973,15 +5372,32 @@ class SfPropertyView extends PropertyViewElement {
 
   get switchQuestion() {
     if (!this.switchAsk || !this.editing) return "";
-    return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
+    return (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "switchUnsavedPlainText", this);
   } // What would be lost by closing: every changed field, and every entry that
   // is not a value yet -- a masked text not filled in is work the person did,
   // though there is nothing to save (Larena acceptance, 2026-10-22: Esc after
   // an entry closed without asking).
+  // Read by a page that leaves by itself (the browser's Back, open-full), it counts a text
+  // its field did not take or has not said yet too, and leaves the focus where it is.
 
 
   get unsavedFields() {
-    return new Set([...this.changed.keys(), ...this.inputErrors.keys(), ...this._filesComing]).size;
+    const keys = new Set([...this.changed.keys(), ...this.inputErrors.keys(), ...this._filesComing]);
+
+    const typed = this._typedNow();
+
+    const unsaid = typed && !typed.said && !typed.sent ? this._fieldTyped(typed)?.key : undefined;
+    if (unsaid !== undefined) keys.add(unsaid);
+
+    for (const field of this._askedFields()) {
+      const key = String(field.key ?? "");
+      const root = keys.has(key) || field.readonly === true || this.fieldDisabled(field) ? null : this._fieldRoot(key);
+      if (root && (0,_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__.fieldRefusal)(root, {
+        changed: false
+      })) keys.add(key);
+    }
+
+    return keys.size;
   } // A field reports its value when it loses focus, so a time typed and left
   // focused is not counted until then. Closing takes the focus first, and the
   // field reports before the count is read.
@@ -6013,6 +5429,100 @@ class SfPropertyView extends PropertyViewElement {
 
     if (stay && active.isConnected && !active.disabled) active.focus({
       preventScroll: true
+    });
+  } // An answer to a save finds a text being typed: it is left to the person. Said for them it
+  // would be marked as wrong half typed. Anything else is said as ever, and asked about.
+
+
+  _leaveTyped() {
+    this._typing = null;
+
+    const typed = this._typedNow();
+
+    const at = typed?.sent ? null : this._fieldTyped(typed);
+
+    if (at?.control) {
+      this._typing = {
+        seat: this.entrySeat,
+        ...at,
+        said: typed.said
+      };
+
+      this._stand(at.key, at.control);
+    } // A field no control answers for says its text now, or it is drawn over; a search or a
+    // new name is drawn by no answer. Where nothing
+    // was typed there is nothing to say: leaving a field and entering it again would
+    // select what a number with steppers holds, and the next letter take its place.
+    else if (at) this._commitTyping(); // One marked before stays asked.
+
+
+    const key = this._typing?.key;
+
+    this._askFields(this.askedErrors.has(key) ? null : key);
+  } // The field a box typed in is of, {key, control}: none for a search or a new name.
+
+
+  _fieldTyped(typed) {
+    for (const field of !typed ? [] : this.quick ? [this.fieldAt(this.quick.key)?.field].filter(Boolean) : this._askedFields()) {
+      const key = String(field.key ?? "");
+      const at = typed.indexOf(this._fieldRoot(key));
+      if (at >= 0) return {
+        key,
+        control: typed.slice(0, at + 1).findLast(node => node.localName?.startsWith("sf-") && node.validity)
+      };
+    }
+
+    return null;
+  } // A save the page asks for finds the box not left, as a press of Save never does: its
+  // text is said first, sent with the rest or refused by its field. Not by a save that
+  // waited for a file: what is typed since then is the person's.
+
+
+  _sayTyped() {
+    const typed = this._typedNow();
+
+    if (this._pressedAs || typed?.said || !this._fieldTyped(typed)) return;
+
+    this._commitTyping();
+
+    typed.said = true;
+    this._typed = typed;
+  } // What is typed in and not left: its path from the box out. A
+  // control may say a letter from its own node (a number with steppers), the box within it.
+
+
+  _typedNow() {
+    let active = globalThis.document?.activeElement;
+
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+
+    const box = this._typed?.[0];
+    return active && (box === active || box?.contains?.(active)) ? this._typed : null;
+  } // The text is said once its box is left, or says its change itself: from then on its
+  // field is as any other, and asked as an answer would have asked it.
+
+
+  _heardTyped(event) {
+    const path = event.composedPath();
+
+    if (event.type === "input") {
+      this._typed = path;
+      return;
+    }
+
+    const box = this._typed?.[0];
+    if (box !== path[0] && !box?.contains?.(path[0])) return;
+    const {
+      _typing: at
+    } = this;
+    this._typed = null;
+    if (at) setTimeout(() => {
+      if (this._typing !== at) return;
+      this._typing = null;
+      if (at.seat !== this.entrySeat) return;
+      this.askedErrors.ask(this.fieldAt(at.key)?.field);
+
+      this._settleStanding();
     });
   } // What a person pastes is a page they can open, so the host's address is
   // resolved against the page it is read on (owner, 2026-10-08). The event
@@ -6063,7 +5573,7 @@ class SfPropertyView extends PropertyViewElement {
     let copied = false;
 
     try {
-      copied = Boolean(await (0,_core_js_clipboard_js__WEBPACK_IMPORTED_MODULE_12__.copyText)(this.addressUrl ?? String(this.address)));
+      copied = Boolean(await globalThis.SF.copyText(this.addressUrl ?? String(this.address)));
     } catch {
       copied = false;
     }
@@ -6231,6 +5741,8 @@ class SfPropertyView extends PropertyViewElement {
 
     this._askFields();
 
+    this._noteFormMarks();
+
     const previous = this.selectedSection;
     this.selectedSection = String(key);
 
@@ -6368,12 +5880,15 @@ class SfPropertyView extends PropertyViewElement {
   changeField(field, value) {
     if (this.entriesWait || field?.entrySeat !== undefined && field.entrySeat !== this.entrySeat) return this;
     const key = String(field.key ?? "");
-    this.standing?.delete(key); // Back to what the record holds is no change. A control is drawn with
+    this.standing?.delete(key); // A control that says its text by the letter has said it: nothing is left in it alone.
+
+    if (this._typed && field?.entrySeat !== undefined) this._typed.said = true; // Back to what the record holds is no change. A control is drawn with
     // the change it made, so it compares a later entry with that and not
     // with the record: a time put back to the stored one was written.
-    // Nor with what a create was sent, drawn until the record is read.
+    // Nor with what a create was sent, drawn until the record is read, nor
+    // with what a save not answered yet carried: the host may hold that by now.
 
-    const stored = !this.sentValues?.has(key) && Object.hasOwn(field ?? {}, "value") && value !== undefined && JSON.stringify(value) === JSON.stringify(field.value ?? null);
+    const stored = !this._inDoubt(key) && value !== undefined && (Object.hasOwn(field ?? {}, "value") && JSON.stringify(value) === JSON.stringify(field.value ?? null) || field?.entrySeat !== undefined && (0,_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__.sameMoment)(field, value));
     const held = this.changed.has(key) ? JSON.stringify(this.changed.get(key)) : undefined;
     if (value === undefined || stored) this.changed.delete(key);else this.changed.set(key, value); // Any change of a value is a new client key, even one put back later.
 
@@ -6398,16 +5913,27 @@ class SfPropertyView extends PropertyViewElement {
       for (const held of [this.inputErrors, this.controlErrors, this.askedErrors]) held.delete(key);
     } else if (this.askedErrors.has(key)) {
       this._typedKey = typed ? key : null;
-      this.askedErrors.ask(field);
-      this._typedKey = null;
+      this.askedErrors.ask(field, {
+        typed
+      });
+      this._typedKey = null; // Given by the page, the value reaches the control as it draws itself again.
+
+      const control = entered && !typed ? this.askedErrors.held.get(key) : null;
+      control?.whenRendered?.(null, {
+        next: true
+      }).then(() => {
+        if (this.askedErrors.held.get(key) === control) this._askAnew(key);
+      });
     } // A field this change hides is asked while it is on the page.
 
 
     if (entered) for (const gone of this._hiddenByCondition?.() ?? []) {
       if (this._fieldRoot(gone)) this.askedErrors.ask(this.fieldAt(gone)?.field);
     } // A confirmation described the save as it stood; an entry changed after
-    // it is a different save, and the question goes until save is pressed again.
+    // it is a different save, and the question goes until save is pressed again; the
+    // group asked for with it is asked for again.
 
+    if (this.confirmation) this._switchAfterSave = null;
     this.confirmation = null;
 
     this._forgetGoneEntries();
@@ -6462,9 +5988,9 @@ class SfPropertyView extends PropertyViewElement {
   // field not drawn now keeps what it said while it was.
 
 
-  _askFields() {
+  _askFields(but = null) {
     const at = this.quick ? this.fieldAt(this.quick.key)?.field : null;
-    this.askedErrors.askAll(this.quick ? [at].filter(Boolean) : this._askedFields());
+    this.askedErrors.askAll((this.quick ? [at].filter(Boolean) : this._askedFields()).filter(field => String(field.key ?? "") !== but));
   } // The fields edited, and one a mistake is held for that is only out of sight (a
   // rare one hidden again): not one its condition hides, which is not sent.
 
@@ -6478,9 +6004,98 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _leaveFields() {
-    this._askFields();
+    // A text not left yet is in its box alone: it is said while there is one.
+    if (this._typedNow()) this._commitTyping();else this._askFields();
+
+    this._noteFormMarks();
 
     this._forgetGoneEntries();
+  } // The fields sf-form marks as wrong now. Made anew, the form remembers none, and
+  // the reason was gone till Save (which was held all the same).
+
+
+  _noteFormMarks() {
+    const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+    if (!form?.controlOf || form.isRendered === false) return;
+    const keys = this.formEdit.fields.map(({
+      key
+    }) => key).filter(key => !this.lostWords.has(key) && (form.controlOf(key)?.hasAttribute?.("invalid") || form.querySelector?.(`.sf-form-field[data-key="${CSS.escape(key)}"] .sf-form-error`)));
+    this._formMarks = {
+      form,
+      keys,
+      seat: this.entrySeat
+    };
+  } // The form is there again: it checks those fields and the ones that hold the save, by
+  // its own words, once their controls have drawn themselves; no other field, and the
+  // focus stays. What the host refused, which no check finds, the card says on the control.
+
+
+  _markFormAgain() {
+    const marks = this._formMarks;
+    const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+    if (!marks || !form) return;
+    this._formMarks = null;
+    if (marks.seat !== this.entrySeat) return;
+    const anew = form !== marks.form; // Made anew by a turn of the sections (tabs into a column), it is given what was typed.
+
+    const {
+      fields,
+      value
+    } = this.formEdit;
+
+    if (anew && fields.some(({
+      key
+    }) => this.changed.has(key) && JSON.stringify(this.changed.get(key)) !== JSON.stringify(value[key]))) {
+      this._formMarks = marks;
+
+      this._keepFormEntries();
+
+      this.requestComponentUpdate("form");
+      this.whenRendered(() => this._markFormAgain(), {
+        next: true
+      });
+      return;
+    }
+
+    if (!form.recheck) return; // The same one, given its values again (the feed turned to a section), forgot them too.
+
+    const keys = [...new Set([...marks.keys, ...(anew ? this.askedErrors.keys() : [])])];
+    const late = keys.map(key => form.controlOf(key)).filter(control => control?.isRendered === false);
+    Promise.all(late.map(control => control.whenRendered())).then(() => {
+      if (!form.isConnected || marks.seat !== this.entrySeat) return;
+
+      for (const key of keys) {
+        const reason = key === REASON_KEY && !this._reasonValue();
+        const words = reason ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonRequiredText", this) : this.errors.get(key);
+        if (!reason) form.recheck(key);
+        if (words && words !== this.requiredErrorText) this._sayOnControl(form.controlOf(key), words);
+      }
+    });
+  } // Until the field is changed; the form takes no mark off that it has not put.
+
+
+  _sayOnControl(control, words) {
+    if (!control || control.hasAttribute("invalid")) return;
+    control.setAttribute("error-message", words);
+    control.setAttribute("invalid", "");
+    control.addEventListener("change", () => {
+      if (control.getAttribute("error-message") === words) for (const name of ["invalid", "error-message"]) control.removeAttribute(name);
+    }, {
+      capture: true,
+      once: true
+    });
+  } // The same where the page or the window does it, and nothing was pressed: rare fields
+  // hidden by the attribute are drawn still, and asked as they were.
+
+
+  _leaveDrawn() {
+    this._rareDrawn = true;
+
+    try {
+      this._leaveFields();
+    } finally {
+      this._rareDrawn = false;
+    }
   }
 
   _widthChanged(wide) {
@@ -6499,11 +6114,33 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _forgetGoneEntries() {
-    if (!this.askedErrors.held?.size && !this.lostWords.size) return;
+    if (!this.askedErrors.held?.size && !this.lostWords.size && !this._formMarks) return;
+
+    const look = () => {
+      const now = () => {
+        this._askGone();
+
+        this._markFormAgain();
+      };
+
+      if (!this._letStandingGo()) return now(); // Given its values, the form forgets its marks, and a date a text of another one.
+
+      this.whenRendered(() => {
+        const form = this.formEdit ? this._formOf(this.formEdit.group) : null;
+        if (!form?.requestComponentUpdate) return now();
+        form.whenRendered(now, {
+          next: true
+        });
+        form.requestComponentUpdate("value");
+      }, {
+        next: true
+      });
+    };
+
     this.whenRendered(() => {
       // sf-form draws its fields after the card.
       const form = this.formEdit ? this._formOf(this.editing?.group) : null;
-      if (form?.isRendered === false) form.whenRendered(() => this._askGone());else this._askGone();
+      if (form?.isRendered === false) form.whenRendered(look);else look();
     }, {
       next: true
     });
@@ -6516,28 +6153,31 @@ class SfPropertyView extends PropertyViewElement {
       if (control.isConnected) continue;
       if (this.controlErrors.has(key)) this.askedErrors.delete(key); // Another cell of the same field may be wrong as well.
       else if (edited.has(key) && this._fieldRoot(key)) this._askAnew(key);else if (!edited.has(key)) this._askAnew(key, false);
-    } // The form goes on with the record's value of a field whose control is gone.
-
-
-    const gone = this.formEdit ? [...this.standing].filter(([, {
-      control
-    }]) => !control.isConnected) : [];
-
-    if (gone.length) {
-      for (const [key] of gone) this.standing.delete(key);
-
-      this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
-
-      this._keepFormEntries();
-
-      this.requestComponentUpdate("form");
     }
 
     this._sayLost();
-  } // What a field said of a text that went with its control (a date it did not take):
-  // drawn anew the field has the day before it, and says these words under it, so the
-  // text is not lost in silence. No mistake: it holds no save and is not counted. Till
-  // the field is changed, the save applies, or the entries are let go of (entrySeat).
+  } // The form goes on with the record's value of a field whose control is gone.
+
+
+  _letStandingGo() {
+    const gone = this.formEdit ? [...this.standing].filter(([, {
+      control
+    }]) => !control.isConnected) : [];
+    if (!gone.length) return false;
+
+    for (const [key] of gone) this.standing.delete(key);
+
+    this.formEdit = this._formEditOf(this.formEdit.section, this.formEdit.group);
+
+    this._keepFormEntries();
+
+    this.requestComponentUpdate("form");
+    return true;
+  } // What a field said of a text that went with its control and could not be given back to it
+  // (a date is, FieldAsking): drawn anew the field has the day before it, and says these
+  // words under it, so the text is not lost in silence. No mistake: it holds no save and is
+  // not counted. Till the field is changed, the save applies, or the entries are let go of
+  // (entrySeat).
 
 
   get lostWords() {
@@ -6553,7 +6193,7 @@ class SfPropertyView extends PropertyViewElement {
     const field = this.fieldAt(key)?.field;
     const control = this.askedErrors.held.get(key);
     const said = this.inputErrors.get(key);
-    if (shown) this.askedErrors.ask(field);else this.askedErrors.hold(key, null); // A value the field gave is still in it, and right by now.
+    if (!shown) this.askedErrors.hold(key, null);else if (this.askedErrors.ask(field)) return; // A value the field gave is still in it, and right by now.
 
     if (!said || this.askedErrors.has(key) || control.isConnected || String(control.sfFormValue?.() ?? "") !== "") return;
     this.lostWords.set(key, said);
@@ -6588,7 +6228,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   _heldSince() {
-    return [...this.askedErrors.keys(), ...this._wordsSince().map(([key]) => key)].some(key => this.fieldAt(key));
+    return [this._typing?.said ? null : this._typing?.key, ...this.askedErrors.keys(), ...this._wordsSince().map(([key]) => key)].some(key => key && this.fieldAt(key));
   }
 
   _touchLost(root) {
@@ -6618,7 +6258,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   _fieldAsking() {
-    return new _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_21__.FieldAsking({
+    return new _view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__.FieldAsking({
       errors: this.inputErrors,
       reported: this.controlErrors,
       rootOf: key => this._askedRoot(key),
@@ -6629,6 +6269,20 @@ class SfPropertyView extends PropertyViewElement {
         this._settleStanding();
 
         this.requestComponentUpdate("errors");
+      },
+      back: key => {
+        // Beside Save it was named while its field was out of sight.
+        if (this.conflict === `${this.fieldAt(key)?.field?.label ?? key}: ${this.inputErrors.get(key)}`) this.conflict = null;
+        if (this.formEdit) this._formOf(this.formEdit.group)?.recheck?.(key); // Drawn anew at once, it still has the value the text stood over: another one
+        // from the record takes the text's place at the next render.
+
+        const held = this.standing.get(key);
+        const control = this.askedErrors.held.get(key);
+        if (held && control && !held.control.isConnected && String(control.value ?? "") === String(held.value ?? "")) this.standing.set(key, {
+          control,
+          value: held.value
+        });
+        this.requestComponentUpdate("errors");
       }
     });
   } // Whether a field's condition turns it off now (port 1.14.0 when.enabled).
@@ -6638,7 +6292,7 @@ class SfPropertyView extends PropertyViewElement {
 
 
   fieldDisabled(field, values = this.fieldValues()) {
-    return Boolean(field?.when) && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_15__.fieldConditions)(field, values).enabled;
+    return Boolean(field?.when) && !(0,_js_conditions_js__WEBPACK_IMPORTED_MODULE_13__.fieldConditions)(field, values).enabled;
   } // Which fields in a group are picked from a list the host pages rather than
   // typed. A lookup that brought its list inline is chosen from in place and
   // asks for nothing. A field its condition hides now still has its first page
@@ -6678,6 +6332,7 @@ class SfPropertyView extends PropertyViewElement {
         this._showSection(this.editing.section);
 
         this.switchAsk = target;
+        if (this.confirmation) this._switchAfterSave = null;
         this.confirmation = null;
         this._focusSwitchAfterRender = "ask";
         this.requestComponentUpdate("switch");
@@ -6891,8 +6546,9 @@ class SfPropertyView extends PropertyViewElement {
     for (const field of this._editedFields()) {
       if (!field.required || field.readonly === true || this.fieldDisabled(field)) continue;
       const key = String(field.key ?? "");
-      const value = values.get(key);
-      const empty = value === undefined || value === null || value === "" || Array.isArray(value) && value.length === 0;
+      const value = values.get(key); // A field of a record the host sent no value of is not known to be empty.
+
+      const empty = value === undefined && (this._pressedAs || this.mode) === "create" || value === null || value === "" || Array.isArray(value) && value.length === 0;
       if (empty && !this._filesComing.includes(key)) missing.set(key, this.requiredErrorText);
     }
 
@@ -6900,7 +6556,7 @@ class SfPropertyView extends PropertyViewElement {
   }
 
   get requiredErrorText() {
-    return this.getAttribute("required-error-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "requiredErrorText", this);
+    return this.getAttribute("required-error-text") || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "requiredErrorText", this);
   } // Save is never drawn disabled (C182 (7)): pressed with something wrong it
   // shows every error at its field and, from two, a summary with a link to
   // each, which takes the focus; one error takes the focus to its field.
@@ -6982,7 +6638,7 @@ class SfPropertyView extends PropertyViewElement {
     }) : null;
     if (beside) rest.push(beside);
     const said = rest.length || !this.errors.size ? [answer.message, ...rest].filter(Boolean).map(String) : [];
-    this.conflict = [...new Set(said)].join(" ") || (this.errors.size || this._cancelled(answer) ? null : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this));
+    this.conflict = [...new Set(said)].join(" ") || (this.errors.size || this._cancelled(answer) ? null : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this));
   } // The errors of the surface in the order their fields stand.
 
 
@@ -7013,7 +6669,7 @@ class SfPropertyView extends PropertyViewElement {
 
     const root = this._fieldRoot(key);
 
-    const speaking = (0,_js_field_error_js__WEBPACK_IMPORTED_MODULE_20__.speakingControl)(root, {
+    const speaking = (0,_js_field_error_js__WEBPACK_IMPORTED_MODULE_19__.speakingControl)(root, {
       missing: this.errors.get(String(key)) === this.requiredErrorText
     });
     const target = speaking?.focusDelegate?.() ?? (speaking ?? root)?.querySelector?.("input:not([type=hidden]), textarea, select, button, [tabindex]:not([tabindex='-1'])");
@@ -7156,7 +6812,9 @@ class SfPropertyView extends PropertyViewElement {
     if (!target) return; // A host's confirmation stands between: the group opens when it applies.
 
     if (this.editing && this.confirmation) return;
-    this._switchAfterSave = null;
+    this._switchAfterSave = null; // Only what no save carries is left, in a field closed by now: it holds nobody.
+
+    if (this.editing && this.changed.size && !Object.keys(this._savedValues()).length && !this.heldErrors.size && !this._filesComing.length && !this._heldSince()) this.cancelEdit();
 
     if (!this.editing) {
       this._showSection(target.section);
@@ -7210,14 +6868,93 @@ class SfPropertyView extends PropertyViewElement {
 
   _raiseSave(intent, payload, options) {
     const done = this.saveKeys.begin(intent);
-    this._sentEntries = intent === "record.delete" ? null : new Map(this.changed);
-    this._sentWords = new Set(this.lostWords?.keys());
+    this._sentEntries = intent === "record.delete" ? null : options.sent;
+    const save = {
+      id: String(this.recordId ?? ""),
+      keys: this._sentEntries
+    };
+    if (save.keys) (this._unanswered ??= new Set()).add(save);
+    this._sentWords = new Set(this.lostWords?.keys()); // Said and on its way: the answer says what it is now. A text not said yet stays typed.
+
+    if (this._typed && this._sentEntries) this._typed.sent = this._typed.said;
     this.requestComponentUpdate("saving");
     this._saving = this._raise(intent, payload, options).finally(() => {
-      done();
+      done(); // Over, whatever is known of it: a read asked for from now on says what it did.
+
+      save.over = this._turn = (this._turn ?? 0) + 1;
       this.requestComponentUpdate("saving");
     });
     return this._saving;
+  } // Whether the host may hold another value of the field than the record drawn: one a
+  // save carried whose outcome is not known (on its way, let go of, the host broke off)
+  // and no read asked for after it has said.
+
+
+  _inDoubt(key) {
+    const id = String(this.recordId ?? "");
+    return Boolean(this.sentValues?.has(key)) || [...(this._unanswered ?? [])].some(save => save.id === id && save.keys.has(key));
+  } // An answer says what the host holds. Applied, every save before it is settled; with
+  // nothing written, an entry of this one put back meanwhile is the record's own again.
+
+
+  _settleSave(answer, sent) {
+    if (answer.answer === "unavailable") return;
+
+    for (const save of [...(this._unanswered ?? [])]) if (answer.answer === "applied" || save.keys === sent) this._unanswered.delete(save);
+
+    if (answer.answer !== "applied") this._dropOwn(sent.keys());
+  } // The record was read, asked for after `since` saves were over: of the fields it brings
+  // those carried is no doubt left. One on its way then may have written after the read.
+
+
+  _settleRead(record, since) {
+    const read = new Set((record?.sections ?? []).flatMap(section => section.groups ?? []).filter(group => !groupNotRead(group)).flatMap(group => group.fields ?? []).map(field => String(field.key ?? "")));
+
+    for (const save of this._unanswered ?? []) {
+      if (!(save.over <= since) || save.id !== String(this.recordId ?? "")) continue;
+      const said = [...save.keys.keys()].filter(key => read.has(key));
+      save.keys = new Set([...save.keys.keys()].filter(key => !read.has(key)));
+
+      this._dropOwn(said);
+    }
+
+    this._formFollows();
+  } // sf-form shows the record as it was read, as the card's own fields do: what nobody typed
+  // takes the value the record has now, an entry stays, and so does a text not left yet or
+  // refused (standingValue). Told nothing where nothing is other: told its values, a form
+  // forgets what it marked as wrong, and is asked for it again.
+
+
+  _formFollows() {
+    const {
+      section,
+      group,
+      fields,
+      value
+    } = this.formEdit ?? {};
+    const {
+      groups
+    } = this.sections.find(one => String(one.key) === section) ?? {};
+    const now = groups?.some(one => String(one.key) === group && !groupNotRead(one)) ? this._formEditOf(section, group) : null;
+    if (!now || plain(now.fields) === plain(fields) && now.fields.every(({
+      key
+    }) => key === REASON_KEY || this.changed.has(key) || plain(now.value[key]) === plain(value[key]))) return;
+
+    this._noteFormMarks();
+
+    this.formEdit = now;
+
+    this._keepFormEntries();
+
+    this._forgetGoneEntries();
+  } // Put back to the record's own, and nothing carried it: no entry.
+
+
+  _dropOwn(keys) {
+    for (const key of keys) {
+      const field = this.changed.has(key) && !this._inDoubt(key) ? this.fieldAt(key)?.field : null;
+      if (field && (JSON.stringify(this.changed.get(key)) === JSON.stringify(field.value ?? null) || (0,_view_common_field_validity_js__WEBPACK_IMPORTED_MODULE_20__.sameMoment)(field, this.changed.get(key)))) this.changed.delete(key);
+    }
   } // The person let go of the write on its way (Cancel, closing, another
   // record, another port): the button is theirs again. What the answer says
   // when it comes is taken into the record, never into what is edited then.
@@ -7229,17 +6966,27 @@ class SfPropertyView extends PropertyViewElement {
     if (this.saveKeys.release()) this.requestComponentUpdate("saving");
   } // What the surface holds that this save did not carry: an entry changed
   // while the save was on its way, and one put back to what the record held
-  // before it. Read before the record is replaced.
+  // before it. Read before the record is replaced. Of a save whose entries were
+  // `dropped` (Cancel) nothing is left: all there is came after it.
 
 
-  _entriesSince(sent, kept) {
-    if (kept) {
-      this._commitTyping(); // What a field refused is asked for wherever the focus is by now.
+  _entriesSince(sent, kept, answered = false, dropped = false) {
+    if (kept || dropped) {
+      if (answered) this._leaveTyped();else {
+        this._typing = null;
+
+        this._commitTyping(); // What a field refused is asked for wherever the focus is by now.
 
 
-      this._askFields();
+        this._askFields();
+      }
 
       this._keepStanding();
+    }
+
+    if (dropped) {
+      this._sentWords = null;
+      return new Map(this.changed);
     }
 
     const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -7297,6 +7044,8 @@ class SfPropertyView extends PropertyViewElement {
     const target = this.editing ?? this.quick;
     if (!target) return null;
 
+    this._sayTyped();
+
     this._askFields();
 
     const missing = this.quick ? new Set() : this._missingRequired();
@@ -7349,20 +7098,30 @@ class SfPropertyView extends PropertyViewElement {
       clientKey
     } = this._withClientKey("group.save", request);
 
+    this._savedAs = this._saveKind();
     const sent = new Map(this.changed);
-    const releases = this.saveKeys.releases;
+    const {
+      entrySeat: seat,
+      saveKeys: {
+        releases
+      }
+    } = this;
     const answer = await this._raiseSave("group.save", payload, {
+      sent,
       stale: () => epoch !== this.epoch
     });
     if (clientKey) this.saveKeys.settle(clientKey, answer);
     if (!answer) return null;
+
+    this._settleSave(answer, sent);
+
     const kept = this.saveKeys.releases === releases;
     if (!kept && answer.answer !== "applied") return this._saveLetGo(answer);
     if (this._askedToConfirm(answer)) return answer;
     if (this._refusedForReason(answer)) return answer;
 
     if (answer.answer === "applied") {
-      const left = this._entriesSince(sent, kept);
+      const left = this._entriesSince(sent, kept, true, !kept && this.entrySeat !== seat);
 
       if (kept) this._resetReason();
       this.record = answer.record ? { ...answer.record,
@@ -7379,10 +7138,13 @@ class SfPropertyView extends PropertyViewElement {
       let asked = null;
 
       if (kept) {
+        const goes = left.size > 0;
+        if (goes) this._keepUnsent(left, values);
+
         this._keepEntries(left); // Something was entered meanwhile: the edit stays open with it.
 
 
-        if (!left.size && !this._filesComing.length && !this._heldSince()) {
+        if (!goes && !this._filesComing.length && !this._heldSince()) {
           if (this.quick) this._quickPopover(this.quick.key)?.close?.();
           asked = this.switchAsk;
           this.switchAsk = null;
@@ -7445,7 +7207,7 @@ class SfPropertyView extends PropertyViewElement {
       const form = this.formEdit ? this._formOf(target.group) : null;
       if (form?.setErrors) form.setErrors({
         errors: Object.fromEntries(this.errors)
-      });else this._focusErrorsAfterRender = this.errors.size > 0;
+      });else this._focusErrorsAfterRender = this.errors.size > 0 && !this._typedNow();
       if (!this.errors.size) this._focusSaveAgain();
       this.requestComponentUpdate("errors");
       return answer;
@@ -7461,6 +7223,8 @@ class SfPropertyView extends PropertyViewElement {
     confirm = null
   } = {}) {
     if (this.saveKeys.pending() || this.recordOnItsWay) return null;
+
+    this._sayTyped();
 
     this._askFields();
 
@@ -7503,13 +7267,23 @@ class SfPropertyView extends PropertyViewElement {
       clientKey
     } = this._withClientKey(intent, request);
 
+    this._savedAs = this._saveKind();
     const sent = new Map(this.changed);
-    const releases = this.saveKeys.releases;
+    const {
+      entrySeat: seat,
+      saveKeys: {
+        releases
+      }
+    } = this;
     const answer = await this._raiseSave(intent, payload, {
+      sent,
       stale: () => epoch !== this.epoch
     });
     if (clientKey) this.saveKeys.settle(clientKey, answer);
     if (!answer) return null;
+
+    this._settleSave(answer, sent);
+
     const kept = this.saveKeys.releases === releases;
     if (!kept && answer.answer !== "applied") return this._saveLetGo(answer); // A create is not confirmed: record.create carries no digest.
 
@@ -7518,11 +7292,15 @@ class SfPropertyView extends PropertyViewElement {
 
     if (answer.answer === "applied") {
       const written = Object.keys(values);
+      const dropped = !kept && this.entrySeat !== seat;
 
-      const left = this._entriesSince(sent, kept);
+      const left = this._entriesSince(sent, kept, true, dropped);
 
       if (kept) {
-        this._resetReason();
+        this._resetReason(); // The whole record goes on being edited, unless the person is on the way out.
+
+
+        if (left.size || !(creating || this.editAll || this.leaving || this._switchAfterSave)) this._keepUnsent(left, values);
 
         this._keepEntries(left); // Something was entered meanwhile: the edit stays open with it.
 
@@ -7537,14 +7315,15 @@ class SfPropertyView extends PropertyViewElement {
         const id = answer.record_id ?? answer.record?.record_id ?? null; // What was entered while the create was on its way, with the controls
         // it is typed in and what they said is wrong.
 
-        const later = left.size > 0 || this._filesComing.length > 0 || kept && this._heldSince();
+        const later = left.size > 0 || this._filesComing.length > 0 || (kept || dropped) && this._heldSince();
 
         const {
           uploads,
           entrySeat,
           entriesKey,
           phoneSection,
-          standing
+          standing,
+          _typing
         } = this;
         const wrong = [...this.controlErrors].map(key => [key, this.inputErrors.get(key)]);
 
@@ -7586,12 +7365,12 @@ class SfPropertyView extends PropertyViewElement {
           const {
             leaving
           } = this;
+          this.setAttribute("mode", "auto");
+          this.setAttribute("record-id", String(id));
           this._made = {
             id: String(id),
             values: new Map(Object.entries(values))
           };
-          this.setAttribute("mode", "auto");
-          this.setAttribute("record-id", String(id));
           this.leaving = leaving;
           this._goesOn = null;
 
@@ -7620,7 +7399,8 @@ class SfPropertyView extends PropertyViewElement {
               _standing: {
                 seat: entrySeat,
                 fields: standing
-              }
+              },
+              _typing
             });
 
             for (const [key, said] of words) this.lostWords.set(key, said);
@@ -7681,7 +7461,7 @@ class SfPropertyView extends PropertyViewElement {
     if (answer.answer === "refused") {
       this._takeRefusal(answer);
 
-      this._focusErrorsAfterRender = this.errors.size > 0;
+      this._focusErrorsAfterRender = this.errors.size > 0 && !this._typedNow();
       if (!this.errors.size) this._focusSaveAgain();
       this.requestComponentUpdate("errors");
       return answer;
@@ -7704,7 +7484,7 @@ class SfPropertyView extends PropertyViewElement {
       return answer;
     }
 
-    const words = answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
+    const words = answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveFailedText", this);
 
     this._setState("error", words);
 
@@ -7731,6 +7511,7 @@ class SfPropertyView extends PropertyViewElement {
     if (answer?.answer !== "refused" || answer.reason !== "confirm_required" || !confirm || typeof confirm.digest !== "string" || !confirm.digest) return false;
     this.conflict = null;
     this.confirmation = {
+      of: this._savedAs,
       text: String(confirm.summary || answer.message || ""),
       digest: confirm.digest,
       // A host that asks the reason only at confirmation (port 1.23.0
@@ -7739,7 +7520,7 @@ class SfPropertyView extends PropertyViewElement {
       } : null
     };
 
-    if (this.confirmation.reason) {
+    if (this.confirmation?.reason) {
       this.reasonOpen = true;
 
       this._formWithReason();
@@ -7777,7 +7558,7 @@ class SfPropertyView extends PropertyViewElement {
 
   get reasonHint() {
     const own = this._reasonRule?.hint;
-    return typeof own === "string" && own.trim() ? own : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonHintText", this);
+    return typeof own === "string" && own.trim() ? own : (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonHintText", this);
   } // Is the field on screen in the edit: required, or opened by the person.
 
 
@@ -7794,7 +7575,7 @@ class SfPropertyView extends PropertyViewElement {
   _reasonFieldDescriptor() {
     return {
       key: REASON_KEY,
-      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonText", this),
+      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonText", this),
       propertyType: "text",
       hint: this.reasonHint,
       required: this.reasonRequired,
@@ -7895,9 +7676,9 @@ class SfPropertyView extends PropertyViewElement {
     let error = "";
 
     if (reason.length > this.reasonLimit) {
-      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(this.reasonLimit));
+      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "reasonTooLongText", this).replace("{n}", String(this.reasonLimit));
     } else if (this.reasonRequired && !reason) {
-      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, deleting ? "reasonDeleteRequiredText" : "reasonRequiredText", this);
+      error = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, deleting ? "reasonDeleteRequiredText" : "reasonRequiredText", this);
     }
 
     if (!error) return true;
@@ -7911,7 +7692,7 @@ class SfPropertyView extends PropertyViewElement {
 
   _refusedForReason(answer) {
     if (answer?.answer !== "refused" || !["reason_required", "reason_invalid"].includes(answer.reason)) return false;
-    const words = String(answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
+    const words = String(answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, answer.reason === "reason_required" ? "reasonRequiredText" : "reasonInvalidText", this));
     this.conflict = this.reasonOffered ? null : words;
     if (this.reasonOffered) this._showReasonError(words);else this._focusSaveAgain();
     return true;
@@ -8086,7 +7867,7 @@ class SfPropertyView extends PropertyViewElement {
     if (!answer) return null;
 
     if (answer.answer !== "applied") {
-      this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this) : undefined));
+      this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this) : undefined));
 
       return answer;
     }
@@ -8165,7 +7946,7 @@ class SfPropertyView extends PropertyViewElement {
         return answer;
       }
 
-      this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this) : undefined));
+      this._setState("error", this.viewRefusalText(answer, answer.answer === "unavailable" ? (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "stateLoadFailed", this) : undefined));
 
       return answer;
     } // The view alone came while another record is on its way: that is read now.
@@ -8426,7 +8207,7 @@ class SfPropertyView extends PropertyViewElement {
 
   _focusAfterRender(selectors) {
     // What can take focus is the layer stack's one list (core.runtime 1.19.0).
-    const inside = area => (area?.matches?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.FOCUSABLE) ? area : area?.querySelector?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_10__.FOCUSABLE)) ?? null;
+    const inside = area => (area?.matches?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.FOCUSABLE) ? area : area?.querySelector?.(_core_js_layer_stack__WEBPACK_IMPORTED_MODULE_9__.FOCUSABLE)) ?? null;
 
     this.whenRendered(() => requestAnimationFrame(async () => {
       const root = this.panelContent?.() ?? this;
@@ -8891,7 +8672,7 @@ class SfPropertyView extends PropertyViewElement {
   get sectionIconChoices() {
     const given = this.sectionIcons;
     if (given) return given.split(/[\s,]+/u).filter(Boolean);
-    return SECTION_ICONS;
+    return sectionIcons();
   } // A section's glyph is this view's, like its name: the layer carries it and
   // resetting the layer gives the host's back.
 
@@ -9091,7 +8872,7 @@ class SfPropertyView extends PropertyViewElement {
 
     const groupKey = this._newEntryKey("group");
 
-    const fieldsTitle = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "newTabGroupTitle", this);
+    const fieldsTitle = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "newTabGroupTitle", this);
     const group = {
       key: groupKey,
       label: fieldsTitle,
@@ -9285,11 +9066,11 @@ class SfPropertyView extends PropertyViewElement {
       const loose = errors.find(([key]) => !key.includes(":"));
       if (loose || !errors.length) this.message = this.viewRefusalText(loose ? {
         code: loose[1]
-      } : answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
+      } : answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
       return answer;
     }
 
-    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
+    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this));
 
     return answer;
   } // «Сохранить для всех» (port 1.22.0 view.publish; C298, C311 (5), RC-1):
@@ -9320,11 +9101,11 @@ class SfPropertyView extends PropertyViewElement {
       if (answer.answer === "applied") {
         this._storeLayer("personal", answer.personal?.revision ?? null, null);
 
-        this.message = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewPublishedText", this);
+        this.message = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewPublishedText", this);
       } else {
         // A conflict carries both newer layers: the next publish asks with them.
         if (answer.personal) this._storeLayer("personal", answer.personal.revision ?? null, answer.personal.view ?? null);
-        this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
+        this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
       }
 
       this.layerDraft = this._layerCopy(this.viewTarget); // What «Отменить» puts back is now what everyone has.
@@ -9338,7 +9119,7 @@ class SfPropertyView extends PropertyViewElement {
       return answer;
     }
 
-    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
+    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
 
     return answer;
   } // «Закрыть для изменений» (port 1.22.0 view.lock; C298, RC-2): one setting
@@ -9376,12 +9157,12 @@ class SfPropertyView extends PropertyViewElement {
           revision: String(answer.revision)
         }
       };
-      if (answer.answer === "conflict") this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
+      if (answer.answer === "conflict") this.message = this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewChangedText", this));
       this.requestComponentUpdate("view-lock");
       return answer;
     }
 
-    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
+    this._setState("error", this.viewRefusalText(answer, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewSaveFailedText", this)));
 
     return answer;
   } // «Сохранить как моё» (C311 (5), RC-3): a personal profile from what is on
@@ -9395,7 +9176,7 @@ class SfPropertyView extends PropertyViewElement {
   saveAsMine() {
     if (!this.canSaveAsMine) return null;
     const current = this.viewProfiles.find(profile => profile.id === this.viewProfile);
-    const label = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineLabelText", this).replace("{name}", current?.label ?? "");
+    const label = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "saveAsMineLabelText", this).replace("{name}", current?.label ?? "");
     return this.createViewProfile(label, {
       shared: false
     });
@@ -9425,7 +9206,7 @@ class SfPropertyView extends PropertyViewElement {
     const subtitle = head.subtitle.map(key => {
       const field = this.asDrawn(this.headField(key));
       const value = this.changed?.has?.(key) ? this.changed.get(key) : field?.value;
-      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.valueText)(field, value, this.viewHost) : "";
+      const text = field ? (0,_js_history_js__WEBPACK_IMPORTED_MODULE_21__.valueText)(field, value, this.viewHost) : "";
       return text ? {
         key,
         text
@@ -9437,11 +9218,12 @@ class SfPropertyView extends PropertyViewElement {
     if (stage) {
       const value = stage.value && typeof stage.value === "object" ? stage.value.value ?? stage.value.id : stage.value;
       const option = (stage.options ?? []).find(item => String(item?.value ?? item?.id ?? item) === String(value ?? ""));
-      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_22__.valueText)(stage, stage.value, this.viewHost);
+      const text = option ? String(option.label ?? option.text ?? option.value ?? "") : (0,_js_history_js__WEBPACK_IMPORTED_MODULE_21__.valueText)(stage, stage.value, this.viewHost);
       if (text) status = {
         key: String(stage.key),
         text,
-        scheme: option?.scheme ?? option?.color ?? "secondary"
+        scheme: option?.scheme ?? option?.color ?? "secondary",
+        own: option?.scheme && option.status
       };
     }
 
@@ -9533,7 +9315,7 @@ class SfPropertyView extends PropertyViewElement {
     const section = this.sections[at];
     if (!section) return [];
 
-    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, key, this);
+    const word = key => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, key, this);
 
     const path = `sections.${String(section.key)}`;
     const mine = !this.lockedForMe(path);
@@ -9593,7 +9375,7 @@ class SfPropertyView extends PropertyViewElement {
   openTabMenu(anchor, sectionKey) {
     const key = String(sectionKey);
     return this.openStandardMenu(anchor, {
-      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "tabMenuText", this).replace("{name}", String(this.sections.find(section => String(section.key) === key)?.label ?? key)),
+      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "tabMenuText", this).replace("{name}", String(this.sections.find(section => String(section.key) === key)?.label ?? key)),
       entries: this.tabMenuEntries(key),
       select: id => this.chooseTabEntry(key, id)
     });
@@ -9637,7 +9419,7 @@ class SfPropertyView extends PropertyViewElement {
     const key = String(fieldKey);
     const field = this.headField(key);
 
-    const word = name => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, name, this);
+    const word = name => (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, name, this);
 
     const entries = [];
     const head = this.viewHead;
@@ -9699,7 +9481,7 @@ class SfPropertyView extends PropertyViewElement {
     const entries = this.fieldMenuEntries(key);
     if (!entries.length) return null;
     return this.openStandardMenu(anchor, {
-      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "fieldMenuText", this).replace("{name}", String(this.headField(key)?.label ?? key)),
+      label: (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "fieldMenuText", this).replace("{name}", String(this.headField(key)?.label ?? key)),
       entries,
       select: id => this.chooseFieldEntry(key, id)
     });
@@ -9762,7 +9544,7 @@ class SfPropertyView extends PropertyViewElement {
       return answer;
     }
 
-    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_9__.pageText)(PROPERTY_VIEW_TEXT, "viewResetFailedText", this));
+    this._setState("error", answer.message || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, "viewResetFailedText", this));
 
     return answer;
   }
@@ -9770,6 +9552,21 @@ class SfPropertyView extends PropertyViewElement {
 }
 
 (0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__.answerActions)(SfPropertyView, _component_json__WEBPACK_IMPORTED_MODULE_4__);
+
+for (const [name, attribute] of OWN_WORDS) {
+  // A word with a rule of its own is written as a getter in the class.
+  if (Object.hasOwn(SfPropertyView.prototype, name)) continue;
+  Object.defineProperty(SfPropertyView.prototype, name, {
+    configurable: true,
+
+    get() {
+      return this.getAttribute(attribute) || (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_8__.pageText)(PROPERTY_VIEW_TEXT, name, this);
+    }
+
+  });
+} // After the words: they are settings too.
+
+
 (0,_view_common_manifest_actions_js__WEBPACK_IMPORTED_MODULE_2__.settingSetters)(SfPropertyView, _component_json__WEBPACK_IMPORTED_MODULE_4__);
 SfPropertyView.define("sf-view-properties");
 
@@ -10837,25 +10634,29 @@ function cellText(shape) {
 __webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   HISTORY_KINDS: () => (/* reexport safe */ _history_port_js__WEBPACK_IMPORTED_MODULE_1__.HISTORY_KINDS),
-/* harmony export */   historyFromRevisions: () => (/* reexport safe */ _history_port_js__WEBPACK_IMPORTED_MODULE_1__.historyFromRevisions),
+/* harmony export */   HISTORY_KINDS: () => (/* reexport safe */ _history_port_js__WEBPACK_IMPORTED_MODULE_2__.HISTORY_KINDS),
+/* harmony export */   historyFromRevisions: () => (/* reexport safe */ _history_port_js__WEBPACK_IMPORTED_MODULE_2__.historyFromRevisions),
 /* harmony export */   timelineItems: () => (/* binding */ timelineItems),
 /* harmony export */   valueText: () => (/* binding */ valueText)
 /* harmony export */ });
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _history_port_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("eebd0e5026e8");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0__]);
-var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
-_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _history_port_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("eebd0e5026e8");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__]);
+([_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__);
+
 
 
  // The record's change history drawn as sf-list-timeline items (C305 (2),
 // RC-3); the port and its adapter are in js/history-port.js.
 
 function valueText(field, value, host) {
-  if (value === null || value === undefined || value === '') return '';
-  const own = typeof value === 'object' ? String(value.label ?? value.name ?? value.text ?? '') : String(value);
+  if (value === null || value === undefined || value === '') return ''; // What is said where nothing is drawn: of a password nothing.
+
+  const said = field ? (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__.shownValue)(field, value) : value;
+  const own = typeof said === 'object' ? String(said.label ?? said.name ?? said.text ?? '') : String(said);
   if (!field) return own;
   let drawn = null;
 
@@ -10865,7 +10666,7 @@ function valueText(field, value, host) {
     drawn = null;
   }
 
-  const text = (0,_history_port_js__WEBPACK_IMPORTED_MODULE_1__.cellText)(drawn).replace(/\s+/gu, ' ').trim();
+  const text = (0,_history_port_js__WEBPACK_IMPORTED_MODULE_2__.cellText)(drawn).replace(/\s+/gu, ' ').trim();
   return text || own;
 }
 /**
@@ -10880,7 +10681,7 @@ function timelineItems(events, {
   host
 }) {
   return (Array.isArray(events) ? events : []).filter(event => event && event.id !== undefined).map(event => {
-    const kind = _history_port_js__WEBPACK_IMPORTED_MODULE_1__.HISTORY_KINDS.includes(event.kind) ? event.kind : 'update';
+    const kind = _history_port_js__WEBPACK_IMPORTED_MODULE_2__.HISTORY_KINDS.includes(event.kind) ? event.kind : 'update';
     const all = Array.isArray(event.changes) ? event.changes : []; // A sealed field (encrypted, closed by rights) is named, never drawn.
 
     const sealed = all.filter(change => change && change.sealed === true).map(change => String(change.label ?? fieldOf(String(change.field ?? ''))?.label ?? change.field ?? ''));
@@ -11305,18 +11106,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _set_fields_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("f59c8bcdc90a");
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("977a77987048");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("51d854b49aae");
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("43090d1c8307");
-/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("f44b979883f0");
-/* harmony import */ var _money_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("d69ebe7e288e");
-/* harmony import */ var _rows_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("ebc72103d8b6");
-/* harmony import */ var _requisites_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("06dfc7b3b9d9");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_error_js__WEBPACK_IMPORTED_MODULE_4__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _money_js__WEBPACK_IMPORTED_MODULE_7__, _rows_js__WEBPACK_IMPORTED_MODULE_8__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_error_js__WEBPACK_IMPORTED_MODULE_4__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_5__, _money_js__WEBPACK_IMPORTED_MODULE_7__, _rows_js__WEBPACK_IMPORTED_MODULE_8__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("51d854b49aae");
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("43090d1c8307");
+/* harmony import */ var _decimal_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("f44b979883f0");
+/* harmony import */ var _money_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("d69ebe7e288e");
+/* harmony import */ var _rows_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("ebc72103d8b6");
+/* harmony import */ var _requisites_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("06dfc7b3b9d9");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_6__, _money_js__WEBPACK_IMPORTED_MODULE_8__, _rows_js__WEBPACK_IMPORTED_MODULE_9__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__, _core_js_page_language__WEBPACK_IMPORTED_MODULE_6__, _money_js__WEBPACK_IMPORTED_MODULE_8__, _rows_js__WEBPACK_IMPORTED_MODULE_9__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _core_js_page_language__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__);
+
 
 
 
@@ -11430,7 +11234,7 @@ const TEXT = {
 const WORDS_OF = 'sf-view-properties';
 
 function word(node, key, vars = {}) {
-  let text = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageText)(TEXT, key, node, WORDS_OF);
+  let text = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageText)(TEXT, key, node, WORDS_OF);
 
   for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
 
@@ -11439,7 +11243,7 @@ function word(node, key, vars = {}) {
 
 
 function rowsWord(node, count) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   if (count === 1) return word(node, 'row1');
 
   if (locale.startsWith('ru')) {
@@ -11492,15 +11296,15 @@ const redraw = node => node?.requestComponentUpdate?.('changed');
 
 function shownText(node, path, value, locale) {
   const draft = draftsOf(node).get(path);
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(value);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(value);
   if (!read.ok) return String(value ?? '');
 
   if (typeof draft === 'string') {
-    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(draft);
+    const typed = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(draft);
     if (typed.ok && typed.value === read.value) return draft;
   }
 
-  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.editableDecimal)(read.value, locale);
+  return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.editableDecimal)(read.value, locale);
 } // The mistake of a typed decimal, or null: not a number, more digits after the
 // point than allowed, outside the bounds.
 
@@ -11510,30 +11314,30 @@ function decimalError(node, raw, {
   min = null,
   max = null
 } = {}) {
-  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(raw);
+  const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(raw);
   if (!read.ok) return word(node, 'notNumber');
   if (read.value === null) return null;
 
-  if (maxFraction !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.fractionDigits)(read.value) > maxFraction) {
+  if (maxFraction !== null && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.fractionDigits)(read.value) > maxFraction) {
     return maxFraction === 0 ? word(node, 'fractionNone') : word(node, 'fractionMax', {
       n: maxFraction
     });
   }
 
-  const value = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(read.value);
-  const low = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(min);
-  const high = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.toDecimal)(max);
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const value = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.toDecimal)(read.value);
+  const low = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.toDecimal)(min);
+  const high = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.toDecimal)(max);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
 
-  if (low && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.compare)(value, low) < 0 || high && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.compare)(value, high) > 0) {
+  if (low && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.compare)(value, low) < 0 || high && (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.compare)(value, high) > 0) {
     if (low && high) return word(node, 'range', {
-      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(min, locale),
-      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(max, locale)
+      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(min, locale),
+      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(max, locale)
     });
     return low ? word(node, 'atLeast', {
-      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(min, locale)
+      min: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(min, locale)
     }) : word(node, 'atMost', {
-      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(max, locale)
+      max: (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(max, locale)
     });
   }
 
@@ -11557,7 +11361,7 @@ function decimalInput(node, {
   check,
   write
 }) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   const drafts = draftsOf(node);
   const left = leftOf(node);
   const text = shownText(node, path, value, locale);
@@ -11567,7 +11371,7 @@ function decimalInput(node, {
   const typed = event => {
     const raw = event.target?.value ?? '';
     drafts.set(path, raw);
-    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(raw);
+    const read = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(raw);
     write(read.ok ? read.value : raw, check(raw));
   };
 
@@ -11632,7 +11436,7 @@ function renderPercentEdit(field, value, host, ctx) {
 
 
 function percentTemplate(field) {
-  const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.(field)?.template;
+  const resolved = globalThis.SF?.fieldRenderers?.fieldTemplate?.((0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__.presentField)(field))?.template;
   return String(resolved ?? field?.template ?? '');
 }
 
@@ -11646,23 +11450,23 @@ function renderPercentView(field, value, ctx) {
     if (drawn !== null && drawn !== undefined && drawn !== lit__WEBPACK_IMPORTED_MODULE_0__.nothing) return drawn;
   }
 
-  const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node));
+  const text = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)(value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- money ---------------------------------------------------------------------
 
 
 function renderMoneyEdit(field, value, host, ctx) {
   const node = ctx.node;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   const path = ctx.path ?? String(field.key ?? '');
   const fixed = typeof field.currency === 'string' && field.currency ? field.currency : null;
-  const parts = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(value, fixed); // A currency chosen before an amount is typed waits here: a value is an
+  const parts = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.moneyParts)(value, fixed); // A currency chosen before an amount is typed waits here: a value is an
   // amount and its currency, never a currency alone.
 
   const currencyPath = `${path}#currency`;
   const drafts = draftsOf(node);
   const currency = parts.currency || drafts.get(currencyPath) || null;
-  const minor = currency ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(currency, locale).minor : null;
+  const minor = currency ? (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(currency, locale).minor : null;
 
   const check = text => {
     const error = decimalError(node, text, {
@@ -11671,7 +11475,7 @@ function renderMoneyEdit(field, value, host, ctx) {
       max: field.max ?? null
     });
     if (error) return error;
-    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(text).value !== null && !currency ? word(node, 'chooseCurrency') : null;
+    return (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(text).value !== null && !currency ? word(node, 'chooseCurrency') : null;
   };
 
   const write = (amount, error, code = currency) => {
@@ -11688,7 +11492,7 @@ function renderMoneyEdit(field, value, host, ctx) {
     size: ctx.size,
     label: field.label || field.key,
     required: field.required,
-    textEnd: fixed ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(fixed, locale).sign : '',
+    textEnd: fixed ? (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(fixed, locale).sign : '',
     placeholder: field.placeholder,
     check,
     write
@@ -11711,7 +11515,7 @@ function renderMoneyEdit(field, value, host, ctx) {
     type: 'text',
     size: '1',
     value: code,
-    text: `${code} ${(0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).sign === code ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).sign}`.trim(),
+    label: `${code} ${(0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(code, locale).sign === code ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(code, locale).sign}`.trim(),
     selected: code === currency
   }))}
                     @change=${event => {
@@ -11720,13 +11524,13 @@ function renderMoneyEdit(field, value, host, ctx) {
     const typed = parts.amount;
 
     if (typed !== null && typed !== '') {
-      const nextMinor = code ? (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyOf)(code, locale).minor : null;
+      const nextMinor = code ? (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyOf)(code, locale).minor : null;
       const error = decimalError(node, typed, {
         maxFraction: nextMinor,
         min: field.min ?? null,
         max: field.max ?? null
       }) || (code ? null : word(node, 'chooseCurrency'));
-      write((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(typed).ok ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.readDecimal)(typed).value : typed, error, code);
+      write((0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(typed).ok ? (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.readDecimal)(typed).value : typed, error, code);
     } else {
       redraw(node);
     }
@@ -11741,12 +11545,12 @@ function moneyText(field, value, locale) {
   const {
     amount,
     currency
-  } = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(value, fixed);
-  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(field));
+  } = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.moneyParts)(value, fixed);
+  return amount === null ? '' : (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyDisplayOf)(field));
 }
 
 function renderMoneyView(field, value, ctx) {
-  const text = moneyText(field, value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node));
+  const text = moneyText(field, value, (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(ctx.node));
   return text ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view sf-view-fields-amount">${text}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
 } // --- number inside a row -----------------------------------------------------------
 // A number cell of a row is a decimal string as a money amount is: the
@@ -11775,7 +11579,7 @@ function renderDecimalEdit(field, value, host, ctx) {
 }
 
 function decimalText(field, value, locale) {
-  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.formatDecimal)(value, locale);
+  const text = (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.formatDecimal)(value, locale);
   return text && field.unit ? `${text} ${field.unit}` : text;
 } // --- items: rows over columns ------------------------------------------------------
 
@@ -11789,12 +11593,12 @@ function cellText(column, cell, columns, locale, viewHost) {
         const {
           amount,
           currency
-        } = (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnCurrency)(column, columns));
-        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(column));
+        } = (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.moneyParts)(cell, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnCurrency)(column, columns));
+        return amount === null ? null : (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.formatMoney)(amount, currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyDisplayOf)(column));
       }
 
     case 'percent':
-      return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(cell, locale);
+      return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)(cell, locale);
 
     case 'number':
       return decimalText(column, cell, locale);
@@ -11813,12 +11617,12 @@ function cellText(column, cell, columns, locale, viewHost) {
 
 function totalText(column, total, columns, locale) {
   if (column.propertyType === 'money') {
-    const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnCurrency)(column, columns);
-    return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.currencyDisplayOf)(column));
+    const currency = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnCurrency)(column, columns);
+    return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.formatMoney)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.decimalString)(total), currency, locale, (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.currencyDisplayOf)(column));
   }
 
-  if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), locale);
-  return decimalText(column, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_6__.decimalString)(total), locale);
+  if (column.propertyType === 'percent') return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)((0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.decimalString)(total), locale);
+  return decimalText(column, (0,_decimal_js__WEBPACK_IMPORTED_MODULE_7__.decimalString)(total), locale);
 } // A column's share of the row: text widest, a yes-or-no narrowest.
 
 
@@ -11853,8 +11657,8 @@ function track(column) {
 }
 
 function itemsSummary(field, rows, columns, ctx) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(ctx.node);
-  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowTotals)(rows, columns);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(ctx.node);
+  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowTotals)(rows, columns);
   const first = columns.find(column => Object.hasOwn(totals, column.key) && column.propertyType === 'money') ?? columns.find(column => Object.hasOwn(totals, column.key));
   const count = rowsWord(ctx.node, rows.length);
   return first ? `${count}, ${word(ctx.node, 'total').toLowerCase()} ${totalText(first, totals[first.key], columns, locale)}` : count;
@@ -11867,7 +11671,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   host
 }) {
   const node = ctx.node;
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
   const key = String(field.key ?? '');
   const minRows = Number.isInteger(field.minRows) ? field.minRows : 0;
   const maxRows = Number.isInteger(field.maxRows) ? field.maxRows : 1000; // Fewer rows than the field asks for are drawn as empty rows to fill in,
@@ -11876,7 +11680,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   const drawn = editing ? [...rows, ...Array.from({
     length: Math.max(0, minRows - rows.length)
   }, () => ({}))] : rows;
-  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowTotals)(rows, columns);
+  const totals = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowTotals)(rows, columns);
   const hasTotals = Object.keys(totals).length > 0;
   const template = `${columns.map(track).join(' ')}${editing ? ' auto' : ''}`; // Every cell's mistake, by row and column, reported as one for the field:
   // the field holds the save while any cell does.
@@ -11891,7 +11695,7 @@ function renderItemsTable(field, rows, columns, ctx, {
   };
 
   const writeRows = next => {
-    const computed = next.map(row => (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.computeRow)(row, columns, locale));
+    const computed = next.map(row => (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.computeRow)(row, columns, locale));
     host.setFieldValue(field, computed.length ? computed : null);
   };
 
@@ -11958,7 +11762,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     const value = row[column.key];
 
     if (!editing || column.compute || field.readonly === true || column.readonly === true) {
-      const text = cellText(column, column.compute && editing ? (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.computeRow)(row, columns, locale)[column.key] : value, columns, locale, ctx.viewHost);
+      const text = cellText(column, column.compute && editing ? (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.computeRow)(row, columns, locale)[column.key] : value, columns, locale, ctx.viewHost);
       return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text ${column.compute ? 'color-on-surface-variant' : ''}" data-computed=${column.compute ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>${text ?? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-on-surface-variant">—</span>`}</span>`;
     }
 
@@ -11995,7 +11799,7 @@ function renderItemsTable(field, rows, columns, ctx, {
           const control = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__.renderEditField)(cellField, value, cellHost, {
             size: ctx.size
           });
-          return control ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${control}${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_4__.fieldError)(errors.get(path), {
+          return control ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${control}${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(errors.get(path), {
             size: ctx.size,
             own: true
           })}` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text">${cellText(column, value, columns, locale, ctx.viewHost) ?? '—'}</span>`;
@@ -12023,7 +11827,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     [next[index + 1], next[index]] = [next[index], next[index + 1]];
     reshape(next, swap(index, index + 1));
   }}></sf-button-icon>
-            <sf-button-icon size="1/2" appearance="ghost" scheme="secondary" icon="delete"
+            <sf-button-icon size="1/2" appearance="ghost" scheme="on-surface-variant" icon="delete"
                     data-action="row-remove" ?disabled=${drawn.length <= minRows || index >= rows.length}
                     title=${word(node, 'removeRow')} aria-label=${word(node, 'removeRow')}
                     @click=${() => reshape(rows.filter((_row, at) => at !== index), at => at === index ? null : at > index ? at - 1 : at)}></sf-button-icon>
@@ -12035,7 +11839,7 @@ function renderItemsTable(field, rows, columns, ctx, {
         <span class="sf-view-items ${editing ? 'sf-view-items--edit' : ''}" data-items=${key} role="table"
               aria-label=${field.label || key} style=${`--sf-view-items-columns: ${template}`}>
             <span class="sf-view-items-head" role="row">
-                ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="columnheader">${column.label || column.key}${editing && column.required && !column.compute ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>`)}
+                ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading ${_rows_js__WEBPACK_IMPORTED_MODULE_9__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="columnheader">${column.label || column.key}${editing && column.required && !column.compute ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>`)}
                 ${editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-heading" role="columnheader"></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </span>
             ${drawn.map((row, index) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -12043,7 +11847,7 @@ function renderItemsTable(field, rows, columns, ctx, {
     n: index + 1
   })}>
                     ${columns.map(column => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                        <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
+                        <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_9__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''}" role="cell" data-column=${column.key}>
                             <span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${column.label || column.key}</span>
                             ${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_2__.keyed)(editing ? numbers[index] : 0, cell(row, index, column))}
                         </span>`)}
@@ -12052,7 +11856,7 @@ function renderItemsTable(field, rows, columns, ctx, {
             ${hasTotals && rows.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <span class="sf-view-items-row sf-view-items-totals" role="row" data-totals="true">
                         ${columns.map((column, at) => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                            <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_8__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''} ${Object.hasOwn(totals, column.key) ? '' : 'sf-view-items-cell--blank'}" role="cell" data-column=${column.key}>
+                            <span class="sf-view-items-cell ${_rows_js__WEBPACK_IMPORTED_MODULE_9__.NUMERIC.has(column.propertyType) ? 'sf-view-items-numeric' : ''} ${Object.hasOwn(totals, column.key) ? '' : 'sf-view-items-cell--blank'}" role="cell" data-column=${column.key}>
                                 ${Object.hasOwn(totals, column.key) ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-cell-label color-on-surface-variant" aria-hidden="true">${word(node, 'total')}: ${column.label || column.key}</span><span class="sf-view-items-text sf-view-items-total">${totalText(column, totals[column.key], columns, locale)}</span>` : at === 0 ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-items-text sf-view-items-total-word">${word(node, 'total')}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                             </span>`)}
                         ${editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span role="cell"></span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -12079,17 +11883,17 @@ function cellErrorsOf(node, key) {
 }
 
 function renderItemsEdit(field, value, host, ctx) {
-  return renderItemsTable(field, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value), (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx, {
+  return renderItemsTable(field, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowsOf)(value), (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), ctx, {
     editing: true,
     host
   });
 }
 
 function renderItemsView(field, value, ctx) {
-  const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value);
+  const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowsOf)(value);
   if (!rows.length) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
-  if (ctx.summary) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx)}</span>`;
-  return renderItemsTable(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), ctx, {
+  if (ctx.summary) return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-field-view">${itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), ctx)}</span>`;
+  return renderItemsTable(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), ctx, {
     editing: false,
     host: null
   });
@@ -12109,8 +11913,8 @@ const REQUISITE_LENGTH = {
 };
 
 function requisiteParts(field) {
-  const named = Array.isArray(field.parts) ? field.parts.map(String) : _requisites_js__WEBPACK_IMPORTED_MODULE_9__.REQUISITE_PARTS;
-  return _requisites_js__WEBPACK_IMPORTED_MODULE_9__.REQUISITE_PARTS.filter(part => named.includes(part));
+  const named = Array.isArray(field.parts) ? field.parts.map(String) : _requisites_js__WEBPACK_IMPORTED_MODULE_10__.REQUISITE_PARTS;
+  return _requisites_js__WEBPACK_IMPORTED_MODULE_10__.REQUISITE_PARTS.filter(part => named.includes(part));
 }
 
 function compoundParts(field) {
@@ -12141,7 +11945,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
   const key = String(field.key ?? '');
   const parts = requisiteParts(field);
   const held = objectOf(value);
-  const errors = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_9__.requisiteErrors)(held, parts);
+  const errors = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_10__.requisiteErrors)(held, parts);
   const leftParts = leftOf(node);
 
   const write = (part, text) => {
@@ -12149,7 +11953,7 @@ function renderRequisitesEdit(field, value, host, ctx) {
     const next = compoundValue(parts, { ...held,
       [part]: cleaned
     });
-    const mistakes = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_9__.requisiteErrors)(next ?? {}, parts); // Nothing typed in a field that is not required is no mistake.
+    const mistakes = (0,_requisites_js__WEBPACK_IMPORTED_MODULE_10__.requisiteErrors)(next ?? {}, parts); // Nothing typed in a field that is not required is no mistake.
 
     const blank = next === null && field.required !== true;
     host.setFieldValue(field, next);
@@ -12236,7 +12040,7 @@ function renderCompoundEdit(field, value, host, ctx) {
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <span class="sf-view-fields-part flex flex-col gap-1/4 min-w-0 ${part.width === 'full' ? 'sf-view-fields-part--wide' : ''}" data-part=${part.key}>
                         <span class="sf-view-fields-part-label color-on-surface-variant">${partField.label}${part.required ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="color-error" aria-hidden="true"> *</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</span>
-                        ${control ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${drawn ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,_field_error_js__WEBPACK_IMPORTED_MODULE_4__.fieldError)(errors.get(path), {
+                        ${control ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${drawn ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(errors.get(path), {
       size: ctx.size,
       own: true
     })}
@@ -12316,19 +12120,19 @@ function renderSetField(field, value, editing, host, ctx) {
 /** A field's value as one line of text: «1 500,50 ₽», «2 строки, итого 2 499,99 ₽». */
 
 function setFieldText(field, value, node) {
-  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_5__.pageLocale)(node);
+  const locale = (0,_core_js_page_language__WEBPACK_IMPORTED_MODULE_6__.pageLocale)(node);
 
   switch (String(field?.propertyType || field?.type || '')) {
     case 'money':
       return moneyText(field, value, locale);
 
     case 'percent':
-      return (0,_money_js__WEBPACK_IMPORTED_MODULE_7__.percentText)(value, locale);
+      return (0,_money_js__WEBPACK_IMPORTED_MODULE_8__.percentText)(value, locale);
 
     case 'items':
       {
-        const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.rowsOf)(value);
-        return rows.length ? itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_8__.columnsOf)(field), {
+        const rows = (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.rowsOf)(value);
+        return rows.length ? itemsSummary(field, rows, (0,_rows_js__WEBPACK_IMPORTED_MODULE_9__.columnsOf)(field), {
           node
         }) : '';
       }
@@ -12357,13 +12161,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("977a77987048");
 /* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("9e9dad7bcc09");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _field_value_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("62c5c417c97d");
-/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("51d854b49aae");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_value_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _field_value_js__WEBPACK_IMPORTED_MODULE_4__, _field_error_js__WEBPACK_IMPORTED_MODULE_5__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _field_value_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("62c5c417c97d");
+/* harmony import */ var _field_error_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("51d854b49aae");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__, _field_value_js__WEBPACK_IMPORTED_MODULE_5__, _field_error_js__WEBPACK_IMPORTED_MODULE_6__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__, _field_value_js__WEBPACK_IMPORTED_MODULE_5__, _field_error_js__WEBPACK_IMPORTED_MODULE_6__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__);
+
 
 
 
@@ -12587,7 +12394,7 @@ function renderFieldSettings(context, field, key) {
   })}
                     ></sf-input>
                 </label>
-                <label class="sf-property-view-settings-row flex items-cross-center justify-between gap-1">
+                <label class="sf-property-view-settings-row flex items-cross-center content-main-between gap-1">
                     <span class="sf-property-view-settings-label color-on-surface-variant">${context.widthText}</span>
                     <sf-switch
                             size="1/2"
@@ -12798,7 +12605,7 @@ function renderReadRow(context, field, sectionKey, groupKey) {
       focus: key
     });
   }}
-                            >${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, false)}<i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i></button>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-value min-w-0">${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, false)}</span>`}
+                            >${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, field, false)}<i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i></button>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-value min-w-0">${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, field, false)}</span>`}
                 </span>
                 ${error && !current ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </dd>
@@ -12821,10 +12628,10 @@ function renderEditRow(context, field) {
             <div class="sf-list-description-label sf-property-view-field-label" id=${`sf-property-view-label-${context.recordId || 'record'}-${key}`}>${String(field.label ?? key)}${field.required ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-required" aria-hidden="true">*</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}${field.hint ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-help-mark class="sf-list-description-help sf-property-view-hint" size=${context.size === '1/2' ? '1/3' : '1/2'}
                                          label=${String(field.hint)} text=${String(field.hint)}></sf-help-mark>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</div>
             <div class="sf-list-description-value">
-                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), true, {
+                <div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, forEntries(context, field), true, {
     disabled
   }))}</div>
-                ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(error, {
+                ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_6__.fieldError)(error, {
     missing: error === context.requiredErrorText,
     size: context.size,
     own: Boolean(context.controlErrors?.has(key))
@@ -12862,7 +12669,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                 data-quick=${key}
                 aria-haspopup="dialog"
                 aria-label=${`${label}: ${context.editText}`}
-        >${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, field, false)}<i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i></button>
+        >${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, field, false)}<i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i></button>
         <div slot="content" class="sf-property-view-quick-editor" data-quick-editor=${key}
              @keydown=${event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target?.localName !== 'textarea' && !event.defaultPrevented && !event.target?.closest?.('[role="listbox"], [role="menu"], .sf-datepicker')) {
@@ -12871,8 +12678,8 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
     }
   }}>
             <span class="sf-property-view-quick-label">${label}</span>
-            ${open ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), true)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(open ? context.errors.get(key) : null, {
+            ${open ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, forEntries(context, field), true)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_6__.fieldError)(open ? context.errors.get(key) : null, {
     missing: error === context.requiredErrorText,
     size: context.size,
     own: Boolean(context.controlErrors?.has(key))
@@ -12944,9 +12751,9 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                 ${field.inherited && !editing ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-inherited color-on-surface-variant">${context.inheritedText}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </div>
             ${editing || context.configuring || field.readonly === true || !context.mayEdit || context.openAll ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-property-view-field-value min-w-0 flex items-cross-center gap-2 flex-wrap">${editing // Other entries, another control: one kept would show what was half typed before.
-  ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), true, {
+  ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(context.entriesKey, (0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, forEntries(context, field), true, {
     disabled
-  })) : (0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), false, {
+  })) : (0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, forEntries(context, field), false, {
     disabled
   })}</div>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                         <button
@@ -12968,11 +12775,11 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
     context.component.editGroup(sectionKey, groupKey);
   }}
                         >
-                            ${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_4__.renderFieldValue)(context, forEntries(context, field), editing)}
-                            <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
+                            ${(0,_field_value_js__WEBPACK_IMPORTED_MODULE_5__.renderFieldValue)(context, forEntries(context, field), editing)}
+                            <i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
-            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_5__.fieldError)(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {
+            ${(0,_field_error_js__WEBPACK_IMPORTED_MODULE_6__.fieldError)(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {
     missing: error === context.requiredErrorText,
     size: context.size,
     own: Boolean(context.controlErrors?.has(key))
@@ -13040,7 +12847,7 @@ function renderAddField(context, groupKey) {
   const options = context.fieldChoices(groupKey).map(option => ({
     type: 'checkbox',
     size: '1/2',
-    text: option.label,
+    label: option.label,
     value: option.key,
     group: option.group,
     selected: option.selected,
@@ -13086,10 +12893,11 @@ function renderAddField(context, groupKey) {
     `;
 } // A field is drawn by its key, and one not shown keeps its place: a control kept for the place
 // held a half-typed date under the name of another, and one shown above took the focus.
+// The groups of a section and the sections of the feed are drawn the same way.
 
 
 function byKey(all, shown, draw) {
-  return (all ?? []).map(field => shown.includes(field) ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(String(field.key ?? ''), draw(field)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing);
+  return (all ?? []).map(entry => shown.includes(entry) ? (0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.keyed)(String(entry.key ?? ''), draw(entry)) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing);
 }
 
 function renderGroup(context, section, group) {
@@ -13178,7 +12986,7 @@ function renderGroup(context, section, group) {
                          label=${String(group.label ?? groupKey)}
                          labels=${context.sectionsLayout === 'phone' ? 'top' : 'start'}
                          footer=${context.panel || context.sectionsLayout === 'phone' ? 'sticky' : 'static'}
-                         .fields=${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.guard)([form], () => form.fields)}
+                         .fields=${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.guard)([form], () => form.fields.map(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__.presentEditor))}
                          .value=${(0,_view_common_lit_directives_js__WEBPACK_IMPORTED_MODULE_1__.guard)([form], () => form.value)}
                          ?busy=${context.saving}
                          @sf-form-submit=${event => context.component.submitForm(event)}
@@ -13231,7 +13039,7 @@ function renderGroup(context, section, group) {
                  data-sf-sortable-item=${configuring ? groupKey : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                  data-hidden=${configuring && group.hidden ? 'true' : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                  data-columns=${group.columns === 2 ? '2' : '1'}>
-            ${titled || configuring || cardEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<header class="sf-property-view-group-header flex items-cross-center justify-between gap-2">
+            ${titled || configuring || cardEdit ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<header class="sf-property-view-group-header flex items-cross-center content-main-between gap-2">
                 ${configuring ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<i class="sf-icon sf-property-view-grip items-cross-center" data-sf-sortable-handle
                                   aria-hidden="true">drag_indicator</i>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                 ${renderEntryName(context, 'group', groupKey, String(group.label ?? groupKey), 'sf-property-view-group-title')}
@@ -13918,7 +13726,7 @@ function renderUnplaced(context) {
                                     text=${String(fields.length)}
                             ></sf-badge>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                     </span>
-                    <sf-icon icon="chevron_right" size="1/2"></sf-icon>
+                    <sf-icon icon="chevron_right" size="1/3" data-sf-icon-scale="ladder"></sf-icon>
                 </button>
             </h3>
             <div class="sf-accordion-content" role="region">
@@ -14141,9 +13949,10 @@ function renderHeadLine(context, end = lit__WEBPACK_IMPORTED_MODULE_0__.nothing,
 } = {}) {
   const line = context.headLine;
   if (!headLineDrawn(context)) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
+  const colour = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_4__.badgeColour)(line.status?.scheme, line.status?.own);
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-property-view-head-line flex items-cross-center gap-1/3 min-w-0" data-head-line>
-            ${line.status ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-badge size=${badge} appearance="tonal" scheme=${line.status.scheme}
+            ${line.status ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-badge size=${badge} appearance="tonal" status=${colour.status ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing} scheme=${colour.scheme ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                     text=${line.status.text} data-head-status=${line.status.key}></sf-badge>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             ${line.subtitle.length ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-property-view-head-subtitle color-on-surface-variant min-w-0 overflow-hidden"
                     data-head-subtitle>${line.subtitle.map(item => item.text).join(' · ')}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -14201,7 +14010,7 @@ function renderSectionBar(context, section, count) {
             <sf-button-icon
                     size="1/2"
                     appearance="ghost"
-                    scheme="secondary"
+                    scheme="on-surface-variant"
                     icon="delete"
                     data-action="remove-section"
                     ?disabled=${count < 2}
@@ -14222,7 +14031,7 @@ function renderSectionIcon(context, section) {
   const options = context.sectionIconChoices.map(icon => ({
     kind: 'icon',
     icon,
-    text: icon,
+    label: icon,
     value: icon,
     ariaLabel: icon,
     selected: icon === current
@@ -14373,14 +14182,14 @@ function renderFeedBar(context, sections) {
 function renderFeed(context, sections) {
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-property-view-feed">
-            ${sections.map(section => {
+            ${byKey(context.sections, sections, section => {
     const key = String(section.key ?? '');
     const id = `sf-property-view-section-${context.recordId || 'record'}-${key}`;
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                     <section class="sf-property-view-feed-section" data-section=${key} aria-labelledby=${id}>
                         <h2 class="sf-property-view-feed-heading" id=${id} data-feed-section=${key}>${sectionName(context, section)}</h2>
                         <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
-                            <div class="sf-list-description-list">${context.visible(section.groups).map(group => renderGroup(context, section, group))}</div>
+                            <div class="sf-list-description-list">${byKey(section.groups, context.visible(section.groups), group => renderGroup(context, section, group))}</div>
                         </div>
                     </section>`;
   })}
@@ -14562,7 +14371,7 @@ function renderBody(context, railOutside = false, withActions = true) {
             ${context.message}
         </div>
         ${!context.panel && inPlaceActions(context) && !headLineDrawn(context) ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
-                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center justify-end gap-1/3">
+                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center content-main-end gap-1/3">
                         ${context.hasHostSlot('actions') ? context.hostSlot('actions') : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
                         ${renderMenuControl(context)}
                     </div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -14607,7 +14416,7 @@ function renderBody(context, railOutside = false, withActions = true) {
                             ${renderErrorSummary(context)}
                             ${context.sectionsFeed ? renderFeed(context, sections) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
                             <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
-                                <div class="sf-list-description-list">${context.visible(current?.groups).map(group => renderGroup(context, current, group))}</div>
+                                <div class="sf-list-description-list">${byKey(current?.groups, context.visible(current?.groups), group => renderGroup(context, current, group))}</div>
                             </div>`}
                         </div>`}
             ${!context.panel && context.historySide ? renderHistorySide(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
@@ -14828,32 +14637,10 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
-/***/ "4bd9c3b168e0"
-(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__),
-/* harmony export */   files: () => (/* binding */ files)
-/* harmony export */ });
-/* harmony import */ var _en_json__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("4bc232cd5c70");
-// Written by scripts/build-language-packs.mjs from src/core/lang/built-in.json
-// (owner decision C282); do not edit. The words this bundle carries: the
-// built-in languages' (en); every other language comes from
-// a language file (core/lang/<code>.js or its parts).
-
-
-const files = { en: { runtime: _en_json__WEBPACK_IMPORTED_MODULE_0__.runtime } };
-
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({ en: _en_json__WEBPACK_IMPORTED_MODULE_0__.runtime });
-
-
-/***/ },
-
-/***/ "4bc232cd5c70"
+/***/ "d4a90f53d6e7"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"runtime":{"folder":"folder, directory","folder_open":"open, folder","topic":"topic, section","home":"home, main","dashboard":"dashboard, overview","apartment":"building, organisation","store":"store, shop","storefront":"storefront, shop","business_center":"business, briefcase","work":"work, briefcase","badge":"badge, pass, id","person":"person, user","group":"group, people","groups":"groups, community","account_circle":"account, profile","manage_accounts":"manage, accounts, users","supervisor_account":"supervisor, team","contacts":"contacts","school":"school, learning","menu_book":"book, manual","assignment":"assignment","task":"task","description":"document, description","article":"article","note_alt":"note","edit_note":"edit, note","draft":"draft","receipt":"receipt","receipt_long":"bill, receipt","request_quote":"quote, estimate","inventory_2":"archive, inventory","category":"category","label":"label, tag","sell":"price, sell","local_offer":"offer, discount","shopping_cart":"shopping, cart","shopping_bag":"shopping, bag","payments":"payments, money","savings":"savings","credit_card":"credit, card","account_balance":"bank, account","calculate":"calculator","percent":"percent","trending_up":"trend, growth","analytics":"analytics","insights":"insights","monitoring":"monitoring","bar_chart":"bar, chart","pie_chart":"pie, chart","table_chart":"table","schedule":"time, clock, schedule","event":"event","today":"today","calendar_month":"calendar","date_range":"date, range","history":"history","alarm":"alarm","timer":"timer","update":"update","hourglass_top":"hourglass, waiting","mail":"mail, email, letter","outgoing_mail":"outgoing, mail","chat":"chat, message","forum":"forum, discussion","sms":"sms, text","call":"call, phone","phone_in_talk":"phone, call, talk","contact_support":"support, help","campaign":"campaign, announcement","notifications":"notifications","language":"language, world","public":"public, web, world","place":"place","map":"map","location_on":"location, address","travel_explore":"travel, explore","flight":"flight, plane","local_shipping":"shipping, delivery","route":"route","directions":"directions","settings":"settings","tune":"tune, filter","build":"build, tools","construction":"construction","handyman":"handyman, repair","code":"code","terminal":"terminal, console","data_object":"data, object","api":"api","bug_report":"bug","database":"database","storage":"storage","cloud":"cloud","backup":"backup","sync":"sync","folder_zip":"zip, archive","upload_file":"upload, file","download":"download","attach_file":"attach, file","link":"link","lock":"lock","lock_open":"unlock, open","shield":"shield, protection","verified_user":"verified, user","key":"key","admin_panel_settings":"admin","policy":"policy","gavel":"law, gavel","fingerprint":"fingerprint","visibility":"visibility, view","palette":"palette, colour, color","format_paint":"format, paint","image":"image, picture","photo_library":"photos, gallery","collections":"collections","movie":"movie, video","play_circle":"play","mic":"microphone","headphones":"headphones, audio","brush":"brush"}}');
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/present-names", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/present-names", 1).then(resolve, reject), { once: true })));
 
 /***/ },
 
@@ -14867,7 +14654,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"$comment":"Dated aliases of sf-view-
 /***/ "3ea81f4c3c20"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.47.32","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string","cause":{"type":"string","optional":true}},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-properties","tag":"sf-view-properties","version":"1.47.45","kind":"leaf","implements":["record-view@1"],"settings":{"add-field-text":{"type":"string","default-from":"runtime.add-field-text"},"add-group-text":{"type":"string","default-from":"runtime.add-group-text"},"add-section-text":{"type":"string","default-from":"runtime.add-section-text"},"back-label":{"type":"string","default-from":"runtime.back-label"},"cancel-configuring-text":{"type":"string","default-from":"runtime.cancel-configuring-text"},"cancel-name-text":{"type":"string","default-from":"runtime.cancel-name-text"},"cancel-text":{"type":"string","default-from":"runtime.cancel-text"},"changed-text":{"type":"string","default-from":"runtime.changed-text"},"close-label":{"type":"string","default-from":"runtime.close-label"},"collection":{"type":"string","default":""},"collection-icon":{"type":"icon","default":""},"collection-label":{"type":"string","default":""},"configure-hint-narrow-text":{"type":"string","default-from":"runtime.configure-hint-narrow-text"},"configure-hint-text":{"type":"string","default-from":"runtime.configure-hint-text"},"configure-text":{"type":"string","default-from":"runtime.configure-text"},"conflict-text":{"type":"string","default-from":"runtime.conflict-text"},"copy-link-label":{"type":"string","default-from":"runtime.copy-link-label"},"delete-text":{"type":"string","default-from":"runtime.delete-text"},"done-configuring-text":{"type":"string","default-from":"runtime.done-configuring-text"},"edit-text":{"type":"string","default-from":"runtime.edit-text"},"empty-record-text":{"type":"string","default-from":"runtime.empty-record-text"},"empty-text":{"type":"string","default-from":"runtime.empty-text"},"errors-text":{"type":"string","default-from":"runtime.errors-text"},"favourite":{"type":"boolean","default":false},"favourite-label":{"type":"string","default-from":"runtime.favourite-label"},"field-label-text":{"type":"string","default-from":"runtime.field-label-text"},"field-settings-text":{"type":"string","default-from":"runtime.field-settings-text"},"hidden-text":{"type":"string","default-from":"runtime.hidden-text"},"hide-rare-text":{"type":"string","default-from":"runtime.hide-rare-text"},"hint-text":{"type":"string","default-from":"runtime.hint-text"},"in-this-group-text":{"type":"string","default-from":"runtime.in-this-group-text"},"inherited-text":{"type":"string","default-from":"runtime.inherited-text"},"link-copied-label":{"type":"string","default-from":"runtime.link-copied-label"},"menu-label":{"type":"string","default-from":"runtime.menu-label"},"move-down-text":{"type":"string","default-from":"runtime.move-down-text"},"move-up-text":{"type":"string","default-from":"runtime.move-up-text"},"new-group-title":{"type":"string","default-from":"runtime.new-group-title"},"new-section-title":{"type":"string","default-from":"runtime.new-section-title"},"no-match-text":{"type":"string","default-from":"runtime.no-match-text"},"open-full-label":{"type":"string","default-from":"runtime.open-full-label"},"panel":{"type":"boolean","default":false},"panel-label":{"type":"string","default":""},"panel-size":{"type":"enum","values":["1/2","1","2","full"],"default":"2"},"size":{"type":"enum","values":["1","1/2"],"default":"1"},"mode":{"type":"enum","values":["view","auto","edit","create"],"default":"auto"},"panel-width":{"type":"string","default":""},"personal-layer-text":{"type":"string","default-from":"runtime.personal-layer-text"},"rare-text":{"type":"string","default-from":"runtime.rare-text"},"record-id":{"type":"id","default":""},"section":{"type":"string","default":""},"remove-field-text":{"type":"string","default-from":"runtime.remove-field-text"},"remove-group-text":{"type":"string","default-from":"runtime.remove-group-text"},"remove-section-text":{"type":"string","default-from":"runtime.remove-section-text"},"rename-text":{"type":"string","default-from":"runtime.rename-text"},"reset-view-ask-text":{"type":"string","default-from":"runtime.reset-view-ask-text"},"reset-view-text":{"type":"string","default-from":"runtime.reset-view-text"},"save-name-text":{"type":"string","default-from":"runtime.save-name-text"},"save-text":{"type":"string","default-from":"runtime.save-text"},"section-icon-text":{"type":"string","default-from":"runtime.section-icon-text"},"section-icons":{"type":"string","default":""},"sections-as":{"type":"enum","values":["list","tabs"],"default":"list"},"sections-label":{"type":"string","default-from":"runtime.sections-label"},"shared-layer-text":{"type":"string","default-from":"runtime.shared-layer-text"},"show-rare":{"type":"boolean","default":false},"show-rare-text":{"type":"string","default-from":"runtime.show-rare-text"},"shown-text":{"type":"string","default-from":"runtime.shown-text"},"unplaced-hint-text":{"type":"string","default-from":"runtime.unplaced-hint-text"},"unplaced-title":{"type":"string","default-from":"runtime.unplaced-title"},"variant-text":{"type":"string","default-from":"runtime.variant-text"},"view-conflict-text":{"type":"string","default-from":"runtime.view-conflict-text"},"view-denied-text":{"type":"string","default-from":"runtime.view-denied-text"},"width-text":{"type":"string","default-from":"runtime.width-text"},"view-profile-label":{"type":"string","default-from":"runtime.view-profile-label"},"add-view-text":{"type":"string","default-from":"runtime.add-view-text"},"new-view-text":{"type":"string","default-from":"runtime.new-view-text"},"delete-view-text":{"type":"string","default-from":"runtime.delete-view-text"},"last-shared-view-text":{"type":"string","default-from":"runtime.last-shared-view-text"},"full":{"type":"boolean","default":false},"open":{"type":"boolean","default":true},"edit":{"type":"enum","values":["group","group+quick","none"],"default":"group+quick"},"history":{"type":"enum","values":["auto","off"],"default":"auto"},"modal":{"type":"enum","values":["auto","true","false"],"default":"auto"}},"values":{"revision":{"type":"string"},"section":{"type":"string"}},"events":{"close":{"carries":{"reason":{"type":"enum","values":["close","escape","outside","cancelled","deleted","api"]},"record_id":{"type":"id","nullable":true},"unsaved_fields":{"type":"list"},"asked":{"type":"boolean"}},"cancelable":true},"open-full":{"carries":{"id":"id","address":"string","record_id":{"type":"id","nullable":true}}},"saved":{"carries":{"id":"id","revision":{"type":"string","optional":true}}},"failed":{"carries":{"reason":"string","message":{"type":"string","optional":true}}},"open":{"carries":{"field":"string","value":"object","answer":"string"}},"delete":{"carries":{"collection":"string","revision":"string","answer":"string","record_id":{"type":"id","nullable":true}}},"created":{"carries":{"collection":{"type":"string","nullable":true},"record_id":{"type":"id","nullable":true}}},"cancel":{"carries":{"mode":{"type":"enum","values":["auto","edit","create"]},"scope":{"type":"enum","values":["group"],"optional":true},"section":{"type":"string","optional":true},"group":{"type":"string","optional":true}}},"state":{"carries":{"state":"string","message":"string","cause":{"type":"string","optional":true}},"own-verb":true},"address-copy":{"carries":{},"own-verb":true},"favourite":{"carries":{"collection":{"type":"string","nullable":true},"favourite":"boolean","record_id":{"type":"id","nullable":true}},"own-verb":true},"step":{"carries":{"direction":{"type":"enum","values":["next","previous"]},"record_id":{"type":"id","nullable":true},"next_record_id":{"type":"id","nullable":true}},"cancelable":true,"own-verb":true},"history":{"carries":{"record_id":{"type":"id","nullable":true}},"own-verb":true},"structure":{"carries":{"collection":{"type":"string","nullable":true},"section":{"type":"string","nullable":true},"group":{"type":"string","nullable":true}},"own-verb":true,"cancelable":true},"section":{"carries":{"section":"string","record_id":{"type":"id","nullable":true}},"own-verb":true}},"actions":{"refresh":{},"load":{"with":{"reason":{"type":"string","optional":true}}},"edit-group":{"with":{"section":"string","group":"string","options":{"type":"object","optional":true}}},"cancel-edit":{},"save-group":{"with":{"options":{"type":"object","optional":true}},"concurrency":"drop"},"select-section":{"with":{"key":"string"}},"close-panel":{"with":{"reason":{"type":"string","optional":true}}},"copy-address":{},"open-full-page":{},"confirm-save":{},"cancel-confirmation":{},"open-history":{},"edit-field":{"with":{"key":"string"}},"step":{"with":{"direction":{"type":"enum","values":["next","previous"]}}}},"port":{"id":"simai.property-view-port","version":"1.18.0","contract":"src/core/contracts/ports/simai.property-view-port/1.18.0/port.json"},"presentation":{"skeleton":{"file":"skeleton.html","late":[]}},"css-variables":{"--sf-view-properties-label-width":{"type":"length","state":"default","x-default":"10rem"},"--sf-view-properties-row-gap":{"type":"length","state":"default","x-default":"8px (--sf-space-1/3)"},"--sf-view-properties-group-gap":{"type":"length","state":"default","x-default":"24px (--sf-space-1)"},"--sf-view-properties-sections-width":{"type":"length","state":"default","x-default":"12rem"},"--sf-view-properties-side-width":{"type":"length","state":"default","x-default":"24rem"},"--sf-view-properties-current-background-color":{"type":"color","state":"default","x-default":"--sf-surface-container"},"--sf-view-properties-saved-background-color":{"type":"color","state":"default","x-default":"--sf-success-container"},"--sf-property-view--sections-width":{"type":"length","state":"default"},"--sf-property-view--title-size":{"type":"length","state":"default"},"--sf-property-view--label-size":{"type":"length","state":"default"},"--sf-property-view--value-size":{"type":"length","state":"default"},"--sf-property-view--group-size":{"type":"length","state":"default"},"--sf-property-view--edge-room":{"type":"length","state":"open"}},"host-states":{"data-state":"string","aria-busy":"string"}}');
 
 /***/ },
 

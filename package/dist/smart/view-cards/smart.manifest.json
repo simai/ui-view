@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-cards",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "title": "Cards",
   "summary": "The cards layout of the view set: records as cards in a grid whose columns follow its width, a cover the layout draws, a title and up to four fields in the «Кратко» place; «Показать ещё» appends the next page. sf-view layout=\"cards\" draws it where the author turned it on.",
   "kind": "smart",
@@ -34,9 +34,12 @@
       "smart.button-icon",
       "smart.checkbox",
       "smart.empty-state",
+      "smart.file-preview",
       "smart.icon",
+      "smart.input-color",
       "smart.menu-context",
       "smart.pagination",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.skeleton",
@@ -591,6 +594,13 @@
         "changes": [
           "index.js _leaveList. Contract test view-another-list."
         ]
+      },
+      {
+        "from": "1.7.4",
+        "to": "1.7.5",
+        "changes": [
+          "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -600,19 +610,19 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-cards/index.js",
-        "sha256": "59ff414a417e39c68cb30c822b38f9313f82ee8c76c427fc484f677c9d69d7be"
+        "sha256": "e2873aa142c5ee6db773adaf7645749699e85b22ca10fbabf3d1d9113ef4f3a7"
       },
       {
         "path": "src/smart/view-cards/js/cards.js",
-        "sha256": "fd1d14ce8bd7444c3fc6ccf304af0083b398a701235ac73420bf14da93782562"
+        "sha256": "1c140caa5262c6bfa1b470986920d1a4f2e650cb7c8959c435a6e9b41f7e4955"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.js",
-        "sha256": "e7b5074b1d7d5b189dcb7da8e6e8ba55b94f2786ef57fb9f64a4a282f8b1eac4"
+        "sha256": "3a7172004a3a76a75d94016ac2fc31c7ff44b835d1a9877822daa1b77a144772"
       },
       {
         "path": "src/smart/view-cards/js/templates/default.css",
-        "sha256": "116316c9964f5f75921cd67cfcbebcb9e4eb147b726609cde9565ecfbfa2bd79"
+        "sha256": "f16824b92f1c12cbc3b3114033bbe23fe9cac6c231179765065e5329406adbbe"
       },
       {
         "path": "src/smart/field-renderers/index.js",
@@ -620,11 +630,11 @@
       },
       {
         "path": "src/smart/view-cards/rule.js",
-        "sha256": "3fb7709c3231d6ee8d64e0e137e8f8cb21ca6b965a2cb379a38730e3e272c3ce"
+        "sha256": "dafd118455c85a9ff0548d629d6c96264e9a72bd3f117770e4c4d49378679d01"
       },
       {
         "path": "src/smart/view-cards/docs.md",
-        "sha256": "086485175a1bc4b487c45ce839335bb872026f907f513dd569eb1e3475b3a13e"
+        "sha256": "1a773e7252ddbb3780801c744ce0cc86caf916b3c5ddcc324ac87c31e526bb59"
       }
     ],
     "generated_runtime": []

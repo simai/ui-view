@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-properties",
-  "version": "1.47.32",
+  "version": "1.47.45",
   "title": "Property view",
   "summary": "One object's fields shown as sections, groups and fields, each drawn by the per-type field renderer set, behind a separate host port. A group is edited and saved as one revision by the button, and a reference field is picked from the host's own candidates a page at a time. The pair to the data view: that one is a set of records, this one is a single object.",
   "kind": "composite",
@@ -56,13 +56,18 @@
       "smart.input-color",
       "smart.input-country",
       "smart.input-date",
+      "smart.input-image",
       "smart.input-lookup",
+      "smart.input-quantity",
+      "smart.input-rich",
       "smart.input-textarea",
       "smart.list",
       "smart.list-description",
       "smart.list-item",
       "smart.list-timeline",
       "smart.menu",
+      "smart.menu-context",
+      "smart.modal",
       "smart.popover",
       "smart.profile-picker",
       "smart.progress-bar",
@@ -2582,6 +2587,97 @@
         "changes": [
           "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it."
         ]
+      },
+      {
+        "from": "1.47.32",
+        "to": "1.47.33",
+        "changes": [
+          "What was asked for the record before is not taken for the next one when collection or record-id changes: a late page of the history (it threw), a late neighbour (it turned the card), a late answer to a view write (it became the arrangement of the other collection), a history not offered, the values a create was sent. A collection named for the first time while there is no record yet reads the record in it."
+        ]
+      },
+      {
+        "from": "1.47.33",
+        "to": "1.47.34",
+        "changes": [
+          "A text still being typed when the answer to a save comes is left in its box unsaid: the field shows no mistake for it and the edit stays open. The card took the focus from the box and gave it back, and the control judged the half typed text. The text is said when its box is left, and asked about when Save or a way out is pressed."
+        ]
+      },
+      {
+        "from": "1.47.34",
+        "to": "1.47.35",
+        "changes": [
+          "The list of glyphs of a section and the clipboard are read where core publishes them (SF.icons.choices, SF.copyText) and are no longer copied into the bundle. Nothing looks or behaves differently."
+        ]
+      },
+      {
+        "from": "1.47.35",
+        "to": "1.47.36",
+        "changes": [
+          "The answer to a save leaves the field a person types in as it is: the focus is not taken and given back, so a number with steppers does not select its text and the next digit is added to it (12, not 2). A refusal does not move the focus out of a field typed in since the save was sent."
+        ]
+      },
+      {
+        "from": "1.47.36",
+        "to": "1.47.37",
+        "changes": [
+          "A host that reads by group (group-load): a text typed while the group is read again after a conflict stays in its field, with its mistake said once it is left. It was replaced by the value read, without a word."
+        ]
+      },
+      {
+        "from": "1.47.37",
+        "to": "1.47.38",
+        "changes": [
+          "A field of rows with two cells the field does not take, the first put back to what it held: the answer to the next save leaves the text of the second. The rows of the record were taken for the ones drawn, and the text went."
+        ]
+      },
+      {
+        "from": "1.47.38",
+        "to": "1.47.39",
+        "changes": [
+          "An answer that makes a field read only, or turns it off, while a text is half typed in it: the field is drawn with the record's value at once. Its first drawing showed the value from before the answer."
+        ]
+      },
+      {
+        "from": "1.47.39",
+        "to": "1.47.40",
+        "changes": [
+          "The words a page may give by attribute are named once, by the settings and the words of the pack; the element's getters, its declared props and what its template is given are made from that list. The same attributes, props, defaults and words; nothing looks or behaves differently."
+        ]
+      },
+      {
+        "from": "1.47.40",
+        "to": "1.47.41",
+        "changes": [
+          "index.js _raiseSave no longer forgets the box typed in: a text its control has not said yet stays after the answer, with the edit open; one said and sent is the answer's (_typed.sent, _leaveTyped). A refusal does not take the focus out of a box typed in before the save and not left. Contract test property-view-typed-under-save."
+        ]
+      },
+      {
+        "from": "1.47.41",
+        "to": "1.47.42",
+        "changes": [
+          "index.js _sayTyped: saveGroup and saveAll have the field typed in say its text first, as a press of Save does by taking the focus; a whole text goes with the save, a refused one answers {answer: refused, reason: input_invalid} and the edit stays open with the field's words. A box that is no field is not left. _fieldTyped finds the field, in _leaveTyped too. Contract test property-view-typed-under-save."
+        ]
+      },
+      {
+        "from": "1.47.42",
+        "to": "1.47.43",
+        "changes": [
+          "index.js _leaveTyped: a box typed in that is of no field is left alone by an answer, for no answer draws it over; a field no control answers for says its text as before. Contract test property-view-typed-under-save."
+        ]
+      },
+      {
+        "from": "1.47.43",
+        "to": "1.47.44",
+        "changes": [
+          "index.js: the getters of the words named once are made before settingSetters, which gives each its setter, as it did before 1.47.40; they no longer wait for core to add one at the first card. Contract test property-view-typed-under-save."
+        ]
+      },
+      {
+        "from": "1.47.44",
+        "to": "1.47.45",
+        "changes": [
+          "relations and composition.uses name sf-input-quantity, sf-input-image, sf-input-rich, sf-menu-context, sf-modal (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -2591,15 +2687,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-properties/index.js",
-        "sha256": "84a2ca416a7742a4a791bc8b9f520030a8cb0b2ac0fdcb05989e6a48b510b721"
+        "sha256": "03c91bec68a8a798a4bacd92cd9538c7004e0e28458d71e14bf04f11340a0e33"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.js",
-        "sha256": "ac432606ca5f14509e69777c9e53132b6b44c0e532a18eac2eba45edef2d7946"
+        "sha256": "00b02e6d53a58334068168b965f146dd495aa070ff7db2f3ccdcbf1c8e15a40d"
       },
       {
         "path": "src/smart/view-properties/js/templates/default.css",
-        "sha256": "965a6e517413c5d1c13a0f2ef39f7ac8612008f97cc6579be248ab26fb3cf68d"
+        "sha256": "cbcd02e90c57165b74e873e176bf8cf961a49cd3a62ac573ecb9f47ac94fc5e2"
       },
       {
         "path": "src/smart/view-properties/js/client-key.js",
@@ -2619,7 +2715,7 @@
       },
       {
         "path": "src/smart/view-properties/js/history.js",
-        "sha256": "0a8b665f32b94a6a6a013b8447ea3ac9a38d9858dd1a071377722cf228413a53"
+        "sha256": "6a0c483bdd9154e719c269f91894bda0326ea16dafef91a5c464e0f71ace2565"
       },
       {
         "path": "src/smart/view-properties/js/history-port.js",
@@ -2647,11 +2743,11 @@
       },
       {
         "path": "src/smart/view-properties/js/set-fields.js",
-        "sha256": "7702fb2174370928f9655e554545103b4fff07ede4aa94cfb8fbe45b0c1bb2f9"
+        "sha256": "1679e37ab5af51f140cff7343d9debd084018880994c3368de52b331ca341f5f"
       },
       {
         "path": "src/smart/view-properties/rule.js",
-        "sha256": "ef538301d79b018d447b6fd6393ef370498a36071500cd70f5469c20c0defe83"
+        "sha256": "44214acc7ad13aabe1322bfb545fe74419576add657b112409baff836bdbbc5d"
       },
       {
         "path": "src/core/contracts/ports/simai.property-view-port/1.4.0/port.json",
@@ -2659,7 +2755,7 @@
       },
       {
         "path": "src/smart/view-properties/docs.md",
-        "sha256": "213f7cd084d6558130592c19524e64e25847645cde1888b88b0901436b83f8e6"
+        "sha256": "76bdaed2498b335e4f7c03ec9114011dd9dd7eb95398249110ca8dd2dd454267"
       }
     ],
     "generated_runtime": []

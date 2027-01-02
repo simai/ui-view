@@ -12722,11 +12722,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   conditionFields: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.conditionFields),
 /* harmony export */   dateFilterChipText: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.dateFilterChipText),
 /* harmony export */   dateFilterConditions: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.dateFilterConditions),
-/* harmony export */   dateTimeAttribute: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.dateTimeAttribute),
+/* harmony export */   dateTimeAttribute: () => (/* binding */ dateTimeAttribute),
 /* harmony export */   evaluateCondition: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.evaluateCondition),
 /* harmony export */   fieldConditions: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.fieldConditions),
 /* harmony export */   fieldEditable: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.fieldEditable),
-/* harmony export */   fieldTemplate: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.fieldTemplate),
+/* harmony export */   fieldTemplate: () => (/* binding */ fieldTemplate),
 /* harmony export */   filterActive: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.filterActive),
 /* harmony export */   filterConditionTone: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.filterConditionTone),
 /* harmony export */   filterConditions: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.filterConditions),
@@ -12741,16 +12741,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   normalizeFilterEntry: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.normalizeFilterEntry),
 /* harmony export */   numberValue: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.numberValue),
 /* harmony export */   openFilterWindow: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.openFilterWindow),
-/* harmony export */   propertyModes: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.propertyModes),
-/* harmony export */   renderCellField: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderCellField),
-/* harmony export */   renderEditField: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderEditField),
-/* harmony export */   renderFilterField: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderFilterField),
+/* harmony export */   propertyModes: () => (/* binding */ propertyModes),
+/* harmony export */   renderCellField: () => (/* binding */ renderCellField),
+/* harmony export */   renderEditField: () => (/* binding */ renderEditField),
+/* harmony export */   renderFilterField: () => (/* binding */ renderFilterField),
 /* harmony export */   renderFilterWindowField: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderFilterWindowField),
 /* harmony export */   renderTotalField: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderTotalField),
-/* harmony export */   renderViewField: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderViewField),
+/* harmony export */   renderViewField: () => (/* binding */ renderViewField),
 /* harmony export */   resolveDatePeriod: () => (/* reexport safe */ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.resolveDatePeriod)
 /* harmony export */ });
 /* harmony import */ var _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("e5483002f3ea");
+/* harmony import */ var _present_names_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("4accbec50c5f");
 var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__]);
 var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
@@ -12758,7 +12759,22 @@ _field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_depende
 // built once as smart/view-common and taken by the other View bundles as
 // SF.runtimeModule("view/field-renderers", 1) instead of a copy in each bundle.
 // The Framework field renderers: cell, view, edit and filter output, formats, conditions and the filter window.
+// What they are given of a host's data goes through present-names.js: they are never told a former name.
+// Named one by one: a component is said to need, and carries, what it takes alone.
 
+
+ // A password is given to them as whether one is set, never as its text; where they have no answer, the
+// caller is given an empty one, so that it does not print the value itself.
+
+const shown = (field, drawn) => (0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.isSecret)(field) ? drawn ?? "" : drawn;
+
+const renderCellField = (field, value, ...rest) => shown(field, (0,_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderCellField)((0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentField)(field), (0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.shownValue)(field, value), ...rest));
+const renderViewField = (field, value, ...rest) => shown(field, (0,_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderViewField)((0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentField)(field), (0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.shownValue)(field, value), ...rest));
+const renderEditField = (field, value, ...rest) => (0,_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderEditField)((0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentEditor)(field), (0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.shownValue)(field, value), ...rest);
+const renderFilterField = (field, host) => (0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentFilterField)(_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.renderFilterField, field, host);
+const dateTimeAttribute = (field, value) => (0,_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.dateTimeAttribute)((0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentField)(field), value);
+const fieldTemplate = field => (0,_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.fieldTemplate)((0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentField)(field));
+const propertyModes = type => (0,_field_renderers_index_js__WEBPACK_IMPORTED_MODULE_0__.propertyModes)((0,_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentType)(type));
 __webpack_async_result__();
 } catch(e) { __webpack_async_result__(e); } });
 
@@ -12770,7 +12786,8 @@ __webpack_async_result__();
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   FieldAsking: () => (/* binding */ FieldAsking),
-/* harmony export */   fieldRefusal: () => (/* binding */ fieldRefusal)
+/* harmony export */   fieldRefusal: () => (/* binding */ fieldRefusal),
+/* harmony export */   sameMoment: () => (/* binding */ sameMoment)
 /* harmony export */ });
 /* harmony import */ var _helpers_form_field_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("38ea8d53f301");
  // What a drawn field says is wrong with what a person entered into it: a number
@@ -12822,6 +12839,46 @@ function fieldRefusal(root, {
   }
 
   return null;
+} // How much of its text a day, a date with a time and a time of day show in their control.
+
+const MOMENTS = Object.freeze({
+  date: 10,
+  datetime: 16,
+  time: 5
+});
+/**
+ * Whether a day, a date with a time or a time of day a control sends is what the field
+ * holds, to the eye. A control says it is empty with "" or null, a record without one with
+ * null, "" or nothing: a date typed and erased is no entry. One cleared has forgotten the
+ * seconds and the zone it never showed: the same day and minute put back is the record's own.
+ */
+
+function sameMoment(field, value) {
+  const cut = MOMENTS[field?.propertyType ?? field?.property_type ?? field?.type ?? field?.dataType];
+  if (!cut) return false;
+  const held = field.value && typeof field.value === "object" ? field.value.value : field.value;
+  const [was, is] = [held, value].map(one => String(one ?? "").trim().replace(" ", "T"));
+  if (!was || !is) return was === is;
+
+  const zone = text => /(?:Z|[+-]\d{2}:?\d{2})$/u.exec(text.slice(cut))?.[0] ?? "";
+
+  return was.slice(0, cut) === is.slice(0, cut) && ["", zone(was)].includes(zone(is));
+} // What sf-input-date says of a text it does not take. The text is in its box alone, so a
+// field drawn anew has the day before it. An empty required one has no text to keep.
+
+const REFUSED_TEXT = ["badInput", "rangeUnderflow", "rangeOverflow", "stepMismatch"];
+
+const datesOf = root => [root, ...(root?.querySelectorAll?.("*") ?? [])].filter(node => node?.localName === "sf-input-date");
+/** The refused texts of the dates and times under `root`: [{at, text}], by their order. */
+
+
+function refusedTexts(root) {
+  return datesOf(root).map((date, at) => ({
+    at,
+    text: REFUSED_TEXT.some(flag => date.validity?.[flag]) ? date.querySelector?.("sf-input")?.value : ""
+  })).filter(({
+    text
+  }) => text);
 }
 /**
  * The asking of a surface of fields (the record card, a block in a flow): what
@@ -12832,13 +12889,17 @@ function fieldRefusal(root, {
  *                    what it said while it was
  *   fieldOf(key)     the field as it stands now; isOff(field)  not to be asked
  *   isChanged(key)   whether the person changed its value;  update()  redraw
+ *   back(key)        a refused date is in its field drawn anew again
  */
+
 
 class FieldAsking {
   constructor(surface) {
     this.surface = surface;
     this.held = new Map();
-    this.heard = new WeakSet();
+    this.heard = new WeakSet(); // The refused texts of a field, by the control that is held for it.
+
+    this.texts = new WeakMap();
   }
 
   has(key) {
@@ -12863,9 +12924,77 @@ class FieldAsking {
     for (const key of [...this.held.keys()]) if (!keys.has(key)) this.hold(key, null);
 
     for (const field of fields) this.ask(field);
-  }
 
-  ask(field) {
+    this._keepTexts();
+  } // Asked before the fields go off the page: a refused date goes with its control.
+
+
+  _keepTexts() {
+    for (const [key, control] of this.held) {
+      const root = control.isConnected ? this.surface.rootOf(key) : null;
+      if (root) this.texts.set(control, refusedTexts(root));
+    }
+  } // The field is drawn anew: the text is put in its box and said as a person leaving it
+  // says it, so the field judges it itself. False where there is none, or no such field.
+
+
+  _giveBack(key, before, root) {
+    const {
+      fieldOf,
+      isChanged,
+      back
+    } = this.surface;
+    const texts = this.texts.get(before) ?? [];
+    const dates = datesOf(root);
+    const boxes = texts.map(({
+      at,
+      text
+    }) => ({
+      text,
+      date: dates[at],
+      box: dates[at]?.querySelector?.("sf-input")
+    }));
+    if (!boxes.length || boxes.some(({
+      date
+    }) => !date)) return false;
+    const late = boxes.flatMap(({
+      date,
+      box
+    }) => [date, box]).filter(node => node?.isRendered === false);
+
+    if (late.length) {
+      Promise.all(late.map(node => node.whenRendered())).then(() => {
+        if (this.held.get(key) === before) this.ask(fieldOf(key));
+      });
+      return true;
+    }
+
+    if (boxes.some(({
+      box
+    }) => !box)) return false;
+    this.texts.delete(before);
+
+    for (const {
+      box,
+      text
+    } of boxes) {
+      box.value = text;
+      box.dispatchEvent(new Event("change", {
+        bubbles: true
+      }));
+    }
+
+    this.hold(key, fieldRefusal(root, {
+      changed: isChanged(key)
+    }));
+    back?.(key);
+    return true;
+  } // `typed`: the person changed the field just now. True where a text was given back.
+
+
+  ask(field, {
+    typed = false
+  } = {}) {
     const {
       reported,
       rootOf,
@@ -12873,12 +13002,16 @@ class FieldAsking {
       isChanged
     } = this.surface;
     const key = String(field?.key ?? "");
-    if (!key || reported.has(key)) return;
+    if (!key || reported.has(key)) return false;
     const root = rootOf(key);
-    if (!root) return;
-    this.hold(key, field.readonly === true || isOff(field) ? null : fieldRefusal(root, {
+    if (!root) return false;
+    const off = field.readonly === true || isOff(field);
+    const before = this.held.get(key);
+    if (before?.isConnected === false && !off && !typed && this._giveBack(key, before, root)) return true;
+    this.hold(key, off ? null : fieldRefusal(root, {
       changed: isChanged(key)
     }));
+    return false;
   }
 
   hold(key, refusal) {
@@ -12932,14 +13065,20 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _markup_table_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__("3e17b0209d62");
 /* harmony import */ var _menu_open_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__("33fdf5974e1b");
 /* harmony import */ var _option_badge_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__("65c64e2e5964");
-/* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("43d0a1c2a69a");
-/* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("9c730c77f65d");
+/* harmony import */ var _options_source_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__("fe527798a2c9");
+/* harmony import */ var _preferences_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__("43d0a1c2a69a");
+/* harmony import */ var _present_names_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__("4accbec50c5f");
+/* harmony import */ var _table_words_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__("9c730c77f65d");
+/* harmony import */ var _view_names_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__("52972fc670f8");
 var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_field_decimal_js__WEBPACK_IMPORTED_MODULE_3__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_5__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_7__]);
 ([_field_decimal_js__WEBPACK_IMPORTED_MODULE_3__, _field_renderers_js__WEBPACK_IMPORTED_MODULE_5__, _lit_directives_js__WEBPACK_IMPORTED_MODULE_7__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 // Package view: its shared core, smart/view-common, built once.
 // Registers its modules with the page's runtime; the package's components
 // ask for them as SF.runtimeModule("view/<module>", 1).
 // Generated by ui-builder (libs/packageCore.js); not edited.
+
+
+
 
 
 
@@ -12967,8 +13106,11 @@ const modules = {
   "markup-table": _markup_table_js__WEBPACK_IMPORTED_MODULE_9__,
   "menu-open": _menu_open_js__WEBPACK_IMPORTED_MODULE_10__,
   "option-badge": _option_badge_js__WEBPACK_IMPORTED_MODULE_11__,
-  "preferences": _preferences_js__WEBPACK_IMPORTED_MODULE_12__,
-  "table-words": _table_words_js__WEBPACK_IMPORTED_MODULE_13__
+  "options-source": _options_source_js__WEBPACK_IMPORTED_MODULE_12__,
+  "preferences": _preferences_js__WEBPACK_IMPORTED_MODULE_13__,
+  "present-names": _present_names_js__WEBPACK_IMPORTED_MODULE_14__,
+  "table-words": _table_words_js__WEBPACK_IMPORTED_MODULE_15__,
+  "view-names": _view_names_js__WEBPACK_IMPORTED_MODULE_16__
 };
 
 function register() {
@@ -13144,6 +13286,294 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
+/***/ "fe527798a2c9"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   OptionNames: () => (/* binding */ OptionNames),
+/* harmony export */   askOptions: () => (/* binding */ askOptions),
+/* harmony export */   optionsAddress: () => (/* binding */ optionsAddress)
+/* harmony export */ });
+// A list field whose options are at an address (filter.optionsSource, type
+// endpoint; docs/smart-table-guide.md): one request, read by one rule, for the
+// table's filter and for the list head's window and words.
+// The options of one page, and the selected values one request may name.
+const PAGE = "50";
+const PART = 100;
+/** The address of a field's options, or "" where it has none. */
+
+function optionsAddress(field) {
+  const source = field?.filter?.optionsSource;
+  return field?.key && source?.type === "endpoint" && typeof source.url === "string" ? source.url.trim() : "";
+}
+
+const named = items => items.filter(item => typeof item?.value === "string" && item.value && typeof item?.label === "string" && item.label).map(({
+  value,
+  label
+}) => ({
+  value,
+  label
+}));
+/**
+ * Asks an address for one page. An answer of another request, of another form
+ * or from another origin throws.
+ */
+
+
+async function askOptions(address, {
+  sequence,
+  selected = [],
+  cursor = null,
+  search = "",
+  signal
+} = {}) {
+  const here = globalThis.location;
+  const url = new URL(address, here?.href);
+  if (url.origin !== here?.origin) throw new TypeError("filter_options_cross_origin");
+  url.searchParams.set("limit", PAGE);
+  url.searchParams.set("sequence", String(sequence));
+  if (cursor) url.searchParams.set("cursor", cursor);else url.searchParams.delete("cursor");
+  if (search) url.searchParams.set("search", search);else url.searchParams.delete("search");
+  url.searchParams.delete("selected_values[]");
+
+  for (const value of selected) {
+    if (typeof value === "string") url.searchParams.append("selected_values[]", value);
+  }
+
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    signal,
+    headers: {
+      Accept: "application/json"
+    }
+  });
+  const answer = await response.json().catch(error => {
+    if (error?.name === "AbortError") throw error;
+    return null;
+  });
+
+  if (!response.ok || answer?.status !== "ok" || answer.sequence !== sequence || !Array.isArray(answer.items) || !Array.isArray(answer.selected) || answer.next_cursor !== null && typeof answer.next_cursor !== "string") {
+    throw new TypeError("filter_options_answer_invalid");
+  }
+
+  return {
+    items: named(answer.items),
+    selected: named(answer.selected),
+    nextCursor: answer.next_cursor,
+    searchable: answer.searchable === true
+  };
+}
+/**
+ * The names the head's fields have learned from their addresses, and the pages
+ * its window asks for. A name is asked for once when a condition is first
+ * shown, and again when the window opens or the page's language changes; a
+ * value a whole answer does not name is unavailable.
+ */
+
+class OptionNames {
+  // values(field): the values of the condition kept on it that the host's own
+  // options do not name, as strings; language(): the page's;
+  // said(): names have come; unavailable(): the word of a value with no name;
+  // searchable(field, on): the window's search row.
+  constructor({
+    values,
+    language,
+    said,
+    unavailable,
+    searchable
+  }) {
+    this._values = values;
+    this._language = language;
+    this._said = said;
+    this._unavailable = unavailable;
+    this._searchable = searchable;
+    this._fields = new Map();
+  }
+
+  clear() {
+    for (const one of this._fields.values()) one.controller.abort();
+
+    this._fields.clear();
+  }
+  /** Whether a field's options are at an address. */
+
+
+  has(field) {
+    return optionsAddress(field) !== "";
+  }
+
+  name(field, value) {
+    return this._known(field)?.names.get(value) ?? null;
+  }
+
+  unavailable(field, value) {
+    return this._known(field)?.gone.has(value) === true;
+  }
+
+  searchable(field) {
+    return this._known(field)?.searchable === true;
+  }
+  /** Asks for the names of the values shown that nobody has asked for yet. */
+
+
+  want(field) {
+    const values = this._values(field);
+
+    if (!values.length) return;
+
+    const one = this._of(field);
+
+    const moved = this._moved(one, values);
+
+    const ask = values.filter(value => !one.asked.has(value) && (moved || !one.names.has(value) && !one.gone.has(value)));
+    if (ask.length) this._ask(one, ask);
+  }
+  /** The window's provider of a field, the same one while its address stands. */
+
+
+  provider(field) {
+    const one = this._of(field);
+
+    one.provider ??= (query, request) => this._page(one, field, query, request);
+
+    return one.provider;
+  } // Whether the page has another language since the names were asked for: those
+  // on screen stand until the answer, the others go.
+
+
+  _moved(one, values) {
+    const language = this._language();
+
+    if (one.language === language) return false;
+    one.language = language;
+
+    for (const value of [...one.names.keys()]) if (!values.includes(value)) one.names.delete(value);
+
+    one.asked.clear();
+    return true;
+  }
+
+  _known(field) {
+    const one = this._fields.get(field?.key);
+
+    return one && one.address === optionsAddress(field) ? one : null;
+  }
+
+  _of(field) {
+    let one = this._known(field);
+
+    if (!one) {
+      this._fields.get(field.key)?.controller.abort();
+      one = {
+        address: optionsAddress(field),
+        names: new Map(),
+        gone: new Set(),
+        asked: new Set(),
+        language: this._language(),
+        sequence: 0,
+        searchable: false,
+        provider: null,
+        controller: new AbortController()
+      };
+
+      this._fields.set(field.key, one);
+    }
+
+    return one;
+  }
+
+  async _ask(one, values) {
+    for (const value of values) one.asked.add(value);
+
+    const language = one.language;
+
+    try {
+      for (let at = 0; at < values.length; at += PART) {
+        const selected = values.slice(at, at + PART);
+        const answer = await askOptions(one.address, {
+          sequence: ++one.sequence,
+          selected,
+          signal: one.controller.signal
+        });
+        if (one.controller.signal.aborted || one.language !== language) return;
+
+        this._learn(one, answer, selected);
+      }
+    } catch {// The words stay as they are; the window asks again when it opens.
+    }
+  }
+
+  _learn(one, answer, selected) {
+    for (const {
+      value,
+      label
+    } of [...answer.items, ...answer.selected]) {
+      one.names.set(value, label);
+      one.gone.delete(value);
+    }
+
+    const came = new Set([...answer.items, ...answer.selected].map(item => item.value));
+
+    for (const value of selected) {
+      if (came.has(value)) continue;
+      one.names.delete(value);
+      one.gone.add(value);
+    }
+
+    one.searchable = answer.searchable;
+
+    this._said();
+  }
+
+  async _page(one, field, query, {
+    cursor = null,
+    signal
+  } = {}) {
+    const search = one.searchable ? String(query ?? "").trim() : "";
+
+    const kept = this._values(field);
+
+    this._moved(one, kept); // Every request names the values chosen, those with no name first.
+
+
+    const values = [...kept.filter(value => !one.names.has(value)), ...kept.filter(value => one.names.has(value))];
+    const could = one.searchable;
+    const language = one.language;
+    const answer = await askOptions(one.address, {
+      sequence: ++one.sequence,
+      selected: values.slice(0, PART),
+      cursor,
+      search,
+      signal
+    });
+    if (one.language === language) this._learn(one, answer, values.slice(0, PART));
+    if (one.searchable !== could) this._searchable(field, one.searchable);
+    const rest = values.slice(PART).filter(value => !one.names.has(value));
+    if (rest.length) this._ask(one, rest);
+    if (cursor || search) return {
+      items: answer.items,
+      nextCursor: answer.nextCursor
+    }; // A chosen value of another page has its row in the first answer, and
+    // one with no name too: the person can take it off.
+
+    const rows = new Map([...answer.selected, ...answer.items].map(item => [item.value, item]));
+
+    for (const value of values.slice(0, PART)) if (!rows.has(value)) rows.set(value, {
+      value,
+      label: this._unavailable()
+    });
+
+    return {
+      items: [...rows.values()],
+      nextCursor: answer.nextCursor
+    };
+  }
+
+}
+
+/***/ },
+
 /***/ "43d0a1c2a69a"
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
@@ -13164,22 +13594,453 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ },
 
+/***/ "4accbec50c5f"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   badgeColour: () => (/* binding */ badgeColour),
+/* harmony export */   isSecret: () => (/* binding */ isSecret),
+/* harmony export */   offeredField: () => (/* binding */ offeredField),
+/* harmony export */   offeredOptions: () => (/* binding */ offeredOptions),
+/* harmony export */   optionBadge: () => (/* binding */ optionBadge),
+/* harmony export */   pageKnows: () => (/* binding */ pageKnows),
+/* harmony export */   presentDates: () => (/* binding */ presentDates),
+/* harmony export */   presentEditor: () => (/* binding */ presentEditor),
+/* harmony export */   presentEntry: () => (/* binding */ presentEntry),
+/* harmony export */   presentField: () => (/* binding */ presentField),
+/* harmony export */   presentFilter: () => (/* binding */ presentFilter),
+/* harmony export */   presentFilterField: () => (/* binding */ presentFilterField),
+/* harmony export */   presentLook: () => (/* binding */ presentLook),
+/* harmony export */   presentOption: () => (/* binding */ presentOption),
+/* harmony export */   presentProps: () => (/* binding */ presentProps),
+/* harmony export */   presentType: () => (/* binding */ presentType),
+/* harmony export */   shownValue: () => (/* binding */ shownValue),
+/* harmony export */   titleValue: () => (/* binding */ titleValue)
+/* harmony export */ });
+// The former names a host may still write in its data, said as the Framework names them
+// now, in one place: every field, option and condition passes here on its way to a
+// Framework renderer, window or element. The host's own objects are never changed, and
+// the answers to it keep its own words (view/js/head.js hostFilters). A host may send
+// either name; the Framework drops the former ones in January 2027.
+const OPERATORS = new Map(Object.entries({
+  "not-empty": "not_empty",
+  notEmpty: "not_empty",
+  startsWith: "starts_with",
+  "starts-with": "starts_with",
+  "last-days": "last_days",
+  "next-days": "next_days",
+  notContains: "not_contains",
+  "not-contains": "not_contains",
+  "not-in": "not_in",
+  ne: "neq",
+  not_eq: "neq",
+  "kind-in": "kind_in"
+}));
+const PERIODS = new Map([["today", "today"], ["week", "this-week"], ["month", "this-month"]]);
+const DATES = ["date", "datetime", "period", "time"];
+const NUMBERS = ["number", "integer", "percent", "money"];
+const CONTROLS = {
+  "single-select": "choice",
+  "multi-select": "choices",
+  "entity-single-select": "lookup",
+  "entity-multi-select": "lookup"
+};
+const STATUSES = ["info", "success", "warning", "error"];
+
+const word = name => OPERATORS.get(name) ?? name;
+
+const status = name => name === "danger" || name === "critical" ? "error" : name;
+/** A condition: {operator, value | values}. Of a yes-or-no field one value is a list of one. */
+
+
+function presentEntry(entry, field = null) {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+  const {
+    operator,
+    value
+  } = entry;
+  if (PERIODS.has(operator)) return { ...entry,
+    operator: "period",
+    value: PERIODS.get(operator)
+  };
+
+  if (field && typeOf(field) === "boolean" && !Array.isArray(entry.values)) {
+    if (operator === "empty") return {
+      operator: "in",
+      values: [null]
+    };
+    if (operator === "eq" && typeof value === "boolean") return {
+      operator: "in",
+      values: [value]
+    };
+  }
+
+  return OPERATORS.has(operator) ? { ...entry,
+    operator: word(operator)
+  } : entry;
+}
+/** Whether the renderers a page has published know the present names: an early edition reads the former ones alone. */
+
+const pageKnows = () => globalThis.SF?.fieldRenderers?.NUMBER_FILTER_OPERATORS?.includes?.("not_empty") === true;
+/** The page's date filter (SF.fieldRenderers.dateFilter), told the present names. */
+
+const presentDates = api => pageKnows() ? { ...api,
+  normalizeEntry: entry => presentEntry(entry),
+  isEmptyEntry: entry => api.isEmptyEntry(presentEntry(entry)),
+  chipText: (field, entry, node) => api.chipText(presentFilter(field), presentEntry(entry, field), node)
+} : api;
+/** A badge's colour by the word of the data: a status word is the status, any other the scheme. */
+
+function badgeColour(scheme, own = "") {
+  const said = [own, scheme].map(status).find(one => STATUSES.includes(one));
+  return said ? {
+    status: said
+  } : {
+    scheme
+  };
+}
+/** The settings of an element a host names in a cell: a badge's status word goes as its status, which wins over a scheme. */
+
+function presentProps(type, props) {
+  if (!/^(?:sf-)?badge$/u.test(type) || !props) return props;
+  const {
+    scheme,
+    status: own,
+    ...rest
+  } = props;
+  const {
+    status: said
+  } = badgeColour(scheme, own);
+  return said ? { ...rest,
+    status: said
+  } : props;
+} // An option's colour is `color`; a status word beside a scheme wins over it. Which of the former names was read, and which first, is
+// the reader's: a badge read scheme before color, an editor swatch too.
+
+const option = names => one => {
+  if (!one || typeof one !== "object" || (one.scheme ?? one.swatch) === undefined && one.color !== "danger") return one;
+  const color = one.scheme && STATUSES.includes(status(one.status)) ? status(one.status) : names.map(name => one[name]).find(said => said !== undefined && said !== null);
+  return { ...one,
+    scheme: undefined,
+    ...(color === undefined ? {} : {
+      color: color === "danger" ? "error" : color
+    })
+  };
+};
+
+const presentOption = option(["scheme", "color"]);
+const EDITOR = option(["color", "scheme", "swatch"]);
+const FILTER = option(["color", "scheme"]);
+/**
+ * How the colours of a field's options are drawn: true a badge, false a circle, undefined unsaid.
+ * The word is the template's parameter badge. filter.optionRenderer is its former name, read until
+ * 2027-01-31: from a server, a page, and the Framework's own palette for a host with rows of its own.
+ */
+
+const optionBadge = field => field?.templateParams?.badge ?? field?.template?.params?.badge ?? {
+  swatch: false,
+  badge: true
+}[field?.filter?.optionRenderer];
+const TYPES = {
+  integer: "number",
+  compound: "complex"
+};
+const TEMPLATES = {
+  "image-card": "image_card",
+  "image-list": "image_list"
+};
+const PASSWORD = "password";
+
+const asked = field => field?.propertyType || field?.property_type || field?.type || field?.dataType;
+/** A field type by its present name. */
+
+
+const presentType = type => TYPES[type] ?? type;
+/**
+ * Whether a field holds a password, whichever of its words says so. This reading has no end
+ * date: an edition that does not know the word would print the value as text.
+ */
+
+const isSecret = field => [asked(field), field?.variant, field?.template, field?.filter?.variant, field?.filter?.control].includes(PASSWORD);
+
+const isSet = value => Array.isArray(value) ? value.some(isSet) : value && typeof value === "object" ? value.set ?? isSet(value.value ?? value.text ?? value.label) : ![undefined, null, "", false].includes(value);
+/** A field's value as it may be drawn: of a password, in whatever shape it came, only whether one is set. */
+
+
+const shownValue = (field, value) => isSecret(field) ? {
+  set: isSet(value) === true
+} : value;
+/** The value a record is named by: of its title field, title, name or id, the first it has; never a password. */
+
+const titleValue = (record, key, fields = []) => [key, "title", "name", "id"].filter(name => !fields.some(field => String(field?.key) === name && isSecret(field))).map(name => record?.[name]).find(value => value !== undefined && value !== null);
+/**
+ * What a field is drawn as, in the present names: its type, its template (`variant` is the
+ * former key of it; `template` wins) and a whole number's digits after the point, which the
+ * field's own decimals or precision win over. Only what differs or is given is named.
+ */
+
+function presentLook(field) {
+  const type = asked(field);
+  const template = field?.template;
+  const variant = field?.variant ?? field?.filter?.variant;
+  const former = variant ? {
+    variant: undefined
+  } : {};
+  if (isSecret(field)) return { ...former,
+    propertyType: PASSWORD,
+    template: undefined
+  };
+  if (type === "string" && variant === "phone" && !template) return { ...former,
+    propertyType: variant
+  };
+  const look = template || variant; // `select` goes as it came: by this name alone the Framework keeps a list of 13 choices or
+  // more a dropdown; said as `dropdown` it would turn into a list of checks.
+
+  if (look === "select") return type ? {
+    propertyType: presentType(type)
+  } : {};
+  return { ...former,
+    ...(type ? {
+      propertyType: presentType(type)
+    } : {}),
+    ...(look ? {
+      template: TEMPLATES[look] ?? look
+    } : {}),
+    ...(type === "integer" ? {
+      decimals: [field.decimals, field.precision, 0].find(Number.isInteger)
+    } : {})
+  };
+}
+
+const typeOf = field => {
+  if (isSecret(field)) return PASSWORD;
+  const {
+    control
+  } = field.filter ?? {};
+  const type = asked(field);
+  if (control === "date-range") return DATES.includes(type) ? type : "date";
+  if (control === "range") return NUMBERS.includes(type) ? type : "number";
+  return CONTROLS[control] ?? (control || type);
+};
+
+const list = (holder, read) => Array.isArray(holder?.options) ? { ...holder,
+  options: holder.options.map(read)
+} : holder;
+
+function named(field, read) {
+  if (!field || typeof field !== "object") return field;
+  const {
+    filter,
+    constraints
+  } = field;
+  return { ...list(field, read),
+    ...presentLook(field),
+    ...(filter ? {
+      filter: { ...list(filter, read),
+        ...(filter.variant ? {
+          variant: undefined
+        } : {})
+      }
+    } : {}),
+    ...(constraints ? {
+      constraints: list(constraints, read)
+    } : {})
+  };
+}
+/** A field drawn in a cell or in a record. */
+
+
+const presentField = field => named(field, presentOption);
+/** A field edited. */
+
+const presentEditor = field => named(field, EDITOR); // The fields whose option of no value the console has named.
+
+const told = new Set();
+/**
+ * The options of a filter a person is offered. value: null is no value, and the port has none
+ * such: the renderers took the option's label for it and sent that to the host. «Не задано» is
+ * the condition empty. Of a yes-or-no field null is a value, which the Framework names itself.
+ * An option with no value at all stays, and so does what a saved filter holds.
+ */
+
+function offeredOptions(field, options) {
+  if (!Array.isArray(options) || [asked(field), typeOf(field)].includes("boolean")) return options;
+  const left = options.filter(one => one?.value !== null);
+  if (left.length === options.length) return options;
+  if (!told.has(field.key)) console.warn(`sf-view: filter "${field.key}": no option of value: null; use the condition empty (password: filter.presence)`);
+  told.add(field.key);
+  return left;
+}
+/** A field of a filter with the options that are offered: its own, its filter's and its provider's. */
+
+function offeredField(field) {
+  const offer = items => offeredOptions(field, items);
+
+  const held = holder => holder?.options ? { ...holder,
+    options: offer(holder.options)
+  } : holder;
+
+  const filter = held(field?.filter);
+  return filter ? { ...held(field),
+    filter: filter.provider ? { ...filter,
+      provider: pages(filter.provider, `offer ${keyOf(field)}`, offer)
+    } : filter
+  } : held(field);
+} // The rows of a filter's list as they come: one wrapper per provider, per way of reading it
+// and per field, which the window keeps its pages by. One provider may serve two fields, and
+// the list head and the table read its rows each in its own way.
+
+const providers = new WeakMap();
+
+const keyOf = field => JSON.stringify([field?.key, asked(field), typeOf(field)]);
+
+const row = look => one => {
+  const said = FILTER(one);
+  return look !== "avatar-checkbox" || !said || typeof said !== "object" || said.avatar ? said : { ...said,
+    avatar: {
+      image: said.imageUrl,
+      text: said.avatarText || said.label || said.title
+    }
+  };
+};
+
+function pages(provider, reader, read) {
+  if (typeof provider !== "function") return provider;
+  if (!providers.has(provider)) providers.set(provider, new Map());
+  const held = providers.get(provider);
+  if (!held.has(reader)) held.set(reader, async (...request) => {
+    const answer = await provider(...request);
+    return Array.isArray(answer?.items) ? { ...answer,
+      items: read(answer.items)
+    } : answer;
+  });
+  return held.get(reader);
+}
+/**
+ * A field of a filter. Its look (optionRenderer) is the template's parameter badge, its
+ * control the property type. `control` stays beside it: a percent's slider has no present
+ * name, and is drawn as long as the Framework has it.
+ */
+
+
+function presentFilter(one) {
+  const field = offeredField(one);
+  const {
+    filter
+  } = field ?? {};
+  if (!filter || typeof filter !== "object") return named(field, FILTER);
+  const {
+    optionRenderer: look,
+    operators,
+    defaultOperator
+  } = filter;
+  const read = row(look);
+  const given = named(field, read);
+  given.filter = { ...given.filter
+  };
+  const badge = optionBadge(field);
+  if (badge !== undefined) given.templateParams = { ...field.templateParams,
+    badge
+  };
+  if (filter.control) given.propertyType = presentType(typeOf(field)); // The renderers read the control before the type: of a password none, a former type's name as the present one.
+
+  if (isSecret(field)) delete given.filter.control;else if (TYPES[filter.control]) given.filter.control = given.propertyType;
+  if (Array.isArray(operators)) given.filter.operators = [...new Set(operators.flatMap(name => PERIODS.has(name) ? ["period", "last_days", "next_days"] : word(name)))];
+  if (defaultOperator) given.filter.defaultOperator = PERIODS.has(defaultOperator) ? `period:${PERIODS.get(defaultOperator)}` : word(defaultOperator);
+  if (filter.provider) given.filter.provider = pages(filter.provider, `row ${look} ${keyOf(field)}`, items => items.map(read));
+  return given;
+}
+/**
+ * The Framework's filter control for a host of a plain object. What a text or a list
+ * writes back is the operator it was given, letter by letter: there it stays the host's.
+ */
+
+function presentFilterField(render, field, host) {
+  const given = presentFilter(field);
+  const said = [...DATES, ...NUMBERS].includes(typeOf(field));
+  const read = row(field?.filter?.optionRenderer);
+  if (!said && given?.filter?.defaultOperator) given.filter.defaultOperator = field.filter.defaultOperator;
+  const {
+    getFilterControlValue,
+    getVisibleFilterOptions,
+    getFilterOptionsProvider
+  } = host;
+  return render(given, { ...host,
+    ...(said ? {
+      getFilterControlValue: key => presentEntry(getFilterControlValue(key))
+    } : {}),
+    ...(getVisibleFilterOptions ? {
+      getVisibleFilterOptions: one => (offeredOptions(field, getVisibleFilterOptions(one)) ?? []).map(read)
+    } : {}),
+    ...(getFilterOptionsProvider ? {
+      getFilterOptionsProvider: one => pages(getFilterOptionsProvider(one), `row ${field?.filter?.optionRenderer} ${keyOf(field)}`, items => items.map(read))
+    } : {})
+  });
+}
+
+/***/ },
+
 /***/ "9c730c77f65d"
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   en: () => (/* reexport default export from named module */ _view_table_lang_en_json__WEBPACK_IMPORTED_MODULE_0__),
-/* harmony export */   ru: () => (/* reexport default export from named module */ _view_table_lang_ru_json__WEBPACK_IMPORTED_MODULE_1__)
+/* harmony export */   en: () => (/* binding */ en),
+/* harmony export */   ru: () => (/* binding */ ru)
 /* harmony export */ });
 /* harmony import */ var _view_table_lang_en_json__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("678dc07d76bf");
 /* harmony import */ var _view_table_lang_ru_json__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("32294b89604f");
 // SIMAI View package core (package.json simai.core, ui-builder libs/packageCore.js):
 // built once as smart/view-common and taken by the other View bundles as
 // SF.runtimeModule("view/table-words", 1) instead of a copy in each bundle.
-// sf-view-table's dictionaries, which sf-view reads the table's words from too.
+// sf-view-table's dictionaries, which sf-view reads the table's words from too:
+// the words alone. The labels of the events are for the catalogue, nothing on a
+// page reads them (core element-manifest.js takes `runtime`).
 
 
+const en = {
+  runtime: _view_table_lang_en_json__WEBPACK_IMPORTED_MODULE_0__.runtime
+};
+const ru = {
+  runtime: _view_table_lang_ru_json__WEBPACK_IMPORTED_MODULE_1__.runtime
+};
+
+/***/ },
+
+/***/ "52972fc670f8"
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   freeViewName: () => (/* binding */ freeViewName),
+/* harmony export */   sameViewName: () => (/* binding */ sameViewName),
+/* harmony export */   viewName: () => (/* binding */ viewName)
+/* harmony export */ });
+// The names of saved views, for sf-view and the table's window «Сохранить».
+// How long a name with a number may be. No host says its own limit in `limits`;
+// a longer name is cut before the number, and a host that takes less refuses it.
+const LONGEST = 100;
+const viewName = view => String(view?.label ?? view?.name ?? view?.key ?? "");
+/** One name, as a host reads them: the letter case and the spaces around it do not tell two apart. */
+
+const sameViewName = (one, other) => String(one).trim().toLowerCase() === String(other).trim().toLowerCase();
+/** The name itself, else with the first number free: «Мои сделки», «Мои сделки 2», «Мои сделки 3». taken: the views that have the ones before it. */
+
+function freeViewName(name, views) {
+  const taken = [];
+
+  for (let number = 1;; number += 1) {
+    const end = number === 1 ? "" : ` ${number}`;
+    const label = end ? `${[...String(name).trim()].slice(0, LONGEST - end.length).join("").trimEnd()}${end}` : String(name);
+    const holding = views.filter(view => sameViewName(viewName(view), label));
+    if (!holding.length) return {
+      label,
+      taken
+    };
+    taken.push(...holding);
+  }
+}
 
 /***/ },
 

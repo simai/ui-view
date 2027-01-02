@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-calendar",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "title": "Calendar",
   "summary": "The calendar layout of the view set: month, week, day and list; records on the days of their date field, a move or a stretch is a change of the date fields the host settles. sf-view layout=\"calendar\" draws it over the date window.",
   "kind": "smart",
@@ -34,9 +34,12 @@
       "smart.button-icon",
       "smart.checkbox",
       "smart.empty-state",
+      "smart.file-preview",
       "smart.icon",
+      "smart.input-color",
       "smart.input-date",
       "smart.menu-context",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.segmented",
@@ -681,6 +684,13 @@
         "changes": [
           "Another list: a record held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList. Nothing to change in a page."
         ]
+      },
+      {
+        "from": "1.4.3",
+        "to": "1.4.4",
+        "changes": [
+          "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -690,19 +700,19 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-calendar/index.js",
-        "sha256": "0857b97bcebd04ec8693223b7139ee0be31a7c6b077a3c2c17950d3506a6b94e"
+        "sha256": "327ee4ccd5e38a7854eb36ea7247fd45a957738527b414970946e2f945decb3b"
       },
       {
         "path": "src/smart/view-calendar/js/calendar.js",
-        "sha256": "99acc2d623261f307134587f436df71386cdafa821342c57cc6e0b29d9c8b1cc"
+        "sha256": "af0553661c1b296bf0fee30968cb6b9a6db09114b38d394ef88d673cc7df7baa"
       },
       {
         "path": "src/smart/view-calendar/js/templates/default.js",
-        "sha256": "6ca55528f307eb2add8b6da228168ccebc580e91164fd8194629052dc9d377ff"
+        "sha256": "e79a11c2e3b7c9cd9fd5a9a5b5d9a1d0fb4d59b774a17fe9d27e5c3a980fb5de"
       },
       {
         "path": "src/smart/view-calendar/js/templates/default.css",
-        "sha256": "ffe7285d1fa672a6d2b8a0a6ad1d33ed1809844e0ba182f9f72ea8c7c5847de2"
+        "sha256": "cfb94df02d626b5d84285ab69f9a0ac276d50cdb8b717a61559c24c1371f33d8"
       },
       {
         "path": "src/smart/field-renderers/index.js",
@@ -710,7 +720,7 @@
       },
       {
         "path": "src/smart/view-calendar/rule.js",
-        "sha256": "2d30d6b8d5c1ee294eca75cc32805559f0f617371af05ab9948bfb335e45bd62"
+        "sha256": "6193760c5ad66ddc872d5abc22b16299af5ca4a13076992ac3c65dcf9cb6e21e"
       },
       {
         "path": "src/smart/view-calendar/docs.md",

@@ -2,8 +2,99 @@
   "$comment": "sf-property-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/property-view; every x-todo decided in x-decisions.",
   "id": "smart.view-properties",
   "tag": "sf-view-properties",
-  "version": "1.47.32",
+  "version": "1.47.45",
   "x-history": [
+    {
+      "version": "1.47.45",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "version": "1.47.44",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk N3 (2026-12-29): the getters of the words had no setter of the card's own",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.43",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk N2 (2026-12-29): an answer to group.load took the focus out of a search or a new name for a moment",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.42",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk N1 (2026-12-29): save-group asked for by the page lost a text typed and not left",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.41",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk B1 (2026-12-29): a text typed while a save waits for a file was lost with its answer",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.40",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "SIMAI View bundle budget (view-properties js)",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.39",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "SIMAI Framework desk, acceptance of 1.47.32 (N2)",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.38",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "SIMAI Framework desk, acceptance of 1.47.32 (N3)",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.37",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "SIMAI Framework desk, acceptance of 1.47.32 (N1)",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.36",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "SIMAI View build runs (a number with steppers typed in while a save is on its way)",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.35",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "SIMAI View bundle budget (view-properties js)",
+      "evidence": "control/evidence/2026-12-29-view-card-smaller/README.md"
+    },
+    {
+      "version": "1.47.34",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "Nothing to change in a page. The answer to a save no longer says a mistake under the field a person is typing in at that moment; it is said when the field is left or Save is pressed.",
+      "evidence": "control/evidence/2026-12-29-card-collection/README.md"
+    },
+    {
+      "version": "1.47.33",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A page that writes collection for the first time while the card has no record yet (its first read on the way, or failed) gets a second record.load, with the collection; a collection written over a record that is here still reads nothing. A step to a neighbour asked for the record before answers refused, no-neighbour.",
+      "evidence": "control/evidence/2026-12-29-card-collection/README.md"
+    },
     {
       "version": "1.47.32",
       "kind": "patch",
@@ -1797,6 +1888,41 @@
       ]
     },
     {
+      "name": "cl-input-quantity",
+      "lazy": true,
+      "$comment": [
+        "A number edited with steps, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-image",
+      "lazy": true,
+      "$comment": [
+        "A single image shown or replaced, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-rich",
+      "lazy": true,
+      "$comment": [
+        "An html field edited, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-menu-context",
+      "lazy": true,
+      "$comment": [
+        "The menus of the panel (SF.menu.open)."
+      ]
+    },
+    {
+      "name": "cl-modal",
+      "lazy": true,
+      "$comment": [
+        "The window that asks for a reason."
+      ]
+    },
+    {
       "name": "align-items/default",
       "$comment": [
         "The utility classes its templates write, asked for with the component (SIMAI Framework loader: a Framework component gets them from template-utilities.generated.json, a package component names them here); fetched after the first paint, they moved the drawn parts -- the bulk band's gap came 0 -> 8 and the band 8 px down some 150 ms in (View 1.8.1 acceptance, queue #172). The list is scripts/generate-template-utilities.mjs run over the overlay."
@@ -3543,6 +3669,97 @@
           "to": "1.47.32",
           "changes": [
             "A text a field refused, or half typed, stays in its control when the answer to a save (or a record read again after a conflict) brings another value of the field, with the words that belong to it; the value of the answer is what the entry is compared with from then on. The control was drawn with the new value, and the words of the lost text stood under it."
+          ]
+        },
+        {
+          "from": "1.47.32",
+          "to": "1.47.33",
+          "changes": [
+            "What was asked for the record before is not taken for the next one when collection or record-id changes: a late page of the history (it threw), a late neighbour (it turned the card), a late answer to a view write (it became the arrangement of the other collection), a history not offered, the values a create was sent. A collection named for the first time while there is no record yet reads the record in it."
+          ]
+        },
+        {
+          "from": "1.47.33",
+          "to": "1.47.34",
+          "changes": [
+            "A text still being typed when the answer to a save comes is left in its box unsaid: the field shows no mistake for it and the edit stays open. The card took the focus from the box and gave it back, and the control judged the half typed text. The text is said when its box is left, and asked about when Save or a way out is pressed."
+          ]
+        },
+        {
+          "from": "1.47.34",
+          "to": "1.47.35",
+          "changes": [
+            "The list of glyphs of a section and the clipboard are read where core publishes them (SF.icons.choices, SF.copyText) and are no longer copied into the bundle. Nothing looks or behaves differently."
+          ]
+        },
+        {
+          "from": "1.47.35",
+          "to": "1.47.36",
+          "changes": [
+            "The answer to a save leaves the field a person types in as it is: the focus is not taken and given back, so a number with steppers does not select its text and the next digit is added to it (12, not 2). A refusal does not move the focus out of a field typed in since the save was sent."
+          ]
+        },
+        {
+          "from": "1.47.36",
+          "to": "1.47.37",
+          "changes": [
+            "A host that reads by group (group-load): a text typed while the group is read again after a conflict stays in its field, with its mistake said once it is left. It was replaced by the value read, without a word."
+          ]
+        },
+        {
+          "from": "1.47.37",
+          "to": "1.47.38",
+          "changes": [
+            "A field of rows with two cells the field does not take, the first put back to what it held: the answer to the next save leaves the text of the second. The rows of the record were taken for the ones drawn, and the text went."
+          ]
+        },
+        {
+          "from": "1.47.38",
+          "to": "1.47.39",
+          "changes": [
+            "An answer that makes a field read only, or turns it off, while a text is half typed in it: the field is drawn with the record's value at once. Its first drawing showed the value from before the answer."
+          ]
+        },
+        {
+          "from": "1.47.39",
+          "to": "1.47.40",
+          "changes": [
+            "The words a page may give by attribute are named once, by the settings and the words of the pack; the element's getters, its declared props and what its template is given are made from that list. The same attributes, props, defaults and words; nothing looks or behaves differently."
+          ]
+        },
+        {
+          "from": "1.47.40",
+          "to": "1.47.41",
+          "changes": [
+            "index.js _raiseSave no longer forgets the box typed in: a text its control has not said yet stays after the answer, with the edit open; one said and sent is the answer's (_typed.sent, _leaveTyped). A refusal does not take the focus out of a box typed in before the save and not left. Contract test property-view-typed-under-save."
+          ]
+        },
+        {
+          "from": "1.47.41",
+          "to": "1.47.42",
+          "changes": [
+            "index.js _sayTyped: saveGroup and saveAll have the field typed in say its text first, as a press of Save does by taking the focus; a whole text goes with the save, a refused one answers {answer: refused, reason: input_invalid} and the edit stays open with the field's words. A box that is no field is not left. _fieldTyped finds the field, in _leaveTyped too. Contract test property-view-typed-under-save."
+          ]
+        },
+        {
+          "from": "1.47.42",
+          "to": "1.47.43",
+          "changes": [
+            "index.js _leaveTyped: a box typed in that is of no field is left alone by an answer, for no answer draws it over; a field no control answers for says its text as before. Contract test property-view-typed-under-save."
+          ]
+        },
+        {
+          "from": "1.47.43",
+          "to": "1.47.44",
+          "changes": [
+            "index.js: the getters of the words named once are made before settingSetters, which gives each its setter, as it did before 1.47.40; they no longer wait for core to add one at the first card. Contract test property-view-typed-under-save."
+          ]
+        },
+        {
+          "from": "1.47.44",
+          "to": "1.47.45",
+          "changes": [
+            "relations and composition.uses name sf-input-quantity, sf-input-image, sf-input-rich, sf-menu-context, sf-modal (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
           ]
         }
       ]

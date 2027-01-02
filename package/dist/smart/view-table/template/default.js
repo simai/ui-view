@@ -4,6 +4,7 @@ import {keyed} from "lit/directives/keyed.js";
 import {repeat} from "lit/directives/repeat.js";
 import {ref} from "lit/directives/ref.js";
 import {isTemplateResult} from "lit/directive-helpers.js";
+import {badgeColour, isSecret} from "../../../view-common/present-names.js";
 import "./default.css";
 import {normalizeTableLinkCell} from "./link-cell-contract.js";
 
@@ -497,8 +498,8 @@ function renderHead(context) {
     `
 }
 
-// The tooltip of a cut name (owner decision C146 (7)): one surface for the
-// table, in the head of the last column, which every cut name names by id
+// The tooltip of a cut text (owner decision C146 (7)): one surface for the
+// table, in the head of the last column, which every cut text names by id
 // (data-tooltip). A surface in each row cost about ten nodes a row and broke
 // the thirty nodes a row of a long list (standard 1.3.8 gate 17).
 function renderTipSurfaces(context) {
@@ -1133,8 +1134,9 @@ export function renderTableTemplate(context) {
     // The badge of a fact, in a list row and in a table cell alike.
     function renderFactBadge(fact, line = null) {
         const size = context.size === '1/2' ? '1/3' : '1/2';
+        const look = badgeColour(fact.scheme || 'neutral', fact.status);
         const badge = html`<sf-badge size=${size} line=${line || nothing} appearance="tonal"
-                scheme=${fact.status ? nothing : (fact.scheme || 'neutral')} status=${fact.status || nothing}
+                scheme=${look.scheme ?? nothing} status=${look.status ?? nothing}
                 text=${fact.text} data-tooltip=${fact.tip ? '' : nothing}></sf-badge>`;
         return fact.tip ? tooltip(badge, fact.tip) : badge;
     }
@@ -1263,7 +1265,8 @@ export function renderTableTemplate(context) {
             const line = component.keyLineOf?.(column);
             if (line) {
                 const raw = row?.[line];
-                const text = String((raw !== null && typeof raw === 'object' ? (raw.text ?? raw.label ?? raw.value) : raw) ?? '');
+                const other = component.getColumnItems?.().find((one) => one?.key === line);
+                const text = isSecret(other) ? component.listText(other, raw) : String((raw !== null && typeof raw === 'object' ? (raw.text ?? raw.label ?? raw.value) : raw) ?? '');
                 return html`<span class="sf-table-key-name">${value}</span>${text ? html`<span class="sf-table-key-line">${text}</span>` : nothing}`;
             }
             // The name's two lines (C146 (7)) are its cell's text, by the
@@ -1305,7 +1308,7 @@ export function renderTableTemplate(context) {
                 if (cellKinds[cellIndex] === 'title' && mark?.kind === 'text') {
                     // The name as text: two lines by its cell (C146 (7)).
                     kinds.push('text');
-                    values.push('sf-table-cell-text', nothing, mark.text);
+                    values.push('sf-table-cell-text', mark.text.length > 80 ? mark.text : nothing, mark.text);
                 } else if (mark?.kind === 'box') {
                     kinds.push('box');
                     values.push(mark.id ?? nothing, `sf-checkbox sf-checkbox--size-${mark.size} flex content-main-between cursor-pointer`, mark.value, mark.checked, mark.label, mark.change, mark.checked ? 'check' : '');
@@ -1392,6 +1395,9 @@ export function renderTableTemplate(context) {
 
         let value = row[column.key];
 
+        // A password is whether one is set, whatever else its column says of its look.
+        if (isSecret(column)) return value === null || value === undefined ? nothing : renderCellItem(context.component.listText(column, value), context.component);
+
         if (column.renderer === "link") {
             return renderLinkCell(value);
         }
@@ -1444,7 +1450,7 @@ export function renderTableTemplate(context) {
             const state = context.component.listStatus(column, row);
             return state ? html`<span class="sf-table-status flex items-cross-center gap-1/3" data-status=${state.dot}>
                 <span class="sf-dot sf-dot--${state.dot}" aria-hidden="true"><span class="sf-dot-item"></span></span>
-                <span>${state.word}</span></span>` : nothing;
+                <span title=${state.word.length > 80 ? state.word : nothing}>${state.word}</span></span>` : nothing;
         }
         // A plain value of a fact column draws as its type does (LV3-12: the
         // phone row's roles put money and dates raw in pills in the table).
@@ -1455,11 +1461,12 @@ export function renderTableTemplate(context) {
         // A boolean the host lets this person write is a checkbox in the cell;
         // it is disabled while the host answers.
         if (context.component?.cellEditable?.(row, column)) {
-            return html`<sf-checkbox size=${context.size === '1/2' ? '1/2' : '1'} data-cell-edit=${column.key}
-                id=${context.component.boxId('edit', row.id, column.key)}
+            const key = context.component.getRowKey(row);
+            return keyed(`${key}:${column.key}`, html`<sf-checkbox size=${context.size === '1/2' ? '1/2' : '1'} data-cell-edit=${column.key}
+                id=${context.component.boxId('edit', key, column.key)}
                 ?checked=${value === true} ?disabled=${context.component.cellPending(row, column)}
                 aria-label=${column.label ?? column.key}
-                @change=${(event) => context.component.setCellValue(row, column, Boolean(event.target?.checked ?? event.detail?.checked))}></sf-checkbox>`;
+                @change=${(event) => context.component.setCellValue(row, column, Boolean(event.target?.checked ?? event.detail?.checked))}></sf-checkbox>`);
         }
 
         if (column.component) {

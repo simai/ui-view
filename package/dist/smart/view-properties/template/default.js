@@ -2,6 +2,7 @@ import {html, nothing} from 'lit';
 import {guard, keyed, ownIds} from '../../../view-common/lit-directives.js';
 import "./default.css";
 import {renderViewField, renderEditField} from '../../../view-common/field-renderers.js';
+import {badgeColour, presentEditor} from '../../../view-common/present-names.js';
 import {renderFieldValue} from '../field-value.js';
 import {fieldError} from '../field-error.js';
 
@@ -200,7 +201,7 @@ function renderFieldSettings(context, field, key) {
                             @change=${(event) => set({hint: event.target?.value ?? ''})}
                     ></sf-input>
                 </label>
-                <label class="sf-property-view-settings-row flex items-cross-center justify-between gap-1">
+                <label class="sf-property-view-settings-row flex items-cross-center content-main-between gap-1">
                     <span class="sf-property-view-settings-label color-on-surface-variant">${context.widthText}</span>
                     <sf-switch
                             size="1/2"
@@ -413,7 +414,7 @@ function renderReadRow(context, field, sectionKey, groupKey) {
                                         // focus on it (C305 (1), VP-21).
                                         context.component.editGroup(sectionKey, groupKey, {focus: key});
                                     }}
-                            >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i></button>`
+                            >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i></button>`
                             : html`<span class="sf-property-view-field-value min-w-0">${renderFieldValue(context, field, false)}</span>`}
                 </span>
                 ${error && !current ? html`<span class="sf-property-view-field-error color-error" role="alert">${error}</span>` : nothing}
@@ -477,7 +478,7 @@ function renderQuickValue(context, field, sectionKey, groupKey) {
                 data-quick=${key}
                 aria-haspopup="dialog"
                 aria-label=${`${label}: ${context.editText}`}
-        >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i></button>
+        >${renderFieldValue(context, field, false)}<i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i></button>
         <div slot="content" class="sf-property-view-quick-editor" data-quick-editor=${key}
              @keydown=${(event) => {
                  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target?.localName !== 'textarea'
@@ -592,7 +593,7 @@ function renderField(context, field, editing, sectionKey = '', groupKey = '') {
                                 }}
                         >
                             ${renderFieldValue(context, forEntries(context, field), editing)}
-                            <i class="sf-icon sf-icon--size-1/2 sf-property-view-pen" aria-hidden="true">edit</i>
+                            <i class="sf-icon sf-icon--size-1/3 sf-property-view-pen" aria-hidden="true">edit</i>
                         </button>`}
             ${context.configuring ? renderFieldActions(context, field, key) : nothing}
             ${fieldError(editing ? context.errors.get(key) ?? context.lostWords?.get(key) : null, {missing: error === context.requiredErrorText, size: context.size, own: Boolean(context.controlErrors?.has(key))})}
@@ -661,7 +662,7 @@ function renderAddField(context, groupKey) {
     const options = context.fieldChoices(groupKey).map((option) => ({
         type: 'checkbox',
         size: '1/2',
-        text: option.label,
+        label: option.label,
         value: option.key,
         group: option.group,
         selected: option.selected,
@@ -712,8 +713,9 @@ function renderAddField(context, groupKey) {
 
 // A field is drawn by its key, and one not shown keeps its place: a control kept for the place
 // held a half-typed date under the name of another, and one shown above took the focus.
+// The groups of a section and the sections of the feed are drawn the same way.
 function byKey(all, shown, draw) {
-    return (all ?? []).map((field) => (shown.includes(field) ? keyed(String(field.key ?? ''), draw(field)) : nothing));
+    return (all ?? []).map((entry) => (shown.includes(entry) ? keyed(String(entry.key ?? ''), draw(entry)) : nothing));
 }
 
 function renderGroup(context, section, group) {
@@ -813,7 +815,7 @@ function renderGroup(context, section, group) {
                          label=${String(group.label ?? groupKey)}
                          labels=${context.sectionsLayout === 'phone' ? 'top' : 'start'}
                          footer=${context.panel || context.sectionsLayout === 'phone' ? 'sticky' : 'static'}
-                         .fields=${guard([form], () => form.fields)}
+                         .fields=${guard([form], () => form.fields.map(presentEditor))}
                          .value=${guard([form], () => form.value)}
                          ?busy=${context.saving}
                          @sf-form-submit=${(event) => context.component.submitForm(event)}
@@ -868,7 +870,7 @@ function renderGroup(context, section, group) {
                  data-sf-sortable-item=${configuring ? groupKey : nothing}
                  data-hidden=${configuring && group.hidden ? 'true' : nothing}
                  data-columns=${group.columns === 2 ? '2' : '1'}>
-            ${titled || configuring || cardEdit ? html`<header class="sf-property-view-group-header flex items-cross-center justify-between gap-2">
+            ${titled || configuring || cardEdit ? html`<header class="sf-property-view-group-header flex items-cross-center content-main-between gap-2">
                 ${configuring
                         ? html`<i class="sf-icon sf-property-view-grip items-cross-center" data-sf-sortable-handle
                                   aria-hidden="true">drag_indicator</i>`
@@ -1578,7 +1580,7 @@ function renderUnplaced(context) {
                             ></sf-badge>`
                             : nothing}
                     </span>
-                    <sf-icon icon="chevron_right" size="1/2"></sf-icon>
+                    <sf-icon icon="chevron_right" size="1/3" data-sf-icon-scale="ladder"></sf-icon>
                 </button>
             </h3>
             <div class="sf-accordion-content" role="region">
@@ -1807,9 +1809,10 @@ function renderPanelHead(context) {
 function renderHeadLine(context, end = nothing, {badge = '1/2'} = {}) {
     const line = context.headLine;
     if (!headLineDrawn(context)) return nothing;
+    const colour = badgeColour(line.status?.scheme, line.status?.own);
     return html`
         <div class="sf-property-view-head-line flex items-cross-center gap-1/3 min-w-0" data-head-line>
-            ${line.status ? html`<sf-badge size=${badge} appearance="tonal" scheme=${line.status.scheme}
+            ${line.status ? html`<sf-badge size=${badge} appearance="tonal" status=${colour.status ?? nothing} scheme=${colour.scheme ?? nothing}
                     text=${line.status.text} data-head-status=${line.status.key}></sf-badge>` : nothing}
             ${line.subtitle.length ? html`<span class="sf-property-view-head-subtitle color-on-surface-variant min-w-0 overflow-hidden"
                     data-head-subtitle>${line.subtitle.map((item) => item.text).join(' · ')}</span>` : nothing}
@@ -1872,7 +1875,7 @@ function renderSectionBar(context, section, count) {
             <sf-button-icon
                     size="1/2"
                     appearance="ghost"
-                    scheme="secondary"
+                    scheme="on-surface-variant"
                     icon="delete"
                     data-action="remove-section"
                     ?disabled=${count < 2}
@@ -1893,7 +1896,7 @@ function renderSectionIcon(context, section) {
     const options = context.sectionIconChoices.map((icon) => ({
         kind: 'icon',
         icon,
-        text: icon,
+        label: icon,
         value: icon,
         ariaLabel: icon,
         selected: icon === current,
@@ -2049,14 +2052,14 @@ function renderFeedBar(context, sections) {
 function renderFeed(context, sections) {
     return html`
         <div class="sf-property-view-feed">
-            ${sections.map((section) => {
+            ${byKey(context.sections, sections, (section) => {
                 const key = String(section.key ?? '');
                 const id = `sf-property-view-section-${context.recordId || 'record'}-${key}`;
                 return html`
                     <section class="sf-property-view-feed-section" data-section=${key} aria-labelledby=${id}>
                         <h2 class="sf-property-view-feed-heading" id=${id} data-feed-section=${key}>${sectionName(context, section)}</h2>
                         <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
-                            <div class="sf-list-description-list">${context.visible(section.groups).map((group) => renderGroup(context, section, group))}</div>
+                            <div class="sf-list-description-list">${byKey(section.groups, context.visible(section.groups), (group) => renderGroup(context, section, group))}</div>
                         </div>
                     </section>`;
             })}
@@ -2214,7 +2217,7 @@ function renderBody(context, railOutside = false, withActions = true) {
         </div>
         ${!context.panel && inPlaceActions(context) && !headLineDrawn(context)
                 ? html`
-                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center justify-end gap-1/3">
+                    <div class="sf-property-view-host-actions flex flex-wrap items-cross-center content-main-end gap-1/3">
                         ${context.hasHostSlot('actions') ? context.hostSlot('actions') : nothing}
                         ${renderMenuControl(context)}
                     </div>`
@@ -2266,7 +2269,7 @@ function renderBody(context, railOutside = false, withActions = true) {
                             ${renderErrorSummary(context)}
                             ${context.sectionsFeed ? renderFeed(context, sections) : html`
                             <div class="sf-list-description sf-list-description--size-${context.size === '1/2' ? 'half' : '1'} sf-list-description--layout-auto sf-list-description--sections sf-property-view-list">
-                                <div class="sf-list-description-list">${context.visible(current?.groups).map((group) => renderGroup(context, current, group))}</div>
+                                <div class="sf-list-description-list">${byKey(current?.groups, context.visible(current?.groups), (group) => renderGroup(context, current, group))}</div>
                             </div>`}
                         </div>`}
             ${!context.panel && context.historySide ? renderHistorySide(context) : nothing}

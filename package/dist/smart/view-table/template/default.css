@@ -796,7 +796,7 @@
        in the dark theme. */
     background-color: var(--sf-surface-popup);
     --sf-on-surface-variant: var(--sf-on-surface-popup-variant);
-    box-shadow: var(--sf-shadow-popup);
+    box-shadow: var(--sf-shadow-overlay);
   }
 
   /* Where a dragged row will land: the Framework's silhouette (sf-sortable
@@ -1125,7 +1125,7 @@
 
   :is(sf-view-table, sf-table) .sf-table-resource-title {
     color: var(--sf-on-surface);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   /* The record's name in the row's own colour, as the prototype drew it (on
@@ -1311,7 +1311,7 @@
      rows pass under it). It was bold in the text role (TB-15). */
   :is(sf-view-table, sf-table) > * .table > thead > tr > th {
     color: var(--sf-on-surface-variant);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   /* A number column (owner decision C146 (3)): at the end in the head and
@@ -1653,7 +1653,7 @@
   /* The title column's link to the record: the table's one link style
      (above), in the title's weight. */
   :is(sf-view-table, sf-table) .sf-table-title-link {
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
   }
 
   :is(sf-view-table, sf-table) .sf-table-title-link:focus-visible {
@@ -1926,7 +1926,7 @@
      column keeps the background of every other one. */
   :is(sf-view-table, sf-table) th:hover .sf-table-sort-icon {
     /* A glyph is non-text graphics, and WCAG 1.4.11 asks 3:1 of it.
-     --sf-on-surface-muted is 3.18:1 light and 2.92:1 dark, so it sat on the
+     --sf-on-surface-disabled is 3.18:1 light and 2.92:1 dark, so it sat on the
      line in one theme and under it in the other. --sf-on-surface-variant is
      the Framework's own paler-than-text role, 6.47 and 5.95, and the one a
      label already reads in (owner, 2026-10-08). */
@@ -2119,7 +2119,7 @@
   :is(sf-view-table, sf-table) tfoot.sf-table-totals :is(th, td) {
     block-size: var(--sf-view-table-row-block-size);
     padding-block: 0;
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     background-color: var(--sf-surface-page);
     border-block-start: var(--sf-px) solid var(--sf-view-table-line-color, var(--sf-outline-variant));
     white-space: nowrap;
@@ -2221,9 +2221,9 @@
         padding: var(--sf-space-1\/2);
         border: 0;
         border-radius: var(--sf-radius-1);
-        background: var(--sf-elevation-3--surface);
+        background: var(--sf-surface-popup);
         color: var(--sf-on-surface);
-        box-shadow: var(--sf-elevation-3--shadow);
+        box-shadow: var(--sf-shadow-overlay);
     }
     .sf-table-cell-editor-form { display: flex; flex-direction: column; gap: var(--sf-space-1\/2); }
     .sf-table-cell-editor-actions { display: flex; gap: var(--sf-space-1\/3); justify-content: flex-end; }

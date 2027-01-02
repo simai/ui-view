@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-table",
-  "version": "1.46.31",
+  "version": "1.46.32",
   "title": "Table",
   "summary": "Complete server-backed collection view with search, filters, table preferences, row and bulk actions, and pagination.",
   "kind": "composite",
@@ -45,13 +45,18 @@
       "smart.empty-state",
       "smart.file-preview",
       "smart.input",
+      "smart.input-choice",
       "smart.input-color",
       "smart.input-country",
       "smart.input-date",
+      "smart.input-quantity",
       "smart.list-item",
       "smart.menu-context",
       "smart.modal",
       "smart.pagination",
+      "smart.popover",
+      "smart.progress-bar",
+      "smart.progress-scale",
       "smart.radio",
       "smart.reference-link",
       "smart.resizer",
@@ -657,10 +662,10 @@
       "element": "sf-view-table",
       "version": "1.0.0",
       "outputs": {
-        "selection": "record-ids.v1"
+        "selection": "record-ids"
       },
       "inputs": {
-        "context": "record-ids.v1"
+        "context": "record-ids"
       }
     },
     "columns": {
@@ -1338,7 +1343,7 @@
       }
     },
     "sfPortInput": {
-      "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids.v1; invalid ports or values throw TypeError before any state change.",
+      "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids; invalid ports or values throw TypeError before any state change.",
       "arguments": [
         {
           "name": "port",
@@ -1522,7 +1527,7 @@
       "canonical": true
     },
     "sf-view-table-filter-change": {
-      "summary": "Request a host-side query after the active filter changes: Apply in the filter window, a chip removed, or the filter cleared. A data view turns it into query.change with filters from values. The detail is the table's getFilterPayload(): the selected template's own data fields spread first, then these four.",
+      "summary": "Request a host-side query after the active filter changes: Apply in the filter window, a chip removed, or the filter cleared. A data view turns it into query.change with filters from values. The detail is the table's getFilterPayload(): the selected template's own data fields spread first, then these.",
       "payload": {
         "type": "object",
         "required": [
@@ -1547,6 +1552,10 @@
           "tags": {
             "type": "object",
             "description": "The active filter chips, keyed by filter field."
+          },
+          "context": {
+            "type": "object",
+            "description": "What a period is counted by (C293): {timeZone, weekStart} of the page."
           }
         },
         "additionalProperties": true
@@ -1962,7 +1971,7 @@
       }
     },
     "sf-port-output": {
-      "summary": "Composition port output. The table emits port selection (record-ids.v1) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
+      "summary": "Composition port output. The table emits port selection (record-ids) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
       "payload": {
         "type": "object",
         "required": [
@@ -2642,7 +2651,7 @@
           "Add sf-table-create-intent: the create button emits {item: null}; setCreateItems adds an arrow menu whose items emit {item: id}. Without items the arrow is not rendered.",
           "Add sf-table-template-select {key} when Apply on the Templates tab changes the selected template; sf-table-template-save is unchanged.",
           "Columns with sortable: true render a header button with aria-sort and emit sf-table-sort-change {key, direction}; setSort and getSort mirror the host's sort. Rows are never reordered by the table.",
-          "Filter fields with filter.optionRenderer 'badge' render options as tonal sf-badge labels coloured by option.color (a badge scheme or a hex colour) with optional option.icon.",
+          "Filter fields with templateParams.badge true (filter.optionRenderer 'badge' until 2027-01-31) render options as tonal sf-badge labels coloured by option.color (a badge scheme or a hex colour) with optional option.icon.",
           "The actions column is a system column: not resizable or draggable and no longer frozen into column settings.",
           "Fix: dropping a dragged column no longer duplicates header and body cells; ending a column drag or pointer resize does not sort.",
           "Context menus are anchored to their opener with SF.Position: they flip and shift at the viewport edge and follow the opener on scroll; the filter chip menu opens under the chip instead of the viewport corner."
@@ -3416,9 +3425,59 @@
       },
       {
         "from": "1.46.24",
+        "to": "1.46.25",
+        "changes": [
+          "markClippedTitles covers .sf-table-cell-text, .sf-table-status and a cut first value; the trigger of a name is its link; a name has no title beside the tooltip."
+        ]
+      },
+      {
+        "from": "1.46.25",
+        "to": "1.46.26",
+        "changes": [
+          "The trigger of a name is its text again, not its link; the words are emptied when the pointer leaves; longer than the tooltip's two lines (C160) a text has a title alone."
+        ]
+      },
+      {
+        "from": "1.46.26",
+        "to": "1.46.27",
+        "changes": [
+          "_takeHostColumns, _columnsSaved and _overHostColumns keep the layer a change was made on; a layer that comes under a column being dragged waits for its end; widths frozen beside a dragged column are not the person's."
+        ]
+      },
+      {
+        "from": "1.46.27",
+        "to": "1.46.28",
+        "changes": [
+          "_releaseHostColumns forgets the layer, the one that waits for the end of a drag, the frozen widths and the reset."
+        ]
+      },
+      {
+        "from": "1.46.28",
+        "to": "1.46.29",
+        "changes": [
+          "relations and composition.uses name sf-input-choice, sf-input-quantity, sf-popover, sf-progress-bar, sf-progress-scale (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
+      },
+      {
+        "from": "1.46.29",
+        "to": "1.46.30",
+        "changes": [
+          "index.js _askForEditTags, from every full drawing: with inline-edit on and a row that lets the person write a shown short column, the elements renderEditField draws for it and the page has not defined are asked of SF.Loader.ensure after the frame, in idle time, a column once. No event, no setting. Contract test table-asks-edit-fields."
+        ]
+      },
+      {
+        "from": "1.46.30",
         "to": "1.46.31",
         "changes": [
-          "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes. (1.46.25 to 1.46.30 are numbers of the next round.)"
+          "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes."
+        ]
+      },
+      {
+        "from": "1.46.31",
+        "to": "1.46.32",
+        "changes": [
+          "The Framework's date rules are called by their names: a chip of a date says its condition, a period or a date «not set» is not taken for an empty condition, and filter-change carries the context (time zone, first day of the week).",
+          "A condition the host left out loses its chip with sf-view."
         ]
       }
     ]
@@ -3429,15 +3488,15 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-table/index.js",
-        "sha256": "e685f1a38b519d06700bd9740f021fce55533d384d5148e1d3988cf82cdce62d"
+        "sha256": "a1bbcd3ac9ecf0dbc22ff08baac2fa019d60043d674459b73e6b956da4e46aea"
       },
       {
         "path": "src/smart/view-table/js/templates/default.js",
-        "sha256": "3850612f5257e060a3242ea7b52bd4a5700974381fb297965b0e88f5362169cf"
+        "sha256": "9aef91a8107b16afbddf0ac54db99a0da2e2f72a8e30b0d0493747be614b2cfe"
       },
       {
         "path": "src/smart/view-table/js/templates/default.css",
-        "sha256": "625c607280e07e63aad78a6e8998f8004000df22ebcf80396c51b8aaa212a6ef"
+        "sha256": "89aaa00a0dd7c7b527a6e102adf3dc6f8af5b3a32aeff8d37b3749325c0630be"
       },
       {
         "path": "src/smart/helpers/option-badge.js",
@@ -3445,11 +3504,11 @@
       },
       {
         "path": "src/smart/view-table/rule.js",
-        "sha256": "c36bb22570c26da32ecd91a7966ae263caefb2de9286b6477a4fd1a4e3e691b7"
+        "sha256": "90554a3fea23a48fa235339104b2efbf566ce15afb6aaa05eb742bf614519ecc"
       },
       {
         "path": "src/smart/view-table/docs/smart-table-guide.md",
-        "sha256": "2747ee8d4fca8e4345eb3b5f241f918f50549d8d93c62d2665d8b077605d49ec"
+        "sha256": "6b58544865c26951e4a14dc86452c4f5c1933715235e6a9299c3bb99ed2c650c"
       },
       {
         "path": "src/smart/pagination/index.js",

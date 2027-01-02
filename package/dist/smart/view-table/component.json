@@ -2,14 +2,63 @@
   "$comment": "sf-table from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/table (convert-1.3.8.mjs over ui-pro 9cbe061); every x-todo decided in x-decisions.",
   "id": "smart.view-table",
   "tag": "sf-view-table",
-  "version": "1.46.31",
+  "version": "1.46.32",
   "x-history": [
+    {
+      "version": "1.46.32",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "Larena, 2026-12-30: a server that knows today, week and month and leaves an unknown condition out showed every record with the condition in colour. Nothing to change for a host; one that names what it left out in echo.filters_rejected is heard",
+      "evidence": "https://github.com/simai/ui-view/commit/7a0ac98684844c4246bfc72cdd0acba529afe2d0"
+    },
     {
       "version": "1.46.31",
       "kind": "patch",
       "recorded_on": "2026-12-30",
       "consumer": "ui-pro, 2026-12-30: a page marked whole, then another filter, page or order, and an action went to rows nobody had marked",
       "evidence": "control/evidence/2026-12-30-view-5a63fa8e-build/README.md"
+    },
+    {
+      "version": "1.46.30",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: the field of a cell came into its window late (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "version": "1.46.29",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "version": "1.46.28",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A list replaced by one that keeps no columns while a column is dragged gets nothing of the old list's columns with the drop. A host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
+    {
+      "version": "1.46.27",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "One list in two windows: after a conflict the table shows the columns the host names, with what this person changed and has not saved over them. A host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
+    {
+      "version": "1.46.26",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "The tooltip of a cut text opens for the pointer alone and always says the cell it stands at; a name, a status or a first value over 80 letters has its whole text in a title and no tooltip. A host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-clipped-cell-text/README.md"
+    },
+    {
+      "version": "1.46.25",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A status, a plain text and the first of several values cut by their cell say their whole text in the table's tooltip, on the pointer; a cut name also on the keyboard focus. A host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-clipped-cell-text/README.md"
     },
     {
       "version": "1.46.24",
@@ -1010,10 +1059,15 @@
         "tags": {
           "type": "object",
           "summary": "The active filter chips, keyed by filter field."
+        },
+        "context": {
+          "type": "object",
+          "optional": true,
+          "summary": "What a period is counted by (C293): {timeZone, weekStart} of the page."
         }
       },
       "own-verb": true,
-      "summary": "Request a host-side query after the active filter changes: Apply in the filter window, a chip removed, or the filter cleared. A data view turns it into query.change with filters from values. The detail is the table's getFilterPayload(): the selected template's own data fields spread first, then these four.",
+      "summary": "Request a host-side query after the active filter changes: Apply in the filter window, a chip removed, or the filter cleared. A data view turns it into query.change with filters from values. The detail is the table's getFilterPayload(): the selected template's own data fields spread first, then these.",
       "x-detail": "also the selected template's data"
     },
     "query": {
@@ -1434,7 +1488,8 @@
       "End": "focus:last",
       "Enter": "open",
       "Space": "toggle:selected",
-      "F2": "edit:cell"
+      "F2": "edit:cell",
+      "Escape": "dismiss"
     }
   },
   "port": {
@@ -1604,6 +1659,41 @@
       ]
     },
     {
+      "name": "cl-input-choice",
+      "lazy": true,
+      "$comment": [
+        "A choice in the filter is a list of checks, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-quantity",
+      "lazy": true,
+      "$comment": [
+        "A number edited with steps and a filter's «last N days», drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-popover",
+      "lazy": true,
+      "$comment": [
+        "The filter window the shared set publishes on the page (SF.fieldRenderers.filterWindow.open): a page with the table alone has it from here."
+      ]
+    },
+    {
+      "name": "cl-progress-bar",
+      "lazy": true,
+      "$comment": [
+        "A percent or a number shown as a meter in a cell."
+      ]
+    },
+    {
+      "name": "cl-progress-scale",
+      "lazy": true,
+      "$comment": [
+        "A percent or a number shown as a scale in a cell."
+      ]
+    },
+    {
       "name": "align-items/default",
       "$comment": [
         "The utility classes its templates write, asked for with the component (SIMAI Framework loader: a Framework component gets them from template-utilities.generated.json, a package component names them here); fetched after the first paint, they moved the drawn parts -- the bulk band's gap came 0 -> 8 and the band 8 px down some 150 ms in (View 1.8.1 acceptance, queue #172). The list is scripts/generate-template-utilities.mjs run over the overlay."
@@ -1728,7 +1818,8 @@
       "End": "focus:last",
       "Enter": "open",
       "Space": "toggle:selected",
-      "F2": "edit:cell"
+      "F2": "edit:cell",
+      "Escape": "dismiss"
     },
     "announces": {}
   },
@@ -1894,7 +1985,7 @@
         "cancelable": false,
         "section": "§8, §16 item 20, vocabulary §9",
         "note": "vocabulary §5 select {ids}; the composition port's old detail {port: selection, value} is made by the element's adapter",
-        "summary": "Composition port output. The table emits port selection (record-ids.v1) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it."
+        "summary": "Composition port output. The table emits port selection (record-ids) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it."
       },
       {
         "from": "sf-table-query-intent",
@@ -2454,7 +2545,7 @@
     "reserved-name": "sfPortInput stays the composition router's entry and is not part of this interface (§3.1: no sf names).",
     "actions": "the actions answer outcomes and take their parameters as one object or positionally (§4.4); focus-row {id} is new. tree-column-key, a reader, is not an action. setters stay helpers.",
     "persistence": "the person's column settings and view are kept by the host (save) and, without one, in SF.Preferences under preferences-key or table-settings-key; nothing is a persisted key of an assembly (§7.5).",
-    "key-effects": "the host: Tab reaches the table, Escape closes its open menu; a row: ArrowDown, ArrowUp, Home, End move the focus, Enter opens the record, Space marks the row.",
+    "key-effects": "the host: Tab reaches the table, Escape closes its open menu; a row: ArrowDown, ArrowUp, Home, End move the focus, Enter opens the record, Space marks the row, Escape goes from a control of the row to the row and from the row or the head takes the marks off.",
     "a11y": "role grid named by aria-label; a windowed table keeps aria-rowcount and each row's aria-rowindex; the open row carries aria-current.",
     "template": "templates.default names the Lit template js/templates/default.js, the migration form §5.2 allows; the first paint is the static snapshot, and the skeleton is derived from it (presentation.skeleton.late rows).",
     "css-variables": "the six public variables the sheet already reads; per-state colours of a selected and a current row are a later look pass (§6).",
@@ -2844,10 +2935,10 @@
         "element": "sf-view-table",
         "version": "1.0.0",
         "outputs": {
-          "selection": "record-ids.v1"
+          "selection": "record-ids"
         },
         "inputs": {
-          "context": "record-ids.v1"
+          "context": "record-ids"
         }
       },
       "columns": {
@@ -3108,7 +3199,7 @@
             "Add sf-table-create-intent: the create button emits {item: null}; setCreateItems adds an arrow menu whose items emit {item: id}. Without items the arrow is not rendered.",
             "Add sf-table-template-select {key} when Apply on the Templates tab changes the selected template; sf-table-template-save is unchanged.",
             "Columns with sortable: true render a header button with aria-sort and emit sf-table-sort-change {key, direction}; setSort and getSort mirror the host's sort. Rows are never reordered by the table.",
-            "Filter fields with filter.optionRenderer 'badge' render options as tonal sf-badge labels coloured by option.color (a badge scheme or a hex colour) with optional option.icon.",
+            "Filter fields with templateParams.badge true (filter.optionRenderer 'badge' until 2027-01-31) render options as tonal sf-badge labels coloured by option.color (a badge scheme or a hex colour) with optional option.icon.",
             "The actions column is a system column: not resizable or draggable and no longer frozen into column settings.",
             "Fix: dropping a dragged column no longer duplicates header and body cells; ending a column drag or pointer resize does not sort.",
             "Context menus are anchored to their opener with SF.Position: they flip and shift at the viewport edge and follow the opener on scroll; the filter chip menu opens under the chip instead of the viewport corner."
@@ -3882,16 +3973,66 @@
         },
         {
           "from": "1.46.24",
+          "to": "1.46.25",
+          "changes": [
+            "markClippedTitles covers .sf-table-cell-text, .sf-table-status and a cut first value; the trigger of a name is its link; a name has no title beside the tooltip."
+          ]
+        },
+        {
+          "from": "1.46.25",
+          "to": "1.46.26",
+          "changes": [
+            "The trigger of a name is its text again, not its link; the words are emptied when the pointer leaves; longer than the tooltip's two lines (C160) a text has a title alone."
+          ]
+        },
+        {
+          "from": "1.46.26",
+          "to": "1.46.27",
+          "changes": [
+            "_takeHostColumns, _columnsSaved and _overHostColumns keep the layer a change was made on; a layer that comes under a column being dragged waits for its end; widths frozen beside a dragged column are not the person's."
+          ]
+        },
+        {
+          "from": "1.46.27",
+          "to": "1.46.28",
+          "changes": [
+            "_releaseHostColumns forgets the layer, the one that waits for the end of a drag, the frozen widths and the reset."
+          ]
+        },
+        {
+          "from": "1.46.28",
+          "to": "1.46.29",
+          "changes": [
+            "relations and composition.uses name sf-input-choice, sf-input-quantity, sf-popover, sf-progress-bar, sf-progress-scale (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+          ]
+        },
+        {
+          "from": "1.46.29",
+          "to": "1.46.30",
+          "changes": [
+            "index.js _askForEditTags, from every full drawing: with inline-edit on and a row that lets the person write a shown short column, the elements renderEditField draws for it and the page has not defined are asked of SF.Loader.ensure after the frame, in idle time, a column once. No event, no setting. Contract test table-asks-edit-fields."
+          ]
+        },
+        {
+          "from": "1.46.30",
           "to": "1.46.31",
           "changes": [
-            "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes. (1.46.25 to 1.46.30 are numbers of the next round.)"
+            "A row is drawn marked by its own mark, never by the box of the page: rows drawn after a page marked whole came marked too. The table's own bar forgets a choice of all when its filter or its search changes."
+          ]
+        },
+        {
+          "from": "1.46.31",
+          "to": "1.46.32",
+          "changes": [
+            "The Framework's date rules are called by their names: a chip of a date says its condition, a period or a date «not set» is not taken for an empty condition, and filter-change carries the context (time zone, first day of the week).",
+            "A condition the host left out loses its chip with sf-view."
           ]
         }
       ]
     },
     "alias-events": {
       "sf-port-output": {
-        "summary": "Composition port output. The table emits port selection (record-ids.v1) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
+        "summary": "Composition port output. The table emits port selection (record-ids) once per change of its explicit selection, including clearing; a common sf-composition-scope routes it.",
         "payload": {
           "type": "object",
           "required": [
@@ -4358,7 +4499,7 @@
         }
       },
       "sfPortInput": {
-        "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids.v1; invalid ports or values throw TypeError before any state change.",
+        "summary": "Composition input port entry used by sf-composition-scope. Accepts only the declared context port with record-ids; invalid ports or values throw TypeError before any state change.",
         "arguments": [
           {
             "name": "port",

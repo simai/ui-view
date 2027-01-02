@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-flow",
-  "version": "1.5.7",
+  "version": "1.5.8",
   "title": "Flow block",
   "summary": "A few properties as a block in a flow (a chat message, a feed, any stream): shows a record's fields, or asks for a few and sends them, then keeps the answer read-only. Fields are sf-view-properties' descriptors drawn by the Framework field renderers; a press is an event, the host answers with settle.",
   "kind": "smart",
@@ -43,10 +43,12 @@
       "smart.input-country",
       "smart.input-date",
       "smart.input-image",
+      "smart.input-lookup",
       "smart.input-quantity",
       "smart.input-rich",
       "smart.input-textarea",
       "smart.list-item",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.segmented",
@@ -594,6 +596,13 @@
         "changes": [
           "The ticks and choices of a field have ids of their own, not a number by their place on the page."
         ]
+      },
+      {
+        "from": "1.5.7",
+        "to": "1.5.8",
+        "changes": [
+          "relations and composition.uses name sf-input-lookup, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -603,7 +612,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-flow/index.js",
-        "sha256": "7b08cc3cd820ff234959084749b7b1878b3ec44ffc930281cb031893fd31df36"
+        "sha256": "2f2d4a5c7b4ad480d10ada195929eabe2ea732cf2e8e9f740ed374aa3562513b"
       },
       {
         "path": "src/smart/view-flow/js/answer.js",
@@ -611,11 +620,11 @@
       },
       {
         "path": "src/smart/view-flow/js/templates/default.js",
-        "sha256": "e90c1edfe5839b230250fe7518db0bc60624a14f4f024bc7b646604bc6a8ef9a"
+        "sha256": "1318dd8d3e110b84c75755037f7a62c9ac12b9568631102c5d6e2d6f94752a84"
       },
       {
         "path": "src/smart/view-flow/js/templates/default.css",
-        "sha256": "2ff310ff39219bfead1e529125dc52110194905a9f378672d3f313d4ae6e0606"
+        "sha256": "5aecf83841f89e4b2819f21f8755d9d7c24c870b12536ca4086eaaa7d51c3270"
       },
       {
         "path": "src/smart/view-properties/js/field-value.js",
@@ -631,7 +640,7 @@
       },
       {
         "path": "src/smart/view-flow/rule.js",
-        "sha256": "864658cce55ef866599b533ce212ae9ba6a997897a5b550b37948da96469f9ba"
+        "sha256": "ac28fa0448974888f1ccf9a3ed5286e21cdb4688fc299ab68c6066733113b3c3"
       },
       {
         "path": "src/smart/view-flow/docs.md",

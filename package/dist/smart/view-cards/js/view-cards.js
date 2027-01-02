@@ -10,16 +10,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("deb1a4d61565");
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("5b7d7695b41b");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("1ceb0d874bb8");
-/* harmony import */ var _js_cards_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("843db349f3fc");
-/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("e1bd4ec6daa1");
-/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("8145de20b1c3");
-/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("04b9406f6fec");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("1ceb0d874bb8");
+/* harmony import */ var _js_cards_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("843db349f3fc");
+/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("e1bd4ec6daa1");
+/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("8145de20b1c3");
+/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("04b9406f6fec");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__, _js_cards_js__WEBPACK_IMPORTED_MODULE_5__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__, _js_cards_js__WEBPACK_IMPORTED_MODULE_5__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__);
 // sf-view-cards: the cards layout of the view set (a gallery of record cards;
 // owner decisions C297, C306). Records are cards in a grid whose columns
 // follow its width; a cover the layout draws, a title, up to four fields in
@@ -49,11 +51,12 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
-const CardsElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_5__, {
+
+const CardsElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_6__, {
   base: (_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default()),
   lang: {
-    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_6__,
-    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__
+    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_7__,
+    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__
   },
   source: "ru"
 });
@@ -371,7 +374,7 @@ class SfViewCards extends CardsElement {
   }
 
   get cardsOptions() {
-    const options = (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.cardsOptions)(this.options, this.fields);
+    const options = (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.cardsOptions)(this.options, this.fields);
     const size = this.getAttribute("card-size");
     if (["s", "m", "l"].includes(size)) options.size = size;
     return options;
@@ -379,26 +382,26 @@ class SfViewCards extends CardsElement {
 
 
   word(key, vars = {}) {
-    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.format)(this.sfWord(key), vars);
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.format)(this.sfWord(key), vars);
   }
 
   recordTitle(record) {
-    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.titleOf)(record, this.cardsOptions.titleField);
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.titleOf)(record, this.cardsOptions.titleField, this.fields);
   }
 
   coverOf(record) {
     const key = this.cardsOptions.coverField;
-    return key ? (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.coverOf)(record?.[key]) : null;
+    return key ? (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.coverOf)(record?.[key]) : null;
   }
   /** The pictures a card browses (C443): [] unless the view turns browsing on. */
 
 
   picturesOf(record) {
-    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.picturesOf)(record, this.cardsOptions);
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.picturesOf)(record, this.cardsOptions);
   }
 
   fieldAlign(field, index = 1) {
-    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.fieldAlign)(field, index);
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.fieldAlign)(field, index);
   } // A card field in the «Кратко» place: the Framework field renderers' cell
   // output (C300 (2)); text where they answer nothing. A template per field
   // (C302) comes with the template registry.
@@ -419,7 +422,8 @@ class SfViewCards extends CardsElement {
     }
 
     if (shape !== null && shape !== undefined) return shape;
-    return typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value);
+    const said = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__.shownValue)(field, value);
+    return typeof said === "object" ? String(said.label ?? said.title ?? "") : String(said);
   }
 
   get total() {
@@ -456,7 +460,7 @@ class SfViewCards extends CardsElement {
       size: this.getProp("size") === "1" ? "1" : "1/2",
       cardSize: options.size,
       fit: options.cover.fit,
-      ratio: _js_cards_js__WEBPACK_IMPORTED_MODULE_4__.RATIOS[options.cover.ratio],
+      ratio: _js_cards_js__WEBPACK_IMPORTED_MODULE_5__.RATIOS[options.cover.ratio],
       maxPictures: options.maxPictures,
       density: options.density,
       cover: Boolean(options.coverField),
@@ -499,7 +503,7 @@ class SfViewCards extends CardsElement {
   }
 
   template() {
-    return (0,_js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__.renderViewCardsTemplate)(this.templateContext());
+    return (0,_js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__.renderViewCardsTemplate)(this.templateContext());
   } // ── life ───────────────────────────────────────────────────────────────
 
 
@@ -722,7 +726,7 @@ class SfViewCards extends CardsElement {
     const rtl = globalThis.getComputedStyle?.(this)?.direction === "rtl";
     const columns = this.columns || 1;
     const rows = Math.max(1, Math.floor((globalThis.innerHeight ?? 0) / Math.max(1, card.offsetHeight)));
-    const to = (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.gridStep)(event.key, index, {
+    const to = (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.gridStep)(event.key, index, {
       count: cards.length,
       columns,
       ctrl: event.ctrlKey || event.metaKey,
@@ -830,14 +834,19 @@ class SfViewCards extends CardsElement {
       id: "select",
       text: this.word(selected ? "deselect-text" : "select-short-text"),
       icon: selected ? "check_box_outline_blank" : "check_box"
-    });
+    }); // As a row of the table: a record that names its actions is offered those
+    // alone, one that names none is offered them all.
 
-    if (this._actions.length) {
+    const own = Array.isArray(record.actions) && record.actions.every(one => typeof one === "string") ? record.actions : null;
+
+    const offered = this._actions.filter(action => !own || own.includes(String(action.id)));
+
+    if (offered.length) {
       entries.push({
         type: "separator"
       });
 
-      for (const action of this._actions) entries.push({
+      for (const action of offered) entries.push({
         id: `act:${action.id}`,
         text: action.text,
         ...(action.icon ? {
@@ -1080,7 +1089,7 @@ class SfViewCards extends CardsElement {
 
 
   get phoneColumns() {
-    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_4__.phoneColumns)(this.cardsOptions.size);
+    return (0,_js_cards_js__WEBPACK_IMPORTED_MODULE_5__.phoneColumns)(this.cardsOptions.size);
   }
 
 }
@@ -1092,8 +1101,9 @@ __webpack_async_result__();
 /***/ },
 
 /***/ "843db349f3fc"
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+(module, __webpack_exports__, __webpack_require__) {
 
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   CARD_FIELDS_MAX: () => (/* binding */ CARD_FIELDS_MAX),
@@ -1114,6 +1124,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   titleOf: () => (/* binding */ titleOf),
 /* harmony export */   typeOf: () => (/* binding */ typeOf)
 /* harmony export */ });
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("d4a90f53d6e7");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__]);
+var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__);
 // The cards layout's reading of its options and of a record, kept apart from
 // the element so a unit can hold it without a page (owner decisions C297,
 // C306, C300, C302; study ui-control control/research/2026-11-18-cards-view,
@@ -1122,6 +1137,7 @@ __webpack_require__.r(__webpack_exports__);
 // Nothing here draws or asks the host: it reads the options, picks the cover
 // of a record, says how a field is aligned, which card is next to which, and
 // the words of an announcement.
+
 const PER_PAGE = 24;
 const CARD_FIELDS_MAX = 4; // A card browses at most five pictures, «Ещё N фото» over the last (C443).
 
@@ -1150,7 +1166,7 @@ const typeOf = field => String(field?.propertyType ?? field?.property_type ?? fi
 function isImageField(field) {
   if (!field || typeOf(field) !== "file" && typeOf(field) !== "image") return false;
   if (typeOf(field) === "image") return true;
-  return IMAGE_TEMPLATES.has(String(field.variant ?? field.template ?? ""));
+  return IMAGE_TEMPLATES.has(String((0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__.presentLook)(field).template ?? ""));
 }
 /**
  * layouts.cards of view-config/1 with its defaults (study 5, the options table;
@@ -1296,8 +1312,8 @@ function fieldAlign(field, index = 1) {
 }
 /** A record's title from the title field (else title, name, id), as text. */
 
-function titleOf(record, key = "title") {
-  const value = record?.[key] ?? record?.title ?? record?.name ?? record?.id;
+function titleOf(record, key = "title", fields = []) {
+  const value = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__.titleValue)(record, key, fields);
   if (value && typeof value === "object") return String(value.label ?? value.title ?? value.name ?? "");
   return String(value ?? "");
 }
@@ -1391,6 +1407,8 @@ function picturesOf(record, options) {
 function format(text, vars = {}) {
   return String(text ?? "").replace(/\{([a-z]+)\}/gu, (whole, name) => Object.hasOwn(vars, name) ? String(vars[name]) : whole);
 }
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -1404,11 +1422,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("efa66f8927d1");
-/* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("43468444d233");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("43468444d233");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__);
+
 
 
  // The cards: a grid of record cards (owner decisions C297, C306; study
@@ -1438,10 +1459,10 @@ function renderShape(shape, owner) {
       props: own,
       ...meta
     } = shape;
-    return owner.renderSmartElement(component.type, { ...meta,
+    return owner.renderSmartElement(component.type, (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__.presentProps)(component.type, { ...meta,
       ...(own ?? {}),
       ...(component.props ?? {})
-    });
+    }));
   }
 
   if (shape.text !== undefined) return String(shape.text);
@@ -1480,7 +1501,7 @@ function renderCover(context, record) {
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-cards__cover" aria-hidden="true">
         ${cover?.src ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
                                 width=${cover.width ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing} height=${cover.height ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing}>` : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-cards__none">
-                <sf-icon icon=${cover?.icon ?? "image_not_supported"} size="1" aria-hidden="true"></sf-icon>
+                <sf-icon icon=${cover?.icon ?? "image_not_supported"} size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon>
                 ${cover?.icon ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span>${component.word("no-cover-text")}</span>`}
             </span>`}
     </div>`;
@@ -1585,7 +1606,7 @@ function renderMore(context) {
   }
 
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-cards__more">
-        <sf-pagination appearance="more" size=${context.size} bottom="false"
+        <sf-pagination appearance="more" size=${context.size}
                        total=${String(Math.max(context.total, context.records.length))} page-size=${String(context.perPage)}
                        current=${String(context.portions)} has-next=${context.hasNext ? "true" : "false"}
                        count-known=${context.countKnown ? "true" : "false"}
@@ -1687,10 +1708,17 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "d4a90f53d6e7"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/present-names", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/present-names", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "e1bd4ec6daa1"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.4","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-cards","tag":"sf-view-cards","version":"1.7.5","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"card-size":{"type":"enum","values":["","s","m","l"],"default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"total":{"type":"number","integer":true,"min":0,"optional":true},"has-next":{"type":"boolean","optional":true},"count-known":{"type":"boolean","default":true},"records":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"variant":{"type":"string","optional":true}}},"options":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"keep-selection":{"type":"boolean","default":false},"all-selected":{"type":"boolean","default":false},"bulk-bar":{"type":"boolean","default":true},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"open":{"carries":{"id":"id","trigger":"string","picture":"number","picture_src":"string"}},"select":{"carries":{"ids":"list","all":"boolean"}},"more":{"carries":{"page":"number","offset":"number","per_page":"number"},"own-verb":true},"menu":{"carries":{"id":"id"},"cancelable":true,"own-verb":true},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"create":{"carries":{},"own-verb":true},"reset":{"carries":{},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"append-records":{"with":{"records":"list","total":{"type":"number","optional":true},"has-next":{"type":"boolean","optional":true}}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-cards-min":{"type":"length","state":"default"},"--sf-view-cards-gap":{"type":"length","state":"default"},"--sf-view-cards-cover-background":{"type":"color","state":"default"},"--sf-view-cards-selected-background":{"type":"color","state":"default"},"--sf-view-cards-ratio":{"type":"string","state":"default"}}}');
 
 /***/ },
 

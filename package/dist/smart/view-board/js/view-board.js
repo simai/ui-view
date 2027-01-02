@@ -10,16 +10,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("deb1a4d61565");
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("5b7d7695b41b");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("c1778d82ba00");
-/* harmony import */ var _js_board_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("0712e6d5225f");
-/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("6169da476610");
-/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("21765acb70ff");
-/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("b04d01ca8dbb");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("c1778d82ba00");
+/* harmony import */ var _js_board_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("0712e6d5225f");
+/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("6169da476610");
+/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("21765acb70ff");
+/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("b04d01ca8dbb");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__);
 // sf-view-board: the board layout of the view set (kanban; owner decisions
 // C298, C304). Lanes are the values of one field, cards are records, a move
 // is a change of that field the host saves. Study and accepted page:
@@ -48,11 +50,12 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
-const BoardElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_5__, {
+
+const BoardElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_6__, {
   base: (_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default()),
   lang: {
-    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_6__,
-    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__
+    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_7__,
+    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__
   },
   source: "ru"
 });
@@ -62,6 +65,14 @@ const NUMERIC = new Set(["integer", "number", "decimal", "money", "percent", "da
 let boards = 0;
 
 const copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+
+const isPlain = value => value && typeof value === "object" && !Array.isArray(value); // A value with no drawing of its own, as text.
+
+
+const textOf = value => String((value && typeof value === "object" ? value.label ?? value.title : value) ?? ""); // An id as a selector's quoted text.
+
+
+const quoted = id => `"${globalThis.CSS?.escape?.(String(id)) ?? id}"`;
 
 const own = (element, name) => Object.prototype.hasOwnProperty.call(element, name); // Whether the pair's sf-sortable is 1.7 or newer (BV-6..BV-8): its lists keep
 // one Tab stop themselves and ask the host before a move (sf-sortable-check).
@@ -130,12 +141,7 @@ class SfViewBoard extends BoardElement {
 
 
   get lanes() {
-    return this._lanesData();
-  }
-
-  _lanesData() {
-    if (this._answered === null) this._answered = copy(this._json("lanes", [], Array.isArray));
-    return this._answered;
+    return this._answered ??= copy(this._json("lanes", [], Array.isArray));
   }
 
   _json(name, fallback, valid) {
@@ -156,8 +162,7 @@ class SfViewBoard extends BoardElement {
 
 
   get fields() {
-    if (this._fields === null) this._fields = this._json("fields", [], Array.isArray);
-    return this._fields;
+    return this._fields ??= this._json("fields", [], Array.isArray);
   }
 
   set fields(value) {
@@ -169,8 +174,7 @@ class SfViewBoard extends BoardElement {
 
 
   get options() {
-    if (this._options === null) this._options = this._json("options", {}, value => value && typeof value === "object" && !Array.isArray(value));
-    return this._options;
+    return this._options ??= this._json("options", {}, isPlain);
   }
 
   set options(value) {
@@ -181,8 +185,7 @@ class SfViewBoard extends BoardElement {
 
 
   get moves() {
-    if (this._moves === null) this._moves = this._json("moves", {}, value => value && typeof value === "object" && !Array.isArray(value));
-    return this._moves;
+    return this._moves ??= this._json("moves", {}, isPlain);
   }
 
   set moves(value) {
@@ -224,7 +227,7 @@ class SfViewBoard extends BoardElement {
   }
 
   get boardOptions() {
-    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.boardOptions)(this.options, this.fields);
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.boardOptions)(this.options, this.fields);
   }
 
   get laneField() {
@@ -239,7 +242,7 @@ class SfViewBoard extends BoardElement {
   get boardLanes() {
     const options = this.boardOptions;
     options.lanes.hidden = this._hiddenValues(options);
-    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.orderLanes)({
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.orderLanes)({
       field: this.laneField,
       answered: this.lanes,
       options
@@ -261,7 +264,7 @@ class SfViewBoard extends BoardElement {
   get laneChoices() {
     const options = this.boardOptions;
     const hidden = new Set(this._hiddenValues(options));
-    const all = (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.orderLanes)({
+    const all = (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.orderLanes)({
       field: this.laneField,
       answered: this.lanes,
       options: { ...options,
@@ -279,23 +282,21 @@ class SfViewBoard extends BoardElement {
   }
 
   get manualOrder() {
-    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.manualOrder)(this.boardOptions, this.getProp("orderField"), this.getProp("sortActive") === true);
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.manualOrder)(this.boardOptions, this.getProp("orderField"), this.getProp("sortActive") === true);
   } // ── what the template asks ─────────────────────────────────────────────
 
 
   word(key, vars = {}) {
-    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.format)(this.sfWord(key), vars);
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.format)(this.sfWord(key), vars);
   }
 
   recordTitle(record) {
-    const key = this.getProp("titleField") || "title";
-    const value = record?.[key] ?? record?.title ?? record?.name ?? record?.id;
-    return value && typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value ?? "");
+    const value = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__.titleValue)(record, this.getProp("titleField") || "title", this.fields);
+    return textOf(value);
   }
 
   fieldAlign(field) {
-    const type = String(field.propertyType ?? field.property_type ?? field.type ?? "");
-    return NUMERIC.has(type) ? "end" : "start";
+    return NUMERIC.has((0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.typeOf)(field)) ? "end" : "start";
   } // A card field in the «Кратко» place: the Framework field renderers' cell
   // output (C300 (2)); text where the set answers nothing. A template per
   // field (C302) comes with the template registry.
@@ -312,29 +313,31 @@ class SfViewBoard extends BoardElement {
     try {
       shape = (0,_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__.renderCellField)(typed, value, this.cellHost ?? null);
     } catch {
-      shape = null;
+      /* the value as text */
     }
 
-    if (shape !== null && shape !== undefined) return shape;
-    return typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value);
+    return shape ?? textOf((0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__.shownValue)(field, value));
   }
 
   laneCountOf(lane) {
-    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.laneCount)(lane.total, lane.limit);
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.laneCount)(lane.total, lane.limit);
   }
 
   laneSumsOf(lane) {
-    const totals = this.boardOptions.totals;
-    if (!totals.some(entry => entry && typeof entry === "object" && entry.sum)) return [];
-    const wanted = totals.filter(entry => entry?.sum).map(entry => String(entry.sum));
+    const wanted = this._summed;
     const chosen = Object.fromEntries(Object.entries(lane.totals ?? {}).filter(([key]) => wanted.includes(key)));
-    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.laneSums)(chosen, this.closest?.("[lang]")?.getAttribute("lang") || globalThis.document?.documentElement?.lang);
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.laneSums)(chosen, this.closest?.("[lang]")?.getAttribute("lang") || globalThis.document?.documentElement?.lang);
+  } // The fields summed in a lane's head.
+
+
+  get _summed() {
+    return this.boardOptions.totals.filter(entry => entry?.sum).map(entry => String(entry.sum));
   } // The sums come in a request after the cards (sums-pending, set by
   // sf-view): their line is held so the head does not grow when they come.
 
 
   get sumsAwaited() {
-    return this.getProp("sumsPending") === true && this.boardOptions.totals.some(entry => entry && typeof entry === "object" && entry.sum);
+    return this.getProp("sumsPending") === true && this._summed.length > 0;
   }
   /** The lanes' totals the host answered after the cards: [{value, totals}] (sums per currency). */
 
@@ -343,7 +346,8 @@ class SfViewBoard extends BoardElement {
     if (!Array.isArray(list)) return (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.refused)("not-a-list");
 
     for (const entry of list) {
-      const lane = this.lanes.find(known => String(known.value) === String(entry?.value));
+      const lane = this._answeredLane(this._laneKey(entry));
+
       if (lane && entry.totals && typeof entry.totals === "object") lane.totals = { ...(lane.totals ?? {}),
         ...copy(entry.totals)
       };
@@ -390,7 +394,7 @@ class SfViewBoard extends BoardElement {
   }
 
   template() {
-    return (0,_js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__.renderViewBoardTemplate)(this.templateContext());
+    return (0,_js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__.renderViewBoardTemplate)(this.templateContext());
   } // ── life ───────────────────────────────────────────────────────────────
 
 
@@ -536,9 +540,7 @@ class SfViewBoard extends BoardElement {
   }
 
   _focusable(cell) {
-    if (!cell) return null;
-    if (cell.matches("sf-button-icon, sf-button")) return cell.querySelector("button") ?? cell;
-    return cell;
+    return cell?.matches("sf-button-icon, sf-button") && cell.querySelector("button") || cell;
   }
 
   _rove() {
@@ -640,9 +642,14 @@ class SfViewBoard extends BoardElement {
 
     const columns = this._columns();
 
-    const at = columns.findIndex(column => column.cells.some(cell => cell === card || cell === target || cell.contains(target)));
+    const here = cell => cell === card || cell.contains(target);
+
+    const at = columns.findIndex(column => column.cells.some(here));
     if (at < 0) return;
-    const row = columns[at].cells.findIndex(cell => cell === card || cell === target || cell.contains(target));
+    const {
+      cells
+    } = columns[at];
+    const row = cells.findIndex(here);
     event.preventDefault();
     event.stopPropagation();
     const rtl = globalThis.getComputedStyle?.(this)?.direction === "rtl";
@@ -661,15 +668,16 @@ class SfViewBoard extends BoardElement {
 
       const kind = cell => cell.matches(ITEM) ? "card" : cell.matches(".sf-view-board__more > sf-button") ? "more" : "head";
 
-      const same = next.cells.filter(cell => kind(cell) === kind(columns[at].cells[row]));
-      const index = columns[at].cells.filter(cell => kind(cell) === kind(columns[at].cells[row])).indexOf(columns[at].cells[row]);
+      const like = one => kind(one) === kind(cells[row]);
+
+      const same = next.cells.filter(like);
+      const index = cells.filter(like).indexOf(cells[row]);
 
       this._go(same[Math.min(index, same.length - 1)] ?? next.cells[0]);
 
       return;
     }
 
-    const cells = columns[at].cells;
     const index = dy === -Infinity ? 0 : dy === Infinity ? cells.length - 1 : Math.max(0, Math.min(cells.length - 1, row + dy));
 
     this._go(cells[index]);
@@ -702,7 +710,8 @@ class SfViewBoard extends BoardElement {
     if (target.hasAttribute("data-choose")) return this.setChoosing(!(this._choosing || this._selected.size > 0)); // In the choosing mode a tap on a card marks it (S-A 4).
 
     if (data.open && (this._choosing || this._selected.size > 0)) return this.toggleSelected(data.open);
-    if (data.open) this.openRecord(data.open);else if (data.menu) this.openCardMenu(data.menu, target);else if (data.add) this.createIn(data.add);else if (data.lanemenu) this.openLaneMenu(data.lanemenu, target);else if (data.more) this.showMore(data.more);else if (data.unfold) this.foldLane(data.unfold, false);else if (data.bulk) this._bulk(data.bulk, target);else if (target.hasAttribute("data-clear")) this.clearSelection();
+    if (data.open) this.openRecord(data.open);else if (data.menu) this.openCardMenu(data.menu, target); // A lane of an empty text has an empty key.
+    else if ("add" in data) this.createIn(data.add);else if ("lanemenu" in data) this.openLaneMenu(data.lanemenu, target);else if ("more" in data) this.showMore(data.more);else if ("unfold" in data) this.foldLane(data.unfold, false);else if (data.bulk) this._bulk(data.bulk, target);else if (target.hasAttribute("data-clear")) this.clearSelection();
   }
 
   _onContextMenu(event) {
@@ -762,8 +771,7 @@ class SfViewBoard extends BoardElement {
 
   _onChange(event) {
     if (event.target?.matches?.("sf-tabs") && event.target.closest(".sf-view-board__switch") === event.target) {
-      if (Number.isInteger(event.detail?.current)) this._switchLane(event.detail.current);
-      return;
+      return this._onLaneSwitch(event);
     }
 
     const box = event.target.closest?.("[data-box]");
@@ -775,13 +783,26 @@ class SfViewBoard extends BoardElement {
 
   _lane(value) {
     return this.boardLanes.find(lane => lane.value === String(value)) ?? null;
+  } // A lane by its key (js/board.js laneKey); what the key stands for is for the host and the records.
+
+
+  _laneKey(lane) {
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.laneKey)(lane, this.lanes, this.laneField);
+  }
+
+  _laneValue(key) {
+    return (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.laneValue)(String(key), this.lanes, this.laneField);
+  }
+
+  _answeredLane(key) {
+    return this.lanes.find(lane => this._laneKey(lane) === String(key));
   }
 
   _record(id) {
     for (const lane of this.lanes) {
       const record = (lane.records ?? []).find(entry => String(entry.id) === String(id));
       if (record) return {
-        lane: String(lane.value),
+        lane: this._laneKey(lane),
         record
       };
     }
@@ -801,7 +822,7 @@ class SfViewBoard extends BoardElement {
       ok: false,
       reason: ""
     };
-    const result = (0,_js_board_js__WEBPACK_IMPORTED_MODULE_4__.moveCheck)(this.moves, found.lane, to);
+    const result = (0,_js_board_js__WEBPACK_IMPORTED_MODULE_5__.moveCheck)(this.moves, found.lane, to);
     return result.ok ? result : {
       ok: false,
       reason: result.reason || this.word("refuse-default")
@@ -916,7 +937,8 @@ class SfViewBoard extends BoardElement {
       });
 
       if (choice === "first" || choice === "last") {
-        const lane = this.lanes.find(entry => String(entry.value) === found.lane);
+        const lane = this._answeredLane(found.lane);
+
         return this.moveRecord(id, found.lane, {
           index: choice === "first" ? 0 : (lane?.records?.length ?? 1) - 1,
           how: "menu"
@@ -978,7 +1000,8 @@ class SfViewBoard extends BoardElement {
   }
 
   showMore(value) {
-    const lane = this.lanes.find(entry => String(entry.value) === String(value));
+    const lane = this._answeredLane(value);
+
     if (!lane || this._loading.has(String(value))) return false;
 
     this._loading.add(String(value));
@@ -1010,7 +1033,7 @@ class SfViewBoard extends BoardElement {
 
     this._loading.delete(key);
 
-    const lane = this.lanes.find(entry => String(entry.value) === key);
+    const lane = this._answeredLane(key);
 
     if (!lane) {
       this.requestComponentUpdate("more");
@@ -1036,8 +1059,6 @@ class SfViewBoard extends BoardElement {
     }));
 
     this._save();
-
-    this.requestComponentUpdate("fold");
   }
 
   hideLane(value) {
@@ -1052,8 +1073,6 @@ class SfViewBoard extends BoardElement {
     }));
 
     this._save();
-
-    this.requestComponentUpdate("hide");
   }
   /** A hidden lane back on the board (the way back «Вид» offers). */
 
@@ -1071,8 +1090,6 @@ class SfViewBoard extends BoardElement {
     }));
 
     this._save();
-
-    this.requestComponentUpdate("show");
   }
 
   _save() {
@@ -1147,7 +1164,7 @@ class SfViewBoard extends BoardElement {
     const entries = this.boardLanes.map(lane => {
       const refused = ids.filter(id => !this._check(id, lane.value).ok && this._record(id)?.lane !== lane.value);
       return {
-        id: lane.value,
+        id: `to:${lane.value}`,
         text: lane.label,
         disabled: refused.length === ids.length,
         caption: refused.length ? this._check(refused[0], lane.value).reason : ""
@@ -1159,7 +1176,8 @@ class SfViewBoard extends BoardElement {
       entries
     }).then(chosen => {
       if (!chosen?.id) return null;
-      const moved = ids.filter(id => this._record(id)?.lane !== chosen.id).map(id => this.moveRecord(id, chosen.id, {
+      const to = chosen.id.slice(3);
+      const moved = ids.filter(id => this._record(id)?.lane !== to).map(id => this.moveRecord(id, to, {
         how: "bulk"
       }));
       this.clearSelection();
@@ -1212,7 +1230,7 @@ class SfViewBoard extends BoardElement {
 
   _listLane(id) {
     if (id === null || id === undefined) return null;
-    const list = this.querySelector(`sf-sortable[id="${globalThis.CSS?.escape ? globalThis.CSS.escape(String(id)) : String(id)}"]`);
+    const list = this.querySelector(`sf-sortable[id=${quoted(id)}]`);
     return list?.dataset?.lane ?? null;
   }
 
@@ -1254,7 +1272,6 @@ class SfViewBoard extends BoardElement {
           title
         }));
 
-        this.requestComponentUpdate("order");
         return Promise.resolve(null);
       }
     } else {
@@ -1266,12 +1283,12 @@ class SfViewBoard extends BoardElement {
           reason: check.reason
         }));
 
-        this.requestComponentUpdate("refused");
         return Promise.resolve(null);
       }
     }
 
-    const lane = this.lanes.find(entry => String(entry.value) === target);
+    const lane = this._answeredLane(target);
+
     const place = this.manualOrder && index !== null ? index : 0;
     const before = lane?.records?.filter(record => String(record.id) !== key)?.[place]?.id ?? null;
     const move = {
@@ -1313,12 +1330,13 @@ class SfViewBoard extends BoardElement {
   _place(id, from, to, index, {
     count = true
   } = {}) {
-    const source = this.lanes.find(entry => String(entry.value) === String(from));
-    let target = this.lanes.find(entry => String(entry.value) === String(to));
+    const source = this._answeredLane(from);
+
+    let target = this._answeredLane(to);
 
     if (!target) {
       target = {
-        value: String(to),
+        value: this._laneValue(to),
         total: 0,
         records: []
       };
@@ -1331,7 +1349,7 @@ class SfViewBoard extends BoardElement {
     if (!record) return;
     target.records = target.records ?? [];
     const field = this.boardOptions.laneField;
-    if (field) record[field] = to;
+    if (field) record[field] = this._laneValue(to);
     target.records.splice(Math.max(0, Math.min(index, target.records.length)), 0, record);
 
     if (count && source !== target) {
@@ -1362,17 +1380,15 @@ class SfViewBoard extends BoardElement {
     const focused = this.ownerDocument?.activeElement?.closest?.(".sf-view-board__card")?.dataset?.id === key;
     const title = this.recordTitle(move.record);
 
+    const lane = this._answeredLane(move.to);
+
+    const at = (lane?.records ?? []).findIndex(record => String(record.id) === key);
+
     if (result.answer === "applied") {
-      const lane = this.lanes.find(entry => String(entry.value) === move.to);
-
-      if (result.record && lane) {
-        const at = lane.records.findIndex(record => String(record.id) === key);
-        if (at >= 0) lane.records[at] = { ...lane.records[at],
-          ...copy(result.record)
-        };
-      }
-
-      const position = (lane?.records ?? []).findIndex(record => String(record.id) === key) + 1;
+      if (result.record && at >= 0) lane.records[at] = { ...lane.records[at],
+        ...copy(result.record)
+      };
+      const position = at + 1;
       const label = this._lane(move.to)?.label ?? move.to;
 
       this._say(move.from === move.to ? this.word("placed-text", {
@@ -1385,19 +1401,17 @@ class SfViewBoard extends BoardElement {
         count: lane?.total ?? position
       }));
     } else {
-      const lane = this.lanes.find(entry => String(entry.value) === move.to);
-      const at = (lane?.records ?? []).findIndex(record => String(record.id) === key);
-
       if (at >= 0) {
         const [record] = lane.records.splice(at, 1);
         if (move.from !== move.to) lane.total = Math.max(0, (lane.total ?? 1) - 1);
-        const source = this.lanes.find(entry => String(entry.value) === move.from);
+
+        const source = this._answeredLane(move.from);
 
         if (source) {
           const field = this.boardOptions.laneField;
           source.records.splice(Math.min(move.index ?? 0, source.records.length), 0, { ...record,
             ...(field ? {
-              [field]: move.from
+              [field]: move.record[field]
             } : {})
           });
           if (move.from !== move.to) source.total = (source.total ?? 0) + 1;
@@ -1412,9 +1426,8 @@ class SfViewBoard extends BoardElement {
       }));
     }
 
-    this.requestComponentUpdate("settled");
     this.whenRendered?.(() => {
-      const card = this.querySelector(`.sf-view-board__card[data-id="${globalThis.CSS?.escape ? globalThis.CSS.escape(key) : key}"]`);
+      const card = this.querySelector(`.sf-view-board__card[data-id=${quoted(key)}]`);
       if (card && (focused || this.ownerDocument?.activeElement === this.ownerDocument?.body)) this._go(card);
     }, {
       next: true
@@ -1424,10 +1437,7 @@ class SfViewBoard extends BoardElement {
 
 
   _onLaneSwitch(event) {
-    const index = event.detail?.current;
-    if (!Number.isInteger(index)) return;
-
-    this._switchLane(index);
+    if (Number.isInteger(event.detail?.current)) this._switchLane(event.detail.current);
   }
 
   _switchLane(index, {
@@ -1460,6 +1470,7 @@ class SfViewBoard extends BoardElement {
       }
     }, 120);
   } // ── messages ───────────────────────────────────────────────────────────
+  // A line said draws the board again, so what was changed with it needs no asking of its own.
 
 
   _say(text) {
@@ -1499,11 +1510,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   boardOptions: () => (/* binding */ boardOptions),
 /* harmony export */   format: () => (/* binding */ format),
 /* harmony export */   laneCount: () => (/* binding */ laneCount),
+/* harmony export */   laneKey: () => (/* binding */ laneKey),
 /* harmony export */   laneSums: () => (/* binding */ laneSums),
+/* harmony export */   laneValue: () => (/* binding */ laneValue),
 /* harmony export */   layoutName: () => (/* binding */ layoutName),
 /* harmony export */   manualOrder: () => (/* binding */ manualOrder),
 /* harmony export */   moveCheck: () => (/* binding */ moveCheck),
-/* harmony export */   orderLanes: () => (/* binding */ orderLanes)
+/* harmony export */   orderLanes: () => (/* binding */ orderLanes),
+/* harmony export */   typeOf: () => (/* binding */ typeOf)
 /* harmony export */ });
 // The board's reading of its options and of the host's answer, kept apart from
 // the element so a unit can hold it without a page (owner decisions C298, C304;
@@ -1529,7 +1543,6 @@ const typeOf = field => String(field?.propertyType ?? field?.property_type ?? fi
  * layouts.board of view-config/1, with its defaults (study 5, the options table).
  * swimlane_field is reserved (C304 (4)): read and kept, never drawn.
  */
-
 
 function boardOptions(options = {}, fields = []) {
   const given = options && typeof options === "object" ? options : {};
@@ -1560,6 +1573,40 @@ function boardOptions(options = {}, fields = []) {
     swimlaneField: given.swimlane_field ?? null
   };
 }
+
+const optionValue = option => option.value ?? option.id ?? option.key ?? "";
+
+const listed = field => Array.isArray(field?.options) ? field.options : [];
+/**
+ * The string an answered lane goes by on the board: in its options, rules, menus and events.
+ * A lane of no value is "null", unless the field or the answer has a value of that very text:
+ * the text keeps its own, the empty lane stands apart. So does a number or a yes/no answered
+ * beside a text that reads alike; alone it is the lane of an option of either type.
+ */
+
+
+function laneKey(lane, answered, field) {
+  const value = lane?.value ?? null;
+  let key = String(value);
+  if (typeof value === "string") return key;
+  const taken = new Set([...(value === null ? listed(field).map(option => String(optionValue(option))) : []), ...answered.map(one => one.value).filter(one => typeof one === "string" || value === null && (one ?? null) !== null).map(String)]);
+
+  while (taken.has(key)) key = `@${key}`;
+
+  return key;
+}
+/** What a lane's key stands for, in its own type, as the host is told it and a record holds it. */
+
+function laneValue(key, answered, field) {
+  const lane = answered.find(one => laneKey(one, answered, field) === key);
+  if (lane) return lane.value ?? null;
+  const options = listed(field);
+  const option = options.find(one => String(optionValue(one)) === key);
+  if (option) return optionValue(option);
+  if (typeOf(field) === "boolean" && ["true", "false"].includes(key)) return key === "true"; // An empty lane only the saved order still names.
+
+  return /^@*null$/u.test(key) ? null : key;
+}
 /**
  * The lanes drawn, in order: the options' order first, then the field's own
  * option order, then a value only the answer knows (a new value joins at the
@@ -1573,8 +1620,8 @@ function orderLanes({
 }) {
   const known = new Map();
 
-  for (const option of Array.isArray(field?.options) ? field.options : []) {
-    const value = String(option.value ?? option.id ?? option.key ?? "");
+  for (const option of listed(field)) {
+    const value = String(optionValue(option));
     if (value) known.set(value, {
       value,
       label: String(option.label ?? option.title ?? value),
@@ -1594,7 +1641,8 @@ function orderLanes({
     });
   }
 
-  const byValue = new Map((Array.isArray(answered) ? answered : []).map(lane => [String(lane.value), lane]));
+  const given = Array.isArray(answered) ? answered : [];
+  const byValue = new Map(given.map(lane => [laneKey(lane, given, field), lane]));
   const values = [...new Set([...options.lanes.order, ...known.keys(), ...byValue.keys()])];
   return values.filter(value => !options.lanes.hidden.includes(value)).map(value => {
     const lane = byValue.get(value) ?? {};
@@ -1712,11 +1760,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
 /* harmony import */ var lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("efa66f8927d1");
-/* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("d8ee53254f70");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__]);
-([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("d8ee53254f70");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lit_directives_repeat_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__);
+
 
 
  // The board: lanes in a row, each a sf-sortable list of cards (owner decisions
@@ -1743,10 +1794,10 @@ function renderShape(shape, owner) {
       props: own,
       ...meta
     } = shape;
-    return owner.renderSmartElement(component.type, { ...meta,
+    return owner.renderSmartElement(component.type, (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__.presentProps)(component.type, { ...meta,
       ...(own ?? {}),
       ...(component.props ?? {})
-    });
+    }));
   }
 
   if (shape.text !== undefined) return String(shape.text);
@@ -1792,6 +1843,7 @@ function renderCard(context, lane, record) {
 function renderLane(context, lane, index) {
   const component = context.component;
   const count = component.laneCountOf(lane);
+  const look = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_2__.badgeColour)(lane.scheme, lane.status);
 
   if (lane.collapsed && !context.phone) {
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
@@ -1818,7 +1870,7 @@ function renderLane(context, lane, index) {
             <div class="sf-view-board__head">
                 <div class="sf-view-board__row">
                     <sf-badge appearance="tonal" size=${context.size} text=${lane.label}
-                              status=${lane.status || lit__WEBPACK_IMPORTED_MODULE_0__.nothing} scheme=${lane.scheme || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}></sf-badge>
+                              status=${look.status ?? lit__WEBPACK_IMPORTED_MODULE_0__.nothing} scheme=${look.scheme || lit__WEBPACK_IMPORTED_MODULE_0__.nothing}></sf-badge>
                     <span class="sf-view-board__count">${count.text}</span>
                     ${context.creatable ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-button-icon size=${context.size} appearance="ghost" scheme="on-surface-variant" icon="add"
                             data-add=${lane.value} aria-label=${component.word("add-text", {
@@ -1892,18 +1944,21 @@ function renderBrick(context) {
 }
 
 function renderViewBoardTemplate(context) {
-  const lanes = context.lanes;
+  const {
+    component,
+    lanes
+  } = context;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`
         <div class="sf-view-board" data-size=${context.size} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} ?data-selecting=${context.choosing}>
             ${context.empty ? renderBrick(context) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`${context.phone ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
-                    aria-label=${component(context).word("lanes-label")} active-index=${String(context.phoneIndex)}
+                    aria-label=${component.word("lanes-label")} active-index=${String(context.phoneIndex)}
                     items=${JSON.stringify(lanes.map(lane => ({
     id: lane.value,
     label: lane.label,
     count: lane.total
   })))}></sf-tabs>${context.selectable ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<sf-button class="sf-view-board__choose" data-choose size=${context.size} appearance="ghost" scheme="on-surface"
-                        icon-start=${context.choosing ? "check" : "checklist"} text=${component(context).word(context.choosing ? "choose-done-text" : "choose-text")}
+                        icon-start=${context.choosing ? "check" : "checklist"} text=${component.word(context.choosing ? "choose-done-text" : "choose-text")}
                         aria-pressed=${context.choosing ? "true" : "false"}></sf-button>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}</div>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             <div class="sf-view-board__lanes" role="region" aria-label=${context.label}>
                 ${lanes.map((lane, index) => renderLane(context, lane, index))}
@@ -1911,10 +1966,6 @@ function renderViewBoardTemplate(context) {
             <div class="sf-view-board__live" role="status" aria-live="polite">${context.message}</div>
             ${context.selectable && !context.empty && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
         </div>`;
-}
-
-function component(context) {
-  return context.component;
 }
 __webpack_async_result__();
 } catch(e) { __webpack_async_result__(e); } });
@@ -1965,10 +2016,17 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "d4a90f53d6e7"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/present-names", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/present-names", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "6169da476610"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-board","tag":"sf-view-board","version":"1.6.4","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"order-field":{"type":"string","default":""},"sort-active":{"type":"boolean","default":false},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"lanes":{"type":"list","default":[],"of":{"value":"string","label":{"type":"string","optional":true},"total":{"type":"number","optional":true},"totals":{"type":"object","optional":true},"records":"list","cursor":{"type":"any","nullable":true,"optional":true}}},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"moves":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"sums-pending":{"type":"boolean","default":false},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","field":"string","from":"string","to":"string","before":{"type":"id","nullable":true},"revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"field":"string","value":"string"},"own-verb":true},"more":{"carries":{"lane":"string","cursor":{"type":"any","nullable":true},"offset":"number"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"collapsed":"list","hidden":"list","order":"list"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"append-lane":{"with":{"lane":"string","records":"list","cursor":{"type":"any","nullable":true},"total":"number"}},"set-lane-totals":{"with":{"lanes":"list"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-board-lane-width":{"type":"length","state":"default"},"--sf-view-board-gap":{"type":"length","state":"default"},"--sf-view-board-lane-background":{"type":"color","state":"default"},"--sf-view-board-lane-radius":{"type":"length","state":"default"},"--sf-view-board-refused-opacity":{"type":"number","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-board","tag":"sf-view-board","version":"1.6.5","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"order-field":{"type":"string","default":""},"sort-active":{"type":"boolean","default":false},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"lanes":{"type":"list","default":[],"of":{"value":"string","label":{"type":"string","optional":true},"total":{"type":"number","optional":true},"totals":{"type":"object","optional":true},"records":"list","cursor":{"type":"any","nullable":true,"optional":true}}},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"moves":{"type":"object","default":{}},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"sums-pending":{"type":"boolean","default":false},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","field":"string","from":"string","to":"string","before":{"type":"id","nullable":true},"revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"field":"string","value":"string"},"own-verb":true},"more":{"carries":{"lane":"string","cursor":{"type":"any","nullable":true},"offset":"number"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"collapsed":"list","hidden":"list","order":"list"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"append-lane":{"with":{"lane":"string","records":"list","cursor":{"type":"any","nullable":true},"total":"number"}},"set-lane-totals":{"with":{"lanes":"list"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-board-lane-width":{"type":"length","state":"default"},"--sf-view-board-gap":{"type":"length","state":"default"},"--sf-view-board-lane-background":{"type":"color","state":"default"},"--sf-view-board-lane-radius":{"type":"length","state":"default"},"--sf-view-board-refused-opacity":{"type":"number","state":"default"}}}');
 
 /***/ },
 

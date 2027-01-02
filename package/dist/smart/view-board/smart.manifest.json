@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view-board",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "title": "Kanban",
   "summary": "The board layout of the view set: lanes by one field, cards with up to four fields in the «Кратко» place, a move is a change of that field the host settles. sf-view layout=\"board\" draws it over the lane window.",
   "kind": "smart",
@@ -35,8 +35,11 @@
       "smart.button-icon",
       "smart.checkbox",
       "smart.empty-state",
+      "smart.file-preview",
       "smart.icon",
+      "smart.input-color",
       "smart.menu-context",
+      "smart.progress-bar",
       "smart.progress-scale",
       "smart.reference-link",
       "smart.sortable",
@@ -671,6 +674,13 @@
         "changes": [
           "A board put aside while the new list loaded moves its cards again when it is put back: it asks the view instead of keeping its own copy. index.js _leaveList, _onDragState. Nothing to change in a page."
         ]
+      },
+      {
+        "from": "1.6.4",
+        "to": "1.6.5",
+        "changes": [
+          "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
+        ]
       }
     ]
   },
@@ -680,19 +690,19 @@
     "source_artifacts": [
       {
         "path": "src/smart/view-board/index.js",
-        "sha256": "917955c5d30e123345987e23b5202344fd5b362cc6ef33a38ec19f0d02225c09"
+        "sha256": "88402bf016ea800594269c20b2a43ecd68b02a9a1a91bfd9d1dbb7c755bd8f88"
       },
       {
         "path": "src/smart/view-board/js/board.js",
-        "sha256": "c0d8121b556c75acbd1d129663d1f52ddd18b1007b464df89cceea42635f02fd"
+        "sha256": "f59c1d505752446cdf40dddae2916ef6a9305bf337c48286b3394813457ebb54"
       },
       {
         "path": "src/smart/view-board/js/templates/default.js",
-        "sha256": "a9a718a4a6483f9e974a7d6edb78adb578cb9cb21241f15c8762fba4fec00a2e"
+        "sha256": "25378d1571ec97e6df20e9f5be04dc2885294dec2909adf2280f3b32c56c08ea"
       },
       {
         "path": "src/smart/view-board/js/templates/default.css",
-        "sha256": "745aa6a6c5b2ba8af5e7d789789ab1337a33b27fd0b278573efed4f999d3e949"
+        "sha256": "bea2db16fdb2e0a1d82140465e8b235770be84896455caa64a38f011f49cfa41"
       },
       {
         "path": "src/smart/field-renderers/index.js",
@@ -700,7 +710,7 @@
       },
       {
         "path": "src/smart/view-board/rule.js",
-        "sha256": "33e969c5a7d269607fa1d05b5a1d5d88514a46216fb0f84c71e4633d0045077f"
+        "sha256": "b626c69a940b491fef4bf7f96d123eb8a2bd44e1d5201adb5f7fefbe7a5c7037"
       },
       {
         "path": "src/smart/view-board/docs.md",

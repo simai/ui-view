@@ -1,5 +1,6 @@
 import {html, nothing} from "lit";
 import {repeat} from "lit/directives/repeat.js";
+import {presentProps} from "../../../view-common/present-names.js";
 import "./default.css";
 
 // The cards: a grid of record cards (owner decisions C297, C306; study
@@ -24,7 +25,7 @@ function renderShape(shape, owner) {
     if (shape._$litType$ !== undefined) return shape;
     if (shape.component?.type) {
         const {component, props: own, ...meta} = shape;
-        return owner.renderSmartElement(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})});
+        return owner.renderSmartElement(component.type, presentProps(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})}));
     }
     if (shape.text !== undefined) return String(shape.text);
     return nothing;
@@ -60,7 +61,7 @@ function renderCover(context, record) {
         ${cover?.src ? html`<img class="sf-view-cards__image" src=${cover.src} alt="" loading="lazy" decoding="async"
                                 width=${cover.width ?? nothing} height=${cover.height ?? nothing}>`
             : html`<span class="sf-view-cards__none">
-                <sf-icon icon=${cover?.icon ?? "image_not_supported"} size="1" aria-hidden="true"></sf-icon>
+                <sf-icon icon=${cover?.icon ?? "image_not_supported"} size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon>
                 ${cover?.icon ? nothing : html`<span>${component.word("no-cover-text")}</span>`}
             </span>`}
     </div>`;
@@ -153,7 +154,7 @@ function renderMore(context) {
         </div>`;
     }
     return html`<div class="sf-view-cards__more">
-        <sf-pagination appearance="more" size=${context.size} bottom="false"
+        <sf-pagination appearance="more" size=${context.size}
                        total=${String(Math.max(context.total, context.records.length))} page-size=${String(context.perPage)}
                        current=${String(context.portions)} has-next=${context.hasNext ? "true" : "false"}
                        count-known=${context.countKnown ? "true" : "false"}

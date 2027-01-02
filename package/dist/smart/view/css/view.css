@@ -111,7 +111,7 @@
     color: transparent;
     font-family: var(--sf-text--family);
     font-size: var(--sf-data-view-skeleton--label-size);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     line-height: var(--sf-data-view-skeleton--control);
     white-space: nowrap;
   }
@@ -999,7 +999,7 @@
   font-size: var(--sf-heading-4--size, var(--sf-text-size-2));
   line-height: var(--sf-text-height-2);
   line-height: var(--sf-heading-4--height, var(--sf-text-height-2));
-  font-weight: var(--sf-font-weight-medium);
+  font-weight: var(--sf-weight--medium);
   color: var(--sf-on-surface);
 }
 
@@ -1651,6 +1651,128 @@ _:-ms-input-placeholder, [dir="rtl"] .sf-view-head-saved-end{
 .sf-view-head-foot > sf-button > button {
   width: 100%;
   inline-size: 100%;
+}
+
+/* A field's own window, drawn where the field renderers came after the press:
+   as the Framework's filter window, only the rows scroll and the buttons stay
+   under them. The start column is the rows' (the panel's inset and the row's). */
+.sf-drawer-panel:has(> .sf-drawer-body > .sf-view-head-panel[data-kind^="value:"]) {
+  --sf-drawer-gutter: calc(var(--sf-space-1\/4) + var(--sf-space-1\/2));
+}
+
+.sf-view-head-panel:has(> .sf-view-head-value) {
+  gap: 0;
+  padding: 0;
+  min-height: 0;
+  min-block-size: 0;
+}
+
+_:-ms-input-placeholder, html:not([dir="rtl"]) .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-left: calc(-1 * var(--sf-drawer--inset-start));
+}
+
+@supports not (margin-inline-start: initial){
+
+html:not([dir="rtl"]) .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-left: calc(-1 * var(--sf-drawer--inset-start));
+  }
+}
+
+_:-ms-input-placeholder, html:not([dir="rtl"]) .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-right: calc(-1 * var(--sf-drawer--inset-end));
+}
+
+@supports not (margin-inline-end: initial){
+
+html:not([dir="rtl"]) .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-right: calc(-1 * var(--sf-drawer--inset-end));
+  }
+}
+
+.sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value):where(:dir(ltr)){
+  margin-left: calc(-1 * var(--sf-drawer--inset-start));
+  margin-right: calc(-1 * var(--sf-drawer--inset-end));
+}
+
+_:-ms-input-placeholder, [dir="rtl"] .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-right: calc(-1 * var(--sf-drawer--inset-start));
+}
+
+@supports not (margin-inline-start: initial){
+
+[dir="rtl"] .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-right: calc(-1 * var(--sf-drawer--inset-start));
+  }
+}
+
+_:-ms-input-placeholder, [dir="rtl"] .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-left: calc(-1 * var(--sf-drawer--inset-end));
+}
+
+@supports not (margin-inline-end: initial){
+
+[dir="rtl"] .sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value){
+  margin-left: calc(-1 * var(--sf-drawer--inset-end));
+  }
+}
+
+.sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value):where(:dir(rtl)){
+  margin-right: calc(-1 * var(--sf-drawer--inset-start));
+  margin-left: calc(-1 * var(--sf-drawer--inset-end));
+}
+
+.sf-drawer-body > .sf-view-head-panel:has(> .sf-view-head-value) {
+  margin-inline: calc(-1 * var(--sf-drawer--inset-start)) calc(-1 * var(--sf-drawer--inset-end));
+}
+
+.sf-view-head-value {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-block-size: 0;
+  overflow: auto;
+  padding: calc(var(--sf-space-1\/4) + var(--sf-space-1\/2));
+  scroll-padding: var(--sf-focus-room);
+}
+
+/* A list scrolls inside itself, its search over it. */
+.sf-view-head-value:has(> sf-input-choice, > .overflow-x-hidden) {
+  display: flex;
+  flex-direction: column;
+}
+
+.sf-view-head-value:has(> sf-input-choice .sf-choice--list[data-panel]) {
+  padding: 0;
+}
+
+.sf-view-head-value ~ * {
+  flex: none;
+  padding: calc(var(--sf-space-1\/4) + var(--sf-space-1\/2));
+}
+
+.sf-view-head-value + * {
+  border-top: var(--sf-px) solid var(--sf-outline-variant);
+  -webkit-border-before: var(--sf-px) solid var(--sf-outline-variant);
+          border-block-start: var(--sf-px) solid var(--sf-outline-variant);
+}
+
+.sf-view-head-value ~ .sf-view-head-note {
+  padding-bottom: 0;
+  -webkit-padding-after: 0;
+          padding-block-end: 0;
+}
+
+.sf-view-head-value ~ .sf-view-head-foot {
+  margin: 0;
+}
+
+/* On a desktop the buttons take their own width, on a phone's sheet the halves. */
+:not(.sf-drawer-body) > .sf-view-head-panel > .sf-view-head-value ~ .sf-view-head-foot {
+  display: flex;
+}
+
+:not(.sf-drawer-body) > .sf-view-head-panel > .sf-view-head-value ~ .sf-view-head-foot > sf-button > button {
+  width: auto;
+  inline-size: auto;
 }
 
 .sf-view-head-note,

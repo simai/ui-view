@@ -1,4 +1,5 @@
 import {html, nothing} from "lit";
+import {presentProps} from "../../../view-common/present-names.js";
 import "./default.css";
 import {barLanes, onDay, placeTimed, weekday} from "../calendar.js";
 
@@ -20,7 +21,7 @@ function renderShape(shape, owner) {
     if (shape._$litType$ !== undefined) return shape;
     if (shape.component?.type) {
         const {component, props: own, ...meta} = shape;
-        return owner.renderSmartElement(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})});
+        return owner.renderSmartElement(component.type, presentProps(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})}));
     }
     if (shape.text !== undefined) return String(shape.text);
     return nothing;
@@ -319,7 +320,7 @@ function renderUndated(context) {
                     aria-label=${`${component.recordTitle(record)}, ${component.word("undated-label").toLocaleLowerCase(component.locale)}`}>
                 <span class="sf-view-calendar__name">${component.recordTitle(record)}</span>
                 ${field && record[field.key] !== undefined && record[field.key] !== null
-                    ? html`<span class="sf-view-calendar__sub">${typeof record[field.key] === "object" ? (record[field.key].label ?? "") : String(record[field.key])}</span>` : nothing}
+                    ? html`<span class="sf-view-calendar__sub">${component.fieldText(field, record[field.key])}</span>` : nothing}
             </button>`;
         })}
     </aside>`;

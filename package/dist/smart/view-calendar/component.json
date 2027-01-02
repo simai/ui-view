@@ -2,8 +2,15 @@
   "$comment": "sf-view-calendar, standard simai.smart-component 1.4 (vocabulary 1.1.5): the calendar layout of the view set (owner decision C307, after the board and the cards, C298). Study: ui-control control/research/2026-11-18-calendar-view. Modes month, week, day and list; the month and time grids are the calendar's own; the bar, menus, toasts, the «Перенести на…» window and the event fields are SIMAI Framework parts.",
   "id": "smart.view-calendar",
   "tag": "sf-view-calendar",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "x-history": [
+    {
+      "version": "1.4.4",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
     {
       "version": "1.4.3",
       "kind": "patch",
@@ -517,6 +524,27 @@
       "name": "cl-icon"
     },
     {
+      "name": "cl-file-preview",
+      "lazy": true,
+      "$comment": [
+        "A file on a card, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-color",
+      "lazy": true,
+      "$comment": [
+        "A colour on a card, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-progress-bar",
+      "lazy": true,
+      "$comment": [
+        "A percent or a number shown as a meter, drawn by the shared renderer set."
+      ]
+    },
+    {
       "name": "align-items/default",
       "$comment": [
         "The utility classes its templates write, asked for with the component (SIMAI Framework loader: a Framework component gets them from template-utilities.generated.json, a package component names them here); fetched after the first paint, they moved the drawn parts -- the bulk band's gap came 0 -> 8 and the band 8 px down some 150 ms in (View 1.8.1 acceptance, queue #172). The list is scripts/generate-template-utilities.mjs run over the overlay."
@@ -853,6 +881,13 @@
           "to": "1.4.3",
           "changes": [
             "Another list: a record held while it changes moves nowhere, a move not answered yet is forgotten. index.js _leaveList. Nothing to change in a page."
+          ]
+        },
+        {
+          "from": "1.4.3",
+          "to": "1.4.4",
+          "changes": [
+            "relations and composition.uses name sf-file-preview, sf-input-color, sf-progress-bar (lazy: fetched when first drawn, nothing more at the first show). The shared renderer set draws them, and a check of the component's own files alone never saw it."
           ]
         }
       ]

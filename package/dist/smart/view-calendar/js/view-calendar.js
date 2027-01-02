@@ -13,16 +13,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("deb1a4d61565");
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("5b7d7695b41b");
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("06a40de06677");
-/* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("6ec906cf41a4");
-/* harmony import */ var _js_calendar_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("89419bfa3ad1");
-/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("64dcad8f4d7f");
-/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("1798b39db680");
-/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("e228b55ace87");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__]);
-([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__("6ec906cf41a4");
+/* harmony import */ var _js_calendar_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__("89419bfa3ad1");
+/* harmony import */ var _component_json__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__("64dcad8f4d7f");
+/* harmony import */ var _lang_en_json__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__("1798b39db680");
+/* harmony import */ var _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__("e228b55ace87");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__, _js_calendar_js__WEBPACK_IMPORTED_MODULE_5__]);
+([_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__, _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__, _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__, _js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__, _js_calendar_js__WEBPACK_IMPORTED_MODULE_5__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var _core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_view_common_field_renderers_js__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__);
 // sf-view-calendar: the calendar layout of the view set (owner decision C307,
 // after the board and the cards, C298). Records sit on the days of their date
 // field; a move or a stretch is a change of the date fields the host saves.
@@ -53,11 +55,12 @@ var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_cor
 
 
 
-const CalendarElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_5__, {
+
+const CalendarElement = (0,_core_js_element_manifest__WEBPACK_IMPORTED_MODULE_1__.elementFromManifest)(_component_json__WEBPACK_IMPORTED_MODULE_6__, {
   base: (_core_js_smart_base__WEBPACK_IMPORTED_MODULE_0___default()),
   lang: {
-    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_6__,
-    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_7__
+    en: _lang_en_json__WEBPACK_IMPORTED_MODULE_7__,
+    ru: _lang_ru_json__WEBPACK_IMPORTED_MODULE_8__
   },
   source: "ru"
 });
@@ -249,7 +252,7 @@ class SfViewCalendar extends CalendarElement {
   }
 
   get calendarOptions() {
-    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.calendarOptions)(this.options, this.fields);
+    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.calendarOptions)(this.options, this.fields);
   } // ── the request's context (C293) ───────────────────────────────────────
 
 
@@ -261,7 +264,7 @@ class SfViewCalendar extends CalendarElement {
 
   get zone() {
     const given = this.getProp("timeZone");
-    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.validZone)(given) ? given : (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.personZone)();
+    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.validZone)(given) ? given : (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.personZone)();
   }
   /** The week's first day: the request's (week-start), else the language's (ru Monday). */
 
@@ -271,24 +274,24 @@ class SfViewCalendar extends CalendarElement {
     // written one is the request's.
     const written = this.getAttribute?.("week-start");
     const given = written === null || written === undefined || written === "" ? null : this.getProp("weekStart");
-    return Number.isInteger(given) && given >= 0 && given <= 7 ? given % 7 : (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.weekStartFor)(this.locale);
+    return Number.isInteger(given) && given >= 0 && given <= 7 ? given % 7 : (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.weekStartFor)(this.locale);
   }
 
   get weekend() {
-    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.weekendFor)(this.locale);
+    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.weekendFor)(this.locale);
   }
   /** «Now» in the request's zone: {date, minutes} (now= gives it, for a page that shows one moment). */
 
 
   get now() {
-    const given = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.readValue)(this.getProp("now"), {
+    const given = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.readValue)(this.getProp("now"), {
       zone: this.zone
     });
     if (given) return {
       date: given.date,
       minutes: given.minutes ?? 0
     };
-    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.wallIn)(Date.now(), this.zone);
+    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.wallIn)(Date.now(), this.zone);
   }
 
   get today() {
@@ -322,7 +325,7 @@ class SfViewCalendar extends CalendarElement {
 
   get range() {
     const options = this.calendarOptions;
-    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.rangeOf)(this.mode, this.anchor, {
+    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.rangeOf)(this.mode, this.anchor, {
       weekStart: this.weekStart,
       phone: this._phone,
       weekends: options.weekends,
@@ -372,7 +375,7 @@ class SfViewCalendar extends CalendarElement {
   }
 
   get events() {
-    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.eventsOf)(this.records, {
+    return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.eventsOf)(this.records, {
       options: this.calendarOptions,
       fields: this.fields,
       zone: this.zone,
@@ -381,8 +384,7 @@ class SfViewCalendar extends CalendarElement {
   }
 
   recordTitle(record) {
-    const key = this.getProp("titleField") || "title";
-    const value = record?.[key] ?? record?.title ?? record?.name ?? record?.id;
+    const value = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__.titleValue)(record, this.getProp("titleField") || "title", this.fields);
     return value && typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value ?? "");
   }
 
@@ -436,7 +438,7 @@ class SfViewCalendar extends CalendarElement {
         hourCycle: "h23"
       }).format(new Date(Date.UTC(2000, 0, 1, Math.floor(minutes / 60) % 24, minutes % 60)));
     } catch {
-      return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.clockOf)(minutes);
+      return (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.clockOf)(minutes);
     }
   }
 
@@ -460,8 +462,8 @@ class SfViewCalendar extends CalendarElement {
 
     for (const field of this.eventFieldList) {
       const value = event.record?.[field.key];
-      if (value === null || value === undefined || value === "") continue;
-      lines.push(`${field.label ?? field.key}: ${typeof value === "object" ? value.label ?? value.title ?? "" : value}`);
+      if (value === null || value === undefined || value === "" || (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__.isSecret)(field)) continue;
+      lines.push(`${field.label ?? field.key}: ${this.fieldText(field, value)}`);
     }
 
     if (event.source) lines.push(this.word("source-time-text", {
@@ -496,8 +498,14 @@ class SfViewCalendar extends CalendarElement {
       shape = null;
     }
 
-    if (shape !== null && shape !== undefined) return shape;
-    return typeof value === "object" ? String(value.label ?? value.title ?? "") : String(value);
+    return shape ?? this.fieldText(field, value);
+  } // A field's value as plain text, where no renderer draws it: of a password nothing.
+
+
+  fieldText(field, value) {
+    const said = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_3__.shownValue)(field, value);
+    if (said === null || said === undefined) return "";
+    return typeof said === "object" ? String(said.label ?? said.title ?? "") : String(said);
   }
 
   eventsCount(count) {
@@ -507,7 +515,7 @@ class SfViewCalendar extends CalendarElement {
   dayLabel(day, count) {
     const parts = [this.dayName(day)];
     if (day === this.today) parts.push(this.word("today-mark"));
-    if (this.weekend.includes((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.weekday)(day))) parts.push(this.word("off-mark"));
+    if (this.weekend.includes((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.weekday)(day))) parts.push(this.word("off-mark"));
     parts.push(this.eventsCount(count));
     return parts.join(", ");
   }
@@ -548,7 +556,7 @@ class SfViewCalendar extends CalendarElement {
     const said = String(reason ?? "").trim(); // A machine code (storage_record_revision_stale) is not words for a person.
 
     const saidIsCode = /^[a-z][a-z0-9]*(?:[_.:-][a-z0-9]+)+$/u.test(said);
-    const fromCode = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.refusalWord)(code) ?? (saidIsCode ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.refusalWord)(said) : null);
+    const fromCode = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.refusalWord)(code) ?? (saidIsCode ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.refusalWord)(said) : null);
     if (said && !saidIsCode) return said;
     return fromCode ? this.word(fromCode) : this.word("refuse-default");
   } // Whether a record may go to a day: its right, then the host's rules.
@@ -559,7 +567,7 @@ class SfViewCalendar extends CalendarElement {
       ok: false,
       reason: this.word("no-right-text")
     };
-    const result = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.moveCheck)({
+    const result = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.moveCheck)({
       record,
       day,
       rules: this.moveRules,
@@ -607,7 +615,7 @@ class SfViewCalendar extends CalendarElement {
       // The phone's month: «Без даты N» under the month swaps the chosen day's list for the records without a date.
       phoneUndated: this.phoneUndated,
       dragging: Boolean(this._drag?.active),
-      truncated: this.getProp("truncated") === true || this.records.length > _js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.RECORDS_MAX,
+      truncated: this.getProp("truncated") === true || this.records.length > _js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.RECORDS_MAX,
       message: this._message,
       empty: this._empty,
       selectable: this.getProp("selectable") !== false,
@@ -626,7 +634,7 @@ class SfViewCalendar extends CalendarElement {
   }
 
   template() {
-    return (0,_js_templates_default_js__WEBPACK_IMPORTED_MODULE_3__.renderViewCalendarTemplate)(this.templateContext());
+    return (0,_js_templates_default_js__WEBPACK_IMPORTED_MODULE_4__.renderViewCalendarTemplate)(this.templateContext());
   } // ── life ───────────────────────────────────────────────────────────────
 
 
@@ -646,9 +654,9 @@ class SfViewCalendar extends CalendarElement {
     });
     this.addEventListener("sf-input-date-change", event => this._onPicked(event), {
       signal
-    }); // The pair's sf-input-date says a chosen day as sf-change (sf-input-date-change is the older name).
+    }); // sf-input-date says a chosen day as change (sf-input-date-change is the older name).
 
-    this.addEventListener("sf-change", event => {
+    this.addEventListener("change", event => {
       if (event.target?.matches?.("sf-input-date")) this._onPicked(event);
     }, {
       signal
@@ -762,7 +770,7 @@ class SfViewCalendar extends CalendarElement {
 
 
   setMode(mode) {
-    if (!_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.MODES.includes(mode) || !this.modes.includes(mode) || mode === this.mode) return false;
+    if (!_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.MODES.includes(mode) || !this.modes.includes(mode) || mode === this.mode) return false;
     const range = this.window.range.join();
     this._mode = mode;
     this._anchor = this._focus ?? this.anchor;
@@ -801,7 +809,7 @@ class SfViewCalendar extends CalendarElement {
     focus = false
   } = {}) {
     const base = focus && this._focus ? this._focus : this.anchor;
-    return this.goTo((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.stepPeriod)(this.mode, base, direction, {
+    return this.goTo((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.stepPeriod)(this.mode, base, direction, {
       phone: this._phone
     }), {
       focus
@@ -1050,13 +1058,13 @@ class SfViewCalendar extends CalendarElement {
     const day = cell.dataset.day;
     const month = this.mode === "month";
 
-    const shift = dow => ((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.weekday)(day) - this.weekStart + 7) % 7 + dow;
+    const shift = dow => ((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.weekday)(day) - this.weekStart + 7) % 7 + dow;
 
     let to = null;
-    if (horizontal(event.key)) to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, horizontal(event.key));else if (event.key === "ArrowDown" && month) to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, 7);else if (event.key === "ArrowUp" && month) to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, -7);else if (event.key === "Home") to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, -shift(0));else if (event.key === "End") to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, 6 - shift(0));else if (event.key === "PageDown" || event.key === "PageUp") {
+    if (horizontal(event.key)) to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, horizontal(event.key));else if (event.key === "ArrowDown" && month) to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, 7);else if (event.key === "ArrowUp" && month) to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, -7);else if (event.key === "Home") to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, -shift(0));else if (event.key === "End") to = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, 6 - shift(0));else if (event.key === "PageDown" || event.key === "PageUp") {
       event.preventDefault();
       const direction = event.key === "PageDown" ? 1 : -1;
-      if (event.shiftKey) this.goTo((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addMonths)(day, 12 * direction), {
+      if (event.shiftKey) this.goTo((0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addMonths)(day, 12 * direction), {
         focus: true
       });else this.step(direction, {
         focus: true
@@ -1164,7 +1172,7 @@ class SfViewCalendar extends CalendarElement {
     this._phoneUndated = false;
     this._focus = day;
     this.requestComponentUpdate("picked");
-    if (!quiet) this._say(`${this.cap(this.dayName(day))}: ${this.eventsCount(this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.onDay)(event, day)).length)}`);
+    if (!quiet) this._say(`${this.cap(this.dayName(day))}: ${this.eventsCount(this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.onDay)(event, day)).length)}`);
   } // The list becomes another one (sf-view): the open menu was of its records.
 
 
@@ -1219,8 +1227,8 @@ class SfViewCalendar extends CalendarElement {
     const title = this.recordTitle(record);
     const readOnly = this.readOnly(record);
     const day = event?.first ?? null;
-    const earlier = day ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, -1) : null;
-    const later = day ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(day, 1) : this.today;
+    const earlier = day ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, -1) : null;
+    const later = day ? (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(day, 1) : this.today;
     const checkEarlier = earlier ? this.check(record, earlier) : {
       ok: false,
       reason: ""
@@ -1298,7 +1306,7 @@ class SfViewCalendar extends CalendarElement {
       }),
       icon: "add"
     });
-    const list = this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.onDay)(event, day));
+    const list = this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.onDay)(event, day));
     if (list.length) entries.push({
       id: "list",
       text: this.word("day-list-text"),
@@ -1319,16 +1327,13 @@ class SfViewCalendar extends CalendarElement {
 
 
   openDayList(day, anchor = null) {
-    const list = this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.onDay)(event, day));
+    const list = this.events.filter(event => (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.onDay)(event, day));
     const label = `${this.cap(this.dayName(day))} — ${this.eventsCount(list.length)}`;
     const fields = this.eventFieldList;
     const entries = list.map(event => ({
       id: event.id,
       text: `${event.allDay ? this.word("all-day-text") : this.time(event.start.minutes)}  ${event.title}`,
-      caption: [...fields.map(field => {
-        const value = event.record?.[field.key];
-        return value === null || value === undefined ? "" : typeof value === "object" ? value.label ?? value.title ?? "" : String(value);
-      }), event.label].filter(Boolean).join(" · ")
+      caption: [...fields.map(field => this.fieldText(field, event.record?.[field.key])), event.label].filter(Boolean).join(" · ")
     }));
     return this._menu({
       anchor: anchor ?? this,
@@ -1352,7 +1357,7 @@ class SfViewCalendar extends CalendarElement {
     return this.sfEmit("create", {
       date,
       ...(minutes === null || minutes === undefined ? {} : {
-        time: (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.clockOf)(minutes)
+        time: (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.clockOf)(minutes)
       }),
       field: this.calendarOptions.dateField
     });
@@ -1495,7 +1500,7 @@ class SfViewCalendar extends CalendarElement {
     const next = minutes ? start + minutes : null;
     if (next !== null && (next < 0 || next >= 24 * 60)) return Promise.resolve(null);
     return this.moveRecord(id, {
-      day: (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.addDays)(event.first, days),
+      day: (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.addDays)(event.first, days),
       minutes: next
     }, {
       how: "keys"
@@ -1542,7 +1547,7 @@ class SfViewCalendar extends CalendarElement {
     const dateField = this.fields.find(field => String(field.key) === options.dateField);
     const sourceZone = dateField?.timeZone ?? dateField?.time_zone ?? null;
     const timed = String(dateField?.propertyType ?? dateField?.property_type ?? dateField?.type ?? "") !== "date";
-    const patch = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_4__.movePatch)(event, {
+    const patch = (0,_js_calendar_js__WEBPACK_IMPORTED_MODULE_5__.movePatch)(event, {
       day,
       minutes: event ? minutes : timed ? minutes ?? options.hours[0] + 120 : null,
       endMinutes,
@@ -2060,8 +2065,9 @@ __webpack_async_result__();
 /***/ },
 
 /***/ "89419bfa3ad1"
-(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+(module, __webpack_exports__, __webpack_require__) {
 
+__webpack_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   EVENT_FIELDS_MAX: () => (/* binding */ EVENT_FIELDS_MAX),
@@ -2105,6 +2111,11 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   weekendFor: () => (/* binding */ weekendFor),
 /* harmony export */   writeValue: () => (/* binding */ writeValue)
 /* harmony export */ });
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("d4a90f53d6e7");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__]);
+var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
+_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__);
 // The calendar's reading of its options, of dates in a time zone and of the
 // host's rules, kept apart from the element so a unit can hold it without a
 // page (owner decision C307; study ui-control control/research/2026-11-18-calendar-view,
@@ -2116,6 +2127,7 @@ __webpack_require__.r(__webpack_exports__);
 // a value with an offset (Z, +03:00) is an instant shown in that zone; a value
 // without one is the wall clock of the source's zone (describe().fields.<f>.timeZone),
 // else of the request's zone. A move is written back in the value's own form.
+
 const MODES = Object.freeze(["month", "week", "day", "list"]);
 const PER_DAY = 3;
 const SLOT = 30;
@@ -2544,7 +2556,7 @@ function eventsOf(records, {
     const endDay = end ? !allDay && end.minutes === 0 && end.date > startDay ? addDays(end.date, -1) : end.date : startDay;
     const value = record?.[options.colorField];
     const option = (Array.isArray(colour?.options) ? colour.options : []).find(entry => String(entry.value ?? entry.id) === String(value?.value ?? value));
-    const title = record?.[titleField] ?? record?.title ?? record?.name ?? record?.id;
+    const title = (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__.titleValue)(record, titleField, fields);
     events.push({
       id: String(record.id),
       record,
@@ -2565,7 +2577,7 @@ function eventsOf(records, {
       first: startDay,
       last: endDay,
       tone: option ? toneOf(option) : "primary",
-      label: option ? String(option.label ?? option.value) : value === undefined || value === null ? "" : text(value),
+      label: option ? String(option.label ?? option.value) : value === undefined || value === null || (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_0__.isSecret)(colour) ? "" : text(value),
       form: start.form,
       endForm: read?.form ?? start.form,
       source: start.source ?? null
@@ -2785,6 +2797,8 @@ function movePatch(event, {
 
   return patch;
 }
+__webpack_async_result__();
+} catch(e) { __webpack_async_result__(e); } });
 
 /***/ },
 
@@ -2797,12 +2811,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   renderViewCalendarTemplate: () => (/* binding */ renderViewCalendarTemplate)
 /* harmony export */ });
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__("2a080a730149");
-/* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("1d622c15767e");
-/* harmony import */ var _calendar_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("89419bfa3ad1");
-var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__]);
-var __webpack_async_dependencies_result__ = (__webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
-lit__WEBPACK_IMPORTED_MODULE_0__ = __webpack_async_dependencies_result__[0];
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__("d4a90f53d6e7");
+/* harmony import */ var _default_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__("1d622c15767e");
+/* harmony import */ var _calendar_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__("89419bfa3ad1");
+var __webpack_async_dependencies__ = __webpack_handle_async_dependencies__([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__, _calendar_js__WEBPACK_IMPORTED_MODULE_3__]);
+([lit__WEBPACK_IMPORTED_MODULE_0__, _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__, _calendar_js__WEBPACK_IMPORTED_MODULE_3__] = __webpack_async_dependencies__.then ? (await __webpack_async_dependencies__)() : __webpack_async_dependencies__);
 /* harmony import */ var lit__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(lit__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__);
+
 
 
  // The calendar (owner decision C307; study ui-control control/research/2026-11-18-calendar-view):
@@ -2828,10 +2844,10 @@ function renderShape(shape, owner) {
       props: own,
       ...meta
     } = shape;
-    return owner.renderSmartElement(component.type, { ...meta,
+    return owner.renderSmartElement(component.type, (0,_view_common_present_names_js__WEBPACK_IMPORTED_MODULE_1__.presentProps)(component.type, { ...meta,
       ...(own ?? {}),
       ...(component.props ?? {})
-    });
+    }));
   }
 
   if (shape.text !== undefined) return String(shape.text);
@@ -2886,7 +2902,7 @@ function renderAdd(context, day, minutes = null) {
 function dayFlags(context, day) {
   return {
     today: day === context.today,
-    off: context.weekend.includes((0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.weekday)(day))
+    off: context.weekend.includes((0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.weekday)(day))
   };
 } // ── month ────────────────────────────────────────────────────────────────
 
@@ -2906,7 +2922,7 @@ function renderMonth(context) {
 
   if (compact && context.inputDateMarks) {
     const marks = day => {
-      const list = context.events.filter(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day));
+      const list = context.events.filter(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day));
       return list.length ? {
         count: list.length,
         tone: list[0].tone,
@@ -2931,7 +2947,7 @@ function renderMonth(context) {
             <div class="sf-view-calendar__month" role="grid" ?data-compact=${compact}
                  aria-label=${`${context.label}, ${component.monthTitle(component.anchor).toLocaleLowerCase(component.locale)}`}>
                 ${weeks.map(week => {
-    const lanes = (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.barLanes)(context.events, week);
+    const lanes = (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.barLanes)(context.events, week);
     return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__week" role="row">
                         ${week.map(day => renderMonthDay(context, day, week, lanes, month, compact))}
                     </div>`;
@@ -2943,7 +2959,7 @@ function renderMonth(context) {
 
 function renderMonthDay(context, day, week, lanes, month, compact) {
   const component = context.component;
-  const list = context.events.filter(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day));
+  const list = context.events.filter(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day));
   const flags = dayFlags(context, day);
   const out = day.slice(0, 7) !== month;
 
@@ -2965,12 +2981,12 @@ function renderMonthDay(context, day, week, lanes, month, compact) {
 
   for (const lane of lanes) {
     if (used >= perDay) break;
-    const bar = lane.find(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day));
+    const bar = lane.find(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day));
     pieces.push(bar ? renderBar(context, bar, day, week) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__gap" aria-hidden="true"></div>`);
     used += 1;
   }
 
-  const hiddenBars = lanes.slice(used).filter(lane => lane.some(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day))).length;
+  const hiddenBars = lanes.slice(used).filter(lane => lane.some(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day))).length;
   const timed = list.filter(event => !event.bar);
   const room = Math.max(0, perDay - used);
   const overflow = timed.length + hiddenBars > room;
@@ -3000,7 +3016,7 @@ function renderTime(context) {
 
   for (let minutes = from; minutes < to; minutes += 60) hours.push(minutes);
 
-  const lanes = (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.barLanes)(context.events, days);
+  const lanes = (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.barLanes)(context.events, days);
   const style = `--sf-view-calendar-days: ${days.length}; --sf-view-calendar-hours: ${hours.length}`;
   const now = context.now;
   const label = days.length > 1 ? `${component.dayName(days[0])} – ${component.dayName(days[days.length - 1])}` : component.dayName(days[0]);
@@ -3019,7 +3035,7 @@ function renderTime(context) {
                 <div class="sf-view-calendar__gut">${component.word("all-day-text")}</div>
                 ${days.map(day => (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__ad">
                     ${lanes.map(lane => {
-    const bar = lane.find(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day));
+    const bar = lane.find(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day));
     return bar ? renderBar(context, bar, day, days) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__gap" aria-hidden="true"></div>`;
   })}
                 </div>`)}
@@ -3034,13 +3050,13 @@ function renderTime(context) {
                     </div>
                 </div>
             </div>
-            ${context.events.some(event => days.includes(event.first) || days.some(day => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day))) ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__empty">${component.word("empty-text")}</div>`}
+            ${context.events.some(event => days.includes(event.first) || days.some(day => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day))) ? lit__WEBPACK_IMPORTED_MODULE_0__.nothing : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__empty">${component.word("empty-text")}</div>`}
         </div>`;
 }
 
 function renderColumn(context, day, from, to, now) {
   const component = context.component;
-  const placed = (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.placeTimed)(context.events, day);
+  const placed = (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.placeTimed)(context.events, day);
   const span = to - from;
 
   const position = minutes => `calc(${Math.max(0, minutes - from) / 60} * var(--sf-view-calendar-hour))`;
@@ -3094,7 +3110,7 @@ function renderRow(context, event) {
 
 function renderDayList(context, day, always = false) {
   const component = context.component;
-  const list = context.events.filter(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day));
+  const list = context.events.filter(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day));
   if (!list.length && !always) return lit__WEBPACK_IMPORTED_MODULE_0__.nothing;
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__lday" role="list" aria-label=${component.cap(component.dayName(day))}>
         <div class="sf-view-calendar__lday-h" ?data-today=${day === context.today} ?data-picked=${always}>
@@ -3107,7 +3123,7 @@ function renderDayList(context, day, always = false) {
 
 function renderList(context) {
   const component = context.component;
-  const days = context.range.days.filter(day => context.events.some(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_2__.onDay)(event, day)));
+  const days = context.range.days.filter(day => context.events.some(event => (0,_calendar_js__WEBPACK_IMPORTED_MODULE_3__.onDay)(event, day)));
   return (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__list" aria-label=${`${context.label}, ${component.monthTitle(component.anchor).toLocaleLowerCase(component.locale)}`}>
         ${days.length ? days.map(day => renderDayList(context, day)) : (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<div class="sf-view-calendar__empty">${component.word("empty-text")}</div>`}
     </div>`;
@@ -3173,7 +3189,7 @@ function renderUndated(context) {
                     ?data-pending=${context.pending.has(id)} ?data-ro=${Boolean(readOnly)}
                     aria-label=${`${component.recordTitle(record)}, ${component.word("undated-label").toLocaleLowerCase(component.locale)}`}>
                 <span class="sf-view-calendar__name">${component.recordTitle(record)}</span>
-                ${field && record[field.key] !== undefined && record[field.key] !== null ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-calendar__sub">${typeof record[field.key] === "object" ? record[field.key].label ?? "" : String(record[field.key])}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
+                ${field && record[field.key] !== undefined && record[field.key] !== null ? (0,lit__WEBPACK_IMPORTED_MODULE_0__.html)`<span class="sf-view-calendar__sub">${component.fieldText(field, record[field.key])}</span>` : lit__WEBPACK_IMPORTED_MODULE_0__.nothing}
             </button>`;
   })}
     </aside>`;
@@ -3316,10 +3332,17 @@ module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.r
 
 /***/ },
 
+/***/ "d4a90f53d6e7"
+(module) {
+
+module.exports = (globalThis.SF && globalThis.SF.runtimeModule ? globalThis.SF.runtimeModule("view/present-names", 1) : new Promise((resolve, reject) => globalThis.addEventListener("sf-runtime-ready", () => globalThis.SF.runtimeModule("view/present-names", 1).then(resolve, reject), { once: true })));
+
+/***/ },
+
 /***/ "64dcad8f4d7f"
 (module) {
 
-module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-calendar","tag":"sf-view-calendar","version":"1.4.3","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"mode":{"type":"enum","values":["month","week","day","list"],"optional":true},"date":{"type":"string","default":""},"time-zone":{"type":"string","default":""},"week-start":{"type":"number","optional":true,"integer":true,"min":0,"max":7},"locale":{"type":"string","default":""},"now":{"type":"string","default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"truncated":{"type":"boolean","default":false},"undated-total":{"type":"number","optional":true,"integer":true,"min":0},"undated-open":{"type":"boolean","default":false},"records":{"type":"list","default":[]},"undated":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"timeZone":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"rules":{"type":"list","default":[]},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","patch":"object","from":"object","revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"date":"string","time":{"type":"string","optional":true},"field":"string"},"own-verb":true},"range":{"carries":{"from":"string","to":"string","mode":"string","window":"object","context":"object"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"mode":"string","undated_open":"boolean"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"set-mode":{"with":{"mode":"string"}},"go-to":{"with":{"day":"string"}},"focus-record":{"with":{"id":"id"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-calendar-gap":{"type":"length","state":"default"},"--sf-view-calendar-line":{"type":"color","state":"default"},"--sf-view-calendar-day-background":{"type":"color","state":"default"},"--sf-view-calendar-out-background":{"type":"color","state":"default"},"--sf-view-calendar-refused-opacity":{"type":"number","state":"default"},"--sf-view-calendar-hour":{"type":"length","state":"default"},"--sf-view-calendar-per-day":{"type":"number","state":"default"},"--sf-view-calendar-undated-width":{"type":"length","state":"default"}}}');
+module.exports = /*#__PURE__*/JSON.parse('{"id":"smart.view-calendar","tag":"sf-view-calendar","version":"1.4.4","kind":"leaf","settings":{"size":{"type":"enum","values":["1/2","1"],"default":"1/2"},"title-field":{"type":"string","default":"title"},"mode":{"type":"enum","values":["month","week","day","list"],"optional":true},"date":{"type":"string","default":""},"time-zone":{"type":"string","default":""},"week-start":{"type":"number","optional":true,"integer":true,"min":0,"max":7},"locale":{"type":"string","default":""},"now":{"type":"string","default":""},"selectable":{"type":"boolean","default":true},"creatable":{"type":"boolean","default":false},"movable":{"type":"boolean","default":true},"truncated":{"type":"boolean","default":false},"undated-total":{"type":"number","optional":true,"integer":true,"min":0},"undated-open":{"type":"boolean","default":false},"records":{"type":"list","default":[]},"undated":{"type":"list","default":[]},"fields":{"type":"list","default":[],"of":{"key":"string","label":{"type":"string","optional":true},"propertyType":{"type":"string","optional":true},"timeZone":{"type":"string","optional":true},"options":{"type":"list","optional":true}}},"options":{"type":"object","default":{}},"rules":{"type":"list","default":[]},"actions":{"type":"list","default":[],"of":{"id":"id","text":"string","icon":{"type":"icon","optional":true}}},"selected":{"type":"list","default":[]},"current":{"type":"string","default":""},"empty-context":{"type":"object","default":{}}},"values":{},"events":{"move":{"carries":{"id":"id","patch":"object","from":"object","revision":{"type":"any","nullable":true},"how":"string"},"cancelable":true},"open":{"carries":{"id":"id"}},"create":{"carries":{"date":"string","time":{"type":"string","optional":true},"field":"string"},"own-verb":true},"range":{"carries":{"from":"string","to":"string","mode":"string","window":"object","context":"object"},"own-verb":true},"select":{"carries":{"ids":"list"}},"save":{"carries":{"mode":"string","undated_open":"boolean"}},"apply":{"carries":{"action":"id","ids":"list","scope":"string"},"own-verb":true},"refresh":{"carries":{},"own-verb":true}},"actions":{"settle-move":{"with":{"id":"id","result":"object"}},"set-mode":{"with":{"mode":"string"}},"go-to":{"with":{"day":"string"}},"focus-record":{"with":{"id":"id"}}},"layer":{"kind":"surface","locks-page":false,"traps-focus":false},"host-states":{},"css-variables":{"--sf-view-calendar-gap":{"type":"length","state":"default"},"--sf-view-calendar-line":{"type":"color","state":"default"},"--sf-view-calendar-day-background":{"type":"color","state":"default"},"--sf-view-calendar-out-background":{"type":"color","state":"default"},"--sf-view-calendar-refused-opacity":{"type":"number","state":"default"},"--sf-view-calendar-hour":{"type":"length","state":"default"},"--sf-view-calendar-per-day":{"type":"number","state":"default"},"--sf-view-calendar-undated-width":{"type":"length","state":"default"}}}');
 
 /***/ },
 

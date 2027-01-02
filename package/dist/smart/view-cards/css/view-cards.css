@@ -206,7 +206,7 @@
     background: var(--sf-black--alfa-48);
     font-size: var(--sf-text-size-1\/2);
     line-height: var(--sf-text-height-1\/2);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     pointer-events: none;
   }
   .sf-view-cards__extra[hidden] {
@@ -220,6 +220,10 @@
     color: var(--sf-on-surface-variant);
     font-size: var(--sf-text-size-1\/2);
     line-height: var(--sf-text-height-1\/2);
+  }
+  /* 16 at every width and density, by its token: the icon ladder's 1/3 is 12 on a phone. */
+  .sf-view-cards__none > sf-icon {
+    --sf-icon-glyph-size: var(--sf-text-height-1\/3);
   }
   /* The box and «⋯» in the cover's corners: on hover, on focus, on a touch
      screen, and on every card once something is selected. */
@@ -318,7 +322,7 @@
     min-inline-size: 0;
     font-size: var(--sf-text-size-1\/2);
     line-height: var(--sf-text-height-1\/2);
-    font-weight: var(--sf-font-weight-medium);
+    font-weight: var(--sf-weight--medium);
     color: var(--sf-on-surface);
     display: -webkit-box;
     -webkit-line-clamp: 2;

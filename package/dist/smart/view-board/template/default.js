@@ -1,5 +1,6 @@
 import {html, nothing} from "lit";
 import {repeat} from "lit/directives/repeat.js";
+import {badgeColour, presentProps} from "../../../view-common/present-names.js";
 import "./default.css";
 
 // The board: lanes in a row, each a sf-sortable list of cards (owner decisions
@@ -21,7 +22,7 @@ function renderShape(shape, owner) {
     if (shape._$litType$ !== undefined) return shape;
     if (shape.component?.type) {
         const {component, props: own, ...meta} = shape;
-        return owner.renderSmartElement(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})});
+        return owner.renderSmartElement(component.type, presentProps(component.type, {...meta, ...(own ?? {}), ...(component.props ?? {})}));
     }
     if (shape.text !== undefined) return String(shape.text);
     return nothing;
@@ -62,6 +63,7 @@ function renderCard(context, lane, record) {
 function renderLane(context, lane, index) {
     const component = context.component;
     const count = component.laneCountOf(lane);
+    const look = badgeColour(lane.scheme, lane.status);
     if (lane.collapsed && !context.phone) {
         return html`
             <button type="button" class="sf-view-board__folded" data-unfold=${lane.value} data-lane-index=${index}
@@ -80,7 +82,7 @@ function renderLane(context, lane, index) {
             <div class="sf-view-board__head">
                 <div class="sf-view-board__row">
                     <sf-badge appearance="tonal" size=${context.size} text=${lane.label}
-                              status=${lane.status || nothing} scheme=${lane.scheme || nothing}></sf-badge>
+                              status=${look.status ?? nothing} scheme=${look.scheme || nothing}></sf-badge>
                     <span class="sf-view-board__count">${count.text}</span>
                     ${context.creatable ? html`<sf-button-icon size=${context.size} appearance="ghost" scheme="on-surface-variant" icon="add"
                             data-add=${lane.value} aria-label=${component.word("add-text", {lane: lane.label})}
@@ -143,15 +145,15 @@ function renderBrick(context) {
 }
 
 export function renderViewBoardTemplate(context) {
-    const lanes = context.lanes;
+    const {component, lanes} = context;
     return html`
         <div class="sf-view-board" data-size=${context.size} ?data-phone=${context.phone}
              ?data-dragging=${context.dragging} ?data-selecting=${context.choosing}>
             ${context.empty ? renderBrick(context) : html`${context.phone ? html`<div class="sf-view-board__switch-row"><sf-tabs class="sf-view-board__switch" type="pills" size=${context.size} overflow="scroll"
-                    aria-label=${component(context).word("lanes-label")} active-index=${String(context.phoneIndex)}
+                    aria-label=${component.word("lanes-label")} active-index=${String(context.phoneIndex)}
                     items=${JSON.stringify(lanes.map((lane) => ({id: lane.value, label: lane.label, count: lane.total})))}></sf-tabs>${context.selectable
                 ? html`<sf-button class="sf-view-board__choose" data-choose size=${context.size} appearance="ghost" scheme="on-surface"
-                        icon-start=${context.choosing ? "check" : "checklist"} text=${component(context).word(context.choosing ? "choose-done-text" : "choose-text")}
+                        icon-start=${context.choosing ? "check" : "checklist"} text=${component.word(context.choosing ? "choose-done-text" : "choose-text")}
                         aria-pressed=${context.choosing ? "true" : "false"}></sf-button>` : nothing}</div>` : nothing}
             <div class="sf-view-board__lanes" role="region" aria-label=${context.label}>
                 ${lanes.map((lane, index) => renderLane(context, lane, index))}
@@ -159,8 +161,4 @@ export function renderViewBoardTemplate(context) {
             <div class="sf-view-board__live" role="status" aria-live="polite">${context.message}</div>
             ${context.selectable && !context.empty && (context.selected.size > 0 || !context.bulkActions) ? renderBulk(context) : nothing}
         </div>`;
-}
-
-function component(context) {
-    return context.component;
 }

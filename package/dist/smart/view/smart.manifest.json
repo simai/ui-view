@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "smart.view",
-  "version": "1.57.17",
+  "version": "1.57.22",
   "title": "Data view",
   "summary": "Host-driven data view that composes toolbar, content and pagination around a separate data port.",
   "kind": "composite",
@@ -35,16 +35,25 @@
       "smart.button",
       "smart.button-icon",
       "smart.checkbox",
+      "smart.confirm",
       "smart.drawer",
       "smart.dropdown",
+      "smart.empty-state",
       "smart.icon",
       "smart.input",
+      "smart.input-choice",
+      "smart.input-date",
+      "smart.input-quantity",
+      "smart.input-textarea",
+      "smart.list-item",
       "smart.menu-context",
+      "smart.modal",
       "smart.pagination",
       "smart.popover",
       "smart.radio",
       "smart.segmented",
       "smart.settings",
+      "smart.slider-range",
       "smart.spinner",
       "smart.tabs",
       "smart.toast",
@@ -353,17 +362,17 @@
       "selected-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as selected-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "The list's own word before the number of marked rows in the group actions bar; absent, the bar's own words apply."
       },
       "total-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as total-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "pages-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as pages-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "first-label": {
         "type": "string",
@@ -398,27 +407,27 @@
       "action-choose-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as action-choose-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "actions-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as actions-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "actions-region-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as actions-region-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "The name of the group actions bar; absent, «Actions for the selected» in the page language, as before (a view with no page row leaves the bar its own word)."
       },
       "clear-selection-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as clear-selection-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
       },
       "page-size-label": {
         "type": "string",
         "default": "",
-        "description": "Passed on as page-size-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+        "description": "The name of the page size button and of its menu; absent, the page row's word for the page language applies."
       },
       "pagination-aria-label": {
         "type": "string",
@@ -665,10 +674,11 @@
       }
     },
     "clearSelection": {
-      "summary": "The action clear-selection.",
+      "summary": "Take off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». Nothing is sent to the host. Changing the filter, the search or the view does it by itself.",
       "arguments": [],
       "returns": {
-        "type": "object"
+        "type": "object",
+        "description": "{outcome: 'applied'}, also when nothing was marked."
       }
     },
     "notify": {
@@ -2515,9 +2525,71 @@
       },
       {
         "from": "1.57.13",
+        "to": "1.57.14",
+        "changes": [
+          "A conflict's personal layer goes to the table and to the change that waits."
+        ]
+      },
+      {
+        "from": "1.57.14",
+        "to": "1.57.15",
+        "changes": [
+          "The layer _readColumnsHeld finds goes to the table and to the change that waits, as a conflict's does."
+        ]
+      },
+      {
+        "from": "1.57.15",
+        "to": "1.57.16",
+        "changes": [
+          "relations and composition.uses name sf-confirm, sf-modal, sf-input-textarea, sf-input-choice, sf-empty-state, sf-input-date, sf-input-quantity, sf-list-item, sf-slider-range (lazy: fetched when first drawn, nothing more at the first show). No line of the component's code changes."
+        ]
+      },
+      {
+        "from": "1.57.16",
         "to": "1.57.17",
         "changes": [
-          "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with. (1.57.14 to 1.57.16 are numbers of the next round.)"
+          "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with."
+        ]
+      },
+      {
+        "from": "1.57.17",
+        "to": "1.57.18",
+        "changes": [
+          "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413)."
+        ]
+      },
+      {
+        "from": "1.57.18",
+        "to": "1.57.19",
+        "changes": [
+          "clearSelection() and a changed filter, search or view take the marks off a table put aside too; what such a table says of its marks is not taken for the kind on screen."
+        ]
+      },
+      {
+        "from": "1.57.19",
+        "to": "1.57.20",
+        "changes": [
+          "What is marked while view.open is on its way ends with its answer. The first change of the kind names the default view in the query where none is named, not the first of the list."
+        ]
+      },
+      {
+        "from": "1.57.20",
+        "to": "1.57.21",
+        "changes": [
+          "Back on the page's own table with the same rows, its marks are heard again. The marks of a board and of a calendar are given back once, as the kind comes back, and a list read again leaves what the person marked since."
+        ]
+      },
+      {
+        "from": "1.57.21",
+        "to": "1.57.22",
+        "changes": [
+          "A condition the host names in echo.filters_rejected leaves the query and is named to the person: its field is not in colour, and it is not saved with the filter.",
+          "Today, this week and this month go as today, week and month, and «yes» or «no» as eq, to a host whose filter.operators of the field name only those. A former condition of an answer, a saved filter or the history entry is read as the present one.",
+          "«Not set» is saved with a filter.",
+          "Words notice-filter-left-out and notice-filters-left-out (en, ru) name it, or the message of the host's answer.",
+          "A condition is said in the page's language wherever it is said: the tooltip of a field's button, the name offered for a filter and the sentence on a condition left out are said again when the renderers or the language file come; «not set», «yes» and «no» have words in the name, and a condition is not said by its name in the query.",
+          "The message on a condition the host left out stands until the person closes it or changes what is asked (filter, search, order, page, view); a read of the list's own leaves it.",
+          "today, week and month of a page or a saved filter go as period to a host that lists no filter.operators for the field; they went as they were."
         ]
       }
     ]
@@ -2528,7 +2600,7 @@
     "source_artifacts": [
       {
         "path": "src/smart/view/index.js",
-        "sha256": "da4e7bba45597235aea0dd9d7d7077d0087cf01d301d655a00f1c8851a3b1cce"
+        "sha256": "7ad72a55410994a480f77b1fb74f36450a7caef16ba2586b02b00c47e7cc5651"
       },
       {
         "path": "src/core/contracts/ports/simai.dataview-port/1.5.0/port.json",
@@ -2536,7 +2608,7 @@
       },
       {
         "path": "src/smart/view/docs.md",
-        "sha256": "c97a8906a532590810b122cb8466a3da9d97b1c1d5febd17aed98e512f57e18b"
+        "sha256": "38e94d68e21883f1f2d385388164fe1ffd1fec69039e3e347cd2ccae781b8376"
       },
       {
         "path": "tests/fixtures/data-view-composite-lab.html",
@@ -2548,11 +2620,11 @@
       },
       {
         "path": "src/smart/view/js/first-paint.css",
-        "sha256": "af81619c74242b0e0defd4bab6cb77cfdb7f8805c39d9b313994efe0675191c5"
+        "sha256": "35262a4ca8c577714bec81951e58a14efa8b201ffdef8307de749693e0d4e373"
       },
       {
         "path": "src/smart/view/js/cards.js",
-        "sha256": "277e34a154fd8d1f437f066e3cd22ad867f7f9c7b5e957f7e0ae0f25e535e614"
+        "sha256": "a6493741f4db3d7763202944872f2e6745f6d5ebd4a59c7ece6e3e39e8147d78"
       }
     ],
     "generated_runtime": []

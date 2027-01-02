@@ -21,6 +21,7 @@
     }
   },
   "runtime": {
+    "actions-region-label": "Actions for the selected",
     "cancel": "Cancel",
     "close-notice-label": "Close the message",
     "confirm-apply": "Confirm",
@@ -109,6 +110,7 @@
     "head-size-l": "Large",
     "head-size-m": "Medium",
     "head-size-s": "Small",
+    "head-unavailable": "unavailable",
     "head-unshare": "Only for me",
     "head-update": "Update",
     "head-update-filter": "Update «{name}»",
@@ -143,6 +145,8 @@
     "notice-conflict": "The data changed. Read the view again and repeat the action.",
     "notice-failed": "The action was not carried out.",
     "notice-fetch-failed": "The data could not be fetched. Try again.",
+    "notice-filter-left-out": "The filter {filters} was not applied. The records are shown without it.",
+    "notice-filters-left-out": "Filters not applied: {filters}. The records are shown without them.",
     "notice-filter-gone": "This filter has been deleted. Its conditions are still on screen: save them as a new filter.",
     "notice-forbidden": "You may not do this.",
     "notice-load-failed": "The data could not be loaded.",
@@ -154,6 +158,7 @@
     "notice-saved-view-levels": "Shared views need a newer port.",
     "notice-stale-revision": "Someone changed this in the meantime. Read the view again and repeat the action.",
     "notice-unavailable": "The action is unavailable.",
+    "notice-view-changed": "Another person changed the view «{name}». Press «{apply}» again to replace it with yours, or enter another name.",
     "of-total": "{shown} of {total}",
     "records-label": "Records",
     "show-all": "Show all",

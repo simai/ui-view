@@ -2,14 +2,70 @@
   "$comment": "sf-data-view from its component.json (standard simai.smart-component 1.3.8, vocabulary 1.1.5), migrated from ui-control control/smart-architecture/migration/out/data-view; every x-todo decided in x-decisions.",
   "id": "smart.view",
   "tag": "sf-view",
-  "version": "1.57.17",
+  "version": "1.57.22",
   "x-history": [
+    {
+      "version": "1.57.22",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "Larena, 2026-12-30: a server that knows today, week and month and leaves an unknown condition out showed every record with the condition in colour. Nothing to change for a host; one that names what it left out in echo.filters_rejected is heard",
+      "evidence": "https://github.com/simai/ui-view/commit/7a0ac98684844c4246bfc72cdd0acba529afe2d0"
+    },
+    {
+      "version": "1.57.21",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "The author on 802d721f, 2026-12-30, a fault of View 1.29.1 and before: a page that writes its own sf-view-table, and any list changed to a board or a calendar and back",
+      "evidence": "https://github.com/simai/ui-view/commit/802d721f2e162429727ced8f841a4666c9a108b5"
+    },
+    {
+      "version": "1.57.20",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "The acceptance desk on 47f68016, 2026-12-30 (N1, N2): a page that opens a saved view by openView(), and a list whose default view is not the first",
+      "evidence": "control/evidence/2026-12-30-view-1301-first-kind-press-code/README.md"
+    },
+    {
+      "version": "1.57.19",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "The acceptance desk on 558e5f0e, 2026-12-30 (B1): a page that writes its own sf-view-table into the list and lets the person change the kind",
+      "evidence": "control/evidence/2026-12-30-view-clear-selection-code/README.md"
+    },
+    {
+      "version": "1.57.18",
+      "kind": "patch",
+      "recorded_on": "2026-12-30",
+      "consumer": "Larena, 2026-12-30: a page that holds a list takes the whole choice off with one call",
+      "evidence": "control/evidence/2026-12-30-view-1301-row-choice-code/README.md"
+    },
     {
       "version": "1.57.17",
       "kind": "patch",
       "recorded_on": "2026-12-30",
       "consumer": "The acceptance desk on ui-view 5a63fa8e, 2026-12-30 (finding N1), and Larena: all 150 records of a filter chosen became all 450 when the filter was cleared, and an action went to 450",
       "evidence": "control/evidence/2026-12-30-view-5a63fa8e-build/README.md"
+    },
+    {
+      "version": "1.57.16",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "desk: parts drawn by the shared code named nowhere (2026-12-29)",
+      "evidence": "control/evidence/2026-12-29-view-uses/README.md"
+    },
+    {
+      "version": "1.57.15",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A host that answers a save of the columns with «applied» alone: another window's columns, found by the read before the next save, are drawn and no longer written over by the change after it. No more requests than before; a host has nothing to change.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
+    },
+    {
+      "version": "1.57.14",
+      "kind": "patch",
+      "recorded_on": "2026-12-29",
+      "consumer": "A conflict on settings.save_personal that carries data.column_settings (layers, target) is drawn, and the next change goes over it, so another window's columns are not written over. Without column_settings nothing changes.",
+      "evidence": "control/evidence/2026-12-29-columns-conflict/README.md"
     },
     {
       "version": "1.57.13",
@@ -839,15 +895,15 @@
     },
     "selected-label": {
       "type": "string",
-      "summary": "Passed on as selected-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "The list's own word before the number of marked rows in the group actions bar; absent, the bar's own words apply."
     },
     "total-label": {
       "type": "string",
-      "summary": "Passed on as total-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "pages-label": {
       "type": "string",
-      "summary": "Passed on as pages-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "first-label": {
       "type": "string",
@@ -875,23 +931,23 @@
     },
     "action-choose-label": {
       "type": "string",
-      "summary": "Passed on as action-choose-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "actions-label": {
       "type": "string",
-      "summary": "Passed on as actions-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "actions-region-label": {
       "type": "string",
-      "summary": "Passed on as actions-region-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "The name of the group actions bar; absent, «Actions for the selected» in the page language, as before (a view with no page row leaves the bar its own word)."
     },
     "clear-selection-label": {
       "type": "string",
-      "summary": "Passed on as clear-selection-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "Read by nothing the view draws now: SIMAI Framework retires the part of the page row it worded (after 2027-01-31)."
     },
     "page-size-label": {
       "type": "string",
-      "summary": "Passed on as page-size-label to the pagination the view draws; absent, the pagination's own word for the page language applies."
+      "summary": "The name of the page size button and of its menu; absent, the page row's word for the page language applies."
     },
     "pagination-aria-label": {
       "type": "string",
@@ -1632,7 +1688,13 @@
         "description": "A promise of the port answer, as saveColumnSettings returns it, including {answer: 'unavailable', reason: 'no-base-revision'}."
       }
     },
-    "clear-selection": {},
+    "clear-selection": {
+      "summary": "Take off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». Nothing is sent to the host. Changing the filter, the search or the view does it by itself.",
+      "x-returns": {
+        "type": "object",
+        "description": "{outcome: 'applied'}, also when nothing was marked."
+      }
+    },
     "notify": {
       "with": {
         "text": "string",
@@ -1755,6 +1817,69 @@
       "lazy": true,
       "$comment": [
         "«Вид» of the list head is sf-settings in its drill look, applying each row at once (owner decision C405, view round 14)."
+      ]
+    },
+    {
+      "name": "cl-confirm",
+      "lazy": true,
+      "$comment": [
+        "The question over what the list asks before it goes on, in a window."
+      ]
+    },
+    {
+      "name": "cl-modal",
+      "lazy": true,
+      "$comment": [
+        "The window that carries it, and the one a view is named in."
+      ]
+    },
+    {
+      "name": "cl-input-textarea",
+      "lazy": true,
+      "$comment": [
+        "The reason a question asks for."
+      ]
+    },
+    {
+      "name": "cl-input-choice",
+      "lazy": true,
+      "$comment": [
+        "The choices of a window, and a filter's list of checks."
+      ]
+    },
+    {
+      "name": "cl-empty-state",
+      "lazy": true,
+      "$comment": [
+        "A filter's list with nothing in it, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-date",
+      "lazy": true,
+      "$comment": [
+        "A date in a filter, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-input-quantity",
+      "lazy": true,
+      "$comment": [
+        "A filter's «last N days», drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-list-item",
+      "lazy": true,
+      "$comment": [
+        "A filter's list of conditions, drawn by the shared renderer set."
+      ]
+    },
+    {
+      "name": "cl-slider-range",
+      "lazy": true,
+      "$comment": [
+        "A number between two in a filter, drawn by the shared renderer set."
       ]
     },
     {
@@ -3153,9 +3278,71 @@
         },
         {
           "from": "1.57.13",
+          "to": "1.57.14",
+          "changes": [
+            "A conflict's personal layer goes to the table and to the change that waits."
+          ]
+        },
+        {
+          "from": "1.57.14",
+          "to": "1.57.15",
+          "changes": [
+            "The layer _readColumnsHeld finds goes to the table and to the change that waits, as a conflict's does."
+          ]
+        },
+        {
+          "from": "1.57.15",
+          "to": "1.57.16",
+          "changes": [
+            "relations and composition.uses name sf-confirm, sf-modal, sf-input-textarea, sf-input-choice, sf-empty-state, sf-input-date, sf-input-quantity, sf-list-item, sf-slider-range (lazy: fetched when first drawn, nothing more at the first show). No line of the component's code changes."
+          ]
+        },
+        {
+          "from": "1.57.16",
           "to": "1.57.17",
           "changes": [
-            "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with. (1.57.14 to 1.57.16 are numbers of the next round.)"
+            "What is marked, one by one, by the page or all under the filter, belongs to the search, the filters, the saved filter and the view it was marked under: another one ends it all; sorting, paging and more rows keep it. An action over all is sent with the query and the number it was chosen with."
+          ]
+        },
+        {
+          "from": "1.57.17",
+          "to": "1.57.18",
+          "changes": [
+            "clearSelection() is described as a public method and takes off every mark: the table's, the cards', the board's and the calendar's, on every page, the kinds not on screen too, and «for all». The cross of the bar and a delete done take off the marks of the kind on screen alone, as before (C413)."
+          ]
+        },
+        {
+          "from": "1.57.18",
+          "to": "1.57.19",
+          "changes": [
+            "clearSelection() and a changed filter, search or view take the marks off a table put aside too; what such a table says of its marks is not taken for the kind on screen."
+          ]
+        },
+        {
+          "from": "1.57.19",
+          "to": "1.57.20",
+          "changes": [
+            "What is marked while view.open is on its way ends with its answer. The first change of the kind names the default view in the query where none is named, not the first of the list."
+          ]
+        },
+        {
+          "from": "1.57.20",
+          "to": "1.57.21",
+          "changes": [
+            "Back on the page's own table with the same rows, its marks are heard again. The marks of a board and of a calendar are given back once, as the kind comes back, and a list read again leaves what the person marked since."
+          ]
+        },
+        {
+          "from": "1.57.21",
+          "to": "1.57.22",
+          "changes": [
+            "A condition the host names in echo.filters_rejected leaves the query and is named to the person: its field is not in colour, and it is not saved with the filter.",
+            "Today, this week and this month go as today, week and month, and «yes» or «no» as eq, to a host whose filter.operators of the field name only those. A former condition of an answer, a saved filter or the history entry is read as the present one.",
+            "«Not set» is saved with a filter.",
+            "Words notice-filter-left-out and notice-filters-left-out (en, ru) name it, or the message of the host's answer.",
+            "A condition is said in the page's language wherever it is said: the tooltip of a field's button, the name offered for a filter and the sentence on a condition left out are said again when the renderers or the language file come; «not set», «yes» and «no» have words in the name, and a condition is not said by its name in the query.",
+            "The message on a condition the host left out stands until the person closes it or changes what is asked (filter, search, order, page, view); a read of the list's own leaves it.",
+            "today, week and month of a page or a saved filter go as period to a host that lists no filter.operators for the field; they went as they were."
           ]
         }
       ]

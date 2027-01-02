@@ -72,7 +72,7 @@ function renderGroup(context, group, index) {
                 ? html`<button type="button" class="sf-view-flow__group-label sf-view-flow__toggle flex items-cross-center gap-1/4"
                                aria-expanded=${collapsed ? "false" : "true"} aria-controls=${bodyId}
                                @click=${() => component.toggleGroup(group.key)}>
-                        <sf-icon icon="expand_more" size="1/2" aria-hidden="true"></sf-icon>
+                        <sf-icon icon="expand_more" size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon>
                         <span>${group.label}</span>
                     </button>`
                 : html`<div class="sf-view-flow__group-label">${group.label}</div>`}
@@ -107,7 +107,7 @@ function renderFoot(context) {
             <p class="sf-view-flow__status${context.statusError ? " sf-view-flow__status--error" : ""}"
                role="status" tabindex="-1">
                 ${context.statusText
-                    ? html`<sf-icon icon=${context.statusIcon} size="1/2" aria-hidden="true"></sf-icon><span>${context.statusText}</span>`
+                    ? html`<sf-icon icon=${context.statusIcon} size="1/3" data-sf-icon-scale="ladder" aria-hidden="true"></sf-icon><span>${context.statusText}</span>`
                     : nothing}
             </p>
         </footer>`;
