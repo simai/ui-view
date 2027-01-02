@@ -34,10 +34,11 @@ await probe({ok: 'VIEW_HEAD_FIELD_WINDOW_OK', body, scenes: [1440, 390].map((wid
     const area = [...document.querySelectorAll('.sf-filter-window')].find(show); const foot = [...document.querySelectorAll('.sf-filter-window-footer')].find(show); if (!area || !foot) return null;
     // The window is what carries the surface: on a phone the line runs to its edges, past the padding of the area.
     let frame = area; while (frame.parentElement && /^(transparent|rgba\(.*, 0\))$/u.test(getComputedStyle(frame).backgroundColor)) frame = frame.parentElement;
-    return {area: box(area), frame: box(frame), foot: box(foot), parts: [...area.querySelectorAll(what)].filter(show).map((node) => ({...box(node), text: node.innerText.replace(/\s+/gu, ' ').trim(),
+    return {area: box(area), frame: box(frame), foot: box(foot), list: box(document.getElementById('v')), parts: [...area.querySelectorAll(what)].filter(show).map((node) => ({...box(node), text: node.innerText.replace(/\s+/gu, ' ').trim(),
       drawn: [node, ...node.querySelectorAll('*')].flatMap((one) => ['::before', '::after'].map((side) => getComputedStyle(one, side).content)).filter((one) => /\p{L}/u.test(one) && one !== 'none' && one !== 'normal').join(' ')}))};
   }, css);
-  const inside = (got) => Boolean(got?.parts.length) && got.parts.every((one) => one.left >= got.frame.left - 1 && one.right <= got.frame.right + 1 && one.top >= got.area.top - 1 && one.bottom <= got.foot.top + 1);
+  // On a wide screen the surface found is a window over the list: narrower than it, so never the page itself.
+  const inside = (got) => Boolean(got?.parts.length) && (page.viewportSize().width < 768 || got.frame.right - got.frame.left < got.list.right - got.list.left) && got.parts.every((one) => one.left >= got.frame.left - 1 && one.right <= got.frame.right + 1 && one.top >= got.area.top - 1 && one.bottom <= got.foot.top + 1);
   await seen('#v .sf-view-head-fields [data-field="note"]').first().waitFor({timeout: 20000}); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
 
   await open('note');
