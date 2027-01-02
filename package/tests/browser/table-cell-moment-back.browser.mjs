@@ -8,7 +8,8 @@
 //   reads as before. Up to view 1.30.1 a date with a time went out with no value at all, which a host
 //   may take for an empty one: the Framework's editor says «as it was» by `undefined`;
 // - other: changed, then «Сохранить»: one request, with the day typed and the record's seconds and zone;
-// - cleared: one request with null. Without these two a list that sends nothing at all would be green.
+// - cleared: one request with an empty day, '' for a day and null for a date with a time, as the
+//   Framework's editors say it. Without these two a list that sends nothing at all would be green.
 // Chromium, Firefox and WebKit; ENGINE=<name> runs one.
 import {probe} from '../fixtures/probe-stand.mjs';
 
@@ -36,7 +37,6 @@ await probe({ok: 'TABLE_CELL_MOMENT_BACK_OK', body, scenes: SCENES, engines: pro
   const input = seen('.sf-table-cell-editor sf-input-date input').first();
   const sent = () => page.evaluate(() => window.sent);
   await cell('r1').waitFor({timeout: 20000});
-  await page.waitForFunction(() => Boolean(customElements.get('sf-input-date')), null, {timeout: 12000});
   await rest(700);
   // Typed key by key, and Tab leaves the field: that is when it says it changed.
   const type = async (text) => {
@@ -47,7 +47,7 @@ await probe({ok: 'TABLE_CELL_MOMENT_BACK_OK', body, scenes: SCENES, engines: pro
   };
   const walk = async (row, texts) => {
     const before = (await cell(row).innerText()).trim(); const from = (await sent()).length;
-    await cell(row).dblclick(); await input.waitFor({timeout: 8000}); await rest(500);
+    await cell(row).dblclick(); await input.waitFor({timeout: 12000}); await rest(500); // before 1.31.0 the field is fetched at the press
     const shown = await input.inputValue();
     want(/^14\.10\.2026/u.test(shown), 'the field does not open with the record\'s day', shown);
     for (const text of texts(shown)) await type(text);
@@ -68,5 +68,5 @@ await probe({ok: 'TABLE_CELL_MOMENT_BACK_OK', body, scenes: SCENES, engines: pro
   if (kind === 'second') want(String(changed.sent[0]?.value).endsWith('+03:00'), 'the zone of the record is lost', changed);
 
   const cleared = await walk('r3', () => ['']);
-  want(cleared.sent.length === 1 && cleared.sent[0].value === null, 'a cleared one is not sent as null', cleared);
+  want(cleared.sent.length === 1 && cleared.sent[0].value === (kind === 'date' ? '' : null), 'a cleared one is not sent as empty', cleared);
 }});
