@@ -5,7 +5,7 @@ profile: reference
 
 # Карточка записи
 
-:badge[sf-view-properties]{variant=main scheme=on-surface size=1} :badge[Версия 1.47.32]{variant=tonal scheme=neutral size=1}
+:badge[sf-view-properties]{variant=main scheme=on-surface size=1} :badge[Версия 1.47.45]{variant=tonal scheme=neutral size=1}
 
 Карточка записи показывает одну запись: её свойства в разделах и группах, каждое своим [типом](/ru/properties/) — строка, текст, число, выбор, дата, флажок, ссылка на другую запись, файл. Группу можно открыть на правку и сохранить.
 
@@ -122,13 +122,13 @@ document.addEventListener('sf-host-port-request', (event) => {
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-e75569bc3251` (версия 1.30.1) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-cfc054a18020` (версия 1.31.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-properties>` |
 | Назначение | Поля одного объекта по разделам, группам и полям; каждое поле рисует набор рендереров своего типа, данные идут через отдельный порт хоста. Группа редактируется и сохраняется одной ревизией по кнопке, а значение ссылочного поля выбирается из кандидатов элемента постранично. Парный компонент к представлению данных: то показывает набор записей, этот — один объект. |
-| Контракт | `smart.view-properties`, версия `1.47.32` |
+| Контракт | `smart.view-properties`, версия `1.47.45` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 | Порт | `simai.property-view-port`, версии с `1.0.0` по `1.25.0` |
 
@@ -302,7 +302,7 @@ document.addEventListener('sf-host-port-request', (event) => {
 
 ## Источник
 
-- `simai/ui-view@e75569bc3251:package/src/smart/view-properties`
+- `simai/ui-view@cfc054a18020:package/src/smart/view-properties`
 
 ## См. также
 

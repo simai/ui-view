@@ -22,7 +22,7 @@ profile: how_to
 
    <!-- release:cdn-pinned -->
    ```html
-   <script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.30.1"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@simai-studio/ui@5.20261204.638/distr/core/js/core.min.js" data-sf-sets="view@1.31.0"></script>
    ```
    <!-- /release:cdn-pinned -->
 
@@ -41,8 +41,10 @@ profile: how_to
 
 ### Прежние имена
 
-Компоненты набора раньше входили в пакет SIMAI Pro под другими тегами. До
-**2027-01-01** прежние имена работают и отмечаются в `SF.deprecations`:
+Компоненты набора раньше входили в пакет SIMAI Pro под другими тегами.
+Срок прежних имён вышел **2027-01-01**: пока они работают и отмечаются в
+`SF.deprecations`, но могут уйти в любом следующем выпуске. Замените их
+сейчас:
 
 | Сейчас | Прежде |
 |:---|:---|

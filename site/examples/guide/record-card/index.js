@@ -79,7 +79,7 @@ const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, colu
   };
   // The person's column layer (port capability personal-column-settings):
   // every answer carries it with its revision, and a change made in
-  // «Колонки» or the table's gear comes back as settings.save_personal.
+  // «Поля» or the table's gear comes back as settings.save_personal.
   let personal = {revision: '1', columns: {}};
   const columnSettings = () => ({target: {kind: 'personal', revision: personal.revision}, layers: {personal}});
   const listPort = {

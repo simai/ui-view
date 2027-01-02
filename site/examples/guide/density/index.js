@@ -79,7 +79,7 @@ const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, colu
   };
   // The person's column layer (port capability personal-column-settings):
   // every answer carries it with its revision, and a change made in
-  // «Колонки» or the table's gear comes back as settings.save_personal.
+  // «Поля» or the table's gear comes back as settings.save_personal.
   let personal = {revision: '1', columns: {}};
   const columnSettings = () => ({target: {kind: 'personal', revision: personal.revision}, layers: {personal}});
   const listPort = {
@@ -216,13 +216,13 @@ const settle = async (root) => {
   }
 };
 
-// ---- «Колонки», «Вид» and density ------------------------------------------------
-// The list head's «Колонки» shows or hides columns for the person (saved
+// ---- «Поля», «Вид» and density ------------------------------------------------
+// The list head's «Поля» shows or hides columns for the person (saved
 // with settings.save_personal), «Вид» → «Плотность» is the person's density;
 // data-sf-density="compact" on the area moves every part one step down the
 // height ladder from 60rem up; the line under the example measures a row and
 // the search field, and says so when the frame is narrower than that.
-// The view strip starts open, so «Колонки» and «Вид» are in sight from the
+// The view strip starts open, so «Поля» and «Вид» are in sight from the
 // start; the person's own choice (the strip closed) is kept after that.
 const openZoneOnce = (key) => {
   try {

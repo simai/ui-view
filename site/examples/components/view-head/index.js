@@ -85,7 +85,7 @@ const initializeHead = async () => {
   table.setFilterFields?.(FIELDS);
   table.setCreateItems?.([{id: 'order', name: 'Заказ'}]);
   let first = false;
-  // The person's column layer (personal-column-settings): «Колонки» saves
+  // The person's column layer (personal-column-settings): «Поля» saves
   // against its revision with settings.save_personal.
   let personal = {revision: '1', columns: {}};
   const columnSettings = () => ({target: {kind: 'personal', revision: personal.revision}, layers: {personal}});

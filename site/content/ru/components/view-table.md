@@ -5,7 +5,7 @@ profile: reference
 
 # Умная таблица
 
-:badge[sf-view-table]{variant=main scheme=on-surface size=1} :badge[Версия 1.46.31]{variant=tonal scheme=neutral size=1}
+:badge[sf-view-table]{variant=main scheme=on-surface size=1} :badge[Версия 1.46.32]{variant=tonal scheme=neutral size=1}
 
 Умная таблица показывает записи таблицей или компактным списком. Каждая колонка называет тип своих значений, и таблица сама рисует подходящую ячейку: ссылку на запись, выбор цветной меткой, файл, цвет. Настройка колонок, выбор строк, меню строки и колонки встроены.
 
@@ -89,13 +89,13 @@ CSS-переменные меняют фон шапки, отступ ячейк
 
 ## Параметры
 
-Справочник собран из манифеста компонента в выпуске набора `view-e75569bc3251` (версия 1.30.1) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
+Справочник собран из манифеста компонента в выпуске набора `view-cfc054a18020` (версия 1.31.0) и обновляется вместе с выпуском. Каждому атрибуту соответствует свойство элемента с тем же именем в camelCase: `search-placeholder` — `searchPlaceholder`.
 
 | | |
 |:---|:---|
 | Тег | `<sf-view-table>` |
 | Назначение | Полное представление коллекции с серверными данными: поиск, фильтры, настройки таблицы, действия над строками и массовые действия, пагинация. |
-| Контракт | `smart.view-table`, версия `1.46.31` |
+| Контракт | `smart.view-table`, версия `1.46.32` |
 | Жизненный цикл | экспериментальный: API может меняться между выпусками |
 | Порт | `simai.dataview-port`, версия `1.0.0` |
 
@@ -176,7 +176,7 @@ CSS-переменные меняют фон шапки, отступ ячейк
 - `sf-view-table-save` — `detail`: `{ kind, reason: string, columnSettings: object, tableSettingsKey: string }`. Настройки колонок человека, словарь §5 save `{kind: columns, reason, columnSettings, tableSettingsKey}`. Прежнее имя `sf-table-column-settings-change` приходит следом с прежним `detail` до 2027-01-01.
 - `sf-view-table-column-settings-reset` — `detail`: `{ target, tableSettingsKey: string|null, reason?: string }`. Человек попросил вернуть колонки по умолчанию. Таблица убирает свою сохранённую раскладку и значений по умолчанию не называет: личный слой сбрасывает хост (или представление данных) и отвечает своими значениями.
 - `sf-view-table-create` — `detail`: `{ item?: string|null }`. Кнопка «Создать» или один из её вариантов, словарь §5 create `{item}`: кнопка отправляет первый пункт создания (`null`, если пунктов нет), её стрелка — остальные; «Создать» в пустом списке отправляет то же, что кнопка. Прежнее имя `sf-table-create-intent` приходит следом с прежним `detail` до 2027-01-01.
-- `sf-view-table-filter-change` — `detail`: `{ templateKey: string, templateLabel: string, values: object, tags: object }`. Просит запрос у хоста после изменения фильтра: «Применить» в окне фильтра, снятая метка или очищенный фильтр. Представление данных превращает его в `query.change` с фильтрами из значений. `detail` — результат `getFilterPayload()` таблицы: сначала поля данных выбранного представления, затем эти четыре.
+- `sf-view-table-filter-change` — `detail`: `{ templateKey: string, templateLabel: string, values: object, tags: object, context?: object }`. Просит запрос у хоста после изменения фильтра: «Применить» в окне фильтра, снятая метка или очищенный фильтр. Представление данных превращает его в `query.change` с фильтрами из значений. `detail` — результат `getFilterPayload()` таблицы: сначала поля данных выбранного представления, затем эти.
 - `sf-view-table-query` — `detail`: `{ reason: string, context: object, sequence: integer }`. Запрос контекста входного порта композиции, словарь §5.1 query `{reason, context, sequence}`. Прежнее имя `sf-table-query-intent` приходит следом с прежним `detail` до 2027-01-01.
 - `sf-view-table-refresh` — `detail` не описан. Кнопка повтора у списка, который не загрузился, словарь §5 refresh. Прежнее имя `sf-table-retry` приходит следом с прежним `detail` до 2027-01-01.
 - `sf-view-table-search-change` — `detail`: `{ search: string }`. Запрашивает у хоста выборку после изменения значения поиска (с задержкой debounce).
@@ -234,7 +234,7 @@ CSS-переменные меняют фон шапки, отступ ячейк
 - `setTableSettings(settings: object)` — возвращает `object`. Применяет изменение настроек столбцов без запроса на сохранение.
 - `setTemplates(templates: array)` — возвращает `object`. Применяет сохранённые представления.
 - `setToolbarActions(items: array)` — возвращает `object`. Объявляет собственные действия представления для меню панели инструментов: `{id, label, icon?, href?}`. `href` должен указывать на этот же сайт. Без действий элемент управления не отрисовывается. Под `sf-view head="list"` действия рисуются в «⋯» шапки списка.
-- `sfPortInput(port: any, value: array, meta: object)` — возвращает `null`. Входной порт композиции, используемый `sf-composition-scope`. Принимает только объявленный порт контекста с `record-ids.v1`; при недопустимых портах или значениях до изменения состояния выбрасывается `TypeError`.
+- `sfPortInput(port: any, value: array, meta: object)` — возвращает `null`. Входной порт композиции, используемый `sf-composition-scope`. Принимает только объявленный порт контекста с `record-ids`; при недопустимых портах или значениях до изменения состояния выбрасывается `TypeError`.
 - `isTree()` — возвращает `boolean`. Являются ли строки деревом: у какой-то строки есть __tree, которое представление данных пишет по уровням хоста.
 - `treeColumnKey(columns?: array)` — возвращает `string` | `null`. Колонка, от которой растёт дерево: колонка заголовка или первая колонка данных.
 
@@ -277,7 +277,7 @@ CSS-переменные меняют фон шапки, отступ ячейк
 
 ## Источник
 
-- `simai/ui-view@e75569bc3251:package/src/smart/view-table`
+- `simai/ui-view@cfc054a18020:package/src/smart/view-table`
 
 ## См. также
 

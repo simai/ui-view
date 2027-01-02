@@ -75,6 +75,7 @@ const makeOrders = (count) => Array.from({length: count}, (_, index) => {
 // was asked, for the line under the example.
 const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, columns = NARROW} = {}) => {
   const orders = makeOrders(count);
+  const saved = JSON.parse(JSON.stringify(VIEWS)); // the views it keeps
   let opened = null;
   let current = null; // the key of the open view, echoed with every answer
   const filters = JSON.parse(JSON.stringify(SAVED_FILTERS));
@@ -86,19 +87,19 @@ const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, colu
   };
   // The person's column layer (port capability personal-column-settings):
   // every answer carries it with its revision, and a change made in
-  // «Колонки» or the table's gear comes back as settings.save_personal.
+  // «Поля» or the table's gear comes back as settings.save_personal.
   let personal = {revision: '1', columns: {}};
   const columnSettings = () => ({target: {kind: 'personal', revision: personal.revision}, layers: {personal}});
   const listPort = {
     version: '1.15.0',
-    capabilities: ['row-actions', 'personal-column-settings', ...(views ? ['saved-views'] : [])],
+    capabilities: ['row-actions', 'personal-column-settings', ...(views ? ['saved-views', 'shared-saved-views'] : [])],
     describe: () => ({fields: FIELDS, layouts: ['table', 'board', 'cards', 'calendar'], permissions: {shared_settings: Boolean(views)}}),
     async raise(intent, payload) {
       await pause();
       if (intent === 'view.open') {
-        opened = VIEWS.find((one) => one.key === payload.key) ?? null;
+        opened = saved.find((one) => one.key === payload.key) ?? null;
         say(`Приложение открыло представление «${opened?.label ?? payload.key}».`);
-        return {answer: 'applied', data: {saved_views: VIEWS}};
+        return {answer: 'applied', data: {saved_views: saved}};
       }
       // Saved filters: «Фильтр» and its bookmark (filter.save, rename, delete…).
       if (intent.startsWith('filter.')) {
@@ -113,8 +114,20 @@ const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, colu
         return {answer: 'applied', data: {saved_filters: filters}};
       }
       if (intent === 'view.save' || intent === 'view.save_shared') {
-        say(intent === 'view.save_shared' ? 'Приложение сохранило представление для всех.' : 'Приложение сохранило представление.');
-        return {answer: 'applied', data: {saved_views: VIEWS}};
+        // A view is written over the revision it was opened at: one changed
+        // elsewhere, or a new one under a key or a name that is taken, is not.
+        const level = intent === 'view.save_shared' ? 'shared' : 'personal';
+        const at = saved.findIndex((one) => one.key === payload.key);
+        const taken = saved.some((one) => one.key !== payload.key && one.level === level && one.label === payload.label);
+        if (at < 0 ? taken : saved[at].level !== level) return {answer: 'refused', reason: 'name-taken', message: 'Представление с таким именем уже есть.'};
+        if (at >= 0 && String(payload.revision) !== saved[at].revision) return {answer: 'conflict', current_revision: saved[at].revision, data: {saved_views: saved}};
+        const {key, label, query, roles, layout, settings} = payload;
+        const revision = String(Number(saved[at]?.revision ?? 0) + 1);
+        const written = {...(saved[at] ?? {}), ...JSON.parse(JSON.stringify({key, label, query, roles, layout, settings})), level, revision};
+        if (at < 0) saved.push(written);
+        else saved[at] = written;
+        say(level === 'shared' ? `Приложение сохранило «${label}» для всех.` : `Приложение сохранило «${label}» в «Мои».`);
+        return {answer: 'applied', revision, data: {saved_views: saved}};
       }
       if (intent === 'settings.save_personal') {
         if (String(payload.base_revision) !== personal.revision) return {answer: 'conflict', current_revision: personal.revision};
@@ -141,9 +154,13 @@ const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, colu
       let view = query.view ?? {id: current, type: 'table'};
       // A view keeps how to show the list, not what: its sort and its
       // layout apply, and the conditions on screen stay as they are.
+      // view.open is followed by its query (reason view-switch), except for a view
+      // just saved from the screen: that one is open already.
+      if (opened) current = opened.key;
+      if (opened && payload.reason !== 'view-switch') opened = null;
       if (opened) {
         query.sort = JSON.parse(JSON.stringify(opened.query?.sort ?? []));
-        current = opened.key;
+        query.per_page = opened.query?.per_page ?? query.per_page;
         view = {...view, type: opened.settings?.layout ?? view.type ?? 'table'};
         opened = null;
       }
@@ -153,7 +170,7 @@ const ordersApp = ({count = 60, views = false, say = () => {}, bulk = null, colu
       const [order] = query.sort ?? [];
       if (order) found.sort((a, b) => (a[order.key] > b[order.key] ? 1 : -1) * (order.direction === 'desc' ? -1 : 1));
       const perPage = query.per_page ?? 20;
-      const data = {columns, total: found.length, view_config: {layouts: LAYOUTS}, column_settings: columnSettings(), ...(views ? {saved_views: VIEWS, saved_filters: filters} : {}),
+      const data = {columns, total: found.length, view_config: {layouts: LAYOUTS}, column_settings: columnSettings(), ...(views ? {saved_views: saved, saved_filters: filters} : {}),
         echo: {filters_chosen: query.filters_chosen ?? ['status', 'manager'], filters: query.filters ?? {}, search: query.search ?? '', sort: query.sort ?? [], page: query.page ?? 1, per_page: perPage, view}};
       if (window.undated) {
         data.records = [];
