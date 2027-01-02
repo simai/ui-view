@@ -123,8 +123,9 @@ in between were steps of this round and were not released on their own.
   `sf-pagination-action-for-all-change`, and its `selectedCount` and `actionForAll` follow the list. The actions of
   `bulkActions` are no longer copied to the row's `actions`: a page that read them there takes them from the list
   (`bulkActions` of `sf-view`). Given to both, those of the list are on the bar, also after the page changes the row's
-  `actions`; 1.30.1 took the last written. The list has no bar of its own any more: a page that brings its files by
-  hand, without the Framework's Loader, brings `sf-bulk-actions` too, else its marked rows have no actions.
+  `actions`; 1.30.1 took the last written. So one taken off the row alone is still offered: a page that gave them to
+  the list takes it off the list's `bulkActions`. The list has no bar of its own any more: a page that brings its
+  files by hand, without the Framework's Loader, brings `sf-bulk-actions` too, else its marked rows have no actions.
   `action-for-all` written on the row by hand is not noticed by the list: call the row's `setActionForAll()`. The bar
   without `actions-region-label` keeps its name, now a word of the view. Nothing else is seen or sent differently, and
   the lowest edition of the Framework stays.
